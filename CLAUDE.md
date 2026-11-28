@@ -394,6 +394,20 @@ Los contenedores y lo que quedaba de la respuesta 40-41. Pinta `tools/bloques/ob
   la barra de los estandartes) cae fuera del dibujo y coge trozos de otras texturas del atlas: las estatuas se veian rojas
   y negras. `j()` pasa cada modelo por `uv_dentro` (le pone una uv metida en 0..16 sin estirarla) y `validar.py` lo mira.
 
+## Fase 2: el mapa (las Tierras Veladas)
+
+- **El diseno, como datos**: `tools/mapa/continente.py` (la costa a mano, `REGIONES` —20, la 20 bajo tierra: `SIMAS`—,
+  `RIOS`, `LAGOS`, `ISLAS`, `SUBIDAS`, `CAMINOS`, `LAVA`, `ARBOL`, `PRISION`, `DIENTES_Z`). `Continente(n)` lo calcula en
+  una rejilla de n x n (2400 = 10 bloques por pixel): regiones (Voronoi con pesos y bordes con ruido), alturas por tipo de
+  relieve (`_relieve`: colinas, valle, lago, meseta —los cantiles salen de mezclar aparte lo alto y lo bajo—, otero,
+  volcan, dunas, gargantas, tundra, agujas, cienaga, montanas, brezal), la costa (playa, acantilado o marisma), los lagos,
+  los rios (meandros; el agua solo baja: el nivel es el minimo de lo que ha pasado; las cascadas salen solas), las subidas
+  y las agujas. Las cimas se aplastan suave hacia 2.000 (`tanh`). `python3 tools/mapa/continente.py --dibujo mapa.png`
+  dibuja el mapa en pergamino (sombreado, sombras, bosques, nombres con las fuentes IM Fell de `tools/mapa/fuentes`, OFL);
+  `python3 tools/mapa/vista.py --salida vistas.jpg` dibuja vistas en perspectiva (voxel space: relieve, niebla, cielo y
+  el arbol como dibujo a su distancia). El dibujo se le enseno al usuario el 28-11-2026 para que lo apruebe (`PLAN.md`).
+- Lo siguiente: el generador del terreno (lee los mapas que saque `continente.py`), solo terreno hasta que lo apruebe.
+
 ## Compilar, probar y publicar
 
 - La CI (`.github/workflows/build.yml`) compila, mete Distant Horizons, Oculus y Embeddium en el jar, prueba un servidor

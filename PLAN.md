@@ -64,3 +64,42 @@ personajes, las misiones** y lo demas. Se guardan los bloques y lo que se hablo 
   arcones con su pantalla, escaleras de mano, puertas de hierro, estatuas, arcos y cornisas.
 - Por hacer: los bloques que pida el mapa (los de cada region, el arbol aureo); la hierba que se dobla (25) y lo que se
   mueve con el viento (26) van con el mapa.
+
+## Fase 2, el mapa: el dibujo para aprobar (28-11-2026)
+
+El continente se llama **las Tierras Veladas** (24.000 x 24.000, centro en 0,0; el norte arriba = z negativa). Lo cierran
+al norte **los Dientes del Mundo** (una muralla de montanas que no se puede pasar) y, por los otros lados, **el Mar de la
+Bruma**. Esta todo como datos en `tools/mapa/continente.py` (la costa dibujada a mano, las 20 regiones con sus semillas,
+relieve, luz, clima y color del agua, los rios, los lagos, las subidas a la meseta, los caminos, la lava, el arbol y la
+prision); de ahi salen el dibujo (`--dibujo`) y las vistas en 3D (`tools/mapa/vista.py`), y saldran los mapas del
+generador del terreno. La disposicion copia la idea de Elden Ring a lo grande: se empieza en el suroeste, el lago al
+oeste, una meseta en el centro con el arbol, el volcan al noroeste, las montanas nevadas al noreste, la tierra roja al
+este, una peninsula de bosque al sur y cuevas enormes debajo.
+
+Las 20 regiones (km2 de tierra; alturas en bloques):
+1. **Prados de Velmora** (43; 70-150): prados verdes, ruinas, arboledas; aqui se empieza.
+2. **Bosque de Hondaraiz** (18; 70-190): la peninsula del sur, bosque viejo de arboles de 60-100 bloques.
+3. **Valle de los Ecos** (7; 80-300): el valle de una batalla antigua; la puerta del lago y la subida a la meseta.
+4. **Lago de Aurelia** (20 de orillas + el lago): un lago inmenso con islas (en la grande, una academia).
+5. **Riberas de Sauceluto** (18; 70-320): el valle del rio, de sauces.
+6. **Agujas de Cefiro** (2; hasta 700): torres de roca junto al mar, con cascadas.
+7. **Altiplano de Orvanne** (44; 350-480): la meseta de otono dorado, cantiles de casi 300 bloques.
+8. **Corazon Aureo** (5; 440-560): la loma del arbol aureo (la capital ira aqui).
+9. **Bosque Petrificado de Lithar** (10; 410-500): arboles de piedra en lo alto de la meseta.
+10. **Monte Fragua** (18; hasta 1.400): el volcan, con lava.
+11. **Yermo de Ceniza** (15; 80-200): dunas de ceniza.
+12. **Montes de Ferrogris** (17; 420-1.100): montes de minas, el paso de la meseta a las cumbres.
+13. **Cumbres de Nevermar** (34; 700-2.000): las montanas mas altas, nieve y glaciares.
+14. **Campos de Escarcha** (20; 220-330): la llanura helada escondida, con el Lago Helado.
+15. **Paramo Carmesi** (38; 90-230): tierra roja y enferma.
+16. **Gargantas de Hiel** (22; 90-300): meseta rota en canones.
+17. **Penumbra de Vael** (18; 150-330): bosque donde siempre anochece.
+18. **Cienaga de Morvos** (30; 56-70): barro y agua quieta.
+19. **Brezales de los Tumulos** (26; 90-230): brezo, tumulos y circulos de piedra.
+20. **Simas de Umbria** (bajo tierra, bajo el lago y los prados): cuevas inmensas con rios subterraneos.
+
+El arbol aureo esta en (600, -1800): tronco de 240 de ancho, copa hasta ~2.000 (el techo del mundo de Minecraft es 2.031).
+La Prision de Carcava, en un farallon frente a la costa del suroeste (-8250, 8250). Rios: Aureo (de Ferrogris a la meseta y
+cae al lago: Cascada de Orvanne), Sauceluto, Hondo (del lago al mar), de Hiel (por las gargantas a la cienaga), Lamento (cae de
+la meseta: Salto del Lamento) y Helado. Tres subidas a la meseta: Subida de los Ecos, Escalera de Vael y Paso de Ferrogris.
+**Pendiente de que el usuario lo apruebe** (o pida cambios).
