@@ -12,6 +12,7 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Block;
@@ -193,6 +194,16 @@ public final class GeneradorContinente extends ChunkGenerator {
     public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> conjuntos, RandomState randomState, long semilla) {
         // ninguna estructura de Minecraft (ni aldeas ni fortalezas): las nuestras iran aparte
         return ChunkGeneratorStructureState.createForFlat(randomState, semilla, biomeSource, Stream.empty());
+    }
+
+    /** La vegetacion (parte 9b): los arboles y las plantas de cada region ({@link Vegetacion}). */
+    @Override
+    public void applyBiomeDecoration(WorldGenLevel nivel, ChunkAccess chunk, StructureManager structures) {
+        try {
+            Vegetacion.decorar(nivel, chunk);
+        } catch (Throwable t) {
+            DarkCraftMod.LOGGER.error("[mapa] la vegetacion del chunk {} ha fallado", chunk.getPos(), t);
+        }
     }
 
     @Override

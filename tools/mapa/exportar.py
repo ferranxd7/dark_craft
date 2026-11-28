@@ -246,7 +246,17 @@ def escribir_datos():
         es["biome.darkcraft." + b["id"]] = b["nombre"]
         en["biome.darkcraft." + b["id"]] = b["en"]
         biomas.append(b["id"])
-    _j(os.path.join(DATA, "darkcraft", "dimension_type", "tierras_veladas.json"), {
+    # el tipo de dimension del mundo de siempre (minecraft:overworld), cambiado: de -64 a 2.031 y con nuestro cielo. Se cambia
+    # el de Minecraft en vez de hacer uno nuevo porque con uno nuevo el juego tiene el mundo por "experimental" y pregunta
+    # antes de abrirlo
+    vieja = os.path.join(DATA, "darkcraft", "dimension_type", "tierras_veladas.json")
+    if os.path.exists(vieja):
+        os.remove(vieja)
+        try:
+            os.rmdir(os.path.dirname(vieja))
+        except OSError:
+            pass
+    _j(os.path.join(DATA, "minecraft", "dimension_type", "overworld.json"), {
         "ultrawarm": False, "natural": True, "piglin_safe": False, "respawn_anchor_works": False, "bed_works": True,
         "has_raids": True, "has_skylight": True, "has_ceiling": False, "coordinate_scale": 1.0, "ambient_light": 0.0,
         "logical_height": ALTO, "effects": "darkcraft:tierras_veladas", "infiniburn": "#minecraft:infiniburn_overworld",
@@ -254,7 +264,7 @@ def escribir_datos():
             "min_inclusive": 0, "max_inclusive": 7}}, "monster_spawn_block_light_limit": 0})
     # el mundo por defecto: el continente (el Nether y el End, como siempre: no se llega a ellos)
     _j(os.path.join(DATA, "minecraft", "worldgen", "world_preset", "normal.json"), {"dimensions": {
-        "minecraft:overworld": {"type": "darkcraft:tierras_veladas", "generator": {
+        "minecraft:overworld": {"type": "minecraft:overworld", "generator": {
             "type": "darkcraft:continente", "biome_source": {"type": "darkcraft:regiones"}}},
         "minecraft:the_nether": {"type": "minecraft:the_nether", "generator": {
             "type": "minecraft:noise", "settings": "minecraft:nether",

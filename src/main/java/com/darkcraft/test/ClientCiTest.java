@@ -88,6 +88,14 @@ public final class ClientCiTest {
                     log("Pantalla de titulo: abriendo el mundo 'darkcraft'");
                     lejaniaAlEmpezar();
                     mc.createWorldOpenFlows().loadLevel(mc.screen, "darkcraft");
+                } else if (loading && mc.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen cs && ticks % 40 == 0) {
+                    // por si el juego pregunta algo al abrir el mundo (los ajustes "experimentales"): si
+                    for (net.minecraft.client.gui.components.events.GuiEventListener l : cs.children())
+                        if (l instanceof net.minecraft.client.gui.components.Button b) {
+                            log("pregunta al abrir el mundo (" + cs.getTitle().getString() + "): se pulsa '" + b.getMessage().getString() + "'");
+                            b.onPress();
+                            break;
+                        }
                 } else if (ticks % 200 == 0) {
                     log("esperando... pantalla=" + (mc.screen == null ? "ninguna" : mc.screen.getClass().getName()));
                 }

@@ -98,15 +98,16 @@ public final class CiTest {
         for (Object[] s : SITIOS) {
             int x = (Integer) s[1], z = (Integer) s[2];
             com.darkcraft.mapa.Terreno.Columna c = T.columna(x, z);
-            int arriba = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
-            net.minecraft.world.level.block.state.BlockState st = lvl.getBlockState(new net.minecraft.core.BlockPos(x, arriba, z));
-            String bioma = lvl.getBiome(new net.minecraft.core.BlockPos(x, arriba + 1, z)).unwrapKey().map(k -> k.location().getPath()).orElse("?");
+            // lo que hay en el mundo en la altura del suelo del generador (encima puede haber un arbol)
+            net.minecraft.world.level.block.state.BlockState st = lvl.getBlockState(new net.minecraft.core.BlockPos(x, c.yTop, z));
+            String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();
+            int arriba = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+            String bioma = lvl.getBiome(new net.minecraft.core.BlockPos(x, c.yTop + 1, z)).unwrapKey().map(k -> k.location().getPath()).orElse("?");
             biomas.merge(bioma, 1, Integer::sum);
-            boolean bien = arriba == c.yTop;
+            boolean bien = id.equals(com.darkcraft.mapa.Terreno.MATERIALES[c.arriba]);
             if (!bien) malos++;
-            log.println("  " + s[0] + " (" + x + ", " + z + "): " + T.describir(x, z) + " | en el mundo: suelo " + (arriba + 1) + " "
-                    + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath() + ", bioma " + bioma
-                    + (bien ? "" : "  <-- NO CASA"));
+            log.println("  " + s[0] + " (" + x + ", " + z + "): " + T.describir(x, z) + " | en el mundo: " + id + " a " + c.yTop
+                    + ", lo mas alto a " + arriba + ", bioma " + bioma + (bien ? "" : "  <-- NO CASA"));
         }
         log.println("Mapa 9a: sitios que no casan con el generador: " + malos + "; biomas " + biomas);
         t0 = System.nanoTime();

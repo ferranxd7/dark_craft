@@ -497,8 +497,10 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   el arbol como dibujo a su distancia). El dibujo se le enseno al usuario el 28-11-2026 para que lo apruebe (`PLAN.md`);
   el dibujo y las vistas estan en `docs/mapa/` (para darle el enlace de descarga: se vuelven a sacar con los scripts).
 - **El generador del terreno (parte 9a)**: el mundo por defecto (`data/minecraft/worldgen/world_preset/normal.json`, el
-  unico en la pantalla de crear un mundo: "Tierras Veladas") es el continente: tipo de dimension
-  `darkcraft:tierras_veladas` (de -64 a 2.031, nubes a 600: `client/mapa/EfectosTierras`), generador
+  unico en la pantalla de crear un mundo: "Tierras Veladas") es el continente: el tipo de dimension del juego
+  `minecraft:overworld` cambiado (de -64 a 2.031, con los efectos `darkcraft:tierras_veladas`, nubes a 600:
+  `client/mapa/EfectosTierras`; **no uno nuevo**: con un tipo nuevo el juego tiene el mundo por "experimental" y pregunta
+  antes de abrirlo —la prueba del cliente se quedaba ahi—), generador
   `darkcraft:continente` (`mapa/GeneradorContinente`) y biomas `darkcraft:regiones` (`mapa/FuenteRegiones`: uno por region,
   `mar` y `dientes`, con el color de su cielo, niebla y agua). `python3 tools/mapa/exportar.py` saca de `continente.py` (con
   `cauces=False`: el cauce lo talla el juego) los mapas (`src/main/resources/darkcraft/mapa/continente.bin`, 4 MB: la altura
@@ -528,9 +530,11 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
 ## Compilar, probar y publicar
 
 - La CI (`.github/workflows/build.yml`) compila, mete Distant Horizons, Oculus y Embeddium en el jar, prueba un servidor
-  real (`CiTest`: un mundo **plano**; linea `Bloques 8b: ...` y "OK" al final de `informe.txt`) y un cliente
-  (`ClientCiTest`, el juego de verdad con portablemc: abre ese mundo, monta el muestrario en lo alto y saca las capturas
-  `cliente_bq..`; informe `informe_cliente.txt`) y sube una release `build-N`. Con `[publicar]` en el mensaje del commit
+  real (`CiTest`: un mundo del continente desde la parte 9a —antes, plano—; lineas `Bloques 8b: ...` y `Mapa 9a: ...` y
+  "OK" al final de `informe.txt`) y un cliente (`ClientCiTest`, el juego de verdad con portablemc: abre ese mundo, monta el
+  muestrario en lo alto, en el mar, saca las capturas `cliente_bq..` y recorre los miradores, `cliente_mapa..`; informe
+  `informe_cliente.txt`) y sube una release `build-N`. La prueba del cliente tarda mas con el terreno (con el juego por
+  software, a pocos fotogramas por segundo, los ticks van mas despacio). Con `[publicar]` en el mensaje del commit
   es la *latest* (la que instala el usuario); sin el es "en desarrollo". Tambien se puede lanzar a mano en una rama:
   `gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA`. **Que una ejecucion salga "success" no basta**:
   mirar los informes (bajar la release y leer `vanilla_informe.txt`, `informe_cliente.txt` y las capturas).

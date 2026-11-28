@@ -93,6 +93,19 @@ public final class Ruido {
         return suma / total;
     }
 
+    /** Lomos (0-1): crestas redondeadas (1 - |ruido|), sin las agujas de {@link #crestas}. */
+    public double lomos(double x, double z, double onda, int octavas) {
+        double suma = 0, amp = 1, total = 0, f = 1.0 / onda;
+        for (int o = 0; o < octavas; o++) {
+            double v = 1 - Math.abs(en(x * f, z * f));
+            suma += amp * v * v;
+            total += amp;
+            amp *= 0.45;
+            f *= 2.11;
+        }
+        return suma / total;
+    }
+
     private static int floor(double v) {
         int i = (int) v;
         return v < i ? i - 1 : i;

@@ -57,7 +57,7 @@ public final class Terreno {
             "volcan", "dunas", "gargantas", "tundra", "agujas", "cienaga", "montanas"};
     /** El detalle de cada relieve: ruido (bloques) y crestas (bloques por unidad de pendiente). */
     private static final double[] RUGOSO = {3.0, 2.5, 3.0, 2.2, 3.2, 4.0, 2.2, 3.5, 1.2, 2.0, 2.2, 3.0, 1.0, 6.0};
-    private static final double[] CRESTA = {5, 4, 8, 4, 10, 10, 4, 24, 2, 6, 5, 30, 1, 42};
+    private static final double[] CRESTA = {4, 3, 6, 3, 8, 8, 3, 16, 2, 5, 4, 22, 1, 20};
 
     private final Mapa m;
     private final Lineas rios, lavas;
@@ -312,8 +312,10 @@ public final class Terreno {
         }
         k *= subidas(x, z);
         double s = Math.min(sBase, 1.8);
-        double d = rug * rDet.fbm(x, z, 56, 3) + cresta * s * (rCr.crestas(x, z, 110, 3) - 0.42)
+        double d = rug * rDet.fbm(x, z, 56, 3) + cresta * s * (rCr.lomos(x, z, 150, 3) - 0.4)
                 + 0.7 * rMic.en(x / 9.0, z / 9.0);
+        // las cimas mas altas (el diseno las aplasta hacia 1.880): picos encima, para que no queden planas
+        if (hb > 1400) d += suave(1400, 1800, hb) * 60 * (rCr.lomos(x + 911, z - 377, 260, 2) - 0.45);
         if (wDunas > 0) {
             double u = (x * 0.8 + z * 0.6) / 70.0 + 1.5 * rDuna.en(x / 300.0, z / 300.0);
             double duna = Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * u), 2);
@@ -614,8 +616,10 @@ public final class Terreno {
             double sobre = alto - lineaNieve;
             if (sobre > 0) {
                 if (pend > 1.25 || expuesto > 6) {
-                    arriba = r == iEscarcha ? ROCA_HELADA : (par > 0.2 ? ROCA_HELADA : roca);
-                    if (pend < 1.7 && sobre > 120) arriba = NEVIZA;
+                    // lo empinado: la nieve se queda donde no es muy empinado (y mas cuanto mas arriba)
+                    double queda = 0.5 * par + (2.4 - pend) + Math.min(1, sobre / 300.0) * 0.5 - 0.7;
+                    if (pend < 2.6 && expuesto < 14 && queda > 0) arriba = queda > 0.35 ? NIEVE : NEVIZA;
+                    else arriba = r == iEscarcha ? ROCA_HELADA : (par > 0.2 ? ROCA_HELADA : roca);
                 } else if (r == iEscarcha && sobre < 99999) {
                     arriba = par2 > 0.25 ? NEVIZA : (par > 0.4 ? HIERBA_TUNDRA : HIERBA_NEVADA);
                     suelo = TIERRA_HELADA;

@@ -1,0 +1,601 @@
+package com.darkcraft.mapa;
+
+import com.darkcraft.bloques.Bloques;
+import com.darkcraft.bloques.Colgante;
+import com.darkcraft.bloques.Rama;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.VineBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.SplittableRandom;
+
+/**
+ * La vegetacion de las Tierras Veladas (fase 2, parte 9b): los arboles de cada region hechos con las piezas de la fase 1
+ * (troncos, cortezas, ramas de tres gruesos, hojas y racimos, lo que cuelga, la hojarasca), de tres tamanos (normales de
+ * 8-15, grandes de 20-40 y gigantes de 60-100 en Hondaraiz), y las plantas, las flores y lo que flota en el agua. Lo llama el
+ * generador en la fase de las decoraciones ({@code applyBiomeDecoration}); todo sale de la posicion del chunk (el mismo en
+ * todos los mundos). Cada arbol lo pone el chunk de su tronco y solo escribe en los 3 x 3 chunks de alrededor.
+ */
+public final class Vegetacion {
+    private Vegetacion() {}
+
+    private static final Map<String, BlockState> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static BlockState b(String id) {
+        return CACHE.computeIfAbsent(id, k -> {
+            Block bl = Bloques.de(k);
+            if (bl == null) throw new IllegalStateException("falta el bloque " + k);
+            BlockState s = bl.defaultBlockState();
+            if (s.hasProperty(LeavesBlock.PERSISTENT)) s = s.setValue(LeavesBlock.PERSISTENT, true);
+            return s;
+        });
+    }
+
+    // ------------------------------------------------------------------ donde se puede escribir
+
+    /** Lo que se pone de un arbol: solo en los 3 x 3 chunks de alrededor y sin pisar el terreno. */
+    static final class Lienzo {
+        final WorldGenLevel n;
+        final int minX, maxX, minZ, maxZ;
+        final List<BlockPos> ramas = new ArrayList<>();
+        final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+
+        Lienzo(WorldGenLevel n, int cx, int cz) {
+            this.n = n;
+            minX = cx * 16 - 16;
+            maxX = cx * 16 + 31;
+            minZ = cz * 16 - 16;
+            maxZ = cz * 16 + 31;
+        }
+
+        boolean dentro(int x, int y, int z) {
+            return x >= minX && x <= maxX && z >= minZ && z <= maxZ && y > n.getMinBuildHeight() && y < n.getMaxBuildHeight();
+        }
+
+        /** modo 0: solo en el aire (o plantas); 1: tambien sobre hojas; 2: sobre cualquier cosa que no sea el suelo. */
+        boolean pon(int x, int y, int z, BlockState s, int modo) {
+            if (!dentro(x, y, z)) return false;
+            p.set(x, y, z);
+            BlockState a = n.getBlockState(p);
+            boolean libre = a.isAir() || a.getBlock() instanceof com.darkcraft.bloques.Planta || a.canBeReplaced();
+            if (!libre) {
+                if (modo == 0) return false;
+                boolean hojas = a.getBlock() instanceof LeavesBlock || a.getBlock() instanceof com.darkcraft.bloques.Racimo;
+                if (modo == 1 && !hojas) return false;
+                if (modo == 2 && !hojas && !(a.getBlock() instanceof Rama) && !a.is(net.minecraft.tags.BlockTags.LOGS)) return false;
+            }
+            n.setBlock(p, s, 2);
+            if (s.getBlock() instanceof Rama) ramas.add(p.immutable());
+            return true;
+        }
+
+        boolean aire(int x, int y, int z) {
+            if (!dentro(x, y, z)) return false;
+            return n.getBlockState(p.set(x, y, z)).isAir();
+        }
+
+        /** Las ramas, unidas entre si (y a troncos y hojas). */
+        void unir() {
+            for (BlockPos q : ramas) {
+                BlockState s = n.getBlockState(q);
+                if (s.getBlock() instanceof Rama r) n.setBlock(q, r.unida(n, q), 2);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ las especies
+
+    /** Una especie: sus piezas (sufijo de los ids) y como es su copa. */
+    record Especie(String sp, String hojas, String racimo, String hojarasca, String colgante, boolean sinHojas) {}
+
+    static final Especie ROBLE = new Especie("roble", "hojas_roble", "racimo_roble", "hojarasca_roble", null, false);
+    static final Especie OTONO = new Especie("roble", "hojas_otono", "racimo_otono", "hojarasca_roble", null, false);
+    static final Especie FRESNO = new Especie("ceniza", "hojas_ceniza", "racimo_ceniza", "hojarasca_ceniza", null, false);
+    static final Especie MUERTO = new Especie("muerto", null, null, null, null, true);
+    static final Especie CIPRES = new Especie("pantano", "hojas_pantano", "racimo_pantano", null, "musgo_colgante", false);
+    static final Especie SANGUINO = new Especie("sangre", "hojas_sangre", "racimo_sangre", "hojarasca_sangre", null, false);
+    static final Especie PINO = new Especie("pino", "hojas_pino", "racimo_pino", "pinocha", null, false);
+    static final Especie PINO_NEVADO = new Especie("pino", "hojas_pino_nevado", "racimo_pino_nevado", "pinocha", null, false);
+    static final Especie SAUCE = new Especie("sauce", "hojas_sauce", "racimo_sauce", "hojarasca_sauce", "lloros_sauce", false);
+    static final Especie ALAMO = new Especie("alamo", "hojas_alamo", "racimo_alamo", "hojarasca_alamo", null, false);
+    static final Especie PENUMBRA = new Especie("penumbra", "hojas_penumbra", "racimo_penumbra", "hojarasca_penumbra", null, false);
+    static final Especie PETRIFICADO = new Especie("petrificado", null, null, null, null, true);
+    static final Especie ANCIANO = new Especie("anciano", "hojas_anciano", "racimo_anciano", "hojarasca_roble", "musgo_colgante", false);
+
+    // ------------------------------------------------------------------ las piezas de un arbol
+
+    static BlockState tronco(Especie e, Direction.Axis eje) {
+        return b("tronco_" + e.sp()).setValue(RotatedPillarBlock.AXIS, eje);
+    }
+
+    /** Una linea de rama (de p0 a p1) de un grueso: 0 ramita, 1 rama, 2 rama gruesa, 3 tronco, 4 corteza de 3 x 3. */
+    static void rama(Lienzo L, Especie e, double x0, double y0, double z0, double x1, double y1, double z1, int grueso) {
+        double dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
+        int pasos = (int) Math.ceil(Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz)))) + 1;
+        Direction.Axis eje = Math.abs(dy) >= Math.max(Math.abs(dx), Math.abs(dz)) ? Direction.Axis.Y
+                : (Math.abs(dx) > Math.abs(dz) ? Direction.Axis.X : Direction.Axis.Z);
+        int ux = Integer.MIN_VALUE, uy = 0, uz = 0;
+        for (int i = 0; i <= pasos; i++) {
+            double t = (double) i / pasos;
+            int x = (int) Math.floor(x0 + dx * t + 0.5), y = (int) Math.floor(y0 + dy * t + 0.5), z = (int) Math.floor(z0 + dz * t + 0.5);
+            if (x == ux && y == uy && z == uz) continue;
+            // sin saltos en diagonal: las piezas se tocan por una cara
+            if (ux != Integer.MIN_VALUE) {
+                if (x != ux && (y != uy || z != uz)) pieza(L, e, x, uy, uz, grueso, eje);
+                if (z != uz && y != uy) pieza(L, e, x, uy, z, grueso, eje);
+            }
+            pieza(L, e, x, y, z, grueso, eje);
+            ux = x;
+            uy = y;
+            uz = z;
+        }
+    }
+
+    private static void pieza(Lienzo L, Especie e, int x, int y, int z, int grueso, Direction.Axis eje) {
+        switch (grueso) {
+            case 0 -> L.pon(x, y, z, b("ramita_" + e.sp()), 1);
+            case 1 -> L.pon(x, y, z, b("rama_" + e.sp()), 1);
+            case 2 -> L.pon(x, y, z, b("rama_gruesa_" + e.sp()), 1);
+            case 3 -> L.pon(x, y, z, tronco(e, eje), 2);
+            default -> {
+                BlockState c = b("corteza_" + e.sp());
+                for (int a = -1; a <= 1; a++)
+                    for (int bb = -1; bb <= 1; bb++) {
+                        if (eje == Direction.Axis.Y) L.pon(x + a, y, z + bb, c, 2);
+                        else if (eje == Direction.Axis.X) L.pon(x, y + a, z + bb, c, 2);
+                        else L.pon(x + a, y + bb, z, c, 2);
+                    }
+            }
+        }
+    }
+
+    /** Una masa de hojas (un elipsoide con huecos y racimos en el borde). */
+    static void copa(Lienzo L, Especie e, SplittableRandom r, double cx, double cy, double cz, double rx, double ry, double rz) {
+        if (e.sinHojas()) return;
+        BlockState h = b(e.hojas()), k = b(e.racimo());
+        int ix = (int) Math.ceil(rx + 1), iy = (int) Math.ceil(ry + 1), iz = (int) Math.ceil(rz + 1);
+        long sal = r.nextLong();
+        for (int dx = -ix; dx <= ix; dx++)
+            for (int dy = -iy; dy <= iy; dy++)
+                for (int dz = -iz; dz <= iz; dz++) {
+                    int x = (int) Math.floor(cx) + dx, y = (int) Math.floor(cy) + dy, z = (int) Math.floor(cz) + dz;
+                    double ex = (x + 0.5 - cx) / rx, ey = (y + 0.5 - cy) / ry, ez = (z + 0.5 - cz) / rz;
+                    double d = ex * ex + ey * ey + ez * ez;
+                    double az = Terreno.azar(x, y, z, (int) sal);
+                    if (d <= 0.72 || d <= 1.0 && az > 0.18) L.pon(x, y, z, h, 0);
+                    else if (d <= 1.4 && ey > -0.6 && az > 0.62) L.pon(x, y, z, k, 0);
+                }
+    }
+
+    /** Lo que cuelga bajo la copa (musgo, ramas de sauce...). */
+    static void colgantes(Lienzo L, Especie e, SplittableRandom r, int cx, int cy, int cz, int radio, int cuantos, int largoMax) {
+        if (e.colgante() == null) return;
+        BlockState c = b(e.colgante());
+        for (int i = 0; i < cuantos; i++) {
+            double a = r.nextDouble() * Math.PI * 2, d = radio * (0.45 + 0.55 * Math.sqrt(r.nextDouble()));
+            int x = cx + (int) Math.round(Math.cos(a) * d), z = cz + (int) Math.round(Math.sin(a) * d);
+            int y = cy + 2;
+            while (y > cy - radio - 4 && L.aire(x, y, z)) y--;
+            if (L.aire(x, y, z) || !L.aire(x, y - 1, z)) continue;
+            int largo = 2 + r.nextInt(Math.max(1, largoMax - 1));
+            for (int k = 1; k <= largo; k++) {
+                if (!L.aire(x, y - k, z) || !L.aire(x, y - k - 1, z) && k < largo) {
+                    L.pon(x, y - k, z, c.setValue(Colgante.PUNTA, true), 0);
+                    break;
+                }
+                L.pon(x, y - k, z, c.setValue(Colgante.PUNTA, k == largo), 0);
+            }
+        }
+    }
+
+    /** Hojarasca alrededor (sobre la hierba). */
+    static void hojarasca(Lienzo L, Especie e, SplittableRandom r, int x0, int y0, int z0, int radio, Terreno.Columna[] cols, int cx, int cz) {
+        if (e.hojarasca() == null) return;
+        BlockState h = b(e.hojarasca());
+        for (int dx = -radio; dx <= radio; dx++)
+            for (int dz = -radio; dz <= radio; dz++) {
+                if (dx * dx + dz * dz > radio * radio || r.nextDouble() < 0.45) continue;
+                int x = x0 + dx, z = z0 + dz;
+                for (int dy = 3; dy >= -4; dy--) {
+                    int y = y0 + dy;
+                    if (!L.dentro(x, y, z)) break;
+                    BlockState s = L.n.getBlockState(L.p.set(x, y - 1, z));
+                    if (s.is(net.minecraft.tags.BlockTags.DIRT) && L.aire(x, y, z)) {
+                        L.pon(x, y, z, h, 0);
+                        break;
+                    }
+                }
+            }
+    }
+
+    // ------------------------------------------------------------------ los arboles
+
+    /** Un arbol de copa redonda (roble, fresno, sanguino, penumbra, alamo): tronco, ramas y masas de hojas en sus puntas. */
+    static void redondo(Lienzo L, Especie e, SplittableRandom r, int x, int y, int z, int alto, double ancho, double estrecho) {
+        int fuste = (int) Math.round(alto * (0.45 + 0.15 * r.nextDouble()));
+        boolean doble = alto >= 18;
+        for (int dy = 0; dy < fuste + 2; dy++) {
+            L.pon(x, y + dy, z, tronco(e, Direction.Axis.Y), 2);
+            if (doble) {
+                L.pon(x + 1, y + dy, z, tronco(e, Direction.Axis.Y), 2);
+                L.pon(x, y + dy, z + 1, tronco(e, Direction.Axis.Y), 2);
+                L.pon(x + 1, y + dy, z + 1, tronco(e, Direction.Axis.Y), 2);
+            }
+        }
+        if (doble) raices(L, e, x, y, z, 2, 2 + alto / 12);
+        double cx = x + (doble ? 1 : 0.5), cz = z + (doble ? 1 : 0.5);
+        int nRamas = 3 + r.nextInt(3) + alto / 10;
+        double radio = Math.max(2.5, alto * 0.22 * ancho);
+        double copaAlto = Math.max(2.2, alto * 0.17 * (estrecho > 0 ? estrecho : 1));
+        for (int i = 0; i < nRamas; i++) {
+            double a = (i + r.nextDouble() * 0.7) / nRamas * Math.PI * 2;
+            double sale = fuste * (0.75 + 0.25 * r.nextDouble());
+            double largo = radio * (0.55 + 0.45 * r.nextDouble());
+            double sube = alto * (0.15 + 0.25 * r.nextDouble());
+            double ex = cx + Math.cos(a) * largo, ez = cz + Math.sin(a) * largo, ey = y + sale + sube;
+            int g = doble ? 3 : 2;
+            double mx = cx + Math.cos(a) * largo * 0.5, mz = cz + Math.sin(a) * largo * 0.5, my = y + sale + sube * 0.55;
+            rama(L, e, cx, y + sale, cz, mx, my, mz, g);
+            rama(L, e, mx, my, mz, ex, ey, ez, Math.max(1, g - 1));
+            rama(L, e, ex, ey, ez, ex + Math.cos(a + 0.6) * 1.5, ey + 1, ez + Math.sin(a + 0.6) * 1.5, 0);
+            copa(L, e, r, ex, ey + 0.5, ez, radio * (0.45 + 0.2 * r.nextDouble()), copaAlto, radio * (0.45 + 0.2 * r.nextDouble()));
+        }
+        // la copa de arriba
+        rama(L, e, cx, y + fuste, cz, cx, y + alto - copaAlto * 0.6, cz, doble ? 3 : 2);
+        copa(L, e, r, cx, y + alto - copaAlto * 0.8, cz, radio * 0.75, copaAlto * 1.1, radio * 0.75);
+        colgantes(L, e, r, (int) cx, (int) (y + alto - copaAlto), (int) cz, (int) radio, 6 + alto / 3, 4 + alto / 6);
+    }
+
+    /** Raices: escaleras y losas de corteza que bajan alrededor de la base. */
+    static void raices(Lienzo L, Especie e, int x, int y, int z, int lado, int largo) {
+        BlockState esc = b("corteza_" + e.sp() + "_escalera"), losa = b("corteza_" + e.sp() + "_losa"), c = b("corteza_" + e.sp());
+        Direction[] dirs = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        for (Direction d : dirs)
+            for (int k = 0; k < lado; k++) {
+                // de cada lado, raices en la mitad de las columnas
+                if ((k + d.ordinal()) % 2 == 1 && lado > 2) continue;
+                int bx = x + (d == Direction.EAST ? lado : d == Direction.WEST ? -1 : k);
+                int bz = z + (d == Direction.SOUTH ? lado : d == Direction.NORTH ? -1 : k);
+                for (int i = 0; i < largo; i++) {
+                    int px = bx + d.getStepX() * i, pz = bz + d.getStepZ() * i;
+                    int alto = Math.max(0, largo - 2 - i);
+                    for (int dy = 0; dy < alto; dy++) L.pon(px, y + dy, pz, c, 0);
+                    if (i < largo - 1) L.pon(px, y + alto, pz, esc.setValue(StairBlock.FACING, d.getOpposite()), 0);
+                    else L.pon(px, y + alto, pz, losa, 0);
+                    // y hacia abajo, hasta el suelo
+                    for (int dy = -1; dy >= -4 && L.aire(px, y + dy, pz); dy--) L.pon(px, y + dy, pz, c, 0);
+                }
+            }
+    }
+
+    /** Un pino: tronco alto y pisos de agujas cada vez mas pequenos, con racimos en las puntas. */
+    static void pino(Lienzo L, Especie e, SplittableRandom r, int x, int y, int z, int alto) {
+        for (int dy = 0; dy < alto - 1; dy++) L.pon(x, y + dy, z, tronco(e, Direction.Axis.Y), 2);
+        int base = Math.max(2, alto / 4);
+        double r0 = Math.max(2, alto * 0.24);
+        BlockState h = b(e.hojas()), k = b(e.racimo());
+        for (int dy = base; dy <= alto; dy++) {
+            double t = (double) (dy - base) / (alto - base);
+            double rr = r0 * (1 - t) * (0.75 + 0.25 * (((dy - base) % 3 == 0) ? 1 : 0.55)) + 0.6;
+            int ir = (int) Math.ceil(rr);
+            for (int dx = -ir; dx <= ir; dx++)
+                for (int dz = -ir; dz <= ir; dz++) {
+                    double d = Math.sqrt(dx * dx + dz * dz);
+                    if (d <= rr - 0.4 && Terreno.azar(x + dx, y + dy, z + dz, 77) > 0.1) L.pon(x + dx, y + dy, z + dz, h, 0);
+                    else if (d <= rr + 0.6 && Terreno.azar(x + dx, y + dy, z + dz, 78) > 0.55) L.pon(x + dx, y + dy, z + dz, k, 0);
+                }
+            if ((dy - base) % 3 == 0 && rr > 2) {
+                // las ramas de este piso
+                for (int i = 0; i < 4; i++) {
+                    double a = i * Math.PI / 2 + r.nextDouble() * 0.5;
+                    rama(L, e, x + 0.5, y + dy, z + 0.5, x + 0.5 + Math.cos(a) * rr * 0.8, y + dy, z + 0.5 + Math.sin(a) * rr * 0.8, 1);
+                }
+            }
+        }
+        L.pon(x, y + alto, z, h, 0);
+        L.pon(x, y + alto + 1, z, k, 0);
+    }
+
+    /** Un sauce: tronco corto, copa ancha y baja y las ramas que lloran hasta casi el suelo. */
+    static void sauce(Lienzo L, Especie e, SplittableRandom r, int x, int y, int z, int alto) {
+        redondo(L, e, r, x, y, z, alto, 1.35, 0.8);
+        BlockState c = b("lloros_sauce");
+        double radio = Math.max(2.5, alto * 0.22 * 1.35);
+        for (int i = 0; i < 28; i++) {
+            double a = r.nextDouble() * Math.PI * 2, d = radio * (0.6 + 0.6 * r.nextDouble());
+            int px = x + (int) Math.round(Math.cos(a) * d), pz = z + (int) Math.round(Math.sin(a) * d);
+            int py = y + alto + 3;
+            while (py > y && L.aire(px, py, pz)) py--;
+            if (py <= y + 1) continue;
+            int largo = Math.min(py - y - 1, 3 + r.nextInt(Math.max(1, alto / 2)));
+            for (int k = 1; k <= largo; k++) {
+                if (!L.aire(px, py - k, pz)) break;
+                L.pon(px, py - k, pz, c.setValue(Colgante.PUNTA, k == largo || !L.aire(px, py - k - 1, pz)), 0);
+            }
+        }
+    }
+
+    /** Muerto o petrificado: tronco y ramas en zigzag, sin hojas. */
+    static void seco(Lienzo L, Especie e, SplittableRandom r, int x, int y, int z, int alto) {
+        int fuste = (int) (alto * 0.6);
+        for (int dy = 0; dy < fuste; dy++) L.pon(x, y + dy, z, tronco(e, Direction.Axis.Y), 2);
+        int n = 2 + r.nextInt(3);
+        for (int i = 0; i < n; i++) {
+            double a = r.nextDouble() * Math.PI * 2;
+            double px = x + 0.5, py = y + fuste * (0.5 + 0.5 * r.nextDouble()), pz = z + 0.5;
+            int g = 2;
+            for (int s = 0; s < 3; s++) {
+                double largo = 1.5 + r.nextDouble() * 2.5;
+                a += (r.nextDouble() - 0.5) * 1.2;
+                double qx = px + Math.cos(a) * largo, qz = pz + Math.sin(a) * largo, qy = py + 1 + r.nextDouble() * 2;
+                rama(L, e, px, py, pz, qx, qy, qz, g);
+                px = qx;
+                py = qy;
+                pz = qz;
+                g = Math.max(0, g - 1);
+            }
+        }
+    }
+
+    /** Un ciprés de la cienaga: tronco de 2 x 2 con raices, ramas y copa ancha y plana con musgo que cuelga. */
+    static void cipres(Lienzo L, Especie e, SplittableRandom r, int x, int y, int z, int alto) {
+        BlockState c = b("corteza_" + e.sp());
+        for (int dy = 0; dy < alto - 2; dy++)
+            for (int a = 0; a < 2; a++)
+                for (int bb = 0; bb < 2; bb++) L.pon(x + a, y + dy, z + bb, c, 2);
+        raices(L, e, x, y, z, 2, 3 + alto / 8);
+        double cx = x + 1, cz = z + 1;
+        double radio = Math.max(4, alto * 0.38);
+        for (int i = 0; i < 5; i++) {
+            double a = (i + r.nextDouble() * 0.6) / 5 * Math.PI * 2;
+            double sale = alto * (0.55 + 0.3 * r.nextDouble());
+            double ex = cx + Math.cos(a) * radio * 0.75, ez = cz + Math.sin(a) * radio * 0.75, ey = y + sale + 2;
+            rama(L, e, cx, y + sale, cz, ex, ey, ez, 2);
+            copa(L, e, r, ex, ey + 1, ez, radio * 0.5, 2.2, radio * 0.5);
+        }
+        copa(L, e, r, cx, y + alto - 1, cz, radio * 0.8, 2.6, radio * 0.8);
+        colgantes(L, e, r, (int) cx, y + alto, (int) cz, (int) radio, 14, 6);
+        Especie barba = new Especie(e.sp(), null, null, null, "barba_gris", true);
+        colgantes(L, barba, r, (int) cx, y + alto, (int) cz, (int) radio, 6, 5);
+    }
+
+    /** Un roble anciano gigante de Hondaraiz (60-100): tronco redondo y grueso, raices enormes, ramas de tronco y una copa
+     *  de muchas masas de hojas. Solo cerca del centro de su chunk (la copa cabe en los 3 x 3 de alrededor). */
+    static void gigante(Lienzo L, Especie e, SplittableRandom r, int x, int y, int z, int alto) {
+        BlockState c = b("corteza_" + e.sp());
+        int r0 = 3 + alto / 40;           // el radio del tronco abajo
+        int fuste = (int) (alto * 0.55);
+        for (int dy = -3; dy < fuste; dy++) {
+            double rr = r0 * (1 - 0.35 * Math.max(0, dy) / fuste) + (dy < 4 ? (4 - Math.max(0, dy)) * 0.5 : 0);
+            int ir = (int) Math.ceil(rr);
+            for (int dx = -ir; dx <= ir; dx++)
+                for (int dz = -ir; dz <= ir; dz++)
+                    if (dx * dx + dz * dz <= rr * rr + 0.5) L.pon(x + dx, y + dy, z + dz, c, 2);
+        }
+        // las raices: corteza que baja en rampa hacia fuera
+        int nr = 6 + r.nextInt(3);
+        for (int i = 0; i < nr; i++) {
+            double a = (i + r.nextDouble() * 0.5) / nr * Math.PI * 2;
+            double largo = r0 * 2.2 + r.nextDouble() * 4;
+            for (double d = r0 - 0.5; d < largo; d += 0.7) {
+                int px = x + (int) Math.round(Math.cos(a) * d), pz = z + (int) Math.round(Math.sin(a) * d);
+                int top = (int) Math.round((largo - d) * 0.8);
+                for (int dy = -3; dy <= top; dy++) L.pon(px, y + dy, pz, c, 0);
+            }
+        }
+        // las ramas grandes y su copa
+        double radio = Math.min(20, alto * 0.24);
+        int nRamas = 6 + r.nextInt(3);
+        for (int i = 0; i < nRamas; i++) {
+            double a = (i + r.nextDouble() * 0.6) / nRamas * Math.PI * 2;
+            double sale = fuste * (0.7 + 0.3 * r.nextDouble());
+            double largo = radio * (0.6 + 0.35 * r.nextDouble());
+            double sube = alto * (0.12 + 0.2 * r.nextDouble());
+            double ex = x + 0.5 + Math.cos(a) * largo, ez = z + 0.5 + Math.sin(a) * largo, ey = y + sale + sube;
+            double mx = x + 0.5 + Math.cos(a) * largo * 0.45, mz = z + 0.5 + Math.sin(a) * largo * 0.45, my = y + sale + sube * 0.5;
+            rama(L, e, x + 0.5, y + sale, z + 0.5, mx, my, mz, 4);
+            rama(L, e, mx, my, mz, ex, ey, ez, 3);
+            for (int k = 0; k < 3; k++) {
+                double b2 = a + (k - 1) * 0.7;
+                double fx = ex + Math.cos(b2) * 4, fz = ez + Math.sin(b2) * 4, fy = ey + 2 + r.nextDouble() * 2;
+                rama(L, e, ex, ey, ez, fx, fy, fz, 2);
+                copa(L, e, r, fx, fy + 1, fz, 4 + r.nextDouble() * 2, 3 + r.nextDouble(), 4 + r.nextDouble() * 2);
+            }
+            copa(L, e, r, ex, ey + 2, ez, 5 + r.nextDouble() * 2, 3.5, 5 + r.nextDouble() * 2);
+        }
+        rama(L, e, x + 0.5, y + fuste, z + 0.5, x + 0.5, y + alto - 8, z + 0.5, 4);
+        copa(L, e, r, x + 0.5, y + alto - 5, z + 0.5, radio * 0.55, 6, radio * 0.55);
+        colgantes(L, e, r, x, y + alto - 6, z, (int) radio, 40, 10);
+    }
+
+    /** Una seta gigante: pie y sombrero en cupula con las laminas debajo. */
+    static void seta(Lienzo L, SplittableRandom r, int x, int y, int z, int alto) {
+        BlockState pie = b("pie_seta"), som = b("sombrero_seta"), lam = b("laminas_seta");
+        for (int dy = 0; dy < alto; dy++) L.pon(x, y + dy, z, pie, 2);
+        int rr = 3 + alto / 4;
+        for (int dx = -rr; dx <= rr; dx++)
+            for (int dz = -rr; dz <= rr; dz++) {
+                double d = Math.sqrt(dx * dx + dz * dz) / rr;
+                if (d > 1.05) continue;
+                int sube = (int) Math.round((1 - d * d) * rr * 0.55);
+                for (int k = 0; k <= sube; k++) L.pon(x + dx, y + alto + k, z + dz, som, 2);
+                if (d > 0.25) L.pon(x + dx, y + alto - 1, z + dz, d > 0.92 ? som : lam, 0);
+            }
+    }
+
+    // ------------------------------------------------------------------ lo de cada region
+
+    /** Lo que crece en cada region: arboles (y su tamano), plantas y cuantos. */
+    private static String[] plantas(int region) {
+        switch (DatosContinente.REGIONES[region].id()) {
+            case "prados": return new String[]{"hierba_alta_verde", "hierba_alta_verde", "hierba_alta_verde", "flores_prado", "trebol", "espigas", "hierba_alta_palida"};
+            case "hondaraiz": return new String[]{"helecho", "helecho", "hierba_alta_verde", "hongos_rojos", "hongos_palidos", "helecho"};
+            case "ecos": return new String[]{"hierba_alta_palida", "hierba_alta_palida", "hierba_alta_marchita", "flores_ceniza"};
+            case "aurelia": return new String[]{"hierba_alta_verde", "hierba_alta_verde", "flores_azules", "trebol"};
+            case "sauceluto": return new String[]{"hierba_alta_verde", "hierba_alta_verde", "helecho", "flores_azules"};
+            case "cefiro": return new String[]{"hierba_costa", "hierba_costa", "hierba_alta_palida"};
+            case "altiplano": return new String[]{"hierba_alta_dorada", "hierba_alta_dorada", "hierba_alta_dorada", "flores_oro", "espigas"};
+            case "corazon": return new String[]{"hierba_alta_dorada", "flores_oro", "flores_oro"};
+            case "lithar": return new String[]{"hierba_alta_palida", "matorral_seco"};
+            case "fragua": return new String[]{"flores_ceniza"};
+            case "yermo": return new String[]{"matorral_seco", "flores_ceniza"};
+            case "ferrogris": return new String[]{"hierba_alta_marchita", "arbusto_tundra", "matorral_seco"};
+            case "cumbres": return new String[]{"arbusto_tundra", "hierba_alta_marchita"};
+            case "escarcha": return new String[]{"arbusto_tundra", "flores_azules"};
+            case "paramo": return new String[]{"hierba_alta_roja", "hierba_alta_roja", "flores_sangre", "hongos_carmesi"};
+            case "gargantas": return new String[]{"matorral_seco", "hierba_alta_marchita", "cardo"};
+            case "vael": return new String[]{"hierba_alta_penumbra", "helecho_penumbra", "hongos_luz", "flores_luna"};
+            case "cienaga": return new String[]{"juncos", "hongos_cienaga", "hierba_alta_verde"};
+            case "brezales": return new String[]{"brezo", "brezo", "aulaga", "espino", "hierba_alta_marchita"};
+            default: return new String[]{"hierba_alta_verde"};
+        }
+    }
+
+    private static double plantasDensidad(int region) {
+        switch (DatosContinente.REGIONES[region].id()) {
+            case "prados", "altiplano", "paramo", "brezales", "corazon": return 0.30;
+            case "hondaraiz", "vael", "sauceluto", "aurelia": return 0.22;
+            case "ecos", "cefiro", "cienaga", "gargantas", "ferrogris": return 0.12;
+            case "lithar", "escarcha", "cumbres": return 0.06;
+            default: return 0.02;
+        }
+    }
+
+    /** El chunk (cx, cz): sus arboles y sus plantas. */
+    public static void decorar(WorldGenLevel nivel, ChunkAccess chunk) {
+        int cx = chunk.getPos().x, cz = chunk.getPos().z;
+        Terreno T = Terreno.get();
+        Terreno.Columna[] cols = new Terreno.Columna[256];
+        T.chunk(cx, cz, cols);
+        SplittableRandom r = new SplittableRandom(cx * 341873128712L + cz * 132897987541L + 0x5EEDL);
+        Lienzo L = new Lienzo(nivel, cx, cz);
+        Ruido claros = CLAROS;
+        // 1) los arboles: unas cuantas tiradas por chunk segun cuanto bosque haya (con claros)
+        Terreno.Columna centro = cols[8 + 16 * 8];
+        int regionC = centro.region;
+        String idC = DatosContinente.REGIONES[regionC].id();
+        // el gigante de Hondaraiz: uno cada 3 x 3 chunks, en el centro del de en medio
+        if (idC.equals("hondaraiz") && Math.floorMod(cx, 3) == 1 && Math.floorMod(cz, 3) == 1 && r.nextDouble() < 0.75) {
+            int lx = 6 + r.nextInt(4), lz = 6 + r.nextInt(4);
+            Terreno.Columna c = cols[lx + 16 * lz];
+            if (sirve(c, 0.5)) gigante(L, ANCIANO, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 60 + r.nextInt(36));
+        }
+        double bosque = centro.bosque * (0.35 + 0.65 * Terreno.suave(-0.35, 0.25, claros.fbm(cx * 16, cz * 16, 260, 2)));
+        int tiradas = (int) Math.round(bosque * 7 + r.nextDouble() * 0.6);
+        for (int i = 0; i < tiradas; i++) {
+            int lx = 1 + r.nextInt(14), lz = 1 + r.nextInt(14);
+            Terreno.Columna c = cols[lx + 16 * lz];
+            if (!sirve(c, 0.7)) continue;
+            int x = cx * 16 + lx, z = cz * 16 + lz, y = c.yTop + 1;
+            if (!L.aire(x, y, z) || !L.aire(x, y + 1, z)) continue;
+            arbol(L, r, c, x, y, z);
+        }
+        // las setas gigantes de la cienaga (y alguna en Vael)
+        if ((idC.equals("cienaga") || idC.equals("vael")) && r.nextDouble() < (idC.equals("cienaga") ? 0.12 : 0.05)) {
+            int lx = 3 + r.nextInt(10), lz = 3 + r.nextInt(10);
+            Terreno.Columna c = cols[lx + 16 * lz];
+            if (sirve(c, 0.5)) seta(L, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 6 + r.nextInt(9));
+        }
+        // 2) las plantas y lo que flota en el agua
+        for (int k = 0; k < 256; k++) {
+            Terreno.Columna c = cols[k];
+            int x = cx * 16 + (k & 15), z = cz * 16 + (k >> 4);
+            if (c.agua > c.yTop + 1) {
+                int prof = c.agua - c.yTop - 1;
+                if (c.helada || c.bioma == Terreno.BIOMA_MAR || c.cauce || prof > 4) continue;
+                String id = DatosContinente.REGIONES[c.region].id();
+                double p = id.equals("cienaga") ? 0.16 : (id.equals("sauceluto") || id.equals("aurelia") || id.equals("hondaraiz") ? 0.05 : 0.0);
+                if (p > 0 && r.nextDouble() < p && L.aire(x, c.agua, z)) {
+                    double u = r.nextDouble();
+                    String f = id.equals("cienaga") && u < 0.55 ? "lenteja_agua" : (u < 0.85 ? "nenufares" : "nenufares_flor");
+                    L.pon(x, c.agua, z, b(f), 0);
+                }
+                continue;
+            }
+            if (c.encima != Terreno.AIRE || !hierba(c.arriba)) continue;
+            double p = plantasDensidad(c.region) * (0.6 + 0.8 * Terreno.suave(-0.5, 0.5, PARCHES.fbm(x, z, 40, 2)));
+            if (r.nextDouble() >= p) continue;
+            int y = c.yTop + 1;
+            if (!L.aire(x, y, z)) continue;
+            String[] ps = plantas(c.region);
+            // las orillas: juncos y eneas
+            String id = c.orilla && r.nextDouble() < 0.6 ? (r.nextDouble() < 0.5 ? "juncos" : "eneas") : ps[r.nextInt(ps.length)];
+            L.pon(x, y, z, b(id), 0);
+        }
+        L.unir();
+    }
+
+    private static final Ruido CLAROS = new Ruido(9201), PARCHES = new Ruido(9202);
+
+    /** Si en la columna puede crecer algo: suelo de tierra o hierba, sin agua, sin nieve encima y no muy empinado. */
+    private static boolean sirve(Terreno.Columna c, double pendiente) {
+        return c.agua <= c.yTop + 1 && c.lava <= c.yTop + 1 && c.encima == Terreno.AIRE && c.pendiente < pendiente
+                && (hierba(c.arriba) || c.arriba == Terreno.TIERRA || c.arriba == Terreno.PEDREGAL || c.arriba == Terreno.CENIZA
+                || c.arriba == Terreno.CENIZA_VOLCANICA || c.arriba == Terreno.NIEVE || c.arriba == Terreno.NEVIZA
+                || c.arriba == Terreno.BARRO || c.arriba == Terreno.LODO || c.arriba == Terreno.TURBA || c.arriba == Terreno.GRAVA
+                || c.arriba == Terreno.ARCILLA_OCRE || c.arriba == Terreno.TIERRA_ROJA);
+    }
+
+    private static boolean hierba(int m) {
+        return m >= Terreno.HIERBA_PALIDA && m <= Terreno.HIERBA_SALINA || m == Terreno.MUSGO || m == Terreno.TIERRA_UMBRIA;
+    }
+
+    /** El arbol que toca en esa columna (por su region) y de que tamano. */
+    private static void arbol(Lienzo L, SplittableRandom r, Terreno.Columna c, int x, int y, int z) {
+        String id = DatosContinente.REGIONES[c.region].id();
+        double u = r.nextDouble();
+        boolean grande = u < 0.12;
+        int normal = 8 + r.nextInt(8), alto = grande ? 20 + r.nextInt(16) : normal;
+        switch (id) {
+            case "prados" -> redondo(L, u < 0.7 ? ROBLE : FRESNO, r, x, y, z, alto, 1.0, 1.0);
+            case "hondaraiz" -> redondo(L, u < 0.25 ? ANCIANO : ROBLE, r, x, y, z, grande ? alto + 6 : alto + 2, 1.0, 1.1);
+            case "ecos", "brezales", "gargantas" -> {
+                if (u < 0.5) seco(L, MUERTO, r, x, y, z, normal);
+                else redondo(L, ROBLE, r, x, y, z, normal, 0.9, 1.0);
+            }
+            case "aurelia" -> {
+                if (c.orilla || u < 0.25) sauce(L, SAUCE, r, x, y, z, 7 + r.nextInt(5));
+                else redondo(L, FRESNO, r, x, y, z, alto, 1.0, 1.0);
+            }
+            case "sauceluto" -> {
+                if (u < 0.65) sauce(L, SAUCE, r, x, y, z, 7 + r.nextInt(6));
+                else redondo(L, ROBLE, r, x, y, z, normal, 1.0, 1.0);
+            }
+            case "cefiro", "ferrogris" -> pino(L, c.yTop > 950 ? PINO_NEVADO : PINO, r, x, y, z, 10 + r.nextInt(12));
+            case "cumbres", "escarcha", "dientes" -> pino(L, PINO_NEVADO, r, x, y, z, 9 + r.nextInt(10));
+            case "altiplano" -> {
+                if (u < 0.55) redondo(L, ALAMO, r, x, y, z, 12 + r.nextInt(8), 0.55, 1.6);
+                else redondo(L, OTONO, r, x, y, z, alto, 1.0, 1.0);
+            }
+            case "lithar" -> seco(L, PETRIFICADO, r, x, y, z, 10 + r.nextInt(10));
+            case "fragua", "yermo" -> seco(L, MUERTO, r, x, y, z, 6 + r.nextInt(6));
+            case "paramo" -> redondo(L, SANGUINO, r, x, y, z, normal, 1.0, 1.0);
+            case "vael" -> redondo(L, PENUMBRA, r, x, y, z, grande ? alto : normal + 2, 1.0, 1.1);
+            case "cienaga" -> cipres(L, CIPRES, r, x, y, z, grande ? 22 + r.nextInt(14) : 10 + r.nextInt(6));
+            default -> {
+            }
+        }
+        // la hojarasca alrededor
+        Especie e = switch (id) {
+            case "prados", "hondaraiz", "ecos", "brezales" -> ROBLE;
+            case "aurelia" -> FRESNO;
+            case "sauceluto" -> SAUCE;
+            case "altiplano" -> ALAMO;
+            case "paramo" -> SANGUINO;
+            case "vael" -> PENUMBRA;
+            case "cefiro", "ferrogris", "cumbres", "escarcha" -> PINO;
+            default -> null;
+        };
+        if (e != null) hojarasca(L, e, r, x, y, z, 3 + alto / 6, null, 0, 0);
+    }
+}
