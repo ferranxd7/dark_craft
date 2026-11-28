@@ -6,8 +6,8 @@ personajes, las misiones** y lo demas. Se guardan los bloques y lo que se hablo 
 
 ## Las respuestas para empezar (28-11-2026, 56 preguntas; en blanco = lo decido yo o se vera mas adelante)
 
-- GitHub: el usuario borra el repositorio y crea uno vacio con el mismo nombre (`ciudadela-gotica`, publico); se sube
-  con un historial nuevo (sin nada de antes).
+- GitHub: el usuario borro el repositorio viejo (`ciudadela-gotica`) y creo uno vacio, **`ferranxd7/dark_craft`**; se
+  sube con un historial nuevo (sin nada de antes).
 - **Historia: una nueva al estilo Elden Ring** (inventada; nada de la de antes). Nombre: **Dark Craft**. Forge
   **1.20.1**. Distant Horizons y shaders: **los dos**.
 - Orden: **primero los bloques que faltan**, despues el mapa. Publicar ya una version solo con los bloques: **si**.

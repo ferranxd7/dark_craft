@@ -24,7 +24,7 @@ import zipfile
 
 JAR, LISTA, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 AQUI = os.path.dirname(os.path.abspath(__file__))
-H = {"User-Agent": "ferranxd7/ciudadela-gotica (Dark Craft CI)"}
+H = {"User-Agent": "ferranxd7/dark_craft (Dark Craft CI)"}
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -80,7 +80,7 @@ creditos += [
     "Van en META-INF/jarjar/ y Forge los carga como mods normales (jar-in-jar). Los tres son software libre con la",
     "licencia GNU LGPL-3.0 (en META-INF/darkcraft/LGPL-3.0.txt, que remite a la GNU GPL-3.0: GPL-3.0.txt). Su codigo",
     "fuente, en las direcciones de abajo (version exacta indicada); si alguna deja de funcionar, se puede pedir en las",
-    "issues de https://github.com/ferranxd7/ciudadela-gotica. Cada uno se puede cambiar por otra version: cambia su jar",
+    "issues de https://github.com/ferranxd7/dark_craft. Cada uno se puede cambiar por otra version: cambia su jar",
     "en META-INF/jarjar/ (un .jar es un .zip) o pon una mas nueva en la carpeta mods (Forge carga la mas nueva); Dark",
     "Craft los usa solo por su API.",
     "",

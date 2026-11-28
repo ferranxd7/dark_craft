@@ -115,8 +115,6 @@ jobs:
           PUBLICAR: ${{ contains(github.event.head_commit.message, '[publicar]') && 'si' || 'no' }}
         run: |
           shopt -s nullglob
-          # el instalador antiguo baja ciudadela-0.1.0.jar: se sube tambien con ese nombre (es el mismo mod)
-          [ -f build/libs/darkcraft-0.1.0.jar ] && cp build/libs/darkcraft-0.1.0.jar out/ciudadela-0.1.0.jar
           # las capturas van en un zip (subir cientos de ficheros sueltos choca con el limite de GitHub)
           (cd out && pngs=(*.png) && [ ${#pngs[@]} -gt 0 ] && zip -q -0 capturas.zip "${pngs[@]}") || true
           files=()

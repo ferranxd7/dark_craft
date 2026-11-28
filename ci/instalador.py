@@ -14,7 +14,7 @@ shader = json.load(open(shader_json)) if os.path.exists(shader_json) else None
 
 PS = ("powershell -NoProfile -Command \"$ProgressPreference='SilentlyContinue'; "
       "[Net.ServicePointManager]::SecurityProtocol='Tls12'; Invoke-WebRequest -UseBasicParsing -Uri '{url}' -OutFile '{dest}'\"")
-DARKCRAFT = "https://github.com/ferranxd7/ciudadela-gotica/releases/latest/download/darkcraft-0.1.0.jar"
+DARKCRAFT = "https://github.com/ferranxd7/dark_craft/releases/latest/download/darkcraft-0.1.0.jar"
 
 lineas = [
     "@echo off",

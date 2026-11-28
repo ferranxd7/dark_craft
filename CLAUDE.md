@@ -2,7 +2,7 @@
 
 Mod de Forge 1.20.1 (Java 17, mappings oficiales; id `darkcraft`, paquete `com.darkcraft`). El usuario habla espanol,
 juega en **TLauncher** e instala con `instalar_mods.bat` (baja la ultima release de GitHub). **Nunca compila**: todo se
-compila y se prueba en la CI. El repositorio de GitHub es `ferranxd7/ciudadela-gotica` (**no renombrarlo**: el
+compila y se prueba en la CI. El repositorio de GitHub es `ferranxd7/dark_craft` (nuevo desde el 28-11-2026; **no renombrarlo**: el
 instalador baja de ahi).
 
 ## Empezamos de cero (28-11-2026)
@@ -362,11 +362,11 @@ Respuestas 26 y 31 del plan. Pinta `tools/bloques/vivos.py`; ya no quedan letras
   (`ClientCiTest`, el juego de verdad con portablemc: abre ese mundo, monta el muestrario en lo alto y saca las capturas
   `cliente_bq..`; informe `informe_cliente.txt`) y sube una release `build-N`. Con `[publicar]` en el mensaje del commit
   es la *latest* (la que instala el usuario); sin el es "en desarrollo". Tambien se puede lanzar a mano en una rama:
-  `gh workflow run build.yml -R ferranxd7/ciudadela-gotica --ref RAMA`. **Que una ejecucion salga "success" no basta**:
+  `gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA`. **Que una ejecucion salga "success" no basta**:
   mirar los informes (bajar la release y leer `vanilla_informe.txt`, `informe_cliente.txt` y las capturas).
 - Compilar en local (solo para ver errores, ~4 s): bajar la release `classpath` (asset `classpath.tgz`) a
   `/tmp/cp/cpjars` y lanzar `javac` sobre `src/main/java` con esos jars (`[cp]` en un commit la vuelve a subir).
-- Bajar assets de releases: `gh api -H "Accept: application/octet-stream" repos/ferranxd7/ciudadela-gotica/releases/assets/<id>`.
+- Bajar assets de releases: `gh api -H "Accept: application/octet-stream" repos/ferranxd7/dark_craft/releases/assets/<id>`.
   Las capturas van en `capturas.zip`. GraphQL no va desde aqui (`gh release list` falla): usar la API REST.
 - Commits: `git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit`.
 - Si una build falla por la red (maven), `gh run rerun ID --failed` la repite con el mismo numero: el paso "Subir

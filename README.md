@@ -7,7 +7,7 @@ personajes y las misiones llegarán por partes.
 
 ## Instalación
 1. En TLauncher instala y abre una vez la versión **Forge 1.20.1** (47.x).
-2. Baja `instalar_mods.bat` de la [última release](https://github.com/ferranxd7/ciudadela-gotica/releases/latest) y
+2. Baja `instalar_mods.bat` de la [última release](https://github.com/ferranxd7/dark_craft/releases/latest) y
    ábrelo: pone Dark Craft y los shaders (Complementary) en tu `.minecraft` (los mods que tuvieras los guarda en
    `mods_antiguos`).
 3. Sube la memoria de TLauncher a **8 GB o más** (la lejanía de Distant Horizons y los shaders la necesitan).
