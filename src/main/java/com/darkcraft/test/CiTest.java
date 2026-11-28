@@ -35,6 +35,12 @@ public final class CiTest {
                 log.println("Mapa 9a: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] mapa 9a", t);
             }
+            try {
+                lejania9d(log);
+            } catch (Throwable t) {
+                log.println("Lejania 9d: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] lejania 9d", t);
+            }
             log.println("Tiempo total: " + (System.currentTimeMillis() - t0) / 1000 + " s");
             log.println("OK");
         } catch (Throwable t) {
@@ -42,6 +48,21 @@ public final class CiTest {
         } finally {
             server.halt(false);
         }
+    }
+
+    /**
+     * La lejania de Distant Horizons (parte 9d): unas secciones de nuestro generador de lo de lejos en sitios y detalles
+     * distintos (el arbol aureo, Hondaraiz con sus gigantes, la montana, el mar...), sobre datos de mentira que miran lo
+     * mismo que DH.
+     */
+    private static void lejania9d(PrintWriter log) {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("distanthorizons")) {
+            log.println("Lejania 9d: sin Distant Horizons");
+            return;
+        }
+        int[][] sitios = {{600, -1800, 0}, {600, -1800, 2}, {600, -1800, 4}, {300, 9500, 0}, {300, 9500, 1}, {-7866, 7949, 0},
+                {-7866, 7949, 3}, {2600, -7400, 2}, {7400, 6800, 1}, {-6000, -7300, 3}, {0, 0, 6}, {-14000, 0, 5}};
+        log.println(com.darkcraft.mapa.dh.LejaniaDH.probar(sitios));
     }
 
     /** Sitios de cada region para la prueba del terreno (parte 9a). */

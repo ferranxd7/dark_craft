@@ -1,0 +1,494 @@
+package com.darkcraft.mapa;
+
+import java.util.Arrays;
+import java.util.SplittableRandom;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * La lejania (fase 2, parte 9d): lo que se ve de lejos con Distant Horizons sin tener que generar los chunks. Cada columna
+ * de la lejania (de 1, 2, 4... bloques de lado: el detalle de DH) son tramos de bloques: el terreno de {@link Terreno} (el
+ * mismo del juego, mirado a la escala de la columna: {@link Terreno#rejilla}), los arboles (de cerca uno a uno, como los de
+ * {@code Vegetacion}; de lejos, la copa que cubriria el bosque en cada columna), los robles gigantes de Hondaraiz (en el
+ * mismo sitio que los de verdad: salen de la misma semilla), las setas gigantes y el arbol aureo entero
+ * ({@link ArbolAureo#tramos}).
+ *
+ * <p>Solo Java: el generador de DH ({@code mapa.dh.GeneradorLejano}) pasa los tramos a sus datos, y se puede probar fuera del
+ * juego ({@code tools/mapa/java/ProbarTerreno lejos}). Se puede usar desde varios hilos.</p>
+ */
+public final class Lejanos {
+    /** Los bloques de la lejania que no son del terreno (los del terreno son {@link Terreno#MATERIALES}). */
+    public static final String[] EXTRA = {
+            "darkcraft:hojas_roble", "darkcraft:hojas_otono", "darkcraft:hojas_ceniza", "darkcraft:hojas_pantano",
+            "darkcraft:hojas_sangre", "darkcraft:hojas_pino", "darkcraft:hojas_pino_nevado", "darkcraft:hojas_sauce",
+            "darkcraft:hojas_alamo", "darkcraft:hojas_penumbra", "darkcraft:hojas_anciano",
+            "darkcraft:tronco_roble", "darkcraft:tronco_ceniza", "darkcraft:tronco_muerto", "darkcraft:tronco_pantano",
+            "darkcraft:tronco_sangre", "darkcraft:tronco_pino", "darkcraft:tronco_sauce", "darkcraft:tronco_alamo",
+            "darkcraft:tronco_penumbra", "darkcraft:tronco_petrificado", "darkcraft:corteza_anciano",
+            "darkcraft:corteza_aureo", "darkcraft:hojas_aureo_copa", "darkcraft:hojas_aureo",
+            "darkcraft:sombrero_seta", "darkcraft:pie_seta",
+    };
+    public static final int BASE = Terreno.MATERIALES.length;
+    public static final int H_ROBLE = BASE, H_OTONO = BASE + 1, H_CENIZA = BASE + 2, H_PANTANO = BASE + 3,
+            H_SANGRE = BASE + 4, H_PINO = BASE + 5, H_PINO_NEVADO = BASE + 6, H_SAUCE = BASE + 7, H_ALAMO = BASE + 8,
+            H_PENUMBRA = BASE + 9, H_ANCIANO = BASE + 10, T_ROBLE = BASE + 11, T_CENIZA = BASE + 12, T_MUERTO = BASE + 13,
+            T_PANTANO = BASE + 14, T_SANGRE = BASE + 15, T_PINO = BASE + 16, T_SAUCE = BASE + 17, T_ALAMO = BASE + 18,
+            T_PENUMBRA = BASE + 19, T_PETRIFICADO = BASE + 20, C_ANCIANO = BASE + 21, A_CORTEZA = BASE + 22,
+            A_COPA = BASE + 23, A_LUZ = BASE + 24, SETA = BASE + 25, PIE_SETA = BASE + 26;
+    /** Todos: los del terreno y los de arriba, por su numero. */
+    public static final String[] MATERIALES;
+
+    static {
+        MATERIALES = Arrays.copyOf(Terreno.MATERIALES, BASE + EXTRA.length);
+        System.arraycopy(EXTRA, 0, MATERIALES, BASE, EXTRA.length);
+    }
+
+    /** Columnas por lado de una seccion de la lejania (las de Distant Horizons). */
+    public static final int LADO = 64;
+    /** El lado de las celdas de los arboles de cerca (uno como mucho en cada una). */
+    private static final int CELDA = 5;
+
+    // ------------------------------------------------------------------ los tramos de una columna
+
+    /** Lo que hay en una columna: tramos [y0, y1] (los dos dentro) de abajo arriba; entre ellos, aire. */
+    public static final class Tramos {
+        public int n;
+        public int[] y0 = new int[48], y1 = new int[48], mat = new int[48];
+        private int[] b0 = new int[48], b1 = new int[48], bm = new int[48];
+        private int k;
+
+        public void limpiar() {
+            n = 0;
+        }
+
+        /** Lo mas alto que hay (o MIN_Y - 1 si nada). */
+        public int cima() {
+            return n == 0 ? Terreno.MIN_Y - 1 : y1[n - 1];
+        }
+
+        /** Lo que hay en lo mas alto. */
+        public int arriba() {
+            return n == 0 ? Terreno.AIRE : mat[n - 1];
+        }
+
+        /** Encima de todo lo que hay (el terreno, de abajo arriba); junta los iguales seguidos. */
+        void apilar(int a, int b, int m) {
+            if (b < a) return;
+            if (n > 0 && mat[n - 1] == m && y1[n - 1] == a - 1) {
+                y1[n - 1] = b;
+                return;
+            }
+            if (n == y0.length) {
+                y0 = Arrays.copyOf(y0, n * 2);
+                y1 = Arrays.copyOf(y1, n * 2);
+                mat = Arrays.copyOf(mat, n * 2);
+            }
+            y0[n] = a;
+            y1[n] = b;
+            mat[n] = m;
+            n++;
+        }
+
+        private void otro(int a, int b, int m) {
+            if (b < a) return;
+            if (k == b0.length) {
+                b0 = Arrays.copyOf(b0, k * 2);
+                b1 = Arrays.copyOf(b1, k * 2);
+                bm = Arrays.copyOf(bm, k * 2);
+            }
+            b0[k] = a;
+            b1[k] = b;
+            bm[k] = m;
+            k++;
+        }
+
+        /** Pone [a, b] de m: si {@code pisa}, encima de lo que haya; si no, solo en el aire (los huecos). */
+        public void poner(int a, int b, int m, boolean pisa) {
+            if (b < a) return;
+            k = 0;
+            if (pisa) {
+                boolean puesto = false;
+                for (int i = 0; i < n; i++) {
+                    int p = y0[i], q = y1[i];
+                    if (q < a) {
+                        otro(p, q, mat[i]);
+                        continue;
+                    }
+                    if (p > b) {
+                        if (!puesto) {
+                            otro(a, b, m);
+                            puesto = true;
+                        }
+                        otro(p, q, mat[i]);
+                        continue;
+                    }
+                    if (p < a) otro(p, a - 1, mat[i]);
+                    if (!puesto) {
+                        otro(a, b, m);
+                        puesto = true;
+                    }
+                    if (q > b) otro(b + 1, q, mat[i]);
+                }
+                if (!puesto) otro(a, b, m);
+            } else {
+                int libre = a;          // lo primero de [a, b] que todavia no se ha mirado
+                for (int i = 0; i < n; i++) {
+                    int p = y0[i], q = y1[i];
+                    if (p > libre && libre <= b) otro(libre, Math.min(b, p - 1), m);
+                    otro(p, q, mat[i]);
+                    if (q + 1 > libre) libre = q + 1;
+                }
+                if (libre <= b) otro(libre, b, m);
+            }
+            int[] t = y0;
+            y0 = b0;
+            b0 = t;
+            t = y1;
+            y1 = b1;
+            b1 = t;
+            t = mat;
+            mat = bm;
+            bm = t;
+            n = k;
+        }
+    }
+
+    /** Lo que sale de una seccion, columna a columna (i y j de 0 a {@link #LADO} - 1). */
+    public interface Salida {
+        void columna(int i, int j, Tramos t, int bioma);
+    }
+
+    // ------------------------------------------------------------------ el todo
+
+    private final Terreno T;
+    private final ArbolAureo A;
+    private final Ruido claros = new Ruido(9201);       // los mismos claros que Vegetacion
+    /** Los gigantes de Hondaraiz y las setas de cada chunk (null = ninguno): se calculan una vez. */
+    private final ConcurrentHashMap<Long, Arbol> gigantes = new ConcurrentHashMap<>(), setas = new ConcurrentHashMap<>();
+    private static final Arbol NADA = new Arbol(0, 0, 0, 0, -1, -1, -1, false, 0, 0, 0, 0);
+
+    private static volatile Lejanos unico;
+
+    public static Lejanos get() {
+        Lejanos l = unico;
+        if (l == null) {
+            synchronized (Lejanos.class) {
+                l = unico;
+                if (l == null) unico = l = new Lejanos(Terreno.get(), ArbolAureo.get());
+            }
+        }
+        return l;
+    }
+
+    public Lejanos(Terreno t, ArbolAureo a) {
+        T = t;
+        A = a;
+    }
+
+    /**
+     * Una seccion de la lejania: {@link #LADO} x {@link #LADO} columnas de 2^detalle bloques de lado desde la esquina
+     * (x0, z0). Cada columna se mira en su centro.
+     */
+    public void seccion(int x0, int z0, int detalle, Salida salida) {
+        int w = 1 << detalle;
+        // de cerca los arboles uno a uno: hace falta el suelo de un poco mas alla del borde (las copas que entran)
+        int margen = detalle == 0 ? 12 : detalle == 1 ? 6 : 0;
+        int n = LADO + 2 * margen;
+        int ox = x0 + w / 2 - margen * w, oz = z0 + w / 2 - margen * w;
+        Terreno.Columna[] cols = new Terreno.Columna[n * n];
+        T.rejilla(ox, oz, w, n, cols);
+        Arbol[] celdas = null;
+        int ci0 = 0, cj0 = 0, cn = 0;
+        if (detalle <= 1) {
+            ci0 = Math.floorDiv(x0 - 12, CELDA);
+            cj0 = Math.floorDiv(z0 - 12, CELDA);
+            cn = Math.floorDiv(x0 + LADO * w + 12, CELDA) - ci0 + 1;
+            celdas = new Arbol[cn * cn];
+            for (int cj = 0; cj < cn; cj++)
+                for (int ci = 0; ci < cn; ci++) {
+                    int gi = ci0 + ci, gj = cj0 + cj;
+                    int tx = gi * CELDA + (int) (Terreno.azar(gi, 32, gj, 9) * CELDA);
+                    int tz = gj * CELDA + (int) (Terreno.azar(gi, 33, gj, 9) * CELDA);
+                    int a = Math.max(0, Math.min(n - 1, Math.round((tx - ox) / (float) w)));
+                    int b = Math.max(0, Math.min(n - 1, Math.round((tz - oz) / (float) w)));
+                    Terreno.Columna c = cols[b * n + a];
+                    if (!sirve(c, 0.7)) continue;
+                    double bosque = c.bosque * claros(tx, tz);
+                    if (Terreno.azar(gi, 31, gj, 9) >= 0.68 * bosque) continue;
+                    celdas[cj * cn + ci] = arbol(DatosContinente.REGIONES[c.region].id(), c, tx, tz, c.yTop + 1,
+                            new SplittableRandom(gi * 73856093L ^ gj * 19349663L ^ 0x7EE5L));
+                }
+        }
+        Tramos t = new Tramos();
+        for (int j = 0; j < LADO; j++)
+            for (int i = 0; i < LADO; i++) {
+                Terreno.Columna c = cols[(j + margen) * n + (i + margen)];
+                double px = c.x + (detalle == 0 ? 0.5 : 0), pz = c.z + (detalle == 0 ? 0.5 : 0);
+                terreno(c, t);
+                if (celdas != null) {
+                    // las copas de los arboles de las celdas de alrededor y despues los troncos (lo de dentro de la copa)
+                    int ki = Math.floorDiv((int) Math.floor(px), CELDA) - ci0, kj = Math.floorDiv((int) Math.floor(pz), CELDA) - cj0;
+                    for (int pasada = 0; pasada < 2; pasada++)
+                        for (int dj = -3; dj <= 3; dj++)
+                            for (int di = -3; di <= 3; di++) {
+                                int a = ki + di, b = kj + dj;
+                                if (a < 0 || b < 0 || a >= cn || b >= cn) continue;
+                                Arbol ar = celdas[b * cn + a];
+                                if (ar == null) continue;
+                                if (pasada == 0) copa(ar, px, pz, t);
+                                else tronco(ar, c.x, c.z, w, t);
+                            }
+                } else bosque(c, px, pz, detalle, t);
+                // los gigantes de Hondaraiz y las setas gigantes
+                gigantes(c, px, pz, t);
+                if (detalle <= 2) setas(c, px, pz, t);
+                // el arbol aureo
+                if (A.cerca(px, pz)) A.tramos(px, pz, t);
+                salida.columna(i, j, t, c.bioma);
+            }
+    }
+
+    /** Lo que hay en la columna del terreno, de abajo arriba (lo mismo que {@link Terreno#en}, por tramos). */
+    void terreno(Terreno.Columna c, Tramos t) {
+        t.limpiar();
+        int min = Terreno.MIN_Y;
+        // por debajo de Y0 solo hay el fondo, la roca oscura y el nucleo: de una vez
+        int y0 = Math.min(c.rocaHasta, c.yTop - Math.max(1, c.hondo));
+        if (y0 >= min) {
+            int f = Math.min(c.fondoHasta, y0);
+            t.apilar(min, f, Terreno.ROCA_FONDO);
+            int o = Math.min(c.yOscura - 1, y0);
+            t.apilar(f + 1, o, Terreno.ROCA_OSCURA);
+            t.apilar(Math.max(o, f) + 1, y0, c.nucleo);
+        } else y0 = min - 1;
+        int cima = Terreno.cima(c);
+        for (int y = y0 + 1; y <= cima; y++) {
+            int m = T.en(c, y);
+            if (m == Terreno.AIRE) continue;
+            if (m == Terreno.NIEVE_CAPA) m = Terreno.NIEVE;
+            else if (m == Terreno.CENIZA_CAPA) m = Terreno.CENIZA;
+            t.apilar(y, y, m);
+        }
+    }
+
+    private double claros(double x, double z) {
+        return 0.35 + 0.65 * Terreno.suave(-0.35, 0.25, claros.fbm(x, z, 260, 2));
+    }
+
+    /** Si en la columna puede crecer un arbol (lo mismo que en {@code Vegetacion}). */
+    static boolean sirve(Terreno.Columna c, double pendiente) {
+        int m = c.arriba;
+        return c.agua <= c.yTop + 1 && c.lava <= c.yTop + 1 && c.encima == Terreno.AIRE && c.pendiente < pendiente
+                && (hierba(m) || m == Terreno.TIERRA || m == Terreno.PEDREGAL || m == Terreno.CENIZA
+                || m == Terreno.CENIZA_VOLCANICA || m == Terreno.NIEVE || m == Terreno.NEVIZA || m == Terreno.BARRO
+                || m == Terreno.LODO || m == Terreno.TURBA || m == Terreno.GRAVA || m == Terreno.ARCILLA_OCRE
+                || m == Terreno.TIERRA_ROJA);
+    }
+
+    private static boolean hierba(int m) {
+        return m >= Terreno.HIERBA_PALIDA && m <= Terreno.HIERBA_SALINA || m == Terreno.MUSGO || m == Terreno.TIERRA_UMBRIA;
+    }
+
+    // ------------------------------------------------------------------ los arboles
+
+    static final int REDONDO = 0, PINO = 1, SECO = 2;
+
+    /** Un arbol de la lejania: el tronco en (x, z) desde y; la copa de lo a hi con su radio (los pinos, un cono). */
+    record Arbol(int x, int z, int y, int alto, int forma, int hojas, int tronco, boolean doble, double rh, double lo,
+                 double hi, int fuste) {
+        double cx() {
+            return x + (doble ? 1.0 : 0.5);
+        }
+
+        double cz() {
+            return z + (doble ? 1.0 : 0.5);
+        }
+    }
+
+    /** El arbol que toca en la region (las mismas especies y tamanos que en {@code Vegetacion}). */
+    static Arbol arbol(String id, Terreno.Columna c, int x, int z, int y, SplittableRandom r) {
+        double u = r.nextDouble();
+        boolean grande = u < 0.12;
+        int normal = 8 + r.nextInt(8), alto = grande ? 20 + r.nextInt(16) : normal;
+        return switch (id) {
+            case "prados" -> u < 0.7 ? redondo(H_ROBLE, T_ROBLE, x, z, y, alto, 1.0, 1.0)
+                    : redondo(H_CENIZA, T_CENIZA, x, z, y, alto, 1.0, 1.0);
+            case "hondaraiz" -> u < 0.25 ? redondo(H_ANCIANO, C_ANCIANO, x, z, y, grande ? alto + 6 : alto + 2, 1.0, 1.1)
+                    : redondo(H_ROBLE, T_ROBLE, x, z, y, grande ? alto + 6 : alto + 2, 1.0, 1.1);
+            case "ecos", "brezales", "gargantas" -> u < 0.5 ? seco(T_MUERTO, x, z, y, normal)
+                    : redondo(H_ROBLE, T_ROBLE, x, z, y, normal, 0.9, 1.0);
+            case "aurelia" -> c.orilla || u < 0.25 ? sauce(x, z, y, 7 + r.nextInt(5))
+                    : redondo(H_CENIZA, T_CENIZA, x, z, y, alto, 1.0, 1.0);
+            case "sauceluto" -> u < 0.65 ? sauce(x, z, y, 7 + r.nextInt(6)) : redondo(H_ROBLE, T_ROBLE, x, z, y, normal, 1.0, 1.0);
+            case "cefiro", "ferrogris" -> pino(c.yTop > 950 ? H_PINO_NEVADO : H_PINO, x, z, y, 10 + r.nextInt(12));
+            case "cumbres", "escarcha", "dientes" -> pino(H_PINO_NEVADO, x, z, y, 9 + r.nextInt(10));
+            case "altiplano" -> u < 0.55 ? redondo(H_ALAMO, T_ALAMO, x, z, y, 12 + r.nextInt(8), 0.55, 1.6)
+                    : redondo(H_OTONO, T_ROBLE, x, z, y, alto, 1.0, 1.0);
+            case "lithar" -> seco(T_PETRIFICADO, x, z, y, 10 + r.nextInt(10));
+            case "fragua", "yermo" -> seco(T_MUERTO, x, z, y, 6 + r.nextInt(6));
+            case "paramo" -> redondo(H_SANGRE, T_SANGRE, x, z, y, normal, 1.0, 1.0);
+            case "vael" -> redondo(H_PENUMBRA, T_PENUMBRA, x, z, y, grande ? alto : normal + 2, 1.0, 1.1);
+            case "cienaga" -> cipres(x, z, y, grande ? 22 + r.nextInt(14) : 10 + r.nextInt(6));
+            default -> null;
+        };
+    }
+
+    private static Arbol redondo(int hojas, int tronco, int x, int z, int y, int alto, double ancho, double estrecho) {
+        double radio = Math.max(2.5, alto * 0.22 * ancho), copaAlto = Math.max(2.2, alto * 0.17 * estrecho);
+        return new Arbol(x, z, y, alto, REDONDO, hojas, tronco, alto >= 18, 1.3 * radio + 0.5, y + alto * 0.45,
+                y + alto + 0.3 * copaAlto, (int) Math.round(alto * 0.52));
+    }
+
+    private static Arbol sauce(int x, int z, int y, int alto) {
+        double radio = Math.max(2.5, alto * 0.22 * 1.35);
+        // las ramas lloronas bajan hasta casi el suelo
+        return new Arbol(x, z, y, alto, REDONDO, H_SAUCE, T_SAUCE, false, 1.3 * radio + 1.0, y + alto * 0.3, y + alto + 0.6,
+                (int) Math.round(alto * 0.5));
+    }
+
+    private static Arbol cipres(int x, int z, int y, int alto) {
+        double radio = Math.max(4, alto * 0.38);
+        return new Arbol(x, z, y, alto, REDONDO, H_PANTANO, T_PANTANO, true, 1.15 * radio, y + alto * 0.55 + 1,
+                y + alto + 1.6, alto - 2);
+    }
+
+    private static Arbol pino(int hojas, int x, int z, int y, int alto) {
+        return new Arbol(x, z, y, alto, PINO, hojas, T_PINO, false, Math.max(2, alto * 0.24), y + Math.max(2, alto / 4),
+                y + alto + 1, alto - 1);
+    }
+
+    private static Arbol seco(int tronco, int x, int z, int y, int alto) {
+        return new Arbol(x, z, y, alto, SECO, -1, tronco, false, 0, 0, 0, (int) Math.round(alto * 0.8));
+    }
+
+    /** Lo que la columna (px, pz) atraviesa de la copa (solo en el aire). */
+    private static void copa(Arbol a, double px, double pz, Tramos t) {
+        if (a.forma == SECO || a.hojas < 0) return;
+        double d = Math.hypot(px - a.cx(), pz - a.cz());
+        if (a.forma == PINO) {
+            if (d > a.rh + 0.6) return;
+            double alto = a.hi - 1 - a.lo;
+            double sube = d < 0.7 ? a.hi - a.lo : alto * (1 - Math.max(0, d - 0.6) / a.rh);
+            t.poner((int) Math.floor(a.lo), (int) Math.floor(a.lo + sube), a.hojas, false);
+            return;
+        }
+        if (d >= a.rh) return;
+        double q = Math.sqrt(1 - (d / a.rh) * (d / a.rh)), mitad = (a.hi - a.lo) / 2, centro = (a.hi + a.lo) / 2;
+        t.poner((int) Math.floor(centro - mitad * q), (int) Math.floor(centro + mitad * q), a.hojas, false);
+    }
+
+    /** El tronco, si cae en la columna de la esquina (x, z) y w de lado. */
+    private static void tronco(Arbol a, int x, int z, int w, Tramos t) {
+        int ancho = a.doble ? 2 : 1;
+        int bx = w == 1 ? x : x - w / 2, bz = w == 1 ? z : z - w / 2;      // la esquina de la columna
+        if (a.x + ancho <= bx || a.x >= bx + w || a.z + ancho <= bz || a.z >= bz + w) return;
+        t.poner(a.y, a.y + a.fuste, a.tronco, false);
+    }
+
+    /** De lejos: la copa que cubriria el bosque en la columna (o el suelo, si cae en un claro). */
+    private void bosque(Terreno.Columna c, double px, double pz, int detalle, Tramos t) {
+        if (c.bosque <= 0 || !sirve(c, 0.7)) return;
+        double b = c.bosque * claros(px, pz);
+        double cubre = 1 - Math.exp(-1.75 * b);
+        if (Terreno.azar(c.x, 41 + detalle, c.z, 13) >= cubre) return;
+        Arbol a = arbol(DatosContinente.REGIONES[c.region].id(), c, c.x, c.z, c.yTop + 1,
+                new SplittableRandom(c.x * 73856093L ^ c.z * 19349663L ^ detalle));
+        if (a == null || a.hojas < 0) return;
+        t.poner((int) Math.floor(a.forma == PINO ? a.lo : (a.lo + a.hi) / 2 - (a.hi - a.lo) * 0.4), (int) Math.floor(a.hi),
+                a.hojas, false);
+    }
+
+    // ------------------------------------------------------------------ los gigantes y las setas
+
+    private static long clave(int cx, int cz) {
+        return ((long) cx << 32) ^ (cz & 0xFFFFFFFFL);
+    }
+
+    /**
+     * El roble gigante del chunk (cx, cz) si lo tiene: el mismo que pone {@code Vegetacion} (la misma semilla y las mismas
+     * tiradas: uno de cada 3 x 3 chunks de Hondaraiz).
+     */
+    private Arbol gigante(int cx, int cz) {
+        long k = clave(cx, cz);
+        Arbol g = gigantes.get(k);
+        if (g != null) return g == NADA ? null : g;
+        g = NADA;
+        if (DatosContinente.REGIONES[T.region(cx * 16 + 8, cz * 16 + 8, null, true)].id().equals("hondaraiz")) {
+            SplittableRandom r = new SplittableRandom(cx * 341873128712L + cz * 132897987541L + 0x5EEDL);
+            if (r.nextDouble() < 0.75) {
+                int lx = 6 + r.nextInt(4), lz = 6 + r.nextInt(4);
+                Terreno.Columna c = T.columna(cx * 16 + lx, cz * 16 + lz);
+                if (sirve(c, 0.5)) {
+                    int alto = 60 + r.nextInt(36);
+                    double radio = Math.min(20, alto * 0.24);
+                    int y = c.yTop + 1;
+                    g = new Arbol(cx * 16 + lx, cz * 16 + lz, y, alto, REDONDO, H_ANCIANO, C_ANCIANO, false,
+                            0.8 * radio + 8, y + alto * 0.55, y + alto + 1, (int) (alto * 0.55));
+                }
+            }
+        }
+        gigantes.put(k, g);
+        return g == NADA ? null : g;
+    }
+
+    private static final int HONDARAIZ = indice("hondaraiz");
+
+    private static int indice(String id) {
+        for (int i = 0; i < DatosContinente.REGIONES.length; i++) if (DatosContinente.REGIONES[i].id().equals(id)) return i;
+        return -1;
+    }
+
+    private void gigantes(Terreno.Columna c, double px, double pz, Tramos t) {
+        // lejos de Hondaraiz (su peso en la columna, casi nada) no hay gigantes que mirar
+        if (HONDARAIZ < 0 || c.pesos[HONDARAIZ] < 0.01) return;
+        if (gigantes.size() > 200_000) gigantes.clear();
+        int kx = Math.floorDiv((int) Math.floor(px), 16), kz = Math.floorDiv((int) Math.floor(pz), 16);
+        for (int a = kx - 2; a <= kx + 2; a++) {
+            if (Math.floorMod(a, 3) != 1) continue;
+            for (int b = kz - 2; b <= kz + 2; b++) {
+                if (Math.floorMod(b, 3) != 1) continue;
+                Arbol g = gigante(a, b);
+                if (g == null) continue;
+                copa(g, px, pz, t);
+                // el tronco: redondo y gordo (y mas ancho abajo)
+                double r0 = 3 + g.alto / 40.0, d = Math.hypot(px - (g.x + 0.5), pz - (g.z + 0.5));
+                if (d <= r0 + 1.5) t.poner(g.y - 3, d <= r0 ? g.y + g.fuste : g.y + 2, C_ANCIANO, false);
+            }
+        }
+    }
+
+    /** La seta gigante del chunk (cx, cz) si la tiene (en la cienaga y alguna en Vael; no en el mismo sitio que las del juego). */
+    private Arbol seta(int cx, int cz, String region) {
+        long k = clave(cx, cz);
+        Arbol s = setas.get(k);
+        if (s != null) return s == NADA ? null : s;
+        s = NADA;
+        double p = region.equals("cienaga") ? 0.12 : region.equals("vael") ? 0.05 : 0;
+        if (p > 0 && Terreno.azar(cx, 51, cz, 17) < p) {
+            int lx = 3 + (int) (Terreno.azar(cx, 52, cz, 17) * 10), lz = 3 + (int) (Terreno.azar(cx, 53, cz, 17) * 10);
+            Terreno.Columna c = T.columna(cx * 16 + lx, cz * 16 + lz);
+            if (sirve(c, 0.5)) {
+                int alto = 6 + (int) (Terreno.azar(cx, 54, cz, 17) * 9);
+                int y = c.yTop + 1;
+                s = new Arbol(cx * 16 + lx, cz * 16 + lz, y, alto, REDONDO, SETA, PIE_SETA, false, 3 + alto / 4, y + alto - 1,
+                        y + alto + (3 + alto / 4) * 0.55, alto - 1);
+            }
+        }
+        setas.put(k, s);
+        return s == NADA ? null : s;
+    }
+
+    private void setas(Terreno.Columna c, double px, double pz, Tramos t) {
+        String id = DatosContinente.REGIONES[c.region].id();
+        if (!id.equals("cienaga") && !id.equals("vael")) return;
+        if (setas.size() > 200_000) setas.clear();
+        int kx = Math.floorDiv((int) Math.floor(px), 16), kz = Math.floorDiv((int) Math.floor(pz), 16);
+        for (int a = kx - 1; a <= kx + 1; a++)
+            for (int b = kz - 1; b <= kz + 1; b++) {
+                Arbol s = seta(a, b, id);
+                if (s == null) continue;
+                double d = Math.hypot(px - (s.x + 0.5), pz - (s.z + 0.5)) / s.rh;
+                if (d <= 1.05) t.poner((int) s.lo, (int) Math.floor(s.lo + 1 + (1 - Math.min(1, d * d)) * s.rh * 0.55), SETA, false);
+                if (d * s.rh < 0.7) t.poner(s.y, s.y + s.fuste, PIE_SETA, false);
+            }
+    }
+}

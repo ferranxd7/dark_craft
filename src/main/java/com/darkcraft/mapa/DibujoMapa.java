@@ -73,6 +73,18 @@ public final class DibujoMapa {
         return n == 0 ? 0x808080 : (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
     }
 
+    /** El color medio de la textura de un bloque cualquiera por su id (la de arriba, la entera o la del lado). */
+    public static int colorDe(String id, String texturas) {
+        if (id.equals("minecraft:water")) return 0x2f5070;
+        if (id.equals("minecraft:lava")) return 0xff6a10;
+        String n = id.substring(id.indexOf(':') + 1);
+        for (String f : new String[]{n + "_arriba.png", n + ".png", n + "_lado.png", n + "_tapa.png"}) {
+            BufferedImage im = leer(texturas, f);
+            if (im != null) return media(im);
+        }
+        return 0x808080;
+    }
+
     public int color(int material) {
         return color[material];
     }

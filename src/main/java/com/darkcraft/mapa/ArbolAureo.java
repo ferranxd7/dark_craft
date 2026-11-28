@@ -280,6 +280,78 @@ public final class ArbolAureo {
         return mat == 0 ? null : new int[]{mejor, mat};
     }
 
+    /** Si la columna (x, z) puede tener algo del arbol (para no mirar el resto). */
+    public boolean cerca(double x, double z) {
+        int kx = Math.floorDiv((int) Math.floor(x), 16), kz = Math.floorDiv((int) Math.floor(z), 16);
+        return kx >= minCX && kx <= maxCX && kz >= minCZ && kz <= maxCZ;
+    }
+
+    /**
+     * Lo del arbol en la columna (x, z) como tramos, para la lejania (parte 9d): el tronco, las raices y las ramas pisan lo
+     * que haya (como en el juego); las hojas, solo el aire. Macizo (de lejos no se ve que por dentro esta hueco) y alguna
+     * hoja de las que dan luz arriba de cada masa.
+     */
+    public void tramos(double x, double z, Lejanos.Tramos t) {
+        if (!cerca(x, z)) return;
+        int kx = Math.floorDiv((int) Math.floor(x), 16), kz = Math.floorDiv((int) Math.floor(z), 16);
+        // 1) el tronco: las alturas en las que la columna cae dentro de alguna hebra
+        double dx = x - CX, dz = z - CZ;
+        if (dx * dx + dz * dz < (radioMax + 30) * (radioMax + 30)) {
+            int desde = -1;
+            for (int i = 0; i <= hx.length; i++) {
+                boolean dentro = false;
+                if (i < hx.length && (x - ex[i]) * (x - ex[i]) + (z - ez[i]) * (z - ez[i]) <= hmax[i] * hmax[i])
+                    for (int k = 0; k < HEBRAS && !dentro; k++) {
+                        double ax = x - hx[i][k], az = z - hz[i][k];
+                        dentro = ax * ax + az * az <= hr[i][k] * hr[i][k];
+                    }
+                if (dentro && desde < 0) desde = i;
+                else if (!dentro && desde >= 0) {
+                    t.poner(yBase + desde, yBase + i - 1, Lejanos.A_CORTEZA, true);
+                    desde = -1;
+                }
+            }
+        }
+        // 2) las raices y las ramas: lo que la columna atraviesa de cada capsula
+        List<Integer> cs = capsChunk.get(clave(kx, kz));
+        if (cs != null)
+            for (int i : cs) {
+                float[] c = caps.get(i);
+                double ax = c[0], ay = c[1], az = c[2], vx = c[3] - ax, vy = c[4] - ay, vz = c[5] - az;
+                double ra = c[6], rb = c[7], rr = Math.max(ra, rb), l2 = vx * vx + vy * vy + vz * vz;
+                // de lado, lejos de la capsula: nada
+                double hx2 = Math.max(0, Math.max(Math.min(ax, c[3]) - rr - x, x - Math.max(ax, c[3]) - rr));
+                double hz2 = Math.max(0, Math.max(Math.min(az, c[5]) - rr - z, z - Math.max(az, c[5]) - rr));
+                if (hx2 > 0 || hz2 > 0) continue;
+                int ya = (int) Math.floor(Math.min(ay, c[4]) - rr), yb = Math.min(TECHO, (int) Math.ceil(Math.max(ay, c[4]) + rr));
+                int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+                for (int y = ya; y <= yb; y++) {
+                    double px = x - ax, py = y + 0.5 - ay, pz = z - az;
+                    double tt = l2 > 0 ? Math.max(0, Math.min(1, (px * vx + py * vy + pz * vz) / l2)) : 0;
+                    double qx = px - vx * tt, qy = py - vy * tt, qz = pz - vz * tt, rad = ra + (rb - ra) * tt;
+                    if (qx * qx + qy * qy + qz * qz <= rad * rad) {
+                        if (y < lo) lo = y;
+                        hi = y;
+                    }
+                }
+                if (lo <= hi) t.poner(lo, hi, Lejanos.A_CORTEZA, true);
+            }
+        // 3) las hojas: lo que la columna atraviesa de cada masa (solo donde hay aire)
+        List<Integer> ms = masasChunk.get(clave(kx, kz));
+        if (ms != null)
+            for (int i : ms) {
+                float[] c = masas.get(i);
+                double ex2 = (x - c[0]) / c[3], ez2 = (z - c[2]) / c[3], q = 1 - ex2 * ex2 - ez2 * ez2;
+                if (q <= 0) continue;
+                double h = c[4] * Math.sqrt(q);
+                int lo = (int) Math.floor(c[1] - h), hi = Math.min(TECHO, (int) Math.floor(c[1] + h));
+                if (lo > hi) continue;
+                boolean luz = Terreno.azar((int) Math.floor(x), hi, (int) Math.floor(z), (int) c[5]) > 0.96;
+                t.poner(lo, luz ? hi - 1 : hi, Lejanos.A_COPA, false);
+                if (luz) t.poner(hi, hi, Lejanos.A_LUZ, false);
+            }
+    }
+
     /** Pinta lo del arbol que cae en el chunk (cx, cz). */
     public void pintar(int cx, int cz, Pintor p) {
         int x0 = cx * 16, z0 = cz * 16;

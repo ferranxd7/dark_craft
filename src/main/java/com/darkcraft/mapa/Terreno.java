@@ -485,6 +485,38 @@ public final class Terreno {
             }
     }
 
+    /**
+     * Una rejilla de n x n columnas separadas {@code paso} bloques (la lejania, parte 9d): {@code out[i + n * j]} es la de
+     * (x0 + i * paso, z0 + j * paso). Como {@link #chunk} (con paso 1 sale lo mismo), pero la pendiente y las columnas de al
+     * lado se miran a {@code paso} bloques: lo que se ve desde lejos (una ladera empinada de 64 bloques, de roca). Las
+     * columnas de {@code out} tienen que venir vacias (null).
+     */
+    public void rejilla(int x0, int z0, int paso, int n, Columna[] out) {
+        int n2 = n + 4, n1 = n + 2;
+        double[] hb = new double[n2 * n2];
+        for (int a = 0; a < n2; a++)
+            for (int b = 0; b < n2; b++) hb[a * n2 + b] = m.altura(x0 + (b - 2) * paso, z0 + (a - 2) * paso);
+        Columna[] g = new Columna[n1 * n1];
+        for (int a = 0; a < n1; a++)
+            for (int b = 0; b < n1; b++) {
+                int i = (a + 1) * n2 + (b + 1);
+                double gx = (hb[i + 1] - hb[i - 1]) / (2.0 * paso), gz = (hb[i + n2] - hb[i - n2]) / (2.0 * paso);
+                Columna c;
+                if (a >= 1 && a <= n && b >= 1 && b <= n) c = out[(b - 1) + n * (a - 1)] = new Columna();
+                else c = new Columna();
+                alturaDe(x0 + (b - 1) * paso, z0 + (a - 1) * paso, Math.sqrt(gx * gx + gz * gz), c);
+                g[a * n1 + b] = c;
+            }
+        for (int a = 1; a <= n; a++)
+            for (int b = 1; b <= n; b++) {
+                Columna c = g[a * n1 + b];
+                Columna e = g[a * n1 + b + 1], o = g[a * n1 + b - 1], s = g[(a + 1) * n1 + b], nn = g[(a - 1) * n1 + b];
+                double gx = (e.alto - o.alto) / (2.0 * paso), gz = (s.alto - nn.alto) / (2.0 * paso);
+                int minVecino = Math.min(Math.min(e.yTop, o.yTop), Math.min(s.yTop, nn.yTop));
+                materiales(c, Math.sqrt(gx * gx + gz * gz), minVecino);
+            }
+    }
+
     /** Una columna suelta (con su pendiente), para lo que pide una sola (la columna de las estructuras...). */
     public Columna columna(int x, int z) {
         Columna[] v = new Columna[5];

@@ -1,4 +1,6 @@
+import com.darkcraft.mapa.ArbolAureo;
 import com.darkcraft.mapa.DibujoMapa;
+import com.darkcraft.mapa.Lejanos;
 import com.darkcraft.mapa.Mapa;
 import com.darkcraft.mapa.Terreno;
 
@@ -15,11 +17,15 @@ import java.util.Locale;
  * Java). Desde la raiz del repositorio:
  *
  * <pre>
- *   javac -d /tmp/pt src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo}.java tools/mapa/java/ProbarTerreno.java
+ *   javac -d /tmp/pt src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos}.java tools/mapa/java/ProbarTerreno.java
  *   java -cp /tmp/pt ProbarTerreno general salida.png [pixeles_por_bloque]   el continente entero desde arriba (0,05)
  *   java -cp /tmp/pt ProbarTerreno trozo salida.png x z lado                 un trozo bloque a bloque
  *   java -cp /tmp/pt ProbarTerreno alturas salida.bin x z lado [paso]        alturas y colores (para vista_juego.py)
  *   java -cp /tmp/pt ProbarTerreno tiempo                                    lo que tarda un chunk
+ *   java -cp /tmp/pt ProbarTerreno corte salida.png x z detalle secciones y0 y1  un corte de la lejania (de oeste a este por el
+ *                                                                            centro de las secciones), de y0 a y1
+ *   java -cp /tmp/pt ProbarTerreno lejos salida.bin x z detalle secciones    la lejania de DH (Lejanos): alturas y colores
+ *                                                                            de lo de arriba de cada columna (vista_juego.py)
  * </pre>
  */
 public final class ProbarTerreno {
@@ -42,6 +48,10 @@ public final class ProbarTerreno {
             case "alturas" -> alturas(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]),
                     a.length > 5 ? Integer.parseInt(a[5]) : 1);
             case "tiempo" -> tiempo();
+            case "corte" -> corte(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]),
+                    Integer.parseInt(a[5]), Integer.parseInt(a[6]), Integer.parseInt(a[7]));
+            case "lejos" -> lejos(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]),
+                    Integer.parseInt(a[5]));
             default -> System.out.println("?");
         }
         System.out.println(a[0] + ": " + (System.currentTimeMillis() - t0) + " ms");
@@ -104,5 +114,79 @@ public final class ProbarTerreno {
             for (int k = 0; k < n; k++) T.chunk(cx + 10 + k, cz + 3, buf);
             System.out.printf("%s: %.2f ms por chunk%n", T.describir(s[0], s[1]), (System.nanoTime() - t0) / 1e6 / n);
         }
+    }
+
+    /** Secciones x secciones de la lejania desde la esquina (x0, z0): lo de arriba de cada columna (y lo que tarda). */
+    static void lejos(String salida, int x0, int z0, int detalle, int secciones) throws Exception {
+        Mapa.usar(T.mapa());
+        Lejanos L = new Lejanos(T, new ArbolAureo(T.mapa()));
+        int[] color = new int[Lejanos.MATERIALES.length];
+        for (int i = 0; i < color.length; i++)
+            color[i] = i < Lejanos.BASE ? D.color(i) : DibujoMapa.colorDe(Lejanos.MATERIALES[i], "src/main/resources/assets/darkcraft/textures/block");
+        int lado = Lejanos.LADO * secciones, w = 1 << detalle;
+        float[] alto = new float[lado * lado];
+        int[] col = new int[lado * lado];
+        long[] tramos = new long[1];
+        int[] max = new int[1];
+        long t0 = System.nanoTime();
+        for (int sj = 0; sj < secciones; sj++)
+            for (int si = 0; si < secciones; si++) {
+                int bx = si * Lejanos.LADO, bz = sj * Lejanos.LADO;
+                L.seccion(x0 + bx * w, z0 + bz * w, detalle, (i, j, t, bioma) -> {
+                    // los tramos tienen que ir de abajo arriba sin pisarse
+                    for (int k = 0; k < t.n; k++) {
+                        if (t.y1[k] < t.y0[k] || (k > 0 && t.y0[k] <= t.y1[k - 1]))
+                            throw new IllegalStateException("tramos mal en " + i + "," + j + ": " + k);
+                    }
+                    if (t.y0[0] != Terreno.MIN_Y) throw new IllegalStateException("no empieza abajo");
+                    tramos[0] += t.n;
+                    max[0] = Math.max(max[0], t.n);
+                    alto[(bz + j) * lado + bx + i] = t.cima() + 1;
+                    col[(bz + j) * lado + bx + i] = color[t.arriba()];
+                });
+            }
+        double ms = (System.nanoTime() - t0) / 1e6;
+        System.out.printf("lejos: %d secciones de detalle %d en %.0f ms (%.1f ms cada una); %.1f tramos por columna (max %d)%n",
+                secciones * secciones, detalle, ms, ms / (secciones * secciones), tramos[0] / (double) (lado * lado), max[0]);
+        try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(salida), 1 << 16))) {
+            o.writeInt(lado);
+            o.writeInt(x0);
+            o.writeInt(z0);
+            o.writeInt(w);
+            for (int k = 0; k < lado * lado; k++) {
+                o.writeFloat(alto[k]);
+                o.writeInt(col[k]);
+            }
+        }
+    }
+
+    /** Un corte vertical de la lejania por el centro (en z) de una fila de secciones: cada columna con sus tramos. */
+    static void corte(String salida, int x0, int z0, int detalle, int secciones, int ya, int yb) throws Exception {
+        Mapa.usar(T.mapa());
+        Lejanos L = new Lejanos(T, new ArbolAureo(T.mapa()));
+        int[] color = new int[Lejanos.MATERIALES.length];
+        for (int i = 0; i < color.length; i++)
+            color[i] = i < Lejanos.BASE ? D.color(i) : DibujoMapa.colorDe(Lejanos.MATERIALES[i], "src/main/resources/assets/darkcraft/textures/block");
+        int lado = Lejanos.LADO * secciones, w = 1 << detalle, alto = yb - ya + 1;
+        int esc = Math.max(1, Math.min(4, 1600 / lado));
+        java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(lado * esc, Math.max(1, alto * esc / w / Math.max(1, 4 / esc)), java.awt.image.BufferedImage.TYPE_INT_RGB);
+        double py = (double) im.getHeight() / alto;
+        for (int x = 0; x < im.getWidth(); x++)
+            for (int y = 0; y < im.getHeight(); y++) im.setRGB(x, y, 0x9ec3e6);
+        int fila = Lejanos.LADO / 2;
+        for (int si = 0; si < secciones; si++) {
+            int bx = si * Lejanos.LADO;
+            L.seccion(x0 + bx * w, z0, detalle, (i, j, t, bioma) -> {
+                if (j != fila) return;
+                for (int k = 0; k < t.n; k++) {
+                    int a = Math.max(ya, t.y0[k]), b = Math.min(yb, t.y1[k]);
+                    if (a > b) continue;
+                    int pa = (int) ((yb - b) * py), pb = (int) Math.ceil((yb - a + 1) * py);
+                    for (int x = (bx + i) * esc; x < (bx + i + 1) * esc; x++)
+                        for (int y = pa; y < Math.min(im.getHeight(), pb); y++) im.setRGB(x, y, color[t.mat[k]]);
+                }
+            });
+        }
+        ImageIO.write(im, "png", new File(salida));
     }
 }

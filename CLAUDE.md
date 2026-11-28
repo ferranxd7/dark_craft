@@ -521,8 +521,8 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   piezas de la fase 1 (`Lienzo`: solo escribe en los 3 x 3 chunks de alrededor y no pisa el terreno; las ramas se unen al
   final con `Rama.unida`): `redondo` (roble, fresno, alamo, roble otonal, sanguino, penumbra; los de 18 o mas con tronco
   de 2 x 2 y raices de escaleras), `pino` (pisos de agujas; nevado arriba), `sauce` (con sus ramas lloronas), `cipres`
-  (cienaga: 2 x 2, raices, musgo y barba), `seco` (muerto y petrificado: tronco torcido y ramas casi de lado con
-  horquillas, sin zigzag), `gigante` (robles ancianos de 60-100 en Hondaraiz, uno cada 3 x 3 chunks, cerca del centro del
+  (cienaga: 2 x 2, raices, musgo y barba), `seco` (muerto y petrificado: tronco torcido y ramas que suben empinadas con
+  horquillas: casi de lado hacian un laberinto de tubos), `gigante` (robles ancianos de 60-100 en Hondaraiz, uno cada 3 x 3 chunks, cerca del centro del
   suyo) y `seta`; cuantos por chunk segun el `bosque` de la region y claros con ruido; hojarasca alrededor; plantas y flores
   de cada region (`plantas`), juncos y eneas en las orillas y nenufares y lenteja en el agua quieta.
 - **El arbol aureo (parte 9c)** (`mapa/ArbolAureo`, solo Java; lo pinta el generador despues del terreno en los chunks que
@@ -531,8 +531,26 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   masas de hojas (cascaras de 5) hasta ~2.015; `hojas_aureo_copa` (nueva, `opciones` "c": `Hojas.Copa`, deja pasar la luz
   del cielo) y unas pocas `hojas_aureo` que dan luz; ~60 millones de bloques repartidos en ~6.600 chunks. En los dibujos desde
   arriba sale con `cimaEn`. Para verlo de lejos hara falta la lejania (Distant Horizons).
+- **La lejania (parte 9d)**: sin un generador propio, Distant Horizons tiene que generar los chunks de verdad para verlos de
+  lejos (su "superficie aproximada" sale del ruido de los generadores de Minecraft): lentisimo, y el arbol aureo no salia.
+  `mapa/Lejanos` (solo Java) da cada columna de la lejania como tramos (`Tramos`: [y0, y1] de abajo arriba, `poner(a, b, m,
+  pisa)`: la madera pisa, las hojas solo en el aire): `seccion(x0, z0, detalle, salida)` son 64 x 64 columnas de 2^detalle
+  bloques; el terreno con `Terreno.rejilla` (como `chunk` pero con paso: la pendiente a la escala de la columna), los arboles
+  de cerca uno a uno (celdas de 5, detalle 0 y 1, las mismas especies y tamanos que `Vegetacion`), de lejos la copa que
+  cubriria el bosque en cada columna (`bosque`), los gigantes de Hondaraiz en el mismo sitio que los de verdad (la misma
+  semilla y las mismas tiradas), setas gigantes y el arbol aureo (`ArbolAureo.tramos`: hebras, capsulas y masas). Unos 30-50
+  ms por seccion. `mapa/dh/GeneradorLejano` lo pasa a DH (su API 7.2: `compileOnly 'maven.modrinth:distanthorizonsapi:7.2.0'`
+  en `build.gradle`, del maven de Modrinth; DH va dentro del jar): `generateLod` con `API_DATA_SOURCES`, detalle 0 a 12, las
+  Y relativas al fondo del mundo (y - minY), sin huecos (el aire tambien), y cada columna marcada como generada del todo
+  (`EDhApiWorldGenerationStep.LIGHT`: con menos, y el plan CHUNKS_ONLY, DH la vuelve a pedir sin fin). `mapa/dh/LejaniaDH` lo
+  pone en `DhApiLevelLoadEvent` a los mundos del servidor hechos con `GeneradorContinente`; solo se carga si esta DH
+  (`RegistroMapa.alPreparar`). Probar sin el juego: `java -cp /tmp/pt ProbarTerreno lejos salida.bin x z detalle secciones`
+  (con `python3 tools/mapa/arriba.py` se ve desde arriba) y `ProbarTerreno corte salida.png x z detalle secciones y0 y1`
+  (un corte de oeste a este). Pruebas: servidor, `Lejania 9d: ...` (secciones sobre datos de mentira que miran lo mismo que DH:
+  sin nulos, detalle 0, sin huecos, hasta abajo); cliente, con DH encendido al final, `cliente_lejania01_arbol_lejos` y
+  `02_prados_lejos`.
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
-  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo}.java
+  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos}.java
   tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo ...` (desde la raiz);
   las alturas se ven en perspectiva con `python3 tools/mapa/vista_juego.py`.
 - Pruebas: servidor, `Mapa 9a: ...` (el generador, la aparicion, el borde, lo que tarda un chunk de cada region, que no

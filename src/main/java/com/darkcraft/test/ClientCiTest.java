@@ -134,6 +134,7 @@ public final class ClientCiTest {
         int fin = bloques8b(20);
         base = 0;
         fin = mapa9a(fin + 20);
+        fin = lejania9d(fin + 20);
         atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
     }
 
@@ -220,8 +221,8 @@ public final class ClientCiTest {
             new Mirador("vael", 3500, -1000, 4, 4200, -2000, 0f),
             new Mirador("cienaga", 7000, 6400, 4, 7800, 7200, 4f),
             new Mirador("brezales", 1500, 5000, 5, 2300, 6000, 2f),
-            new Mirador("hondaraiz", 300, 9500, 45, 300, 10300, 14f),
-            new Mirador("agujas_cefiro", -10060, 3420, 35, -10500, 3200, -8f),
+            new Mirador("hondaraiz", 300, 9500, 140, 300, 10300, 24f),
+            new Mirador("agujas_cefiro", -9400, 3000, 90, -11000, 3200, 4f),
             new Mirador("sauceluto", -8610, -4300, 14, -8610, -4600, 10f),
             new Mirador("dientes", 0, -10700, 50, 0, -11300, -6f),
     };
@@ -311,6 +312,55 @@ public final class ClientCiTest {
             t += 20;
         }
         return t;
+    }
+
+    // ------------------------------------------------------------------ la lejania (fase 2, parte 9d)
+
+    private static final Mirador[] LEJOS = {
+            new Mirador("arbol_lejos", 600, 0, 350, 600, -1800, -12f),
+            new Mirador("prados_lejos", -7000, 7000, 300, -4000, 3000, 8f),
+    };
+
+    /**
+     * La lejania (parte 9d): con Distant Horizons encendido (dibuja y genera lo de lejos con nuestro generador,
+     * {@code mapa.dh.GeneradorLejano}), desde lejos del arbol aureo (a 1,8 km) y desde lo alto de los prados. Se espera a que
+     * DH haga lo de alrededor y se saca {@code cliente_lejania<NN>_<nombre>}; despues se vuelve a apagar.
+     */
+    private static int lejania9d(int t0) {
+        if (!Lejania.hayDH()) return t0;
+        int t = t0;
+        atTicks(t, "Lejania 9d: Distant Horizons encendido", m -> {
+            log("  lejania 9d: " + Lejania.dhPoner(true, "graphics", "renderingEnabled") + ", "
+                    + Lejania.dhPoner(true, "worldGenerator", "enableDistantWorldGeneration") + " -> " + Lejania.resumenDH());
+            log("  lejania 9d: " + com.darkcraft.mapa.dh.LejaniaDH.estado());
+        });
+        t += 10;
+        for (int i = 0; i < LEJOS.length; i++) {
+            final Mirador v = LEJOS[i];
+            final int n = i + 1;
+            atTicks(t, "Lejania 9d: " + v.nombre(), m -> server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                com.darkcraft.mapa.Terreno.Columna c = com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(v.x()), (int) Math.floor(v.z()));
+                double y = v.alto() >= 1000 ? v.alto() : com.darkcraft.mapa.Terreno.cima(c) + 1 + v.alto();
+                float yaw = (float) Math.toDegrees(Math.atan2(-(v.mx() - v.x()), v.mz() - v.z()));
+                sp.setInvisible(true);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                lvl.setDayTime(4500);
+                sp.teleportTo(lvl, v.x(), y, v.z(), yaw, v.abajo());
+                log("  lejania 9d: " + v.nombre() + " en " + (int) v.x() + "," + (int) y + "," + (int) v.z());
+            }));
+            atTicks(t + 900, "Lejania 9d: a medias, " + v.nombre(), m -> log("  lejania 9d: " + com.darkcraft.mapa.dh.LejaniaDH.estado()));
+            atTicks(t + 1800, "captura: la lejania, " + v.nombre(), m -> {
+                log("  lejania 9d: " + com.darkcraft.mapa.dh.LejaniaDH.estado() + "; a la vista " + m.levelRenderer.getChunkStatistics());
+                shot(m, String.format(java.util.Locale.ROOT, "cliente_lejania%02d_%s", n, v.nombre()));
+            });
+            t += 1810;
+        }
+        atTicks(t, "Lejania 9d: Distant Horizons apagado otra vez", m -> log("  lejania 9d: "
+                + Lejania.dhPoner(false, "graphics", "renderingEnabled") + ", "
+                + Lejania.dhPoner(false, "worldGenerator", "enableDistantWorldGeneration")));
+        return t + 10;
     }
 
     // ------------------------------------------------------------------ los bloques nuevos (parte 8b)

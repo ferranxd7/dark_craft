@@ -53,10 +53,18 @@ minecraft {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
+    // la API de Distant Horizons (la lejania, parte 9d)
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    // solo para compilar: Distant Horizons va dentro del jar (ci/dentro) y lleva su API (la 7.2 en DH 3.3.2)
+    compileOnly 'maven.modrinth:distanthorizonsapi:7.2.0'
 }
 
 tasks.named('processResources', ProcessResources).configure {

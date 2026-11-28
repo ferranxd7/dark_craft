@@ -326,8 +326,9 @@ public final class Vegetacion {
     }
 
     /**
-     * Muerto o petrificado: un tronco algo torcido y unas pocas ramas que salen casi de lado (asi los tramos son largos y no
-     * hacen zigzag), cada una con una horquilla de dos ramas mas finas y sus ramitas; sin hojas.
+     * Muerto o petrificado: un tronco algo torcido y unas pocas ramas que suben empinadas (asi cada tramo es casi recto hacia
+     * arriba y no hace escalones: con las ramas casi de lado salia un laberinto de tubos), cada una con una horquilla de dos
+     * ramas mas finas y sus ramitas; sin hojas.
      */
     static void seco(Lienzo L, Especie e, SplittableRandom r, int x, int y, int z, int alto) {
         int fuste = (int) (alto * 0.62);
@@ -344,12 +345,12 @@ public final class Vegetacion {
         for (int i = 0; i < n; i++) {
             double a = (i + r.nextDouble() * 0.6) / n * Math.PI * 2;
             double py = y + fuste * (0.5 + 0.45 * (i + 1) / n);
-            double l1 = 2.5 + r.nextDouble() * 2.5, s1 = 0.5 + r.nextDouble() * 1.5;
+            double l1 = 1.5 + r.nextDouble() * 1.8, s1 = 2.2 + r.nextDouble() * 2.6;
             double ax = cx + Math.cos(a) * l1, az = cz + Math.sin(a) * l1, ay = py + s1;
             rama(L, e, cx, py, cz, ax, ay, az, 2);
             for (int k = -1; k <= 1; k += 2) {
                 double b = a + k * (0.45 + r.nextDouble() * 0.35);
-                double l2 = 1.8 + r.nextDouble() * 2.2, s2 = 0.8 + r.nextDouble() * 2.0;
+                double l2 = 1.2 + r.nextDouble() * 1.4, s2 = 1.8 + r.nextDouble() * 2.2;
                 double bx = ax + Math.cos(b) * l2, bz = az + Math.sin(b) * l2, by = ay + s2;
                 rama(L, e, ax, ay, az, bx, by, bz, 1);
                 rama(L, e, bx, by, bz, bx + Math.cos(b) * 1.2, by + 1.3, bz + Math.sin(b) * 1.2, 0);

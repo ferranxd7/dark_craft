@@ -44,6 +44,17 @@ public final class RegistroMapa {
         MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alCrearElMundo);
         MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alArrancar);
         MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alCambiarUnBloque);
+        modBus.addListener(RegistroMapa::alPreparar);
+    }
+
+    /** La lejania (parte 9d): si esta Distant Horizons, nuestro generador de lo de lejos ({@code mapa.dh}). */
+    private static void alPreparar(net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent e) {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("distanthorizons")) return;
+        try {
+            com.darkcraft.mapa.dh.LejaniaDH.registrar();
+        } catch (Throwable t) {
+            DarkCraftMod.LOGGER.error("[lejania] no se ha podido enganchar a Distant Horizons", t);
+        }
     }
 
     /**
