@@ -199,7 +199,8 @@ public final class Tiempo {
                     int i = (dz + R) * lado + dx + R;
                     if (columnas[i] != t) continue;
                     int x = ix + dx, z = iz + dz, suelo = suelos[i];
-                    int y0 = Math.max(iy - r, suelo), y1 = Math.max(iy + r, suelo);
+                    // el polvo va pegado al suelo (hasta 6 por encima de los ojos: si no, mirando arriba era un techo)
+                    int y0 = Math.max(iy - r, suelo), y1 = Math.max(iy + (t == POLVO ? 6 : r), suelo);
                     if (y0 >= y1) continue;
                     double bx = x + 0.5 - cx, bz = z + 0.5 - cz;
                     double d = Math.sqrt(bx * bx + bz * bz);

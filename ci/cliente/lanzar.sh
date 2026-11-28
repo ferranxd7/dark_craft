@@ -36,7 +36,7 @@ if [ -f "$JAR" ] && { [ -x "$PMCV/bin/portablemc" ] || { python3 -m venv "$PMCV"
     cp "$OUT"/shaderpacks/*.zip run/shaderpacks/ 2>/dev/null || true
     echo "cliente: el juego de verdad (portablemc, Forge $FORGE, $(basename "$JAR"))" | tee "$OUT/cliente_modo.txt"
     ( timeout 150m xvfb-run -a -s "-screen 0 1280x720x24" "${PMC[@]}" --resolution 1280x720 -u Dev \
-        --jvm-arg=-Xmx5G,-Ddarkcraft.ciClient=true > "$OUT/cliente.log" 2>&1 || echo "cliente terminado con error $?" >> "$OUT/cliente.log" ) &
+        --jvm-arg=-Xmx8G,-Ddarkcraft.ciClient=true > "$OUT/cliente.log" 2>&1 || echo "cliente terminado con error $?" >> "$OUT/cliente.log" ) &
     PID=$!
     # la memoria (parte 9e: en la build 11 el cliente se quedo sin memoria al final del recorrido): cada 90 s, lo que
     # ocupa el monton y las clases que mas ocupan (con un GC antes: lo que sigue vivo)

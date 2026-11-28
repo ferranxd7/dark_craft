@@ -529,7 +529,7 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   (cienaga: 2 x 2, raices, musgo y barba; tambien con los pies en el agua poco honda, `charca`, como en los pantanos de
   verdad: lo que se pone en el agua y puede estar anegado, anegado), `seco` (los muertos: tronco torcido y ramas que suben empinadas con
   horquillas: casi de lado hacian un laberinto de tubos), `petrificado` (Lithar, como los bosques petrificados de verdad:
-  tocones, troncos caidos y troncos altos rotos, con cristales en las roturas), `gigante` (robles ancianos de 60-100 en Hondaraiz, uno cada 3 x 3 chunks, cerca del centro del
+  tocones, troncos caidos y troncos altos rotos sin ramas —con munones parecian cactus—, con cristales en las roturas), `gigante` (robles ancianos de 60-100 en Hondaraiz, uno cada 3 x 3 chunks, cerca del centro del
   suyo; copa de masas redondas a menos de 22 bloques del tronco: mas lejos el Lienzo la cortaba) y `seta`; cuantos por chunk segun el `bosque` de la region y claros con ruido; hojarasca alrededor; plantas y flores
   de cada region (`plantas`), juncos y eneas en las orillas y nenufares y lenteja en el agua quieta.
 - **El arbol aureo (parte 9c)** (`mapa/ArbolAureo`, solo Java; lo pinta el generador despues del terreno en los chunks que
@@ -555,7 +555,9 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   (con `python3 tools/mapa/arriba.py` se ve desde arriba) y `ProbarTerreno corte salida.png x z detalle secciones y0 y1`
   (un corte de oeste a este). Pruebas: servidor, `Lejania 9d: ...` (secciones sobre datos de mentira que miran lo mismo que DH:
   sin nulos, detalle 0, sin huecos, hasta abajo); cliente, con DH encendido al final, `cliente_lejania01_arbol_lejos` y
-  `02_prados_lejos`.
+  `02_prados_lejos` (en la CI DH genera poco: el servidor va muy cargado; en la build 15 se probo quitarle el freno de
+  servidor "enfermo" y de moverse deprisa —`Config$Common$WorldGenerator`— y recargar los chunks, y no genero nada:
+  no tocarlo).
 - **Los cielos (parte 9e; ver `PLAN.md`, "Los cielos de cada region")**. Capa 1 (con cualquier shader): el color de cielo,
   niebla y agua de cada bioma (9a) y **lo que va por el aire** (`mapa/Aire`: el registro de las particulas; dibujos de
   `python3 tools/mapa/aire.py` en `textures/particle/aire_*.png` y `particles/*.json`; en el cliente `client/mapa/
@@ -574,7 +576,9 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   (el arbol de lejos de dia y de noche, la aurora, el remolino de dia y de noche, Vael a mediodia, la luna de Aurelia y el
   humo de Fragua). **Memoria**: en la build 11 el cliente acabo sin memoria (5 GB) al final del recorrido (el servidor, lento,
   no soltaba los chunks de los miradores de antes); el recorrido va ahora a 12 de vista, cada captura dice la memoria y los
-  chunks cargados, y `lanzar.sh` apunta cada 90 s lo que ocupa el monton (`memoria.txt`).
+  chunks cargados, y `lanzar.sh` apunta cada 90 s lo que ocupa el monton (`memoria.txt`). En la build 17 (con el recorrido del tiempo, 9g)
+  el cliente se quedo otra vez sin memoria (4,9 millones de secciones de chunk vivas: ~37.000 chunks de 131 secciones, y
+  ~900 MB de `long[]`): el cliente de la prueba va ahora con 8 GB (`-Xmx8G`; el ordenador de la CI tiene 16).
 - **Las Simas de Umbria (parte 9f)**: la region de abajo (`SIMAS` en `continente.py`: el contorno, los `pozos` —las simas:
   x, z, radio— y el `rio` de abajo con sus niveles; `exportar.py` lo pasa a `DatosContinente.SIMAS_*` y escribe el bioma
   `darkcraft:simas`). `mapa/Simas` (solo Java) da para cada columna el hueco de la cueva (`hueco(x, z, superficie, h)`:

@@ -169,18 +169,6 @@ public final class ClientCiTest {
         });
     }
 
-    /** Una opcion de DH que no esta en su API (por reflexion; solo para la prueba). */
-    private static String dhInterno(String nombre, Object valor) {
-        try {
-            Class<?> c = Class.forName("com.seibel.distanthorizons.core.config.Config$Common$WorldGenerator");
-            Object entrada = c.getField(nombre).get(null);
-            entrada.getClass().getMethod("set", Object.class).invoke(entrada, valor);
-            return nombre + "=" + valor;
-        } catch (Throwable t) {
-            return nombre + ": " + t;
-        }
-    }
-
     /** La memoria que se usa (y la que hay) y los chunks cargados en el servidor y en el cliente. */
     private static String memoria(Minecraft m) {
         Runtime rt = Runtime.getRuntime();
@@ -515,9 +503,10 @@ public final class ClientCiTest {
                     com.darkcraft.mapa.Terreno.Columna c = T.columna(bx, bz);
                     x = bx + 0.5;
                     z = bz + 0.5;
-                    y = c.cuevaSuelo + 9;
+                    // (a +9 mirando arriba quedaba debajo de una seta gigante: las laminas, de cerca, parecian rayas)
+                    y = c.cuevaSuelo + 18;
                     yaw = 0f;
-                    pitch = -22f;
+                    pitch = 6f;
                 } else {
                     int[] r = com.darkcraft.mapa.DatosContinente.SIMAS_RIO;
                     int k = (r.length / 4) * 2;
@@ -563,10 +552,8 @@ public final class ClientCiTest {
         atTicks(t, "Lejania 9d: Distant Horizons encendido", m -> {
             log("  lejania 9d: " + Lejania.dhPoner(true, "graphics", "renderingEnabled") + ", "
                     + Lejania.dhPoner(true, "worldGenerator", "enableDistantWorldGeneration") + " -> " + Lejania.resumenDH());
-            // en la prueba el servidor va muy cargado y el jugador salta de un sitio a otro: DH no generaria nada (lo frena
-            // con un servidor "enfermo" y al moverse deprisa). Solo para la prueba
-            log("  lejania 9d: " + dhInterno("limitIfServerUnhealthy", false) + ", " + dhInterno("pauseIfMovingQuickly", false));
-            m.levelRenderer.allChanged();
+            // (en la build 15 se probo a quitarle a DH el freno de servidor "enfermo" y de moverse deprisa, y a recargar los
+            // chunks: no genero nada; sin tocarlo, en la build 14, si)
             log("  lejania 9d: " + com.darkcraft.mapa.dh.LejaniaDH.estado());
         });
         t += 10;

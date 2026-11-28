@@ -372,7 +372,7 @@ public final class Vegetacion {
         Especie e = PETRIFICADO;
         double u = r.nextDouble();
         String[] cr = {"cristal_blanco", "cristal_violeta", "cristal_ambar"};
-        if (u < 0.42) {
+        if (u < 0.5) {
             // un tocon
             int h = 2 + r.nextInt(4), lado = alto > 12 ? 2 : 1;
             for (int a = 0; a < lado; a++)
@@ -381,7 +381,7 @@ public final class Vegetacion {
                     for (int dy = 0; dy < hh; dy++) L.pon(x + a, y + dy, z + b2, tronco(e, Direction.Axis.Y), 2);
                     if (r.nextDouble() < 0.3) cristal(L, cr[r.nextInt(cr.length)], x + a, y + hh, z + b2, Direction.UP);
                 }
-        } else if (u < 0.72) {
+        } else if (u < 0.85) {
             // un tronco caido con su tocon
             boolean enX = r.nextBoolean();
             int largo = 5 + r.nextInt(8), dir = r.nextBoolean() ? 1 : -1;
@@ -399,17 +399,15 @@ public final class Vegetacion {
                             : (dir > 0 ? Direction.SOUTH : Direction.NORTH));
             }
         } else {
-            // un tronco alto roto, con un par de munones
-            int h = 6 + r.nextInt(Math.max(1, alto - 4));
+            // un tronco alto roto, sin ramas (con munones parecian cactus), a veces con un trozo partido al pie
+            int h = 5 + r.nextInt(Math.max(1, alto - 5));
             for (int dy = 0; dy < h; dy++) L.pon(x, y + dy, z, tronco(e, Direction.Axis.Y), 2);
-            int munones = 1 + r.nextInt(2);
-            for (int i = 0; i < munones; i++) {
-                double a = r.nextDouble() * Math.PI * 2;
-                int py = y + h / 2 + r.nextInt(Math.max(1, h / 2 - 1));
-                double ex = x + 0.5 + Math.cos(a) * (2 + r.nextDouble() * 1.5), ez = z + 0.5 + Math.sin(a) * (2 + r.nextDouble() * 1.5);
-                rama(L, e, x + 0.5, py, z + 0.5, ex, py + 2 + r.nextDouble() * 2, ez, 2);
+            if (r.nextDouble() < 0.5) {
+                boolean enX = r.nextBoolean();
+                int d = r.nextBoolean() ? 2 : -2;
+                L.pon(x + (enX ? d : 0), y, z + (enX ? 0 : d), tronco(e, enX ? Direction.Axis.X : Direction.Axis.Z), 2);
             }
-            if (r.nextDouble() < 0.25) cristal(L, cr[r.nextInt(cr.length)], x, y + h, z, Direction.UP);
+            if (r.nextDouble() < 0.3) cristal(L, cr[r.nextInt(cr.length)], x, y + h, z, Direction.UP);
         }
     }
 
