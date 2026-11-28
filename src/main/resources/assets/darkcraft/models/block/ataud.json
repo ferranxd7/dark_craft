@@ -19,16 +19,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#madera"
+          "texture": "#madera",
+          "uv": [
+            3.5,
+            0,
+            12.5,
+            16
+          ]
         },
         "south": {
-          "texture": "#madera"
+          "texture": "#madera",
+          "uv": [
+            3.5,
+            0,
+            12.5,
+            16
+          ]
         },
         "east": {
-          "texture": "#madera"
+          "texture": "#madera",
+          "uv": [
+            1,
+            0,
+            6,
+            16
+          ]
         },
         "west": {
-          "texture": "#madera"
+          "texture": "#madera",
+          "uv": [
+            10,
+            0,
+            15,
+            16
+          ]
         },
         "up": {
           "texture": "#madera"
@@ -51,16 +75,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#madera"
+          "texture": "#madera",
+          "uv": [
+            2.5,
+            6,
+            13.5,
+            14
+          ]
         },
         "south": {
-          "texture": "#madera"
+          "texture": "#madera",
+          "uv": [
+            2.5,
+            6,
+            13.5,
+            14
+          ]
         },
         "east": {
-          "texture": "#madera"
+          "texture": "#madera",
+          "uv": [
+            1,
+            6,
+            6,
+            14
+          ]
         },
         "west": {
-          "texture": "#madera"
+          "texture": "#madera",
+          "uv": [
+            10,
+            6,
+            15,
+            14
+          ]
         },
         "up": {
           "texture": "#madera"
@@ -83,16 +131,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#madera"
+          "texture": "#madera",
+          "uv": [
+            4,
+            2,
+            12,
+            6
+          ]
         },
         "south": {
-          "texture": "#madera"
+          "texture": "#madera",
+          "uv": [
+            4,
+            2,
+            12,
+            6
+          ]
         },
         "east": {
-          "texture": "#madera"
+          "texture": "#madera",
+          "uv": [
+            1,
+            2,
+            6,
+            6
+          ]
         },
         "west": {
-          "texture": "#madera"
+          "texture": "#madera",
+          "uv": [
+            10,
+            2,
+            15,
+            6
+          ]
         },
         "up": {
           "texture": "#madera"
@@ -115,16 +187,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ]
         },
         "south": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ]
         },
         "east": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            6,
+            0,
+            6.5,
+            16
+          ]
         },
         "west": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            9.5,
+            0,
+            10,
+            16
+          ]
         },
         "up": {
           "texture": "#hierro"
@@ -147,16 +243,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            4.5,
+            13,
+            11.5,
+            15
+          ]
         },
         "south": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            4.5,
+            13,
+            11.5,
+            15
+          ]
         },
         "east": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            6,
+            13,
+            6.5,
+            15
+          ]
         },
         "west": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            9.5,
+            13,
+            10,
+            15
+          ]
         },
         "up": {
           "texture": "#hierro"
@@ -243,16 +363,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            12.5,
+            8.5,
+            14,
+            10.0
+          ]
         },
         "south": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            2,
+            8.5,
+            3.5,
+            10.0
+          ]
         },
         "east": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            6,
+            8.5,
+            6.4,
+            10.0
+          ]
         },
         "west": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            9.6,
+            8.5,
+            10,
+            10.0
+          ]
         },
         "up": {
           "texture": "#hierro"
@@ -275,16 +419,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            2,
+            8.5,
+            3.5,
+            10.0
+          ]
         },
         "south": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            12.5,
+            8.5,
+            14,
+            10.0
+          ]
         },
         "east": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            6,
+            8.5,
+            6.4,
+            10.0
+          ]
         },
         "west": {
-          "texture": "#hierro"
+          "texture": "#hierro",
+          "uv": [
+            9.6,
+            8.5,
+            10,
+            10.0
+          ]
         },
         "up": {
           "texture": "#hierro"

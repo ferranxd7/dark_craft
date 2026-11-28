@@ -387,7 +387,12 @@ Los contenedores y lo que quedaba de la respuesta 40-41. Pinta `tools/bloques/ob
   estatua delante, y en las piedras el arco en un hueco del muro y la cornisa delante de la hilada de arriba; capturas de
   cerca de cada cosa nueva. **La prueba del cliente vuela siempre** (`ClientCiTest.onTick`): en creativo, al tocar el
   suelo se deja de volar y en el siguiente salto al muestrario el jugador se caia (las capturas de los grupos salian
-  vacias).
+  vacias). Y **el plan se para mientras el servidor monta el muestrario** (`esperaServidor`: tarda unos segundos y las
+  primeras capturas salian sin nada).
+- **Las uv, siempre dentro de 0..16**: una cara sin `uv` coge la del juego (`uv_auto`, la de `BlockElement.uvsByFace`),
+  que en lo que sale del bloque (las figuras de las estatuas, el respaldo de las sillas, el ataud, las mechas, las puntas de
+  la barra de los estandartes) cae fuera del dibujo y coge trozos de otras texturas del atlas: las estatuas se veian rojas
+  y negras. `j()` pasa cada modelo por `uv_dentro` (le pone una uv metida en 0..16 sin estirarla) y `validar.py` lo mira.
 
 ## Compilar, probar y publicar
 

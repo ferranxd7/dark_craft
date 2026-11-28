@@ -346,16 +346,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#mecha"
+          "texture": "#mecha",
+          "uv": [
+            13.25,
+            15,
+            13.75,
+            16
+          ]
         },
         "south": {
-          "texture": "#mecha"
+          "texture": "#mecha",
+          "uv": [
+            2.25,
+            15,
+            2.75,
+            16
+          ]
         },
         "east": {
-          "texture": "#mecha"
+          "texture": "#mecha",
+          "uv": [
+            7.75,
+            15,
+            8.25,
+            16
+          ]
         },
         "west": {
-          "texture": "#mecha"
+          "texture": "#mecha",
+          "uv": [
+            7.75,
+            15,
+            8.25,
+            16
+          ]
         }
       }
     },
@@ -524,16 +548,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#mecha"
+          "texture": "#mecha",
+          "uv": [
+            2.25,
+            15,
+            2.75,
+            16
+          ]
         },
         "south": {
-          "texture": "#mecha"
+          "texture": "#mecha",
+          "uv": [
+            13.25,
+            15,
+            13.75,
+            16
+          ]
         },
         "east": {
-          "texture": "#mecha"
+          "texture": "#mecha",
+          "uv": [
+            7.75,
+            15,
+            8.25,
+            16
+          ]
         },
         "west": {
-          "texture": "#mecha"
+          "texture": "#mecha",
+          "uv": [
+            7.75,
+            15,
+            8.25,
+            16
+          ]
         }
       }
     },
@@ -702,16 +750,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#mecha"
+          "texture": "#mecha",
+          "uv": [
+            7.75,
+            14,
+            8.25,
+            15
+          ]
         },
         "south": {
-          "texture": "#mecha"
+          "texture": "#mecha",
+          "uv": [
+            7.75,
+            14,
+            8.25,
+            15
+          ]
         },
         "east": {
-          "texture": "#mecha"
+          "texture": "#mecha",
+          "uv": [
+            7.75,
+            14,
+            8.25,
+            15
+          ]
         },
         "west": {
-          "texture": "#mecha"
+          "texture": "#mecha",
+          "uv": [
+            7.75,
+            14,
+            8.25,
+            15
+          ]
         }
       }
     },

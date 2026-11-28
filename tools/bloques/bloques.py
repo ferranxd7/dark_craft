@@ -1666,7 +1666,44 @@ def _img(r):
 
 # ------------------------------------------------------------------ JSON del juego
 
+def uv_auto(cara, a, b):
+    """La uv que pone el juego a una cara sin uv (BlockElement.uvsByFace)."""
+    x0, y0, z0 = a
+    x1, y1, z1 = b
+    return {"down": [x0, 16 - z1, x1, 16 - z0], "up": [x0, z0, x1, z1],
+            "north": [16 - x1, 16 - y1, 16 - x0, 16 - y0], "south": [x0, 16 - y1, x1, 16 - y0],
+            "west": [z0, 16 - y1, z1, 16 - y0], "east": [16 - z1, 16 - y1, 16 - z0, 16 - y0]}[cara]
+
+
+def _par_dentro(lo, hi):
+    """Un tramo de uv metido en 0..16 sin estirarlo (si cabe)."""
+    if 0 <= lo <= 16 and 0 <= hi <= 16:
+        return lo, hi
+    largo = hi - lo
+    if abs(largo) >= 16:
+        return (0, 16) if largo > 0 else (16, 0)
+    a = min(lo, hi) % 16
+    a = min(a, 16 - abs(largo))
+    return (a, a + largo) if largo >= 0 else (a - largo, a)
+
+
+def uv_dentro(modelo):
+    """Las caras de los elementos que salen del bloque (estatuas, ataudes...) sin uv cogerian trozos de otras texturas del
+    atlas (se veian rojas y negras): se les pone una uv que cae dentro de 0..16."""
+    for el in modelo.get("elements", []):
+        for cara, f in el.get("faces", {}).items():
+            u0, v0, u1, v1 = f.get("uv") or uv_auto(cara, el["from"], el["to"])
+            nu = _par_dentro(u0, u1)
+            nv = _par_dentro(v0, v1)
+            if "uv" in f or (nu, nv) != ((u0, u1), (v0, v1)):
+                if (nu, nv) != ((u0, u1), (v0, v1)) or "uv" not in f:
+                    f["uv"] = [round(nu[0], 4), round(nv[0], 4), round(nu[1], 4), round(nv[1], 4)]
+    return modelo
+
+
 def j(ruta, obj):
+    if isinstance(obj, dict) and "elements" in obj:
+        uv_dentro(obj)
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     with open(ruta, "w", encoding="utf-8") as f:
         json.dump(obj, f, indent=2)

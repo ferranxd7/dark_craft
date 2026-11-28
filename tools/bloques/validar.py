@@ -57,6 +57,8 @@ def rev(ref):
         r = el.get("rotation")
         if r and r["angle"] not in (-45, -22.5, 0, 22.5, 45): malos.append(f"angulo {ref} {r['angle']}")
         for cara, fc in el["faces"].items():
+            uv = fc.get("uv") or B.uv_auto(cara, el["from"], el["to"])
+            if any(v < 0 or v > 16 for v in uv): malos.append(f"uv fuera de 0..16 {ref} {cara} {uv}")
             t = resolver(fc["texture"], T)
             if t == "?" or t.startswith("#"): malos.append(f"textura sin definir {ref} {fc['texture']}")
 n = 0
@@ -96,5 +98,8 @@ for fn in sorted(os.listdir(lt)):
     for nombre in nombres(json.load(open(os.path.join(lt, fn)))):
         if nombre.startswith("darkcraft:") and nombre[len("darkcraft:"):] not in ids_mod:
             malos.append(f"el botin de {fn} suelta {nombre}, que no existe")
+if len(malos) > 10:
+    import collections
+    print("problemas por modelo:", collections.Counter(m.split()[4] if "uv fuera" in m else m for m in malos).most_common(40))
 print(n, "bloques;", len(vistos), "modelos;", "problemas:", malos[:10], len(malos))
 sys.exit(1 if malos else 0)

@@ -35,6 +35,8 @@ public final class ClientCiTest {
 
     private static boolean loading, done;
     private static int ticks, inGame = -1, frames, fps;
+    /** Mientras el servidor monta el muestrario (unos segundos), el plan se para: si no, las primeras capturas salian vacias. */
+    private static volatile boolean esperaServidor;
     private static long fpsT;
     private static PrintWriter log;
     private static final List<Step> steps = new ArrayList<>();
@@ -95,6 +97,11 @@ public final class ClientCiTest {
                 inGame = ticks;
                 log("Dentro del mundo");
                 plan();
+            }
+            if (esperaServidor) {
+                inGame++;
+                if (mc.player != null && mc.player.isCreative()) mc.player.getAbilities().flying = true;
+                return;
             }
             int t = ticks - inGame;
             // en creativo, siempre volando: si no, al tocar el suelo deja de volar y en el siguiente salto a lo alto (donde
@@ -196,7 +203,9 @@ public final class ClientCiTest {
             m.setScreen(null);
             m.options.hideGui = true;
             enPrimeraPersona(m);
+            esperaServidor = true;
             server(m, sp -> {
+              try {
                 sp.setGameMode(GameType.CREATIVE);
                 ServerLevel lvl = sp.serverLevel();
                 mx = 1000;
@@ -214,6 +223,9 @@ public final class ClientCiTest {
                 sp.getAbilities().flying = true;
                 sp.onUpdateAbilities();
                 sp.teleportTo(lvl, mx + 12.5, my + 1.4, mz - 12.5, 0f, 9f);
+              } finally {
+                esperaServidor = false;
+              }
             });
         });
         t += 50;
