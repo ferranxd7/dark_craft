@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hojas_anciano"
+      },
+      {
+        "model": "darkcraft:block/hojas_anciano_2"
+      },
+      {
+        "model": "darkcraft:block/hojas_anciano_3"
+      }
+    ]
+  }
+}

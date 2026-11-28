@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hojarasca_aureo"
+      },
+      {
+        "model": "darkcraft:block/hojarasca_aureo",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hojarasca_aureo",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hojarasca_aureo",
+        "y": 270
+      }
+    ]
+  }
+}

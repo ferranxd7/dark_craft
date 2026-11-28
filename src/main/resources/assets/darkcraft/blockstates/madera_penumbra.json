@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/madera_penumbra"
+      },
+      {
+        "model": "darkcraft:block/madera_penumbra_2"
+      },
+      {
+        "model": "darkcraft:block/madera_penumbra_3"
+      }
+    ]
+  }
+}

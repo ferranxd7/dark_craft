@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hojas_aureo"
+      },
+      {
+        "model": "darkcraft:block/hojas_aureo_2"
+      },
+      {
+        "model": "darkcraft:block/hojas_aureo_3"
+      }
+    ]
+  }
+}

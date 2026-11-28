@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/racimo_alamo"
+      },
+      {
+        "model": "darkcraft:block/racimo_alamo",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/racimo_alamo",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/racimo_alamo",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/racimo_alamo_2"
+      },
+      {
+        "model": "darkcraft:block/racimo_alamo_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/racimo_alamo_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/racimo_alamo_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/racimo_alamo_3"
+      },
+      {
+        "model": "darkcraft:block/racimo_alamo_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/racimo_alamo_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/racimo_alamo_3",
+        "y": 270
+      }
+    ]
+  }
+}

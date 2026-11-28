@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hojas_sauce"
+      },
+      {
+        "model": "darkcraft:block/hojas_sauce_2"
+      },
+      {
+        "model": "darkcraft:block/hojas_sauce_3"
+      }
+    ]
+  }
+}

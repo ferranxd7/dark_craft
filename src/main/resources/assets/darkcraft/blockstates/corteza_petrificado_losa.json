@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/corteza_petrificado_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/corteza_petrificado_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/corteza_petrificado"
+      },
+      {
+        "model": "darkcraft:block/corteza_petrificado_2"
+      },
+      {
+        "model": "darkcraft:block/corteza_petrificado_3"
+      }
+    ]
+  }
+}

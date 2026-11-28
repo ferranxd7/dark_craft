@@ -166,18 +166,18 @@ public final class Bloques {
         }
         if (f.equals("K")) {
             // un racimo de hojas: bultos de hojas (no un cubo)
-            reg(ids, m.id(), () -> new Racimo(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido()).strength(m.dureza())
+            reg(ids, m.id(), () -> new Racimo(luz(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido()).strength(m.dureza())
                     .noOcclusion().isValidSpawn((st, l, p, t) -> false).isSuffocating((st, l, p) -> false)
                     .isViewBlocking((st, l, p) -> false).isRedstoneConductor((st, l, p) -> false).ignitedByLava()
-                    .pushReaction(PushReaction.DESTROY)));
+                    .pushReaction(PushReaction.DESTROY), m)));
             return;
         }
         if (f.indexOf('O') >= 0) {
             // hojas: con huecos, no tapan la vista, no se caen
-            reg(ids, m.id(), () -> new Hojas(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido()).strength(m.dureza())
+            reg(ids, m.id(), () -> new Hojas(luz(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido()).strength(m.dureza())
                     .noOcclusion().isValidSpawn((st, l, p, t) -> false).isSuffocating((st, l, p) -> false)
                     .isViewBlocking((st, l, p) -> false).isRedstoneConductor((st, l, p) -> false).ignitedByLava()
-                    .pushReaction(PushReaction.DESTROY)));
+                    .pushReaction(PushReaction.DESTROY), m)));
             return;
         }
         if (f.indexOf('G') >= 0) {

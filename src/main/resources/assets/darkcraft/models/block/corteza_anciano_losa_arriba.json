@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "darkcraft:block/corteza_anciano",
+    "top": "darkcraft:block/corteza_anciano",
+    "side": "darkcraft:block/corteza_anciano"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "darkcraft:block/madera_petrificada",
+    "top": "darkcraft:block/madera_petrificada",
+    "side": "darkcraft:block/madera_petrificada"
+  }
+}

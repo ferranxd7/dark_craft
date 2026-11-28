@@ -50,6 +50,13 @@
     "darkcraft:roca_carmesi_muro",
     "darkcraft:roca_umbria_muro",
     "darkcraft:roca_liquen_muro",
-    "darkcraft:hielo_glaciar_muro"
+    "darkcraft:hielo_glaciar_muro",
+    "darkcraft:corteza_sauce_muro",
+    "darkcraft:corteza_alamo_muro",
+    "darkcraft:corteza_penumbra_muro",
+    "darkcraft:corteza_petrificado_muro",
+    "darkcraft:madera_petrificada_muro",
+    "darkcraft:corteza_aureo_muro",
+    "darkcraft:corteza_anciano_muro"
   ]
 }

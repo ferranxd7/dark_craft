@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "punta=false": {
+      "model": "darkcraft:block/lloros_sauce"
+    },
+    "punta=true": {
+      "model": "darkcraft:block/lloros_sauce_punta"
+    }
+  }
+}

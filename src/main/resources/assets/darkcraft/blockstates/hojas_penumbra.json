@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hojas_penumbra"
+      },
+      {
+        "model": "darkcraft:block/hojas_penumbra_2"
+      },
+      {
+        "model": "darkcraft:block/hojas_penumbra_3"
+      }
+    ]
+  }
+}

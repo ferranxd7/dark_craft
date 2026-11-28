@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hojarasca_sauce"
+      },
+      {
+        "model": "darkcraft:block/hojarasca_sauce",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hojarasca_sauce",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hojarasca_sauce",
+        "y": 270
+      }
+    ]
+  }
+}

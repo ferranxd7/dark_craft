@@ -34,7 +34,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **312 materiales, 565 bloques**, con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **364 materiales, 656 bloques**, con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -429,6 +429,31 @@ Lo que pide el terreno de las 20 regiones del mapa (`tools/mapa/continente.py`).
 - Pruebas: cliente, en el muestrario un estanque con lo que flota; capturas de cerca de lo nuevo y, de noche, la lava, los
   hongos, las flores y las raices que relucen. **Arreglado**: el muestrario escondia el GUI y `enPrimeraPersona` lo volvia a
   sacar (las capturas salian con la barra y la mano desde la 8l).
+
+### Parte 8n: los arboles nuevos (300 bloques mas, 2 de 3)
+
+Las piezas de seis especies mas (como las de la 8e) y las setas gigantes. Pinta `tools/bloques/especies.py`; `arboles.hojas`
+tiene ahora `ancho` (hojas estrechas o redondas) y `chispas` (puntitos claros), y `t_corteza` / `CORTEZA` tienen `vena` (las
+venas que relucen en trozos de los surcos, `especies.vena`) y `chispas` (cuarzo); `CORTEZA`, `TRONCO` y `RAMA` aceptan el
+sonido, la herramienta y la dureza (las de piedra) y `TRONCO` una `tapa` propia.
+- **Sauce** (Riberas de Sauceluto): corteza de surcos, tronco, ramita, rama y rama gruesa, hojas estrechas, racimo, **ramas
+  lloronas** (`lloros_sauce`, forma G: `lloron()`, ramitas con hojas que cuelgan; las del de en medio siguen de arriba
+  abajo), hojarasca y madera de sauce (con todas sus formas).
+- **Alamo dorado** (Altiplano de Orvanne): corteza blanca lisa con ojos negros, hoja redonda de oro, hojarasca dorada y
+  madera de alamo.
+- **Penumbra** (Vael): corteza de placas negras con venas violetas, hojas de anochecer con chispas, hojarasca y madera de
+  penumbra.
+- **Petrificado** (Lithar): corteza de piedra con cuarzo, tronco con la testa de agata y un hueco con cristales
+  (`testa_petrificada()`), ramas de piedra (con pico) y la **madera petrificada pulida** (`agata()`, con todas sus formas).
+- **Aureo** (el arbol aureo): corteza clara con venas de oro, hojas y racimos de oro que dan luz 6, hojarasca aurea. Los
+  ids de cada especie son `corteza_<sp>`, `tronco_<sp>`, `rama_<sp>`, `hojas_<sp>`... (asi `redondo()` de la prueba vale
+  para todas): `sauce`, `alamo`, `penumbra`, `petrificado`, `aureo`, `anciano`.
+- **Roble anciano** (Hondaraiz): corteza musgosa y honda, hojas grandes y oscuras.
+- **Setas gigantes** (Simas): `sombrero_seta` y `laminas_seta` (forma 5, con lo que reluce encima: motas y el fondo de las
+  laminas; luz 10 y 6) y `pie_seta` (columna).
+- Pruebas: cliente, en `arbolesNuevos()` una fila de arboles de muestra (sauce con sus ramas lloronas, alamo, penumbra,
+  aureo, roble anciano de 2 x 2 con raices, petrificado y una seta gigante) con tres capturas de dia y, de noche, el aureo y
+  la seta.
 
 ## Fase 2: el mapa (las Tierras Veladas)
 

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/madera_petrificada_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/madera_petrificada_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/madera_petrificada"
+      },
+      {
+        "model": "darkcraft:block/madera_petrificada_2"
+      },
+      {
+        "model": "darkcraft:block/madera_petrificada_3"
+      }
+    ]
+  }
+}

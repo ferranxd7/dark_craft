@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/corteza_alamo"
+      },
+      {
+        "model": "darkcraft:block/corteza_alamo_2"
+      },
+      {
+        "model": "darkcraft:block/corteza_alamo_3"
+      }
+    ]
+  }
+}

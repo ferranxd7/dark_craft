@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hojas_alamo"
+      },
+      {
+        "model": "darkcraft:block/hojas_alamo_2"
+      },
+      {
+        "model": "darkcraft:block/hojas_alamo_3"
+      }
+    ]
+  }
+}

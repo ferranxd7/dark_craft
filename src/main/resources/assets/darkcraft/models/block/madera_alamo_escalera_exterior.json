@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "darkcraft:block/madera_alamo",
+    "top": "darkcraft:block/madera_alamo",
+    "side": "darkcraft:block/madera_alamo"
+  }
+}

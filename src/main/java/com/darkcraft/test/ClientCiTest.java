@@ -305,8 +305,10 @@ public final class ClientCiTest {
         t += 4;
         // los arboles de muestra (parte 8e): tres capturas desde el sur y una desde abajo
         final double[][] vistasArboles = {{12.5, 7.0, -17.0, 0f, 14f}, {44.5, 7.0, -18.0, 0f, 14f}, {62.5, 6.0, -12.0, 0f, 12f},
-                {41.5, 1.6, -2.5, 45f, -40f}, {66.5, 5.0, -12.0, -47f, 25f}, {73.5, 1.0, -4.5, 0f, 5f}};
-        final String[] nombresArboles = {"arboles_1", "arboles_2", "arboles_3", "arboles_desde_abajo", "agua", "agua_dentro"};
+                {41.5, 1.6, -2.5, 45f, -40f}, {66.5, 5.0, -12.0, -47f, 25f}, {73.5, 1.0, -4.5, 0f, 5f},
+                {12.5, 6.0, 9.0, 0f, 10f}, {40.5, 7.0, 8.0, 0f, 12f}, {64.5, 6.0, 10.0, 0f, 10f}};
+        final String[] nombresArboles = {"arboles_1", "arboles_2", "arboles_3", "arboles_desde_abajo", "agua", "agua_dentro",
+                "arboles_nuevos_1", "arboles_nuevos_2", "arboles_nuevos_3"};
         for (int i = 0; i < vistasArboles.length; i++) {
             final double[] v = vistasArboles[i];
             final int n = grupos + cercaIds.length + 6 + i;
@@ -330,6 +332,18 @@ public final class ClientCiTest {
             atTicks(t, "Bloques 8m: de noche, " + nom, m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), mx + kk * 7 + 2.0,
                     my + (suelo ? 1.6 : 1.15), mz - (suelo ? 2.2 : 0.8), 0f, suelo ? 32f : 2f)));
             atTicks(t + 36, "captura: de noche, " + nom, m -> shot(m, String.format(java.util.Locale.ROOT, "cliente_bq%02d_noche_%s", n, nom)));
+            t += 40;
+        }
+        // y el arbol aureo y la seta gigante de noche (parte 8n): sus hojas y sus motas dan luz
+        final double[][] nocheArboles = {{36.5, 5.0, 12.0, 0f, 8f}, {72.5, 4.0, 18.0, 0f, 12f}};
+        final String[] nombresNoche = {"noche_arbol_aureo", "noche_seta"};
+        for (int i = 0; i < nocheArboles.length; i++) {
+            final double[] v = nocheArboles[i];
+            final int n = grupos + cercaIds.length + 6 + vistasArboles.length + relucen.length + i;
+            final String nom = nombresNoche[i];
+            atTicks(t, "Bloques 8n: " + nom, m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), arbolesX + v[0], my + v[1],
+                    mz + v[2], (float) v[3], (float) v[4])));
+            atTicks(t + 36, "captura: " + nom, m -> shot(m, String.format(java.util.Locale.ROOT, "cliente_bq%02d_%s", n, nom)));
             t += 40;
         }
         atTicks(t, "Bloques 8m: de dia otra vez", m -> server(m, sp -> sp.serverLevel().setDayTime(6000)));
@@ -817,7 +831,7 @@ public final class ClientCiTest {
         int n = 0;
         net.minecraft.world.level.block.state.BlockState hierba = bq("hierba_verde");
         for (int dx = -6; dx <= 78; dx++)
-            for (int dz = -8; dz <= 10; dz++) {
+            for (int dz = -8; dz <= 34; dz++) {
                 lvl.setBlock(new BlockPos(x0 + dx, y0 - 1, z0 + dz), hierba, 2);
                 for (int dy = 0; dy < 16; dy++) lvl.setBlock(new BlockPos(x0 + dx, y0 + dy, z0 + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
             }
@@ -930,6 +944,8 @@ public final class ClientCiTest {
             lvl.setBlock(p, bq(gruesos[r[3]]), 2);
             ramas.add(p);
         }
+        // los arboles nuevos (parte 8n), en otra fila mas al sur
+        n += arbolesNuevos(lvl, x0, y0, z0 + 26, ramas);
         for (BlockPos p : ramas) {
             com.darkcraft.bloques.Rama rama = (com.darkcraft.bloques.Rama) lvl.getBlockState(p).getBlock();
             lvl.setBlock(p, rama.unida(lvl, p), 2);
@@ -949,6 +965,77 @@ public final class ClientCiTest {
         // estanque por los cuatro lados)
         for (int dy = 0; dy < 6; dy++) lvl.setBlock(new BlockPos(ax + 5, y0 + dy, az + 2), sillar, 2);
         lvl.setBlock(new BlockPos(ax + 5, y0 + 6, az + 2), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 3);
+        return n;
+    }
+
+    /** Los arboles nuevos de la parte 8n: sauce (con las ramas que lloran), alamo dorado, penumbra, aureo (mas grande), roble
+     *  anciano (tronco de 2 x 2 con raices), petrificado (sin hojas) y una seta gigante. */
+    private static int arbolesNuevos(ServerLevel lvl, int x0, int y0, int z, java.util.List<BlockPos> ramas) {
+        int n = 0;
+        // 1) sauce, y lo que llora del borde de abajo de la copa
+        n += redondo(lvl, x0, y0, z, "sauce", 6, 3, ramas);
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8;
+            int cx = x0 + (int) Math.round(Math.cos(a) * 3.3), cz = z + (int) Math.round(Math.sin(a) * 3.3);
+            int y = y0 + 2;
+            while (y < y0 + 12 && lvl.getBlockState(new BlockPos(cx, y, cz)).isAir()) y++;
+            int largo = 2 + Math.floorMod(i * 7, 4);
+            for (int k = 1; k <= largo; k++) {
+                BlockPos p = new BlockPos(cx, y - k, cz);
+                if (!lvl.getBlockState(p).isAir()) break;
+                lvl.setBlock(p, bq("lloros_sauce").setValue(com.darkcraft.bloques.Colgante.PUNTA, k == largo), 2);
+                n++;
+            }
+        }
+        n += alfombra(lvl, x0, y0, z, "hojarasca_sauce", 3);
+        // 2) alamo dorado: alto y estrecho
+        n += redondo(lvl, x0 + 12, y0, z, "alamo", 7, 2, ramas);
+        n += alfombra(lvl, x0 + 12, y0, z, "hojarasca_alamo", 4);
+        // 3) penumbra
+        n += redondo(lvl, x0 + 23, y0, z, "penumbra", 6, 3, ramas);
+        n += alfombra(lvl, x0 + 23, y0, z, "hojarasca_penumbra", 3);
+        // 4) aureo: mas grande, con hojarasca de oro
+        n += redondo(lvl, x0 + 36, y0, z, "aureo", 8, 4, ramas);
+        n += alfombra(lvl, x0 + 36, y0, z, "hojarasca_aureo", 5);
+        // 5) roble anciano: el tronco de 2 x 2 (el de redondo y tres columnas de corteza) con raices de escaleras
+        int xa = x0 + 51;
+        n += redondo(lvl, xa, y0, z, "anciano", 7, 4, ramas);
+        for (int dy = 0; dy < 6; dy++) {
+            lvl.setBlock(new BlockPos(xa + 1, y0 + dy, z), bq("corteza_anciano"), 2);
+            lvl.setBlock(new BlockPos(xa, y0 + dy, z + 1), bq("corteza_anciano"), 2);
+            lvl.setBlock(new BlockPos(xa + 1, y0 + dy, z + 1), bq("corteza_anciano"), 2);
+        }
+        net.minecraft.world.level.block.state.BlockState raiz = bq("corteza_anciano_escalera");
+        for (int a = 0; a < 2; a++) {
+            lvl.setBlock(new BlockPos(xa + a, y0, z - 1), raiz.setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.SOUTH), 2);
+            lvl.setBlock(new BlockPos(xa + a, y0, z + 2), raiz.setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.NORTH), 2);
+            lvl.setBlock(new BlockPos(xa - 1, y0, z + a), raiz.setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.EAST), 2);
+            lvl.setBlock(new BlockPos(xa + 2, y0, z + a), raiz.setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.WEST), 2);
+        }
+        // 6) petrificado: tronco y ramas de piedra en zigzag (como el muerto)
+        int xm = x0 + 63;
+        for (int dy = 0; dy < 6; dy++) lvl.setBlock(new BlockPos(xm, y0 + dy, z), bq("tronco_petrificado"), 2);
+        int[][] rm = {{1, 3, 0, 2}, {2, 3, 0, 1}, {2, 4, 0, 1}, {3, 5, 0, 0}, {-1, 4, 0, 2}, {-2, 4, 0, 1}, {-2, 5, 0, 1},
+                {-3, 6, 0, 0}, {0, 6, 0, 1}, {0, 7, 0, 1}, {1, 7, 0, 0}, {0, 4, -1, 1}, {0, 5, -2, 0}, {0, 5, 1, 1}, {0, 6, 2, 0}};
+        String[] gruesos = {"ramita_petrificado", "rama_petrificado", "rama_gruesa_petrificado"};
+        for (int[] r : rm) {
+            BlockPos p = new BlockPos(xm + r[0], y0 + r[1], z + r[2]);
+            lvl.setBlock(p, bq(gruesos[r[3]]), 2);
+            ramas.add(p);
+        }
+        // 7) seta gigante: el pie, el sombrero en cupula y las laminas debajo
+        int xs = x0 + 72;
+        for (int dy = 0; dy < 6; dy++) lvl.setBlock(new BlockPos(xs, y0 + dy, z), bq("pie_seta"), 2);
+        for (int dx = -3; dx <= 3; dx++)
+            for (int dz = -3; dz <= 3; dz++) {
+                int d2 = dx * dx + dz * dz;
+                if (d2 <= 10) lvl.setBlock(new BlockPos(xs + dx, y0 + 6, z + dz), bq(d2 <= 2 ? "laminas_seta" : "sombrero_seta"), 2);
+                if (d2 <= 5) lvl.setBlock(new BlockPos(xs + dx, y0 + 7, z + dz), bq("sombrero_seta"), 2);
+                if (d2 <= 1) lvl.setBlock(new BlockPos(xs + dx, y0 + 8, z + dz), bq("sombrero_seta"), 2);
+                if (d2 > 2 && d2 <= 10) lvl.setBlock(new BlockPos(xs + dx, y0 + 5, z + dz), d2 >= 8 ? bq("sombrero_seta") : bq("laminas_seta"), 2);
+                n += 3;
+            }
+        lvl.setBlock(new BlockPos(xs, y0 + 5, z), bq("pie_seta"), 2);
         return n;
     }
 

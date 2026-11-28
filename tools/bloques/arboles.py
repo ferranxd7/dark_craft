@@ -358,12 +358,14 @@ def _hoja(img, cx, cy, ang, largo, ancho, rampa, luz, n=N, nervio=True, limite=0
                 img[y, x] = _color(rampa, l)
 
 
-def hojas(semilla, rampa, cuantas=520, tam=(3.2, 5.0), huecos=0.36, agujas=False, nieve=None, borde=None, n=N):
+def hojas(semilla, rampa, cuantas=520, tam=(3.2, 5.0), huecos=0.36, agujas=False, nieve=None, borde=None, ancho=(1.5, 2.4),
+          chispas=None, n=N):
     """Una masa de hojas: el ruido dice donde hay hojas (por encima de `huecos`) y donde se ve el cielo; debajo de todo, la
     sombra honda entre hojas; encima, las hojas en tres capas (las de atras oscuras, las de delante claras) y cada racimo
     con la luz de su ladera. Las variantes casan entre si: el ruido de los bordes y las hojas que caen cerca de un borde
     salen de la semilla comun (`borde`); las de la variante, solo dentro (y nunca tocan los 2 pixeles de fuera).
-    Devuelve rgba."""
+    `tam` y `ancho`: el largo y el ancho de cada hoja (estrechas las del sauce, redondas las del alamo); `chispas`: (rampa,
+    cuantas) puntitos claros sobre las hojas (los de la penumbra, el arbol aureo), solo dentro. Devuelve rgba."""
     comun = semilla if borde is None else borde
     rb = np.random.default_rng(comun + 101)
     rv = np.random.default_rng(semilla + 103)
@@ -403,7 +405,14 @@ def hojas(semilla, rampa, cuantas=520, tam=(3.2, 5.0), huecos=0.36, agujas=False
                 if agujas:
                     _ramita(img, x, y, r, rampa, luz, n, nieve if capa >= 1 else None, limite=lim)
                 else:
-                    _hoja(img, x, y, r.uniform(0, math.pi), r.uniform(*tam), r.uniform(1.5, 2.4), rampa, luz, n, limite=lim)
+                    _hoja(img, x, y, r.uniform(0, math.pi), r.uniform(*tam), r.uniform(*ancho), rampa, luz, n, limite=lim)
+    if chispas is not None:
+        rch, cuantas_ch = chispas
+        hay = img[..., 3] > 0
+        for _ in range(cuantas_ch):
+            x, y = int(rv.uniform(3 * E, n - 4 * E)), int(rv.uniform(3 * E, n - 4 * E))
+            if hay[y, x]:
+                img[y:y + E, x:x + E] = _color(rch, rv.uniform(0.6, 1.0))
     if nieve is not None:
         # y en el pixel de hoja que no tiene nada encima (el azar, comun: asi casan los bordes)
         al = img[..., 3] > 0

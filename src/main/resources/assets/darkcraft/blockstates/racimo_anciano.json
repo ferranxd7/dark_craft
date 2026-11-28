@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/racimo_anciano"
+      },
+      {
+        "model": "darkcraft:block/racimo_anciano",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/racimo_anciano",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/racimo_anciano",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/racimo_anciano_2"
+      },
+      {
+        "model": "darkcraft:block/racimo_anciano_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/racimo_anciano_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/racimo_anciano_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/racimo_anciano_3"
+      },
+      {
+        "model": "darkcraft:block/racimo_anciano_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/racimo_anciano_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/racimo_anciano_3",
+        "y": 270
+      }
+    ]
+  }
+}

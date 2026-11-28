@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/madera_penumbra_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/madera_penumbra_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/madera_penumbra"
+      },
+      {
+        "model": "darkcraft:block/madera_penumbra_2"
+      },
+      {
+        "model": "darkcraft:block/madera_penumbra_3"
+      }
+    ]
+  }
+}

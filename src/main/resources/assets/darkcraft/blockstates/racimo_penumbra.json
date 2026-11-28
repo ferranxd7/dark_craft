@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/racimo_penumbra"
+      },
+      {
+        "model": "darkcraft:block/racimo_penumbra",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/racimo_penumbra",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/racimo_penumbra",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/racimo_penumbra_2"
+      },
+      {
+        "model": "darkcraft:block/racimo_penumbra_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/racimo_penumbra_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/racimo_penumbra_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/racimo_penumbra_3"
+      },
+      {
+        "model": "darkcraft:block/racimo_penumbra_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/racimo_penumbra_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/racimo_penumbra_3",
+        "y": 270
+      }
+    ]
+  }
+}

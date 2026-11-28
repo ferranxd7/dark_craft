@@ -281,6 +281,18 @@
     "darkcraft:carambanos",
     "darkcraft:estalactitas",
     "darkcraft:cristal_ambar",
-    "darkcraft:cristal_verde"
+    "darkcraft:cristal_verde",
+    "darkcraft:corteza_petrificado",
+    "darkcraft:corteza_petrificado_escalera",
+    "darkcraft:corteza_petrificado_losa",
+    "darkcraft:corteza_petrificado_muro",
+    "darkcraft:tronco_petrificado",
+    "darkcraft:rama_petrificado",
+    "darkcraft:ramita_petrificado",
+    "darkcraft:rama_gruesa_petrificado",
+    "darkcraft:madera_petrificada",
+    "darkcraft:madera_petrificada_escalera",
+    "darkcraft:madera_petrificada_losa",
+    "darkcraft:madera_petrificada_muro"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "darkcraft:block/corteza_petrificado",
+    "top": "darkcraft:block/corteza_petrificado",
+    "side": "darkcraft:block/corteza_petrificado"
+  }
+}

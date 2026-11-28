@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/madera_sauce"
+      },
+      {
+        "model": "darkcraft:block/madera_sauce_2"
+      },
+      {
+        "model": "darkcraft:block/madera_sauce_3"
+      }
+    ]
+  }
+}

@@ -62,6 +62,16 @@
     "darkcraft:roca_carmesi_escalera",
     "darkcraft:roca_umbria_escalera",
     "darkcraft:roca_liquen_escalera",
-    "darkcraft:hielo_glaciar_escalera"
+    "darkcraft:hielo_glaciar_escalera",
+    "darkcraft:corteza_sauce_escalera",
+    "darkcraft:madera_sauce_escalera",
+    "darkcraft:corteza_alamo_escalera",
+    "darkcraft:madera_alamo_escalera",
+    "darkcraft:corteza_penumbra_escalera",
+    "darkcraft:madera_penumbra_escalera",
+    "darkcraft:corteza_petrificado_escalera",
+    "darkcraft:madera_petrificada_escalera",
+    "darkcraft:corteza_aureo_escalera",
+    "darkcraft:corteza_anciano_escalera"
   ]
 }

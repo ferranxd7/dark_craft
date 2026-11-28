@@ -93,6 +93,16 @@
     "darkcraft:roca_carmesi_losa",
     "darkcraft:roca_umbria_losa",
     "darkcraft:roca_liquen_losa",
-    "darkcraft:hielo_glaciar_losa"
+    "darkcraft:hielo_glaciar_losa",
+    "darkcraft:corteza_sauce_losa",
+    "darkcraft:madera_sauce_losa",
+    "darkcraft:corteza_alamo_losa",
+    "darkcraft:madera_alamo_losa",
+    "darkcraft:corteza_penumbra_losa",
+    "darkcraft:madera_penumbra_losa",
+    "darkcraft:corteza_petrificado_losa",
+    "darkcraft:madera_petrificada_losa",
+    "darkcraft:corteza_aureo_losa",
+    "darkcraft:corteza_anciano_losa"
   ]
 }

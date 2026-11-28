@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/madera_sauce_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/madera_sauce_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/madera_sauce"
+      },
+      {
+        "model": "darkcraft:block/madera_sauce_2"
+      },
+      {
+        "model": "darkcraft:block/madera_sauce_3"
+      }
+    ]
+  }
+}

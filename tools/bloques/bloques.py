@@ -32,6 +32,7 @@ import agua as Ag  # noqa: E402
 import vivos as Vi  # noqa: E402
 import obras as O  # noqa: E402
 import regiones as Rg  # noqa: E402
+import especies as Es  # noqa: E402
 import math  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -270,6 +271,32 @@ R = {
     "lenteja": ["#14300c", "#1c4010", "#265216", "#30641c", "#3c7624", "#4a882e", "#5c9a3a"],
     "espeleotema": ["#2a241e", "#3a3229", "#4c4235", "#5e5242", "#716350", "#84755f", "#97876f", "#aa9a80"],
     "raiz_luz": ["#0e1a1c", "#15292c", "#1c3a3e", "#245052", "#2e6a6a", "#3a8a86", "#52aca4", "#7ccfc2"],
+    # los arboles nuevos (parte 8n)
+    "c_sauce": ["#14110e", "#1e1a15", "#29241d", "#342e26", "#40392f", "#4c4438", "#595042", "#665c4c", "#736857", "#807462"],
+    "m_sauce": ["#2a2620", "#38332b", "#474036", "#564e42", "#665d4f", "#766c5d", "#867b6b", "#968b7a", "#a69b8a", "#b5ab9a"],
+    "o_sauce": ["#0e140c", "#141c10", "#1b2615", "#23301b", "#2c3b22", "#36472a", "#415333", "#4d603d", "#5a6d48", "#687b55",
+                "#7d8f6c"],
+    "c_alamo": ["#3a3833", "#55524a", "#706c63", "#8a867c", "#a4a095", "#bab6ab", "#cdc9bf", "#dddad1", "#eae8e1", "#f4f3ee"],
+    "m_alamo": ["#3a3428", "#4c4536", "#5f5745", "#726955", "#857c66", "#988f78", "#aaa18a", "#bcb39c", "#cdc5af", "#ddd6c2"],
+    "o_alamo": ["#2a1804", "#3e2406", "#543208", "#6a420b", "#81530f", "#986514", "#ae781b", "#c28c24", "#d4a030", "#e2b440",
+                "#eec65a"],
+    "c_penumbra": ["#06050a", "#0b0a12", "#110f1a", "#171522", "#1e1b2b", "#252134", "#2d283e", "#352f48", "#3e3753"],
+    "m_penumbra": ["#0c0a14", "#14111f", "#1c182a", "#252036", "#2e2842", "#38314f", "#423a5c", "#4d4469", "#584e76"],
+    "o_penumbra": ["#0a0716", "#100b21", "#16102c", "#1d1538", "#251b45", "#2e2252", "#38295f", "#43316d", "#4f3a7b", "#5c448a"],
+    "vena_penumbra": ["#1e1640", "#2a2058", "#382c72", "#46388a", "#5646a0"],
+    "c_petrificado": ["#2a2826", "#3a3734", "#4b4743", "#5c5853", "#6e6964", "#807a75", "#928c86", "#a59f99", "#b8b2ab"],
+    "agata": ["#241c18", "#34281f", "#463628", "#584432", "#6a523c", "#7c6248", "#8e7256", "#a08466", "#b29878", "#c4ac8e",
+              "#d4c2a8", "#e6dccb"],
+    "c_aureo": ["#2e2416", "#43361f", "#5a4a2a", "#715e36", "#887344", "#9e8854", "#b29c66", "#c4b07c", "#d4c496", "#e2d6b2"],
+    "m_aureo": ["#4a3a1c", "#62502a", "#7a6638", "#927e48", "#aa965a", "#c0ae6e", "#d4c486", "#e4d8a0", "#f0e8bc"],
+    "vena_aurea": ["#c08410", "#dca01c", "#f0bc30", "#fad458", "#fee88e", "#fff6c8"],
+    "o_aureo": ["#5a3a06", "#76500a", "#94680e", "#b28214", "#cc9c1e", "#e0b42c", "#eec840", "#f6d85c", "#fbe684", "#fef2b4"],
+    "c_anciano": ["#0a0908", "#110f0d", "#181512", "#201c18", "#28231e", "#302a24", "#39322b", "#423a32", "#4c4339"],
+    "o_anciano": ["#060c05", "#0a1208", "#0e190b", "#13200f", "#182813", "#1e3018", "#25391d", "#2c4223", "#344c29", "#3d5630"],
+    "seta": ["#06202a", "#0a2e3c", "#0e3c4e", "#144c60", "#1a5c72", "#226c82", "#2c7c92", "#388ca0"],
+    "seta_luz": ["#2a8aa0", "#46a8b8", "#6cc6cc", "#98e0dc", "#c8f4ec", "#f0fffa"],
+    "pie_seta": ["#4a4e4c", "#626866", "#7c8280", "#969c98", "#b0b4ae", "#c8cac2", "#dcddd4", "#ecece4"],
+    "laminas": ["#1c2a2e", "#2a3c40", "#3a4e52", "#4c6266", "#60767a", "#748a8c", "#8a9ea0"],
 }
 RAMPAS = {k: P.Rampa(v) for k, v in R.items()}
 
@@ -751,6 +778,22 @@ def t_conos(rampa, anillos=False):
                          "punta": Rg.conos(s, RAMPAS[rampa], punta=True, anillos=anillos)}
 
 
+def t_lloron(rama, hoja):
+    """Las ramas que cuelgan del sauce: el de en medio y la punta."""
+    return lambda s, b: {"": Es.lloron(s, RAMPAS[rama], RAMPAS[hoja]), "punta": Es.lloron(s, RAMPAS[rama], RAMPAS[hoja], punta=True)}
+
+
+def t_agata(s, b):
+    return RAMPAS["agata"].pintar(Es.agata(s, borde=b).v, 0.5)
+
+
+def t_testa_petrificada(s):
+    L, cris, luz = Es.testa_petrificada(s)
+    rgb = RAMPAS["agata"].pintar(L.v, 0.6)
+    rgb = np.where(L.corteza[..., None], RAMPAS["c_petrificado"].pintar(L.v, 0.6), rgb)
+    return capa(rgb, "cristal_blanco", cris.astype(float), luz, tramado=0.2)
+
+
 def t_matorral_flor(rampa, flor, centro=None, cuantas=40, alto=0.75):
     return lambda s, b: Rg.flores_en_matorral(s, T.matorral(s, RAMPAS[rampa]), RAMPAS[flor],
                                               RAMPAS[centro] if centro else None, cuantas=cuantas, alto=alto)
@@ -758,12 +801,21 @@ def t_matorral_flor(rampa, flor, centro=None, cuantas=40, alto=0.75):
 
 # ------------------------------------------------------------------ los arboles (parte 8e)
 
-def t_corteza(tipo, rampa, base=0.5, musgo=0.0):
+def t_corteza(tipo, rampa, base=0.5, musgo=0.0, vena=None, chispas=0):
     """Una corteza (las variantes casan entre si); `musgo`: cuanto musgo lleva (mas en los surcos y abajo a la
-    izquierda), tambien con lo comun en los bordes."""
+    izquierda), tambien con lo comun en los bordes; `vena`: la rampa de las venas que relucen en los surcos (el arbol
+    aureo, la penumbra); `chispas`: puntitos de cuarzo (la corteza de piedra)."""
     def f(s, b):
         L = A.corteza(s, tipo, base=base, borde=b)
         rgb = RAMPAS[rampa].pintar(L.v, 0.6)
+        if vena:
+            m = Es.vena(L, b)
+            rgb = capa(rgb, vena, m.astype(float), 0.35 + 0.6 * P.ruido(b + 53, base=8, octavas=2), tramado=0.3)
+        if chispas:
+            rng = np.random.default_rng(s + 57)
+            for _ in range(chispas):
+                x, y = int(rng.integers(3 * P.E, P.N - 3 * P.E)), int(rng.integers(3 * P.E, P.N - 3 * P.E))
+                rgb[y, x] = RAMPAS["cristal_blanco"].c[-1]
         if musgo:
             # como capa_bultos, pero con el ruido comun en los bordes (asi casan las variantes; 3 pixeles: el borde de
             # arriba y de abajo de cada mancha mira al pixel de al lado)
@@ -798,6 +850,8 @@ def _con_nieve(kw):
     kw = dict(kw)
     if kw.pop("nevada", False):
         kw["nieve"] = RAMPAS["nieve"]
+    if "chispas" in kw:
+        kw["chispas"] = (RAMPAS[kw["chispas"][0]], kw["chispas"][1])
     return kw
 
 
@@ -1025,6 +1079,11 @@ def sueltas_vivos():
     for i, (k, rp) in enumerate(CRISTALES.items()):
         out[f"cristal_{k}"] = Vi.cristal(964 + i, RAMPAS[rp])
     out["vetas_cristal"] = Vi.vetas(970, RAMPAS["f_arcano"])
+    # las setas gigantes (parte 8n): el sombrero y sus motas que relucen, las laminas y lo que reluce entre ellas
+    out["seta_sombrero"] = RAMPAS["seta"].pintar(Es.seta_sombrero(976).v, 0.6)
+    out["seta_motas"] = Es.seta_motas(976, RAMPAS["seta_luz"])
+    out["seta_laminas"] = RAMPAS["laminas"].pintar(Es.seta_laminas(977).v, 0.5)
+    out["seta_laminas_luz"] = Es.seta_laminas_luz(977, RAMPAS["seta_luz"])
     # la lava enfriada (parte 8m): la costra y lo que brilla entre las placas
     out["lava_costra"] = RAMPAS["lava_costra"].pintar(Rg.costra_lava(975)[0].v, 0.6)
     out["vetas_lava"] = Rg.vetas_lava(975, RAMPAS["f_natural"])
@@ -1393,41 +1452,43 @@ def AGUA(id, es, en, receta, semilla, mapa="PLANT"):
              variantes=1)
 
 
-def CORTEZA(id, es, en, tipo, rampa, mapa, semilla, base=0.5, musgo=0.0):
+def CORTEZA(id, es, en, tipo, rampa, mapa, semilla, base=0.5, musgo=0.0, vena=None, chispas=0, sonido="WOOD",
+            herramienta="axe", dureza=2.0):
     """La corteza de un arbol: bloque (corteza por todas las caras: los troncos gordos se hacen de piezas), escalera, losa y
     muro (para redondearlos, raices y ramas gruesas); tres variantes que casan entre si (no se giran: la veta va de arriba
     abajo)."""
-    return M(id, es, en, t_corteza(tipo, rampa, base, musgo), formas="BELM", sonido="WOOD", mapa=mapa, semilla=semilla,
-             dureza=2.0, herramienta="axe", etiquetas=("logs",))
+    return M(id, es, en, t_corteza(tipo, rampa, base, musgo, vena, chispas), formas="BELM", sonido=sonido, mapa=mapa,
+             semilla=semilla, dureza=dureza, herramienta=herramienta, etiquetas=("logs",))
 
 
-def TRONCO(id, es, en, corteza, madera, rampa_c, mapa, semilla, base=0.55):
+def TRONCO(id, es, en, corteza, madera, rampa_c, mapa, semilla, base=0.55, tapa=None, sonido="WOOD", herramienta="axe",
+           dureza=2.0):
     """El tronco (con eje): por los lados la corteza (las variantes de `corteza`, al azar) y la testa arriba y abajo."""
-    return M(id, es, en, None, formas="C", sonido="WOOD", mapa=mapa, semilla=semilla, dureza=2.0, herramienta="axe",
-             lado_de=corteza, tapa=t_testa(madera, rampa_c, base), etiquetas=("logs",))
+    return M(id, es, en, None, formas="C", sonido=sonido, mapa=mapa, semilla=semilla, dureza=dureza, herramienta=herramienta,
+             lado_de=corteza, tapa=tapa or t_testa(madera, rampa_c, base), etiquetas=("logs",))
 
 
 GRUESOS = {"Q": 2, "R": 4, "U": 6}   # medio grueso (en dieciseisavos) de cada forma de rama: 4, 8 y 12 pixeles
 
 
-def RAMA(id, es, en, corteza, mapa, semilla, forma="R"):
+def RAMA(id, es, en, corteza, mapa, semilla, forma="R", sonido="WOOD", herramienta="axe"):
     """Una rama: un palo (Q ramita de 4 pixeles, R rama de 8, U rama gruesa de 12) que se une a lo que tiene alrededor por
     sus seis caras, con la corteza de su arbol (la veta va a lo largo de cada brazo) y la testa en las puntas."""
-    return M(id, es, en, None, formas=forma, sonido="WOOD", mapa=mapa, semilla=semilla, dureza=1.5, herramienta="axe",
+    return M(id, es, en, None, formas=forma, sonido=sonido, mapa=mapa, semilla=semilla, dureza=1.5, herramienta=herramienta,
              lado_de=corteza, etiquetas=("logs",))
 
 
-def RACIMO(id, es, en, hojas, mapa, semilla, sonido="AZALEA_LEAVES"):
+def RACIMO(id, es, en, hojas, mapa, semilla, sonido="AZALEA_LEAVES", **kw):
     """Un racimo de hojas: tres o cuatro bultos de hojas de distinto tamano (no un cubo) con la textura de sus hojas, para
     las puntas de las ramas y el borde de las copas."""
     return M(id, es, en, None, formas="K", sonido=sonido, mapa=mapa, semilla=semilla, dureza=0.2, herramienta="hoe",
-             lado_de=hojas, etiquetas=("leaves",))
+             lado_de=hojas, etiquetas=("leaves",), **kw)
 
 
-def HOJAS(id, es, en, receta, mapa, semilla, sonido="AZALEA_LEAVES"):
+def HOJAS(id, es, en, receta, mapa, semilla, sonido="AZALEA_LEAVES", **kw):
     """Hojas: un cubo con huecos (se ven las hojas de detras y el cielo); tres variantes. No se caen solas."""
     return M(id, es, en, receta, formas="O", sonido=sonido, mapa=mapa, semilla=semilla, dureza=0.2, herramienta="hoe",
-             variantes=3, etiquetas=("leaves",))
+             variantes=3, etiquetas=("leaves",), **kw)
 
 
 def COLGANTE(id, es, en, rampa, mapa, semilla):
@@ -1930,6 +1991,94 @@ MATERIALES = [
          sonido="AMETHYST_CLUSTER", cristal="ambar"),
     VIVO("cristal_verde", "Cristal verde", "Green Crystal Cluster", "4", 1392, mapa="COLOR_LIGHT_GREEN",
          sonido="AMETHYST_CLUSTER", cristal="verde"),
+    # ---- parte 8n: los arboles nuevos (las piezas: corteza, tronco, ramas, hojas, racimos, hojarasca, lo que cuelga, madera)
+    # el sauce (Riberas de Sauceluto): hojas estrechas y las ramas que lloran sobre el agua
+    CORTEZA("corteza_sauce", "Corteza de sauce", "Willow Bark", "surcos", "c_sauce", "COLOR_BROWN", 1401, base=0.5),
+    TRONCO("tronco_sauce", "Tronco de sauce", "Willow Log", "corteza_sauce", "m_sauce", "c_sauce", "COLOR_BROWN", 1402),
+    RAMA("rama_sauce", "Rama de sauce", "Willow Branch", "corteza_sauce", "COLOR_BROWN", 1403),
+    RAMA("ramita_sauce", "Ramita de sauce", "Willow Twig", "corteza_sauce", "COLOR_BROWN", 1404, forma="Q"),
+    RAMA("rama_gruesa_sauce", "Rama gruesa de sauce", "Thick Willow Branch", "corteza_sauce", "COLOR_BROWN", 1405, forma="U"),
+    HOJAS("hojas_sauce", "Hojas de sauce", "Willow Leaves", t_hojas("o_sauce", tam=(4.5, 7.0), ancho=(0.7, 1.1), cuantas=720,
+                                                                    huecos=0.40), "COLOR_LIGHT_GREEN", 1406),
+    RACIMO("racimo_sauce", "Racimo de hojas de sauce", "Willow Leaf Cluster", "hojas_sauce", "COLOR_LIGHT_GREEN", 1407),
+    M("lloros_sauce", "Ramas lloronas de sauce", "Weeping Willow Strands", t_lloron("c_sauce", "o_sauce"), formas="G",
+      sonido="VINE", mapa="COLOR_LIGHT_GREEN", semilla=1408, dureza=0.0, herramienta="hoe", variantes=1),
+    HOJARASCA("hojarasca_sauce", "Hojarasca de sauce", "Willow Leaf Litter", t_hojarasca("o_sauce", "p_marchita"),
+              "COLOR_LIGHT_GREEN", 1409),
+    MADERA("madera_sauce", "Madera de sauce", "Willowwood", "m_sauce", "COLOR_LIGHT_GRAY", "MANGROVE", "MANGROVE", 1410),
+    # el alamo dorado (Altiplano de Orvanne): corteza blanca con ojos negros y hoja redonda de oro
+    CORTEZA("corteza_alamo", "Corteza de álamo dorado", "Golden Poplar Bark", "lisa", "c_alamo", "QUARTZ", 1411, base=0.62),
+    TRONCO("tronco_alamo", "Tronco de álamo dorado", "Golden Poplar Log", "corteza_alamo", "m_alamo", "c_alamo", "QUARTZ", 1412),
+    RAMA("rama_alamo", "Rama de álamo dorado", "Golden Poplar Branch", "corteza_alamo", "QUARTZ", 1413),
+    RAMA("ramita_alamo", "Ramita de álamo dorado", "Golden Poplar Twig", "corteza_alamo", "QUARTZ", 1414, forma="Q"),
+    RAMA("rama_gruesa_alamo", "Rama gruesa de álamo dorado", "Thick Golden Poplar Branch", "corteza_alamo", "QUARTZ", 1415,
+         forma="U"),
+    HOJAS("hojas_alamo", "Hojas de álamo dorado", "Golden Poplar Leaves", t_hojas("o_alamo", tam=(2.4, 3.4), ancho=(2.0, 2.8)),
+          "GOLD", 1416),
+    RACIMO("racimo_alamo", "Racimo de hojas doradas", "Golden Leaf Cluster", "hojas_alamo", "GOLD", 1417),
+    HOJARASCA("hojarasca_alamo", "Hojarasca dorada", "Golden Leaf Litter", t_hojarasca("o_alamo", "o_otono"), "GOLD", 1418),
+    MADERA("madera_alamo", "Madera de álamo", "Poplar Wood", "m_alamo", "SAND", "BIRCH", "BIRCH", 1419, base=0.58, nudos=0.4),
+    # el arbol de penumbra (Penumbra de Vael): corteza de placas negras con venas violetas y hojas de anochecer con chispas
+    CORTEZA("corteza_penumbra", "Corteza de penumbra", "Twilight Bark", "placas", "c_penumbra", "COLOR_PURPLE", 1421,
+            base=0.5, vena="vena_penumbra"),
+    TRONCO("tronco_penumbra", "Tronco de penumbra", "Twilight Log", "corteza_penumbra", "m_penumbra", "c_penumbra",
+           "COLOR_PURPLE", 1422),
+    RAMA("rama_penumbra", "Rama de penumbra", "Twilight Branch", "corteza_penumbra", "COLOR_PURPLE", 1423),
+    RAMA("ramita_penumbra", "Ramita de penumbra", "Twilight Twig", "corteza_penumbra", "COLOR_PURPLE", 1424, forma="Q"),
+    RAMA("rama_gruesa_penumbra", "Rama gruesa de penumbra", "Thick Twilight Branch", "corteza_penumbra", "COLOR_PURPLE", 1425,
+         forma="U"),
+    HOJAS("hojas_penumbra", "Hojas de penumbra", "Twilight Leaves", t_hojas("o_penumbra", chispas=("f_luna", 60)),
+          "COLOR_PURPLE", 1426),
+    RACIMO("racimo_penumbra", "Racimo de hojas de penumbra", "Twilight Leaf Cluster", "hojas_penumbra", "COLOR_PURPLE", 1427),
+    HOJARASCA("hojarasca_penumbra", "Hojarasca de penumbra", "Twilight Leaf Litter", t_hojarasca("o_penumbra", "p_penumbra"),
+              "COLOR_PURPLE", 1428),
+    MADERA("madera_penumbra", "Madera de penumbra", "Twilight Wood", "m_penumbra", "COLOR_PURPLE", "WARPED", "WARPED", 1429),
+    # el arbol petrificado (Bosque de Lithar): todo de piedra, sin hojas
+    CORTEZA("corteza_petrificado", "Corteza petrificada", "Petrified Bark", "surcos", "c_petrificado", "COLOR_LIGHT_GRAY",
+            1431, base=0.55, chispas=26, sonido="STONE", herramienta="pickaxe", dureza=2.5),
+    TRONCO("tronco_petrificado", "Tronco petrificado", "Petrified Log", "corteza_petrificado", None, None, "COLOR_LIGHT_GRAY",
+           1432, tapa=t_testa_petrificada, sonido="STONE", herramienta="pickaxe", dureza=2.5),
+    RAMA("rama_petrificado", "Rama petrificada", "Petrified Branch", "corteza_petrificado", "COLOR_LIGHT_GRAY", 1433,
+         sonido="STONE", herramienta="pickaxe"),
+    RAMA("ramita_petrificado", "Ramita petrificada", "Petrified Twig", "corteza_petrificado", "COLOR_LIGHT_GRAY", 1434,
+         forma="Q", sonido="STONE", herramienta="pickaxe"),
+    RAMA("rama_gruesa_petrificado", "Rama gruesa petrificada", "Thick Petrified Branch", "corteza_petrificado",
+         "COLOR_LIGHT_GRAY", 1435, forma="U", sonido="STONE", herramienta="pickaxe"),
+    M("madera_petrificada", "Madera petrificada pulida", "Polished Petrified Wood", t_agata, formas="BELM", sonido="STONE",
+      mapa="TERRACOTTA_ORANGE", semilla=1436, dureza=2.0),
+    # el arbol aureo (Corazon Aureo): corteza clara con venas de oro y hojas de oro que dan luz
+    CORTEZA("corteza_aureo", "Corteza áurea", "Aureate Bark", "surcos", "c_aureo", "GOLD", 1441, base=0.55,
+            vena="vena_aurea"),
+    TRONCO("tronco_aureo", "Tronco áureo", "Aureate Log", "corteza_aureo", "m_aureo", "c_aureo", "GOLD", 1442),
+    RAMA("rama_aureo", "Rama áurea", "Aureate Branch", "corteza_aureo", "GOLD", 1443),
+    RAMA("ramita_aureo", "Ramita áurea", "Aureate Twig", "corteza_aureo", "GOLD", 1444, forma="Q"),
+    RAMA("rama_gruesa_aureo", "Rama gruesa áurea", "Thick Aureate Branch", "corteza_aureo", "GOLD", 1445, forma="U"),
+    HOJAS("hojas_aureo", "Hojas áureas", "Aureate Leaves", t_hojas("o_aureo", tam=(2.8, 4.2), chispas=("vena_aurea", 50)),
+          "GOLD", 1446, luz=6),
+    RACIMO("racimo_aureo", "Racimo de hojas áureas", "Aureate Leaf Cluster", "hojas_aureo", "GOLD", 1447, luz=6),
+    HOJARASCA("hojarasca_aureo", "Hojarasca áurea", "Aureate Leaf Litter", t_hojarasca("o_aureo", "o_alamo"), "GOLD", 1448),
+    # el roble anciano (Bosque de Hondaraiz): corteza honda con musgo y hojas grandes y oscuras
+    CORTEZA("corteza_anciano", "Corteza de roble anciano", "Ancient Oak Bark", "musgosa", "c_anciano", "COLOR_BROWN", 1451,
+            base=0.5, musgo=0.3),
+    TRONCO("tronco_anciano", "Tronco de roble anciano", "Ancient Oak Log", "corteza_anciano", "m_roble", "c_anciano",
+           "COLOR_BROWN", 1452),
+    RAMA("rama_anciano", "Rama de roble anciano", "Ancient Oak Branch", "corteza_anciano", "COLOR_BROWN", 1453),
+    RAMA("ramita_anciano", "Ramita de roble anciano", "Ancient Oak Twig", "corteza_anciano", "COLOR_BROWN", 1454, forma="Q"),
+    RAMA("rama_gruesa_anciano", "Rama gruesa de roble anciano", "Thick Ancient Oak Branch", "corteza_anciano", "COLOR_BROWN",
+         1455, forma="U"),
+    HOJAS("hojas_anciano", "Hojas de roble anciano", "Ancient Oak Leaves", t_hojas("o_anciano", tam=(4.0, 6.0),
+                                                                                   ancho=(2.2, 3.0), cuantas=460),
+          "COLOR_GREEN", 1456),
+    RACIMO("racimo_anciano", "Racimo de hojas de roble anciano", "Ancient Oak Leaf Cluster", "hojas_anciano", "COLOR_GREEN",
+           1457),
+    # las setas gigantes (Simas de Umbria): el sombrero con motas que relucen, el pie y las laminas
+    VIVO("sombrero_seta", "Sombrero de seta gigante", "Giant Mushroom Cap", "5", 1461, mapa="COLOR_CYAN", sonido="SHROOMLIGHT",
+         herramienta="axe", dureza=0.8, base_tex="seta_sombrero", vetas_tex="seta_motas", luz=10),
+    M("pie_seta", "Pie de seta gigante", "Giant Mushroom Stem", None, formas="C", sonido="STEM", mapa="SNOW", semilla=1462,
+      dureza=0.8, herramienta="axe", lado=lambda s: RAMPAS["pie_seta"].pintar(Es.seta_pie_lado(s).v, 0.6),
+      tapa=lambda s: RAMPAS["pie_seta"].pintar(Es.seta_pie_tapa(s).v, 0.6)),
+    VIVO("laminas_seta", "Láminas de seta gigante", "Giant Mushroom Gills", "5", 1463, mapa="COLOR_CYAN", sonido="WART_BLOCK",
+         herramienta="axe", dureza=0.8, base_tex="seta_laminas", vetas_tex="seta_laminas_luz", luz=6),
 ]
 for _m in MATERIALES:
     if _m["id"] in PIEDRAS_ARCO:

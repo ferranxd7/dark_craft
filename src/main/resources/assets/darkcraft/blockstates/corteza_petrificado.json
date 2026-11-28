@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/corteza_petrificado"
+      },
+      {
+        "model": "darkcraft:block/corteza_petrificado_2"
+      },
+      {
+        "model": "darkcraft:block/corteza_petrificado_3"
+      }
+    ]
+  }
+}
