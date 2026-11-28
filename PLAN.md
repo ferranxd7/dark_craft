@@ -64,8 +64,8 @@ personajes, las misiones** y lo demas. Se guardan los bloques y lo que se hablo 
   arcones con su pantalla, escaleras de mano, puertas de hierro, estatuas, arcos y cornisas; el terreno de cada region, los
   arboles nuevos (sauce, alamo, penumbra, petrificado, aureo, roble anciano, setas gigantes) y la construccion y los
   adornos.
-- Por hacer: la hierba que se dobla (25) y lo que se mueve con el viento (26) van con el mapa; y los bloques que vaya
-  pidiendo el mapa.
+- Hecho con el mapa (partes 9i y 9j): las plantas se mecen con el viento (26: texturas animadas, se ve con y sin
+  shaders) y se tumban y suenan al pasar (25). Por hacer: los bloques que vaya pidiendo el mapa.
 
 ## Fase 2, el mapa: el dibujo para aprobar (28-11-2026)
 

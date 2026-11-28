@@ -1,7 +1,24 @@
 {
   "variants": {
-    "": {
+    "pisada=false": {
       "model": "darkcraft:block/flores_luna"
-    }
+    },
+    "pisada=true": [
+      {
+        "model": "darkcraft:block/flores_luna_pisada"
+      },
+      {
+        "model": "darkcraft:block/flores_luna_pisada",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/flores_luna_pisada",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/flores_luna_pisada",
+        "y": 270
+      }
+    ]
   }
 }

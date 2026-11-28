@@ -38,6 +38,7 @@ public final class CiTest {
             try {
                 simas9f(lvl, log);
                 tiempo9g(lvl, log);
+                plantas9j(lvl, log);
             } catch (Throwable t) {
                 log.println("Simas 9f: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] simas 9f", t);
@@ -155,6 +156,34 @@ public final class CiTest {
         sb.append("; rayo seco en las Gargantas ").append(enGargantas ? "si" : "NO").append(", en los Prados ")
                 .append(enPrados ? "SI (mal)" : "no").append("; mal ").append(mal);
         log.println(sb);
+    }
+
+    /**
+     * Las plantas que se tumban al pasar (parte 9j, respuesta 25): una hierba alta junto a la aparicion; un soporte de
+     * armadura (un ser vivo) entra en ella: se tiene que tumbar.
+     */
+    private static void plantas9j(ServerLevel lvl, PrintWriter log) {
+        net.minecraft.core.BlockPos s = lvl.getSharedSpawnPos();
+        int x = s.getX() + 3, z = s.getZ();
+        lvl.getChunk(x >> 4, z >> 4);
+        int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(x, y, z);
+        net.minecraft.world.level.block.state.BlockState antes = lvl.getBlockState(p), debajo = lvl.getBlockState(p.below());
+        lvl.setBlock(p.below(), com.darkcraft.bloques.Bloques.de("hierba_verde").defaultBlockState(), 2);
+        lvl.setBlock(p, com.darkcraft.bloques.Bloques.de("hierba_alta_verde").defaultBlockState(), 2);
+        net.minecraft.world.entity.decoration.ArmorStand e = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(lvl);
+        String r;
+        if (e == null) r = "sin soporte de armadura";
+        else {
+            e.moveTo(x + 0.5, y, z + 0.5);
+            boolean antesDe = lvl.getBlockState(p).getValue(com.darkcraft.bloques.Planta.PISADA);
+            lvl.getBlockState(p).entityInside(lvl, p, e);
+            boolean despues = lvl.getBlockState(p).getValue(com.darkcraft.bloques.Planta.PISADA);
+            r = "hierba alta: de pie " + (!antesDe ? "si" : "NO") + ", al pasar se tumba " + (despues ? "si" : "NO");
+        }
+        lvl.setBlock(p, antes, 2);
+        lvl.setBlock(p.below(), debajo, 2);
+        log.println("Plantas 9j: " + r);
     }
 
     /**

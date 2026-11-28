@@ -1,7 +1,24 @@
 {
   "variants": {
-    "": {
+    "pisada=false": {
       "model": "darkcraft:block/trebol"
-    }
+    },
+    "pisada=true": [
+      {
+        "model": "darkcraft:block/trebol_pisada"
+      },
+      {
+        "model": "darkcraft:block/trebol_pisada",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/trebol_pisada",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/trebol_pisada",
+        "y": 270
+      }
+    ]
   }
 }

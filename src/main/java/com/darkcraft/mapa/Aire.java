@@ -15,14 +15,14 @@ import java.util.Map;
  * Lo que va por el aire de cada region (fase 2, parte 9e, la primera capa de los cielos: se ve con cualquier shader, porque
  * las particulas llegan a todos): hojas de oro que caen del arbol, hojas de otono, ceniza y brasas del volcan, esporas rojas
  * del paramo, luciernagas (violetas en Vael), fuegos fatuos de la cienaga, polvo de diamante de los campos de escarcha y
- * copos de nieve de las cumbres. Nunca las particulas de Minecraft. Los dibujos salen de {@code tools/mapa/aire.py}; en el
+ * copos de nieve de las cumbres; y desde la parte 9h, la bruma y la espuma de las cascadas. Nunca las particulas de Minecraft. Los dibujos salen de {@code tools/mapa/aire.py}; en el
  * cliente las mueve {@code client/mapa/ParticulasAire} y las pone alrededor del jugador {@code client/mapa/AireRegiones}.
  */
 public final class Aire {
     private Aire() {}
 
     public static final String[] NOMBRES = {"hoja_aurea", "hoja_otono", "ceniza", "brasa", "espora", "luciernaga",
-            "luciernaga_violeta", "fatuo", "polvo_diamante", "copo"};
+            "luciernaga_violeta", "fatuo", "polvo_diamante", "copo", "bruma", "espuma"};
 
     private static final DeferredRegister<ParticleType<?>> PARTICULAS =
             DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, DarkCraftMod.MODID);

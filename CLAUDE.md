@@ -605,6 +605,16 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   `Tiempo 9g: ...` (lluvia, nieve o nada en cada sitio y los rayos secos); cliente `cliente_tiempo<NN>_<sitio>` (la lluvia
   roja tambien con el shader). Con DH dibujando, DH quita la niebla del juego: `client/mapa/NieblaDH` le pasa la de cada
   region a la suya (`DhApiBeforeFogRenderEvent`: la niebla de lejos empieza y acaba antes; solo se carga si esta DH).
+- **Las cascadas (parte 9h)**: el agua de los rios baja por la pared siguiendo el terreno (9a: cada columna a su nivel). En
+  el cliente, `client/mapa/Cascadas`: cada tick 48 columnas al azar de alrededor; donde el agua queda dos o mas bloques por
+  encima del agua de al lado (un salto), al pie sale bruma (`bruma`: crece, sube y se deshace) y salpica espuma (`espuma`),
+  particulas de `Aire` con sus dibujos de `aire.py`. Pruebas: la linea de cada mirador dice cuantos saltos lleva vistos.
+- **Las plantas al viento y pisadas (partes 9i y 9j; respuestas 26 y 25 del plan)**: las plantas en cruz (salvo los hongos)
+  se mecen: `bloques.py` (`al_viento`, `se_mece`) escribe su textura como una tira de 16 fotogramas en la que cada fila se
+  va de lado tanto mas cuanto mas alta esta (5 pixeles arriba; la base quieta; la fase sale de la semilla) y su `.mcmeta`
+  (3 ticks por fotograma). Y se tumban al pasar: `Planta` tiene la propiedad `pisada` (un ser vivo que entra la tumba y
+  suena el paso de su sonido, flojo; al rato, si ya no hay nadie, se levanta: `tick`), con el modelo `<id>_pisada`
+  (`cruz_pisada`: los dos planos tumbados 45 grados desde la base) girado al azar. Prueba: servidor, `Plantas 9j: ...`.
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
   src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas}.java
   tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta ...`

@@ -37,6 +37,86 @@ public final class ParticulasAire {
                 s -> (t, l, x, y, z, dx, dy, dz) -> new Flota(l, x, y, z, s, Flota.LUCIERNAGA));
         e.registerSpriteSet(Aire.tipo("fatuo"), s -> (t, l, x, y, z, dx, dy, dz) -> new Flota(l, x, y, z, s, Flota.FATUO));
         e.registerSpriteSet(Aire.tipo("polvo_diamante"), s -> (t, l, x, y, z, dx, dy, dz) -> new Flota(l, x, y, z, s, Flota.POLVO));
+        e.registerSpriteSet(Aire.tipo("bruma"), s -> (t, l, x, y, z, dx, dy, dz) -> new Bruma(l, x, y, z, dx, dy, dz, s));
+        e.registerSpriteSet(Aire.tipo("espuma"), s -> (t, l, x, y, z, dx, dy, dz) -> new Espuma(l, x, y, z, dx, dy, dz, s));
+    }
+
+    /** La bruma de las cascadas (parte 9h): sube despacio, crece, se la lleva el viento y se deshace. */
+    static final class Bruma extends TextureSheetParticle {
+        private final float tam0, tam1, maxAlfa;
+
+        Bruma(ClientLevel l, double x, double y, double z, double dx, double dy, double dz, SpriteSet s) {
+            super(l, x, y, z);
+            hasPhysics = false;
+            gravity = 0;
+            friction = 0.96F;
+            lifetime = 60 + random.nextInt(50);
+            tam0 = 0.5F + random.nextFloat() * 0.4F;
+            tam1 = tam0 * (2.6F + random.nextFloat());
+            quadSize = tam0;
+            maxAlfa = 0.22F + random.nextFloat() * 0.16F;
+            alpha = 0;
+            xd = dx + (random.nextDouble() - 0.5) * 0.02;
+            yd = 0.012 + random.nextDouble() * 0.02 + dy;
+            zd = dz + (random.nextDouble() - 0.5) * 0.02;
+            roll = random.nextFloat() * Mth.TWO_PI;
+            oRoll = roll;
+            pickSprite(s);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            xd += AireRegiones.vientoX() * 0.0012;
+            zd += AireRegiones.vientoZ() * 0.0012;
+            float t = (float) age / lifetime;
+            quadSize = Mth.lerp(t, tam0, tam1);
+            alpha = maxAlfa * Math.min(1, age / 12.0F) * (1 - t) * (1 - t);
+            oRoll = roll;
+            roll += 0.004F;
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
+
+        @Override
+        protected int getLightColor(float parcial) {
+            // la bruma deja pasar la luz: algo mas clara que lo de alrededor
+            int l = super.getLightColor(parcial);
+            int cielo = Math.min(240, ((l >> 16) & 0xFF) + 32), bloque = Math.min(240, (l & 0xFF) + 16);
+            return cielo << 16 | bloque;
+        }
+    }
+
+    /** La espuma que salpica al pie de las cascadas (parte 9h): sale hacia fuera y hacia arriba y cae. */
+    static final class Espuma extends TextureSheetParticle {
+        Espuma(ClientLevel l, double x, double y, double z, double dx, double dy, double dz, SpriteSet s) {
+            super(l, x, y, z);
+            hasPhysics = true;
+            gravity = 0.55F;
+            friction = 0.97F;
+            lifetime = 14 + random.nextInt(16);
+            quadSize = 0.05F + random.nextFloat() * 0.06F;
+            xd = dx + (random.nextDouble() - 0.5) * 0.12;
+            yd = dy + 0.08 + random.nextDouble() * 0.14;
+            zd = dz + (random.nextDouble() - 0.5) * 0.12;
+            alpha = 0.85F;
+            pickSprite(s);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (onGround) remove();
+            if (age > lifetime - 6) alpha = (lifetime - age) / 6.0F * 0.85F;
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
     }
 
     /** Lo que cae: hojas (se mecen y giran), ceniza (despacio) y copos (deprisa, con el viento). */

@@ -1,7 +1,24 @@
 {
   "variants": {
-    "": {
+    "pisada=false": {
       "model": "darkcraft:block/hierba_alta_verde"
-    }
+    },
+    "pisada=true": [
+      {
+        "model": "darkcraft:block/hierba_alta_verde_pisada"
+      },
+      {
+        "model": "darkcraft:block/hierba_alta_verde_pisada",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_alta_verde_pisada",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_alta_verde_pisada",
+        "y": 270
+      }
+    ]
   }
 }

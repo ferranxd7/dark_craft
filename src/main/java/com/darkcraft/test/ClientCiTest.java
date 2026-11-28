@@ -302,7 +302,8 @@ public final class ClientCiTest {
                 log("  mapa 9a: " + v.nombre() + " en " + (int) x + "," + (int) y + "," + (int) z + ": " + T.describir((int) x, (int) z));
             }));
             atTicks(t + 700, "captura: el terreno, " + v.nombre(), m -> {
-                log("  mapa 9a: a la vista " + m.levelRenderer.getChunkStatistics() + "; " + memoria(m));
+                log("  mapa 9a: a la vista " + m.levelRenderer.getChunkStatistics() + "; " + memoria(m) + "; saltos de agua (cascadas) "
+                        + com.darkcraft.client.mapa.Cascadas.saltos());
                 shot(m, String.format(java.util.Locale.ROOT, "cliente_mapa%02d_%s", n, v.nombre()));
             });
             t += 710;

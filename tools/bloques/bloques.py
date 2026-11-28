@@ -2703,6 +2703,23 @@ def cruz(tex, brilla=False):
             "elements": els}
 
 
+def cruz_pisada(tex, brilla=False):
+    """La planta pisada (respuesta 25: "se dobla y se aplasta al pasar"): los dos planos tumbados 45 grados hacia fuera
+    desde la base (uno hacia el sur y otro hacia el oeste; el estado la gira al azar). Si brilla, a plena luz."""
+    luz = {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}
+    els = []
+    for a, b, caras, eje, ang in (((0.8, 0, 8), (15.2, 16, 8), ("north", "south"), "x", 45),
+                                  ((8, 0, 0.8), (8, 16, 15.2), ("west", "east"), "z", 45)):
+        e = {"from": list(a), "to": list(b), "shade": False,
+             "rotation": {"origin": [8, 0, 8], "axis": eje, "angle": ang, "rescale": False},
+             "faces": {c: {"uv": [0, 0, 16, 16], "texture": "#cross"} for c in caras}}
+        if brilla:
+            e["forge_data"] = dict(luz)
+        els.append(e)
+    return {"ambientocclusion": False, "render_type": "minecraft:cutout", "textures": {"particle": tex, "cross": tex},
+            "elements": els}
+
+
 def estado_liana(modelo):
     """Como la enredadera del juego: un panel en cada cara pegada (y arriba); sin ninguna, en todas."""
     nada = {"east": "false", "north": "false", "south": "false", "up": "false", "west": "false"}
@@ -3405,7 +3422,11 @@ def escribir_material(m):
         return [bid]
     if "X" in m["formas"]:
         j(os.path.join(mb, bid + ".json"), cruz(tex, m.get("brilla")))
-        j(os.path.join(bs, bid + ".json"), {"variants": {"": {"model": f"darkcraft:block/{bid}"}}})
+        j(os.path.join(mb, bid + "_pisada.json"), cruz_pisada(tex, m.get("brilla")))
+        # pisada (respuesta 25): tumbada hacia un lado al azar
+        j(os.path.join(bs, bid + ".json"), {"variants": {
+            "pisada=false": {"model": f"darkcraft:block/{bid}"},
+            "pisada=true": [dict({"model": f"darkcraft:block/{bid}_pisada"}, **({"y": g} if g else {})) for g in (0, 90, 180, 270)]}})
         j(os.path.join(mi, bid + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": tex}})
         return [bid]
     pesos = m.get("pesos")
@@ -3834,6 +3855,47 @@ def choques():
     return sorted(nuestros & usados)
 
 
+# ------------------------------------------------------------------ las plantas al viento (parte 9i, respuesta 26)
+
+VIENTO_FOTOGRAMAS, VIENTO_TICKS, VIENTO_AMPLITUD = 16, 3, 5
+
+
+def al_viento(img, semilla):
+    """La planta mecida por el viento (respuesta 26: "que se mueva con el viento", sin shaders, texturas animadas): una tira
+    de VIENTO_FOTOGRAMAS en la que cada fila se va de lado tanto mas cuanto mas alta esta (la base quieta), con un vaiven y
+    una racha; cada fila se mueve entera y sin re-muestrear (el pixel art sigue nitido). La fase sale de la semilla: no se
+    mecen todas a la vez."""
+    a = np.asarray(img.convert("RGBA"))
+    alto, ancho = a.shape[:2]
+    filas = np.where(a[..., 3].max(axis=1) > 0)[0]
+    if len(filas) == 0:
+        return img
+    base = int(filas.max())
+    h = alto * 0.9      # lo alto de la textura: las plantas bajas (el trebol) apenas se mueven
+    fase = (semilla * 0.618034) % 1.0 * 2 * np.pi
+    tiras = []
+    for f in range(VIENTO_FOTOGRAMAS):
+        t = 2 * np.pi * f / VIENTO_FOTOGRAMAS
+        onda = 0.75 * np.sin(t + fase) + 0.25 * np.sin(2 * t + 1.7 + fase)
+        out = np.zeros_like(a)
+        for y in range(alto):
+            k = min(1.0, max(0.0, (base - y) / h))
+            dx = int(round(VIENTO_AMPLITUD * k ** 1.6 * onda))
+            if dx > 0:
+                out[y, dx:] = a[y, :-dx]
+            elif dx < 0:
+                out[y, :dx] = a[y, -dx:]
+            else:
+                out[y] = a[y]
+        tiras.append(out)
+    return Image.fromarray(np.concatenate(tiras, axis=0), "RGBA")
+
+
+def se_mece(m):
+    """Las plantas en cruz se mecen con el viento; los hongos no."""
+    return "X" in m["formas"] and not m["id"].startswith("hongos")
+
+
 def main():
     args = sys.argv[1:]
     malos = choques()
@@ -3862,6 +3924,9 @@ def main():
     agua()
     for m in MATERIALES:
         for nombre, img in texturas(m).items():
+            if se_mece(m) and nombre == m["id"]:
+                img = al_viento(img if hasattr(img, "save") else _img(img), m["semilla"])
+                ANIM[nombre] = VIENTO_TICKS
             guardar(nombre, img)
         ids += escribir_material(m)
     botin(ids)

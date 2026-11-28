@@ -1,7 +1,24 @@
 {
   "variants": {
-    "": {
+    "pisada=false": {
       "model": "darkcraft:block/hongos_carmesi"
-    }
+    },
+    "pisada=true": [
+      {
+        "model": "darkcraft:block/hongos_carmesi_pisada"
+      },
+      {
+        "model": "darkcraft:block/hongos_carmesi_pisada",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hongos_carmesi_pisada",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hongos_carmesi_pisada",
+        "y": 270
+      }
+    ]
   }
 }

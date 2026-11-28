@@ -14,6 +14,8 @@ Las particulas las registra `mapa/Aire.java` y las mueve `client/mapa/Particulas
 - fatuo: fuegos fatuos verdeazulados (Cienaga de Morvos)
 - polvo_diamante: brillos de hielo que titilan (Campos de Escarcha)
 - copo: copos de nieve con viento (Cumbres de Nevermar y los Dientes)
+- bruma: la bruma que levantan las cascadas (parte 9h): una nube blanda que crece y se deshace
+- espuma: las gotas que salpican al pie de las cascadas (parte 9h)
 """
 import json
 import os
@@ -121,6 +123,33 @@ def copo_nieve(rampa, k):
     return img
 
 
+def bruma(semilla, rampa, k):
+    """Una nube blanda de bruma: un borron redondo con el borde deshilachado (tres formas)."""
+    r = np.random.default_rng(semilla + k)
+    img = np.zeros((n, n, 4))
+    d = np.hypot(xs - 8, ys - 8) / 7.2
+    ruido = np.zeros((n, n))
+    for _ in range(6):
+        cx, cy, rr = r.uniform(4, 12), r.uniform(4, 12), r.uniform(2.5, 4.5)
+        ruido += np.exp(-((xs - cx) ** 2 + (ys - cy) ** 2) / (2 * rr * rr))
+    ruido = ruido / ruido.max()
+    v = np.clip(1 - d, 0, 1) ** 1.4 * (0.55 + 0.45 * ruido)
+    img[..., :3] = rampa.pintar(np.clip(0.75 + 0.25 * v, 0, 1), 0.1)
+    img[..., 3] = np.clip(255 * v, 0, 255)
+    return img
+
+
+def gota(rampa, k):
+    """Una gota de espuma: un punto blanco con un borde algo mas oscuro (dos tamanos)."""
+    img = np.zeros((n, n, 4))
+    d = np.hypot(xs - 8, ys - 8)
+    r = 2.6 - 0.9 * k
+    v = np.clip(1 - d / r, 0, 1)
+    img[..., :3] = rampa.pintar(np.clip(0.7 + 0.3 * v, 0, 1), 0.0)
+    img[..., 3] = np.clip(255 * np.minimum(1, v * 2.2), 0, 255)
+    return img
+
+
 def escribir():
     tdir = os.path.join(ASSETS, "textures", "particle")
     pdir = os.path.join(ASSETS, "particles")
@@ -137,6 +166,8 @@ def escribir():
         "fatuo": [brillo(RAMPAS["fatuo"], k, radio=7.5, nucleo=2.2) for k in range(2)],
         "polvo_diamante": [destello(RAMPAS["hielo"], k) for k in range(2)],
         "copo": [copo_nieve(RAMPAS["nieve"], k) for k in range(3)],
+        "bruma": [bruma(9131, RAMPAS["nieve"], k) for k in range(3)],
+        "espuma": [gota(RAMPAS["nieve"], k) for k in range(2)],
     }
     for nombre, imgs in dibujos.items():
         texturas = []
