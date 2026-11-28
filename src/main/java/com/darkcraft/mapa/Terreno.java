@@ -60,7 +60,7 @@ public final class Terreno {
     private static final double[] CRESTA = {4, 3, 6, 3, 8, 8, 3, 16, 2, 5, 4, 22, 1, 20};
 
     private final Mapa m;
-    private final Lineas rios, lavas;
+    private final Lineas rios, lavas, caminos;
     private final int[] relieve = new int[REGIONES];
     private final double[] sx, sz, sr;      // las semillas, todas seguidas
     private final int[] sReg;
@@ -91,6 +91,7 @@ public final class Terreno {
         this.m = m;
         rios = new Lineas(m.rios, 140);
         lavas = new Lineas(m.lavas, 40);
+        caminos = new Lineas(caminos(), 12);
         int ns = 0;
         for (DatosContinente.Region r : DatosContinente.REGIONES) ns += r.semillas().length;
         sx = new double[ns];
@@ -139,6 +140,48 @@ public final class Terreno {
             for (int dx = -240; dx <= 240; dx += 8)
                 if (dx * dx + dz * dz <= 240 * 240) minimo = Math.min(minimo, m.altura(s[0] + dx, s[1] + dz));
         nivelCrater = (int) Math.round(minimo + 4);
+    }
+
+    /** Los caminos del diseno, suaves (Catmull-Rom) y con algo de vaiven: lineas de 4 de ancho. */
+    private static Mapa.Linea[] caminos() {
+        Ruido vaiven = new Ruido(9301);
+        Mapa.Linea[] out = new Mapa.Linea[DatosContinente.CAMINOS.length];
+        for (int k = 0; k < out.length; k++) {
+            int[] c = DatosContinente.CAMINOS[k];
+            int n = c.length / 2;
+            java.util.List<double[]> pts = new java.util.ArrayList<>();
+            for (int i = 0; i < n - 1; i++) {
+                double[] p0 = punto(c, Math.max(0, i - 1)), p1 = punto(c, i), p2 = punto(c, i + 1), p3 = punto(c, Math.min(n - 1, i + 2));
+                double largo = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+                int pasos = Math.max(4, (int) (largo / 24));
+                for (int j = 0; j < pasos; j++) {
+                    double t = (double) j / pasos, t2 = t * t, t3 = t2 * t;
+                    double x = 0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2
+                            + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+                    double z = 0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2
+                            + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+                    pts.add(new double[]{x, z});
+                }
+            }
+            pts.add(punto(c, n - 1));
+            int p = pts.size();
+            float[] xs = new float[p], zs = new float[p], an = new float[p], ni = new float[p];
+            for (int i = 0; i < p; i++) {
+                // el vaiven, de lado (perpendicular al camino)
+                double[] a0 = pts.get(Math.max(0, i - 1)), a1 = pts.get(Math.min(p - 1, i + 1));
+                double tx = a1[0] - a0[0], tz = a1[1] - a0[1], l = Math.max(1e-6, Math.hypot(tx, tz));
+                double v = 26 * vaiven.fbm(pts.get(i)[0], pts.get(i)[1], 380, 2) * Math.min(1, Math.min(i, p - 1 - i) / 6.0);
+                xs[i] = (float) (pts.get(i)[0] - tz / l * v);
+                zs[i] = (float) (pts.get(i)[1] + tx / l * v);
+                an[i] = 4;
+            }
+            out[k] = new Mapa.Linea("camino " + (k + 1), xs, zs, an, ni);
+        }
+        return out;
+    }
+
+    private static double[] punto(int[] c, int i) {
+        return new double[]{c[2 * i], c[2 * i + 1]};
     }
 
     private static int reg(String nombre) {
@@ -236,7 +279,7 @@ public final class Terreno {
         public int encima, capas;
         /** Cosas para despues (la vegetacion): cuanto bosque, si es orilla, la distancia al agua. */
         public double bosque;
-        public boolean orilla, cauce;
+        public boolean orilla, cauce, camino;
         // de trabajo
         double rioD = Double.MAX_VALUE, rioAncho, rioNivel;
         int nivelAgua0 = MIN_Y;
@@ -307,7 +350,9 @@ public final class Terreno {
         if (rios.cerca(x, z, rc)) {
             c.rioD = rc.d;
             c.rioAncho = rc.ancho;
-            c.rioNivel = rc.nivel;
+            // el nivel del agua: el de arriba del tramo hasta que el terreno baja (el borde de una cascada), luego sigue al
+            // terreno hasta el de abajo (asi el agua cae por la pared, no en escalones por todo el tramo)
+            c.rioNivel = Math.max(rc.abajo, Math.min(rc.arriba, hb - 2));
             k *= suave(rc.ancho / 2 - 2, rc.ancho / 2 + 28, rc.d);
         }
         k *= subidas(x, z);
@@ -358,6 +403,9 @@ public final class Terreno {
                 double fondo = nivelCrater - 2 - 6 * suave(rad, rad * 0.4, dc);
                 h = Math.min(h, fondo);
                 c.lava = nivelCrater;
+            } else if (dc < rad + 160) {
+                // las paredes del crater: suben empinadas desde la orilla de la lava hasta el borde
+                h = Math.min(h, nivelCrater + 2 + (dc - rad) * 1.5 + 5 * rTer.en(x / 25.0, z / 25.0));
             }
         }
         if (c.lava == MIN_Y) {
@@ -505,6 +553,7 @@ public final class Terreno {
         c.encima = AIRE;
         c.capas = 0;
         c.helada = false;
+        c.camino = false;
         c.estratos = 0;
         c.estratoDesvio = 2.5 * rTer.en(x / 90.0, z / 90.0);
         // lo de debajo: el fondo del mundo, la roca oscura y la roca gris
@@ -606,6 +655,17 @@ public final class Terreno {
                 arriba = TIERRA_ROJA;
             } else if (r == iCienaga && arriba == HIERBA_PANTANO && par2 < -0.4) {
                 arriba = TURBA;
+            }
+            // los caminos: tierra pisada con grava (piedras sueltas en las cuestas); la nieve los tapa
+            if (!playa && pend < 1.25 && expuesto <= 6) {
+                Lineas.Cerca cc = new Lineas.Cerca();
+                if (caminos.cerca(x, z, cc) && cc.d < 2.1 + 0.9 * rTer.en(x / 7.0, z / 7.0)) {
+                    double g = azar(c.x, 8, c.z, 6);
+                    arriba = pend > 0.7 ? (g < 0.6 ? PEDREGAL : GRAVA) : (g < 0.22 ? GRAVA : (r == iParamo ? TIERRA_ROJA : TIERRA));
+                    if (r == iYermo || r == iFragua) arriba = g < 0.5 ? GRAVA : ARENA_NEGRA;
+                    suelo = TIERRA;
+                    c.camino = true;
+                }
             }
             // los estratos: las paredes de las gargantas y los cantiles de la meseta
             if (r == iGargantas && (pend > 0.9 || expuesto > 4)) c.estratos = 1;

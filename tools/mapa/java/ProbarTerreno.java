@@ -50,6 +50,22 @@ public final class ProbarTerreno {
     /** Alturas (float) y colores (int RGB) de un trozo para dibujarlo en perspectiva: int n, x0, z0, paso y n*n pares. */
     static void alturas(String salida, int x0, int z0, int lado, int paso) throws Exception {
         int n = lado / paso;
+        if (paso > 1) {
+            // fila a fila (sin guardar las columnas: no caben)
+            try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(salida), 1 << 16))) {
+                o.writeInt(n);
+                o.writeInt(x0);
+                o.writeInt(z0);
+                o.writeInt(paso);
+                for (int i = 0; i < n; i++)
+                    for (int j = 0; j < n; j++) {
+                        Terreno.Columna c = T.columna(x0 + j * paso, z0 + i * paso);
+                        o.writeFloat(Terreno.cima(c) + 1);
+                        o.writeInt(D.pixel(c, 1.0));
+                    }
+            }
+            return;
+        }
         Terreno.Columna[] todo = new Terreno.Columna[n * n];
         if (paso == 1) {
             for (int cz = Math.floorDiv(z0, 16); cz <= Math.floorDiv(z0 + n - 1, 16); cz++)

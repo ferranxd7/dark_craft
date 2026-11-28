@@ -199,29 +199,29 @@ public final class ClientCiTest {
     private record Mirador(String nombre, double x, double z, double alto, double mx, double mz, float abajo) {}
 
     private static final Mirador[] MIRADORES = {
-            new Mirador("prados_inicio", Double.NaN, 0, 1.6, 0, 0, 4f),
-            new Mirador("prados_alto", -6500, 6300, 70, -3000, 3000, 12f),
-            new Mirador("lago_aurelia", -7300, 1900, 30, -7300, -1500, 8f),
-            new Mirador("cantil_ecos", -4800, 2700, 6, -3300, 500, -4f),
+            new Mirador("prados_inicio", Double.NaN, 0, 1.6, 0, 0, 2f),
+            new Mirador("prados_alto", -6500, 6300, 60, -3000, 3000, 12f),
+            new Mirador("lago_aurelia", -7200, 60, 22, -7200, -600, 4f),
+            new Mirador("cantil_ecos", -4080, 850, 4, -3954, 724, -22f),
             new Mirador("subida_ecos", -3900, 1200, 3, -3300, 500, -6f),
-            new Mirador("cascada_orvanne", -5400, -1500, 25, -4600, -2200, -8f),
+            new Mirador("cascada_orvanne", -5190, -1640, 30, -5095, -1880, -12f),
             new Mirador("altiplano", -1800, -2000, 4, 600, -1800, 0f),
-            new Mirador("corazon_aureo", 1700, -700, 8, 600, -1800, 2f),
+            new Mirador("corazon_aureo", 820, -1560, 25, 600, -1800, 8f),
             new Mirador("lithar", -3500, -4000, 4, -3900, -4600, 2f),
-            new Mirador("monte_fragua", -8800, -8600, 8, -6000, -7600, -10f),
-            new Mirador("crater", -6000, -7200, 160, -6000, -7600, 40f),
+            new Mirador("monte_fragua", -6000, -7260, 25, -6000, -7600, 18f),
+            new Mirador("crater", -6000, -7480, 80, -6000, -7600, 60f),
             new Mirador("ferrogris", -1200, -5600, 4, 1000, -8000, -12f),
-            new Mirador("cumbres", 2200, -5800, 1750, 2600, -8400, 12f),
-            new Mirador("escarcha", 7600, -7700, 6, 7700, -8800, 4f),
+            new Mirador("cumbres", 2500, -7100, 70, 2600, -7600, 6f),
+            new Mirador("escarcha", 7700, -8120, 12, 7700, -8800, 6f),
             new Mirador("paramo", 5600, 2400, 5, 8000, 1000, 2f),
-            new Mirador("gargantas", 7200, -3200, 90, 7800, -3800, 30f),
+            new Mirador("gargantas", 7450, -3450, 60, 7650, -3650, 35f),
             new Mirador("vael", 3500, -1000, 4, 4200, -2000, 0f),
             new Mirador("cienaga", 7000, 6400, 4, 7800, 7200, 4f),
             new Mirador("brezales", 1500, 5000, 5, 2300, 6000, 2f),
-            new Mirador("hondaraiz", -300, 9400, 5, 300, 10300, 2f),
-            new Mirador("agujas_cefiro", -9400, 3900, 40, -10600, 3300, 0f),
-            new Mirador("sauceluto", -8700, -3200, 6, -8800, -5000, 2f),
-            new Mirador("dientes", 1500, -8400, 1900, 1500, -11500, 4f),
+            new Mirador("hondaraiz", 300, 9500, 45, 300, 10300, 14f),
+            new Mirador("agujas_cefiro", -10060, 3420, 35, -10500, 3200, -8f),
+            new Mirador("sauceluto", -8610, -4300, 14, -8610, -4600, 10f),
+            new Mirador("dientes", 0, -10700, 50, 0, -11300, -6f),
     };
 
     /**
@@ -232,11 +232,13 @@ public final class ClientCiTest {
     private static int mapa9a(int t0) {
         int t = t0;
         atTicks(t, "Mapa 9a: el terreno de las Tierras Veladas", m -> {
-            m.options.renderDistance().set(12);
+            m.options.renderDistance().set(16);
             m.options.hideGui = true;
             server(m, sp -> {
                 ServerLevel lvl = sp.serverLevel();
-                lvl.setDayTime(5000);
+                // de dia todo el recorrido (si no, a la mitad se hacia de noche)
+                lvl.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.setDayTime(4500);
                 log("  mapa 9a: generador " + lvl.getChunkSource().getGenerator().getClass().getSimpleName() + ", mundo de "
                         + lvl.getMinBuildHeight() + " a " + (lvl.getMaxBuildHeight() - 1) + ", aparicion "
                         + lvl.getSharedSpawnPos().toShortString() + ", borde " + (int) lvl.getWorldBorder().getSize());
@@ -266,14 +268,15 @@ public final class ClientCiTest {
                 sp.setInvisible(true);
                 sp.getAbilities().flying = true;
                 sp.onUpdateAbilities();
+                lvl.setDayTime(4500);
                 sp.teleportTo(lvl, x, y, z, yaw, v.abajo());
                 log("  mapa 9a: " + v.nombre() + " en " + (int) x + "," + (int) y + "," + (int) z + ": " + T.describir((int) x, (int) z));
             }));
-            atTicks(t + 560, "captura: el terreno, " + v.nombre(), m -> {
+            atTicks(t + 700, "captura: el terreno, " + v.nombre(), m -> {
                 log("  mapa 9a: a la vista " + m.levelRenderer.getChunkStatistics());
                 shot(m, String.format(java.util.Locale.ROOT, "cliente_mapa%02d_%s", n, v.nombre()));
             });
-            t += 570;
+            t += 710;
         }
         // con el shader (Complementary, el que pone el instalador): el principio y el cantil
         if (Lejania.hayOculus()) {
@@ -296,6 +299,7 @@ public final class ClientCiTest {
                         y = com.darkcraft.mapa.Terreno.cima(c) + 1 + v.alto();
                         yaw = (float) Math.toDegrees(Math.atan2(-(v.mx() - x), v.mz() - z));
                     }
+                    sp.serverLevel().setDayTime(4500);
                     sp.teleportTo(sp.serverLevel(), x, y, z, yaw, v.abajo());
                 }));
                 atTicks(t + 700, "captura: con shaders, " + v.nombre(), m -> shot(m, "cliente_mapa_shader_" + v.nombre()));
@@ -355,6 +359,8 @@ public final class ClientCiTest {
         });
         t += 50;
         atTicks(t, "Bloques 8b: los modelos y las texturas en el cliente", m -> log("  bloques 8b (cliente): " + modelosBloques(m)));
+        // el muestrario esta lejos de la aparicion: tiempo para que llegue y se dibuje lo de alrededor
+        t += 160;
         int grupos = (com.darkcraft.bloques.CatalogoBloques.MATERIALES.length + 3) / 4;
         for (int g = 0; g < grupos; g++) {
             final int gg = g;

@@ -325,24 +325,34 @@ public final class Vegetacion {
         }
     }
 
-    /** Muerto o petrificado: tronco y ramas en zigzag, sin hojas. */
+    /**
+     * Muerto o petrificado: un tronco algo torcido y unas pocas ramas que salen casi de lado (asi los tramos son largos y no
+     * hacen zigzag), cada una con una horquilla de dos ramas mas finas y sus ramitas; sin hojas.
+     */
     static void seco(Lienzo L, Especie e, SplittableRandom r, int x, int y, int z, int alto) {
-        int fuste = (int) (alto * 0.6);
-        for (int dy = 0; dy < fuste; dy++) L.pon(x, y + dy, z, tronco(e, Direction.Axis.Y), 2);
+        int fuste = (int) (alto * 0.62);
+        int lx = r.nextInt(3) - 1, lz = r.nextInt(3) - 1, codo = fuste / 2 + r.nextInt(Math.max(1, fuste / 3));
+        for (int dy = 0; dy < fuste; dy++) {
+            int ox = dy >= codo ? lx : 0, oz = dy >= codo ? lz : 0;
+            L.pon(x + ox, y + dy, z + oz, tronco(e, Direction.Axis.Y), 2);
+            if (dy == codo && (lx != 0 || lz != 0)) L.pon(x + lx, y + dy - 1, z + lz, tronco(e, Direction.Axis.Y), 2);
+        }
+        double cx = x + lx + 0.5, cz = z + lz + 0.5;
+        // la punta del tronco sigue hacia arriba, ya como rama
+        rama(L, e, cx, y + fuste, cz, cx + (r.nextDouble() - 0.5) * 2, y + alto, cz + (r.nextDouble() - 0.5) * 2, 2);
         int n = 2 + r.nextInt(3);
         for (int i = 0; i < n; i++) {
-            double a = r.nextDouble() * Math.PI * 2;
-            double px = x + 0.5, py = y + fuste * (0.5 + 0.5 * r.nextDouble()), pz = z + 0.5;
-            int g = 2;
-            for (int s = 0; s < 3; s++) {
-                double largo = 1.5 + r.nextDouble() * 2.5;
-                a += (r.nextDouble() - 0.5) * 1.2;
-                double qx = px + Math.cos(a) * largo, qz = pz + Math.sin(a) * largo, qy = py + 1 + r.nextDouble() * 2;
-                rama(L, e, px, py, pz, qx, qy, qz, g);
-                px = qx;
-                py = qy;
-                pz = qz;
-                g = Math.max(0, g - 1);
+            double a = (i + r.nextDouble() * 0.6) / n * Math.PI * 2;
+            double py = y + fuste * (0.5 + 0.45 * (i + 1) / n);
+            double l1 = 2.5 + r.nextDouble() * 2.5, s1 = 0.5 + r.nextDouble() * 1.5;
+            double ax = cx + Math.cos(a) * l1, az = cz + Math.sin(a) * l1, ay = py + s1;
+            rama(L, e, cx, py, cz, ax, ay, az, 2);
+            for (int k = -1; k <= 1; k += 2) {
+                double b = a + k * (0.45 + r.nextDouble() * 0.35);
+                double l2 = 1.8 + r.nextDouble() * 2.2, s2 = 0.8 + r.nextDouble() * 2.0;
+                double bx = ax + Math.cos(b) * l2, bz = az + Math.sin(b) * l2, by = ay + s2;
+                rama(L, e, ax, ay, az, bx, by, bz, 1);
+                rama(L, e, bx, by, bz, bx + Math.cos(b) * 1.2, by + 1.3, bz + Math.sin(b) * 1.2, 0);
             }
         }
     }

@@ -17,6 +17,8 @@ public final class Lineas {
     /** Lo que da {@link #cerca}: la distancia al eje, el ancho del cauce, el nivel del agua y la linea (o -1: ninguna). */
     public static final class Cerca {
         public double d = Double.MAX_VALUE, ancho, nivel, t;
+        /** El nivel en el punto de arriba y en el de abajo del tramo (el agua baja: arriba >= abajo). */
+        public double arriba, abajo;
         public int linea = -1;
     }
 
@@ -83,6 +85,8 @@ public final class Lineas {
                 out.d = d;
                 out.ancho = ancho;
                 out.nivel = L.nivel[s] + (L.nivel[s + 1] - L.nivel[s]) * u;
+                out.arriba = Math.max(L.nivel[s], L.nivel[s + 1]);
+                out.abajo = Math.min(L.nivel[s], L.nivel[s + 1]);
                 out.t = (s + u) / (L.x.length - 1);
                 out.linea = t[i];
             }

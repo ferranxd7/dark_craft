@@ -42,21 +42,26 @@ public final class RegistroMapa {
         GENERADORES.register(modBus);
         FUENTES.register(modBus);
         MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alCrearElMundo);
+        MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alArrancar);
         MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alCambiarUnBloque);
     }
 
-    /** El sitio donde se aparece en un mundo nuevo: el primer punto del primer camino que esta en tierra firme. */
+    /**
+     * El sitio donde se aparece en un mundo nuevo: el primer punto del primer camino que esta en tierra firme y casi llano,
+     * mirando hacia el arbol aureo (como al empezar en Elden Ring).
+     */
     public static BlockPos aparicion(float[] mirada) {
         Terreno T = Terreno.get();
         int[] c = DatosContinente.CAMINOS[0];
         for (int i = 0; i + 3 < c.length; i += 2) {
             double ax = c[i], az = c[i + 1], bx = c[i + 2], bz = c[i + 3];
             double largo = Math.hypot(bx - ax, bz - az);
-            for (double d = 0; d < largo; d += 16) {
+            for (double d = 0; d < largo; d += 8) {
                 int x = (int) Math.round(ax + (bx - ax) * d / largo), z = (int) Math.round(az + (bz - az) * d / largo);
                 Terreno.Columna col = T.columna(x, z);
-                if (col.agua <= col.yTop + 1 && col.yTop >= DatosContinente.MAR + 3 && col.pendiente < 0.6) {
-                    if (mirada != null) mirada[0] = (float) Math.toDegrees(Math.atan2(-(bx - ax), bz - az));
+                if (col.agua <= col.yTop + 1 && col.yTop >= DatosContinente.MAR + 3 && col.pendiente < 0.3) {
+                    if (mirada != null) mirada[0] = (float) Math.toDegrees(Math.atan2(-(DatosContinente.ARBOL_X - x),
+                            DatosContinente.ARBOL_Z - z));
                     return new BlockPos(x, col.yTop + 1, z);
                 }
             }
@@ -75,6 +80,22 @@ public final class RegistroMapa {
         DarkCraftMod.LOGGER.info("[mapa] mundo nuevo de las Tierras Veladas: aparicion en {} (mirando a {}), borde de {}",
                 p, mirada[0], DatosContinente.LADO);
         e.setCanceled(true);
+    }
+
+    /**
+     * El borde del mundo: el continente (24.000 x 24.000). Al crear el mundo el juego lo vuelve a poner como estaba despues
+     * del aviso de crear el punto de aparicion, asi que se pone al arrancar (solo si sigue el de siempre: si alguien lo
+     * cambia, se respeta).
+     */
+    private static void alArrancar(net.minecraftforge.event.server.ServerStartedEvent e) {
+        ServerLevel nivel = e.getServer().overworld();
+        if (!(nivel.getChunkSource().getGenerator() instanceof GeneradorContinente)) return;
+        net.minecraft.world.level.border.WorldBorder borde = nivel.getWorldBorder();
+        if (borde.getSize() > 1_000_000) {
+            borde.setCenter(0, 0);
+            borde.setSize(DatosContinente.LADO);
+            DarkCraftMod.LOGGER.info("[mapa] el borde del mundo, el del continente: {}", DatosContinente.LADO);
+        }
     }
 
     private static BlockState hielo, nieve;
