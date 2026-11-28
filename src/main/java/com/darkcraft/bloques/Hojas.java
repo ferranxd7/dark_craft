@@ -37,4 +37,24 @@ public class Hojas extends LeavesBlock {
         if (st.getValue(WATERLOGGED)) nivel.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(nivel));
         return st;
     }
+
+    /**
+     * Las hojas de la copa del arbol aureo (parte 9c): dejan pasar la luz del cielo sin quitarle nada (la copa mide mas de
+     * un kilometro: debajo, la capital no puede quedar a oscuras).
+     */
+    public static class Copa extends Hojas {
+        public Copa(Properties p) {
+            super(p);
+        }
+
+        @Override
+        public boolean propagatesSkylightDown(BlockState st, net.minecraft.world.level.BlockGetter nivel, BlockPos pos) {
+            return true;
+        }
+
+        @Override
+        public int getLightBlock(BlockState st, net.minecraft.world.level.BlockGetter nivel, BlockPos pos) {
+            return 0;
+        }
+    }
 }

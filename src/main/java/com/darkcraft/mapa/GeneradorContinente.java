@@ -152,7 +152,64 @@ public final class GeneradorContinente extends ChunkGenerator {
             int cima = Terreno.cima(c);
             arriba.update(lx, cima, lz, estado(E, T.en(c, cima), c));
         }
+        // el arbol aureo (parte 9c), encima del terreno
+        ArbolAureo A = ArbolAureo.get();
+        if (A.toca(cx, cz)) arbol(A, chunk, cx, cz, fondo, arriba);
         return chunk;
+    }
+
+    private static volatile BlockState[] arbolEstados;
+
+    private static BlockState[] arbolEstados() {
+        BlockState[] e = arbolEstados;
+        if (e == null) {
+            e = new BlockState[6];
+            e[ArbolAureo.CORTEZA] = bloque("darkcraft:corteza_aureo");
+            e[ArbolAureo.TRONCO] = bloque("darkcraft:tronco_aureo");
+            e[ArbolAureo.COPA] = hoja(bloque("darkcraft:hojas_aureo_copa"));
+            e[ArbolAureo.LUZ] = hoja(bloque("darkcraft:hojas_aureo"));
+            e[ArbolAureo.RACIMO] = bloque("darkcraft:racimo_aureo");
+            arbolEstados = e;
+        }
+        return e;
+    }
+
+    private static BlockState bloque(String id) {
+        Block b = BuiltInRegistries.BLOCK.get(new ResourceLocation(id));
+        if (b == Blocks.AIR) DarkCraftMod.LOGGER.error("[mapa] falta el bloque {}", id);
+        return b.defaultBlockState();
+    }
+
+    private static BlockState hoja(BlockState s) {
+        return s.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
+                ? s.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true) : s;
+    }
+
+    /** Lo del arbol aureo que cae en este chunk: la madera pisa lo que haya; las hojas, solo el aire. */
+    private static void arbol(ArbolAureo A, ChunkAccess chunk, int cx, int cz, Heightmap fondo, Heightmap arriba) {
+        BlockState[] e = arbolEstados();
+        int minY = chunk.getMinBuildHeight(), maxY = chunk.getMaxBuildHeight() - 1;
+        int[] alto = new int[256];
+        java.util.Arrays.fill(alto, Integer.MIN_VALUE);
+        LevelChunkSection[] secs = chunk.getSections();
+        A.pintar(cx, cz, (x, y, z, mat) -> {
+            if (y < minY || y > maxY) return;
+            int lx = x - cx * 16, lz = z - cz * 16;
+            if (lx < 0 || lx > 15 || lz < 0 || lz > 15) return;
+            LevelChunkSection sec = secs[(y - minY) >> 4];
+            boolean madera = mat == ArbolAureo.CORTEZA || mat == ArbolAureo.TRONCO;
+            if (!madera && !sec.getBlockState(lx, (y - minY) & 15, lz).isAir()) return;
+            sec.setBlockState(lx, (y - minY) & 15, lz, e[mat], false);
+            int k = lx + 16 * lz;
+            if (y > alto[k]) alto[k] = y;
+        });
+        for (int k = 0; k < 256; k++) {
+            if (alto[k] == Integer.MIN_VALUE) continue;
+            int lx = k & 15, lz = k >> 4;
+            BlockState s = secs[(alto[k] - minY) >> 4].getBlockState(lx, (alto[k] - minY) & 15, lz);
+            fondo.update(lx, alto[k], lz, s);
+            arriba.update(lx, alto[k], lz, s);
+        }
     }
 
     /** Si todas las columnas tienen la misma roca de y0 a y1 (el corazon de la montana o la roca oscura): cual; si no, -1. */

@@ -311,6 +311,7 @@
   "block.darkcraft.hojas_alamo": "Golden Poplar Leaves",
   "block.darkcraft.hojas_anciano": "Ancient Oak Leaves",
   "block.darkcraft.hojas_aureo": "Aureate Leaves",
+  "block.darkcraft.hojas_aureo_copa": "Aureate Canopy Leaves",
   "block.darkcraft.hojas_ceniza": "Pale Ash Leaves",
   "block.darkcraft.hojas_otono": "Autumn Oak Leaves",
   "block.darkcraft.hojas_pantano": "Mossy Cypress Leaves",
@@ -800,5 +801,5 @@
   "block.darkcraft.yelmo_suelo": "Fallen Helm",
   "block.darkcraft.yunque": "Anvil",
   "generator.minecraft.normal": "The Veiled Lands",
-  "itemGroup.darkcraft.bloques": "Dark Craft · Blocks"
+  "itemGroup.darkcraft.bloques": "Dark Craft \u00b7 Blocks"
 }

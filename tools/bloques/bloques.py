@@ -2420,6 +2420,10 @@ MATERIALES = [
     # ---- parte 9a (el mapa): el fondo del mundo, que no se rompe (dureza -1: en Java, como la roca madre del juego)
     M("roca_fondo", "Roca del abismo", "Abyssal Rock", t_roca("roca_oscura", base=0.32, poros=0.9, grietas=0.5),
       formas="B", sonido="DEEPSLATE", mapa="COLOR_BLACK", semilla=1701, dureza=-1.0, variantes=4),
+    # ---- parte 9c (el arbol aureo): las hojas de su copa (como las aureas, pero sin luz y dejando pasar la del cielo: la
+    # copa es enorme y debajo no puede quedar a oscuras)
+    HOJAS("hojas_aureo_copa", "Hojas de la copa áurea", "Aureate Canopy Leaves",
+          t_hojas("o_aureo", tam=(2.8, 4.2), chispas=("vena_aurea", 50)), "GOLD", 1702, opciones="c"),
 ]
 for _m in MATERIALES:
     if _m["id"] in PIEDRAS_ARCO:
@@ -3630,7 +3634,7 @@ def textos():
 
 def _opciones(m):
     A_, D_ = adornos()
-    return A_[m["id"]]["opc"] if m["formas"] == "%" else ""
+    return A_[m["id"]]["opc"] if m["formas"] == "%" else m.get("opciones", "")
 
 
 def _cajas_java(m):

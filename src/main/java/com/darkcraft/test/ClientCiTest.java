@@ -207,6 +207,8 @@ public final class ClientCiTest {
             new Mirador("cascada_orvanne", -5190, -1640, 30, -5095, -1880, -12f),
             new Mirador("altiplano", -1800, -2000, 4, 600, -1800, 0f),
             new Mirador("corazon_aureo", 820, -1560, 25, 600, -1800, 8f),
+            new Mirador("arbol_raices", 900, -1500, 60, 600, -1800, -25f),
+            new Mirador("arbol_copa", 600, -1260, 1500, 600, -1800, -12f),
             new Mirador("lithar", -3500, -4000, 4, -3900, -4600, 2f),
             new Mirador("monte_fragua", -6000, -7260, 25, -6000, -7600, 18f),
             new Mirador("crater", -6000, -7480, 80, -6000, -7600, 60f),

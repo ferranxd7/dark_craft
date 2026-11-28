@@ -34,7 +34,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **438 materiales, 779 bloques** (con el fondo del mundo, `roca_fondo`), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **439 materiales, 780 bloques** (con el fondo del mundo, `roca_fondo`, y las hojas de la copa del arbol aureo), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -517,8 +517,22 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   roca se ponen de una vez. Agua: el mar hasta 63 en todo lo que queda por debajo (tambien las charcas), los lagos a su
   nivel y los rios al suyo. Sin estructuras ni cuevas de Minecraft. Al crear el mundo: aparicion al principio del primer
   camino (Prados de Velmora) y el borde a 24.000. La nieve y el hielo que pone el tiempo se cambian por los nuestros.
+- **La vegetacion (parte 9b)** (`mapa/Vegetacion`, en `applyBiomeDecoration`): los arboles de cada region hechos con las
+  piezas de la fase 1 (`Lienzo`: solo escribe en los 3 x 3 chunks de alrededor y no pisa el terreno; las ramas se unen al
+  final con `Rama.unida`): `redondo` (roble, fresno, alamo, roble otonal, sanguino, penumbra; los de 18 o mas con tronco
+  de 2 x 2 y raices de escaleras), `pino` (pisos de agujas; nevado arriba), `sauce` (con sus ramas lloronas), `cipres`
+  (cienaga: 2 x 2, raices, musgo y barba), `seco` (muerto y petrificado: tronco torcido y ramas casi de lado con
+  horquillas, sin zigzag), `gigante` (robles ancianos de 60-100 en Hondaraiz, uno cada 3 x 3 chunks, cerca del centro del
+  suyo) y `seta`; cuantos por chunk segun el `bosque` de la region y claros con ruido; hojarasca alrededor; plantas y flores
+  de cada region (`plantas`), juncos y eneas en las orillas y nenufares y lenteja en el agua quieta.
+- **El arbol aureo (parte 9c)** (`mapa/ArbolAureo`, solo Java; lo pinta el generador despues del terreno en los chunks que
+  toca): en (600, -1800), el tronco de siete hebras que se retuercen (hueco por dentro a mas de 9 de la corteza), siete
+  raices que siguen las lomas del diseno, diez ramas enormes (capsulas, huecas las gordas) con ramas segundas y una copa de
+  masas de hojas (cascaras de 5) hasta ~2.015; `hojas_aureo_copa` (nueva, `opciones` "c": `Hojas.Copa`, deja pasar la luz
+  del cielo) y unas pocas `hojas_aureo` que dan luz; ~60 millones de bloques repartidos en ~6.600 chunks. En los dibujos desde
+  arriba sale con `cimaEn`. Para verlo de lejos hara falta la lejania (Distant Horizons).
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
-  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa}.java
+  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo}.java
   tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo ...` (desde la raiz);
   las alturas se ven en perspectiva con `python3 tools/mapa/vista_juego.py`.
 - Pruebas: servidor, `Mapa 9a: ...` (el generador, la aparicion, el borde, lo que tarda un chunk de cada region, que no

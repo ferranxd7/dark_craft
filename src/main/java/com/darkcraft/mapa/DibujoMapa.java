@@ -13,6 +13,7 @@ import java.io.InputStream;
 public final class DibujoMapa {
     private final Terreno T;
     private final int[] color = new int[Terreno.MATERIALES.length];
+    private int colorCopa = 0xe0b030, colorCorteza = 0xd0c090;
 
     /** {@code texturas}: la carpeta de las texturas de los bloques, o null para leerlas del jar. */
     public DibujoMapa(Terreno t, String texturas) {
@@ -37,6 +38,10 @@ public final class DibujoMapa {
             }
             color[i] = c;
         }
+        BufferedImage im = leer(texturas, "hojas_aureo_copa.png");
+        if (im != null) colorCopa = media(im);
+        im = leer(texturas, "corteza_aureo.png");
+        if (im != null) colorCorteza = media(im);
     }
 
     private static BufferedImage leer(String carpeta, String f) {
@@ -115,10 +120,17 @@ public final class DibujoMapa {
             for (int j = 0; j < w; j++) {
                 double x = -Mapa.MITAD + (j + 0.5) * paso;
                 Terreno.Columna c = T.columna((int) Math.floor(x), (int) Math.floor(z));
-                fila[j] = c.alto;
-                double hO = j > 0 ? fila[j - 1] : c.alto, hN = i > 0 ? ant[j] : c.alto;
-                double g = ((c.alto - hO) + (c.alto - hN)) / paso;
-                im.setRGB(j, i, pixel(c, Math.max(0.35, Math.min(1.35, 1 + g * 0.9))));
+                double alto = c.alto;
+                int[] arbol = Math.abs(x - ArbolAureo.CX) < 1300 && Math.abs(z - ArbolAureo.CZ) < 1300
+                        ? ArbolAureo.get().cimaEn(x, z) : null;
+                if (arbol != null && arbol[0] > alto) alto = arbol[0];
+                fila[j] = alto;
+                double hO = j > 0 ? fila[j - 1] : alto, hN = i > 0 ? ant[j] : alto;
+                double g = ((alto - hO) + (alto - hN)) / paso;
+                double luz = Math.max(0.35, Math.min(1.35, 1 + g * 0.9));
+                if (arbol != null && arbol[0] > c.alto)
+                    im.setRGB(j, i, luz(arbol[1] == ArbolAureo.CORTEZA ? colorCorteza : colorCopa, Math.max(0.6, Math.min(1.25, luz))));
+                else im.setRGB(j, i, pixel(c, luz));
             }
             double[] t = ant;
             ant = fila;
