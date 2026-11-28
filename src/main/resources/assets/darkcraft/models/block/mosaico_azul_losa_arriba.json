@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "darkcraft:block/mosaico_azul",
+    "top": "darkcraft:block/mosaico_azul",
+    "side": "darkcraft:block/mosaico_azul"
+  }
+}

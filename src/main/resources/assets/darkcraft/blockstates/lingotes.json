@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/lingotes"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/lingotes",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/lingotes",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/lingotes",
+      "y": 270
+    }
+  }
+}

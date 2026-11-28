@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/sillar_obsidiana_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/sillar_obsidiana_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/sillar_obsidiana"
+      },
+      {
+        "model": "darkcraft:block/sillar_obsidiana_2"
+      },
+      {
+        "model": "darkcraft:block/sillar_obsidiana_3"
+      }
+    ]
+  }
+}

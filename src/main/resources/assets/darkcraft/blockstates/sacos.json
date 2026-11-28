@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/sacos"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/sacos",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/sacos",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/sacos",
+      "y": 270
+    }
+  }
+}

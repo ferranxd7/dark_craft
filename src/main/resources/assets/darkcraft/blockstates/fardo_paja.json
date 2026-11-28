@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "darkcraft:block/fardo_paja"
+    },
+    "axis=z": {
+      "model": "darkcraft:block/fardo_paja_tumbada",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "darkcraft:block/fardo_paja_tumbada",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

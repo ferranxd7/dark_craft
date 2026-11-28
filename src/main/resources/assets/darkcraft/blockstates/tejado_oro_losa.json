@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/tejado_oro_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/tejado_oro_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/tejado_oro"
+      },
+      {
+        "model": "darkcraft:block/tejado_oro_2"
+      },
+      {
+        "model": "darkcraft:block/tejado_oro_3"
+      }
+    ]
+  }
+}

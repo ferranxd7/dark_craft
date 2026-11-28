@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/tejado_cobre"
+      },
+      {
+        "model": "darkcraft:block/tejado_cobre_2"
+      },
+      {
+        "model": "darkcraft:block/tejado_cobre_3"
+      }
+    ]
+  }
+}

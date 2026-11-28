@@ -1,0 +1,288 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "hueso": "darkcraft:block/hueso",
+    "cara": "darkcraft:block/calavera_cara",
+    "cera": "darkcraft:block/cera_blanca",
+    "mecha": "darkcraft:block/cera_negra",
+    "llama": "darkcraft:block/llamita_natural",
+    "particle": "darkcraft:block/hueso"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        1.5,
+        5
+      ],
+      "to": [
+        11.5,
+        7.5,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cara"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "down": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        0,
+        5.2
+      ],
+      "to": [
+        10.5,
+        1.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "down": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        7.5,
+        6.5
+      ],
+      "to": [
+        10,
+        8,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cera"
+        },
+        "south": {
+          "texture": "#cera"
+        },
+        "east": {
+          "texture": "#cera"
+        },
+        "west": {
+          "texture": "#cera"
+        },
+        "up": {
+          "texture": "#cera"
+        },
+        "down": {
+          "texture": "#cera"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        7.5,
+        7.5
+      ],
+      "to": [
+        9,
+        11.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cera",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#cera",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#cera",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#cera",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#cera",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#cera",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.75,
+        11.5,
+        8.25
+      ],
+      "to": [
+        8.25,
+        12.5,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mecha"
+        },
+        "south": {
+          "texture": "#mecha"
+        },
+        "east": {
+          "texture": "#mecha"
+        },
+        "west": {
+          "texture": "#mecha"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        11.8,
+        8.5
+      ],
+      "to": [
+        9.5,
+        16.3,
+        8.5
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          11.8,
+          8.5
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#llama"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#llama"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        11.8,
+        8.5
+      ],
+      "to": [
+        9.5,
+        16.3,
+        8.5
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          11.8,
+          8.5
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#llama"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#llama"
+        }
+      }
+    }
+  ]
+}

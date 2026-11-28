@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "darkcraft:block/suelo_ajedrez",
+    "top": "darkcraft:block/suelo_ajedrez",
+    "side": "darkcraft:block/suelo_ajedrez"
+  }
+}

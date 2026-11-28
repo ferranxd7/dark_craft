@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/lanza_clavada"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/lanza_clavada",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/lanza_clavada",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/lanza_clavada",
+      "y": 270
+    }
+  }
+}

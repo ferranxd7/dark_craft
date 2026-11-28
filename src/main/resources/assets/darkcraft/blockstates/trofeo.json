@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/trofeo"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/trofeo",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/trofeo",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/trofeo",
+      "y": 270
+    }
+  }
+}

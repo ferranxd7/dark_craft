@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/piedra_rio"
+      },
+      {
+        "model": "darkcraft:block/piedra_rio_2"
+      },
+      {
+        "model": "darkcraft:block/piedra_rio_3"
+      }
+    ]
+  }
+}

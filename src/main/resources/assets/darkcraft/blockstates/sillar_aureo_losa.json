@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/sillar_aureo_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/sillar_aureo_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/sillar_aureo"
+      },
+      {
+        "model": "darkcraft:block/sillar_aureo_2"
+      },
+      {
+        "model": "darkcraft:block/sillar_aureo_3"
+      }
+    ]
+  }
+}

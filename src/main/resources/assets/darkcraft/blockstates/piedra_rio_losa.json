@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/piedra_rio_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/piedra_rio_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/piedra_rio"
+      },
+      {
+        "model": "darkcraft:block/piedra_rio_2"
+      },
+      {
+        "model": "darkcraft:block/piedra_rio_3"
+      }
+    ]
+  }
+}

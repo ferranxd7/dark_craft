@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/alfombra_verde"
+      },
+      {
+        "model": "darkcraft:block/alfombra_verde",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/alfombra_verde",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/alfombra_verde",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/adobe_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/adobe_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/adobe"
+      },
+      {
+        "model": "darkcraft:block/adobe_2"
+      },
+      {
+        "model": "darkcraft:block/adobe_3"
+      }
+    ]
+  }
+}

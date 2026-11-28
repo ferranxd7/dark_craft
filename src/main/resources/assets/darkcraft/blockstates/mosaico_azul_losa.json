@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/mosaico_azul_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/mosaico_azul_losa_arriba"
+    },
+    "type=double": {
+      "model": "darkcraft:block/mosaico_azul"
+    }
+  }
+}

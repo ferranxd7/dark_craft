@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/relicario"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/relicario",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/relicario",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/relicario",
+      "y": 270
+    }
+  }
+}

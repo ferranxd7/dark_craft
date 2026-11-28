@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/trono_piedra"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/trono_piedra",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/trono_piedra",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/trono_piedra",
+      "y": 270
+    }
+  }
+}

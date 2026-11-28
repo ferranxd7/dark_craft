@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/vela_calavera"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/vela_calavera",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/vela_calavera",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/vela_calavera",
+      "y": 270
+    }
+  }
+}

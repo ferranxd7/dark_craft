@@ -57,6 +57,16 @@
     "darkcraft:corteza_petrificado_muro",
     "darkcraft:madera_petrificada_muro",
     "darkcraft:corteza_aureo_muro",
-    "darkcraft:corteza_anciano_muro"
+    "darkcraft:corteza_anciano_muro",
+    "darkcraft:sillar_aureo_muro",
+    "darkcraft:sillar_serpentina_muro",
+    "darkcraft:sillar_carmesi_muro",
+    "darkcraft:sillar_obsidiana_muro",
+    "darkcraft:sillar_blanco_muro",
+    "darkcraft:sillar_umbrio_muro",
+    "darkcraft:adobe_muro",
+    "darkcraft:ladrillo_cocido_muro",
+    "darkcraft:piedra_rio_muro",
+    "darkcraft:losas_pizarra_muro"
   ]
 }

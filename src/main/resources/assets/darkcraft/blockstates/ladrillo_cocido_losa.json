@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/ladrillo_cocido_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/ladrillo_cocido_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/ladrillo_cocido"
+      },
+      {
+        "model": "darkcraft:block/ladrillo_cocido_2"
+      },
+      {
+        "model": "darkcraft:block/ladrillo_cocido_3"
+      }
+    ]
+  }
+}

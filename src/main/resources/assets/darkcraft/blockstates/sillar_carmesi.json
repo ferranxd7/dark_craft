@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/sillar_carmesi"
+      },
+      {
+        "model": "darkcraft:block/sillar_carmesi_2"
+      },
+      {
+        "model": "darkcraft:block/sillar_carmesi_3"
+      }
+    ]
+  }
+}

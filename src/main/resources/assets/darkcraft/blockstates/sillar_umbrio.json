@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/sillar_umbrio"
+      },
+      {
+        "model": "darkcraft:block/sillar_umbrio_2"
+      },
+      {
+        "model": "darkcraft:block/sillar_umbrio_3"
+      }
+    ]
+  }
+}

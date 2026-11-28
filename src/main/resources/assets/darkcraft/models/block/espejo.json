@@ -1,0 +1,130 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "marco": "darkcraft:block/oro_liso",
+    "espejo": "darkcraft:block/espejo",
+    "particle": "darkcraft:block/oro_liso"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        1,
+        15
+      ],
+      "to": [
+        13,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#marco"
+        },
+        "south": {
+          "texture": "#marco"
+        },
+        "east": {
+          "texture": "#marco"
+        },
+        "west": {
+          "texture": "#marco"
+        },
+        "up": {
+          "texture": "#marco"
+        },
+        "down": {
+          "texture": "#marco"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        14.8
+      ],
+      "to": [
+        12,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#espejo",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        15,
+        15
+      ],
+      "to": [
+        10,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#marco"
+        },
+        "south": {
+          "texture": "#marco"
+        },
+        "east": {
+          "texture": "#marco"
+        },
+        "west": {
+          "texture": "#marco"
+        },
+        "up": {
+          "texture": "#marco"
+        },
+        "down": {
+          "texture": "#marco"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        15
+      ],
+      "to": [
+        9,
+        1,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#marco"
+        },
+        "south": {
+          "texture": "#marco"
+        },
+        "east": {
+          "texture": "#marco"
+        },
+        "west": {
+          "texture": "#marco"
+        },
+        "up": {
+          "texture": "#marco"
+        },
+        "down": {
+          "texture": "#marco"
+        }
+      }
+    }
+  ]
+}

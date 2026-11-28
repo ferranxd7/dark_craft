@@ -249,6 +249,19 @@ public final class Bloques {
             }
             return;
         }
+        if (f.equals("%") || f.equals("$")) {
+            // los adornos con modelo propio (parte 8o, %: su forma y sus opciones salen del catalogo) y lo de dos bloques
+            // tumbado ($: las camas y el sarcofago)
+            BlockBehaviour.Properties pa = luz(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido())
+                    .strength(m.dureza(), m.pico() ? 6.0F : 3.0F).noOcclusion().pushReaction(PushReaction.DESTROY), m);
+            if (m.pico()) pa = pa.requiresCorrectToolForDrops();
+            else pa = pa.ignitedByLava();
+            if (m.opciones().indexOf('n') >= 0) pa = pa.noCollission();
+            final BlockBehaviour.Properties pf = pa;
+            if (f.equals("%")) reg(ids, m.id(), () -> new Adorno(pf, Adorno.forma(m.cajas()), m.opciones()));
+            else reg(ids, m.id(), () -> new Doble(pf, Adorno.forma(m.cajas())));
+            return;
+        }
         if (f.length() == 1 && "#!+&".indexOf(f.charAt(0)) >= 0) {
             // lo que faltaba (parte 8l): # arcon (con lo de dentro y su pantalla: Contenedores), ! escalera de mano, + puerta
             // especial de hierro (se abre a mano) y & estatua (de dos bloques de alto de modelo)

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "darkcraft:block/adobe",
+    "top": "darkcraft:block/adobe",
+    "side": "darkcraft:block/adobe"
+  }
+}

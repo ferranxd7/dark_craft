@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/losas_pizarra"
+      },
+      {
+        "model": "darkcraft:block/losas_pizarra_2"
+      },
+      {
+        "model": "darkcraft:block/losas_pizarra_3"
+      }
+    ]
+  }
+}

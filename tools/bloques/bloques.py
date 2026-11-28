@@ -33,6 +33,7 @@ import vivos as Vi  # noqa: E402
 import obras as O  # noqa: E402
 import regiones as Rg  # noqa: E402
 import especies as Es  # noqa: E402
+import adornos as Ad  # noqa: E402
 import math  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -297,6 +298,30 @@ R = {
     "seta_luz": ["#2a8aa0", "#46a8b8", "#6cc6cc", "#98e0dc", "#c8f4ec", "#f0fffa"],
     "pie_seta": ["#4a4e4c", "#626866", "#7c8280", "#969c98", "#b0b4ae", "#c8cac2", "#dcddd4", "#ecece4"],
     "laminas": ["#1c2a2e", "#2a3c40", "#3a4e52", "#4c6266", "#60767a", "#748a8c", "#8a9ea0"],
+    # la construccion y la decoracion (parte 8o)
+    "acero": ["#2a2e33", "#3a3f45", "#4b5158", "#5d646b", "#70777e", "#848b92", "#999fa5", "#aeb3b8", "#c3c7cb", "#d8dbde",
+              "#eceef0"],
+    "cuero": ["#1e120a", "#2c1a0f", "#3b2314", "#4a2d1a", "#5a3720", "#6a4227", "#7b4e2f", "#8c5a38", "#a06a44"],
+    "terciopelo_rojo": ["#1e0306", "#32050a", "#48080e", "#5e0c14", "#76121a", "#8e1a22", "#a6242c", "#bc3238"],
+    "terciopelo_azul": ["#04081e", "#060e32", "#0a1648", "#10205e", "#182c76", "#22388e", "#2e46a4", "#4058b8"],
+    "pergamino": ["#5a4a30", "#7a6844", "#9a8858", "#b8a670", "#d0c08a", "#e2d4a4", "#efe4bc"],
+    "espejo": ["#3a4450", "#56626e", "#76828e", "#98a4ae", "#bcc6ce", "#dfe6ea", "#f6f9fa"],
+    "agua_pila": ["#0a2a3a", "#10384c", "#17485e", "#205a72", "#2b6c86", "#3a809a", "#5096ae", "#7cb6c8", "#c0e2ea"],
+    "liquido_verde": ["#0c2a06", "#14420a", "#1e5e10", "#2c7a18", "#3e9822", "#58b432", "#80cc52", "#b8e690"],
+    "liquido_rojo": ["#2a0206", "#44040c", "#600812", "#7e0e1a", "#9a1824", "#b42430", "#cc3a44", "#e06a6a"],
+    "liquido_azul": ["#060c3a", "#0a1658", "#102278", "#183296", "#2446b0", "#3a5cc6", "#5a7ad8", "#8aa4ea"],
+    "saco": ["#3a2c1a", "#4e3c24", "#63502f", "#78643a", "#8c7846", "#a08c54", "#b2a064"],
+    "mimbre": ["#3a2810", "#523a18", "#6c4e22", "#86632e", "#9e793c", "#b48e4c", "#c6a25e"],
+    "manzana": ["#3a0606", "#5a0c0a", "#7a1410", "#9a1e16", "#b82a1e", "#d23e2a", "#e86a4a", "#f6b49a"],
+    "pluma": ["#6a6a66", "#8a8a84", "#aaa9a2", "#c8c7c0", "#e2e1da", "#f4f3ee"],
+    "pelaje": ["#140c08", "#22150e", "#311f14", "#40291b", "#503422", "#61402a", "#734c33", "#86593c"],
+    "cielo": ["#2a3a5a", "#3e5276", "#566c92", "#7488aa", "#98a2b6", "#c0b4a8", "#e0c49a", "#f2d6a4"],
+    "monte": ["#1a1e2a", "#262c3c", "#343c4e", "#444e60", "#566072", "#6a7486"],
+    "prado": ["#14240e", "#1e3414", "#2a461a", "#365822", "#446a2a", "#527a34"],
+    "fondo_cuadro": ["#0a0806", "#16110c", "#241c14", "#33281c", "#443626", "#584834", "#6c5a44"],
+    "serpentina": ["#08140e", "#0e2016", "#142c1e", "#1c3a27", "#244830", "#2e563a", "#3a6646", "#487654", "#588662"],
+    "paja_t": ["#2a2010", "#3e3018", "#544222", "#6a552c", "#806838", "#967c46", "#aa9056", "#bca468"],
+    "cobre": ["#1e0e08", "#2e160c", "#401f10", "#542a15", "#68361b", "#7c4322", "#90512a", "#a46034"],
 }
 RAMPAS = {k: P.Rampa(v) for k, v in R.items()}
 
@@ -778,6 +803,57 @@ def t_conos(rampa, anillos=False):
                          "punta": Rg.conos(s, RAMPAS[rampa], punta=True, anillos=anillos)}
 
 
+def t_sillar_de(rampa, junta=None, **kw):
+    """Un sillar de construccion de la parte 8o: hiladas de sillares de una piedra con su junta."""
+    return lambda s, b: con_junta(P.sillares(s, borde=b, **kw), rampa, junta)
+
+
+def t_sillar_verde(s, b):
+    L = P.sillares(s, anchos=(20, 38), base=0.5, granos=0.02, grietas=0.2, borde=b)
+    rgb = con_junta(L, "serpentina")
+    vena = np.abs(P.ruido(b + 71, base=4, octavas=3) - 0.5) < 0.006
+    return capa(rgb, "vena_clara", (vena & (L.piedra >= 0)).astype(float), 0.4 + 0.4 * P.ruido(s + 72, base=8, octavas=2),
+                tramado=0.2)
+
+
+def t_adobe(s, b):
+    L = P.ladrillos(s, alto=10, anchos=(22, 26), base=0.55, quemados=0.0, borde=b)
+    rgb = con_junta(L, "arcilla", "tierra")
+    rng = np.random.default_rng(s + 5)
+    for _ in range(60 * P.E):
+        x, y = int(rng.integers(0, P.N - 3 * P.E)), int(rng.integers(0, P.N))
+        if L.piedra[y, x] >= 0:
+            rgb[y, x:x + int(rng.integers(2, 4)) * P.E] = RAMPAS["paja_t"].c[-2]
+    return rgb
+
+
+def t_osario(s, b):
+    return RAMPAS["hueso"].pintar(Ad.osario(s, borde=b), 0.5)
+
+
+def t_mosaico(fondo, dibujo, borde):
+    return lambda s, b: Ad.mosaico(s, [RAMPAS[fondo], RAMPAS[dibujo], RAMPAS[borde]])
+
+
+def t_ajedrez(s, b):
+    return Ad.ajedrez(s, RAMPAS["marmol"], RAMPAS["marmol_negro"])
+
+
+def t_tejado_paja(s, b):
+    return RAMPAS["paja_t"].pintar(Ad.tejado_paja(s, borde=b), 0.5)
+
+
+def t_tejado_cobre(s, b):
+    L = W.pizarra(s, alto=8, anchos=(8, 8), escamas=True, base=0.55, borde=b)
+    rgb = con_junta(L, "cobre")
+    m = np.clip((0.7 * P.ruido(b + 73, base=4, octavas=3) + 0.3 * P.ruido(s + 74, base=16, octavas=2) - 0.6) * 4, 0, 1)
+    return capa(rgb, "verdin_b", m, 0.3 + 0.5 * P.ruido(s + 75, base=8, octavas=2))
+
+
+def t_tejado_oro(s, b):
+    return con_junta(W.pizarra(s, alto=8, anchos=(8, 8), escamas=True, base=0.58, borde=b), "oro")
+
+
 def t_lloron(rama, hoja):
     """Las ramas que cuelgan del sauce: el de en medio y la punta."""
     return lambda s, b: {"": Es.lloron(s, RAMPAS[rama], RAMPAS[hoja]), "punta": Es.lloron(s, RAMPAS[rama], RAMPAS[hoja], punta=True)}
@@ -1016,6 +1092,142 @@ def sueltas_muebles():
     return out
 
 
+def sueltas_adornos():
+    """Las texturas de los adornos de la parte 8o (las que no salen de un material)."""
+    out = {}
+    out["acero"] = RAMPAS["acero"].pintar(Ad.acero(1501), 0.5)
+    out["hierro_forjado"] = RAMPAS["hierro_n"].pintar(Ad.acero(1502) * 0.85, 0.5)
+    out["oro_liso"] = RAMPAS["oro"].pintar(Ad.acero(1503), 0.5)
+    out["bronce_liso"] = RAMPAS["bronce"].pintar(Ad.acero(1528), 0.5)
+    out["cuero"] = RAMPAS["cuero"].pintar(Ad.cuero(1504), 0.6)
+    out["terciopelo_rojo"] = RAMPAS["terciopelo_rojo"].pintar(Ad.terciopelo(1505), 0.5)
+    out["terciopelo_azul"] = RAMPAS["terciopelo_azul"].pintar(Ad.terciopelo(1506), 0.5)
+    out["pergamino"] = RAMPAS["pergamino"].pintar(Ad.pergamino(1507), 0.4)
+    out["espejo"] = RAMPAS["espejo"].pintar(Ad.espejo(1508), 0.4)
+    out["agua_pila"] = RAMPAS["agua_pila"].pintar(Ad.agua_pila(1509), 0.5)
+    out["monedas"] = Ad.monedas(1510, RAMPAS["oro"])
+    for i, k in enumerate(("verde", "rojo", "azul")):
+        out["liquido_" + k] = RAMPAS["liquido_" + k].pintar(Ad.liquido(1511 + i), 0.5)
+    out["saco"] = RAMPAS["saco"].pintar(Ad.saco(1514), 0.5)
+    out["mimbre"] = RAMPAS["mimbre"].pintar(Ad.mimbre(1515), 0.5)
+    out["manzana"] = RAMPAS["manzana"].pintar(Ad.manzana(1516), 0.4)
+    out["pluma"] = Ad.pluma(1517, RAMPAS["pluma"])
+    out["pelaje"] = RAMPAS["pelaje"].pintar(Ad.pelaje(1518), 0.5)
+    out["muela"] = RAMPAS["granito"].pintar(Ad.muela(1519), 0.5)
+    out["escudo_armas"] = Ad.escudo_armas(1520, RAMPAS["t_rojo"], RAMPAS["oro"])
+    out["cuadro_paisaje"] = Ad.cuadro(1521, "paisaje", {"cielo": RAMPAS["cielo"], "monte": RAMPAS["monte"],
+                                                        "prado": RAMPAS["prado"], "oro": RAMPAS["o_aureo"],
+                                                        "agua": RAMPAS["agua_pila"]})
+    out["cuadro_bodegon"] = Ad.cuadro(1522, "bodegon", {"fondo": RAMPAS["fondo_cuadro"], "mesa": RAMPAS["m_caoba"],
+                                                        "jarra": RAMPAS["barro_cocido"], "fruta": RAMPAS["manzana"],
+                                                        "cera": RAMPAS["cera_blanca"], "llama": RAMPAS["f_natural"]})
+    out["runica_base"] = RAMPAS["granito"].pintar(Ad.runica_base(1523), 0.5)
+    out["runas"] = Ad.runas(1524, RAMPAS["f_almas"])
+    out["tapiz_cortina_roja"] = RAMPAS["t_rojo"].pintar(Ad.cortina(1525), 0.5)
+    out["tapiz_cortina_verde"] = RAMPAS["t_verde"].pintar(Ad.cortina(1526), 0.5)
+    out["cuerda_lado"] = RAMPAS["cuerda"].pintar(Ad.cortina(1527) * 0.9, 0.5)
+    return out
+
+
+def ADORNO(id, es, en, semilla, mapa="WOOD", sonido="WOOD", herramienta="axe", dureza=1.5, **kw):
+    """Un adorno con modelo propio (parte 8o, forma %): su modelo y su forma estan en `adornos.modelos()`."""
+    return M(id, es, en, None, formas="%", sonido=sonido, mapa=mapa, semilla=semilla, dureza=dureza, herramienta=herramienta,
+             variantes=1, **kw)
+
+
+def DOBLE(id, es, en, semilla, mapa="WOOD", sonido="WOOD", herramienta="axe", dureza=1.5, **kw):
+    """Lo que ocupa dos bloques tumbado (forma $: camas y el sarcofago), como la cama del juego: los pies donde se pone y la
+    cabecera en el bloque de delante."""
+    return M(id, es, en, None, formas="$", sonido=sonido, mapa=mapa, semilla=semilla, dureza=dureza, herramienta=herramienta,
+             variantes=1, **kw)
+
+
+class _Ayudas:
+    """Las ayudas de modelo que usa `adornos.py` (cajas, velas y llamas)."""
+    @staticmethod
+    def caja(*a, **k):
+        return _caja(*a, **k)
+
+    @staticmethod
+    def vela(*a, **k):
+        return _vela(*a, **k)
+
+    @staticmethod
+    def llama(*a, **k):
+        return _llama(*a, **k)
+
+
+_ADORNOS = {}
+_DOBLES = {}
+
+
+def adornos():
+    if not _ADORNOS:
+        _ADORNOS.update(Ad.modelos(_Ayudas))
+        _DOBLES.update(Ad.dobles(_Ayudas))
+    return _ADORNOS, _DOBLES
+
+
+def _item_display(alto=False):
+    """Como se ve un adorno en la mano y en el inventario (los de dos de alto, mas pequenos)."""
+    k = 0.42 if alto else 0.625
+    return {"gui": {"rotation": [30, 225, 0], "translation": [0, -3 if alto else 0, 0], "scale": [k, k, k]},
+            "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]},
+            "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]},
+            "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]},
+            "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.4, 0.4, 0.4]}}
+
+
+def escribir_adorno(m):
+    """Un adorno de la parte 8o: su modelo (de `adornos.modelos()`, mirando al norte), su estado (girado si mira a quien lo
+    pone o si es de pared) y su objeto."""
+    bid = m["id"]
+    A_, _ = adornos()
+    d = A_[bid]
+    B_ = "darkcraft:block/"
+    mod = {"parent": "minecraft:block/block", "render_type": d.get("render", "minecraft:cutout"),
+           "textures": {k: B_ + v for k, v in d["t"].items()}, "elements": d["els"]}
+    j(os.path.join(ASSETS, "models", "block", bid + ".json"), mod)
+    if "g" in d["opc"] or "p" in d["opc"]:
+        j(os.path.join(ASSETS, "blockstates", bid + ".json"), _girado(bid, B_ + bid))
+    else:
+        j(os.path.join(ASSETS, "blockstates", bid + ".json"), {"variants": {"": {"model": B_ + bid}}})
+    alto = max(e["to"][1] for e in d["els"]) > 20
+    j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": B_ + bid, "display": _item_display(alto)})
+    return [bid]
+
+
+def escribir_doble(m):
+    """Lo de dos bloques tumbado: un modelo para los pies y otro para la cabecera (mirando al norte: la cabecera al norte de
+    los pies) y el estado con `facing` (hacia la cabecera) y `part`."""
+    bid = m["id"]
+    _, D_ = adornos()
+    d = D_[bid]
+    B_ = "darkcraft:block/"
+    t = {k: B_ + v for k, v in d["t"].items()}
+    for parte in ("pies", "cabecera"):
+        j(os.path.join(ASSETS, "models", "block", f"{bid}_{parte}.json"), {"parent": "minecraft:block/block", "textures": t,
+                                                                          "elements": d[parte]})
+    giro = {"north": 0, "east": 90, "south": 180, "west": 270}
+    v = {}
+    for f, y in giro.items():
+        for parte, nombre in (("foot", "pies"), ("head", "cabecera")):
+            v[f"facing={f},part={parte}"] = dict({"model": B_ + f"{bid}_{nombre}"}, **({"y": y} if y else {}))
+    j(os.path.join(ASSETS, "blockstates", bid + ".json"), {"variants": v})
+    # el objeto: los dos bloques juntos, mas pequeno (la cabecera, un bloque al norte)
+    els = [dict(e) for e in d["pies"]]
+    for e in d["cabecera"]:
+        e2 = json.loads(json.dumps(e))
+        e2["from"][2] -= 16
+        e2["to"][2] -= 16
+        if "rotation" in e2:
+            e2["rotation"]["origin"][2] -= 16
+        els.append(e2)
+    j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": "minecraft:block/block", "textures": t, "elements": els,
+                                                             "display": _item_display(True)})
+    return [bid]
+
+
 def MUEBLE(id, es, en, forma, madera, semilla, mapa="WOOD"):
     """Un mueble de una madera (`roble`, `negra`, `caoba`): m mesa, h silla, b banco, k taburete, o alacena, e
     estanteria; o de los de una sola: j jergon, i pila de libros, r atril."""
@@ -1028,8 +1240,10 @@ def MUEBLE(id, es, en, forma, madera, semilla, mapa="WOOD"):
 ESTANDARTES = {"valdrenn": ("t_rojo", "oro", "oro", "corona", False), "sombra": ("t_negro", "t_rojo", "t_rojo", "ojo", False),
                "almas": ("t_azul", "v_blanco", "v_blanco", "llama", False), "hueso": ("hueso", "t_negro", "t_negro", "calavera", False),
                "roto": ("t_gris", "t_negro", "t_negro", "corona", True)}
-TAPICES = {"rojo": ("t_rojo", "oro"), "verde": ("t_verde", "oro"), "azul": ("t_azul", "v_blanco"), "negro": ("t_negro", "t_rojo")}
-ALFOMBRAS = {"roja": ("t_rojo", "t_azul", "oro"), "azul": ("t_azul", "t_rojo", "v_blanco"), "raida": ("t_gris", "t_rojo", "hueso")}
+TAPICES = {"rojo": ("t_rojo", "oro"), "verde": ("t_verde", "oro"), "azul": ("t_azul", "v_blanco"), "negro": ("t_negro", "t_rojo"),
+           "dorado": ("oro", "t_rojo")}
+ALFOMBRAS = {"roja": ("t_rojo", "t_azul", "oro"), "azul": ("t_azul", "t_rojo", "v_blanco"), "raida": ("t_gris", "t_rojo", "hueso"),
+             "verde": ("t_verde", "oro", "t_negro"), "dorada": ("oro", "t_rojo", "t_negro")}
 
 
 def sueltas_decoracion():
@@ -1213,7 +1427,8 @@ ESCALERAS_MANO = {"escalera_mano_roble": "madera", "escalera_mano_hierro": "hier
 PUERTAS_ESP = ("puerta_reja", "porton_hierro")
 PIEDRAS_ESTATUA = {"estatua_caliza": ("caliza", None), "estatua_marmol": ("marmol", 1), "estatua_basalto": ("basalto", None)}
 ESTATUAS = {"estatua_caballero": "estatua_caliza", "estatua_orante": "estatua_marmol", "estatua_doliente": "estatua_basalto"}
-PIEDRAS_ARCO = ("sillar_gris", "sillar_palido", "sillar_oscuro", "sillar_rojo", "marmol_blanco", "marmol_negro")
+PIEDRAS_ARCO = ("sillar_gris", "sillar_palido", "sillar_oscuro", "sillar_rojo", "marmol_blanco", "marmol_negro",
+                "sillar_aureo", "sillar_serpentina", "sillar_carmesi", "sillar_obsidiana", "sillar_blanco")
 
 
 def sueltas_obras():
@@ -2079,6 +2294,129 @@ MATERIALES = [
       tapa=lambda s: RAMPAS["pie_seta"].pintar(Es.seta_pie_tapa(s).v, 0.6)),
     VIVO("laminas_seta", "Láminas de seta gigante", "Giant Mushroom Gills", "5", 1463, mapa="COLOR_CYAN", sonido="WART_BLOCK",
          herramienta="axe", dureza=0.8, base_tex="seta_laminas", vetas_tex="seta_laminas_luz", luz=6),
+    # ---- parte 8o: la construccion y la decoracion
+    # piedras de construccion (los sillares nuevos, con arco y cornisa: PIEDRAS_ARCO)
+    M("sillar_aureo", "Sillar áureo", "Aureate Ashlar", t_sillar_de("marmol", "oro", anchos=(22, 40), base=0.66, granos=0.01,
+                                                                       grietas=0.1), sonido="CALCITE", mapa="QUARTZ", semilla=1601),
+    M("sillar_serpentina", "Sillar de serpentina", "Serpentine Ashlar", t_sillar_verde, sonido="STONE", mapa="COLOR_GREEN",
+      semilla=1602),
+    M("sillar_carmesi", "Sillar carmesí", "Crimson Ashlar", t_sillar_de("carmesi", anchos=(18, 36), base=0.55, granos=0.03,
+                                                                         grietas=0.3), sonido="STONE", mapa="COLOR_RED",
+      semilla=1603),
+    M("sillar_obsidiana", "Sillar de obsidiana", "Obsidian Ashlar", t_sillar_de("obsidiana", "escoria_roja", anchos=(18, 34),
+                                                                                base=0.45, granos=0.0, grietas=0.15,
+                                                                                desconchones=0.3),
+      sonido="STONE", mapa="COLOR_BLACK", semilla=1604, dureza=3.0),
+    M("sillar_blanco", "Sillar de roca blanca", "White Rock Ashlar", t_sillar_de("blanca", "cal", anchos=(20, 42), base=0.6,
+                                                                                 granos=0.02),
+      sonido="CALCITE", mapa="QUARTZ", semilla=1605),
+    M("sillar_umbrio", "Sillar umbrío", "Umbral Ashlar", t_sillar_de("umbria", "junta_oscura", anchos=(16, 30), base=0.52,
+                                                                     granos=0.03, grietas=0.35),
+      sonido="DEEPSLATE_BRICKS", mapa="COLOR_BLACK", semilla=1606, dureza=2.0),
+    M("adobe", "Adobe", "Adobe", t_adobe, sonido="MUD_BRICKS", mapa="TERRACOTTA_ORANGE", semilla=1607),
+    M("ladrillo_cocido", "Ladrillo cocido", "Fired Brick",
+      lambda s, b: con_junta(P.ladrillos(s, base=0.62, quemados=0.04, borde=b), "ladrillo", "cal"), sonido="MUD_BRICKS",
+      mapa="COLOR_RED", semilla=1608),
+    M("piedra_rio", "Piedra de río", "River Stone",
+      lambda s, b: con_junta(P.cantos(s, cuantos=16, junta=2.0, redondez=6.0, base=0.55, borde=b), "canto", "cal"),
+      sonido="STONE", mapa="STONE", semilla=1609),
+    M("losas_pizarra", "Losas de pizarra", "Slate Flagstones", lambda s, b: con_junta(P.losas(s, base=0.5, borde=b), "pizarra"),
+      sonido="DEEPSLATE_TILES", mapa="COLOR_GRAY", semilla=1610),
+    M("mosaico_rojo", "Mosaico rojo", "Red Mosaic", t_mosaico("barro_cocido", "v_blanco", "t_negro"), formas="BL",
+      sonido="STONE", mapa="TERRACOTTA_RED", semilla=1611, variantes=1),
+    M("mosaico_azul", "Mosaico azul", "Blue Mosaic", t_mosaico("v_azul", "oro", "v_blanco"), formas="BL", sonido="STONE",
+      mapa="COLOR_BLUE", semilla=1612, variantes=1),
+    M("suelo_ajedrez", "Suelo ajedrezado", "Checkered Floor", t_ajedrez, formas="BL", sonido="CALCITE", mapa="QUARTZ",
+      semilla=1613, variantes=1),
+    M("osario", "Osario", "Ossuary Wall", t_osario, formas="B", sonido="BONE_BLOCK", mapa="SAND", semilla=1614),
+    # tejados
+    M("tejado_cobre", "Tejado de cobre", "Copper Roof", t_tejado_cobre, formas="BEL", sonido="COPPER", mapa="TERRACOTTA_CYAN",
+      semilla=1621),
+    M("tejado_paja", "Tejado de paja", "Thatched Roof", t_tejado_paja, formas="BEL", sonido="GRASS", mapa="COLOR_YELLOW",
+      semilla=1622, herramienta="hoe", dureza=0.5),
+    M("tejado_oro", "Tejado dorado", "Gilded Roof", t_tejado_oro, formas="BEL", sonido="METAL", mapa="GOLD", semilla=1623),
+    # la lena, el fardo, la piedra runica, la piel, las alfombras, el tapiz y las cortinas
+    M("lena", "Leña apilada", "Stacked Firewood", None, formas="C", sonido="WOOD", mapa="WOOD", semilla=1631, dureza=2.0,
+      herramienta="axe", lado=lambda s: Ad.lena_lado(s, RAMPAS["c_roble"]),
+      tapa=lambda s: Ad.lena_tapa(s, RAMPAS["m_roble"], RAMPAS["c_roble"])),
+    M("fardo_paja", "Fardo de paja", "Straw Bale", None, formas="C", sonido="GRASS", mapa="COLOR_YELLOW", semilla=1632,
+      dureza=0.5, herramienta="hoe", lado=lambda s: RAMPAS["paja_t"].pintar(Ad.fardo_lado(s), 0.5),
+      tapa=lambda s: RAMPAS["paja_t"].pintar(Ad.fardo_tapa(s), 0.5)),
+    VIVO("piedra_runica", "Piedra rúnica", "Runestone", "5", 1633, mapa="COLOR_GRAY", sonido="STONE", dureza=3.0,
+         base_tex="runica_base", vetas_tex="runas", luz=5),
+    M("piel_oso", "Piel de oso", "Bear Pelt Rug", lambda s, b: RAMPAS["pelaje"].pintar(Ad.pelaje(s), 0.5), formas="A",
+      sonido="WOOL", mapa="COLOR_BROWN", semilla=1634, dureza=0.1, herramienta="hoe", variantes=1),
+    M("alfombra_verde", "Alfombra verde", "Green Carpet", None, formas="A", sonido="WOOL", mapa="COLOR_GREEN", semilla=1635,
+      dureza=0.1, herramienta="hoe", variantes=1, textura="alfombra_verde"),
+    M("alfombra_dorada", "Alfombra dorada", "Golden Carpet", None, formas="A", sonido="WOOL", mapa="GOLD", semilla=1636,
+      dureza=0.1, herramienta="hoe", variantes=1, textura="alfombra_dorada"),
+    DECO("tapiz_dorado", "Tapiz dorado", "Golden Tapestry", "g", 1637, mapa="GOLD", sonido="WOOL", herramienta="axe", dureza=0.8,
+         diseno="dorado"),
+    DECO("cortina_roja", "Cortina roja", "Red Curtain", "g", 1638, mapa="COLOR_RED", sonido="WOOL", herramienta="axe",
+         dureza=0.8, diseno="cortina_roja"),
+    DECO("cortina_verde", "Cortina verde", "Green Curtain", "g", 1639, mapa="COLOR_GREEN", sonido="WOOL", herramienta="axe",
+         dureza=0.8, diseno="cortina_verde"),
+    # los adornos con modelo propio (forma %: adornos.modelos)
+    ADORNO("trono_piedra", "Trono de piedra", "Stone Throne", 1641, mapa="COLOR_BLACK", sonido="STONE", herramienta="pickaxe",
+           dureza=3.0),
+    ADORNO("trono_oro", "Trono dorado", "Gilded Throne", 1642, mapa="GOLD", sonido="METAL", herramienta="pickaxe", dureza=3.0),
+    ADORNO("altar_piedra", "Altar de piedra", "Stone Altar", 1643, mapa="SAND", sonido="STONE", herramienta="pickaxe",
+           dureza=3.0, luz=9),
+    ADORNO("altar_oro", "Altar dorado", "Gilded Altar", 1644, mapa="GOLD", sonido="STONE", herramienta="pickaxe", dureza=3.0,
+           luz=9),
+    ADORNO("espadas_pared", "Espadas cruzadas", "Crossed Swords", 1645, mapa="METAL", sonido="METAL", herramienta="pickaxe",
+           dureza=2.0),
+    ADORNO("escudo_pared", "Escudo de armas", "Coat of Arms", 1646, mapa="COLOR_RED"),
+    ADORNO("armero", "Armero", "Weapon Rack", 1647),
+    ADORNO("armadura", "Armadura", "Suit of Armor", 1648, mapa="METAL", sonido="METAL", herramienta="pickaxe", dureza=3.0),
+    ADORNO("yunque", "Yunque", "Anvil", 1649, mapa="METAL", sonido="ANVIL", herramienta="pickaxe", dureza=5.0),
+    ADORNO("caldero", "Caldero", "Cauldron", 1650, mapa="COLOR_BLACK", sonido="METAL", herramienta="pickaxe", dureza=2.0, luz=6),
+    ADORNO("mesa_alquimia", "Mesa de alquimia", "Alchemy Table", 1651, mapa="COLOR_BLACK"),
+    ADORNO("frascos", "Frascos", "Flasks", 1652, mapa="NONE", sonido="GLASS", herramienta="hoe", dureza=0.3),
+    ADORNO("sacos", "Sacos de grano", "Grain Sacks", 1653, mapa="COLOR_BROWN", sonido="WOOL", herramienta="hoe", dureza=0.8),
+    ADORNO("cesta", "Cesta de manzanas", "Basket of Apples", 1654, mapa="COLOR_BROWN", dureza=0.8),
+    ADORNO("hoguera", "Hoguera", "Campfire", 1655, mapa="COLOR_ORANGE", dureza=2.0, luz=15),
+    ADORNO("fuente", "Fuente de piedra", "Stone Fountain", 1656, mapa="QUARTZ", sonido="CALCITE", herramienta="pickaxe",
+           dureza=3.0),
+    ADORNO("pila_agua", "Pila de agua bendita", "Holy Water Font", 1657, mapa="QUARTZ", sonido="CALCITE", herramienta="pickaxe",
+           dureza=2.0),
+    ADORNO("campana", "Campana", "Bell", 1658, mapa="TERRACOTTA_CYAN", sonido="METAL", herramienta="pickaxe", dureza=3.0),
+    ADORNO("reloj_arena", "Reloj de arena", "Hourglass", 1659, mapa="COLOR_BROWN", sonido="GLASS", herramienta="hoe",
+           dureza=0.5),
+    ADORNO("cuadro_paisaje", "Cuadro de paisaje", "Landscape Painting", 1660, mapa="GOLD", dureza=1.0),
+    ADORNO("cuadro_bodegon", "Bodegón", "Still Life Painting", 1661, mapa="COLOR_BROWN", dureza=1.0),
+    ADORNO("espejo", "Espejo", "Mirror", 1662, mapa="GOLD", sonido="GLASS", herramienta="hoe", dureza=0.5),
+    ADORNO("cojin", "Cojín", "Cushion", 1663, mapa="COLOR_RED", sonido="WOOL", herramienta="hoe", dureza=0.4),
+    ADORNO("relicario", "Relicario", "Reliquary", 1664, mapa="GOLD", sonido="METAL", herramienta="hoe", dureza=1.0),
+    ADORNO("caliz", "Cáliz", "Chalice", 1665, mapa="GOLD", sonido="METAL", herramienta="hoe", dureza=0.5),
+    ADORNO("incensario", "Incensario", "Censer", 1666, mapa="TERRACOTTA_CYAN", sonido="CHAIN", herramienta="hoe", dureza=1.0,
+           luz=4),
+    ADORNO("monedas", "Montón de monedas", "Pile of Coins", 1667, mapa="GOLD", sonido="METAL", herramienta="hoe", dureza=0.5),
+    ADORNO("lingotes", "Lingotes de oro", "Gold Ingots", 1668, mapa="GOLD", sonido="METAL", herramienta="pickaxe", dureza=2.0),
+    ADORNO("corona", "Corona sobre cojín", "Crown on a Cushion", 1669, mapa="GOLD", sonido="METAL", herramienta="hoe",
+           dureza=0.5),
+    ADORNO("menhir", "Menhir", "Standing Stone", 1670, mapa="STONE", sonido="STONE", herramienta="pickaxe", dureza=3.0),
+    ADORNO("poste_camino", "Poste del camino", "Signpost", 1671),
+    ADORNO("farola", "Farola", "Street Lamp", 1672, mapa="METAL", sonido="LANTERN", herramienta="pickaxe", dureza=2.0, luz=15),
+    ADORNO("picota", "Cepo", "Stocks", 1673, mapa="COLOR_GRAY"),
+    ADORNO("rueda_molino", "Rueda de molino", "Millstone", 1674, mapa="STONE", sonido="STONE", herramienta="pickaxe",
+           dureza=3.0),
+    ADORNO("ancla", "Ancla", "Anchor", 1675, mapa="METAL", sonido="CHAIN", herramienta="pickaxe", dureza=3.0),
+    ADORNO("pergaminos", "Pergaminos", "Scrolls", 1676, mapa="SAND", sonido="WOOL", herramienta="hoe", dureza=0.2),
+    ADORNO("tintero", "Tintero y pluma", "Inkwell and Quill", 1677, mapa="SAND", sonido="GLASS", herramienta="hoe", dureza=0.2),
+    ADORNO("trofeo", "Trofeo de ciervo", "Stag Trophy", 1678, mapa="COLOR_BROWN", dureza=1.0),
+    ADORNO("vela_calavera", "Calavera con vela", "Skull Candle", 1679, mapa="SAND", sonido="BONE_BLOCK", herramienta="pickaxe",
+           dureza=1.0, luz=7),
+    ADORNO("espada_clavada", "Espada clavada", "Sword in the Ground", 1680, mapa="METAL", sonido="METAL",
+           herramienta="pickaxe", dureza=2.0),
+    ADORNO("yelmo_suelo", "Yelmo caído", "Fallen Helm", 1681, mapa="METAL", sonido="METAL", herramienta="pickaxe", dureza=1.5),
+    ADORNO("escudo_roto", "Escudo roto", "Broken Shield", 1682, dureza=1.0),
+    ADORNO("lanza_clavada", "Lanza clavada", "Spear in the Ground", 1683),
+    ADORNO("flechas_clavadas", "Flechas clavadas", "Arrows in the Ground", 1684, herramienta="hoe", dureza=0.2),
+    # lo de dos bloques tumbado (forma $): las camas y el sarcofago
+    DOBLE("cama_roble", "Cama de roble", "Oak Bed", 1691, mapa="COLOR_RED", dureza=1.0),
+    DOBLE("cama_negra", "Cama de madera negra", "Blackwood Bed", 1692, mapa="COLOR_BLUE", dureza=1.0),
+    DOBLE("sarcofago", "Sarcófago", "Sarcophagus", 1693, mapa="SAND", sonido="STONE", herramienta="pickaxe", dureza=3.0),
 ]
 for _m in MATERIALES:
     if _m["id"] in PIEDRAS_ARCO:
@@ -2095,7 +2433,7 @@ FORMAS = {"B": "", "E": "_escalera", "L": "_losa", "M": "_muro", "V": "_valla", 
 # y ataud, z gargola, S busto y F jaula colgante
 SIN_SUFIJO = ("C", "X", "N", "H", "R", "Q", "U", "O", "K", "G", "Y", "A", "W", "I", "Z", "f", "s", "v", "c", "p", "a", "l", "t",
               "m", "h", "b", "k", "o", "e", "j", "i", "r", "d", "g", "n", "q", "u", "w", "x", "y", "z", "S", "F",
-              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~")
+              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~", "%", "$")
 NOMBRE_FORMA_ES = {"B": "{}", "E": "Escalera de {}", "L": "Losa de {}", "M": "Muro de {}", "V": "Valla de {}",
                    "P": "Cancela de {}", "D": "Puerta de {}", "T": "Trampilla de {}", "J": "Panel de {}", "^": "Arco de {}",
                    "=": "Cornisa de {}"}
@@ -2142,7 +2480,7 @@ def texturas(m):
         for k in range(2):
             out[f"fuego_{c}_{k}"] = _img(F.llamas(s + 37 * k, RAMPAS["f_" + c]))
             ANIM[f"fuego_{c}_{k}"] = 1
-    elif m["formas"] in ("s", "v", "c", "p", "a", "l", "t", "m", "h", "b", "k", "o", "e", "j", "i", "r") + DECORACION + VIVOS + OBRAS:
+    elif m["formas"] in ("s", "v", "c", "p", "a", "l", "t", "m", "h", "b", "k", "o", "e", "j", "i", "r", "%", "$") + DECORACION + VIVOS + OBRAS:
         out = {}
     elif m["receta"] is None and "N" not in m["formas"]:
         out = {}   # (sus texturas son de las sueltas: las alfombras de la parte 8i)
@@ -2981,6 +3319,10 @@ def escribir_material(m):
         return escribir_vivo(m)
     if m["formas"] in OBRAS:
         return escribir_obra(m)
+    if m["formas"] == "%":
+        return escribir_adorno(m)
+    if m["formas"] == "$":
+        return escribir_doble(m)
     if "W" in m["formas"]:
         return escribir_vidrio(m)
     if m["formas"] == "I":
@@ -3189,6 +3531,9 @@ def botin(ids):
         if bid.endswith("_puerta") or bid in PUERTAS_ESP:
             entrada["conditions"] = [{"condition": "minecraft:block_state_property", "block": "darkcraft:" + bid,
                                       "properties": {"half": "lower"}}]
+        if bid in POR_ID and POR_ID[bid]["formas"] == "$":
+            entrada["conditions"] = [{"condition": "minecraft:block_state_property", "block": "darkcraft:" + bid,
+                                      "properties": {"part": "foot"}}]
         pool = {"rolls": 1, "bonus_rolls": 0, "entries": [entrada]}
         if not bid.endswith("_losa"):
             pool["conditions"] = [{"condition": "minecraft:survives_explosion"}]
@@ -3272,12 +3617,29 @@ def textos():
         j(os.path.join(ASSETS, "lang", nombre + ".json"), dict(sorted(d.items())))
 
 
+def _opciones(m):
+    A_, D_ = adornos()
+    return A_[m["id"]]["opc"] if m["formas"] == "%" else ""
+
+
+def _cajas_java(m):
+    """La forma de un adorno o de lo de dos bloques, para Java: las cajas seguidas (6 numeros cada una), o null."""
+    A_, D_ = adornos()
+    if m["formas"] == "%":
+        cajas = A_[m["id"]]["cajas"]
+    elif m["formas"] == "$":
+        cajas = [D_[m["id"]]["caja"]]
+    else:
+        return "null"
+    return "new double[]{" + ", ".join(f"{float(x)}" for caja in cajas for x in caja) + "}"
+
+
 def java():
     filas = []
     for m in MATERIALES:
         filas.append(f'            new Material("{m["id"]}", "{m["formas"]}", SoundType.{m["sonido"]}, MapColor.{m["mapa"]}, {m["dureza"]}F, '
                      f'BlockSetType.{m["juego"]}, WoodType.{m["madera"]}, {"true" if m["herramienta"] == "pickaxe" else "false"}, '
-                     f'{m.get("luz", 0)})')
+                     f'{m.get("luz", 0)}, "{_opciones(m)}", {_cajas_java(m)})')
     src = """package com.darkcraft.bloques;
 
 import net.minecraft.world.level.block.SoundType;
@@ -3292,9 +3654,10 @@ public final class CatalogoBloques {
     /** Un material: su id, sus formas (B bloque, E escalera, L losa, M muro, C columna, V valla, P cancela, D puerta,
      *  T trampilla), su sonido, su color en el mapa, lo que cuesta romperlo, los sonidos de sus puertas y trampillas
      *  (juego) y de su cancela (madera), si hace falta un pico para que suelte algo (la piedra; la madera, no) y la luz que
-     *  da (0-15; la parte 8m: hongos luminosos, lava enfriada...). */
+     *  da (0-15; la parte 8m: hongos luminosos, lava enfriada...); y, de los adornos (parte 8o), sus opciones (g mira a quien
+     *  lo pone, p de pared, c cuelga, f da fuego, n sin choque) y su forma (cajas de 0 a 16 seguidas, mirando al norte). */
     public record Material(String id, String formas, SoundType sonido, MapColor mapa, float dureza, BlockSetType juego,
-                           WoodType madera, boolean pico, int luz) {}
+                           WoodType madera, boolean pico, int luz, String opciones, double[] cajas) {}
 
     public static final Material[] MATERIALES = {
 """ + ",\n".join(filas) + """
@@ -3478,7 +3841,7 @@ def main():
         if nombre in ANIM:
             j(os.path.join(tdir, nombre + ".png.mcmeta"), {"animation": {"frametime": ANIM[nombre]}})
     for nombre, img in (list(sueltas().items()) + list(sueltas_muebles().items()) + list(sueltas_decoracion().items())
-                        + list(sueltas_vivos().items()) + list(sueltas_obras().items())):
+                        + list(sueltas_vivos().items()) + list(sueltas_obras().items()) + list(sueltas_adornos().items())):
         guardar(nombre, img)
     particulas_json()
     agua()

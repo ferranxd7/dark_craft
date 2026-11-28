@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/sillar_carmesi_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/sillar_carmesi_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/sillar_carmesi"
+      },
+      {
+        "model": "darkcraft:block/sillar_carmesi_2"
+      },
+      {
+        "model": "darkcraft:block/sillar_carmesi_3"
+      }
+    ]
+  }
+}

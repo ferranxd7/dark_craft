@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/cuadro_bodegon"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/cuadro_bodegon",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/cuadro_bodegon",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/cuadro_bodegon",
+      "y": 270
+    }
+  }
+}

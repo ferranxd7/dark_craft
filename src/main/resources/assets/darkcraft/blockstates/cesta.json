@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/cesta"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/cesta",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/cesta",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/cesta",
+      "y": 270
+    }
+  }
+}

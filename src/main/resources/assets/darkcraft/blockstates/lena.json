@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "darkcraft:block/lena"
+    },
+    "axis=z": {
+      "model": "darkcraft:block/lena_tumbada",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "darkcraft:block/lena_tumbada",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

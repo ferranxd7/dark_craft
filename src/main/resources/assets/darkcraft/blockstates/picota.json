@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/picota"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/picota",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/picota",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/picota",
+      "y": 270
+    }
+  }
+}

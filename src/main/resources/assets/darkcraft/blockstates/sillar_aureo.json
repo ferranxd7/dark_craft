@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/sillar_aureo"
+      },
+      {
+        "model": "darkcraft:block/sillar_aureo_2"
+      },
+      {
+        "model": "darkcraft:block/sillar_aureo_3"
+      }
+    ]
+  }
+}

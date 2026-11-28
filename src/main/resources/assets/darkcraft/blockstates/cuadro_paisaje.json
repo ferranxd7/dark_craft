@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/cuadro_paisaje"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/cuadro_paisaje",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/cuadro_paisaje",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/cuadro_paisaje",
+      "y": 270
+    }
+  }
+}

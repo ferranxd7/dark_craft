@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/ladrillo_cocido"
+      },
+      {
+        "model": "darkcraft:block/ladrillo_cocido_2"
+      },
+      {
+        "model": "darkcraft:block/ladrillo_cocido_3"
+      }
+    ]
+  }
+}

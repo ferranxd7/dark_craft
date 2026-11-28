@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/suelo_ajedrez_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/suelo_ajedrez_losa_arriba"
+    },
+    "type=double": {
+      "model": "darkcraft:block/suelo_ajedrez"
+    }
+  }
+}

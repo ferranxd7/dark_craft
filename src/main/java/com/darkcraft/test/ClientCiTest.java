@@ -245,7 +245,9 @@ public final class ClientCiTest {
                 "arcon_oro", "escalera_cuerda", "puerta_reja", "porton_hierro", "estatua_caballero", "estatua_orante",
                 "estatua_doliente", "marmol_blanco",
                 "hierba_dorada", "estrato_rojo", "obsidiana", "roca_liquen", "hielo_glaciar", "roca_lava", "veta_oro", "brezo",
-                "cardo", "nenufares_flor", "carambanos", "cristal_ambar"};
+                "cardo", "nenufares_flor", "carambanos", "cristal_ambar",
+                "sillar_aureo", "mosaico_azul", "osario", "tejado_paja", "trono_oro", "altar_piedra", "armadura", "mesa_alquimia",
+                "hoguera", "fuente", "cuadro_paisaje", "farola", "cama_roble", "sarcofago"};
         final String[] nombres = {"musgo", "marmol_negro", "tallada", "roble_puerta", "entramado_cruz", "tejado_escamas",
                 "hierba_verde", "roca_gris", "flores_sangre", "hongos_rojos", "tronco_roble", "corteza_pantano", "rama_roble",
                 "hojas_roble", "musgo_colgante", "liana", "oro_labrado", "barrotes", "vidriera_roja", "brasero_almas", "candelabro",
@@ -254,7 +256,9 @@ public final class ClientCiTest {
                 "arcon_oro", "escalera_cuerda", "puerta_reja", "porton_hierro", "estatua_caballero", "estatua_orante",
                 "estatua_doliente", "arco_cornisa_marmol",
                 "hierba_dorada", "estrato_rojo", "obsidiana", "roca_liquen", "hielo_glaciar", "roca_lava", "veta_oro", "brezo",
-                "cardo", "nenufares_flor", "carambanos", "cristal_ambar"};
+                "cardo", "nenufares_flor", "carambanos", "cristal_ambar",
+                "sillar_aureo", "mosaico_azul", "osario", "tejado_paja", "trono_oro", "altar_piedra", "armadura", "mesa_alquimia",
+                "hoguera", "fuente", "cuadro_paisaje", "farola", "cama_roble", "sarcofago"};
         final int[] cerca = new int[cercaIds.length];
         final float[] cabeceo = new float[cercaIds.length];
         // donde se pone la camara: alto sobre el suelo, cuanto se aparta hacia el norte y cuanto mira hacia abajo
@@ -265,9 +269,11 @@ public final class ClientCiTest {
             String c = cercaIds[i];
             boolean abajo = c.startsWith("hierba") || c.startsWith("flores") || c.startsWith("hongos") || c.startsWith("cristal")
                     || c.startsWith("jarron") || c.startsWith("arcon") || c.startsWith("nenufares") || c.equals("brezo")
-                    || c.equals("cardo");
+                    || c.equals("cardo") || c.equals("mosaico_azul") || c.equals("hoguera") || c.equals("fuente")
+                    || c.startsWith("cama") || c.equals("sarcofago") || c.equals("mesa_alquimia") || c.equals("altar_piedra");
             boolean lejos = c.startsWith("estatua") || c.startsWith("puerta_reja") || c.startsWith("porton") || c.startsWith("escalera_")
-                    || c.equals("marmol_blanco");
+                    || c.equals("marmol_blanco") || c.startsWith("trono") || c.equals("armadura") || c.equals("farola")
+                    || c.equals("sillar_aureo");
             cabeceo[i] = abajo ? 32f : lejos ? 10f : 2f;
             alto[i] = abajo ? 1.6 : lejos ? 0.6 : 1.15;
             atras[i] = abajo ? 2.2 : lejos ? 3.6 : 0.6;
@@ -319,7 +325,7 @@ public final class ClientCiTest {
             t += 34;
         }
         // lo que reluce de la parte 8m, de noche: la lava enfriada, los hongos y las flores de luz y las raices luminosas
-        final String[] relucen = {"roca_lava", "hongos_luz", "flores_luna", "raices_luz"};
+        final String[] relucen = {"roca_lava", "hongos_luz", "flores_luna", "raices_luz", "hoguera", "piedra_runica", "farola"};
         atTicks(t, "Bloques 8m: de noche", m -> server(m, sp -> sp.serverLevel().setDayTime(18000)));
         for (int i = 0; i < relucen.length; i++) {
             int k = 0;
@@ -328,7 +334,8 @@ public final class ClientCiTest {
             final int kk = k;
             final int n = grupos + cercaIds.length + 6 + vistasArboles.length + i;
             final String nom = relucen[i];
-            final boolean suelo = !nom.equals("roca_lava") && !nom.equals("raices_luz");
+            final boolean suelo = !nom.equals("roca_lava") && !nom.equals("raices_luz") && !nom.equals("piedra_runica")
+                    && !nom.equals("farola");
             atTicks(t, "Bloques 8m: de noche, " + nom, m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), mx + kk * 7 + 2.0,
                     my + (suelo ? 1.6 : 1.15), mz - (suelo ? 2.2 : 0.8), 0f, suelo ? 32f : 2f)));
             atTicks(t + 36, "captura: de noche, " + nom, m -> shot(m, String.format(java.util.Locale.ROOT, "cliente_bq%02d_noche_%s", n, nom)));
@@ -387,6 +394,42 @@ public final class ClientCiTest {
             }
             if (f.length() == 1 && "fsvcpalt".indexOf(f.charAt(0)) >= 0) {
                 n += luces(lvl, f, id, b, x, y0, z0);
+                continue;
+            }
+            if (f.equals("%") || f.equals("$")) {
+                // los adornos (parte 8o): los de pared en un muro, los que cuelgan de una viga y los demas dos veces (uno
+                // mirando al norte, hacia la camara, y otro al este); lo de dos bloques (camas, sarcofago), uno de frente y otro
+                // de lado
+                String op = mats[i].opciones();
+                net.minecraft.world.level.block.state.BlockState st = b.defaultBlockState();
+                net.minecraft.world.level.block.state.properties.DirectionProperty fa =
+                        net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING;
+                if (f.equals("$")) {
+                    net.minecraft.world.level.block.state.properties.EnumProperty<net.minecraft.world.level.block.state.properties.BedPart> pa =
+                            com.darkcraft.bloques.Doble.PARTE;
+                    lvl.setBlock(new BlockPos(x + 1, y0, z0), st.setValue(fa, net.minecraft.core.Direction.SOUTH)
+                            .setValue(pa, net.minecraft.world.level.block.state.properties.BedPart.FOOT), 2);
+                    lvl.setBlock(new BlockPos(x + 1, y0, z0 + 1), st.setValue(fa, net.minecraft.core.Direction.SOUTH)
+                            .setValue(pa, net.minecraft.world.level.block.state.properties.BedPart.HEAD), 2);
+                    lvl.setBlock(new BlockPos(x + 3, y0, z0 - 2), st.setValue(fa, net.minecraft.core.Direction.WEST)
+                            .setValue(pa, net.minecraft.world.level.block.state.properties.BedPart.FOOT), 2);
+                    lvl.setBlock(new BlockPos(x + 2, y0, z0 - 2), st.setValue(fa, net.minecraft.core.Direction.WEST)
+                            .setValue(pa, net.minecraft.world.level.block.state.properties.BedPart.HEAD), 2);
+                    n += 4;
+                } else if (op.indexOf('p') >= 0) {
+                    for (int dx = 0; dx < 4; dx++)
+                        for (int dy = 0; dy < 3; dy++) lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 2), bq("sillar_gris"), 2);
+                    lvl.setBlock(new BlockPos(x + 1, y0 + 1, z0 + 1), st.setValue(fa, net.minecraft.core.Direction.NORTH), 2);
+                    n += 1;
+                } else if (op.indexOf('c') >= 0) {
+                    for (int dx = 0; dx < 4; dx++) lvl.setBlock(new BlockPos(x + dx, y0 + 3, z0 + 1), bq("sillar_gris"), 2);
+                    lvl.setBlock(new BlockPos(x + 1, y0 + 2, z0 + 1), st.hasProperty(fa) ? st.setValue(fa, net.minecraft.core.Direction.NORTH) : st, 2);
+                    n += 1;
+                } else {
+                    lvl.setBlock(new BlockPos(x + 1, y0, z0 + 1), st.hasProperty(fa) ? st.setValue(fa, net.minecraft.core.Direction.NORTH) : st, 2);
+                    lvl.setBlock(new BlockPos(x + 3, y0, z0 + 1), st.hasProperty(fa) ? st.setValue(fa, net.minecraft.core.Direction.EAST) : st, 2);
+                    n += 2;
+                }
                 continue;
             }
             if (f.equals("~")) {
@@ -946,8 +989,9 @@ public final class ClientCiTest {
         }
         // los arboles nuevos (parte 8n), en otra fila mas al sur
         n += arbolesNuevos(lvl, x0, y0, z0 + 26, ramas);
+        // (si algo se puso luego encima de una rama, ya no es una rama: se salta)
         for (BlockPos p : ramas) {
-            com.darkcraft.bloques.Rama rama = (com.darkcraft.bloques.Rama) lvl.getBlockState(p).getBlock();
+            if (!(lvl.getBlockState(p).getBlock() instanceof com.darkcraft.bloques.Rama rama)) continue;
             lvl.setBlock(p, rama.unida(lvl, p), 2);
             n++;
         }
@@ -1000,7 +1044,7 @@ public final class ClientCiTest {
         // 5) roble anciano: el tronco de 2 x 2 (el de redondo y tres columnas de corteza) con raices de escaleras
         int xa = x0 + 51;
         n += redondo(lvl, xa, y0, z, "anciano", 7, 4, ramas);
-        for (int dy = 0; dy < 6; dy++) {
+        for (int dy = 0; dy < 5; dy++) {
             lvl.setBlock(new BlockPos(xa + 1, y0 + dy, z), bq("corteza_anciano"), 2);
             lvl.setBlock(new BlockPos(xa, y0 + dy, z + 1), bq("corteza_anciano"), 2);
             lvl.setBlock(new BlockPos(xa + 1, y0 + dy, z + 1), bq("corteza_anciano"), 2);

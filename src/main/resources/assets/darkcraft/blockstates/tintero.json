@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/tintero"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/tintero",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/tintero",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/tintero",
+      "y": 270
+    }
+  }
+}

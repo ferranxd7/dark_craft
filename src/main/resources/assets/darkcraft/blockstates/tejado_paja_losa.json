@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/tejado_paja_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/tejado_paja_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/tejado_paja"
+      },
+      {
+        "model": "darkcraft:block/tejado_paja_2"
+      },
+      {
+        "model": "darkcraft:block/tejado_paja_3"
+      }
+    ]
+  }
+}

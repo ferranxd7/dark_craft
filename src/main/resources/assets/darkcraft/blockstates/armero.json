@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/armero"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/armero",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/armero",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/armero",
+      "y": 270
+    }
+  }
+}

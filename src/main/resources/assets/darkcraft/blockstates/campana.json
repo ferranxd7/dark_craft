@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/campana"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/campana",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/campana",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/campana",
+      "y": 270
+    }
+  }
+}

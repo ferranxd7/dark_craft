@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "darkcraft:cama_roble",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "darkcraft:cama_roble",
+              "properties": {
+                "part": "foot"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "darkcraft:blocks/cama_roble"
+}

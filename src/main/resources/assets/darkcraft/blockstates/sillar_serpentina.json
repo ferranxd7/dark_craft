@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/sillar_serpentina"
+      },
+      {
+        "model": "darkcraft:block/sillar_serpentina_2"
+      },
+      {
+        "model": "darkcraft:block/sillar_serpentina_3"
+      }
+    ]
+  }
+}

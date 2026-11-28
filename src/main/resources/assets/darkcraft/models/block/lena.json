@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "darkcraft:block/lena_tapa",
+    "side": "darkcraft:block/lena_lado"
+  }
+}

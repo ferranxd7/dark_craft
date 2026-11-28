@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/osario"
+      },
+      {
+        "model": "darkcraft:block/osario_2"
+      },
+      {
+        "model": "darkcraft:block/osario_3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "darkcraft:block/piedra_rio",
+    "top": "darkcraft:block/piedra_rio",
+    "side": "darkcraft:block/piedra_rio"
+  }
+}

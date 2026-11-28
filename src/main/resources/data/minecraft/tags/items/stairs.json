@@ -72,6 +72,19 @@
     "darkcraft:corteza_petrificado_escalera",
     "darkcraft:madera_petrificada_escalera",
     "darkcraft:corteza_aureo_escalera",
-    "darkcraft:corteza_anciano_escalera"
+    "darkcraft:corteza_anciano_escalera",
+    "darkcraft:sillar_aureo_escalera",
+    "darkcraft:sillar_serpentina_escalera",
+    "darkcraft:sillar_carmesi_escalera",
+    "darkcraft:sillar_obsidiana_escalera",
+    "darkcraft:sillar_blanco_escalera",
+    "darkcraft:sillar_umbrio_escalera",
+    "darkcraft:adobe_escalera",
+    "darkcraft:ladrillo_cocido_escalera",
+    "darkcraft:piedra_rio_escalera",
+    "darkcraft:losas_pizarra_escalera",
+    "darkcraft:tejado_cobre_escalera",
+    "darkcraft:tejado_paja_escalera",
+    "darkcraft:tejado_oro_escalera"
   ]
 }

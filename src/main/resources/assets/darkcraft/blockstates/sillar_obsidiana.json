@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/sillar_obsidiana"
+      },
+      {
+        "model": "darkcraft:block/sillar_obsidiana_2"
+      },
+      {
+        "model": "darkcraft:block/sillar_obsidiana_3"
+      }
+    ]
+  }
+}

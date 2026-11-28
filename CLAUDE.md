@@ -34,7 +34,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **364 materiales, 656 bloques**, con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **437 materiales, 778 bloques**, con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -42,9 +42,9 @@ queda a 64). Todo lo escribe `python3 tools/bloques/bloques.py` (texturas, estad
 botin, etiquetas, nombres y `CatalogoBloques.java`; no tocar a mano nada de eso). Antes de subir: `python3
 tools/bloques/validar.py` (tiene que dar 0 problemas) y, para verlos sin el juego, `tools/bloques/ver_modelo.py`
 (`Escena().poner(pos, "darkcraft:<id>", props)` y `.dibujar(png, ...)`: isometrica de los modelos de verdad).
-El 28-11-2026 el usuario pidio **300 bloques mas** ("de decoracion y de todo en general"): van en tres partes, 8m (el
-terreno de cada region), 8n (los arboles nuevos: sauce, alamo dorado, penumbra, petrificado, aureo, roble anciano) y 8o
-(construccion y decoracion con modelo propio); luego el mapa.
+El 28-11-2026 el usuario pidio **300 bloques mas** ("de decoracion y de todo en general"): fueron 327 en tres partes, 8m
+(el terreno de cada region, 114), 8n (los arboles nuevos, 91) y 8o (construccion y decoracion con modelo propio, 122);
+luego, el mapa.
 
 ### Parte 8b: los bloques nuevos, primera tanda (la piedra)
 
@@ -454,6 +454,34 @@ sonido, la herramienta y la dureza (las de piedra) y `TRONCO` una `tapa` propia.
 - Pruebas: cliente, en `arbolesNuevos()` una fila de arboles de muestra (sauce con sus ramas lloronas, alamo, penumbra,
   aureo, roble anciano de 2 x 2 con raices, petrificado y una seta gigante) con tres capturas de dia y, de noche, el aureo y
   la seta.
+
+### Parte 8o: la construccion y la decoracion (300 bloques mas, 3 de 3)
+
+Pinta `tools/bloques/adornos.py` (texturas de los adornos y las recetas de lo nuevo; los modelos en `modelos()` y `dobles()`,
+cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: caja, vela, llama—).
+- **Piedras de construccion**: sillar aureo (blanco con juntas de oro), de serpentina (verde con vetas), carmesi, de
+  obsidiana (junta roja), de roca blanca (los cinco con arco y cornisa: `PIEDRAS_ARCO`) y umbrio; adobe (con paja), ladrillo
+  cocido, piedra de rio y losas de pizarra (bloque, escalera, losa y muro); mosaicos rojo y azul y suelo ajedrezado (bloque
+  y losa: teselas con su junta, `mosaico()`, y losas de marmol, `ajedrez()`); osario (una pared de calaveras, `osario()`).
+- **Tejados** (bloque, escalera y losa): de cobre (escamas con verdin), de paja (`tejado_paja()`: hileras con su borde
+  ondulado) y dorado.
+- Lena apilada y fardo de paja (columnas), piedra runica (forma 5: las runas relucen; luz 5), piel de oso y alfombras verde y
+  dorada (A), tapiz dorado y cortinas roja y verde (g: `tapiz_cortina_*`).
+- **Forma nueva `%`, los adornos** (44, `ADORNO`, clase `Adorno` —un `Mueble`—): la forma sale del catalogo
+  (`CatalogoBloques.Material.cajas`, seis numeros por caja; `Adorno.forma`) y las opciones tambien (`Material.opciones`: g
+  mira a quien lo pone, p de pared, c cuelga del techo o de una cadena y se cae si se lo quitan, f da fuego con las
+  particulas del brasero, n sin choque). Tronos de piedra y dorado, altares (con velas; luz 9), espadas cruzadas y escudo de
+  armas (de pared; el arbol aureo en el escudo), armero, armadura, yunque, caldero (el liquido reluce; luz 6), mesa de
+  alquimia y frascos (translucidos), sacos, cesta de manzanas, hoguera (fuego y luz 15), fuente y pila de agua bendita,
+  campana e incensario (cuelgan), reloj de arena, cuadros de paisaje y bodegon y espejo (de pared), cojin, relicario,
+  caliz, monedas, lingotes, corona, menhir, poste del camino, farola (luz 15), cepo, rueda de molino, ancla, pergaminos,
+  tintero, trofeo de ciervo, calavera con vela (luz 7) y lo del campo de batalla: espada y lanza clavadas, yelmo caido,
+  escudo roto y flechas clavadas (sin choque).
+- **Forma nueva `$`, lo de dos bloques tumbado** (`DOBLE`, clase `Doble`, como la cama del juego sin dormir: `facing` hacia
+  la cabecera y `part`; los pies donde se pone y la cabecera delante; si falta una mitad, la otra se va; solo sueltan los
+  pies): camas de roble y de madera negra y el sarcofago (con su figura yacente). El objeto es el modelo de las dos mitades.
+- Pruebas: cliente, en el muestrario los adornos de pared en un muro, los que cuelgan de una viga, los demas dos veces y lo
+  de dos bloques de frente y de lado; capturas de cerca de lo nuevo y, de noche, la hoguera, la piedra runica y la farola.
 
 ## Fase 2: el mapa (las Tierras Veladas)
 

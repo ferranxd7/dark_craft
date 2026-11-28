@@ -103,6 +103,22 @@
     "darkcraft:corteza_petrificado_losa",
     "darkcraft:madera_petrificada_losa",
     "darkcraft:corteza_aureo_losa",
-    "darkcraft:corteza_anciano_losa"
+    "darkcraft:corteza_anciano_losa",
+    "darkcraft:sillar_aureo_losa",
+    "darkcraft:sillar_serpentina_losa",
+    "darkcraft:sillar_carmesi_losa",
+    "darkcraft:sillar_obsidiana_losa",
+    "darkcraft:sillar_blanco_losa",
+    "darkcraft:sillar_umbrio_losa",
+    "darkcraft:adobe_losa",
+    "darkcraft:ladrillo_cocido_losa",
+    "darkcraft:piedra_rio_losa",
+    "darkcraft:losas_pizarra_losa",
+    "darkcraft:mosaico_rojo_losa",
+    "darkcraft:mosaico_azul_losa",
+    "darkcraft:suelo_ajedrez_losa",
+    "darkcraft:tejado_cobre_losa",
+    "darkcraft:tejado_paja_losa",
+    "darkcraft:tejado_oro_losa"
   ]
 }

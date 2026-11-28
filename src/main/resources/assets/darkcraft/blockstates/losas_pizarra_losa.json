@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/losas_pizarra_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/losas_pizarra_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/losas_pizarra"
+      },
+      {
+        "model": "darkcraft:block/losas_pizarra_2"
+      },
+      {
+        "model": "darkcraft:block/losas_pizarra_3"
+      }
+    ]
+  }
+}

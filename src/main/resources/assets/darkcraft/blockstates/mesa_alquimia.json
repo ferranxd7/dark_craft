@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/mesa_alquimia"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/mesa_alquimia",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/mesa_alquimia",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/mesa_alquimia",
+      "y": 270
+    }
+  }
+}

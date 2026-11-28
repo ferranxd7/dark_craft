@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/tejado_paja"
+      },
+      {
+        "model": "darkcraft:block/tejado_paja_2"
+      },
+      {
+        "model": "darkcraft:block/tejado_paja_3"
+      }
+    ]
+  }
+}

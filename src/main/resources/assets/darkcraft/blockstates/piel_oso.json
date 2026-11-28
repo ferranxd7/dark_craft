@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/piel_oso"
+      },
+      {
+        "model": "darkcraft:block/piel_oso",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/piel_oso",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/piel_oso",
+        "y": 270
+      }
+    ]
+  }
+}

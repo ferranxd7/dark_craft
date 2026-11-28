@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/espadas_pared"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/espadas_pared",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/espadas_pared",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/espadas_pared",
+      "y": 270
+    }
+  }
+}

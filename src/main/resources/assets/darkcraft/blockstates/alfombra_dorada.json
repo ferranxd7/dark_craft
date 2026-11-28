@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/alfombra_dorada"
+      },
+      {
+        "model": "darkcraft:block/alfombra_dorada",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/alfombra_dorada",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/alfombra_dorada",
+        "y": 270
+      }
+    ]
+  }
+}

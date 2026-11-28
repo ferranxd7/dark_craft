@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,part=foot": {
+      "model": "darkcraft:block/cama_roble_pies"
+    },
+    "facing=north,part=head": {
+      "model": "darkcraft:block/cama_roble_cabecera"
+    },
+    "facing=east,part=foot": {
+      "model": "darkcraft:block/cama_roble_pies",
+      "y": 90
+    },
+    "facing=east,part=head": {
+      "model": "darkcraft:block/cama_roble_cabecera",
+      "y": 90
+    },
+    "facing=south,part=foot": {
+      "model": "darkcraft:block/cama_roble_pies",
+      "y": 180
+    },
+    "facing=south,part=head": {
+      "model": "darkcraft:block/cama_roble_cabecera",
+      "y": 180
+    },
+    "facing=west,part=foot": {
+      "model": "darkcraft:block/cama_roble_pies",
+      "y": 270
+    },
+    "facing=west,part=head": {
+      "model": "darkcraft:block/cama_roble_cabecera",
+      "y": 270
+    }
+  }
+}
