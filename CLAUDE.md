@@ -516,13 +516,19 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   la roca de la region, la gris y la oscura, y el fondo (`roca_fondo`, que no se rompe). Las secciones todas de la misma
   roca se ponen de una vez. Agua: el mar hasta 63 en todo lo que queda por debajo (tambien las charcas), los lagos a su
   nivel y los rios al suyo. Sin estructuras ni cuevas de Minecraft. Al crear el mundo: aparicion al principio del primer
-  camino (Prados de Velmora) y el borde a 24.000. La nieve y el hielo que pone el tiempo se cambian por los nuestros.
+  camino (Prados de Velmora) y el borde a 24.000. La nieve y el hielo que pone el tiempo se cambian por los nuestros. **Sin
+  los chunks de la aparicion cargados siempre** (`RegistroMapa.alArrancar` quita el ticket `START`): con 131 secciones por
+  chunk eran cientos de megas para nada (el cliente de la prueba se quedaba sin memoria). **La temperatura de cada bioma
+  sale de su linea de las nieves** (`exportar.py`, `LINEA_NIEVE`: el juego enfria con la altura y nieva por debajo de 0,15;
+  asi nieva justo donde el suelo es de nieve y llueve por debajo; antes nevaba en el altiplano, a 400, y se helaban sus
+  rios); no llueve nunca en el Corazon Aureo, Fragua, el Yermo ni las Gargantas.
 - **La vegetacion (parte 9b)** (`mapa/Vegetacion`, en `applyBiomeDecoration`): los arboles de cada region hechos con las
   piezas de la fase 1 (`Lienzo`: solo escribe en los 3 x 3 chunks de alrededor y no pisa el terreno; las ramas se unen al
   final con `Rama.unida`): `redondo` (roble, fresno, alamo, roble otonal, sanguino, penumbra; los de 18 o mas con tronco
   de 2 x 2 y raices de escaleras), `pino` (pisos de agujas; nevado arriba), `sauce` (con sus ramas lloronas), `cipres`
-  (cienaga: 2 x 2, raices, musgo y barba), `seco` (muerto y petrificado: tronco torcido y ramas que suben empinadas con
-  horquillas: casi de lado hacian un laberinto de tubos), `gigante` (robles ancianos de 60-100 en Hondaraiz, uno cada 3 x 3 chunks, cerca del centro del
+  (cienaga: 2 x 2, raices, musgo y barba), `seco` (los muertos: tronco torcido y ramas que suben empinadas con
+  horquillas: casi de lado hacian un laberinto de tubos), `petrificado` (Lithar, como los bosques petrificados de verdad:
+  tocones, troncos caidos y troncos altos rotos, con cristales en las roturas), `gigante` (robles ancianos de 60-100 en Hondaraiz, uno cada 3 x 3 chunks, cerca del centro del
   suyo) y `seta`; cuantos por chunk segun el `bosque` de la region y claros con ruido; hojarasca alrededor; plantas y flores
   de cada region (`plantas`), juncos y eneas en las orillas y nenufares y lenteja en el agua quieta.
 - **El arbol aureo (parte 9c)** (`mapa/ArbolAureo`, solo Java; lo pinta el generador despues del terreno en los chunks que
@@ -576,7 +582,8 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   la superficie (y por debajo de 28); el rio (escalones de 4, de -38 a -50) con su cauce y orillas, y bajo cada sima una
   sala; las simas son pozos abiertos al cielo (la superficie baja hasta su fondo, ~-57) con el borde hundido en embudo
   (`hundir`). `Terreno.alturaDe` lo apunta en la columna (`cuevaSuelo`, `cuevaTecho`, `cuevaAgua`, `pozo`) y `en` lo pinta:
-  el techo de roca umbria con vetas de cristal que relucen (`roca_cristal`, material nuevo del terreno), el suelo de
+  el techo de roca umbria con manchas de vetas de cristal que relucen (`roca_cristal`, material nuevo del terreno; pocas:
+  con muchas el techo era una alfombra de rayas), el suelo de
   musgo, tierra umbria, grava o roca (grava y arena bajo el agua). `GeneradorContinente.uniforme` no da por igual una
   seccion con cueva. `Vegetacion.simas`: en el techo el cielo falso (raices que relucen, estalactitas, racimos de
   cristal y raices colgantes) y en el suelo hongos que relucen, helechos, cristales y alguna seta gigante.

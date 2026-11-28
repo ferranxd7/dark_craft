@@ -783,9 +783,11 @@ public final class Terreno {
         if (c.cuevaSuelo != Simas.SIN && y > c.cuevaSuelo - 3 && y < c.cuevaTecho + 3) {
             if (y > c.cuevaSuelo && y < c.cuevaTecho) return y < c.cuevaAgua ? AGUA : AIRE;
             if (y >= c.cuevaTecho) {
-                // el techo: roca umbria y, a manchas, las vetas de cristal que relucen (el cielo falso)
-                return y == c.cuevaTecho && azar(c.x, y, c.z, 31) < 0.12 + 0.2 * Math.max(0, rCueva.fbm(c.x, c.z, 24, 2))
-                        ? ROCA_CRISTAL : ROCA_UMBRIA;
+                // el techo: roca umbria y, a manchas (una de cada siete, mas o menos), las vetas de cristal que relucen;
+                // fuera de las manchas, alguna suelta (con mas, el techo era una alfombra de rayas que brillaban)
+                if (y != c.cuevaTecho) return ROCA_UMBRIA;
+                double a = azar(c.x, y, c.z, 31);
+                return (rCueva.fbm(c.x, c.z, 36, 2) > 0.42 ? a < 0.4 : a < 0.01) ? ROCA_CRISTAL : ROCA_UMBRIA;
             }
             if (y < c.cuevaSuelo) return ROCA_UMBRIA;
             // el suelo: bajo el agua grava; si no, musgo, tierra umbria, grava o la roca

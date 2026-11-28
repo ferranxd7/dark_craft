@@ -323,7 +323,7 @@ public final class Lejanos {
             case "cumbres", "escarcha", "dientes" -> pino(H_PINO_NEVADO, x, z, y, 9 + r.nextInt(10));
             case "altiplano" -> u < 0.55 ? redondo(H_ALAMO, T_ALAMO, x, z, y, 12 + r.nextInt(8), 0.55, 1.6)
                     : redondo(H_OTONO, T_ROBLE, x, z, y, alto, 1.0, 1.0);
-            case "lithar" -> seco(T_PETRIFICADO, x, z, y, 10 + r.nextInt(10));
+            case "lithar" -> seco(T_PETRIFICADO, x, z, y, 3 + r.nextInt(7));
             case "fragua", "yermo" -> seco(T_MUERTO, x, z, y, 6 + r.nextInt(6));
             case "paramo" -> redondo(H_SANGRE, T_SANGRE, x, z, y, normal, 1.0, 1.0);
             case "vael" -> redondo(H_PENUMBRA, T_PENUMBRA, x, z, y, grande ? alto : normal + 2, 1.0, 1.1);

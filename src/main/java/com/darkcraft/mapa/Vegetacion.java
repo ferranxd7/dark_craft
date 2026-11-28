@@ -359,6 +359,63 @@ public final class Vegetacion {
         }
     }
 
+    /**
+     * Lo del bosque petrificado de Lithar (como los de verdad: troncos rotos, tocones y troncos caidos de piedra, sin
+     * copas): tocones de 2 a 5 (alguno de 2 x 2), troncos caidos de 5 a 12 con su tocon, y troncos altos rotos con un par de
+     * munones; en las roturas, a veces, cristales.
+     */
+    static void petrificado(Lienzo L, SplittableRandom r, int x, int y, int z, int alto) {
+        Especie e = PETRIFICADO;
+        double u = r.nextDouble();
+        String[] cr = {"cristal_blanco", "cristal_violeta", "cristal_ambar"};
+        if (u < 0.42) {
+            // un tocon
+            int h = 2 + r.nextInt(4), lado = alto > 12 ? 2 : 1;
+            for (int a = 0; a < lado; a++)
+                for (int b2 = 0; b2 < lado; b2++) {
+                    int hh = h - r.nextInt(2);
+                    for (int dy = 0; dy < hh; dy++) L.pon(x + a, y + dy, z + b2, tronco(e, Direction.Axis.Y), 2);
+                    if (r.nextDouble() < 0.3) cristal(L, cr[r.nextInt(cr.length)], x + a, y + hh, z + b2, Direction.UP);
+                }
+        } else if (u < 0.72) {
+            // un tronco caido con su tocon
+            boolean enX = r.nextBoolean();
+            int largo = 5 + r.nextInt(8), dir = r.nextBoolean() ? 1 : -1;
+            for (int dy = 0; dy < 2; dy++) L.pon(x, y + dy, z, tronco(e, Direction.Axis.Y), 2);
+            int sx = enX ? dir : 0, sz = enX ? 0 : dir;
+            for (int k = 2; k < 2 + largo; k++) {
+                int px = x + sx * k, pz = z + sz * k;
+                int py = y;
+                // que repose en el suelo: baja si hay aire debajo, sube si hay algo
+                while (py > y - 3 && L.aire(px, py - 1, pz)) py--;
+                while (py < y + 3 && !L.aire(px, py, pz)) py++;
+                L.pon(px, py, pz, tronco(e, enX ? Direction.Axis.X : Direction.Axis.Z), 2);
+                if (k == 1 + largo && r.nextDouble() < 0.35)
+                    cristal(L, cr[r.nextInt(cr.length)], px + sx, py, pz + sz, enX ? (dir > 0 ? Direction.EAST : Direction.WEST)
+                            : (dir > 0 ? Direction.SOUTH : Direction.NORTH));
+            }
+        } else {
+            // un tronco alto roto, con un par de munones
+            int h = 6 + r.nextInt(Math.max(1, alto - 4));
+            for (int dy = 0; dy < h; dy++) L.pon(x, y + dy, z, tronco(e, Direction.Axis.Y), 2);
+            int munones = 1 + r.nextInt(2);
+            for (int i = 0; i < munones; i++) {
+                double a = r.nextDouble() * Math.PI * 2;
+                int py = y + h / 2 + r.nextInt(Math.max(1, h / 2 - 1));
+                double ex = x + 0.5 + Math.cos(a) * (2 + r.nextDouble() * 1.5), ez = z + 0.5 + Math.sin(a) * (2 + r.nextDouble() * 1.5);
+                rama(L, e, x + 0.5, py, z + 0.5, ex, py + 2 + r.nextDouble() * 2, ez, 2);
+            }
+            if (r.nextDouble() < 0.25) cristal(L, cr[r.nextInt(cr.length)], x, y + h, z, Direction.UP);
+        }
+    }
+
+    /** Un racimo de cristal que crece hacia {@code hacia} (sobre lo que tiene detras). */
+    private static void cristal(Lienzo L, String id, int x, int y, int z, Direction hacia) {
+        BlockState c = b(id);
+        if (c.hasProperty(BlockStateProperties.FACING)) c = c.setValue(BlockStateProperties.FACING, hacia);
+        L.pon(x, y, z, c, 0);
+    }
+
     /** Un ciprés de la cienaga: tronco de 2 x 2 con raices, ramas y copa ancha y plana con musgo que cuelga. */
     static void cipres(Lienzo L, Especie e, SplittableRandom r, int x, int y, int z, int alto) {
         BlockState c = b("corteza_" + e.sp());
@@ -639,7 +696,7 @@ public final class Vegetacion {
                 if (u < 0.55) redondo(L, ALAMO, r, x, y, z, 12 + r.nextInt(8), 0.55, 1.6);
                 else redondo(L, OTONO, r, x, y, z, alto, 1.0, 1.0);
             }
-            case "lithar" -> seco(L, PETRIFICADO, r, x, y, z, 10 + r.nextInt(10));
+            case "lithar" -> petrificado(L, r, x, y, z, 6 + r.nextInt(10));
             case "fragua", "yermo" -> seco(L, MUERTO, r, x, y, z, 6 + r.nextInt(6));
             case "paramo" -> redondo(L, SANGUINO, r, x, y, z, normal, 1.0, 1.0);
             case "vael" -> redondo(L, PENUMBRA, r, x, y, z, grande ? alto : normal + 2, 1.0, 1.1);

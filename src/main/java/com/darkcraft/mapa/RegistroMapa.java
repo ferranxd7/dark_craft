@@ -108,6 +108,12 @@ public final class RegistroMapa {
             borde.setSize(DatosContinente.LADO);
             DarkCraftMod.LOGGER.info("[mapa] el borde del mundo, el del continente: {}", DatosContinente.LADO);
         }
+        // los chunks de alrededor de la aparicion: el juego los deja cargados siempre (unos 2.000 con los que se estan
+        // haciendo); en un mundo de 2.096 de alto (131 secciones por chunk) son cientos de megas para nada (parte 9f: el
+        // cliente de la prueba se quedaba sin memoria)
+        nivel.getChunkSource().removeRegionTicket(net.minecraft.server.level.TicketType.START,
+                new net.minecraft.world.level.ChunkPos(nivel.getSharedSpawnPos()), 11, net.minecraft.util.Unit.INSTANCE);
+        DarkCraftMod.LOGGER.info("[mapa] sin los chunks de la aparicion cargados siempre");
     }
 
     private static BlockState hielo, nieve;

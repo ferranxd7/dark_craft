@@ -55,7 +55,7 @@ CLIMA = {
     "cumbres":   dict(cielo=0xb4cce8, niebla=0xe8f0f8, agua_niebla=0x182230, temp=-0.3, lluvia=0.8),
     "escarcha":  dict(cielo=0x90b8e8, niebla=0xc8dcf0, agua_niebla=0x162230, temp=-0.5, lluvia=0.5),
     "paramo":    dict(cielo=0x9a5a50, niebla=0xb06850, agua_niebla=0x1c0c0a, temp=0.9, lluvia=0.6),
-    "gargantas": dict(cielo=0x8cb4e0, niebla=0xe0c090, agua_niebla=0x161c12, temp=1.1, lluvia=0.1),
+    "gargantas": dict(cielo=0x8cb4e0, niebla=0xe0c090, agua_niebla=0x161c12, temp=1.1, lluvia=0.1, llueve=False),
     "vael":      dict(cielo=0x5a4a8a, niebla=0x6a5a90, agua_niebla=0x0c0c1c, temp=0.5, lluvia=0.4),
     "cienaga":   dict(cielo=0x8a9478, niebla=0x9aa080, agua_niebla=0x101808, temp=0.9, lluvia=0.95),
     "brezales":  dict(cielo=0x9a90a8, niebla=0xb8a8b8, agua_niebla=0x12121a, temp=0.5, lluvia=0.7),
@@ -226,11 +226,26 @@ public final class DatosContinente {{
         f.write(texto)
 
 
-def _bioma(clima, agua):
+# La linea de las nieves de cada region (la de mapa/Terreno.java: por encima, el suelo es de nieve). El juego baja la
+# temperatura con la altura (por encima de 80, 0,05 cada 40 bloques) y nieva por debajo de 0,15: la temperatura de cada
+# bioma se saca de su linea para que nieve justo donde el suelo es de nieve y llueva por debajo (si no, en el altiplano, a
+# 400, nevaba y se helaban los rios). None: siempre nieva (Escarcha) o nunca (lo que no llueve).
+LINEA_NIEVE = {"cumbres": 980, "dientes": 980, "ferrogris": 960, "escarcha": None, "lithar": 1250, "altiplano": 1250,
+               "gargantas": 1250, "paramo": 1250}
+
+
+def _temperatura(id_, clima):
+    if id_ in LINEA_NIEVE and LINEA_NIEVE[id_] is None:
+        return clima["temp"]
+    linea = LINEA_NIEVE.get(id_, 1350)
+    return round(0.15 + (linea - 80) / 800.0, 4)
+
+
+def _bioma(clima, agua, id_):
     llueve = clima.get("llueve", True)
     return {
         "has_precipitation": llueve,
-        "temperature": clima["temp"],
+        "temperature": _temperatura(id_, clima) if llueve else clima["temp"],
         "downfall": clima["lluvia"],
         "effects": {
             "sky_color": clima["cielo"],
@@ -252,12 +267,12 @@ def escribir_datos():
     es, en = {}, {}
     biomas = []
     for r in C.REGIONES:
-        _j(os.path.join(DATA, "darkcraft", "worldgen", "biome", r["id"] + ".json"), _bioma(CLIMA[r["id"]], r["agua"]))
+        _j(os.path.join(DATA, "darkcraft", "worldgen", "biome", r["id"] + ".json"), _bioma(CLIMA[r["id"]], r["agua"], r["id"]))
         es["biome.darkcraft." + r["id"]] = r["nombre"]
         en["biome.darkcraft." + r["id"]] = r["en"]
         biomas.append(r["id"])
     for b in (MAR, DIENTES, SIMAS_B):
-        _j(os.path.join(DATA, "darkcraft", "worldgen", "biome", b["id"] + ".json"), _bioma(b, b["agua"]))
+        _j(os.path.join(DATA, "darkcraft", "worldgen", "biome", b["id"] + ".json"), _bioma(b, b["agua"], b["id"]))
         es["biome.darkcraft." + b["id"]] = b["nombre"]
         en["biome.darkcraft." + b["id"]] = b["en"]
         biomas.append(b["id"])

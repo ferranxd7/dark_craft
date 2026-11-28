@@ -168,6 +168,18 @@ public final class ClientCiTest {
         });
     }
 
+    /** Una opcion de DH que no esta en su API (por reflexion; solo para la prueba). */
+    private static String dhInterno(String nombre, Object valor) {
+        try {
+            Class<?> c = Class.forName("com.seibel.distanthorizons.core.config.Config$Common$WorldGenerator");
+            Object entrada = c.getField(nombre).get(null);
+            entrada.getClass().getMethod("set", Object.class).invoke(entrada, valor);
+            return nombre + "=" + valor;
+        } catch (Throwable t) {
+            return nombre + ": " + t;
+        }
+    }
+
     /** La memoria que se usa (y la que hay) y los chunks cargados en el servidor y en el cliente. */
     private static String memoria(Minecraft m) {
         Runtime rt = Runtime.getRuntime();
@@ -475,6 +487,10 @@ public final class ClientCiTest {
         atTicks(t, "Lejania 9d: Distant Horizons encendido", m -> {
             log("  lejania 9d: " + Lejania.dhPoner(true, "graphics", "renderingEnabled") + ", "
                     + Lejania.dhPoner(true, "worldGenerator", "enableDistantWorldGeneration") + " -> " + Lejania.resumenDH());
+            // en la prueba el servidor va muy cargado y el jugador salta de un sitio a otro: DH no generaria nada (lo frena
+            // con un servidor "enfermo" y al moverse deprisa). Solo para la prueba
+            log("  lejania 9d: " + dhInterno("limitIfServerUnhealthy", false) + ", " + dhInterno("pauseIfMovingQuickly", false));
+            m.levelRenderer.allChanged();
             log("  lejania 9d: " + com.darkcraft.mapa.dh.LejaniaDH.estado());
         });
         t += 10;
@@ -493,13 +509,13 @@ public final class ClientCiTest {
                 sp.teleportTo(lvl, v.x(), y, v.z(), yaw, v.abajo());
                 log("  lejania 9d: " + v.nombre() + " en " + (int) v.x() + "," + (int) y + "," + (int) v.z());
             }));
-            atTicks(t + 900, "Lejania 9d: a medias, " + v.nombre(), m -> log("  lejania 9d: " + com.darkcraft.mapa.dh.LejaniaDH.estado()));
-            atTicks(t + 1800, "captura: la lejania, " + v.nombre(), m -> {
+            atTicks(t + 1200, "Lejania 9d: a medias, " + v.nombre(), m -> log("  lejania 9d: " + com.darkcraft.mapa.dh.LejaniaDH.estado()));
+            atTicks(t + 2400, "captura: la lejania, " + v.nombre(), m -> {
                 log("  lejania 9d: " + com.darkcraft.mapa.dh.LejaniaDH.estado() + "; a la vista " + m.levelRenderer.getChunkStatistics()
                         + "; " + memoria(m));
                 shot(m, String.format(java.util.Locale.ROOT, "cliente_lejania%02d_%s", n, v.nombre()));
             });
-            t += 1810;
+            t += 2410;
         }
         atTicks(t, "Lejania 9d: Distant Horizons apagado otra vez", m -> log("  lejania 9d: "
                 + Lejania.dhPoner(false, "graphics", "renderingEnabled") + ", "

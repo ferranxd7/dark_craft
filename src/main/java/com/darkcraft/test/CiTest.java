@@ -106,8 +106,11 @@ public final class CiTest {
         // las simas: el fondo de cada una (lo mas alto de la columna del centro)
         sb.append("simas (fondo / alrededor):");
         for (int[] p : com.darkcraft.mapa.DatosContinente.SIMAS_POZOS) {
-            int fondo = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, p[0], p[1]);
-            int fuera = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, p[0] + p[2] * 2, p[1]);
+            // (con el chunk cargado: si no, el juego da el fondo del mundo)
+            int fondo = lvl.getChunk(p[0] >> 4, p[1] >> 4)
+                    .getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, p[0], p[1]);
+            int fuera = lvl.getChunk((p[0] + p[2] * 2) >> 4, p[1] >> 4)
+                    .getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, p[0] + p[2] * 2, p[1]);
             sb.append(" ").append(fondo).append("/").append(fuera);
         }
         if (mejor > 0) {
