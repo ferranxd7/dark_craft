@@ -402,10 +402,11 @@ Los contenedores y lo que quedaba de la respuesta 40-41. Pinta `tools/bloques/ob
   relieve (`_relieve`: colinas, valle, lago, meseta —los cantiles salen de mezclar aparte lo alto y lo bajo—, otero,
   volcan, dunas, gargantas, tundra, agujas, cienaga, montanas, brezal), la costa (playa, acantilado o marisma), los lagos,
   los rios (meandros; el agua solo baja: el nivel es el minimo de lo que ha pasado; las cascadas salen solas), las subidas
-  y las agujas. Las cimas se aplastan suave hacia 2.000 (`tanh`). `python3 tools/mapa/continente.py --dibujo mapa.png`
+  y las agujas. Las cimas se aplastan suave hacia 1.880 (`tanh`): el arbol (~2.020) por encima de todo. `python3 tools/mapa/continente.py --dibujo mapa.png`
   dibuja el mapa en pergamino (sombreado, sombras, bosques, nombres con las fuentes IM Fell de `tools/mapa/fuentes`, OFL);
   `python3 tools/mapa/vista.py --salida vistas.jpg` dibuja vistas en perspectiva (voxel space: relieve, niebla, cielo y
-  el arbol como dibujo a su distancia). El dibujo se le enseno al usuario el 28-11-2026 para que lo apruebe (`PLAN.md`).
+  el arbol como dibujo a su distancia). El dibujo se le enseno al usuario el 28-11-2026 para que lo apruebe (`PLAN.md`);
+  el dibujo y las vistas estan en `docs/mapa/` (para darle el enlace de descarga: se vuelven a sacar con los scripts).
 - Lo siguiente: el generador del terreno (lee los mapas que saque `continente.py`), solo terreno hasta que lo apruebe.
 
 ## Compilar, probar y publicar
