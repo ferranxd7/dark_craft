@@ -75,6 +75,10 @@ public final class Vegetacion {
                 if (modo == 1 && !hojas) return false;
                 if (modo == 2 && !hojas && !(a.getBlock() instanceof Rama) && !a.is(net.minecraft.tags.BlockTags.LOGS)) return false;
             }
+            // en el agua (los cipreses de la cienaga), lo que puede estar anegado, anegado (si no, quedaba un hueco seco)
+            if (s.hasProperty(BlockStateProperties.WATERLOGGED) && a.getFluidState().isSource()
+                    && a.getFluidState().is(net.minecraft.tags.FluidTags.WATER))
+                s = s.setValue(BlockStateProperties.WATERLOGGED, true);
             n.setBlock(p, s, 2);
             if (s.getBlock() instanceof Rama) ramas.add(p.immutable());
             return true;
@@ -462,29 +466,33 @@ public final class Vegetacion {
                 for (int dy = -3; dy <= top; dy++) L.pon(px, y + dy, pz, c, 0);
             }
         }
-        // las ramas grandes y su copa
-        double radio = Math.min(20, alto * 0.24);
+        // las ramas grandes y su copa, de masas redondas (antes eran tortas planas). Todo a menos de 22 bloques del tronco:
+        // esta cerca del centro de su chunk y el Lienzo solo llega a los 3 x 3 de alrededor (lo de fuera salia cortado)
+        double radio = Math.min(14, alto * 0.18);
         int nRamas = 6 + r.nextInt(3);
         for (int i = 0; i < nRamas; i++) {
             double a = (i + r.nextDouble() * 0.6) / nRamas * Math.PI * 2;
-            double sale = fuste * (0.7 + 0.3 * r.nextDouble());
-            double largo = radio * (0.6 + 0.35 * r.nextDouble());
-            double sube = alto * (0.12 + 0.2 * r.nextDouble());
+            double sale = fuste * (0.65 + 0.3 * r.nextDouble());
+            double largo = radio * (0.65 + 0.3 * r.nextDouble());
+            double sube = alto * (0.14 + 0.18 * r.nextDouble());
             double ex = x + 0.5 + Math.cos(a) * largo, ez = z + 0.5 + Math.sin(a) * largo, ey = y + sale + sube;
             double mx = x + 0.5 + Math.cos(a) * largo * 0.45, mz = z + 0.5 + Math.sin(a) * largo * 0.45, my = y + sale + sube * 0.5;
             rama(L, e, x + 0.5, y + sale, z + 0.5, mx, my, mz, 4);
             rama(L, e, mx, my, mz, ex, ey, ez, 3);
             for (int k = 0; k < 3; k++) {
-                double b2 = a + (k - 1) * 0.7;
-                double fx = ex + Math.cos(b2) * 4, fz = ez + Math.sin(b2) * 4, fy = ey + 2 + r.nextDouble() * 2;
+                double b2 = a + (k - 1) * 0.8;
+                double fx = ex + Math.cos(b2) * 3, fz = ez + Math.sin(b2) * 3, fy = ey + 1.5 + r.nextDouble() * 2.5;
                 rama(L, e, ex, ey, ez, fx, fy, fz, 2);
-                copa(L, e, r, fx, fy + 1, fz, 4 + r.nextDouble() * 2, 3 + r.nextDouble(), 4 + r.nextDouble() * 2);
+                copa(L, e, r, fx, fy + 1.5, fz, 4.5 + r.nextDouble() * 1.5, 4 + r.nextDouble(), 4.5 + r.nextDouble() * 1.5);
             }
-            copa(L, e, r, ex, ey + 2, ez, 5 + r.nextDouble() * 2, 3.5, 5 + r.nextDouble() * 2);
+            copa(L, e, r, ex, ey + 2.5, ez, 6 + r.nextDouble() * 1.5, 5 + r.nextDouble(), 6 + r.nextDouble() * 1.5);
+            // una masa a medio camino, que rellena la copa por dentro
+            copa(L, e, r, (mx + ex) / 2, (my + ey) / 2 + 3, (mz + ez) / 2, 5, 4, 5);
         }
-        rama(L, e, x + 0.5, y + fuste, z + 0.5, x + 0.5, y + alto - 8, z + 0.5, 4);
-        copa(L, e, r, x + 0.5, y + alto - 5, z + 0.5, radio * 0.55, 6, radio * 0.55);
-        colgantes(L, e, r, x, y + alto - 6, z, (int) radio, 40, 10);
+        rama(L, e, x + 0.5, y + fuste, z + 0.5, x + 0.5, y + alto - 9, z + 0.5, 4);
+        double arriba = Math.min(11, radio * 0.75);
+        copa(L, e, r, x + 0.5, y + alto - 6, z + 0.5, arriba, 7, arriba);
+        colgantes(L, e, r, x, y + alto - 6, z, (int) radio + 4, 40, 10);
     }
 
     /** Una seta gigante: pie y sombrero en cupula con las laminas debajo. */
@@ -564,9 +572,10 @@ public final class Vegetacion {
         for (int i = 0; i < tiradas; i++) {
             int lx = 1 + r.nextInt(14), lz = 1 + r.nextInt(14);
             Terreno.Columna c = cols[lx + 16 * lz];
-            if (!sirve(c, 0.7)) continue;
+            boolean charca = charca(c);
+            if (!sirve(c, 0.7) && !charca) continue;
             int x = cx * 16 + lx, z = cz * 16 + lz, y = c.yTop + 1;
-            if (!L.aire(x, y, z) || !L.aire(x, y + 1, z)) continue;
+            if (!charca && (!L.aire(x, y, z) || !L.aire(x, y + 1, z))) continue;
             arbol(L, r, c, x, y, z);
         }
         // las setas gigantes de la cienaga (y alguna en Vael)
@@ -663,6 +672,13 @@ public final class Vegetacion {
                 || c.arriba == Terreno.CENIZA_VOLCANICA || c.arriba == Terreno.NIEVE || c.arriba == Terreno.NEVIZA
                 || c.arriba == Terreno.BARRO || c.arriba == Terreno.LODO || c.arriba == Terreno.TURBA || c.arriba == Terreno.GRAVA
                 || c.arriba == Terreno.ARCILLA_OCRE || c.arriba == Terreno.TIERRA_ROJA);
+    }
+
+    /** El agua poco honda de la cienaga (de 1 a 3): ahi crecen los cipreses con los pies en el agua, como en los pantanos de verdad. */
+    private static boolean charca(Terreno.Columna c) {
+        int hondo = c.agua - c.yTop - 1;
+        return hondo >= 1 && hondo <= 3 && c.pendiente < 0.6 && c.lava <= c.yTop + 1 && !c.cauce
+                && DatosContinente.REGIONES[c.region].id().equals("cienaga");
     }
 
     private static boolean hierba(int m) {

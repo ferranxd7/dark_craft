@@ -230,7 +230,7 @@ public final class ClientCiTest {
             new Mirador("lago_aurelia", -7200, 60, 22, -7200, -600, 4f),
             new Mirador("cantil_ecos", -4080, 850, 4, -3954, 724, -22f),
             new Mirador("subida_ecos", -3900, 1200, 3, -3300, 500, -6f),
-            new Mirador("cascada_orvanne", -5190, -1640, 30, -5095, -1880, -12f),
+            new Mirador("cascada_orvanne", -5150, -1760, 20, -5095, -1900, -10f),
             new Mirador("altiplano", -1800, -2000, 4, 600, -1800, 0f),
             new Mirador("corazon_aureo", 820, -1560, 25, 600, -1800, 8f),
             new Mirador("arbol_raices", 900, -1500, 60, 600, -1800, -25f),

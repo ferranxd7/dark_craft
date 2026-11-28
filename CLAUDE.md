@@ -526,10 +526,11 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   piezas de la fase 1 (`Lienzo`: solo escribe en los 3 x 3 chunks de alrededor y no pisa el terreno; las ramas se unen al
   final con `Rama.unida`): `redondo` (roble, fresno, alamo, roble otonal, sanguino, penumbra; los de 18 o mas con tronco
   de 2 x 2 y raices de escaleras), `pino` (pisos de agujas; nevado arriba), `sauce` (con sus ramas lloronas), `cipres`
-  (cienaga: 2 x 2, raices, musgo y barba), `seco` (los muertos: tronco torcido y ramas que suben empinadas con
+  (cienaga: 2 x 2, raices, musgo y barba; tambien con los pies en el agua poco honda, `charca`, como en los pantanos de
+  verdad: lo que se pone en el agua y puede estar anegado, anegado), `seco` (los muertos: tronco torcido y ramas que suben empinadas con
   horquillas: casi de lado hacian un laberinto de tubos), `petrificado` (Lithar, como los bosques petrificados de verdad:
   tocones, troncos caidos y troncos altos rotos, con cristales en las roturas), `gigante` (robles ancianos de 60-100 en Hondaraiz, uno cada 3 x 3 chunks, cerca del centro del
-  suyo) y `seta`; cuantos por chunk segun el `bosque` de la region y claros con ruido; hojarasca alrededor; plantas y flores
+  suyo; copa de masas redondas a menos de 22 bloques del tronco: mas lejos el Lienzo la cortaba) y `seta`; cuantos por chunk segun el `bosque` de la region y claros con ruido; hojarasca alrededor; plantas y flores
   de cada region (`plantas`), juncos y eneas en las orillas y nenufares y lenteja en el agua quieta.
 - **El arbol aureo (parte 9c)** (`mapa/ArbolAureo`, solo Java; lo pinta el generador despues del terreno en los chunks que
   toca): en (600, -1800), el tronco de siete hebras que se retuercen (hueco por dentro a mas de 9 de la corteza), siete
@@ -602,7 +603,8 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   Cienaga, fria en la nieve y, de noche, la luz dorada del arbol en el Corazon Aureo). `mapa/Tormentas`: los rayos de las
   tormentas secas (Gargantas y Yermo; "de vista": se ven y se oyen, pero no queman ni hacen dano). Pruebas: servidor
   `Tiempo 9g: ...` (lluvia, nieve o nada en cada sitio y los rayos secos); cliente `cliente_tiempo<NN>_<sitio>` (la lluvia
-  roja tambien con el shader). Con DH dibujando, DH quita la niebla del juego (la de cada region solo se ve sin DH).
+  roja tambien con el shader). Con DH dibujando, DH quita la niebla del juego: `client/mapa/NieblaDH` le pasa la de cada
+  region a la suya (`DhApiBeforeFogRenderEvent`: la niebla de lejos empieza y acaba antes; solo se carga si esta DH).
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
   src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas}.java
   tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta ...`

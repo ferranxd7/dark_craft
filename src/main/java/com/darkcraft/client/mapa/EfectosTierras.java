@@ -55,6 +55,17 @@ public final class EfectosTierras extends DimensionSpecialEffects {
         Tiempo.luz(oscuro, cielo, pixelY, colores);
     }
 
+    /** La niebla de cada region tambien en la lejania de Distant Horizons (si esta: {@link NieblaDH}). */
+    @SubscribeEvent
+    public static void alPrepararCliente(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) {
+        if (!com.darkcraft.client.Lejania.hayDH()) return;
+        try {
+            NieblaDH.registrar();
+        } catch (Throwable t) {
+            DarkCraftMod.LOGGER.error("[tiempo] no se ha podido poner la niebla de cada region en Distant Horizons", t);
+        }
+    }
+
     @SubscribeEvent
     public static void registrar(RegisterDimensionSpecialEffectsEvent e) {
         e.register(new ResourceLocation(DarkCraftMod.MODID, "tierras_veladas"), new EfectosTierras());

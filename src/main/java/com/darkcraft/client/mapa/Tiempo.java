@@ -352,6 +352,11 @@ public final class Tiempo {
         }
     }
 
+    /** Lo espesa que es ahora la niebla de la region (1 la de siempre); para la lejania de DH ({@link NieblaDH}). */
+    public static float nieblaAhora() {
+        return empezado && !Lejania.shadersEnUso() ? niebla : 1;
+    }
+
     /** Para la prueba: lo que cae en el sitio de la camara y lo de ahora (niebla y tinte). */
     public static String estado() {
         Minecraft mc = Minecraft.getInstance();

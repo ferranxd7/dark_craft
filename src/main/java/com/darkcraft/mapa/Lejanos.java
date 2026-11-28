@@ -419,10 +419,10 @@ public final class Lejanos {
                 Terreno.Columna c = T.columna(cx * 16 + lx, cz * 16 + lz);
                 if (sirve(c, 0.5)) {
                     int alto = 60 + r.nextInt(36);
-                    double radio = Math.min(20, alto * 0.24);
+                    double radio = Math.min(14, alto * 0.18);
                     int y = c.yTop + 1;
                     g = new Arbol(cx * 16 + lx, cz * 16 + lz, y, alto, REDONDO, H_ANCIANO, C_ANCIANO, false,
-                            0.8 * radio + 8, y + alto * 0.55, y + alto + 1, (int) (alto * 0.55));
+                            radio + 8, y + alto * 0.45, y + alto + 1, (int) (alto * 0.55));
                 }
             }
         }
