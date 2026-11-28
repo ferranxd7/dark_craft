@@ -1,0 +1,235 @@
+package com.darkcraft.mapa;
+
+import com.darkcraft.DarkCraftMod;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.PalettedContainer;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.stream.Stream;
+
+/**
+ * El generador del terreno de las Tierras Veladas (fase 2, parte 9a): {@code "type": "darkcraft:continente"} en el mundo
+ * por defecto ({@code data/minecraft/worldgen/world_preset/normal.json}). Cada columna sale de {@link Terreno} (el diseno a
+ * mano de {@code tools/mapa/continente.py} con el detalle encima); aqui solo se ponen los bloques. Las secciones de 16 x 16 x
+ * 16 que son todas de la misma roca (el corazon de las montanas) se ponen de una vez. Sin estructuras ni cuevas de
+ * Minecraft (las nuestras iran aparte).
+ */
+public final class GeneradorContinente extends ChunkGenerator {
+    public static final Codec<GeneradorContinente> CODEC = RecordCodecBuilder.create(i -> i.group(
+            BiomeSource.CODEC.fieldOf("biome_source").forGetter(g -> g.biomeSource)
+    ).apply(i, i.stable(GeneradorContinente::new)));
+
+    private static volatile BlockState[] estados;
+    private static volatile BlockState[][] capas;
+
+    public GeneradorContinente(BiomeSource fuente) {
+        super(fuente);
+    }
+
+    @Override
+    protected Codec<? extends ChunkGenerator> codec() {
+        return CODEC;
+    }
+
+    /** El bloque de cada material de {@link Terreno#MATERIALES} (se buscan una vez). */
+    static BlockState[] estados() {
+        BlockState[] e = estados;
+        if (e == null) {
+            synchronized (GeneradorContinente.class) {
+                e = estados;
+                if (e == null) {
+                    e = new BlockState[Terreno.MATERIALES.length];
+                    BlockState[][] c = new BlockState[Terreno.MATERIALES.length][];
+                    for (int i = 0; i < e.length; i++) {
+                        ResourceLocation id = new ResourceLocation(Terreno.MATERIALES[i]);
+                        Block b = BuiltInRegistries.BLOCK.get(id);
+                        if (b == Blocks.AIR && i != Terreno.AIRE) {
+                            DarkCraftMod.LOGGER.error("[mapa] falta el bloque {}: se pone roca gris", id);
+                            b = BuiltInRegistries.BLOCK.get(new ResourceLocation("darkcraft:roca_gris"));
+                        }
+                        e[i] = b.defaultBlockState();
+                        if (e[i].hasProperty(SnowLayerBlock.LAYERS)) {
+                            c[i] = new BlockState[9];
+                            for (int k = 1; k <= 8; k++) c[i][k] = e[i].setValue(SnowLayerBlock.LAYERS, k);
+                        }
+                    }
+                    capas = c;
+                    estados = e;
+                }
+            }
+        }
+        return e;
+    }
+
+    private static BlockState estado(BlockState[] e, int mat, Terreno.Columna c) {
+        if (mat == c.encima && c.capas > 0) {
+            BlockState[] k = capas[mat];
+            if (k != null) return k[Math.max(1, Math.min(8, c.capas))];
+        }
+        return e[mat];
+    }
+
+    // ------------------------------------------------------------------ el terreno
+
+    @Override
+    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, Blender blender, RandomState randomState,
+                                                        StructureManager structures, ChunkAccess chunk) {
+        return CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("darkcraft_continente", () -> llenar(chunk)),
+                Util.backgroundExecutor());
+    }
+
+    private ChunkAccess llenar(ChunkAccess chunk) {
+        Terreno T = Terreno.get();
+        BlockState[] E = estados();
+        int cx = chunk.getPos().x, cz = chunk.getPos().z;
+        Terreno.Columna[] cols = new Terreno.Columna[256];
+        T.chunk(cx, cz, cols);
+        int minY = chunk.getMinBuildHeight();
+        int maxCima = minY;
+        for (Terreno.Columna c : cols) maxCima = Math.max(maxCima, Terreno.cima(c));
+        LevelChunkSection[] secs = chunk.getSections();
+        for (int si = 0; si < secs.length; si++) {
+            int y0 = minY + si * 16, y1 = y0 + 15;
+            if (y0 > maxCima) break;
+            int unico = uniforme(cols, y0, y1);
+            LevelChunkSection sec = secs[si];
+            if (unico >= 0) {
+                // toda de la misma roca: de una vez (y sin paleta)
+                secs[si] = new LevelChunkSection(new PalettedContainer<>(Block.BLOCK_STATE_REGISTRY, E[unico],
+                        PalettedContainer.Strategy.SECTION_STATES), sec.getBiomes());
+                continue;
+            }
+            sec.acquire();
+            try {
+                for (int k = 0; k < 256; k++) {
+                    Terreno.Columna c = cols[k];
+                    int lx = k & 15, lz = k >> 4;
+                    int top = Math.min(y1, Terreno.cima(c));
+                    for (int y = y0; y <= top; y++) {
+                        int mat = T.en(c, y);
+                        if (mat == Terreno.AIRE) continue;
+                        sec.setBlockState(lx, y - y0, lz, estado(E, mat, c), false);
+                    }
+                }
+            } finally {
+                sec.release();
+            }
+        }
+        Heightmap fondo = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
+        Heightmap arriba = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
+        for (int k = 0; k < 256; k++) {
+            Terreno.Columna c = cols[k];
+            int lx = k & 15, lz = k >> 4;
+            fondo.update(lx, c.yTop, lz, E[c.arriba]);
+            int cima = Terreno.cima(c);
+            arriba.update(lx, cima, lz, estado(E, T.en(c, cima), c));
+        }
+        return chunk;
+    }
+
+    /** Si todas las columnas tienen la misma roca de y0 a y1 (el corazon de la montana o la roca oscura): cual; si no, -1. */
+    private static int uniforme(Terreno.Columna[] cols, int y0, int y1) {
+        int mat = -1;
+        for (Terreno.Columna c : cols) {
+            int tope = Math.min(c.rocaHasta, c.yTop - c.hondo);
+            int m;
+            if (y0 > c.fondoHasta && y0 >= c.yOscura && y1 <= tope) m = c.nucleo;
+            else if (y0 > c.fondoHasta && y1 < c.yOscura && y1 <= tope) m = Terreno.ROCA_OSCURA;
+            else return -1;
+            if (mat == -1) mat = m;
+            else if (m != mat) return -1;
+        }
+        return mat;
+    }
+
+    @Override
+    public int getBaseHeight(int x, int z, Heightmap.Types tipo, LevelHeightAccessor nivel, RandomState randomState) {
+        Terreno.Columna c = Terreno.get().columna(x, z);
+        if (tipo == Heightmap.Types.OCEAN_FLOOR || tipo == Heightmap.Types.OCEAN_FLOOR_WG) return c.yTop + 1;
+        return Terreno.cima(c) + 1;
+    }
+
+    @Override
+    public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor nivel, RandomState randomState) {
+        Terreno T = Terreno.get();
+        Terreno.Columna c = T.columna(x, z);
+        BlockState[] E = estados();
+        int min = nivel.getMinBuildHeight();
+        BlockState[] col = new BlockState[nivel.getHeight()];
+        for (int i = 0; i < col.length; i++) col[i] = estado(E, T.en(c, min + i), c);
+        return new NoiseColumn(min, col);
+    }
+
+    // ------------------------------------------------------------------ lo demas
+
+    @Override
+    public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> conjuntos, RandomState randomState, long semilla) {
+        // ninguna estructura de Minecraft (ni aldeas ni fortalezas): las nuestras iran aparte
+        return ChunkGeneratorStructureState.createForFlat(randomState, semilla, biomeSource, Stream.empty());
+    }
+
+    @Override
+    public void applyCarvers(WorldGenRegion region, long semilla, RandomState randomState, BiomeManager biomas,
+                             StructureManager structures, ChunkAccess chunk, GenerationStep.Carving paso) {
+    }
+
+    @Override
+    public void buildSurface(WorldGenRegion region, StructureManager structures, RandomState randomState, ChunkAccess chunk) {
+    }
+
+    @Override
+    public void spawnOriginalMobs(WorldGenRegion region) {
+    }
+
+    @Override
+    public int getGenDepth() {
+        return DatosContinente.ALTO;
+    }
+
+    @Override
+    public int getSeaLevel() {
+        return DatosContinente.MAR;
+    }
+
+    @Override
+    public int getMinY() {
+        return DatosContinente.MIN_Y;
+    }
+
+    @Override
+    public int getSpawnHeight(LevelHeightAccessor nivel) {
+        return 100;
+    }
+
+    @Override
+    public void addDebugScreenInfo(List<String> info, RandomState randomState, BlockPos pos) {
+        info.add("Tierras Veladas: " + Terreno.get().describir(pos.getX(), pos.getZ()));
+    }
+}

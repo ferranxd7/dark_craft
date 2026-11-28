@@ -59,11 +59,13 @@ personajes, las misiones** y lo demas. Se guardan los bloques y lo que se hablo 
 
 ## Los bloques: hecho y por hacer
 
-- Hecho (partes 8b a 8l; detalle en `CLAUDE.md`): piedra, madera, entramados y tejados, terreno y plantas, piezas de
+- Hecho (partes 8b a 8o; detalle en `CLAUDE.md`): piedra, madera, entramados y tejados, terreno y plantas, piezas de
   arboles, metal y vidrio, luces y fuego de siete colores, muebles, decoracion, agua propia, lo vivo y lo que se rompe,
-  arcones con su pantalla, escaleras de mano, puertas de hierro, estatuas, arcos y cornisas.
-- Por hacer: los bloques que pida el mapa (los de cada region, el arbol aureo); la hierba que se dobla (25) y lo que se
-  mueve con el viento (26) van con el mapa.
+  arcones con su pantalla, escaleras de mano, puertas de hierro, estatuas, arcos y cornisas; el terreno de cada region, los
+  arboles nuevos (sauce, alamo, penumbra, petrificado, aureo, roble anciano, setas gigantes) y la construccion y los
+  adornos.
+- Por hacer: la hierba que se dobla (25) y lo que se mueve con el viento (26) van con el mapa; y los bloques que vaya
+  pidiendo el mapa.
 
 ## Fase 2, el mapa: el dibujo para aprobar (28-11-2026)
 
@@ -112,6 +114,52 @@ cada zona haya como un cielo distinto como los de elden ring y los otros creados
 shader eso tambien miralo."
 - **El mapa, aprobado** ("la idea me parece increible"). El arbol a ~2.000, por encima de las montanas (aprobado en el doc).
 - **Texturas a 128 x 128** (todas): hecho.
-- **300 bloques mas** (decoracion y de todo): por hacer (los de cada region primero, que los pide el terreno).
+- **300 bloques mas** (decoracion y de todo): hechos, 327 en las partes 8m (el terreno de cada region), 8n (los arboles
+  nuevos) y 8o (construccion y decoracion); ya son 437 materiales y 778 bloques.
 - **Un cielo distinto en cada region** (como los de Elden Ring y otros nuestros), **que vaya bien con cualquier shader**: por
   investigar y hacer con el mapa.
+
+## Los cielos de cada region (investigado el 28-11-2026)
+
+Lo que pidio: "que en cada zona haya como un cielo distinto como los de Elden Ring y los otros creados por nosotros que
+vayan bien con cualquier shader".
+
+**Lo que se averiguo**: con un shader puesto (Oculus/Iris), el shader pinta su propio cielo y Oculus no usa los shaders
+propios de los mods (el cielo de un mod dibujado con su shader sale negro o no sale; los "skybox" de paquetes de recursos y
+de mods suelen no verse con Iris). Lo que SI llega a todos los shaders: la geometria de verdad (bloques, entidades, y con
+Distant Horizons de lejos), las particulas, el tiempo (lluvia, nieve, rayos) y, en la mayoria, el color del cielo y de la
+niebla del bioma (los uniformes `skyColor` / `fogColor`). Hay mods que arreglan casos concretos con un parche para el
+shader (Iris Caves para Alex's Caves, Supplemental Patches para Complementary): es el camino si Complementary tapa algo.
+
+**El plan (por capas, para que con cualquier shader se note la region)**:
+1. Con todos los shaders: cada region su bioma con su color de cielo, de niebla y de agua (y transiciones suaves al
+   cruzar), su tiempo (lluvia, nieve, tormentas secas con rayos, nunca llueve en el Corazon Aureo) y sus particulas en el
+   aire (hojas de oro que caen del arbol, ceniza y brasas del volcan, esporas rojas del paramo, luciernagas de Vael,
+   nieve y polvo de diamante, bruma). El arbol aureo se ve desde todo el mapa (geometria de verdad + Distant Horizons). En
+   las Simas, un cielo falso de cristales y raices que relucen en el techo (bloques: se ve con cualquier shader).
+2. Sin shader (y con los shaders que dejen pasar el cielo de los mods): nuestro cielo pintado por region (degradados de dia,
+   atardecer y noche, nubes, el tamano y el color del sol y de la luna, estrellas, auroras en Escarcha, el remolino rojo del
+   Paramo, el halo dorado del arbol, el anochecer eterno de Vael). Se probara en la CI con Complementary antes de darlo por
+   bueno.
+3. Si Complementary tapa algo importante: un parche pequeno para Complementary (su licencia permite versiones modificadas
+   con condiciones) que lea el bioma (Iris lo da) y tina el cielo de cada region; lo bajaria el instalador.
+
+**Los cielos** (Elden Ring y nuestros): Prados de Velmora, tarde dorada y el arbol brillando en el horizonte; Hondaraiz,
+verde tamizado y niebla entre troncos; Valle de los Ecos, palido y sin sombras; Lago de Aurelia, bruma azul y una luna
+grande y fria; Sauceluto, gris con llovizna; Agujas de Cefiro, blanco de espuma y nubes rapidas; Altiplano de Orvanne,
+otono de oro alto y claro con hojas que vuelan; Corazon Aureo, todo dorado, nunca llueve, halo del arbol y luz de noche;
+Lithar, frio y blanco con viento; Monte Fragua, cielo rojizo de humo, lluvia de ceniza y brasas; Yermo de Ceniza, gris y
+con tormentas de polvo; Ferrogris, gris de hierro y nubes en los picos; Nevermar, ventiscas blancas y noches muy
+estrelladas; Campos de Escarcha, azul con auroras y polvo de diamante; Paramo Carmesi, cielo de herida con nubes que giran
+y lluvia roja; Gargantas de Hiel, luz dura y tormentas secas de rayos; Penumbra de Vael, siempre anocheciendo (violeta, las
+primeras estrellas y luciernagas); Cienaga de Morvos, verdoso, niebla espesa y fuegos fatuos; Brezales de los Tumulos,
+niebla malva y viento frio; Simas de Umbria, el cielo falso de cristales.
+
+## Fase 2: el terreno en el juego (parte 9a, 28-11-2026)
+
+El continente ya es el mundo por defecto (ver `CLAUDE.md`, "El generador del terreno"): el relieve del dibujo aprobado con
+el detalle de cada region, los rios y lagos, la lava, la nieve, los estratos y los colores del cielo, la niebla y el agua de
+cada region. Lo siguiente, por partes: la vegetacion de cada region (con las piezas de los arboles de la fase 1), el arbol
+aureo, las Simas (cuevas y rios bajo tierra), los cielos (capas 2 y 3), las cascadas de verdad y la lejania (Distant
+Horizons con un generador propio para ver de lejos).
+

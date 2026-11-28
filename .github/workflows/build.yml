@@ -63,7 +63,7 @@ jobs:
           curl -sL -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/${FORGE}/forge-${FORGE}-installer.jar"
           (cd srv && java -jar ../installer.jar --installServer > ../out/installer.log 2>&1)
           echo "eula=true" > srv/eula.txt
-          printf "level-seed=darkcraft\nlevel-type=minecraft\\:flat\nonline-mode=false\nspawn-protection=0\nmax-tick-time=-1\nview-distance=4\nsimulation-distance=4\n" > srv/server.properties
+          printf "level-seed=darkcraft\nlevel-type=minecraft\\:normal\nonline-mode=false\nspawn-protection=0\nmax-tick-time=-1\nview-distance=4\nsimulation-distance=4\n" > srv/server.properties
 
       - name: El modpack y el instalador (solo Dark Craft y el shader; sin mods de decoracion desde la parte 8a)
         run: |
@@ -72,7 +72,7 @@ jobs:
           python3 ci/instalador.py srv/mrpack_files.json out/shader.json out/instalar_mods.bat || true
           echo "-Xmx6G -Ddarkcraft.ciTest=true" > srv/user_jvm_args.txt
 
-      - name: Prueba del servidor (los bloques)
+      - name: Prueba del servidor (los bloques y el terreno)
         run: |
           mkdir -p srv2
           cp -r srv/libraries srv/run.sh srv/user_jvm_args.txt srv/eula.txt srv/server.properties srv2/ 2>/dev/null || true
@@ -87,7 +87,7 @@ jobs:
           path: ~/.pmc
           key: pmc-${{ env.FORGE }}-v1
 
-      - name: Prueba del cliente (el muestrario de los bloques)
+      - name: Prueba del cliente (el muestrario de los bloques y el terreno)
         timeout-minutes: 178
         run: |
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils python3-numpy python3-pil python3-venv > /dev/null 2>&1 || true

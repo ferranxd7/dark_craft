@@ -454,6 +454,7 @@ public final class CatalogoBloques {
             new Material("flechas_clavadas", "%", SoundType.WOOD, MapColor.WOOD, 0.2F, BlockSetType.STONE, WoodType.OAK, false, 0, "gn", new double[]{2.0, 0.0, 3.0, 14.0, 9.0, 14.0}),
             new Material("cama_roble", "$", SoundType.WOOD, MapColor.COLOR_RED, 1.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", new double[]{0.0, 0.0, 0.0, 16.0, 9.0, 16.0}),
             new Material("cama_negra", "$", SoundType.WOOD, MapColor.COLOR_BLUE, 1.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", new double[]{0.0, 0.0, 0.0, 16.0, 9.0, 16.0}),
-            new Material("sarcofago", "$", SoundType.STONE, MapColor.SAND, 3.0F, BlockSetType.STONE, WoodType.OAK, true, 0, "", new double[]{1.0, 0.0, 0.0, 15.0, 11.0, 16.0})
+            new Material("sarcofago", "$", SoundType.STONE, MapColor.SAND, 3.0F, BlockSetType.STONE, WoodType.OAK, true, 0, "", new double[]{1.0, 0.0, 0.0, 15.0, 11.0, 16.0}),
+            new Material("roca_fondo", "B", SoundType.DEEPSLATE, MapColor.COLOR_BLACK, -1.0F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null)
     };
 }

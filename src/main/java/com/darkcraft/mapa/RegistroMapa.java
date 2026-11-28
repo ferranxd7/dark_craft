@@ -1,0 +1,103 @@
+package com.darkcraft.mapa;
+
+import com.darkcraft.DarkCraftMod;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+
+/**
+ * El mapa en el juego (fase 2): registra el generador ({@code darkcraft:continente}) y los biomas
+ * ({@code darkcraft:regiones}); al crear un mundo nuevo pone el punto de aparicion (al principio del primer camino, en los
+ * Prados de Velmora) y el borde del mundo (el continente: 24.000 x 24.000); y cambia la nieve y el hielo que pone el tiempo
+ * (los de Minecraft) por los nuestros.
+ */
+public final class RegistroMapa {
+    private RegistroMapa() {}
+
+    private static final DeferredRegister<Codec<? extends ChunkGenerator>> GENERADORES =
+            DeferredRegister.create(Registries.CHUNK_GENERATOR, DarkCraftMod.MODID);
+    private static final DeferredRegister<Codec<? extends BiomeSource>> FUENTES =
+            DeferredRegister.create(Registries.BIOME_SOURCE, DarkCraftMod.MODID);
+
+    static {
+        GENERADORES.register("continente", () -> GeneradorContinente.CODEC);
+        FUENTES.register("regiones", () -> FuenteRegiones.CODEC);
+    }
+
+    public static void registrar(IEventBus modBus) {
+        GENERADORES.register(modBus);
+        FUENTES.register(modBus);
+        MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alCrearElMundo);
+        MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alCambiarUnBloque);
+    }
+
+    /** El sitio donde se aparece en un mundo nuevo: el primer punto del primer camino que esta en tierra firme. */
+    public static BlockPos aparicion(float[] mirada) {
+        Terreno T = Terreno.get();
+        int[] c = DatosContinente.CAMINOS[0];
+        for (int i = 0; i + 3 < c.length; i += 2) {
+            double ax = c[i], az = c[i + 1], bx = c[i + 2], bz = c[i + 3];
+            double largo = Math.hypot(bx - ax, bz - az);
+            for (double d = 0; d < largo; d += 16) {
+                int x = (int) Math.round(ax + (bx - ax) * d / largo), z = (int) Math.round(az + (bz - az) * d / largo);
+                Terreno.Columna col = T.columna(x, z);
+                if (col.agua <= col.yTop + 1 && col.yTop >= DatosContinente.MAR + 3 && col.pendiente < 0.6) {
+                    if (mirada != null) mirada[0] = (float) Math.toDegrees(Math.atan2(-(bx - ax), bz - az));
+                    return new BlockPos(x, col.yTop + 1, z);
+                }
+            }
+        }
+        return new BlockPos(c[0], 120, c[1]);
+    }
+
+    private static void alCrearElMundo(LevelEvent.CreateSpawnPosition e) {
+        if (!(e.getLevel() instanceof ServerLevel nivel)) return;
+        if (!(nivel.getChunkSource().getGenerator() instanceof GeneradorContinente)) return;
+        float[] mirada = {0};
+        BlockPos p = aparicion(mirada);
+        e.getSettings().setSpawn(p, mirada[0]);
+        nivel.getWorldBorder().setCenter(0, 0);
+        nivel.getWorldBorder().setSize(DatosContinente.LADO);
+        DarkCraftMod.LOGGER.info("[mapa] mundo nuevo de las Tierras Veladas: aparicion en {} (mirando a {}), borde de {}",
+                p, mirada[0], DatosContinente.LADO);
+        e.setCanceled(true);
+    }
+
+    private static BlockState hielo, nieve;
+
+    /** La nieve y el hielo que pone el tiempo (los de Minecraft) se cambian por los nuestros. */
+    private static void alCambiarUnBloque(BlockEvent.NeighborNotifyEvent e) {
+        BlockState s = e.getState();
+        if (!s.is(Blocks.ICE) && !s.is(Blocks.SNOW)) return;
+        if (!(e.getLevel() instanceof ServerLevel nivel)) return;
+        if (hielo == null) {
+            hielo = bloque("darkcraft:hielo").defaultBlockState();
+            nieve = bloque("darkcraft:nieve_capa").defaultBlockState();
+        }
+        BlockPos p = e.getPos().immutable();
+        nivel.getServer().execute(() -> {
+            BlockState ahora = nivel.getBlockState(p);
+            if (ahora.is(Blocks.ICE)) nivel.setBlock(p, hielo, 3);
+            else if (ahora.is(Blocks.SNOW) && nieve.hasProperty(SnowLayerBlock.LAYERS))
+                nivel.setBlock(p, nieve.setValue(SnowLayerBlock.LAYERS, ahora.getValue(SnowLayerBlock.LAYERS)), 3);
+        });
+    }
+
+    private static Block bloque(String id) {
+        return BuiltInRegistries.BLOCK.get(new ResourceLocation(id));
+    }
+}

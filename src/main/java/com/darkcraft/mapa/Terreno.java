@@ -1,0 +1,680 @@
+package com.darkcraft.mapa;
+
+/**
+ * El terreno de las Tierras Veladas bloque a bloque (fase 2, parte 9a): la altura del diseno ({@link Mapa}, cada 10
+ * bloques) con el detalle de cada region encima (ruido que no se ve en el dibujo: lomas, crestas, dunas, las terrazas de
+ * las gargantas y de los cantiles), los cauces de los rios y de la lava tallados bloque a bloque, el agua (mar, lagos y
+ * rios) y lo que hay en cada columna: la hierba, la tierra, la roca de la region, la roca de debajo y el fondo.
+ *
+ * <p>Solo Java (sin Minecraft): los bloques son numeros de {@link #MATERIALES} (ids de Dark Craft); el generador del juego
+ * ({@code GeneradorContinente}) los convierte. Asi se puede probar y dibujar fuera del juego ({@code tools/mapa/java}).
+ * Todo sale de semillas fijas: el continente es el mismo en todos los mundos. Se puede usar desde varios hilos.</p>
+ */
+public final class Terreno {
+    public static final int MIN_Y = DatosContinente.MIN_Y, MAX_Y = DatosContinente.MIN_Y + DatosContinente.ALTO - 1;
+    public static final int MAR = DatosContinente.MAR;
+
+    // ------------------------------------------------------------------ los materiales
+    /** Los bloques que salen (el 0 es el aire; agua y lava son las del juego). */
+    public static final String[] MATERIALES = {
+            "minecraft:air", "minecraft:water", "minecraft:lava",
+            "darkcraft:roca_fondo", "darkcraft:roca_oscura", "darkcraft:roca_gris", "darkcraft:roca_musgosa",
+            "darkcraft:roca_caliza", "darkcraft:roca_arenisca", "darkcraft:roca_pizarra", "darkcraft:roca_toba",
+            "darkcraft:pedregal", "darkcraft:roca_marina", "darkcraft:estrato_rojo", "darkcraft:estrato_ocre",
+            "darkcraft:estrato_crema", "darkcraft:escoria", "darkcraft:obsidiana", "darkcraft:roca_ferrosa",
+            "darkcraft:roca_helada", "darkcraft:roca_blanca", "darkcraft:roca_carmesi", "darkcraft:roca_umbria",
+            "darkcraft:roca_liquen", "darkcraft:hielo_glaciar", "darkcraft:roca_lava",
+            "darkcraft:tierra", "darkcraft:tierra_seca", "darkcraft:barro", "darkcraft:turba", "darkcraft:ceniza",
+            "darkcraft:grava", "darkcraft:arena_palida", "darkcraft:arena_gris", "darkcraft:arena_negra",
+            "darkcraft:nieve", "darkcraft:musgo", "darkcraft:hielo",
+            "darkcraft:hierba_palida", "darkcraft:hierba_verde", "darkcraft:hierba_marchita", "darkcraft:hierba_pantano",
+            "darkcraft:hierba_nevada", "darkcraft:hierba_dorada", "darkcraft:hierba_roja", "darkcraft:hierba_penumbra",
+            "darkcraft:hierba_brezal", "darkcraft:hierba_tundra", "darkcraft:hierba_salina",
+            "darkcraft:tierra_roja", "darkcraft:arcilla_ocre", "darkcraft:arena_blanca", "darkcraft:arena_roja",
+            "darkcraft:lodo", "darkcraft:ceniza_volcanica", "darkcraft:neviza", "darkcraft:tierra_helada",
+            "darkcraft:tierra_umbria", "darkcraft:nieve_capa", "darkcraft:ceniza_capa",
+    };
+    public static final int AIRE = 0, AGUA = 1, LAVA = 2, ROCA_FONDO = 3, ROCA_OSCURA = 4, ROCA_GRIS = 5, ROCA_MUSGOSA = 6,
+            ROCA_CALIZA = 7, ROCA_ARENISCA = 8, ROCA_PIZARRA = 9, ROCA_TOBA = 10, PEDREGAL = 11, ROCA_MARINA = 12,
+            ESTRATO_ROJO = 13, ESTRATO_OCRE = 14, ESTRATO_CREMA = 15, ESCORIA = 16, OBSIDIANA = 17, ROCA_FERROSA = 18,
+            ROCA_HELADA = 19, ROCA_BLANCA = 20, ROCA_CARMESI = 21, ROCA_UMBRIA = 22, ROCA_LIQUEN = 23, HIELO_GLACIAR = 24,
+            ROCA_LAVA = 25, TIERRA = 26, TIERRA_SECA = 27, BARRO = 28, TURBA = 29, CENIZA = 30, GRAVA = 31,
+            ARENA_PALIDA = 32, ARENA_GRIS = 33, ARENA_NEGRA = 34, NIEVE = 35, MUSGO = 36, HIELO = 37,
+            HIERBA_PALIDA = 38, HIERBA_VERDE = 39, HIERBA_MARCHITA = 40, HIERBA_PANTANO = 41, HIERBA_NEVADA = 42,
+            HIERBA_DORADA = 43, HIERBA_ROJA = 44, HIERBA_PENUMBRA = 45, HIERBA_BREZAL = 46, HIERBA_TUNDRA = 47,
+            HIERBA_SALINA = 48, TIERRA_ROJA = 49, ARCILLA_OCRE = 50, ARENA_BLANCA = 51, ARENA_ROJA = 52, LODO = 53,
+            CENIZA_VOLCANICA = 54, NEVIZA = 55, TIERRA_HELADA = 56, TIERRA_UMBRIA = 57, NIEVE_CAPA = 58,
+            CENIZA_CAPA = 59;
+
+    // ------------------------------------------------------------------ las regiones
+    public static final int REGIONES = DatosContinente.REGIONES.length;
+    /** Los biomas: uno por region y estos dos. */
+    public static final int BIOMA_MAR = REGIONES, BIOMA_DIENTES = REGIONES + 1, BIOMAS = REGIONES + 2;
+
+    static final int COLINAS = 0, BREZAL = 1, VALLE = 2, LAGO = 3, MESETA = 4, MESETA_ALTA = 5, OTERO = 6, VOLCAN = 7,
+            DUNAS = 8, GARGANTAS = 9, TUNDRA = 10, AGUJAS = 11, CIENAGA = 12, MONTANAS = 13;
+    private static final String[] RELIEVES = {"colinas", "brezal", "valle", "lago", "meseta", "meseta_alta", "otero",
+            "volcan", "dunas", "gargantas", "tundra", "agujas", "cienaga", "montanas"};
+    /** El detalle de cada relieve: ruido (bloques) y crestas (bloques por unidad de pendiente). */
+    private static final double[] RUGOSO = {3.0, 2.5, 3.0, 2.2, 3.2, 4.0, 2.2, 3.5, 1.2, 2.0, 2.2, 3.0, 1.0, 6.0};
+    private static final double[] CRESTA = {5, 4, 8, 4, 10, 10, 4, 24, 2, 6, 5, 30, 1, 42};
+
+    private final Mapa m;
+    private final Lineas rios, lavas;
+    private final int[] relieve = new int[REGIONES];
+    private final double[] sx, sz, sr;      // las semillas, todas seguidas
+    private final int[] sReg;
+    private final int[] id;                 // el numero de cada region por su nombre (para los casos especiales)
+    private final Ruido rDet = new Ruido(9101), rCr = new Ruido(9102), rMic = new Ruido(9103), rBx = new Ruido(9104),
+            rBz = new Ruido(9105), rPar = new Ruido(9106), rPar2 = new Ruido(9107), rDuna = new Ruido(9108),
+            rCapa = new Ruido(9109), rNieve = new Ruido(9110), rTer = new Ruido(9111), rRoca = new Ruido(9112);
+    private final int iPrados, iHondaraiz, iEcos, iAurelia, iSauceluto, iCefiro, iAltiplano, iCorazon, iLithar, iFragua,
+            iYermo, iFerrogris, iCumbres, iEscarcha, iParamo, iGargantas, iVael, iCienaga, iBrezales;
+    /** La lava del crater: su centro, radio y nivel. */
+    private final double craterX, craterZ;
+    private final int nivelCrater;
+
+    private static volatile Terreno unico;
+
+    public static Terreno get() {
+        Terreno t = unico;
+        if (t == null) {
+            synchronized (Terreno.class) {
+                t = unico;
+                if (t == null) unico = t = new Terreno(Mapa.get());
+            }
+        }
+        return t;
+    }
+
+    public Terreno(Mapa m) {
+        this.m = m;
+        rios = new Lineas(m.rios, 140);
+        lavas = new Lineas(m.lavas, 40);
+        int ns = 0;
+        for (DatosContinente.Region r : DatosContinente.REGIONES) ns += r.semillas().length;
+        sx = new double[ns];
+        sz = new double[ns];
+        sr = new double[ns];
+        sReg = new int[ns];
+        id = new int[REGIONES];
+        int k = 0;
+        for (int i = 0; i < REGIONES; i++) {
+            DatosContinente.Region r = DatosContinente.REGIONES[i];
+            relieve[i] = java.util.Arrays.asList(RELIEVES).indexOf(r.relieve());
+            if (relieve[i] < 0) throw new IllegalStateException("relieve desconocido " + r.relieve());
+            for (int[] s : r.semillas()) {
+                sx[k] = s[0];
+                sz[k] = s[1];
+                sr[k] = s[2];
+                sReg[k++] = i;
+            }
+        }
+        iPrados = reg("prados");
+        iHondaraiz = reg("hondaraiz");
+        iEcos = reg("ecos");
+        iAurelia = reg("aurelia");
+        iSauceluto = reg("sauceluto");
+        iCefiro = reg("cefiro");
+        iAltiplano = reg("altiplano");
+        iCorazon = reg("corazon");
+        iLithar = reg("lithar");
+        iFragua = reg("fragua");
+        iYermo = reg("yermo");
+        iFerrogris = reg("ferrogris");
+        iCumbres = reg("cumbres");
+        iEscarcha = reg("escarcha");
+        iParamo = reg("paramo");
+        iGargantas = reg("gargantas");
+        iVael = reg("vael");
+        iCienaga = reg("cienaga");
+        iBrezales = reg("brezales");
+        // el crater: el sitio mas alto de lo que tiene lava cerca de la semilla del volcan; su nivel, algo por encima del fondo
+        // el crater: un lago de lava en el centro del volcan (la semilla), un poco por encima de lo mas hondo
+        int[] s = DatosContinente.REGIONES[iFragua].semillas()[0];
+        craterX = s[0];
+        craterZ = s[1];
+        double minimo = Double.MAX_VALUE;
+        for (int dz = -240; dz <= 240; dz += 8)
+            for (int dx = -240; dx <= 240; dx += 8)
+                if (dx * dx + dz * dz <= 240 * 240) minimo = Math.min(minimo, m.altura(s[0] + dx, s[1] + dz));
+        nivelCrater = (int) Math.round(minimo + 4);
+    }
+
+    private static int reg(String nombre) {
+        for (int i = 0; i < REGIONES; i++) if (DatosContinente.REGIONES[i].id().equals(nombre)) return i;
+        throw new IllegalStateException("no hay region " + nombre);
+    }
+
+    public Mapa mapa() {
+        return m;
+    }
+
+    // ------------------------------------------------------------------ utilidades
+
+    static double suave(double a, double b, double x) {
+        double t = (x - a) / (b - a);
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        return t * t * (3 - 2 * t);
+    }
+
+    /** Un numero de 0 a 1 que solo depende de la posicion (para lo que va bloque a bloque). */
+    static double azar(int x, int y, int z, int sal) {
+        long h = x * 0x9E3779B97F4A7C15L ^ (long) y * 0xC2B2AE3D27D4EB4FL ^ (long) z * 0x165667B19E3779F9L ^ sal * 0x27D4EB2F165667C5L;
+        h ^= h >>> 31;
+        h *= 0x7FB5D329728EA185L;
+        h ^= h >>> 27;
+        h *= 0x81DADEF4BC2DD44DL;
+        h ^= h >>> 33;
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
+    // ------------------------------------------------------------------ las regiones de cada sitio
+
+    /**
+     * La region de (x, z) y el peso de cada una (como en el diseno: cada sitio es de la semilla mas cercana restando su
+     * radio, con los bordes desviados; el peso baja con lo que le falta a cada una para ganar). {@code pesos} puede ser
+     * null. {@code fino}: con el borde desigual bloque a bloque (para lo que se ve: la hierba, el bioma).
+     */
+    public int region(double x, double z, double[] pesos, boolean fino) {
+        double[] d = new double[2];
+        m.desvio(x, z, d);
+        double wx = x + d[0], wz = z + d[1];
+        if (fino) {
+            wx += 14 * rBx.fbm(x, z, 36, 2);
+            wz += 14 * rBz.fbm(x, z, 36, 2);
+        }
+        double[] P = new double[REGIONES];
+        java.util.Arrays.fill(P, Double.MAX_VALUE);
+        for (int k = 0; k < sx.length; k++) {
+            double ex = wx - sx[k], ez = wz - sz[k];
+            double v = Math.sqrt(ex * ex + ez * ez) - sr[k];
+            if (v < P[sReg[k]]) P[sReg[k]] = v;
+        }
+        int mejor = 0;
+        for (int k = 1; k < REGIONES; k++) if (P[k] < P[mejor]) mejor = k;
+        if (pesos != null) {
+            double suma = 0;
+            for (int k = 0; k < REGIONES; k++) {
+                double w = Math.exp(-(P[k] - P[mejor]) / 240.0);
+                if (w < 1e-3) w = 0;
+                pesos[k] = w;
+                suma += w;
+            }
+            for (int k = 0; k < REGIONES; k++) pesos[k] /= suma;
+        }
+        return mejor;
+    }
+
+    /** El bioma de (x, z): el de su region, el mar (lejos de la costa) o los Dientes. */
+    public int bioma(double x, double z) {
+        int b = m.banderas(x, z);
+        if ((b & Mapa.DIENTES) != 0) return BIOMA_DIENTES;
+        if (m.costa(x, z) < -40) return BIOMA_MAR;
+        return region(x, z, null, true);
+    }
+
+    // ------------------------------------------------------------------ la altura
+
+    /** Lo que se sabe de una columna. */
+    public static final class Columna {
+        public int x, z;
+        public int region, bioma;
+        public double base, alto, pendiente;
+        public int yTop;
+        /** El agua llega hasta agua - 1 (por encima de yTop); MIN_Y si no hay. */
+        public int agua = MIN_Y;
+        public boolean helada;
+        /** La lava llega hasta lava - 1. */
+        public int lava = MIN_Y;
+        public int arriba, suelo, hondo, roca, rocaHasta, nucleo, yOscura, fondoHasta;
+        /** 0: la roca de la region; 1: los estratos de las gargantas; 2: los del cantil de la meseta. */
+        public int estratos;
+        public double estratoDesvio;
+        /** Lo que hay encima del suelo (una capa de nieve o de ceniza) y cuantas capas. */
+        public int encima, capas;
+        /** Cosas para despues (la vegetacion): cuanto bosque, si es orilla, la distancia al agua. */
+        public double bosque;
+        public boolean orilla, cauce;
+        // de trabajo
+        double rioD = Double.MAX_VALUE, rioAncho, rioNivel;
+        int nivelAgua0 = MIN_Y;
+        int banderas;
+        double costa;
+        final double[] pesos = new double[REGIONES];
+    }
+
+    /** La altura del suelo en (x, z) (para lo que solo necesita eso: el punto de aparicion, las estructuras...). */
+    public double altura(double x, double z) {
+        Columna c = new Columna();
+        double s = pendienteBase(x, z);
+        alturaDe(x, z, s, c);
+        return c.alto;
+    }
+
+    private double pendienteBase(double x, double z) {
+        double gx = (m.altura(x + 2, z) - m.altura(x - 2, z)) / 4, gz = (m.altura(x, z + 2) - m.altura(x, z - 2)) / 4;
+        return Math.sqrt(gx * gx + gz * gz);
+    }
+
+    /** La altura (con el detalle, los cauces y el agua) de la columna; no decide los materiales. */
+    void alturaDe(double x, double z, double sBase, Columna c) {
+        c.x = (int) Math.floor(x);
+        c.z = (int) Math.floor(z);
+        c.rioD = Double.MAX_VALUE;
+        c.rioAncho = 0;
+        c.rioNivel = 0;
+        c.cauce = false;
+        c.orilla = false;
+        double hb = m.altura(x, z);
+        c.base = hb;
+        c.banderas = m.banderas(x, z);
+        c.costa = m.costa(x, z);
+        c.region = region(x, z, c.pesos, false);
+        double rug = 0, cresta = 0, wGarg = 0, wAlto = 0, wDunas = 0, wCienaga = 0, bosque = 0;
+        for (int k = 0; k < REGIONES; k++) {
+            double w = c.pesos[k];
+            if (w == 0) continue;
+            int t = relieve[k];
+            rug += w * RUGOSO[t];
+            cresta += w * CRESTA[t];
+            if (t == GARGANTAS) wGarg += w;
+            if (t == MESETA || t == MESETA_ALTA || t == OTERO) wAlto += w;
+            if (t == DUNAS) wDunas += w;
+            if (t == CIENAGA) wCienaga += w;
+            bosque += w * DatosContinente.REGIONES[k].bosque();
+        }
+        // los Dientes: montanas
+        if ((c.banderas & Mapa.DIENTES) != 0) {
+            rug = Math.max(rug, 6);
+            cresta = Math.max(cresta, 40);
+        }
+        c.bosque = bosque;
+        // el agua que hay sin los rios: el mar (todo lo que queda por debajo) y los lagos
+        int lago = Mapa.lago(c.banderas);
+        int w0 = MIN_Y;
+        if (lago > 0) {
+            DatosContinente.Lago L = DatosContinente.LAGOS[lago - 1];
+            if (hb < L.nivel() + 1) w0 = L.nivel();
+        }
+        if (hb < MAR + 1) w0 = Math.max(w0, MAR);
+        c.nivelAgua0 = w0;
+        // el detalle (menos cerca del agua: las orillas y los fondos, suaves)
+        double k = 1;
+        if (w0 > MIN_Y) k = 0.35 + 0.65 * suave(w0 - 1, w0 + 6, hb);
+        Lineas.Cerca rc = new Lineas.Cerca();
+        if (rios.cerca(x, z, rc)) {
+            c.rioD = rc.d;
+            c.rioAncho = rc.ancho;
+            c.rioNivel = rc.nivel;
+            k *= suave(rc.ancho / 2 - 2, rc.ancho / 2 + 28, rc.d);
+        }
+        k *= subidas(x, z);
+        double s = Math.min(sBase, 1.8);
+        double d = rug * rDet.fbm(x, z, 56, 3) + cresta * s * (rCr.crestas(x, z, 110, 3) - 0.42)
+                + 0.7 * rMic.en(x / 9.0, z / 9.0);
+        if (wDunas > 0) {
+            double u = (x * 0.8 + z * 0.6) / 70.0 + 1.5 * rDuna.en(x / 300.0, z / 300.0);
+            double duna = Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * u), 2);
+            d += wDunas * 7 * (duna - 0.4);
+        }
+        double h = hb + d * k;
+        // la cienaga, un poco mas baja que en el diseno: mas charcas
+        if (wCienaga > 0) h -= 0.7 * wCienaga;
+        // las terrazas: las gargantas enteras (paredes de escalones) y los cantiles de la meseta
+        if (wGarg > 0.02) {
+            double esc = 22;
+            double t = terraza(h + 4 * rTer.en(x / 60.0, z / 60.0), esc, 0.7);
+            h += (t - h) * Math.min(1, wGarg * 1.6) * k;
+        }
+        if (wAlto > 0.02 && sBase > 0.6) {
+            double f = suave(0.6, 1.4, sBase) * Math.min(1, wAlto * 2.2);
+            double esc = 15 + 5 * rTer.en(x / 400.0, z / 400.0);
+            double t = terraza(h + 5 * rTer.en(x / 45.0, z / 45.0), esc, 0.55);
+            h += (t - h) * f * k;
+        }
+        // el cauce de los rios (y sus orillas, que no dejan salir el agua)
+        c.cauce = false;
+        if (c.rioD < Double.MAX_VALUE) {
+            double mitad = c.rioAncho / 2;
+            if (c.rioD < mitad) {
+                double u = c.rioD / mitad;
+                double hondo = c.rioNivel - 2 - Math.min(6, 1 + c.rioAncho / 14) * Math.max(0, 1 - u * u);
+                if (hondo < h) h = hondo;
+                c.cauce = true;
+            } else if (c.rioD < mitad + 4 && w0 < c.rioNivel) {
+                h = Math.max(h, c.rioNivel + 1);
+            }
+        }
+        // la lava: el lago del crater y los rios de lava (cauces que bajan por la ladera)
+        c.lava = MIN_Y;
+        if ((c.banderas & Mapa.LAVA) != 0 || Math.abs(x - craterX) < 700 && Math.abs(z - craterZ) < 700) {
+            double dc = Math.hypot(x - craterX, z - craterZ);
+            double rad = 170 + 25 * rTer.en(x / 60.0, z / 60.0);
+            if (dc < rad) {
+                double fondo = nivelCrater - 2 - 6 * suave(rad, rad * 0.4, dc);
+                h = Math.min(h, fondo);
+                c.lava = nivelCrater;
+            }
+        }
+        if (c.lava == MIN_Y) {
+            Lineas.Cerca lc = new Lineas.Cerca();
+            if (lavas.cerca(x, z, lc) && lc.d < lc.ancho * 0.3 && lc.t > 0.08) {
+                double mitad = lc.ancho * 0.3;
+                h -= 2 + 2 * Math.max(0, 1 - (lc.d / mitad) * (lc.d / mitad));
+                c.lava = (int) Math.round(h) + 2;
+            }
+        }
+        c.alto = h;
+        c.yTop = Math.max(MIN_Y + 1, Math.min(MAX_Y - 2, (int) Math.round(h) - 1));
+        // el agua de esta columna
+        int agua = MIN_Y;
+        if (c.yTop + 1 < w0) agua = w0;
+        if (c.cauce && c.yTop + 1 < Math.round(c.rioNivel)) agua = Math.max(agua, (int) Math.round(c.rioNivel));
+        if (c.lava > MIN_Y) {
+            if (c.lava <= c.yTop + 1) c.lava = MIN_Y;
+            agua = MIN_Y;
+        }
+        c.agua = agua;
+    }
+
+    /** Escalones: de cada {@code esc} bloques, la parte {@code llano} casi llana y el resto, pared. */
+    static double terraza(double v, double esc, double llano) {
+        double k = Math.floor(v / esc), f = v / esc - k;
+        double g = f < llano ? f * (0.22 / llano) : 0.22 + (f - llano) / (1 - llano) * 0.78;
+        return (k + g) * esc;
+    }
+
+    /** 1 lejos de las subidas a la meseta; menos encima (las rampas, lisas). */
+    private double subidas(double x, double z) {
+        double k = 1;
+        for (DatosContinente.Subida s : DatosContinente.SUBIDAS) {
+            double vx = s.x1() - s.x0(), vz = s.z1() - s.z0();
+            double l2 = vx * vx + vz * vz;
+            double t = Math.max(0, Math.min(1, ((x - s.x0()) * vx + (z - s.z0()) * vz) / l2));
+            double d = Math.hypot(x - (s.x0() + t * vx), z - (s.z0() + t * vz));
+            k = Math.min(k, suave(s.ancho() * 0.35, s.ancho() * 0.9, d));
+        }
+        return k;
+    }
+
+    // ------------------------------------------------------------------ un chunk entero
+
+    /**
+     * Las 16 x 16 columnas del chunk (cx, cz), en {@code out[x + 16 * z]}: la altura (con un borde de un bloque para la
+     * pendiente) y lo que hay en cada una.
+     */
+    public void chunk(int cx, int cz, Columna[] out) {
+        int x0 = cx * 16, z0 = cz * 16;
+        // la altura del diseno con 2 de borde (para su pendiente), y la final con 1 (para la pendiente final)
+        double[] hb = new double[20 * 20];
+        for (int a = 0; a < 20; a++)
+            for (int b = 0; b < 20; b++) hb[a * 20 + b] = m.altura(x0 - 2 + b, z0 - 2 + a);
+        Columna[] g = new Columna[18 * 18];
+        for (int a = 0; a < 18; a++)
+            for (int b = 0; b < 18; b++) {
+                int i = (a + 1) * 20 + (b + 1);
+                double gx = (hb[i + 1] - hb[i - 1]) / 2, gz = (hb[i + 20] - hb[i - 20]) / 2;
+                Columna c;
+                if (a >= 1 && a <= 16 && b >= 1 && b <= 16) {
+                    c = out[(b - 1) + 16 * (a - 1)];
+                    if (c == null) c = out[(b - 1) + 16 * (a - 1)] = new Columna();
+                } else c = new Columna();
+                alturaDe(x0 - 1 + b, z0 - 1 + a, Math.sqrt(gx * gx + gz * gz), c);
+                g[a * 18 + b] = c;
+            }
+        for (int a = 1; a <= 16; a++)
+            for (int b = 1; b <= 16; b++) {
+                Columna c = g[a * 18 + b];
+                Columna e = g[a * 18 + b + 1], o = g[a * 18 + b - 1], s = g[(a + 1) * 18 + b], n = g[(a - 1) * 18 + b];
+                double gx = (e.alto - o.alto) / 2, gz = (s.alto - n.alto) / 2;
+                double pend = Math.sqrt(gx * gx + gz * gz);
+                int minVecino = Math.min(Math.min(e.yTop, o.yTop), Math.min(s.yTop, n.yTop));
+                materiales(c, pend, minVecino);
+            }
+    }
+
+    /** Una columna suelta (con su pendiente), para lo que pide una sola (la columna de las estructuras...). */
+    public Columna columna(int x, int z) {
+        Columna[] v = new Columna[5];
+        int[][] d = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int i = 0; i < 5; i++) {
+            v[i] = new Columna();
+            alturaDe(x + d[i][0], z + d[i][1], pendienteBase(x + d[i][0], z + d[i][1]), v[i]);
+        }
+        double gx = (v[1].alto - v[2].alto) / 2, gz = (v[3].alto - v[4].alto) / 2;
+        int minVecino = Math.min(Math.min(v[1].yTop, v[2].yTop), Math.min(v[3].yTop, v[4].yTop));
+        materiales(v[0], Math.sqrt(gx * gx + gz * gz), minVecino);
+        return v[0];
+    }
+
+    // ------------------------------------------------------------------ los materiales
+
+    /** hierba, hierba2 (manchas), suelo, roca, roca2 (manchas), arena (playa), fondo (bajo el agua). */
+    private int[] paleta(int r) {
+        if (r == iPrados) return new int[]{HIERBA_VERDE, HIERBA_PALIDA, TIERRA, ROCA_GRIS, ROCA_MUSGOSA, ARENA_PALIDA, GRAVA};
+        if (r == iHondaraiz) return new int[]{HIERBA_VERDE, MUSGO, TIERRA, ROCA_MUSGOSA, ROCA_GRIS, ARENA_GRIS, BARRO};
+        if (r == iEcos) return new int[]{HIERBA_PALIDA, HIERBA_MARCHITA, TIERRA, ROCA_GRIS, PEDREGAL, ARENA_GRIS, GRAVA};
+        if (r == iAurelia) return new int[]{HIERBA_VERDE, HIERBA_PALIDA, TIERRA, ROCA_CALIZA, ROCA_GRIS, ARENA_PALIDA, ARENA_PALIDA};
+        if (r == iSauceluto) return new int[]{HIERBA_VERDE, HIERBA_PANTANO, TIERRA, ROCA_CALIZA, ROCA_MUSGOSA, ARENA_GRIS, BARRO};
+        if (r == iCefiro) return new int[]{HIERBA_SALINA, HIERBA_PALIDA, ARENA_BLANCA, ROCA_MARINA, ROCA_GRIS, ARENA_BLANCA, ARENA_BLANCA};
+        if (r == iAltiplano) return new int[]{HIERBA_DORADA, HIERBA_PALIDA, TIERRA, ROCA_CALIZA, ROCA_ARENISCA, ARENA_PALIDA, GRAVA};
+        if (r == iCorazon) return new int[]{HIERBA_DORADA, HIERBA_DORADA, TIERRA, ROCA_CALIZA, ROCA_BLANCA, ARENA_PALIDA, GRAVA};
+        if (r == iLithar) return new int[]{HIERBA_PALIDA, PEDREGAL, GRAVA, ROCA_BLANCA, ROCA_GRIS, ARENA_PALIDA, GRAVA};
+        if (r == iFragua) return new int[]{CENIZA_VOLCANICA, ESCORIA, CENIZA_VOLCANICA, ESCORIA, ROCA_OSCURA, ARENA_NEGRA, ARENA_NEGRA};
+        if (r == iYermo) return new int[]{CENIZA, ARENA_NEGRA, CENIZA, ROCA_OSCURA, ESCORIA, ARENA_NEGRA, ARENA_NEGRA};
+        if (r == iFerrogris) return new int[]{HIERBA_MARCHITA, PEDREGAL, GRAVA, ROCA_FERROSA, ROCA_GRIS, ARENA_GRIS, GRAVA};
+        if (r == iCumbres) return new int[]{HIERBA_TUNDRA, PEDREGAL, GRAVA, ROCA_GRIS, ROCA_HELADA, ARENA_GRIS, GRAVA};
+        if (r == iEscarcha) return new int[]{HIERBA_NEVADA, HIERBA_TUNDRA, TIERRA_HELADA, ROCA_HELADA, ROCA_GRIS, ARENA_GRIS, GRAVA};
+        if (r == iParamo) return new int[]{HIERBA_ROJA, TIERRA_ROJA, TIERRA_ROJA, ROCA_CARMESI, ROCA_ARENISCA, ARENA_ROJA, TIERRA_ROJA};
+        if (r == iGargantas) return new int[]{ARCILLA_OCRE, HIERBA_MARCHITA, ARCILLA_OCRE, ESTRATO_OCRE, ESTRATO_ROJO, ARENA_ROJA, ARENA_ROJA};
+        if (r == iVael) return new int[]{HIERBA_PENUMBRA, MUSGO, TIERRA_UMBRIA, ROCA_UMBRIA, ROCA_MUSGOSA, ARENA_GRIS, BARRO};
+        if (r == iCienaga) return new int[]{HIERBA_PANTANO, LODO, BARRO, ROCA_MUSGOSA, ROCA_TOBA, BARRO, LODO};
+        if (r == iBrezales) return new int[]{HIERBA_BREZAL, TURBA, TIERRA, ROCA_LIQUEN, ROCA_GRIS, ARENA_GRIS, TURBA};
+        return new int[]{HIERBA_VERDE, HIERBA_PALIDA, TIERRA, ROCA_GRIS, ROCA_MUSGOSA, ARENA_PALIDA, GRAVA};
+    }
+
+    private static final int[] ESTRATOS_GARGANTAS = {ESTRATO_ROJO, ESTRATO_OCRE, ESTRATO_CREMA, ESTRATO_OCRE, ESTRATO_ROJO,
+            ESTRATO_CREMA, ESTRATO_ROJO, ESTRATO_OCRE};
+    private static final int[] ESTRATOS_MESETA = {ROCA_CALIZA, ESTRATO_CREMA, ROCA_CALIZA, ROCA_ARENISCA, ESTRATO_CREMA,
+            ESTRATO_OCRE, ROCA_CALIZA, ROCA_ARENISCA};
+
+    /** El estrato que toca a la altura y (bandas horizontales de 4 a 9 bloques). */
+    public int estrato(Columna c, int y) {
+        double v = y + c.estratoDesvio;
+        int banda = (int) Math.floor(v / 6.5);
+        int[] t = c.estratos == 1 ? ESTRATOS_GARGANTAS : ESTRATOS_MESETA;
+        return t[Math.floorMod(banda * 5 + (banda >> 3), t.length)];
+    }
+
+    /** Decide lo que hay en la columna (ya con su altura): la pendiente final y la cima mas baja de las de al lado. */
+    void materiales(Columna c, double pend, int minVecino) {
+        double x = c.x, z = c.z;
+        c.pendiente = pend;
+        int r = region(x, z, null, true);
+        c.region = r;
+        c.bioma = (c.banderas & Mapa.DIENTES) != 0 ? BIOMA_DIENTES : (c.costa < -40 ? BIOMA_MAR : r);
+        int[] p = paleta(r);
+        int yTop = c.yTop;
+        double alto = c.alto;
+        double par = rPar.fbm(x, z, 22, 2), par2 = rPar2.fbm(x, z, 70, 2);
+        boolean dientes = (c.banderas & Mapa.DIENTES) != 0;
+        c.encima = AIRE;
+        c.capas = 0;
+        c.helada = false;
+        c.estratos = 0;
+        c.estratoDesvio = 2.5 * rTer.en(x / 90.0, z / 90.0);
+        // lo de debajo: el fondo del mundo, la roca oscura y la roca gris
+        c.fondoHasta = MIN_Y + (azar(c.x, 0, c.z, 1) < 0.8 ? 1 : 0) + (azar(c.x, 1, c.z, 1) < 0.5 ? 1 : 0)
+                + (azar(c.x, 2, c.z, 1) < 0.2 ? 1 : 0);
+        c.yOscura = (int) Math.round(-6 + 5 * rRoca.en(x / 70.0, z / 70.0));
+        c.nucleo = ROCA_GRIS;
+        int grosor = 14 + (int) Math.round(10 * (0.5 + 0.5 * rRoca.en(x / 50.0 + 31, z / 50.0)));
+        int expuesto = yTop - minVecino;
+        int roca = (par2 > 0.35 && p[4] != p[3]) ? p[4] : p[3];
+        int arriba, suelo;
+        int hondo;
+        boolean bajoAgua = c.agua > yTop + 1;
+        boolean frio = r == iEscarcha || r == iCumbres || dientes || alto > 1150;
+        // la nieve: la linea de las nieves de cada region (con ruido)
+        double lineaNieve = 99999;
+        if (r == iCumbres || dientes) lineaNieve = 980;
+        else if (r == iFerrogris) lineaNieve = 960;
+        else if (r == iEscarcha) lineaNieve = 0;
+        else if (r == iLithar || r == iAltiplano || r == iGargantas || r == iParamo) lineaNieve = 1250;
+        if (r != iFragua) lineaNieve = Math.min(lineaNieve, 1350);
+        lineaNieve += 70 * rNieve.fbm(x, z, 300, 2);
+        if (bajoAgua) {
+            // el fondo: arena o grava (y el de cada region)
+            int prof = c.agua - (yTop + 1);
+            boolean mar = c.costa < 0 && c.nivelAgua0 == MAR;
+            if (mar) arriba = prof < 4 ? p[5] : (par > 0.15 ? GRAVA : (prof > 18 ? ARENA_GRIS : p[5]));
+            else if (c.cauce) arriba = par > 0.3 ? p[5] : (r == iCienaga ? LODO : GRAVA);
+            else arriba = prof < 3 ? (par > 0 ? p[5] : p[6]) : p[6];
+            if (r == iCienaga && !mar) arriba = par > 0.2 ? BARRO : LODO;
+            suelo = arriba == GRAVA || arriba == ARENA_GRIS ? arriba : (arriba == LODO ? BARRO : arriba);
+            hondo = 3 + (int) (2 * azar(c.x, 3, c.z, 2));
+            if (frio && c.agua > MAR + 40 || Mapa.lago(c.banderas) > 0
+                    && DatosContinente.LAGOS[Mapa.lago(c.banderas) - 1].helado()) c.helada = true;
+            c.orilla = prof <= 1;
+        } else {
+            boolean playa = false;
+            double wPlaya = 0;
+            if (c.costa < 90 && c.costa > -40 && yTop <= MAR + 2 + (int) (2 * par)) {
+                // los pesos de la costa: playa o acantilado
+                for (int k = 0; k < REGIONES; k++)
+                    if (c.pesos[k] > 0 && !DatosContinente.REGIONES[k].costa().equals("acantilado")) wPlaya += c.pesos[k];
+                playa = wPlaya > 0.35 || pend < 0.6;
+            }
+            boolean orillaLago = c.nivelAgua0 > MAR && yTop <= c.nivelAgua0 + 1;
+            boolean orillaRio = c.rioD < c.rioAncho / 2 + 3 + 3 * (par + 1) && yTop <= c.rioNivel + 2;
+            c.orilla = playa || orillaLago || orillaRio;
+            if (pend > 1.25 || expuesto > 6) {
+                // roca: las paredes y lo empinado
+                arriba = roca;
+                suelo = roca;
+                hondo = 1;
+                if (r == iCefiro && yTop < MAR + 50) arriba = suelo = ROCA_MARINA;
+            } else if (playa) {
+                arriba = p[5];
+                suelo = p[5];
+                hondo = 3 + (int) (2 * (par + 1));
+            } else if (orillaRio || orillaLago) {
+                arriba = par > 0.25 ? GRAVA : (r == iCienaga || r == iSauceluto || r == iHondaraiz ? BARRO : p[5]);
+                if (r == iEscarcha || frio) arriba = par > 0 ? GRAVA : TIERRA_HELADA;
+                suelo = arriba;
+                hondo = 3;
+            } else if (pend > 0.8) {
+                // ladera fuerte: piedras sueltas y algo de hierba
+                boolean piedra = par + 0.6 * (pend - 0.8) > 0.15;
+                arriba = piedra ? (par2 > 0.2 ? roca : PEDREGAL) : p[0];
+                suelo = piedra ? arriba : p[2];
+                hondo = piedra ? 2 : 3;
+            } else {
+                // la hierba de la region con manchas de la otra (el borde de cada mancha, salpicado)
+                double mancha = par2 + 0.12 * (azar(c.x, 7, c.z, 5) - 0.5);
+                arriba = mancha > 0.42 ? p[1] : p[0];
+                if (par > 0.66 && p[1] != p[0]) arriba = p[1];
+                suelo = p[2];
+                hondo = 3 + (int) Math.round(2 * (0.5 + 0.5 * par2) + (pend < 0.2 ? 1 : 0));
+            }
+            // casos de cada region
+            if (r == iFragua) {
+                double dc = Math.hypot(x - craterX, z - craterZ);
+                if (dc < 520 + 40 * par) {
+                    arriba = suelo = par > 0.42 ? OBSIDIANA : (par2 > 0.3 ? ROCA_LAVA : ESCORIA);
+                    hondo = 2;
+                } else if (pend <= 1.25 && expuesto <= 6) {
+                    arriba = par > 0.45 ? ESCORIA : CENIZA_VOLCANICA;
+                    suelo = CENIZA_VOLCANICA;
+                    if (pend < 0.5 && rCapa.en(x / 20.0, z / 20.0) > 0.2) {
+                        c.encima = CENIZA_CAPA;
+                        c.capas = 1 + (int) (2 * azar(c.x, 4, c.z, 3));
+                    }
+                }
+            } else if (r == iYermo && pend <= 1.25 && !playa) {
+                arriba = par2 > 0.45 ? ARENA_NEGRA : CENIZA;
+                suelo = CENIZA;
+                hondo = 6;
+            } else if (r == iGargantas && pend <= 1.25 && expuesto <= 6 && !c.orilla) {
+                arriba = par2 > 0.3 ? HIERBA_MARCHITA : (par > 0.35 ? ARENA_ROJA : ARCILLA_OCRE);
+                if (alto > 250 && par2 > 0.1) arriba = HIERBA_DORADA;
+            } else if (r == iParamo && arriba == HIERBA_ROJA && par > 0.55) {
+                arriba = TIERRA_ROJA;
+            } else if (r == iCienaga && arriba == HIERBA_PANTANO && par2 < -0.4) {
+                arriba = TURBA;
+            }
+            // los estratos: las paredes de las gargantas y los cantiles de la meseta
+            if (r == iGargantas && (pend > 0.9 || expuesto > 4)) c.estratos = 1;
+            else if ((r == iAltiplano || r == iLithar || r == iCorazon || (c.banderas & Mapa.CANTIL) != 0)
+                    && alto > 120 && (pend > 0.9 || expuesto > 4) && (c.banderas & Mapa.CANTIL) != 0) c.estratos = 2;
+            if (c.estratos != 0 && (arriba == roca || arriba == PEDREGAL)) arriba = estrato(c, yTop);
+            // la nieve
+            double sobre = alto - lineaNieve;
+            if (sobre > 0) {
+                if (pend > 1.25 || expuesto > 6) {
+                    arriba = r == iEscarcha ? ROCA_HELADA : (par > 0.2 ? ROCA_HELADA : roca);
+                    if (pend < 1.7 && sobre > 120) arriba = NEVIZA;
+                } else if (r == iEscarcha && sobre < 99999) {
+                    arriba = par2 > 0.25 ? NEVIZA : (par > 0.4 ? HIERBA_TUNDRA : HIERBA_NEVADA);
+                    suelo = TIERRA_HELADA;
+                } else {
+                    boolean glaciar = sobre > 160 && pend < 0.35 && rNieve.en(x / 140.0, z / 140.0) > 0.15;
+                    arriba = glaciar ? HIELO_GLACIAR : (sobre > 60 || par > -0.2 ? NIEVE : NEVIZA);
+                    suelo = glaciar ? HIELO_GLACIAR : (sobre > 60 ? NIEVE : TIERRA_HELADA);
+                    hondo = glaciar ? 7 : 3;
+                }
+            } else if (sobre > -60 && pend <= 1.25 && r != iEscarcha) {
+                // por debajo de la linea, unas capas de nieve sobre la hierba
+                double f = (sobre + 60) / 60.0;
+                if (azar(c.x, 5, c.z, 4) < f) {
+                    c.encima = NIEVE_CAPA;
+                    c.capas = 1 + (int) (f * 2.5 * azar(c.x, 6, c.z, 4));
+                }
+            }
+        }
+        c.arriba = arriba;
+        c.suelo = suelo;
+        c.hondo = Math.max(1, hondo);
+        c.roca = roca;
+        int bajo = yTop - c.hondo;
+        int hastaRoca = bajo - Math.max(grosor, expuesto + 4);
+        if (c.estratos != 0) hastaRoca = Math.min(hastaRoca, c.estratos == 1 ? 60 : 80);
+        c.rocaHasta = Math.max(hastaRoca, c.yOscura);
+    }
+
+    /** El material de la columna a la altura y. */
+    public int en(Columna c, int y) {
+        if (y > c.yTop) {
+            if (y < c.lava) return LAVA;
+            if (y < c.agua) return c.helada && y == c.agua - 1 ? HIELO : AGUA;
+            if (y == c.yTop + 1 && c.encima != AIRE && c.agua <= y) return c.encima;
+            return AIRE;
+        }
+        if (y <= c.fondoHasta) return ROCA_FONDO;
+        if (y == c.yTop) return c.arriba;
+        if (y > c.yTop - c.hondo) return c.suelo;
+        if (y > c.rocaHasta) return c.estratos != 0 ? estrato(c, y) : c.roca;
+        if (y < c.yOscura) return ROCA_OSCURA;
+        return c.nucleo;
+    }
+
+    /** Lo alto que llega algo en la columna (el suelo, el agua o la lava, lo que este mas arriba). */
+    public static int cima(Columna c) {
+        int y = c.yTop;
+        if (c.agua - 1 > y) y = c.agua - 1;
+        if (c.lava - 1 > y) y = c.lava - 1;
+        if (c.encima != AIRE && c.agua <= c.yTop + 1) y = Math.max(y, c.yTop + 1);
+        return y;
+    }
+
+    /** Para la pantalla de depurar (F3). */
+    public String describir(int x, int z) {
+        Columna c = columna(x, z);
+        return DatosContinente.REGIONES[c.region].nombre() + " | suelo " + (c.yTop + 1) + " (diseno " + Math.round(c.base)
+                + ") | pendiente " + String.format(java.util.Locale.ROOT, "%.2f", c.pendiente)
+                + (c.agua > MIN_Y ? " | agua " + c.agua : "") + (c.lava > MIN_Y ? " | lava " + c.lava : "")
+                + " | " + MATERIALES[c.arriba];
+    }
+}

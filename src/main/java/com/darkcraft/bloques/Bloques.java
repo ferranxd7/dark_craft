@@ -104,6 +104,10 @@ public final class Bloques {
     }
 
     private static BlockBehaviour.Properties props(CatalogoBloques.Material m) {
+        if (m.dureza() < 0)
+            // el fondo del mundo (parte 9a): no se rompe ni con explosiones, como la roca madre del juego
+            return BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido()).strength(-1.0F, 3600000.0F)
+                    .instrument(NoteBlockInstrument.BASEDRUM).isValidSpawn((st, l, p, t) -> false);
         BlockBehaviour.Properties p = luz(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido())
                 .strength(m.dureza(), m.pico() ? 6.0F : 3.0F), m);
         return m.pico() ? p.requiresCorrectToolForDrops().instrument(NoteBlockInstrument.BASEDRUM)

@@ -2417,6 +2417,9 @@ MATERIALES = [
     DOBLE("cama_roble", "Cama de roble", "Oak Bed", 1691, mapa="COLOR_RED", dureza=1.0),
     DOBLE("cama_negra", "Cama de madera negra", "Blackwood Bed", 1692, mapa="COLOR_BLUE", dureza=1.0),
     DOBLE("sarcofago", "Sarcófago", "Sarcophagus", 1693, mapa="SAND", sonido="STONE", herramienta="pickaxe", dureza=3.0),
+    # ---- parte 9a (el mapa): el fondo del mundo, que no se rompe (dureza -1: en Java, como la roca madre del juego)
+    M("roca_fondo", "Roca del abismo", "Abyssal Rock", t_roca("roca_oscura", base=0.32, poros=0.9, grietas=0.5),
+      formas="B", sonido="DEEPSLATE", mapa="COLOR_BLACK", semilla=1701, dureza=-1.0, variantes=4),
 ]
 for _m in MATERIALES:
     if _m["id"] in PIEDRAS_ARCO:
@@ -3612,9 +3615,17 @@ def textos():
             en["block.darkcraft." + bid] = NOMBRE_FORMA_EN[f].format(m["en"])
     es["itemGroup.darkcraft.bloques"] = "Dark Craft · Bloques"
     en["itemGroup.darkcraft.bloques"] = "Dark Craft · Blocks"
-    # los ficheros de idioma son solo de los bloques (los demas idiomas, si faltan, salen en ingles)
+    # los nombres de los bloques (los demas idiomas, si faltan, salen en ingles); lo que no es de los bloques (los biomas y
+    # el mundo, que los escribe tools/mapa/exportar.py) se queda como estaba
     for nombre, d in (("es_es", es), ("en_us", en)):
-        j(os.path.join(ASSETS, "lang", nombre + ".json"), dict(sorted(d.items())))
+        ruta = os.path.join(ASSETS, "lang", nombre + ".json")
+        otros = {}
+        if os.path.exists(ruta):
+            with open(ruta, encoding="utf-8") as f:
+                otros = {k: v for k, v in json.load(f).items()
+                         if not k.startswith(("block.darkcraft.", "item.darkcraft.", "itemGroup.darkcraft."))}
+        otros.update(d)
+        j(ruta, dict(sorted(otros.items())))
 
 
 def _opciones(m):

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/roca_fondo"
+      },
+      {
+        "model": "darkcraft:block/roca_fondo_2"
+      },
+      {
+        "model": "darkcraft:block/roca_fondo_3"
+      },
+      {
+        "model": "darkcraft:block/roca_fondo_4"
+      }
+    ]
+  }
+}

@@ -21,13 +21,19 @@ public final class CiTest {
         long t0 = System.currentTimeMillis();
         try (PrintWriter log = new PrintWriter(new File(out, "informe.txt"))) {
             ServerLevel lvl = server.overworld();
-            log.println("Dark Craft (empezado de cero: solo los bloques). Altura del mundo: " + lvl.getMinBuildHeight() + " .. "
+            log.println("Dark Craft (empezado de cero: los bloques y el mapa). Altura del mundo: " + lvl.getMinBuildHeight() + " .. "
                     + lvl.getMaxBuildHeight());
             try {
                 bloques8b(server, lvl, log);
             } catch (Throwable t) {
                 log.println("Bloques 8b: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] bloques 8b", t);
+            }
+            try {
+                mapa9a(lvl, log, out);
+            } catch (Throwable t) {
+                log.println("Mapa 9a: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] mapa 9a", t);
             }
             log.println("Tiempo total: " + (System.currentTimeMillis() - t0) / 1000 + " s");
             log.println("OK");
@@ -36,6 +42,80 @@ public final class CiTest {
         } finally {
             server.halt(false);
         }
+    }
+
+    /** Sitios de cada region para la prueba del terreno (parte 9a). */
+    private static final Object[][] SITIOS = {
+            {"prados", -7000, 7000}, {"hondaraiz", 100, 9900}, {"ecos", -4700, 2500}, {"aurelia", -7600, -400},
+            {"sauceluto", -8900, -4600}, {"cefiro", -10200, 3500}, {"altiplano", -1400, -2600}, {"corazon", 600, -1800},
+            {"lithar", -3900, -4400}, {"fragua", -6000, -7600}, {"yermo", -9400, -7800}, {"ferrogris", -1000, -6000},
+            {"cumbres", 2600, -7400}, {"escarcha", 7800, -8800}, {"paramo", 6600, 1800}, {"gargantas", 7600, -3600},
+            {"vael", 3800, -1400}, {"cienaga", 7400, 6800}, {"brezales", 1800, 5400}, {"dientes", 0, -11300},
+    };
+
+    /**
+     * El terreno (fase 2, parte 9a): que el mundo sea el continente, lo que tarda en hacerse un chunk de cada region y que no
+     * haya ningun bloque de Minecraft (salvo el aire, el agua y la lava); lo de arriba de cada sitio comparado con el
+     * generador; y el dibujo del continente entero ({@code mapa_terreno.png}) y de unos trozos bloque a bloque.
+     */
+    private static void mapa9a(ServerLevel lvl, PrintWriter log, File out) throws Exception {
+        net.minecraft.world.level.chunk.ChunkGenerator gen = lvl.getChunkSource().getGenerator();
+        log.println("Mapa 9a: generador " + gen.getClass().getSimpleName() + " (biomas " + gen.getBiomeSource().getClass().getSimpleName()
+                + "), mundo de " + lvl.getMinBuildHeight() + " a " + (lvl.getMaxBuildHeight() - 1) + ", aparicion "
+                + lvl.getSharedSpawnPos().toShortString() + ", borde " + (int) lvl.getWorldBorder().getSize());
+        if (!(gen instanceof com.darkcraft.mapa.GeneradorContinente)) {
+            log.println("Mapa 9a: ERROR el mundo no es el continente");
+            return;
+        }
+        java.util.Map<String, Integer> deMinecraft = new java.util.TreeMap<>();
+        java.util.Map<String, Integer> biomas = new java.util.TreeMap<>();
+        long t0 = System.nanoTime();
+        int chunks = 0;
+        for (Object[] s : SITIOS) {
+            int x = (Integer) s[1], z = (Integer) s[2];
+            for (int dx = 0; dx < 2; dx++)
+                for (int dz = 0; dz < 2; dz++) {
+                    net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk((x >> 4) + dx, (z >> 4) + dz);
+                    chunks++;
+                    for (net.minecraft.world.level.chunk.LevelChunkSection sec : ch.getSections()) {
+                        if (sec.hasOnlyAir()) continue;
+                        sec.getStates().count((st, n) -> {
+                            net.minecraft.world.level.block.Block b = st.getBlock();
+                            if (b == net.minecraft.world.level.block.Blocks.AIR || b == net.minecraft.world.level.block.Blocks.WATER
+                                    || b == net.minecraft.world.level.block.Blocks.LAVA) return;
+                            net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b);
+                            if (!id.getNamespace().equals(DarkCraftMod.MODID)) deMinecraft.merge(id.toString(), n, Integer::sum);
+                        });
+                    }
+                }
+        }
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        log.println("Mapa 9a: " + chunks + " chunks de " + SITIOS.length + " sitios en " + ms + " ms (" + (ms / Math.max(1, chunks))
+                + " ms cada uno, con los de alrededor); bloques de Minecraft (sin aire, agua ni lava): "
+                + (deMinecraft.isEmpty() ? "0" : deMinecraft.toString()));
+        com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
+        int malos = 0;
+        for (Object[] s : SITIOS) {
+            int x = (Integer) s[1], z = (Integer) s[2];
+            com.darkcraft.mapa.Terreno.Columna c = T.columna(x, z);
+            int arriba = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+            net.minecraft.world.level.block.state.BlockState st = lvl.getBlockState(new net.minecraft.core.BlockPos(x, arriba, z));
+            String bioma = lvl.getBiome(new net.minecraft.core.BlockPos(x, arriba + 1, z)).unwrapKey().map(k -> k.location().getPath()).orElse("?");
+            biomas.merge(bioma, 1, Integer::sum);
+            boolean bien = arriba == c.yTop;
+            if (!bien) malos++;
+            log.println("  " + s[0] + " (" + x + ", " + z + "): " + T.describir(x, z) + " | en el mundo: suelo " + (arriba + 1) + " "
+                    + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath() + ", bioma " + bioma
+                    + (bien ? "" : "  <-- NO CASA"));
+        }
+        log.println("Mapa 9a: sitios que no casan con el generador: " + malos + "; biomas " + biomas);
+        t0 = System.nanoTime();
+        com.darkcraft.mapa.DibujoMapa D = new com.darkcraft.mapa.DibujoMapa(T, null);
+        javax.imageio.ImageIO.write(D.general(0.05), "png", new File(out, "mapa_terreno.png"));
+        int[][] trozos = {{-7900, 7300}, {-4300, 600}, {7300, -3900}, {2300, -7700}, {-6300, -7900}, {7100, 6500}};
+        for (int i = 0; i < trozos.length; i++)
+            javax.imageio.ImageIO.write(D.trozo(trozos[i][0], trozos[i][1], 512), "png", new File(out, "mapa_trozo_" + (i + 1) + ".png"));
+        log.println("Mapa 9a: dibujos (mapa_terreno.png y " + trozos.length + " trozos) en " + (System.nanoTime() - t0) / 1_000_000 + " ms");
     }
 
     private static void bloques8b(MinecraftServer server, ServerLevel m, PrintWriter log) {

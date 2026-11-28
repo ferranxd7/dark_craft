@@ -1,0 +1,21 @@
+{
+  "has_precipitation": true,
+  "temperature": -0.8,
+  "downfall": 0.7,
+  "effects": {
+    "sky_color": 11057352,
+    "fog_color": 13687008,
+    "water_color": 5270144,
+    "water_fog_color": 1581616,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": []
+}

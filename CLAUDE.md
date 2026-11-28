@@ -34,7 +34,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **437 materiales, 778 bloques**, con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **438 materiales, 779 bloques** (con el fondo del mundo, `roca_fondo`), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -496,7 +496,34 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   `python3 tools/mapa/vista.py --salida vistas.jpg` dibuja vistas en perspectiva (voxel space: relieve, niebla, cielo y
   el arbol como dibujo a su distancia). El dibujo se le enseno al usuario el 28-11-2026 para que lo apruebe (`PLAN.md`);
   el dibujo y las vistas estan en `docs/mapa/` (para darle el enlace de descarga: se vuelven a sacar con los scripts).
-- Lo siguiente: el generador del terreno (lee los mapas que saque `continente.py`), solo terreno hasta que lo apruebe.
+- **El generador del terreno (parte 9a)**: el mundo por defecto (`data/minecraft/worldgen/world_preset/normal.json`, el
+  unico en la pantalla de crear un mundo: "Tierras Veladas") es el continente: tipo de dimension
+  `darkcraft:tierras_veladas` (de -64 a 2.031, nubes a 600: `client/mapa/EfectosTierras`), generador
+  `darkcraft:continente` (`mapa/GeneradorContinente`) y biomas `darkcraft:regiones` (`mapa/FuenteRegiones`: uno por region,
+  `mar` y `dientes`, con el color de su cielo, niebla y agua). `python3 tools/mapa/exportar.py` saca de `continente.py` (con
+  `cauces=False`: el cauce lo talla el juego) los mapas (`src/main/resources/darkcraft/mapa/continente.bin`, 4 MB: la altura
+  cada 10 bloques, banderas, costa, el desvio de los bordes y los rios y la lava como lineas), `mapa/DatosContinente.java`,
+  los biomas (`CLIMA`), el tipo de dimension, el mundo y sus nombres (en los ficheros de idioma sin tocar los de los
+  bloques; `bloques.py` tampoco toca los suyos). **No tocar a mano nada de eso.**
+- **El terreno bloque a bloque** (`mapa/Terreno`, solo Java: se prueba fuera del juego): la altura del diseno (cubica) +
+  el detalle de cada relieve (`RUGOSO`, `CRESTA` por la pendiente, dunas, la cienaga algo mas baja) + terrazas (las
+  gargantas enteras, de 22; los cantiles de la meseta, de ~15) + el cauce de los rios (`Lineas`: el tramo mas cercano; con
+  orillas que no dejan salir el agua) + la lava (el lago del crater y los rios de lava). Lo de cada columna: la hierba de la
+  region (`paleta`) con manchas de la otra, la roca en lo empinado (pendiente > 1,25 o pared de mas de 6), playas, orillas
+  de grava, la nieve por encima de la linea de cada region (glaciares en lo llano y alto), estratos en las paredes, debajo
+  la roca de la region, la gris y la oscura, y el fondo (`roca_fondo`, que no se rompe). Las secciones todas de la misma
+  roca se ponen de una vez. Agua: el mar hasta 63 en todo lo que queda por debajo (tambien las charcas), los lagos a su
+  nivel y los rios al suyo. Sin estructuras ni cuevas de Minecraft. Al crear el mundo: aparicion al principio del primer
+  camino (Prados de Velmora) y el borde a 24.000. La nieve y el hielo que pone el tiempo se cambian por los nuestros.
+- **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
+  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa}.java
+  tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo ...` (desde la raiz);
+  las alturas se ven en perspectiva con `python3 tools/mapa/vista_juego.py`.
+- Pruebas: servidor, `Mapa 9a: ...` (el generador, la aparicion, el borde, lo que tarda un chunk de cada region, que no
+  haya ningun bloque de Minecraft salvo aire, agua y lava, lo de arriba de cada sitio comparado con el generador) y los
+  dibujos `vanilla_mapa_terreno.png` y `vanilla_mapa_trozo_N.png`; cliente, el muestrario de los bloques ahora en el mar al
+  sur de Hondaraiz (-1500, 250, 11800) y despues `cliente_mapaNN_<sitio>` desde 23 miradores (vista a 12 chunks) y dos con
+  el shader.
 
 ## Compilar, probar y publicar
 

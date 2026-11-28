@@ -9,8 +9,9 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 
 /**
- * Dark Craft, empezado de cero el 28-11-2026: de momento solo los bloques propios ({@link com.darkcraft.bloques.Bloques},
- * con su pestana del creativo). El mapa, las casas, los personajes y lo demas se iran haciendo por partes.
+ * Dark Craft, empezado de cero el 28-11-2026: los bloques propios ({@link com.darkcraft.bloques.Bloques}, con su pestana del
+ * creativo) y el mapa (fase 2: {@link com.darkcraft.mapa.RegistroMapa}, el continente de las Tierras Veladas). Las casas,
+ * los personajes y lo demas se iran haciendo por partes.
  */
 @Mod(DarkCraftMod.MODID)
 public final class DarkCraftMod {
@@ -20,6 +21,7 @@ public final class DarkCraftMod {
     public DarkCraftMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         com.darkcraft.bloques.Bloques.registrar(modBus);
+        com.darkcraft.mapa.RegistroMapa.registrar(modBus);
         MinecraftForge.EVENT_BUS.addListener(DarkCraftMod::alArrancarServidor);
     }
 

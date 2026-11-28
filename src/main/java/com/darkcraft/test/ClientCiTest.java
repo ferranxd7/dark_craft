@@ -125,6 +125,7 @@ public final class ClientCiTest {
         next = 0;
         int fin = bloques8b(20);
         base = 0;
+        fin = mapa9a(fin + 20);
         atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
     }
 
@@ -184,6 +185,120 @@ public final class ClientCiTest {
         mc.stop();
     }
 
+    // ------------------------------------------------------------------ el terreno (fase 2, parte 9a)
+
+    /** Un sitio desde el que mirar: la camara (x, z, alto: sobre el suelo si es menor de 1000), a donde mira y lo que baja la vista. */
+    private record Mirador(String nombre, double x, double z, double alto, double mx, double mz, float abajo) {}
+
+    private static final Mirador[] MIRADORES = {
+            new Mirador("prados_inicio", Double.NaN, 0, 1.6, 0, 0, 4f),
+            new Mirador("prados_alto", -6500, 6300, 70, -3000, 3000, 12f),
+            new Mirador("lago_aurelia", -7300, 1900, 30, -7300, -1500, 8f),
+            new Mirador("cantil_ecos", -4800, 2700, 6, -3300, 500, -4f),
+            new Mirador("subida_ecos", -3900, 1200, 3, -3300, 500, -6f),
+            new Mirador("cascada_orvanne", -5400, -1500, 25, -4600, -2200, -8f),
+            new Mirador("altiplano", -1800, -2000, 4, 600, -1800, 0f),
+            new Mirador("corazon_aureo", 1700, -700, 8, 600, -1800, 2f),
+            new Mirador("lithar", -3500, -4000, 4, -3900, -4600, 2f),
+            new Mirador("monte_fragua", -8800, -8600, 8, -6000, -7600, -10f),
+            new Mirador("crater", -6000, -7200, 160, -6000, -7600, 40f),
+            new Mirador("ferrogris", -1200, -5600, 4, 1000, -8000, -12f),
+            new Mirador("cumbres", 2200, -5800, 1750, 2600, -8400, 12f),
+            new Mirador("escarcha", 7600, -7700, 6, 7700, -8800, 4f),
+            new Mirador("paramo", 5600, 2400, 5, 8000, 1000, 2f),
+            new Mirador("gargantas", 7200, -3200, 90, 7800, -3800, 30f),
+            new Mirador("vael", 3500, -1000, 4, 4200, -2000, 0f),
+            new Mirador("cienaga", 7000, 6400, 4, 7800, 7200, 4f),
+            new Mirador("brezales", 1500, 5000, 5, 2300, 6000, 2f),
+            new Mirador("hondaraiz", -300, 9400, 5, 300, 10300, 2f),
+            new Mirador("agujas_cefiro", -9400, 3900, 40, -10600, 3300, 0f),
+            new Mirador("sauceluto", -8700, -3200, 6, -8800, -5000, 2f),
+            new Mirador("dientes", 1500, -8400, 1900, 1500, -11500, 4f),
+    };
+
+    /**
+     * El terreno (parte 9a): en cada mirador (de dia, sin la mano ni la barra) se espera a que se cargue el terreno de alrededor
+     * y se saca {@code cliente_mapa<NN>_<nombre>}; antes y despues se ve cuanto hay a la vista. Con la vista a 12 chunks (sin la
+     * lejania de Distant Horizons).
+     */
+    private static int mapa9a(int t0) {
+        int t = t0;
+        atTicks(t, "Mapa 9a: el terreno de las Tierras Veladas", m -> {
+            m.options.renderDistance().set(12);
+            m.options.hideGui = true;
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(5000);
+                log("  mapa 9a: generador " + lvl.getChunkSource().getGenerator().getClass().getSimpleName() + ", mundo de "
+                        + lvl.getMinBuildHeight() + " a " + (lvl.getMaxBuildHeight() - 1) + ", aparicion "
+                        + lvl.getSharedSpawnPos().toShortString() + ", borde " + (int) lvl.getWorldBorder().getSize());
+            });
+        });
+        t += 10;
+        for (int i = 0; i < MIRADORES.length; i++) {
+            final Mirador v = MIRADORES[i];
+            final int n = i + 1;
+            atTicks(t, "Mapa 9a: " + v.nombre(), m -> server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
+                double x = v.x(), z = v.z(), y;
+                float yaw;
+                if (Double.isNaN(x)) {
+                    float[] mirada = {0};
+                    BlockPos p = com.darkcraft.mapa.RegistroMapa.aparicion(mirada);
+                    x = p.getX() + 0.5;
+                    z = p.getZ() + 0.5;
+                    y = p.getY() + v.alto();
+                    yaw = mirada[0];
+                } else {
+                    com.darkcraft.mapa.Terreno.Columna c = T.columna((int) Math.floor(x), (int) Math.floor(z));
+                    y = v.alto() >= 1000 ? v.alto() : com.darkcraft.mapa.Terreno.cima(c) + 1 + v.alto();
+                    yaw = (float) Math.toDegrees(Math.atan2(-(v.mx() - x), v.mz() - z));
+                }
+                sp.setInvisible(true);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.teleportTo(lvl, x, y, z, yaw, v.abajo());
+                log("  mapa 9a: " + v.nombre() + " en " + (int) x + "," + (int) y + "," + (int) z + ": " + T.describir((int) x, (int) z));
+            }));
+            atTicks(t + 560, "captura: el terreno, " + v.nombre(), m -> {
+                log("  mapa 9a: a la vista " + m.levelRenderer.getChunkStatistics());
+                shot(m, String.format(java.util.Locale.ROOT, "cliente_mapa%02d_%s", n, v.nombre()));
+            });
+            t += 570;
+        }
+        // con el shader (Complementary, el que pone el instalador): el principio y el cantil
+        if (Lejania.hayOculus()) {
+            atTicks(t, "Mapa 9a: con shaders", m -> log("  mapa 9a: " + Lejania.shaders(true)));
+            t += 20;
+            for (int i : new int[]{0, 3}) {
+                final Mirador v = MIRADORES[i];
+                atTicks(t, "Mapa 9a (shaders): " + v.nombre(), m -> server(m, sp -> {
+                    double x = v.x(), z = v.z(), y;
+                    float yaw;
+                    if (Double.isNaN(x)) {
+                        float[] mirada = {0};
+                        BlockPos p = com.darkcraft.mapa.RegistroMapa.aparicion(mirada);
+                        x = p.getX() + 0.5;
+                        z = p.getZ() + 0.5;
+                        y = p.getY() + v.alto();
+                        yaw = mirada[0];
+                    } else {
+                        com.darkcraft.mapa.Terreno.Columna c = com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(x), (int) Math.floor(z));
+                        y = com.darkcraft.mapa.Terreno.cima(c) + 1 + v.alto();
+                        yaw = (float) Math.toDegrees(Math.atan2(-(v.mx() - x), v.mz() - z));
+                    }
+                    sp.teleportTo(sp.serverLevel(), x, y, z, yaw, v.abajo());
+                }));
+                atTicks(t + 700, "captura: con shaders, " + v.nombre(), m -> shot(m, "cliente_mapa_shader_" + v.nombre()));
+                t += 710;
+            }
+            atTicks(t, "Mapa 9a: sin shaders otra vez", m -> log("  mapa 9a: " + Lejania.shaders(false)));
+            t += 20;
+        }
+        return t;
+    }
+
     // ------------------------------------------------------------------ los bloques nuevos (parte 8b)
 
     private static int mx, my, mz, arbolesX;
@@ -208,11 +323,13 @@ public final class ClientCiTest {
               try {
                 sp.setGameMode(GameType.CREATIVE);
                 ServerLevel lvl = sp.serverLevel();
-                mx = 1000;
+                // en el mar, al sur de la peninsula de Hondaraiz (el mundo es el continente desde la parte 9a)
+                mx = -1500;
                 my = 250;
-                mz = 1000;
+                mz = 11800;
                 lvl.setDayTime(6000);
-                lvl.setWeatherParameters(6000, 0, false, false);
+                lvl.setWeatherParameters(1000000, 0, false, false);   // (con 6000 llovia en las capturas de noche)
+                lvl.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
                 sp.setInvisible(true);
                 sp.getAbilities().flying = true;
                 sp.onUpdateAbilities();

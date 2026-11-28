@@ -264,8 +264,10 @@ class Ruidos:
 # ------------------------------------------------------------------ el continente
 
 class Continente:
-    def __init__(self, n=1200):
+    def __init__(self, n=1200, cauces=True):
+        """cauces=False: sin tallar el cauce de los rios (para el generador del juego, que lo talla bloque a bloque)."""
         self.n = n
+        self.cauces = cauces
         self.esc = LADO / n
         c = ((np.arange(n) + 0.5) * self.esc - LADO / 2).astype(np.float32)
         self.X, self.Z = np.meshgrid(c, c)
@@ -295,8 +297,10 @@ class Continente:
 
     # -------------------------------------------------------------- las regiones
     def _regiones(self):
-        wx = self.X + 700 * self.R.fbm(21, 3200, 4)
-        wz = self.Z + 700 * self.R.fbm(22, 3200, 4)
+        self.desvio_x = 700 * self.R.fbm(21, 3200, 4)        # el desvio de los bordes (lo usa tambien el juego)
+        self.desvio_z = 700 * self.R.fbm(22, 3200, 4)
+        wx = self.X + self.desvio_x
+        wz = self.Z + self.desvio_z
         P = np.empty((len(REGIONES), self.n, self.n), np.float32)
         for k, reg in enumerate(REGIONES):
             s = np.full((self.n, self.n), 1e9, np.float32)
@@ -448,6 +452,7 @@ class Continente:
         self.lago = np.zeros((n, n), bool)
         self.helado = np.zeros((n, n), bool)
         self.lagos_nivel = {}
+        self.lagos_sd = []                 # la distancia a la orilla de cada lago (en bloques, + dentro)
         self.nivel_agua = np.full((n, n), -1e9, np.float32)
         for k, lg in enumerate(LAGOS):
             if "contorno" in lg:
@@ -466,6 +471,7 @@ class Continente:
                 r = np.sqrt(u * u + v * v) + 0.18 * self.R.fbm(310 + k, max(rx, rz) * 0.9, 3)
                 sd = (1 - r) * min(rx, rz)
             dentro = sd > 0
+            self.lagos_sd.append(sd.astype(np.float32))
             nivel = lg.get("nivel") or float(np.percentile(h[(sd < 0) & (sd > -160)], 15)) - 1
             self.lagos_nivel[lg["nombre"]] = nivel
             fondo = nivel - 4 - np.clip(sd * 0.05, 0, 45)
@@ -523,7 +529,8 @@ class Continente:
             orilla = L + 1 + np.clip(dist - w / 2, 0, None) * 0.3
             f = smooth(w / 2 + 1300, w / 2 + 120, dist)
             h = h * (1 - f) + np.minimum(h, orilla) * f
-            h = np.where(cauce, np.minimum(h, hondo), h)
+            if self.cauces:
+                h = np.where(cauce, np.minimum(h, hondo), h)
             self.rio |= cauce
             self.nivel_rio = np.where(cauce, np.maximum(self.nivel_rio, L), self.nivel_rio)
         # las subidas a la meseta: rampas de pendiente pareja
@@ -565,8 +572,10 @@ class Continente:
         self.lava = np.zeros((n, n), bool)
         sx, sz, _ = next(r for r in REGIONES if r["id"] == "fragua")["semillas"][0]
         self.lava |= np.hypot(self.X - sx, self.Z - sz) < 300 + 40 * self.N["fino"]
+        self.lavas = []                    # los rios de lava: (puntos, ancho en cada punto)
         for k, pts in enumerate(LAVA):
             q, t = meandros(pts, (60, 20), 900 + k)
+            self.lavas.append((q, 60 + (20 - 60) * t))
             mm = np.zeros((n, n), bool)
             ix = np.clip(((q[:, 0] + LADO / 2) / self.esc).astype(int), 0, n - 1)
             iz = np.clip(((q[:, 1] + LADO / 2) / self.esc).astype(int), 0, n - 1)

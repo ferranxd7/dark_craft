@@ -1,0 +1,293 @@
+"""Del diseno del continente (`continente.py`) a lo que lee el juego (fase 2, parte 9a).
+
+    python3 tools/mapa/exportar.py
+
+Escribe:
+- `src/main/resources/darkcraft/mapa/continente.bin`: los mapas del generador del terreno (gzip; ver `escribir_mapas`):
+  la altura de cada sitio cada 10 bloques (sin el cauce de los rios: lo talla el juego bloque a bloque), lo que es tierra,
+  los Dientes, los cantiles, los lagos, la distancia a la costa, el desvio de los bordes de las regiones (cada 40 bloques)
+  y, como lineas, los rios (con su ancho y el nivel del agua en cada punto) y los rios de lava;
+- `src/main/java/com/darkcraft/mapa/DatosContinente.java`: las regiones (sus semillas, relieve, costa...), los lagos y
+  lo demas que es pequeno;
+- los biomas (uno por region, el mar y los Dientes: el color del cielo, de la niebla y del agua, si llueve o nieva), el tipo
+  de dimension (de -64 a 2.031), el mundo por defecto (`minecraft:normal` = las Tierras Veladas) y sus nombres.
+No tocar a mano nada de eso: se cambia el diseno (o esto) y se vuelve a pasar.
+"""
+import gzip
+import json
+import os
+import struct
+import sys
+
+import numpy as np
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+import continente as C  # noqa: E402
+
+RAIZ = os.path.normpath(os.path.join(AQUI, "..", ".."))
+RES = os.path.join(RAIZ, "src", "main", "resources")
+BIN = os.path.join(RES, "darkcraft", "mapa", "continente.bin")
+JAVA = os.path.join(RAIZ, "src", "main", "java", "com", "darkcraft", "mapa", "DatosContinente.java")
+DATA = os.path.join(RES, "data")
+LANG = os.path.join(RES, "assets", "darkcraft", "lang")
+
+N = 2400          # 10 bloques por pixel
+NW = 600          # el desvio de los bordes: 40 bloques por pixel (es suave)
+ALTO_MIN, ALTO = -64, 2096      # el mundo: de -64 a 2.031
+
+# El cielo de cada region (parte 9a: el color del cielo, de la niebla y del agua que llegan a cualquier shader; ver
+# PLAN.md, "Los cielos de cada region"): cielo, niebla, niebla bajo el agua, temperatura (por debajo de 0,15 nieva),
+# cuanto llueve y si llueve (o nieva) alguna vez.
+CLIMA = {
+    "prados":    dict(cielo=0x8fb4e0, niebla=0xe6d4ae, agua_niebla=0x0e1a22, temp=0.7, lluvia=0.5),
+    "hondaraiz": dict(cielo=0x7fa0b4, niebla=0x9cb496, agua_niebla=0x0b1612, temp=0.6, lluvia=0.9),
+    "ecos":      dict(cielo=0xa6b0b8, niebla=0xc8c8c0, agua_niebla=0x10161c, temp=0.6, lluvia=0.4),
+    "aurelia":   dict(cielo=0x7fb0e8, niebla=0xb8d0e8, agua_niebla=0x0c1c2a, temp=0.7, lluvia=0.6),
+    "sauceluto": dict(cielo=0x9aa8b0, niebla=0xb0b8b8, agua_niebla=0x0e181c, temp=0.6, lluvia=0.9),
+    "cefiro":    dict(cielo=0x9cc4e4, niebla=0xdeeaf0, agua_niebla=0x12202a, temp=0.6, lluvia=0.7),
+    "altiplano": dict(cielo=0x8ab0e0, niebla=0xeed6a0, agua_niebla=0x10181c, temp=0.55, lluvia=0.3),
+    "corazon":   dict(cielo=0xa8c0e0, niebla=0xffdf9e, agua_niebla=0x181c14, temp=0.8, lluvia=0.0, llueve=False),
+    "lithar":    dict(cielo=0xb0c0d0, niebla=0xd8dce0, agua_niebla=0x141820, temp=0.4, lluvia=0.1),
+    "fragua":    dict(cielo=0x6a4a44, niebla=0x8a5040, agua_niebla=0x140c0c, temp=1.2, lluvia=0.0, llueve=False),
+    "yermo":     dict(cielo=0x9a948c, niebla=0xa8a098, agua_niebla=0x121414, temp=1.0, lluvia=0.0, llueve=False),
+    "ferrogris": dict(cielo=0x8a96a4, niebla=0xa0a8b0, agua_niebla=0x10141a, temp=0.3, lluvia=0.5),
+    "cumbres":   dict(cielo=0xb4cce8, niebla=0xe8f0f8, agua_niebla=0x182230, temp=-0.3, lluvia=0.8),
+    "escarcha":  dict(cielo=0x90b8e8, niebla=0xc8dcf0, agua_niebla=0x162230, temp=-0.5, lluvia=0.5),
+    "paramo":    dict(cielo=0x9a5a50, niebla=0xb06850, agua_niebla=0x1c0c0a, temp=0.9, lluvia=0.6),
+    "gargantas": dict(cielo=0x8cb4e0, niebla=0xe0c090, agua_niebla=0x161c12, temp=1.1, lluvia=0.1),
+    "vael":      dict(cielo=0x5a4a8a, niebla=0x6a5a90, agua_niebla=0x0c0c1c, temp=0.5, lluvia=0.4),
+    "cienaga":   dict(cielo=0x8a9478, niebla=0x9aa080, agua_niebla=0x101808, temp=0.9, lluvia=0.95),
+    "brezales":  dict(cielo=0x9a90a8, niebla=0xb8a8b8, agua_niebla=0x12121a, temp=0.5, lluvia=0.7),
+}
+# los dos biomas que no son regiones: el mar y los Dientes del Mundo
+MAR = dict(id="mar", nombre="Mar de la Bruma", en="Sea of Mist", agua=0x2f4a5e,
+           cielo=0x8aa8c8, niebla=0xb0c0c8, agua_niebla=0x0a141c, temp=0.6, lluvia=0.6)
+DIENTES = dict(id="dientes", nombre="Los Dientes del Mundo", en="The Teeth of the World", agua=0x506a80,
+               cielo=0xa8b8c8, niebla=0xd0d8e0, agua_niebla=0x182230, temp=-0.8, lluvia=0.7)
+
+
+def _j(ruta, d):
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    with open(ruta, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def _delta16(a):
+    """Cada fila, como diferencias con el de su izquierda (uint16 con vuelta): asi se comprime mucho mejor."""
+    a = a.astype(np.int64)
+    d = np.diff(a, axis=1, prepend=0)
+    return (d % 65536).astype(">u2")
+
+
+def escribir_mapas(c):
+    """El fichero de los mapas (todo big-endian, dentro de un gzip):
+    "DCMAPA01", int n, int lado, int nw,
+    altura   n*n uint16: (h + 64) * 16, por filas (z) y en cada fila como diferencias (ver _delta16),
+    banderas n*n uint8: 1 tierra, 2 Dientes, 4 cantil, 8 lava, 16*k el lago k (1..7, con 30 bloques de orilla), 128 rio,
+    costa    n*n int8: la distancia a la costa / 8 (+ en tierra),
+    desvio_x, desvio_z  nw*nw int16: el desvio de los bordes de las regiones * 8 (como diferencias),
+    int rios; por rio: UTF nombre, int puntos, float[] x, z, ancho, nivel,
+    int lavas; por lava: int puntos, float[] x, z, ancho.
+    """
+    n = c.n
+    alt = np.clip(np.round((c.altura - ALTO_MIN) * 16), 0, 65535).astype(np.int64)
+    fl = np.zeros((n, n), np.uint8)
+    fl |= c.tierra.astype(np.uint8)
+    fl |= c.dientes.astype(np.uint8) * 2
+    fl |= c.cantil.astype(np.uint8) * 4
+    fl |= c.lava.astype(np.uint8) * 8
+    for k, sd in enumerate(c.lagos_sd):
+        m = sd > -30
+        fl[m] = (fl[m] & 0x8F) | np.uint8((k + 1) << 4)
+    fl |= c.rio.astype(np.uint8) * 128
+    costa = np.clip(np.round(c.sdf / 8), -127, 127).astype(np.int8)
+    k = n // NW
+    dx = np.round(c.desvio_x.reshape(NW, k, NW, k).mean(axis=(1, 3)) * 8).astype(np.int64)
+    dz = np.round(c.desvio_z.reshape(NW, k, NW, k).mean(axis=(1, 3)) * 8).astype(np.int64)
+    os.makedirs(os.path.dirname(BIN), exist_ok=True)
+    with gzip.open(BIN, "wb", compresslevel=9) as f:
+        f.write(b"DCMAPA01")
+        f.write(struct.pack(">iii", n, C.LADO, NW))
+        f.write(_delta16(alt).tobytes())
+        f.write(fl.tobytes())
+        f.write(costa.tobytes())
+        f.write(_delta16(dx).tobytes())
+        f.write(_delta16(dz).tobytes())
+        f.write(struct.pack(">i", len(c.rios)))
+        for rio in c.rios:
+            nombre = rio["nombre"].encode("utf-8")
+            f.write(struct.pack(">H", len(nombre)) + nombre)
+            q = rio["q"]
+            f.write(struct.pack(">i", len(q)))
+            for arr in (q[:, 0], q[:, 1], rio["ancho"], rio["nivel"]):
+                f.write(np.asarray(arr, ">f4").tobytes())
+        f.write(struct.pack(">i", len(c.lavas)))
+        for q, ancho in c.lavas:
+            f.write(struct.pack(">i", len(q)))
+            for arr in (q[:, 0], q[:, 1], ancho):
+                f.write(np.asarray(arr, ">f4").tobytes())
+    return os.path.getsize(BIN)
+
+
+def _js(s):
+    return json.dumps(s, ensure_ascii=False)
+
+
+def escribir_java(c):
+    regs = []
+    for r in C.REGIONES:
+        sem = ", ".join("{%d, %d, %d}" % t for t in r["semillas"])
+        regs.append('        new Region(%s, %s, %s, new int[][]{%s}, %s, %d, %d, %sF, %s, 0x%06x)' % (
+            _js(r["id"]), _js(r["nombre"]), _js(r["en"]), sem, _js(r["relieve"]), r["alto"][0], r["alto"][1],
+            repr(float(r["bosque"])), _js(r["costa"]), r["agua"]))
+    lagos = []
+    for lg in C.LAGOS:
+        lagos.append('        new Lago(%s, %d, %s)' % (_js(lg["nombre"]), int(round(c.lagos_nivel[lg["nombre"]])),
+                                                       "true" if lg.get("helado") else "false"))
+    sub = []
+    for (nombre, a, b, ancho) in C.SUBIDAS:
+        sub.append('        new Subida(%s, %d, %d, %d, %d, %d)' % (_js(nombre), a[0], a[1], b[0], b[1], ancho))
+    cam = []
+    for pts in C.CAMINOS:
+        cam.append("        {" + ", ".join("%d, %d" % p for p in pts) + "}")
+    cas = []
+    for nombre, (x, z), caida in c.cascadas:
+        cas.append('        new Cascada(%s, %d, %d, %d)' % (_js(nombre), int(x), int(z), int(caida)))
+    texto = f"""package com.darkcraft.mapa;
+
+/**
+ * El diseno del continente (las Tierras Veladas) que no va en los mapas: lo escribe {{@code tools/mapa/exportar.py}} desde
+ * {{@code tools/mapa/continente.py}}. NO TOCAR A MANO: se cambia el diseno y se vuelve a pasar.
+ */
+public final class DatosContinente {{
+    private DatosContinente() {{}}
+
+    /** Bloques de lado (de -LADO/2 a LADO/2), el mar (el agua llega hasta y = MAR - 1) y el mundo (de MIN_Y a MIN_Y + ALTO - 1). */
+    public static final int LADO = {C.LADO}, MAR = {C.MAR}, MIN_Y = {ALTO_MIN}, ALTO = {ALTO};
+    /** Al norte de esto, los Dientes del Mundo. */
+    public static final int DIENTES_Z = {C.DIENTES_Z};
+    public static final int ARBOL_X = {C.ARBOL[0]}, ARBOL_Z = {C.ARBOL[1]};
+    public static final int PRISION_X = {C.PRISION[0]}, PRISION_Z = {C.PRISION[1]};
+
+    /** semillas: x, z y radio extra (cada sitio es de la semilla mas cercana, restando su radio). */
+    public record Region(String id, String nombre, String en, int[][] semillas, String relieve, int base, int cima,
+                         float bosque, String costa, int agua) {{}}
+
+    public static final Region[] REGIONES = {{
+{(","+chr(10)).join(regs)}
+    }};
+
+    /** El nivel del agua de cada lago (el agua llega hasta nivel - 1) y si es de hielo. */
+    public record Lago(String nombre, int nivel, boolean helado) {{}}
+
+    public static final Lago[] LAGOS = {{
+{(","+chr(10)).join(lagos)}
+    }};
+
+    /** Las subidas a la meseta: de (x0, z0) a (x1, z1). */
+    public record Subida(String nombre, int x0, int z0, int x1, int z1, int ancho) {{}}
+
+    public static final Subida[] SUBIDAS = {{
+{(","+chr(10)).join(sub)}
+    }};
+
+    /** Los pocos caminos: x, z, x, z... */
+    public static final int[][] CAMINOS = {{
+{(","+chr(10)).join(cam)}
+    }};
+
+    /** Donde el agua de un rio baja de golpe (la caida en bloques). */
+    public record Cascada(String rio, int x, int z, int caida) {{}}
+
+    public static final Cascada[] CASCADAS = {{
+{(","+chr(10)).join(cas)}
+    }};
+}}
+"""
+    os.makedirs(os.path.dirname(JAVA), exist_ok=True)
+    with open(JAVA, "w", encoding="utf-8") as f:
+        f.write(texto)
+
+
+def _bioma(clima, agua):
+    llueve = clima.get("llueve", True)
+    return {
+        "has_precipitation": llueve,
+        "temperature": clima["temp"],
+        "downfall": clima["lluvia"],
+        "effects": {
+            "sky_color": clima["cielo"],
+            "fog_color": clima["niebla"],
+            "water_color": agua,
+            "water_fog_color": clima["agua_niebla"],
+            "mood_sound": {"sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8,
+                           "offset": 2.0},
+        },
+        "spawners": {},
+        "spawn_costs": {},
+        "carvers": {},
+        "features": [],
+    }
+
+
+def escribir_datos():
+    """Los biomas, el tipo de dimension, el mundo por defecto y sus nombres."""
+    es, en = {}, {}
+    biomas = []
+    for r in C.REGIONES:
+        _j(os.path.join(DATA, "darkcraft", "worldgen", "biome", r["id"] + ".json"), _bioma(CLIMA[r["id"]], r["agua"]))
+        es["biome.darkcraft." + r["id"]] = r["nombre"]
+        en["biome.darkcraft." + r["id"]] = r["en"]
+        biomas.append(r["id"])
+    for b in (MAR, DIENTES):
+        _j(os.path.join(DATA, "darkcraft", "worldgen", "biome", b["id"] + ".json"), _bioma(b, b["agua"]))
+        es["biome.darkcraft." + b["id"]] = b["nombre"]
+        en["biome.darkcraft." + b["id"]] = b["en"]
+        biomas.append(b["id"])
+    _j(os.path.join(DATA, "darkcraft", "dimension_type", "tierras_veladas.json"), {
+        "ultrawarm": False, "natural": True, "piglin_safe": False, "respawn_anchor_works": False, "bed_works": True,
+        "has_raids": True, "has_skylight": True, "has_ceiling": False, "coordinate_scale": 1.0, "ambient_light": 0.0,
+        "logical_height": ALTO, "effects": "darkcraft:tierras_veladas", "infiniburn": "#minecraft:infiniburn_overworld",
+        "min_y": ALTO_MIN, "height": ALTO, "monster_spawn_light_level": {"type": "minecraft:uniform", "value": {
+            "min_inclusive": 0, "max_inclusive": 7}}, "monster_spawn_block_light_limit": 0})
+    # el mundo por defecto: el continente (el Nether y el End, como siempre: no se llega a ellos)
+    _j(os.path.join(DATA, "minecraft", "worldgen", "world_preset", "normal.json"), {"dimensions": {
+        "minecraft:overworld": {"type": "darkcraft:tierras_veladas", "generator": {
+            "type": "darkcraft:continente", "biome_source": {"type": "darkcraft:regiones"}}},
+        "minecraft:the_nether": {"type": "minecraft:the_nether", "generator": {
+            "type": "minecraft:noise", "settings": "minecraft:nether",
+            "biome_source": {"type": "minecraft:multi_noise", "preset": "minecraft:nether"}}},
+        "minecraft:the_end": {"type": "minecraft:the_end", "generator": {
+            "type": "minecraft:noise", "settings": "minecraft:end", "biome_source": {"type": "minecraft:the_end"}}}}})
+    # en la pantalla de crear un mundo, solo el nuestro
+    _j(os.path.join(DATA, "minecraft", "tags", "worldgen", "world_preset", "normal.json"),
+       {"replace": True, "values": ["minecraft:normal"]})
+    es["generator.minecraft.normal"] = "Tierras Veladas"
+    en["generator.minecraft.normal"] = "The Veiled Lands"
+    _lang("es_es", es)
+    _lang("en_us", en)
+    return biomas
+
+
+def _lang(nombre, d):
+    """Mete estos nombres en el fichero de idioma sin tocar los de los bloques (los escribe bloques.py)."""
+    ruta = os.path.join(LANG, nombre + ".json")
+    viejo = {}
+    if os.path.exists(ruta):
+        with open(ruta, encoding="utf-8") as f:
+            viejo = json.load(f)
+    viejo = {k: v for k, v in viejo.items() if not k.startswith("biome.darkcraft.") and not k.startswith("generator.")}
+    viejo.update(d)
+    _j(ruta, dict(sorted(viejo.items())))
+
+
+if __name__ == "__main__":
+    c = C.Continente(N, cauces=False)
+    tam = escribir_mapas(c)
+    escribir_java(c)
+    biomas = escribir_datos()
+    print("mapas: %s (%.1f MB)" % (os.path.relpath(BIN, RAIZ), tam / 1e6))
+    print("biomas:", len(biomas), "| lagos:", {k: round(v) for k, v in c.lagos_nivel.items()})
+    print("rios:", [(r["nombre"], len(r["q"])) for r in c.rios], "| cascadas:", len(c.cascadas))
