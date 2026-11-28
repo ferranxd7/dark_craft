@@ -15,9 +15,13 @@ bloques se siguen haciendo.
   creativo, y la "sala de maquinas" para jugarlo: Distant Horizons, Oculus y Embeddium dentro del jar
   (`ci/dentro`), el shader Complementary Unbound que baja el instalador (`ci/instalador.py`), lo que se pone por defecto
   la primera vez (`arranque/`, `client/Lejania.java`) y la CI con las pruebas solo de bloques.
-- El orden nuevo (lo marca el usuario; ver `PLAN.md`): **primero el mapa** (un solo mapa coherente: nada de ir de un
-  mundo a otro; se es un caballero), despues las casas y estructuras, despues los personajes, las misiones y lo demas.
-  Cada parte, publicada.
+- El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
+  https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
+  de 24.000 x 24.000 hecho a mano, un solo mapa: nada de ir de un mundo a otro; 20 regiones; el arbol aureo; solo terreno
+  hasta que lo apruebe, y primero un dibujo para aprobarlo); despues estructuras, caballero e interfaz, enemigos y
+  combate, jefes, historia (nueva, al estilo Elden Ring), sonido, amigos y final. **Antes de cada fase, 70-80 preguntas**
+  (formulario); **cada ~2 horas de trabajo, decirle el porcentaje** (de la fase y del total, con los pesos del doc). Cada
+  parte, publicada.
 
 ## Reglas del usuario (forma de trabajar)
 
@@ -30,12 +34,11 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **241 materiales, 428 bloques**. Todo lo escribe `python3 tools/bloques/bloques.py` (texturas, estados, modelos,
+Hoy: **252 materiales, 451 bloques**. Todo lo escribe `python3 tools/bloques/bloques.py` (texturas, estados, modelos,
 botin, etiquetas, nombres y `CatalogoBloques.java`; no tocar a mano nada de eso). Antes de subir: `python3
 tools/bloques/validar.py` (tiene que dar 0 problemas) y, para verlos sin el juego, `tools/bloques/ver_modelo.py`
 (`Escena().poner(pos, "darkcraft:<id>", props)` y `.dibujar(png, ...)`: isometrica de los modelos de verdad).
-Lo que queda por hacer de bloques (de la hoja de ruta): contenedores (arcones con su pantalla, atriles), escaleras de
-mano y puertas especiales.
+Lo que queda por hacer de bloques: lo que pida el mapa (los de cada region, el arbol aureo) y lo que salga despues.
 
 ### Parte 8b: los bloques nuevos, primera tanda (la piedra)
 
@@ -354,6 +357,37 @@ Respuestas 26 y 31 del plan. Pinta `tools/bloques/vivos.py`; ya no quedan letras
   en el suelo; jarrones en fila y sobre un pedestal) y hay cinco capturas de cerca mas (`raices_vivas`, `pared_ojos`,
   `cristal_violeta`, `piedra_sangrante`, `jarron_grande`).
 
+
+### Parte 8l (fase 1): lo que faltaba
+
+Los contenedores y lo que quedaba de la respuesta 40-41. Pinta `tools/bloques/obras.py`; formas con simbolos (`OBRAS` en
+`bloques.py`, `escribir_obra`, `sueltas_obras`):
+- `#` **arcones** (`arcon_roble`, `arcon_hierro`, `arcon_oro` = "del tesoro"): `Arcon` (un `BaseEntityBlock` que mira a
+  quien lo pone, propiedades `abierto` y `brilla`) con `ArconEntidad` (`RandomizableContainerBlockEntity` de 27 casillas:
+  las estructuras le pondran su tabla de botin; lleva la cuenta de quien lo tiene abierto como el barril del juego: con
+  alguien dentro la tapa se levanta —modelo `<id>_abierto`, la tapa girada 45 en x sobre la bisagra de atras— y suena) y
+  `Contenedores` (el tipo de entidad `darkcraft:arcon` y el menu `darkcraft:arcon`: un `ChestMenu` de tres filas con tipo
+  propio). En el cliente, `client/bloques/PantallaArcon` (registrada en `ClienteBloques`): la pantalla del mod,
+  `textures/gui/arcon.png` (piedra oscura, marco de hierro con filo de oro, casillas hundidas, una cenefa donde iria
+  "Inventario", que no se escribe; el titulo en color pergamino). Los de `brilla` (botin sin abrir) sueltan chispas doradas
+  (`chispa_sagrado`) hasta que alguien los abre. Al romperlos sueltan lo de dentro.
+- `!` **escaleras de mano** (de roble, de hierro y de cuerda): `LadderBlock` del juego con el modelo `block/ladder`, en
+  `climbable`.
+- `+` **puertas especiales** (`puerta_reja`, la reja que se abre, y `porton_hierro`): `DoorBlock` con `Obras.HIERRO_A_MANO`
+  (un `BlockSetType` propio: se abren a mano y suenan a hierro); texturas `<id>_abajo` y `<id>_arriba` y el dibujo de objeto.
+- `&` **estatuas** (`estatua_caballero` de caliza, `estatua_orante` de marmol, `estatua_doliente` de basalto): `Mueble`
+  con modelos caja a caja de dos bloques de alto (pedestal y figura; las cabezas inclinadas, giro de 22,5) y su piedra lisa
+  (`estatua_caliza/_marmol/_basalto`).
+- `^` **arco** apuntado y `=` **cornisa** (sufijos `_arco` y `_cornisa`) en seis piedras (`PIEDRAS_ARCO`: sillar gris,
+  palido, oscuro y rojo, marmol blanco y negro): `Mueble` que mira a quien lo pone; el arco son 16 columnas de un pixel
+  que bajan hasta dos arcos de radio 12 (hueco de todo el ancho, punta a 11,3) y la banda de arriba; la cornisa, siete
+  escalones de 2 en curva de S (de 4 a 16 de vuelo) y el remate. Modelo y forma (`Obras.arco()`, `Obras.cornisa()`) salen
+  de las mismas cuentas (`altura_arco` / `fondo_cornisa` en Python, `alturaArco` / `fondoCornisa` en Java).
+- Pruebas: cliente, en el muestrario los arcones (cerrado, abierto y uno que brilla), las escaleras y puertas en un muro, la
+  estatua delante, y en las piedras el arco en un hueco del muro y la cornisa delante de la hilada de arriba; capturas de
+  cerca de cada cosa nueva. **La prueba del cliente vuela siempre** (`ClientCiTest.onTick`): en creativo, al tocar el
+  suelo se deja de volar y en el siguiente salto al muestrario el jugador se caia (las capturas de los grupos salian
+  vacias).
 
 ## Compilar, probar y publicar
 

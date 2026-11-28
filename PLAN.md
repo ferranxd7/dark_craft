@@ -59,7 +59,8 @@ personajes, las misiones** y lo demas. Se guardan los bloques y lo que se hablo 
 
 ## Los bloques: hecho y por hacer
 
-- Hecho (partes 8b a 8k; detalle en `CLAUDE.md`): piedra, madera, entramados y tejados, terreno y plantas, piezas de
-  arboles, metal y vidrio, luces y fuego de siete colores, muebles, decoracion, agua propia, lo vivo y lo que se rompe.
-- Por hacer: contenedores (arcones con su pantalla, atriles), escaleras de mano y puertas especiales; arcos y cornisas
-  (respuesta 41); estatuas; la hierba que se dobla (25) y lo que se mueve con el viento (26) van con el mapa.
+- Hecho (partes 8b a 8l; detalle en `CLAUDE.md`): piedra, madera, entramados y tejados, terreno y plantas, piezas de
+  arboles, metal y vidrio, luces y fuego de siete colores, muebles, decoracion, agua propia, lo vivo y lo que se rompe,
+  arcones con su pantalla, escaleras de mano, puertas de hierro, estatuas, arcos y cornisas.
+- Por hacer: los bloques que pida el mapa (los de cada region, el arbol aureo); la hierba que se dobla (25) y lo que se
+  mueve con el viento (26) van con el mapa.

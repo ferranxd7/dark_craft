@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/escalera_mano_roble"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/escalera_mano_roble",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/escalera_mano_roble",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/escalera_mano_roble",
+      "y": 270
+    }
+  }
+}

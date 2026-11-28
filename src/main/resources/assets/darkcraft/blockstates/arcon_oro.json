@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "abierto=false,brilla=false,facing=north": {
+      "model": "darkcraft:block/arcon_oro"
+    },
+    "abierto=false,brilla=true,facing=north": {
+      "model": "darkcraft:block/arcon_oro"
+    },
+    "abierto=true,brilla=false,facing=north": {
+      "model": "darkcraft:block/arcon_oro_abierto"
+    },
+    "abierto=true,brilla=true,facing=north": {
+      "model": "darkcraft:block/arcon_oro_abierto"
+    },
+    "abierto=false,brilla=false,facing=east": {
+      "model": "darkcraft:block/arcon_oro",
+      "y": 90
+    },
+    "abierto=false,brilla=true,facing=east": {
+      "model": "darkcraft:block/arcon_oro",
+      "y": 90
+    },
+    "abierto=true,brilla=false,facing=east": {
+      "model": "darkcraft:block/arcon_oro_abierto",
+      "y": 90
+    },
+    "abierto=true,brilla=true,facing=east": {
+      "model": "darkcraft:block/arcon_oro_abierto",
+      "y": 90
+    },
+    "abierto=false,brilla=false,facing=south": {
+      "model": "darkcraft:block/arcon_oro",
+      "y": 180
+    },
+    "abierto=false,brilla=true,facing=south": {
+      "model": "darkcraft:block/arcon_oro",
+      "y": 180
+    },
+    "abierto=true,brilla=false,facing=south": {
+      "model": "darkcraft:block/arcon_oro_abierto",
+      "y": 180
+    },
+    "abierto=true,brilla=true,facing=south": {
+      "model": "darkcraft:block/arcon_oro_abierto",
+      "y": 180
+    },
+    "abierto=false,brilla=false,facing=west": {
+      "model": "darkcraft:block/arcon_oro",
+      "y": 270
+    },
+    "abierto=false,brilla=true,facing=west": {
+      "model": "darkcraft:block/arcon_oro",
+      "y": 270
+    },
+    "abierto=true,brilla=false,facing=west": {
+      "model": "darkcraft:block/arcon_oro_abierto",
+      "y": 270
+    },
+    "abierto=true,brilla=true,facing=west": {
+      "model": "darkcraft:block/arcon_oro_abierto",
+      "y": 270
+    }
+  }
+}

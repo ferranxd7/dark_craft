@@ -16,16 +16,16 @@ public final class CatalogoBloques {
                            WoodType madera, boolean pico) {}
 
     public static final Material[] MATERIALES = {
-            new Material("sillar_gris", "BELM", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
-            new Material("sillar_palido", "BELM", SoundType.TUFF, MapColor.SAND, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
-            new Material("sillar_oscuro", "BELM", SoundType.DEEPSLATE_BRICKS, MapColor.COLOR_BLACK, 2.0F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("sillar_gris", "BELM^=", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("sillar_palido", "BELM^=", SoundType.TUFF, MapColor.SAND, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("sillar_oscuro", "BELM^=", SoundType.DEEPSLATE_BRICKS, MapColor.COLOR_BLACK, 2.0F, BlockSetType.STONE, WoodType.OAK, true),
             new Material("sillar_musgoso", "BELM", SoundType.STONE, MapColor.COLOR_GREEN, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
             new Material("sillar_agrietado", "BELM", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
             new Material("sillar_nevado", "BELM", SoundType.STONE, MapColor.ICE, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
             new Material("sillar_verdin", "BELM", SoundType.MUD_BRICKS, MapColor.COLOR_GREEN, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
-            new Material("marmol_blanco", "BELM", SoundType.CALCITE, MapColor.QUARTZ, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
-            new Material("marmol_negro", "BELM", SoundType.POLISHED_DEEPSLATE, MapColor.COLOR_BLACK, 2.0F, BlockSetType.STONE, WoodType.OAK, true),
-            new Material("sillar_rojo", "BELM", SoundType.STONE, MapColor.COLOR_RED, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("marmol_blanco", "BELM^=", SoundType.CALCITE, MapColor.QUARTZ, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("marmol_negro", "BELM^=", SoundType.POLISHED_DEEPSLATE, MapColor.COLOR_BLACK, 2.0F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("sillar_rojo", "BELM^=", SoundType.STONE, MapColor.COLOR_RED, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
             new Material("ladrillo_viejo", "BELM", SoundType.MUD_BRICKS, MapColor.COLOR_RED, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
             new Material("ladrillo_oscuro", "BELM", SoundType.NETHER_BRICKS, MapColor.COLOR_BROWN, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
             new Material("adoquin", "BELM", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true),
@@ -256,6 +256,17 @@ public final class CatalogoBloques {
             new Material("charco_sangre", "7", SoundType.SLIME_BLOCK, MapColor.COLOR_RED, 0.1F, BlockSetType.STONE, WoodType.OAK, false),
             new Material("jarron", "8", SoundType.DECORATED_POT, MapColor.TERRACOTTA_ORANGE, 0.5F, BlockSetType.STONE, WoodType.OAK, true),
             new Material("jarron_grande", "8", SoundType.DECORATED_POT, MapColor.TERRACOTTA_ORANGE, 0.5F, BlockSetType.STONE, WoodType.OAK, true),
-            new Material("urna_huesos", "8", SoundType.DECORATED_POT, MapColor.SAND, 0.5F, BlockSetType.STONE, WoodType.OAK, true)
+            new Material("urna_huesos", "8", SoundType.DECORATED_POT, MapColor.SAND, 0.5F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("arcon_roble", "#", SoundType.WOOD, MapColor.WOOD, 2.5F, BlockSetType.STONE, WoodType.OAK, false),
+            new Material("arcon_hierro", "#", SoundType.METAL, MapColor.METAL, 4.0F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("arcon_oro", "#", SoundType.WOOD, MapColor.GOLD, 3.0F, BlockSetType.STONE, WoodType.OAK, false),
+            new Material("escalera_mano_roble", "!", SoundType.LADDER, MapColor.WOOD, 0.4F, BlockSetType.STONE, WoodType.OAK, false),
+            new Material("escalera_mano_hierro", "!", SoundType.METAL, MapColor.METAL, 1.0F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("escalera_cuerda", "!", SoundType.WOOL, MapColor.WOOD, 0.4F, BlockSetType.STONE, WoodType.OAK, false),
+            new Material("puerta_reja", "+", SoundType.METAL, MapColor.METAL, 4.0F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("porton_hierro", "+", SoundType.METAL, MapColor.METAL, 5.0F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("estatua_caballero", "&", SoundType.STONE, MapColor.SAND, 3.0F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("estatua_orante", "&", SoundType.STONE, MapColor.QUARTZ, 3.0F, BlockSetType.STONE, WoodType.OAK, true),
+            new Material("estatua_doliente", "&", SoundType.STONE, MapColor.COLOR_BLACK, 3.0F, BlockSetType.STONE, WoodType.OAK, true)
     };
 }

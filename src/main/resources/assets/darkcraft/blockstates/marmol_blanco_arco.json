@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/marmol_blanco_arco"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/marmol_blanco_arco",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/marmol_blanco_arco",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/marmol_blanco_arco",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/estatua_orante"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/estatua_orante",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/estatua_orante",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/estatua_orante",
+      "y": 270
+    }
+  }
+}

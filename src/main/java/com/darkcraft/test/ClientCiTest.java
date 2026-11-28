@@ -97,6 +97,9 @@ public final class ClientCiTest {
                 plan();
             }
             int t = ticks - inGame;
+            // en creativo, siempre volando: si no, al tocar el suelo deja de volar y en el siguiente salto a lo alto (donde
+            // esta el muestrario) se cae y las capturas salen vacias
+            if (mc.player != null && mc.player.isCreative()) mc.player.getAbilities().flying = true;
             while (next < steps.size() && t >= steps.get(next).at) {
                 Step s = steps.get(next++);
                 log(s.what + "  | fps=" + fps + " | " + (mc.level != null ? mc.levelRenderer.getChunkStatistics() : "fuera del mundo"));
@@ -226,26 +229,39 @@ public final class ClientCiTest {
                 "tejado_escamas", "hierba_verde", "roca_gris", "flores_sangre", "hongos_rojos", "tronco_roble", "corteza_pantano",
                 "rama_roble", "hojas_roble", "musgo_colgante", "liana", "oro_labrado", "barrotes", "vidriera_roja", "brasero_almas",
                 "candelabro", "farol", "silla_roble", "estanteria_roble", "libros", "estandarte_valdrenn", "gargola_piedra", "ataud",
-                "raices_vivas", "pared_ojos", "cristal_violeta", "piedra_sangrante", "jarron_grande"};
+                "raices_vivas", "pared_ojos", "cristal_violeta", "piedra_sangrante", "jarron_grande",
+                "arcon_oro", "escalera_cuerda", "puerta_reja", "porton_hierro", "estatua_caballero", "estatua_orante",
+                "estatua_doliente", "marmol_blanco"};
         final String[] nombres = {"musgo", "marmol_negro", "tallada", "roble_puerta", "entramado_cruz", "tejado_escamas",
                 "hierba_verde", "roca_gris", "flores_sangre", "hongos_rojos", "tronco_roble", "corteza_pantano", "rama_roble",
                 "hojas_roble", "musgo_colgante", "liana", "oro_labrado", "barrotes", "vidriera_roja", "brasero_almas", "candelabro",
                 "farol", "silla_roble", "estanteria_roble", "libros", "estandarte_valdrenn", "gargola_piedra", "ataud",
-                "raices_vivas", "pared_ojos", "cristal_violeta", "piedra_sangrante", "jarron_grande"};
+                "raices_vivas", "pared_ojos", "cristal_violeta", "piedra_sangrante", "jarron_grande",
+                "arcon_oro", "escalera_cuerda", "puerta_reja", "porton_hierro", "estatua_caballero", "estatua_orante",
+                "estatua_doliente", "arco_cornisa_marmol"};
         final int[] cerca = new int[cercaIds.length];
         final float[] cabeceo = new float[cercaIds.length];
+        // donde se pone la camara: alto sobre el suelo, cuanto se aparta hacia el norte y cuanto mira hacia abajo
+        final double[] alto = new double[cercaIds.length], atras = new double[cercaIds.length];
         for (int i = 0; i < cercaIds.length; i++) {
             for (int k = 0; k < com.darkcraft.bloques.CatalogoBloques.MATERIALES.length; k++)
                 if (com.darkcraft.bloques.CatalogoBloques.MATERIALES[k].id().equals(cercaIds[i])) cerca[i] = k;
-            cabeceo[i] = cercaIds[i].startsWith("hierba") || cercaIds[i].startsWith("flores") || cercaIds[i].startsWith("hongos")
-                    || cercaIds[i].startsWith("cristal") || cercaIds[i].startsWith("jarron") ? 32f : 2f;
+            String c = cercaIds[i];
+            boolean abajo = c.startsWith("hierba") || c.startsWith("flores") || c.startsWith("hongos") || c.startsWith("cristal")
+                    || c.startsWith("jarron") || c.startsWith("arcon");
+            boolean lejos = c.startsWith("estatua") || c.startsWith("puerta_reja") || c.startsWith("porton") || c.startsWith("escalera_")
+                    || c.equals("marmol_blanco");
+            cabeceo[i] = abajo ? 32f : lejos ? 10f : 2f;
+            alto[i] = abajo ? 1.6 : lejos ? 0.6 : 1.15;
+            atras[i] = abajo ? 2.2 : lejos ? 3.6 : 0.6;
         }
         for (int i = 0; i < cerca.length; i++) {
             final int k = cerca[i], n = i + 6;
             final String nom = nombres[i];
             final float pitch = cabeceo[i];
+            final double dy = alto[i], dz = atras[i];
             atTicks(t, "Bloques 8b: de cerca, " + nom, m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), mx + k * 7 + 2.0,
-                    my + (pitch > 10 ? 1.6 : 1.15), mz - (pitch > 10 ? 2.2 : 0.6), 0f, pitch)));
+                    my + dy, mz - dz, 0f, pitch)));
             atTicks(t + 24, "captura: de cerca, " + nom, m -> shot(m, String.format(java.util.Locale.ROOT, "cliente_bq%02d_%s", n + grupos - 5, nom)));
             t += 28;
         }
@@ -370,6 +386,47 @@ public final class ClientCiTest {
                     lvl.setBlock(new BlockPos(x + 1, y0, z0 - 1), st.setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,
                             net.minecraft.core.Direction.EAST), 2);
                     n += 3;
+                }
+                continue;
+            }
+            if (f.length() == 1 && "#!+&".indexOf(f.charAt(0)) >= 0) {
+                // lo que faltaba (parte 8l): arcones (cerrado, abierto y uno que brilla), escaleras de mano y puertas (cerrada y
+                // abierta) en un muro y la estatua delante de el
+                net.minecraft.world.level.block.state.BlockState st = b.defaultBlockState();
+                if (!f.equals("#"))
+                    for (int dx = 0; dx < 4; dx++)
+                        for (int dy = 0; dy < 3; dy++) lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 2), bq("sillar_gris"), 2);
+                switch (f) {
+                    case "#" -> {
+                        lvl.setBlock(new BlockPos(x + 1, y0, z0 + 1), st, 2);
+                        lvl.setBlock(new BlockPos(x + 2, y0, z0 + 1), st.setValue(com.darkcraft.bloques.Arcon.ABIERTO, true), 2);
+                        lvl.setBlock(new BlockPos(x + 3, y0, z0 + 1), st.setValue(com.darkcraft.bloques.Arcon.BRILLA, true), 2);
+                        n += 3;
+                    }
+                    case "!" -> {
+                        for (int dy = 0; dy < 3; dy++)
+                            for (int dx = 1; dx < 3; dx++)
+                                lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 1), st.setValue(net.minecraft.world.level.block.LadderBlock.FACING,
+                                        net.minecraft.core.Direction.NORTH), 2);
+                        n += 6;
+                    }
+                    case "+" -> {
+                        for (int k = 0; k < 2; k++) {
+                            net.minecraft.world.level.block.state.BlockState abajo = st
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.NORTH)
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.OPEN, k == 1)
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
+                            lvl.setBlock(new BlockPos(x + 1 + k, y0, z0 + 2), abajo, 2);
+                            lvl.setBlock(new BlockPos(x + 1 + k, y0 + 1, z0 + 2), abajo.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+                        }
+                        n += 4;
+                    }
+                    default -> {
+                        lvl.setBlock(new BlockPos(x + 2, y0, z0 + 1), st.setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,
+                                net.minecraft.core.Direction.NORTH), 2);
+                        n += 1;
+                    }
                 }
                 continue;
             }
@@ -543,6 +600,22 @@ public final class ClientCiTest {
             for (int dx = 0; dx < 4; dx++)
                 for (int dy = 0; dy < 4; dy++) {
                     lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 2), b.defaultBlockState(), 2);
+                    n++;
+                }
+            // el arco (parte 8l): un hueco de dos en el muro con el arco encima; y la cornisa delante de la hilada de arriba
+            net.minecraft.world.level.block.Block arco = com.darkcraft.bloques.Bloques.de(id + "_arco");
+            net.minecraft.world.level.block.Block cornisa = com.darkcraft.bloques.Bloques.de(id + "_cornisa");
+            if (arco != null) {
+                lvl.setBlock(new BlockPos(x + 1, y0, z0 + 2), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                lvl.setBlock(new BlockPos(x + 1, y0 + 1, z0 + 2), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                lvl.setBlock(new BlockPos(x + 1, y0 + 2, z0 + 2), arco.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.NORTH), 2);
+                n++;
+            }
+            if (cornisa != null)
+                for (int dx = 0; dx < 4; dx++) {
+                    lvl.setBlock(new BlockPos(x + dx, y0 + 3, z0 + 1), cornisa.defaultBlockState().setValue(
+                            net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.NORTH), 2);
                     n++;
                 }
             net.minecraft.world.level.block.Block e = com.darkcraft.bloques.Bloques.de(id + "_escalera");

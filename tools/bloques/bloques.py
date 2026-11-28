@@ -30,6 +30,8 @@ import muebles as Mu  # noqa: E402
 import decoracion as De  # noqa: E402
 import agua as Ag  # noqa: E402
 import vivos as Vi  # noqa: E402
+import obras as O  # noqa: E402
+import math  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RES = os.path.join(RAIZ, "src", "main", "resources")
@@ -195,6 +197,8 @@ R = {
     "raiz_colgante": ["#140d08", "#1f150c", "#2b1d11", "#382616", "#46301c", "#553a22"],
     "barro_cocido": ["#3a1a0c", "#552612", "#70341a", "#8a4424", "#a2562e", "#b86a3c", "#c8804e"],
     "cristal_blanco": ["#5a6470", "#7a8692", "#9aa6b2", "#bcc6d0", "#dce4ea", "#f4f8fb"],
+    # lo que faltaba (parte 8l)
+    "cuerda": ["#2e2112", "#45331d", "#5e4829", "#7a6138", "#957a4a", "#ae935e", "#c6ac76"],
 }
 RAMPAS = {k: P.Rampa(v) for k, v in R.items()}
 
@@ -898,6 +902,203 @@ def botin_rompibles():
                                           "random_sequence": "darkcraft:blocks/" + bid})
 
 
+# ------------------------------------------------------------------ lo que faltaba (parte 8l)
+# ya no quedan letras ni cifras para las formas: # arcon (con su pantalla), ! escalera de mano, + puerta especial (la reja
+# y el porton, que se abren a mano) y & estatua; y, en las piedras de PIEDRAS_ARCO, ^ arco y = cornisa (con sufijo)
+
+OBRAS = ("#", "!", "+", "&")
+ARCONES = {"arcon_roble": ("roble", "m_roble", "hierro"), "arcon_hierro": ("hierro", "hierro_n", "hierro"),
+           "arcon_oro": ("oro", "m_negra", "oro")}
+ESCALERAS_MANO = {"escalera_mano_roble": "madera", "escalera_mano_hierro": "hierro", "escalera_cuerda": "cuerda"}
+PUERTAS_ESP = ("puerta_reja", "porton_hierro")
+PIEDRAS_ESTATUA = {"estatua_caliza": ("caliza", None), "estatua_marmol": ("marmol", 1), "estatua_basalto": ("basalto", None)}
+ESTATUAS = {"estatua_caballero": "estatua_caliza", "estatua_orante": "estatua_marmol", "estatua_doliente": "estatua_basalto"}
+PIEDRAS_ARCO = ("sillar_gris", "sillar_palido", "sillar_oscuro", "sillar_rojo", "marmol_blanco", "marmol_negro")
+
+
+def sueltas_obras():
+    """Las texturas de los arcones (y su pantalla), las escaleras de mano, las puertas especiales y la piedra de las
+    estatuas."""
+    out = {}
+    for i, (bid, (tipo, cuerpo, herraje)) in enumerate(ARCONES.items()):
+        r = {"cuerpo": RAMPAS[cuerpo], "herraje": RAMPAS[herraje]}
+        sem = 1101 + 10 * i
+        out[bid + "_lado"] = O.arcon_lado(sem, tipo, r)
+        out[bid + "_frente"] = O.arcon_frente(sem, tipo, r)
+        out[bid + "_tapa"] = O.arcon_tapa(sem, tipo, r)
+    out["arcon_dentro"] = O.arcon_dentro(1199, RAMPAS["m_roble"])
+    out["gui/arcon"] = O.pantalla_arcon()
+    rampas_esc = {"madera": {"madera": RAMPAS["m_roble"], "hierro": RAMPAS["hierro"]}, "hierro": {"hierro": RAMPAS["hierro_n"]},
+                  "cuerda": {"madera": RAMPAS["m_roble"], "cuerda": RAMPAS["cuerda"], "hierro": RAMPAS["hierro"]}}
+    for i, (bid, tipo) in enumerate(ESCALERAS_MANO.items()):
+        out[bid] = O.escalera_mano(1130 + i, tipo, rampas_esc[tipo])
+    for bid, mitades in (("puerta_reja", O.puerta_reja(1140, RAMPAS["hierro_n"])),
+                         ("porton_hierro", O.porton(1141, RAMPAS["hierro_n"], RAMPAS["oxido"]))):
+        imgs = []
+        for suf, (rgb, alfa) in zip(("_abajo", "_arriba"), mitades):
+            img = P.imagen(rgb, alfa)
+            out[bid + suf] = img
+            imgs.append(img)
+        entera = Image.new("RGBA", (64, 128))
+        entera.paste(imgs[1], (0, 0))
+        entera.paste(imgs[0], (0, 64))
+        obj = Image.new("RGBA", (64, 64))
+        obj.paste(entera.resize((32, 64), Image.BOX), (16, 0))
+        out["item/" + bid] = obj
+    for i, (nombre, (rampa, vetas)) in enumerate(PIEDRAS_ESTATUA.items()):
+        out[nombre] = O.piedra_lisa(1150 + i, RAMPAS[rampa], vetas)
+    return out
+
+
+def OBRA(id, es, en, forma, semilla, mapa="STONE", sonido="STONE", herramienta="pickaxe", dureza=1.5, **kw):
+    return M(id, es, en, None, formas=forma, sonido=sonido, mapa=mapa, semilla=semilla, dureza=dureza, herramienta=herramienta,
+             variantes=1, **kw)
+
+
+def altura_arco(i):
+    """Donde empieza la piedra en la columna i (de 1 pixel) de un arco apuntado de un bloque de ancho: dos arcos de radio
+    12 que nacen en los bordes (y 0) y se cortan en el medio a 11,3; redondeado a medio pixel. Lo mismo en Java (Arco)."""
+    x = i + 0.5
+    c = 12 if x <= 8 else 4
+    return round(math.sqrt(max(0.0, 144 - (x - c) ** 2)) * 2) / 2
+
+
+def fondo_cornisa(k):
+    """Lo que sobresale de la pared el escalon k (0 abajo .. 6) de una cornisa: de 4 a 16 en curva de S (cimacio); el de
+    arriba del todo (y 14 a 16), entero. Lo mismo en Java (Cornisa)."""
+    t = k / 6
+    return round((4 + 12 * t * t * (3 - 2 * t)) * 2) / 2
+
+
+def modelo_arco(tex):
+    els = [_caja((0, 12, 0), (16, 16, 16), "#all")]
+    for i in range(16):
+        h = altura_arco(i)
+        if h < 12:
+            els.append(_caja((i, h, 0), (i + 1, 12, 16), "#all", caras=("north", "south", "east", "west", "down")))
+    return {"parent": "minecraft:block/block", "textures": {"all": tex, "particle": tex}, "elements": els}
+
+
+def modelo_cornisa(tex):
+    els = []
+    for k in range(7):
+        w = fondo_cornisa(k)
+        els.append(_caja((0, 2 * k, 16 - w), (16, 2 * k + 2, 16), "#all", caras=("north", "south", "east", "west", "down")))
+    els.append(_caja((0, 14, 0), (16, 16, 16), "#all"))
+    return {"parent": "minecraft:block/block", "textures": {"all": tex, "particle": tex}, "elements": els}
+
+
+def _estatua(tipo):
+    """Los elementos de una estatua de dos bloques de alto (mira al norte): un pedestal y la figura."""
+    pie = [_caja((2, 0, 2), (14, 2.5, 14), "#p"), _caja((2.5, 2.5, 2.5), (13.5, 3.5, 13.5), "#p")]
+    if tipo == "estatua_caballero":
+        # un caballero con la espada clavada delante y las manos en el pomo
+        cuello = {"origin": [8, 23, 8], "axis": "y", "angle": 0}
+        return pie + [
+            _caja((5, 3.5, 6.5), (7.5, 13, 9.5), "#p"), _caja((8.5, 3.5, 6.5), (11, 13, 9.5), "#p"),
+            _caja((4.6, 3.5, 5.6), (7.8, 5, 9.8), "#p"), _caja((8.2, 3.5, 5.6), (11.4, 5, 9.8), "#p"),
+            _caja((4.5, 12, 6), (11.5, 16, 10), "#p"), _caja((4.5, 16, 6), (11.5, 23, 10), "#p"),
+            _caja((5, 17, 5.4), (11, 22.5, 6), "#p"),
+            _caja((2.8, 20.5, 5.5), (5, 24, 10.5), "#p"), _caja((11, 20.5, 5.5), (13.2, 24, 10.5), "#p"),
+            _caja((3.2, 17, 6.5), (5, 21.5, 9.5), "#p"), _caja((11, 17, 6.5), (12.8, 21.5, 9.5), "#p"),
+            _caja((4.5, 16.8, 5.5), (6.8, 18.4, 8.5), "#p"), _caja((9.2, 16.8, 5.5), (11.5, 18.4, 8.5), "#p"),
+            _caja((7.45, 3.5, 5.6), (8.55, 15.6, 6.2), "#p"), _caja((5.6, 15.6, 5.4), (10.4, 16.4, 6.4), "#p"),
+            _caja((7.6, 16.4, 5.5), (8.4, 18.4, 6.3), "#p"), _caja((6.6, 16.6, 4.9), (9.4, 18.8, 6.9), "#p"),
+            _caja((7.3, 18.8, 5.5), (8.7, 19.8, 6.5), "#p"),
+            _caja((5.5, 23, 6), (10.5, 28.5, 10.5), "#p", rot=cuello), _caja((7.6, 28.5, 6.2), (8.4, 30.2, 10.2), "#p"),
+            _caja((5.2, 25.4, 5.6), (10.8, 26, 6), "#p"),
+            _caja((4, 6, 10), (12, 23, 11), "#p")]
+    cabeza = {"origin": [8, 21.5, 8], "axis": "x", "angle": 22.5}
+    if tipo == "estatua_orante":
+        # una mujer con velo que reza, la cabeza inclinada
+        return pie + [
+            _caja((4, 3.5, 4.5), (12, 10, 11.5), "#p"), _caja((4.5, 10, 5), (11.5, 16, 11), "#p"),
+            _caja((5, 16, 5.5), (11, 21.5, 10.5), "#p"),
+            _caja((3.8, 15.5, 6), (5, 21, 9.5), "#p"), _caja((11, 15.5, 6), (12.2, 21, 9.5), "#p"),
+            _caja((5, 15.5, 4.5), (7.2, 17.5, 7), "#p"), _caja((8.8, 15.5, 4.5), (11, 17.5, 7), "#p"),
+            _caja((7, 16, 3.8), (9, 20, 5), "#p"),
+            _caja((6, 21.5, 6), (10, 26, 10), "#p", rot=cabeza), _caja((5.6, 21.8, 6.4), (10.4, 26.6, 10.6), "#p", rot=cabeza),
+            _caja((5.2, 13, 9.8), (10.8, 23, 11.2), "#p"),
+            _caja((5, 3.5, 4.2), (6, 10, 4.5), "#p"), _caja((7.5, 3.5, 4.2), (8.5, 10, 4.5), "#p"),
+            _caja((10, 3.5, 4.2), (11, 10, 4.5), "#p")]
+    # la doliente: encapuchada, la cabeza baja y las manos en la cara
+    cabeza = {"origin": [8, 22, 8], "axis": "x", "angle": 22.5}
+    return pie + [
+        _caja((4, 3.5, 4.5), (12, 12, 11.5), "#p"), _caja((4.5, 12, 5), (11.5, 18, 11), "#p"),
+        _caja((5, 18, 5.5), (11, 22, 10.5), "#p"),
+        _caja((3.8, 16, 6), (5.2, 21.5, 9.5), "#p"), _caja((10.8, 16, 6), (12.2, 21.5, 9.5), "#p"),
+        _caja((5.2, 19, 4.6), (7.6, 22.5, 6.6), "#p"), _caja((8.4, 19, 4.6), (10.8, 22.5, 6.6), "#p"),
+        _caja((5.3, 22, 5.8), (10.7, 27.5, 11), "#p", rot=cabeza), _caja((6, 22.6, 4.8), (10, 25.4, 6), "#p", rot=cabeza),
+        _caja((5, 3.5, 4.2), (6, 12, 4.5), "#p"), _caja((7.5, 3.5, 4.2), (8.5, 12, 4.5), "#p"),
+        _caja((10, 3.5, 4.2), (11, 12, 4.5), "#p"), _caja((4.2, 8, 11.5), (11.8, 18, 12), "#p")]
+
+
+def escribir_obra(m):
+    """Los arcones (cerrado y abierto, cuatro giros), las escaleras de mano (como la del juego), las puertas especiales y
+    las estatuas."""
+    bid, f = m["id"], m["formas"]
+    bs = os.path.join(ASSETS, "blockstates")
+    mb = os.path.join(ASSETS, "models", "block")
+    mi = os.path.join(ASSETS, "models", "item")
+    B_ = "darkcraft:block/"
+    giro = {"north": 0, "east": 90, "south": 180, "west": 270}
+    if f == "#":
+        t = {"lado": B_ + bid + "_lado", "frente": B_ + bid + "_frente", "tapa": B_ + bid + "_tapa",
+             "dentro": B_ + "arcon_dentro", "particle": B_ + bid + "_lado"}
+
+        def caja_arcon(y0, y1, v0, v1, arriba, abajo, rot=None):
+            e = {"from": [1, y0, 1], "to": [15, y1, 15], "faces": {
+                "north": {"uv": [1, v0, 15, v1], "texture": "#frente"},
+                "south": {"uv": [1, v0, 15, v1], "texture": "#lado"},
+                "east": {"uv": [1, v0, 15, v1], "texture": "#lado"},
+                "west": {"uv": [1, v0, 15, v1], "texture": "#lado"},
+                "up": {"uv": [1, 1, 15, 15], "texture": arriba},
+                "down": {"uv": [1, 1, 15, 15], "texture": abajo}}}
+            if rot:
+                e["rotation"] = rot
+            return e
+        cofre = caja_arcon(0, 10, 6, 16, "#dentro", "#tapa")
+        tapa = caja_arcon(10, 14, 2, 6, "#tapa", "#dentro")
+        tapa_abierta = caja_arcon(10, 14, 2, 6, "#tapa", "#dentro", rot={"origin": [8, 10, 15], "axis": "x", "angle": 45})
+        j(os.path.join(mb, bid + ".json"), {"parent": "minecraft:block/block", "textures": t, "elements": [cofre, tapa]})
+        j(os.path.join(mb, bid + "_abierto.json"), {"parent": "minecraft:block/block", "textures": t, "elements": [cofre, tapa_abierta]})
+        v = {}
+        for d, y in giro.items():
+            for ab in ("false", "true"):
+                for br in ("false", "true"):
+                    v[f"abierto={ab},brilla={br},facing={d}"] = dict({"model": B_ + bid + ("_abierto" if ab == "true" else "")},
+                                                                    **({"y": y} if y else {}))
+        j(os.path.join(bs, bid + ".json"), {"variants": v})
+        j(os.path.join(mi, bid + ".json"), {"parent": B_ + bid})
+    elif f == "!":
+        j(os.path.join(mb, bid + ".json"), {"parent": "minecraft:block/ladder", "render_type": "minecraft:cutout",
+                                           "textures": {"particle": B_ + bid, "texture": B_ + bid}})
+        j(os.path.join(bs, bid + ".json"), _girado(bid, B_ + bid))
+        j(os.path.join(mi, bid + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": B_ + bid}})
+    elif f == "+":
+        t = {"bottom": B_ + bid + "_abajo", "top": B_ + bid + "_arriba"}
+        for mitad, en in (("abajo", "bottom"), ("arriba", "top")):
+            for lado, en_l in (("izq", "left"), ("der", "right")):
+                for suf in ("", "_abierta"):
+                    padre = f"minecraft:block/door_{en}_{en_l}" + ("_open" if suf else "")
+                    j(os.path.join(mb, f"{bid}_{mitad}_{lado}{suf}.json"), {"parent": padre, "textures": t,
+                                                                            "render_type": "minecraft:cutout"})
+        j(os.path.join(bs, bid + ".json"), estado_puerta(bid))
+        j(os.path.join(mi, bid + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"darkcraft:item/{bid}"}})
+    elif f == "&":
+        piedra = B_ + ESTATUAS[bid]
+        j(os.path.join(mb, bid + ".json"), {"parent": "minecraft:block/block", "textures": {"p": piedra, "particle": piedra},
+                                           "elements": _estatua(bid)})
+        j(os.path.join(bs, bid + ".json"), _girado(bid, B_ + bid))
+        j(os.path.join(mi, bid + ".json"), {"parent": B_ + bid, "display": {
+            "gui": {"rotation": [30, 225, 0], "translation": [0, -3, 0], "scale": [0.42, 0.42, 0.42]},
+            "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]},
+            "fixed": {"rotation": [0, 0, 0], "translation": [0, -2, 0], "scale": [0.4, 0.4, 0.4]},
+            "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.3, 0.3, 0.3]},
+            "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.3, 0.3, 0.3]}}})
+    return [bid]
+
+
 # ------------------------------------------------------------------ el catalogo
 
 def M(id, es, en, receta, formas="BELM", sonido="STONE", mapa="STONE", semilla=None, variantes=3, dureza=1.5,
@@ -1358,11 +1559,28 @@ MATERIALES = [
     VIVO("jarron", "Jarrón", "Clay Pot", "8", 862, mapa="TERRACOTTA_ORANGE", sonido="DECORATED_POT", dureza=0.5),
     VIVO("jarron_grande", "Ánfora", "Amphora", "8", 863, mapa="TERRACOTTA_ORANGE", sonido="DECORATED_POT", dureza=0.5),
     VIVO("urna_huesos", "Urna de huesos", "Bone Urn", "8", 864, mapa="SAND", sonido="DECORATED_POT", dureza=0.5),
+    # ---- parte 8l: lo que faltaba
+    OBRA("arcon_roble", "Arcón de roble", "Oak Chest", "#", 871, mapa="WOOD", sonido="WOOD", herramienta="axe", dureza=2.5),
+    OBRA("arcon_hierro", "Arcón de hierro", "Iron Chest", "#", 872, mapa="METAL", sonido="METAL", dureza=4.0),
+    OBRA("arcon_oro", "Arcón del tesoro", "Treasure Chest", "#", 873, mapa="GOLD", sonido="WOOD", herramienta="axe", dureza=3.0),
+    OBRA("escalera_mano_roble", "Escalera de mano de roble", "Oak Ladder", "!", 874, mapa="WOOD", sonido="LADDER",
+         herramienta="axe", dureza=0.4),
+    OBRA("escalera_mano_hierro", "Escalera de mano de hierro", "Iron Ladder", "!", 875, mapa="METAL", sonido="METAL", dureza=1.0),
+    OBRA("escalera_cuerda", "Escalera de cuerda", "Rope Ladder", "!", 876, mapa="WOOD", sonido="WOOL", herramienta="axe",
+         dureza=0.4),
+    OBRA("puerta_reja", "Reja de hierro", "Iron Gate", "+", 877, mapa="METAL", sonido="METAL", dureza=4.0),
+    OBRA("porton_hierro", "Portón de hierro", "Iron Portal", "+", 878, mapa="METAL", sonido="METAL", dureza=5.0),
+    OBRA("estatua_caballero", "Estatua de caballero", "Knight Statue", "&", 879, mapa="SAND", dureza=3.0),
+    OBRA("estatua_orante", "Estatua orante", "Praying Statue", "&", 880, mapa="QUARTZ", dureza=3.0),
+    OBRA("estatua_doliente", "Estatua doliente", "Mourning Statue", "&", 881, mapa="COLOR_BLACK", dureza=3.0),
 ]
+for _m in MATERIALES:
+    if _m["id"] in PIEDRAS_ARCO:
+        _m["formas"] += "^="
 POR_ID = {m["id"]: m for m in MATERIALES}
 
 FORMAS = {"B": "", "E": "_escalera", "L": "_losa", "M": "_muro", "V": "_valla", "P": "_cancela", "D": "_puerta",
-          "T": "_trampilla", "J": "_panel"}
+          "T": "_trampilla", "J": "_panel", "^": "_arco", "=": "_cornisa"}
 # las formas que son el material entero (sin sufijo en el id): columna, planta, capas de nieve, hielo, ramas (de 8, 4 y
 # 12 pixeles), hojas, racimo, musgo que cuelga, liana, alfombra (hojarasca), vidrio, reja y cadena; y las luces (parte
 # 8g): f fuego, s brasero, v velas, c candelabro, p aplique, a arana, l farol y t antorcha (con su `_pared`); y los muebles
@@ -1371,11 +1589,13 @@ FORMAS = {"B": "", "E": "_escalera", "L": "_losa", "M": "_muro", "V": "_valla", 
 # y ataud, z gargola, S busto y F jaula colgante
 SIN_SUFIJO = ("C", "X", "N", "H", "R", "Q", "U", "O", "K", "G", "Y", "A", "W", "I", "Z", "f", "s", "v", "c", "p", "a", "l", "t",
               "m", "h", "b", "k", "o", "e", "j", "i", "r", "d", "g", "n", "q", "u", "w", "x", "y", "z", "S", "F",
-              "1", "2", "3", "4", "5", "6", "7", "8")
+              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&")
 NOMBRE_FORMA_ES = {"B": "{}", "E": "Escalera de {}", "L": "Losa de {}", "M": "Muro de {}", "V": "Valla de {}",
-                   "P": "Cancela de {}", "D": "Puerta de {}", "T": "Trampilla de {}", "J": "Panel de {}"}
+                   "P": "Cancela de {}", "D": "Puerta de {}", "T": "Trampilla de {}", "J": "Panel de {}", "^": "Arco de {}",
+                   "=": "Cornisa de {}"}
 NOMBRE_FORMA_EN = {"B": "{}", "E": "{} Stairs", "L": "{} Slab", "M": "{} Wall", "V": "{} Fence", "P": "{} Fence Gate",
-                   "D": "{} Door", "T": "{} Trapdoor", "J": "{} Pane"}
+                   "D": "{} Door", "T": "{} Trapdoor", "J": "{} Pane", "^": "{} Arch",
+                   "=": "{} Cornice"}
 
 
 def minus(es):
@@ -1416,7 +1636,7 @@ def texturas(m):
         for k in range(2):
             out[f"fuego_{c}_{k}"] = _img(F.llamas(s + 37 * k, RAMPAS["f_" + c]))
             ANIM[f"fuego_{c}_{k}"] = 1
-    elif m["formas"] in ("s", "v", "c", "p", "a", "l", "t", "m", "h", "b", "k", "o", "e", "j", "i", "r") + DECORACION + VIVOS:
+    elif m["formas"] in ("s", "v", "c", "p", "a", "l", "t", "m", "h", "b", "k", "o", "e", "j", "i", "r") + DECORACION + VIVOS + OBRAS:
         out = {}
     elif m["receta"] is None and "N" not in m["formas"]:
         out = {}   # (sus texturas son de las sueltas: las alfombras de la parte 8i)
@@ -2201,6 +2421,8 @@ def escribir_material(m):
         return escribir_deco(m)
     if m["formas"] in VIVOS:
         return escribir_vivo(m)
+    if m["formas"] in OBRAS:
+        return escribir_obra(m)
     if "W" in m["formas"]:
         return escribir_vidrio(m)
     if m["formas"] == "I":
@@ -2365,6 +2587,13 @@ def escribir_material(m):
         j(os.path.join(bs, d + ".json"), estado_puerta(d))
         j(os.path.join(mi, d + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"darkcraft:item/{d}"}})
         ids.append(d)
+    for f, suf, modelo in (("^", "_arco", modelo_arco), ("=", "_cornisa", modelo_cornisa)):
+        if f in m["formas"]:
+            a = bid + suf
+            j(os.path.join(mb, a + ".json"), modelo(tex))
+            j(os.path.join(bs, a + ".json"), _girado(a, f"darkcraft:block/{a}"))
+            j(os.path.join(mi, a + ".json"), {"parent": f"darkcraft:block/{a}"})
+            ids.append(a)
     if "T" in m["formas"]:
         tr = bid + "_trampilla"
         t = {"texture": tex + "_trampilla"}
@@ -2390,7 +2619,7 @@ def botin(ids):
             entrada["functions"] = [{"function": "minecraft:set_count", "count": 2, "add": False, "conditions": [
                 {"condition": "minecraft:block_state_property", "block": "darkcraft:" + bid, "properties": {"type": "double"}}]},
                 {"function": "minecraft:explosion_decay"}]
-        if bid.endswith("_puerta"):
+        if bid.endswith("_puerta") or bid in PUERTAS_ESP:
             entrada["conditions"] = [{"condition": "minecraft:block_state_property", "block": "darkcraft:" + bid,
                                       "properties": {"half": "lower"}}]
         pool = {"rolls": 1, "bonus_rolls": 0, "entries": [entrada]}
@@ -2413,6 +2642,10 @@ def etiquetas():
             tags[m["herramienta"]].append(bid)
             if f == "t":
                 tags[m["herramienta"]].append(bid + "_pared")
+            if f == "!":
+                tags["climbable"].append(bid)
+            if f == "+":
+                tags["doors"].append(bid)
             if f == "E":
                 tags["stairs"].append(bid)
                 if madera:
@@ -2665,7 +2898,7 @@ def main():
     def guardar(nombre, img):
         if not hasattr(img, "save"):
             img = _img(img)
-        for pre, carpeta in (("item/", "item"), ("particle/", "particle")):
+        for pre, carpeta in (("item/", "item"), ("particle/", "particle"), ("gui/", "gui")):
             if nombre.startswith(pre):
                 d = os.path.join(ASSETS, "textures", carpeta)
                 os.makedirs(d, exist_ok=True)
@@ -2675,7 +2908,7 @@ def main():
         if nombre in ANIM:
             j(os.path.join(tdir, nombre + ".png.mcmeta"), {"animation": {"frametime": ANIM[nombre]}})
     for nombre, img in (list(sueltas().items()) + list(sueltas_muebles().items()) + list(sueltas_decoracion().items())
-                        + list(sueltas_vivos().items())):
+                        + list(sueltas_vivos().items()) + list(sueltas_obras().items())):
         guardar(nombre, img)
     particulas_json()
     agua()

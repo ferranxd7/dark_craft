@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/marmol_blanco_cornisa"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/marmol_blanco_cornisa",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/marmol_blanco_cornisa",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/marmol_blanco_cornisa",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/estatua_caballero"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/estatua_caballero",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/estatua_caballero",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/estatua_caballero",
+      "y": 270
+    }
+  }
+}

@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.GlassBlock;
 import net.minecraft.world.level.block.HalfTransparentBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -97,6 +98,7 @@ public final class Bloques {
         BLOQUES.register(bus);
         OBJETOS.register(bus);
         PESTANAS.register(bus);
+        Contenedores.registrar(bus);
     }
 
     private static BlockBehaviour.Properties props(CatalogoBloques.Material m) {
@@ -226,6 +228,21 @@ public final class Bloques {
             }
             return;
         }
+        if (f.length() == 1 && "#!+&".indexOf(f.charAt(0)) >= 0) {
+            // lo que faltaba (parte 8l): # arcon (con lo de dentro y su pantalla: Contenedores), ! escalera de mano, + puerta
+            // especial de hierro (se abre a mano) y & estatua (de dos bloques de alto de modelo)
+            switch (f) {
+                case "#" -> reg(ids, m.id(), () -> new Arcon(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido())
+                        .strength(m.dureza()).noOcclusion().instrument(NoteBlockInstrument.BASS)));
+                case "!" -> reg(ids, m.id(), () -> new LadderBlock(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido())
+                        .forceSolidOff().strength(m.dureza()).noOcclusion().pushReaction(PushReaction.DESTROY)));
+                case "+" -> regPuerta(ids, m.id(), () -> new DoorBlock(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido())
+                        .requiresCorrectToolForDrops().strength(m.dureza(), 6.0F).noOcclusion().pushReaction(PushReaction.DESTROY),
+                        Obras.HIERRO_A_MANO));
+                default -> reg(ids, m.id(), () -> new Mueble(props(m).noOcclusion(), Obras.estatua(), true));
+            }
+            return;
+        }
         if (f.indexOf('W') >= 0) {
             // vidrio: el bloque translucido y, con J, su panel
             reg(ids, m.id(), () -> new GlassBlock(vidrio(m)));
@@ -260,6 +277,9 @@ public final class Bloques {
         if (f.indexOf('D') >= 0) regPuerta(ids, m.id() + "_puerta", () -> new DoorBlock(props(m).noOcclusion(), m.juego()));
         if (f.indexOf('T') >= 0) reg(ids, m.id() + "_trampilla", () -> new TrapDoorBlock(props(m).noOcclusion()
                 .isValidSpawn((st, l, p, t) -> false), m.juego()));
+        // el arco apuntado y la cornisa de las piedras (parte 8l): miran a quien los pone
+        if (f.indexOf('^') >= 0) reg(ids, m.id() + "_arco", () -> new Mueble(props(m).noOcclusion(), Obras.arco(), true));
+        if (f.indexOf('=') >= 0) reg(ids, m.id() + "_cornisa", () -> new Mueble(props(m).noOcclusion(), Obras.cornisa(), true));
     }
 
     /** Las luces y el fuego (parte 8g): f fuego, s brasero, v velas, c candelabro, p aplique, a arana, l farol y t antorcha

@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "darkcraft:liana",
-    "darkcraft:liana_seca"
+    "darkcraft:liana_seca",
+    "darkcraft:escalera_mano_roble",
+    "darkcraft:escalera_mano_hierro",
+    "darkcraft:escalera_cuerda"
   ]
 }
