@@ -41,6 +41,7 @@ public final class RegistroMapa {
     public static void registrar(IEventBus modBus) {
         GENERADORES.register(modBus);
         FUENTES.register(modBus);
+        Aire.registrar(modBus);
         MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alCrearElMundo);
         MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alArrancar);
         MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alCambiarUnBloque);

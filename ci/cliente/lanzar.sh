@@ -38,6 +38,16 @@ if [ -f "$JAR" ] && { [ -x "$PMCV/bin/portablemc" ] || { python3 -m venv "$PMCV"
     ( timeout 150m xvfb-run -a -s "-screen 0 1280x720x24" "${PMC[@]}" --resolution 1280x720 -u Dev \
         --jvm-arg=-Xmx5G,-Ddarkcraft.ciClient=true > "$OUT/cliente.log" 2>&1 || echo "cliente terminado con error $?" >> "$OUT/cliente.log" ) &
     PID=$!
+    # la memoria (parte 9e: en la build 11 el cliente se quedo sin memoria al final del recorrido): cada 90 s, lo que
+    # ocupa el monton y las clases que mas ocupan (con un GC antes: lo que sigue vivo)
+    ( sleep 60
+      while kill -0 "$PID" 2>/dev/null; do
+        JPID=$(pgrep -f "darkcraft.ciClient" | while read p; do [ -r /proc/$p/cmdline ] && tr '\0' ' ' < /proc/$p/cmdline | grep -q "^[^ ]*java" && echo $p; done | head -1)
+        if [ -n "$JPID" ]; then
+          { echo "== $(date -u +%H:%M:%S)"; jcmd "$JPID" GC.heap_info 2>&1 | head -6; jcmd "$JPID" GC.class_histogram 2>&1 | head -28; } >> "$OUT/memoria.txt"
+        fi
+        sleep 90
+      done ) &
     for i in $(seq 1 84); do
       sleep 10
       dentro && break

@@ -1,0 +1,153 @@
+"""Las particulas del aire de cada region (fase 2, parte 9e): lo que va por el aire y se ve con cualquier shader (las
+particulas llegan a todos). Escribe sus dibujos (16 x 16, como las del fuego) en
+`assets/darkcraft/textures/particle/aire_*.png` y que dibujos usa cada una en `assets/darkcraft/particles/<nombre>.json`.
+Las particulas las registra `mapa/Aire.java` y las mueve `client/mapa/ParticulasAire.java`.
+
+    python3 tools/mapa/aire.py
+
+- hoja_aurea: hojas de oro que caen del arbol (Corazon Aureo, y algunas en el Altiplano)
+- hoja_otono: hojas de otono (Altiplano de Orvanne)
+- ceniza: copos de ceniza que caen despacio (Monte Fragua y Yermo de Ceniza)
+- brasa: brasas que suben y parpadean (Monte Fragua)
+- espora: esporas rojas que flotan (Paramo Carmesi)
+- luciernaga: luciernagas que vagan y laten (de noche en los prados y bosques; siempre en Vael, violetas)
+- fatuo: fuegos fatuos verdeazulados (Cienaga de Morvos)
+- polvo_diamante: brillos de hielo que titilan (Campos de Escarcha)
+- copo: copos de nieve con viento (Cumbres de Nevermar y los Dientes)
+"""
+import json
+import os
+import sys
+
+import numpy as np
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(os.path.dirname(AQUI))
+sys.path.insert(0, os.path.join(RAIZ, "tools", "bloques"))
+import pintor as P  # noqa: E402
+
+ASSETS = os.path.join(RAIZ, "src", "main", "resources", "assets", "darkcraft")
+n = 16
+
+RAMPAS = {
+    "oro": ["#5a3a06", "#76500a", "#94680e", "#b28214", "#cc9c1e", "#e0b42c", "#eec840", "#f6d85c", "#fbe684", "#fef2b4"],
+    "otono": ["#3e1a08", "#602d0e", "#824417", "#a35d24", "#c2702a", "#d8862e", "#e6a03a", "#efb956", "#f6d07a", "#fbe4a6"],
+    "ceniza": ["#2a2826", "#3a3734", "#4b4743", "#5c5853", "#6e6964", "#807a75", "#928c86", "#a59f99", "#b8b2ab", "#cbc5be"],
+    "brasa": ["#3a0a02", "#6a1504", "#9a2606", "#c73d08", "#e85c0c", "#f8821a", "#ffa832", "#ffc957", "#ffe48a", "#fff6cf"],
+    "espora": ["#2a0204", "#4c0408", "#70080e", "#960e16", "#b81a1e", "#d42e26", "#e84a36", "#f47456", "#fca48a", "#ffd8cc"],
+    "luciernaga": ["#1e2a04", "#36480a", "#566c10", "#7a9018", "#9eb424", "#c0d238", "#d8e656", "#eaf27e", "#f6faae", "#fdfee0"],
+    "violeta": ["#22063a", "#3a0a62", "#55128c", "#7420b4", "#9334d2", "#ae52e6", "#c678f2", "#dca2f8", "#eecbfc", "#faf0ff"],
+    "fatuo": ["#04201e", "#083a36", "#0e5650", "#167468", "#22927e", "#36b094", "#56caa8", "#82dec0", "#b4eed8", "#e4fbf2"],
+    "hielo": ["#1a2a3a", "#2a4458", "#3e6078", "#58809a", "#78a2b8", "#9cc2d2", "#bedbe6", "#dcedf3", "#f0f8fb", "#ffffff"],
+    "nieve": ["#7c8796", "#8d98a6", "#9fa9b6", "#b1bac5", "#c3cbd4", "#d4dbe2", "#e3e8ee", "#f0f3f6", "#fafcfd", "#ffffff"],
+}
+RAMPAS = {k: P.Rampa(v) for k, v in RAMPAS.items()}
+ys, xs = np.mgrid[0:n, 0:n] + 0.5
+
+
+def hoja(semilla, rampa, k):
+    """Una hoja en cuatro posturas (k): punta, nervio oscuro, un lado con luz y el rabito."""
+    rng = np.random.default_rng(semilla + 13 * k)
+    ang = k * np.pi / 4 + rng.uniform(-0.25, 0.25)
+    c, s = np.cos(ang), np.sin(ang)
+    u = (xs - 8) * c + (ys - 8) * s
+    v = -(xs - 8) * s + (ys - 8) * c
+    largo, ancho = 5.6 - 0.5 * (k % 2), 2.7 + 0.3 * (k % 3 == 0)
+    t = np.clip(1 - (u / largo) ** 2, 0, 1)
+    borde = ancho * t ** 0.75 * (1 - 0.25 * np.clip(u / largo, 0, 1))
+    dentro = (np.abs(v) < borde) & (np.abs(u) < largo)
+    luz = 0.62 + 0.28 * np.where(v < 0, 1, -1) * (1 - np.abs(v) / (ancho + 0.1)) + 0.1 * rng.random((n, n))
+    luz = np.where(np.abs(v) < 0.55, luz - 0.3, luz)
+    rabo = (np.abs(v) < 0.6) & (u < -largo + 0.2) & (u > -largo - 1.8)
+    img = np.zeros((n, n, 4))
+    img[..., :3] = rampa.pintar(np.clip(luz, 0, 1), 0.5)
+    img[..., :3] = np.where(rabo[..., None], rampa.pintar(np.full((n, n), 0.25), 0.0), img[..., :3])
+    img[..., 3] = np.where(dentro | rabo, 255, 0)
+    return img
+
+
+def copo_ceniza(semilla, rampa, k):
+    """Un copo de ceniza: un trocito irregular gris con un borde mas claro."""
+    rng = np.random.default_rng(semilla + 17 * k)
+    r = 3.4 + 0.8 * (k % 2)
+    d = np.hypot(xs - 8, ys - 8)
+    a = np.arctan2(ys - 8, xs - 8)
+    forma = r * (1 + 0.35 * np.sin(3 * a + rng.uniform(0, 6)) + 0.2 * np.sin(5 * a + rng.uniform(0, 6)))
+    dentro = d < forma
+    luz = 0.35 + 0.4 * (1 - d / (forma + 0.01)) + 0.15 * rng.random((n, n))
+    img = np.zeros((n, n, 4))
+    img[..., :3] = rampa.pintar(np.clip(luz, 0, 1), 0.4)
+    img[..., 3] = np.where(dentro, 235, 0)
+    return img
+
+
+def brillo(rampa, k, radio=3.0, nucleo=1.2):
+    """Una luz que reluce: el centro claro y un halo que se apaga (transparente)."""
+    r = radio - 0.8 * k
+    d = np.hypot(xs - 8, ys - 8)
+    v = np.clip(1 - d / r, 0, 1)
+    img = np.zeros((n, n, 4))
+    img[..., :3] = rampa.pintar(np.clip(0.45 + 0.6 * v + 0.3 * (d < nucleo), 0, 1), 0.2)
+    img[..., 3] = np.clip(230 * (v ** 1.8) + 255 * (d < nucleo), 0, 255)
+    return img
+
+
+def destello(rampa, k):
+    """Un brillo de hielo: una cruz de cuatro rayos finos y el centro blanco (dos tamanos)."""
+    img = np.zeros((n, n, 4))
+    largo = 6 - 2 * k
+    for dx in range(-largo, largo + 1):
+        for dy in range(-largo, largo + 1):
+            if dx != 0 and dy != 0:
+                continue
+            e = max(abs(dx), abs(dy))
+            img[8 + dy, 8 + dx, :3] = rampa.pintar(np.array([[1.0 - 0.12 * e]]), 0.0)[0, 0]
+            img[8 + dy, 8 + dx, 3] = 255 - 30 * e
+    return img
+
+
+def copo_nieve(rampa, k):
+    """Un copo: una estrellita de seis puntas (o un punto blando, el mas pequeno)."""
+    img = np.zeros((n, n, 4))
+    if k == 2:
+        return brillo(rampa, 0, radio=3.0, nucleo=1.2)
+    largo = 5 - 2 * k
+    for i in range(6):
+        a = i * np.pi / 3
+        for t in np.linspace(0, largo, 12):
+            x, y = int(round(8 + np.cos(a) * t - 0.5)), int(round(8 + np.sin(a) * t - 0.5))
+            img[y, x, :3] = rampa.pintar(np.array([[0.95 - 0.1 * t]]), 0.0)[0, 0]
+            img[y, x, 3] = 255
+    return img
+
+
+def escribir():
+    tdir = os.path.join(ASSETS, "textures", "particle")
+    pdir = os.path.join(ASSETS, "particles")
+    os.makedirs(tdir, exist_ok=True)
+    os.makedirs(pdir, exist_ok=True)
+    dibujos = {
+        "hoja_aurea": [hoja(9101, RAMPAS["oro"], k) for k in range(4)],
+        "hoja_otono": [hoja(9111, RAMPAS["otono"], k) for k in range(4)],
+        "ceniza": [copo_ceniza(9121, RAMPAS["ceniza"], k) for k in range(3)],
+        "brasa": [brillo(RAMPAS["brasa"], k, radio=4.5, nucleo=1.4) for k in range(2)],
+        "espora": [brillo(RAMPAS["espora"], k, radio=5.0, nucleo=1.5) for k in range(2)],
+        "luciernaga": [brillo(RAMPAS["luciernaga"], k, radio=7.0, nucleo=1.6) for k in range(2)],
+        "luciernaga_violeta": [brillo(RAMPAS["violeta"], k, radio=7.0, nucleo=1.6) for k in range(2)],
+        "fatuo": [brillo(RAMPAS["fatuo"], k, radio=7.5, nucleo=2.2) for k in range(2)],
+        "polvo_diamante": [destello(RAMPAS["hielo"], k) for k in range(2)],
+        "copo": [copo_nieve(RAMPAS["nieve"], k) for k in range(3)],
+    }
+    for nombre, imgs in dibujos.items():
+        texturas = []
+        for k, img in enumerate(imgs):
+            P.imagen(img[..., :3], img[..., 3]).save(os.path.join(tdir, f"aire_{nombre}_{k}.png"))
+            texturas.append(f"darkcraft:aire_{nombre}_{k}")
+        with open(os.path.join(pdir, f"{nombre}.json"), "w", encoding="utf-8") as f:
+            json.dump({"textures": texturas}, f, indent=2)
+    print(f"{len(dibujos)} particulas del aire")
+    return dibujos
+
+
+if __name__ == "__main__":
+    escribir()

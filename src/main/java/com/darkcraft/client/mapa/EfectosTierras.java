@@ -11,8 +11,8 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Como se ve el cielo de las Tierras Veladas sin shaders ({@code "effects": "darkcraft:tierras_veladas"} en su tipo de
- * dimension; parte 9a): de momento como el de Minecraft, pero con las nubes a 600 (por encima de la meseta, que llega a 480;
- * las cumbres quedan por encima de las nubes). Aqui ira el cielo de cada region (ver PLAN.md, "Los cielos de cada region").
+ * dimension; parte 9a): las nubes a 600 (por encima de la meseta, que llega a 480; las cumbres quedan por encima de las
+ * nubes) y, desde la parte 9e, el cielo pintado de cada region ({@link Cielo}; ver PLAN.md, "Los cielos de cada region").
  */
 @Mod.EventBusSubscriber(modid = DarkCraftMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class EfectosTierras extends DimensionSpecialEffects {
@@ -30,6 +30,14 @@ public final class EfectosTierras extends DimensionSpecialEffects {
     @Override
     public boolean isFoggyAt(int x, int z) {
         return false;
+    }
+
+    /** El cielo pintado de cada region (parte 9e, {@link Cielo}); con shaders, el del juego (el shader pinta el suyo). */
+    @Override
+    public boolean renderSky(net.minecraft.client.multiplayer.ClientLevel nivel, int ticks, float parcial,
+                             com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.Camera camara,
+                             org.joml.Matrix4f proyeccion, boolean niebla, Runnable ponerNiebla) {
+        return Cielo.pintar(nivel, parcial, pose, camara, proyeccion, niebla, ponerNiebla);
     }
 
     @SubscribeEvent

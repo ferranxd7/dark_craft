@@ -24,6 +24,7 @@ import java.util.Locale;
  *   java -cp /tmp/pt ProbarTerreno tiempo                                    lo que tarda un chunk
  *   java -cp /tmp/pt ProbarTerreno corte salida.png x z detalle secciones y0 y1  un corte de la lejania (de oeste a este por el
  *                                                                            centro de las secciones), de y0 a y1
+ *   java -cp /tmp/pt ProbarTerreno silueta salida.png ancho                  el arbol aureo de lado (la silueta del cielo)
  *   java -cp /tmp/pt ProbarTerreno lejos salida.bin x z detalle secciones    la lejania de DH (Lejanos): alturas y colores
  *                                                                            de lo de arriba de cada columna (vista_juego.py)
  * </pre>
@@ -50,6 +51,7 @@ public final class ProbarTerreno {
             case "tiempo" -> tiempo();
             case "corte" -> corte(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]),
                     Integer.parseInt(a[5]), Integer.parseInt(a[6]), Integer.parseInt(a[7]));
+            case "silueta" -> silueta(a[1], Integer.parseInt(a[2]));
             case "lejos" -> lejos(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]),
                     Integer.parseInt(a[5]));
             default -> System.out.println("?");
@@ -188,5 +190,35 @@ public final class ProbarTerreno {
             });
         }
         ImageIO.write(im, "png", new File(salida));
+    }
+
+    /**
+     * La silueta del arbol aureo para el cielo (parte 9e): se dibuja al doble y se reduce (los bordes suaves), con los
+     * colores medios de sus texturas.
+     */
+    static void silueta(String salida, int ancho) throws Exception {
+        String tex = "src/main/resources/assets/darkcraft/textures/block";
+        ArbolAureo A = new ArbolAureo(T.mapa());
+        ArbolAureo.Silueta s = A.silueta(ancho * 2, DibujoMapa.colorDe("darkcraft:hojas_aureo_copa", tex),
+                DibujoMapa.colorDe("darkcraft:corteza_aureo", tex));
+        int w = s.ancho() / 2, h = s.alto() / 2;
+        java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                int a = 0, r = 0, g = 0, b = 0;
+                for (int k = 0; k < 4; k++) {
+                    int p = s.argb()[(2 * y + k / 2) * s.ancho() + 2 * x + k % 2];
+                    if ((p >>> 24) == 0) continue;
+                    a += 255;
+                    r += (p >> 16) & 255;
+                    g += (p >> 8) & 255;
+                    b += p & 255;
+                }
+                int n = a / 255;
+                im.setRGB(x, y, n == 0 ? 0 : (a / 4) << 24 | (r / n) << 16 | (g / n) << 8 | (b / n));
+            }
+        ImageIO.write(im, "png", new File(salida));
+        System.out.printf("silueta: %d x %d (%.2f bloques por pixel, de %.0f a %.0f de alto)%n", w, h, s.bloquesPorPixel() * 2,
+                s.y0(), s.y0() + h * s.bloquesPorPixel() * 2);
     }
 }

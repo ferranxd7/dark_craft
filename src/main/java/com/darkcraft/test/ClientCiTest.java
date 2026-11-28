@@ -134,6 +134,7 @@ public final class ClientCiTest {
         int fin = bloques8b(20);
         base = 0;
         fin = mapa9a(fin + 20);
+        fin = cielos9e(fin + 20);
         fin = lejania9d(fin + 20);
         atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
     }
@@ -164,6 +165,16 @@ public final class ClientCiTest {
                 DarkCraftMod.LOGGER.error("[CI cliente] fallo en el servidor", ex);
             }
         });
+    }
+
+    /** La memoria que se usa (y la que hay) y los chunks cargados en el servidor y en el cliente. */
+    private static String memoria(Minecraft m) {
+        Runtime rt = Runtime.getRuntime();
+        long usada = (rt.totalMemory() - rt.freeMemory()) >> 20, max = rt.maxMemory() >> 20;
+        MinecraftServer srv = m.getSingleplayerServer();
+        int servidor = srv == null ? -1 : srv.overworld().getChunkSource().getLoadedChunksCount();
+        int cliente = m.level == null ? -1 : m.level.getChunkSource().getLoadedChunksCount();
+        return "memoria " + usada + "/" + max + " MB, chunks " + servidor + " (servidor) y " + cliente + " (cliente)";
     }
 
     private static void shot(Minecraft mc, String name) {
@@ -235,7 +246,8 @@ public final class ClientCiTest {
     private static int mapa9a(int t0) {
         int t = t0;
         atTicks(t, "Mapa 9a: el terreno de las Tierras Veladas", m -> {
-            m.options.renderDistance().set(16);
+            // 12 (con 16, en la build 11 el recorrido acabo sin memoria: el servidor, lento, no soltaba los chunks de antes)
+            m.options.renderDistance().set(12);
             m.options.hideGui = true;
             server(m, sp -> {
                 ServerLevel lvl = sp.serverLevel();
@@ -276,7 +288,7 @@ public final class ClientCiTest {
                 log("  mapa 9a: " + v.nombre() + " en " + (int) x + "," + (int) y + "," + (int) z + ": " + T.describir((int) x, (int) z));
             }));
             atTicks(t + 700, "captura: el terreno, " + v.nombre(), m -> {
-                log("  mapa 9a: a la vista " + m.levelRenderer.getChunkStatistics());
+                log("  mapa 9a: a la vista " + m.levelRenderer.getChunkStatistics() + "; " + memoria(m));
                 shot(m, String.format(java.util.Locale.ROOT, "cliente_mapa%02d_%s", n, v.nombre()));
             });
             t += 710;
@@ -312,6 +324,65 @@ public final class ClientCiTest {
             t += 20;
         }
         return t;
+    }
+
+    // ------------------------------------------------------------------ los cielos (fase 2, parte 9e)
+
+    /** Un cielo que mirar: el sitio (como un mirador), la hora del dia (0 amanece, 6000 mediodia, 18000 medianoche). */
+    private record CieloDe(String nombre, double x, double z, double alto, double mx, double mz, float abajo, int hora) {}
+
+    private static final CieloDe[] CIELOS = {
+            new CieloDe("prados_dia_arbol", Double.NaN, 0, 2, 0, 0, -6f, 6000),
+            new CieloDe("prados_noche_arbol", Double.NaN, 0, 2, 0, 0, -10f, 16500),
+            new CieloDe("escarcha_noche", 7700, -8120, 20, 7700, -9200, -32f, 18000),
+            new CieloDe("paramo_dia", 6600, 1800, 12, 7600, 1800, -55f, 6000),
+            new CieloDe("paramo_noche", 6600, 1800, 12, 7600, 1800, -40f, 17000),
+            new CieloDe("vael_mediodia", 3800, -1400, 24, 4800, -1400, -18f, 6000),
+            new CieloDe("aurelia_luna", -7200, 60, 22, -5000, 60, -14f, 14200),
+            new CieloDe("fragua_cielo", -6000, -7000, 30, -6000, -7600, -12f, 7000),
+    };
+
+    /**
+     * Los cielos (parte 9e): sin shaders, el cielo pintado de cada region a varias horas (el arbol a lo lejos de dia y de
+     * noche, la aurora de Escarcha, el remolino del Paramo, el anochecer de Vael a mediodia, la luna grande de Aurelia, el humo
+     * de Fragua) y, por el camino, lo que va por el aire de cada region. Capturas {@code cliente_cielo<NN>_<nombre>}.
+     */
+    private static int cielos9e(int t0) {
+        int t = t0;
+        for (int i = 0; i < CIELOS.length; i++) {
+            final CieloDe v = CIELOS[i];
+            final int n = i + 1;
+            atTicks(t, "Cielos 9e: " + v.nombre(), m -> server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                double x = v.x(), z = v.z(), y;
+                float yaw;
+                if (Double.isNaN(x)) {
+                    float[] mirada = {0};
+                    BlockPos p = com.darkcraft.mapa.RegistroMapa.aparicion(mirada);
+                    x = p.getX() + 0.5;
+                    z = p.getZ() + 0.5;
+                    y = p.getY() + v.alto();
+                    yaw = mirada[0];
+                } else {
+                    com.darkcraft.mapa.Terreno.Columna c = com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(x), (int) Math.floor(z));
+                    y = com.darkcraft.mapa.Terreno.cima(c) + 1 + v.alto();
+                    yaw = (float) Math.toDegrees(Math.atan2(-(v.mx() - x), v.mz() - z));
+                }
+                sp.setInvisible(true);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                lvl.setDayTime(v.hora());
+                sp.teleportTo(lvl, x, y, z, yaw, v.abajo());
+                log("  cielos 9e: " + v.nombre() + " en " + (int) x + "," + (int) y + "," + (int) z + " a las " + v.hora());
+            }));
+            atTicks(t + 400, "captura: el cielo, " + v.nombre(), m -> {
+                log("  cielos 9e: " + memoria(m));
+                shot(m, String.format(java.util.Locale.ROOT, "cliente_cielo%02d_%s", n, v.nombre()));
+            });
+            t += 410;
+        }
+        atTicks(t, "Cielos 9e: de dia otra vez", m -> server(m, sp -> sp.serverLevel().setDayTime(4500)));
+        return t + 10;
     }
 
     // ------------------------------------------------------------------ la lejania (fase 2, parte 9d)
@@ -352,7 +423,8 @@ public final class ClientCiTest {
             }));
             atTicks(t + 900, "Lejania 9d: a medias, " + v.nombre(), m -> log("  lejania 9d: " + com.darkcraft.mapa.dh.LejaniaDH.estado()));
             atTicks(t + 1800, "captura: la lejania, " + v.nombre(), m -> {
-                log("  lejania 9d: " + com.darkcraft.mapa.dh.LejaniaDH.estado() + "; a la vista " + m.levelRenderer.getChunkStatistics());
+                log("  lejania 9d: " + com.darkcraft.mapa.dh.LejaniaDH.estado() + "; a la vista " + m.levelRenderer.getChunkStatistics()
+                        + "; " + memoria(m));
                 shot(m, String.format(java.util.Locale.ROOT, "cliente_lejania%02d_%s", n, v.nombre()));
             });
             t += 1810;

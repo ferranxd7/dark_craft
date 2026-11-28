@@ -549,9 +549,29 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   (un corte de oeste a este). Pruebas: servidor, `Lejania 9d: ...` (secciones sobre datos de mentira que miran lo mismo que DH:
   sin nulos, detalle 0, sin huecos, hasta abajo); cliente, con DH encendido al final, `cliente_lejania01_arbol_lejos` y
   `02_prados_lejos`.
+- **Los cielos (parte 9e; ver `PLAN.md`, "Los cielos de cada region")**. Capa 1 (con cualquier shader): el color de cielo,
+  niebla y agua de cada bioma (9a) y **lo que va por el aire** (`mapa/Aire`: el registro de las particulas; dibujos de
+  `python3 tools/mapa/aire.py` en `textures/particle/aire_*.png` y `particles/*.json`; en el cliente `client/mapa/
+  ParticulasAire` las mueve —`Cae`: hojas de oro y de otono, ceniza y copos, se mecen con el viento y se quedan un rato en
+  el suelo; `Flota`: brasas, esporas, luciernagas, fuegos fatuos y polvo de diamante, a plena luz— y `client/mapa/
+  AireRegiones` las pone: 12 tiradas por tick en sitios de alrededor, cada una con lo de la region de ese sitio, la hora y
+  la opcion de particulas; tambien el viento). Capa 2 (sin shaders): `client/mapa/Cielo` (desde `EfectosTierras.renderSky`;
+  con un pack de shaders en uso devuelve false y pinta el juego): la boveda en degradado del horizonte (la niebla) al cenit
+  (el cielo del bioma) con la bruma de cada region, el resplandor del ocaso, estrellas propias (2.400, cuantas segun la
+  region), el sol y la luna de cada region (tamano y color; dibujos de `python3 tools/mapa/cielo.py` en
+  `textures/environment`), auroras (Escarcha, cumbres, Dientes), el remolino rojo del Paramo, el anochecer eterno de Vael
+  y el arbol aureo: su resplandor siempre y su silueta (`arbol_lejos.png`, de `ProbarTerreno silueta salida.png 512`: la
+  geometria del arbol de lado con z-buffer) cuando queda mas lejos de lo que se ve (la vista o la lejania de DH), con
+  bruma segun la distancia. Las regiones se mezclan en 9 puntos alrededor (a 120) y se cambia despacio. Si algo falla se
+  queda con el cielo del juego (`roto`). Pruebas: en el recorrido las particulas de cada region; `cliente_cielo<NN>_...`
+  (el arbol de lejos de dia y de noche, la aurora, el remolino de dia y de noche, Vael a mediodia, la luna de Aurelia y el
+  humo de Fragua). **Memoria**: en la build 11 el cliente acabo sin memoria (5 GB) al final del recorrido (el servidor, lento,
+  no soltaba los chunks de los miradores de antes); el recorrido va ahora a 12 de vista, cada captura dice la memoria y los
+  chunks cargados, y `lanzar.sh` apunta cada 90 s lo que ocupa el monton (`memoria.txt`).
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
   src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos}.java
-  tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo ...` (desde la raiz);
+  tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta ...`
+  (desde la raiz);
   las alturas se ven en perspectiva con `python3 tools/mapa/vista_juego.py`.
 - Pruebas: servidor, `Mapa 9a: ...` (el generador, la aparicion, el borde, lo que tarda un chunk de cada region, que no
   haya ningun bloque de Minecraft salvo aire, agua y lava, lo de arriba de cada sitio comparado con el generador) y los

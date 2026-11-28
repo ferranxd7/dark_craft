@@ -352,6 +352,79 @@ public final class ArbolAureo {
             }
     }
 
+    /** Un dibujo del arbol (ARGB, fila a fila de arriba abajo). */
+    public record Silueta(int ancho, int alto, int[] argb, double x0, double y0, double bloquesPorPixel) {}
+
+    /**
+     * El arbol entero visto de lado (desde el sur, sin perspectiva), con luz y sombra (parte 9e): la silueta que se dibuja en
+     * el cielo cuando el arbol queda mas lejos de lo que se ve (asi se ve desde todo el mapa, como en Elden Ring). Sale de la
+     * misma geometria: las hebras del tronco, las capsulas y las masas de hojas, con un z-buffer.
+     */
+    public Silueta silueta(int ancho, int colorHojas, int colorCorteza) {
+        double x0 = CX - 860, x1 = CX + 860, y0 = suelo - 70, y1 = TECHO + 12;
+        double bpp = (x1 - x0) / ancho;
+        int alto = (int) Math.ceil((y1 - y0) / bpp);
+        float[] z = new float[ancho * alto];
+        java.util.Arrays.fill(z, Float.NEGATIVE_INFINITY);
+        int[] px = new int[ancho * alto];
+        double[] luz = {-0.45, 0.72, 0.53};
+        // el tronco: cada 2 de alto, las hebras como discos (la mitad de delante)
+        for (int i = 0; i < hx.length; i += 2) {
+            double y = yBase + i;
+            for (int k = 0; k < HEBRAS; k++)
+                esfera(z, px, ancho, alto, x0, y0, bpp, hx[i][k], y, hz[i][k], hr[i][k], 2.5, colorCorteza, false, luz, 0);
+        }
+        // las raices y las ramas: esferas a lo largo de cada capsula
+        for (float[] c : caps) {
+            double l = Math.sqrt((c[3] - c[0]) * (c[3] - c[0]) + (c[4] - c[1]) * (c[4] - c[1]) + (c[5] - c[2]) * (c[5] - c[2]));
+            int n = Math.max(2, (int) (l / Math.max(2, Math.min(c[6], c[7]) * 0.5)));
+            for (int j = 0; j <= n; j++) {
+                double t = (double) j / n;
+                esfera(z, px, ancho, alto, x0, y0, bpp, c[0] + (c[3] - c[0]) * t, c[1] + (c[4] - c[1]) * t, c[2] + (c[5] - c[2]) * t,
+                        c[6] + (c[7] - c[6]) * t, 0, colorCorteza, false, luz, 0);
+            }
+        }
+        // las hojas
+        for (float[] m : masas)
+            esfera(z, px, ancho, alto, x0, y0, bpp, m[0], m[1], m[2], m[3], m[4], colorHojas, true, luz, (int) m[5]);
+        return new Silueta(ancho, alto, px, x0, y0, bpp);
+    }
+
+    /**
+     * Una esfera (o un elipsoide de radios r, rv; o un disco si rv &lt; 0: alto fijo) en el dibujo: la cara de delante con su
+     * luz; las hojas con motas.
+     */
+    private static void esfera(float[] zb, int[] px, int ancho, int alto, double x0, double y0, double bpp, double cx, double cy,
+                               double cz, double r, double rv, int color, boolean hojas, double[] luz, int sal) {
+        if (rv <= 0) rv = r;
+        boolean disco = rv == 2.5 && !hojas;
+        int a0 = (int) Math.floor((cx - r - x0) / bpp), a1 = (int) Math.ceil((cx + r - x0) / bpp);
+        int b0 = (int) Math.floor((y0 + alto * bpp - (cy + rv)) / bpp), b1 = (int) Math.ceil((y0 + alto * bpp - (cy - rv)) / bpp);
+        for (int b = Math.max(0, b0); b <= Math.min(alto - 1, b1); b++)
+            for (int a = Math.max(0, a0); a <= Math.min(ancho - 1, a1); a++) {
+                double wx = x0 + (a + 0.5) * bpp, wy = y0 + (alto - b - 0.5) * bpp;
+                double dx = (wx - cx) / r, dy = (wy - cy) / rv;
+                double q = disco ? 1 - dx * dx : 1 - dx * dx - dy * dy;
+                if (q <= 0 || disco && Math.abs(wy - cy) > 1.5) continue;
+                double dz = Math.sqrt(q);
+                float zz = (float) (cz + dz * r);
+                int k = b * ancho + a;
+                if (zz <= zb[k]) continue;
+                zb[k] = zz;
+                double nx = dx, ny = disco ? 0 : dy * r / rv, nz = dz, nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
+                double l = Math.max(0, (nx * luz[0] + ny * luz[1] + nz * luz[2]) / nl);
+                double f = 0.42 + 0.68 * l;
+                if (hojas) {
+                    double az = Terreno.azar(a, b, sal, 7);
+                    f *= 0.82 + 0.3 * az;
+                    if (az > 0.985) f = 1.5;
+                }
+                int rr = (int) Math.min(255, ((color >> 16) & 255) * f), gg = (int) Math.min(255, ((color >> 8) & 255) * f),
+                        bb = (int) Math.min(255, (color & 255) * f);
+                px[k] = 0xFF000000 | rr << 16 | gg << 8 | bb;
+            }
+    }
+
     /** Pinta lo del arbol que cae en el chunk (cx, cz). */
     public void pintar(int cx, int cz, Pintor p) {
         int x0 = cx * 16, z0 = cz * 16;
