@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "darkcraft:block/hielo_glaciar",
+    "top": "darkcraft:block/hielo_glaciar",
+    "side": "darkcraft:block/hielo_glaciar"
+  }
+}

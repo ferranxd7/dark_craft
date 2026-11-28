@@ -8,6 +8,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.WaterlilyBlock;
 import net.minecraft.world.level.block.WebBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.core.Direction;
@@ -51,7 +53,7 @@ import java.util.function.Supplier;
 
 /**
  * Los bloques nuevos de la gran reforma (parte 8b en adelante): cada material de {@link CatalogoBloques} (que escribe
- * {@code tools/bloques/bloques.py} junto con sus texturas de 64 x 64, estados, modelos, botin, etiquetas y nombres) con
+ * {@code tools/bloques/bloques.py} junto con sus texturas de 128 x 128, estados, modelos, botin, etiquetas y nombres) con
  * todas sus formas: el bloque entero ({@code <id>}, con variantes de textura al azar), la escalera ({@code _escalera}), la
  * losa ({@code _losa}), el muro ({@code _muro}), la valla ({@code _valla}), la cancela ({@code _cancela}), la puerta
  * ({@code _puerta}) y la trampilla ({@code _trampilla}); columnas y vigas son un bloque con eje ({@code RotatedPillarBlock});
@@ -102,10 +104,16 @@ public final class Bloques {
     }
 
     private static BlockBehaviour.Properties props(CatalogoBloques.Material m) {
-        BlockBehaviour.Properties p = BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido())
-                .strength(m.dureza(), m.pico() ? 6.0F : 3.0F);
+        BlockBehaviour.Properties p = luz(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido())
+                .strength(m.dureza(), m.pico() ? 6.0F : 3.0F), m);
         return m.pico() ? p.requiresCorrectToolForDrops().instrument(NoteBlockInstrument.BASEDRUM)
                 : p.instrument(NoteBlockInstrument.BASS).ignitedByLava();
+    }
+
+    /** La luz que da el material (los que relucen: parte 8m), si da alguna. */
+    private static BlockBehaviour.Properties luz(BlockBehaviour.Properties p, CatalogoBloques.Material m) {
+        int l = m.luz();
+        return l > 0 ? p.lightLevel(st -> l) : p;
     }
 
     /** Lo del vidrio (bloque y panel): no tapa la luz ni la vista, no ahoga, no salen bichos. */
@@ -125,16 +133,29 @@ public final class Bloques {
         }
         if (f.indexOf('X') >= 0) {
             // una planta: cruz sin choque, se rompe al instante, se mueve un poco en cada sitio
-            reg(ids, m.id(), () -> new Planta(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido()).replaceable()
+            reg(ids, m.id(), () -> new Planta(luz(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido()).replaceable()
                     .noCollission().instabreak().offsetType(BlockBehaviour.OffsetType.XZ).ignitedByLava()
-                    .pushReaction(PushReaction.DESTROY)));
+                    .pushReaction(PushReaction.DESTROY), m)));
+            return;
+        }
+        if (f.equals("~")) {
+            // lo que flota en el agua (parte 8m): como el nenufar del juego, se pone sobre el agua con su objeto
+            RegistryObject<Block> b = BLOQUES.register(m.id(), () -> new WaterlilyBlock(luz(BlockBehaviour.Properties.of()
+                    .mapColor(m.mapa()).sound(m.sonido()).instabreak().noOcclusion().pushReaction(PushReaction.DESTROY), m)));
+            OBJETOS.register(m.id(), () -> new PlaceOnWaterBlockItem(b.get(), new Item.Properties()));
+            TODOS.put(m.id(), b);
+            ids.add(m.id());
             return;
         }
         if (f.indexOf('N') >= 0) {
-            // capas de nieve (1-8), como las del juego
-            reg(ids, m.id(), () -> new SnowLayerBlock(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido())
-                    .replaceable().forceSolidOff().randomTicks().strength(0.1F)
-                    .isViewBlocking((st, l, p) -> st.getValue(SnowLayerBlock.LAYERS) >= 8).pushReaction(PushReaction.DESTROY)));
+            // capas de nieve (1-8), como las del juego; las de ceniza (parte 8m) no se derriten con la luz (sin ticks al azar)
+            boolean nieve = m.id().contains("nieve");
+            reg(ids, m.id(), () -> {
+                BlockBehaviour.Properties pc = BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido())
+                        .replaceable().forceSolidOff().strength(0.1F)
+                        .isViewBlocking((st, l, p) -> st.getValue(SnowLayerBlock.LAYERS) >= 8).pushReaction(PushReaction.DESTROY);
+                return new SnowLayerBlock(nieve ? pc.randomTicks() : pc);
+            });
             return;
         }
         if (f.equals("R") || f.equals("Q") || f.equals("U")) {
@@ -161,8 +182,8 @@ public final class Bloques {
         }
         if (f.indexOf('G') >= 0) {
             // lo que cuelga: cruz sin choque que se sostiene de lo de arriba
-            reg(ids, m.id(), () -> new Colgante(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido()).replaceable()
-                    .noCollission().instabreak().ignitedByLava().pushReaction(PushReaction.DESTROY)));
+            reg(ids, m.id(), () -> new Colgante(luz(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido()).replaceable()
+                    .noCollission().instabreak().ignitedByLava().pushReaction(PushReaction.DESTROY), m)));
             return;
         }
         if (f.indexOf('Y') >= 0) {
@@ -218,7 +239,7 @@ public final class Bloques {
                 case "4" -> reg(ids, m.id(), () -> new AmethystClusterBlock(7, 3, BlockBehaviour.Properties.of().mapColor(m.mapa())
                         .sound(m.sonido()).forceSolidOn().noOcclusion().strength(m.dureza()).lightLevel(st -> 10)
                         .requiresCorrectToolForDrops().pushReaction(PushReaction.DESTROY)));
-                case "5" -> reg(ids, m.id(), () -> new Block(props(m).lightLevel(st -> 6)));
+                case "5" -> reg(ids, m.id(), () -> new Block(props(m).lightLevel(st -> m.luz() > 0 ? m.luz() : 6)));
                 case "6" -> reg(ids, m.id(), () -> new Sangrante(props(m)));
                 case "7" -> reg(ids, m.id(), () -> new CarpetBlock(BlockBehaviour.Properties.of().mapColor(m.mapa()).sound(m.sonido())
                         .strength(m.dureza()).noOcclusion().noCollission().pushReaction(PushReaction.DESTROY)));

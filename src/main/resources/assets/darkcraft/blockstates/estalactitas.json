@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "punta=false": {
+      "model": "darkcraft:block/estalactitas"
+    },
+    "punta=true": {
+      "model": "darkcraft:block/estalactitas_punta"
+    }
+  }
+}

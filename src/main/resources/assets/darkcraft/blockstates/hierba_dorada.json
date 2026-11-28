@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hierba_dorada"
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada_2"
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada_3"
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada_3",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada_4"
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada_4",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada_4",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_dorada_4",
+        "y": 270
+      }
+    ]
+  }
+}

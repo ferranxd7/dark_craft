@@ -37,6 +37,19 @@
     "darkcraft:hierro_oxidado_muro",
     "darkcraft:oro_gastado_muro",
     "darkcraft:oro_labrado_muro",
-    "darkcraft:bronce_muro"
+    "darkcraft:bronce_muro",
+    "darkcraft:roca_marina_muro",
+    "darkcraft:estrato_rojo_muro",
+    "darkcraft:estrato_ocre_muro",
+    "darkcraft:estrato_crema_muro",
+    "darkcraft:escoria_muro",
+    "darkcraft:obsidiana_muro",
+    "darkcraft:roca_ferrosa_muro",
+    "darkcraft:roca_helada_muro",
+    "darkcraft:roca_blanca_muro",
+    "darkcraft:roca_carmesi_muro",
+    "darkcraft:roca_umbria_muro",
+    "darkcraft:roca_liquen_muro",
+    "darkcraft:hielo_glaciar_muro"
   ]
 }

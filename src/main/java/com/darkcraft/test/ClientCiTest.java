@@ -201,8 +201,8 @@ public final class ClientCiTest {
         int t = t0;
         atTicks(t, "Bloques 8b: el muestrario", m -> {
             m.setScreen(null);
-            m.options.hideGui = true;
             enPrimeraPersona(m);
+            m.options.hideGui = true;   // (despues: enPrimeraPersona lo vuelve a sacar)
             esperaServidor = true;
             server(m, sp -> {
               try {
@@ -243,14 +243,18 @@ public final class ClientCiTest {
                 "candelabro", "farol", "silla_roble", "estanteria_roble", "libros", "estandarte_valdrenn", "gargola_piedra", "ataud",
                 "raices_vivas", "pared_ojos", "cristal_violeta", "piedra_sangrante", "jarron_grande",
                 "arcon_oro", "escalera_cuerda", "puerta_reja", "porton_hierro", "estatua_caballero", "estatua_orante",
-                "estatua_doliente", "marmol_blanco"};
+                "estatua_doliente", "marmol_blanco",
+                "hierba_dorada", "estrato_rojo", "obsidiana", "roca_liquen", "hielo_glaciar", "roca_lava", "veta_oro", "brezo",
+                "cardo", "nenufares_flor", "carambanos", "cristal_ambar"};
         final String[] nombres = {"musgo", "marmol_negro", "tallada", "roble_puerta", "entramado_cruz", "tejado_escamas",
                 "hierba_verde", "roca_gris", "flores_sangre", "hongos_rojos", "tronco_roble", "corteza_pantano", "rama_roble",
                 "hojas_roble", "musgo_colgante", "liana", "oro_labrado", "barrotes", "vidriera_roja", "brasero_almas", "candelabro",
                 "farol", "silla_roble", "estanteria_roble", "libros", "estandarte_valdrenn", "gargola_piedra", "ataud",
                 "raices_vivas", "pared_ojos", "cristal_violeta", "piedra_sangrante", "jarron_grande",
                 "arcon_oro", "escalera_cuerda", "puerta_reja", "porton_hierro", "estatua_caballero", "estatua_orante",
-                "estatua_doliente", "arco_cornisa_marmol"};
+                "estatua_doliente", "arco_cornisa_marmol",
+                "hierba_dorada", "estrato_rojo", "obsidiana", "roca_liquen", "hielo_glaciar", "roca_lava", "veta_oro", "brezo",
+                "cardo", "nenufares_flor", "carambanos", "cristal_ambar"};
         final int[] cerca = new int[cercaIds.length];
         final float[] cabeceo = new float[cercaIds.length];
         // donde se pone la camara: alto sobre el suelo, cuanto se aparta hacia el norte y cuanto mira hacia abajo
@@ -260,7 +264,8 @@ public final class ClientCiTest {
                 if (com.darkcraft.bloques.CatalogoBloques.MATERIALES[k].id().equals(cercaIds[i])) cerca[i] = k;
             String c = cercaIds[i];
             boolean abajo = c.startsWith("hierba") || c.startsWith("flores") || c.startsWith("hongos") || c.startsWith("cristal")
-                    || c.startsWith("jarron") || c.startsWith("arcon");
+                    || c.startsWith("jarron") || c.startsWith("arcon") || c.startsWith("nenufares") || c.equals("brezo")
+                    || c.equals("cardo");
             boolean lejos = c.startsWith("estatua") || c.startsWith("puerta_reja") || c.startsWith("porton") || c.startsWith("escalera_")
                     || c.equals("marmol_blanco");
             cabeceo[i] = abajo ? 32f : lejos ? 10f : 2f;
@@ -311,6 +316,24 @@ public final class ClientCiTest {
             atTicks(t + 30, "captura: " + nom, m -> shot(m, String.format(java.util.Locale.ROOT, "cliente_bq%02d_%s", n, nom)));
             t += 34;
         }
+        // lo que reluce de la parte 8m, de noche: la lava enfriada, los hongos y las flores de luz y las raices luminosas
+        final String[] relucen = {"roca_lava", "hongos_luz", "flores_luna", "raices_luz"};
+        atTicks(t, "Bloques 8m: de noche", m -> server(m, sp -> sp.serverLevel().setDayTime(18000)));
+        for (int i = 0; i < relucen.length; i++) {
+            int k = 0;
+            for (int q = 0; q < com.darkcraft.bloques.CatalogoBloques.MATERIALES.length; q++)
+                if (com.darkcraft.bloques.CatalogoBloques.MATERIALES[q].id().equals(relucen[i])) k = q;
+            final int kk = k;
+            final int n = grupos + cercaIds.length + 6 + vistasArboles.length + i;
+            final String nom = relucen[i];
+            final boolean suelo = !nom.equals("roca_lava") && !nom.equals("raices_luz");
+            atTicks(t, "Bloques 8m: de noche, " + nom, m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), mx + kk * 7 + 2.0,
+                    my + (suelo ? 1.6 : 1.15), mz - (suelo ? 2.2 : 0.8), 0f, suelo ? 32f : 2f)));
+            atTicks(t + 36, "captura: de noche, " + nom, m -> shot(m, String.format(java.util.Locale.ROOT, "cliente_bq%02d_noche_%s", n, nom)));
+            t += 40;
+        }
+        atTicks(t, "Bloques 8m: de dia otra vez", m -> server(m, sp -> sp.serverLevel().setDayTime(6000)));
+        t += 4;
         atTicks(t, "Fin del muestrario", m -> {
             m.options.hideGui = false;
             server(m, sp -> {
@@ -350,6 +373,23 @@ public final class ClientCiTest {
             }
             if (f.length() == 1 && "fsvcpalt".indexOf(f.charAt(0)) >= 0) {
                 n += luces(lvl, f, id, b, x, y0, z0);
+                continue;
+            }
+            if (f.equals("~")) {
+                // lo que flota en el agua (parte 8m): un estanque de 4 x 3 con borde de sillar y las hojas encima
+                for (int dx = -1; dx <= 4; dx++)
+                    for (int dz = -1; dz <= 3; dz++) {
+                        boolean orilla = dx == -1 || dx == 4 || dz == -1 || dz == 3;
+                        lvl.setBlock(new BlockPos(x + dx, y0 - 2, z0 + dz), bq("sillar_gris"), 2);
+                        lvl.setBlock(new BlockPos(x + dx, y0 - 1, z0 + dz), orilla ? bq("sillar_gris")
+                                : net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+                    }
+                for (int dx = 0; dx < 4; dx++)
+                    for (int dz = 0; dz < 3; dz++)
+                        if ((dx + 2 * dz) % 5 != 3) {
+                            lvl.setBlock(new BlockPos(x + dx, y0, z0 + dz), b.defaultBlockState(), 2);
+                            n++;
+                        }
                 continue;
             }
             if (f.length() == 1 && "dgnqwxyzSuF".indexOf(f.charAt(0)) >= 0) {

@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/hielo_glaciar_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/hielo_glaciar_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/hielo_glaciar"
+      },
+      {
+        "model": "darkcraft:block/hielo_glaciar_2"
+      },
+      {
+        "model": "darkcraft:block/hielo_glaciar_3"
+      },
+      {
+        "model": "darkcraft:block/hielo_glaciar_4"
+      }
+    ]
+  }
+}

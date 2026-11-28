@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/tierra_helada"
+      },
+      {
+        "model": "darkcraft:block/tierra_helada",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/tierra_helada",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/tierra_helada",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/tierra_helada_2"
+      },
+      {
+        "model": "darkcraft:block/tierra_helada_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/tierra_helada_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/tierra_helada_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/tierra_helada_3"
+      },
+      {
+        "model": "darkcraft:block/tierra_helada_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/tierra_helada_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/tierra_helada_3",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/tierra_helada_4"
+      },
+      {
+        "model": "darkcraft:block/tierra_helada_4",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/tierra_helada_4",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/tierra_helada_4",
+        "y": 270
+      }
+    ]
+  }
+}

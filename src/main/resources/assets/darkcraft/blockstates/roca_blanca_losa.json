@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/roca_blanca_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/roca_blanca_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/roca_blanca"
+      },
+      {
+        "model": "darkcraft:block/roca_blanca_2"
+      },
+      {
+        "model": "darkcraft:block/roca_blanca_3"
+      },
+      {
+        "model": "darkcraft:block/roca_blanca_4"
+      }
+    ]
+  }
+}

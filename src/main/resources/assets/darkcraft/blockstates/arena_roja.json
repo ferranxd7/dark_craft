@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/arena_roja"
+      },
+      {
+        "model": "darkcraft:block/arena_roja_2"
+      },
+      {
+        "model": "darkcraft:block/arena_roja_3"
+      },
+      {
+        "model": "darkcraft:block/arena_roja_4"
+      }
+    ]
+  }
+}

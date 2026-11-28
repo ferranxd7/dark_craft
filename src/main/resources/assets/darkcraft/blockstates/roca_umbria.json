@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/roca_umbria"
+      },
+      {
+        "model": "darkcraft:block/roca_umbria_2"
+      },
+      {
+        "model": "darkcraft:block/roca_umbria_3"
+      },
+      {
+        "model": "darkcraft:block/roca_umbria_4"
+      }
+    ]
+  }
+}

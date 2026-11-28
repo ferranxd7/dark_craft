@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/estrato_crema_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/estrato_crema_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/estrato_crema"
+      },
+      {
+        "model": "darkcraft:block/estrato_crema_2"
+      },
+      {
+        "model": "darkcraft:block/estrato_crema_3"
+      },
+      {
+        "model": "darkcraft:block/estrato_crema_4"
+      }
+    ]
+  }
+}

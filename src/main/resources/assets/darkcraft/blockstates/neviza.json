@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/neviza"
+      },
+      {
+        "model": "darkcraft:block/neviza_2"
+      },
+      {
+        "model": "darkcraft:block/neviza_3"
+      },
+      {
+        "model": "darkcraft:block/neviza_4"
+      }
+    ]
+  }
+}

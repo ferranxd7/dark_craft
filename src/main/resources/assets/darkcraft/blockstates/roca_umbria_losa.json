@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/roca_umbria_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/roca_umbria_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/roca_umbria"
+      },
+      {
+        "model": "darkcraft:block/roca_umbria_2"
+      },
+      {
+        "model": "darkcraft:block/roca_umbria_3"
+      },
+      {
+        "model": "darkcraft:block/roca_umbria_4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/nenufares"
+      },
+      {
+        "model": "darkcraft:block/nenufares",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/nenufares",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/nenufares",
+        "y": 270
+      }
+    ]
+  }
+}

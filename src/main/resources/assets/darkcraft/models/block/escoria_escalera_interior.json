@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "darkcraft:block/escoria",
+    "top": "darkcraft:block/escoria",
+    "side": "darkcraft:block/escoria"
+  }
+}

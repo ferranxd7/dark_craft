@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/veta_hierro"
+      },
+      {
+        "model": "darkcraft:block/veta_hierro_2"
+      },
+      {
+        "model": "darkcraft:block/veta_hierro_3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/ceniza_volcanica"
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica_2"
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica_3"
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica_3",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica_4"
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica_4",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica_4",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/ceniza_volcanica_4",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hierba_brezal"
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal_2"
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal_3"
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal_3",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal_4"
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal_4",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal_4",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_brezal_4",
+        "y": 270
+      }
+    ]
+  }
+}

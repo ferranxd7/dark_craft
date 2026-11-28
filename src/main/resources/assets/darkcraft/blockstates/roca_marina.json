@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/roca_marina"
+      },
+      {
+        "model": "darkcraft:block/roca_marina_2"
+      },
+      {
+        "model": "darkcraft:block/roca_marina_3"
+      },
+      {
+        "model": "darkcraft:block/roca_marina_4"
+      }
+    ]
+  }
+}

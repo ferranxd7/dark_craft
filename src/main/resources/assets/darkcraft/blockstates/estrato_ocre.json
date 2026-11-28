@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/estrato_ocre"
+      },
+      {
+        "model": "darkcraft:block/estrato_ocre_2"
+      },
+      {
+        "model": "darkcraft:block/estrato_ocre_3"
+      },
+      {
+        "model": "darkcraft:block/estrato_ocre_4"
+      }
+    ]
+  }
+}

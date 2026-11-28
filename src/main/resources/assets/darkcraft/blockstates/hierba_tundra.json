@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hierba_tundra"
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra_2"
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra_3"
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra_3",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra_4"
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra_4",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra_4",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_tundra_4",
+        "y": 270
+      }
+    ]
+  }
+}

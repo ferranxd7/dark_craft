@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "darkcraft:block/estrato_crema",
+    "top": "darkcraft:block/estrato_crema",
+    "side": "darkcraft:block/estrato_crema"
+  }
+}

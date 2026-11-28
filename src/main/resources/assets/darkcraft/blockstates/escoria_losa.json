@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/escoria_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/escoria_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/escoria"
+      },
+      {
+        "model": "darkcraft:block/escoria_2"
+      },
+      {
+        "model": "darkcraft:block/escoria_3"
+      },
+      {
+        "model": "darkcraft:block/escoria_4"
+      }
+    ]
+  }
+}

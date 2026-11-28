@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/lodo"
+      },
+      {
+        "model": "darkcraft:block/lodo",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/lodo",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/lodo",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/lodo_2"
+      },
+      {
+        "model": "darkcraft:block/lodo_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/lodo_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/lodo_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/lodo_3"
+      },
+      {
+        "model": "darkcraft:block/lodo_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/lodo_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/lodo_3",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/lodo_4"
+      },
+      {
+        "model": "darkcraft:block/lodo_4",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/lodo_4",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/lodo_4",
+        "y": 270
+      }
+    ]
+  }
+}

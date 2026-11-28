@@ -34,7 +34,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **252 materiales, 451 bloques**, con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **312 materiales, 565 bloques**, con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -42,7 +42,9 @@ queda a 64). Todo lo escribe `python3 tools/bloques/bloques.py` (texturas, estad
 botin, etiquetas, nombres y `CatalogoBloques.java`; no tocar a mano nada de eso). Antes de subir: `python3
 tools/bloques/validar.py` (tiene que dar 0 problemas) y, para verlos sin el juego, `tools/bloques/ver_modelo.py`
 (`Escena().poner(pos, "darkcraft:<id>", props)` y `.dibujar(png, ...)`: isometrica de los modelos de verdad).
-Lo que queda por hacer de bloques: lo que pida el mapa (los de cada region, el arbol aureo) y lo que salga despues.
+El 28-11-2026 el usuario pidio **300 bloques mas** ("de decoracion y de todo en general"): van en tres partes, 8m (el
+terreno de cada region), 8n (los arboles nuevos: sauce, alamo dorado, penumbra, petrificado, aureo, roble anciano) y 8o
+(construccion y decoracion con modelo propio); luego el mapa.
 
 ### Parte 8b: los bloques nuevos, primera tanda (la piedra)
 
@@ -397,6 +399,36 @@ Los contenedores y lo que quedaba de la respuesta 40-41. Pinta `tools/bloques/ob
   que en lo que sale del bloque (las figuras de las estatuas, el respaldo de las sillas, el ataud, las mechas, las puntas de
   la barra de los estandartes) cae fuera del dibujo y coge trozos de otras texturas del atlas: las estatuas se veian rojas
   y negras. `j()` pasa cada modelo por `uv_dentro` (le pone una uv metida en 0..16 sin estirarla) y `validar.py` lo mira.
+
+### Parte 8m: el terreno de cada region (300 bloques mas, 1 de 3)
+
+Lo que pide el terreno de las 20 regiones del mapa (`tools/mapa/continente.py`). Pinta `tools/bloques/regiones.py`
+(`_repartir`: los puntos de cerca del borde, de la semilla comun; los de dentro, de la variante):
+- **Hierbas** (bloque y losa; `HIERBA(..., abajo=)` y `t_hierba(..., motas=)`: florecillas o liquen sueltos): dorada
+  (altiplano), carmesi (paramo, sobre tierra roja), de penumbra (Vael, sobre tierra umbria), de brezal (con brezo), de la
+  tundra (sobre tierra helada, con liquen) y salina (costa, sobre arena blanca).
+- **Suelos** (bloque y losa): tierra roja, arcilla ocre, arena blanca (con trocitos de concha) y roja, lodo (con burbujas),
+  ceniza volcanica, nieve dura (surcos del viento que siguen de un bloque al otro), tierra helada (cristalitos) y tierra
+  umbria (hilos de hongo); y la **capa de ceniza** (forma N con la textura de la ceniza; sin ticks al azar: no se derrite).
+- **Rocas** (bloque, escalera, losa y muro): roca marina (sal y bellotas de mar), tres **estratos** (rojo, ocre y crema:
+  `estratos()`, capas de la semilla comun con su canto de luz, laminas y estratificacion cruzada que da una vuelta entera de
+  lado a lado; el generador del terreno los apilara por alturas para las paredes de las gargantas), escoria volcanica,
+  obsidiana (facetas, ondas de fractura, rayas de brillo), roca ferrosa (chorretones de oxido), helada, blanca (pedernal),
+  carmesi, umbria (brillos de roca mojada), con liquenes (rosetas de tres colores) y hielo de glaciar (opaco).
+- **Lava enfriada** (`roca_lava`, forma `5` como la roca de cristal, ahora con `base_tex` / `vetas_tex`: la costra de placas
+  y, a plena luz, las grietas encendidas; luz 9). **Menas** (`t_mena(roca, tipo)`: se pinta la roca con el borde de esa
+  roca, asi casan con ella): veta de hierro (en la ferrosa), de oro y de carbon (en la gris).
+- **Plantas** (X): hierba alta dorada, carmesi y de penumbra, hierba de la costa, brezo, aulaga, espino en flor, arbusto de
+  la tundra, trebol, flores de prado, doradas y de luna (relucen), espigas, cardo, eneas, helecho de penumbra y hongos
+  luminosos (relucen), carmesi y de cienaga. **Lo que reluce**: `luz` en el catalogo (va a `CatalogoBloques.Material.luz`
+  y a `Bloques.luz(...)`) y `brilla` (el modelo de cruz suyo, `cruz()`, con los planos a plena luz).
+- **Forma nueva `~`, lo que flota en el agua**: nenufares, nenufares en flor y lenteja de agua (`WaterlilyBlock` del juego con
+  `PlaceOnWaterBlockItem`; una lamina a 0,25 de alto, girada al azar).
+- **Lo que cuelga** (G): carambanos y estalactitas (`conos()`: el de en medio y la punta con las mismas columnas) y raices
+  luminosas. **Cristales**: ambar y verde.
+- Pruebas: cliente, en el muestrario un estanque con lo que flota; capturas de cerca de lo nuevo y, de noche, la lava, los
+  hongos, las flores y las raices que relucen. **Arreglado**: el muestrario escondia el GUI y `enPrimeraPersona` lo volvia a
+  sacar (las capturas salian con la barra y la mano desde la 8l).
 
 ## Fase 2: el mapa (las Tierras Veladas)
 

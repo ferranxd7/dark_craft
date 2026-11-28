@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hierba_roja"
+      },
+      {
+        "model": "darkcraft:block/hierba_roja",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_roja",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_roja",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_roja_2"
+      },
+      {
+        "model": "darkcraft:block/hierba_roja_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_roja_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_roja_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_roja_3"
+      },
+      {
+        "model": "darkcraft:block/hierba_roja_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_roja_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_roja_3",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_roja_4"
+      },
+      {
+        "model": "darkcraft:block/hierba_roja_4",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_roja_4",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_roja_4",
+        "y": 270
+      }
+    ]
+  }
+}

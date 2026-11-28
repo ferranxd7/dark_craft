@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/escoria"
+      },
+      {
+        "model": "darkcraft:block/escoria_2"
+      },
+      {
+        "model": "darkcraft:block/escoria_3"
+      },
+      {
+        "model": "darkcraft:block/escoria_4"
+      }
+    ]
+  }
+}

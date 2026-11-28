@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/veta_oro"
+      },
+      {
+        "model": "darkcraft:block/veta_oro_2"
+      },
+      {
+        "model": "darkcraft:block/veta_oro_3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/estrato_rojo"
+      },
+      {
+        "model": "darkcraft:block/estrato_rojo_2"
+      },
+      {
+        "model": "darkcraft:block/estrato_rojo_3"
+      },
+      {
+        "model": "darkcraft:block/estrato_rojo_4"
+      }
+    ]
+  }
+}

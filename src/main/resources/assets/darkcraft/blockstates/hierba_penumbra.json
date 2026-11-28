@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hierba_penumbra"
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra_2"
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra_3"
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra_3",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra_4"
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra_4",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra_4",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_penumbra_4",
+        "y": 270
+      }
+    ]
+  }
+}

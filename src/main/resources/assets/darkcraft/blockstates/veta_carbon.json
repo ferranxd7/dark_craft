@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/veta_carbon"
+      },
+      {
+        "model": "darkcraft:block/veta_carbon_2"
+      },
+      {
+        "model": "darkcraft:block/veta_carbon_3"
+      }
+    ]
+  }
+}

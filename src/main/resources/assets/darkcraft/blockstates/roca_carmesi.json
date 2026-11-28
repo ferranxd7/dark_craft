@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/roca_carmesi"
+      },
+      {
+        "model": "darkcraft:block/roca_carmesi_2"
+      },
+      {
+        "model": "darkcraft:block/roca_carmesi_3"
+      },
+      {
+        "model": "darkcraft:block/roca_carmesi_4"
+      }
+    ]
+  }
+}

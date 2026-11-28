@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/roca_ferrosa"
+      },
+      {
+        "model": "darkcraft:block/roca_ferrosa_2"
+      },
+      {
+        "model": "darkcraft:block/roca_ferrosa_3"
+      },
+      {
+        "model": "darkcraft:block/roca_ferrosa_4"
+      }
+    ]
+  }
+}

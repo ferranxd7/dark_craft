@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hierba_salina"
+      },
+      {
+        "model": "darkcraft:block/hierba_salina",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_salina",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_salina",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_salina_2"
+      },
+      {
+        "model": "darkcraft:block/hierba_salina_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_salina_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_salina_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_salina_3"
+      },
+      {
+        "model": "darkcraft:block/hierba_salina_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_salina_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_salina_3",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hierba_salina_4"
+      },
+      {
+        "model": "darkcraft:block/hierba_salina_4",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hierba_salina_4",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hierba_salina_4",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/arcilla_ocre_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/arcilla_ocre_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/arcilla_ocre"
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre_2"
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre_3"
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre_3",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre_4"
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre_4",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre_4",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/arcilla_ocre_4",
+        "y": 270
+      }
+    ]
+  }
+}

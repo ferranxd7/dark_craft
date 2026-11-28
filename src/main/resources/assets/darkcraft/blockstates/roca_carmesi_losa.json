@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/roca_carmesi_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/roca_carmesi_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/roca_carmesi"
+      },
+      {
+        "model": "darkcraft:block/roca_carmesi_2"
+      },
+      {
+        "model": "darkcraft:block/roca_carmesi_3"
+      },
+      {
+        "model": "darkcraft:block/roca_carmesi_4"
+      }
+    ]
+  }
+}

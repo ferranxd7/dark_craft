@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/tierra_roja"
+      },
+      {
+        "model": "darkcraft:block/tierra_roja",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/tierra_roja",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/tierra_roja",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/tierra_roja_2"
+      },
+      {
+        "model": "darkcraft:block/tierra_roja_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/tierra_roja_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/tierra_roja_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/tierra_roja_3"
+      },
+      {
+        "model": "darkcraft:block/tierra_roja_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/tierra_roja_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/tierra_roja_3",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/tierra_roja_4"
+      },
+      {
+        "model": "darkcraft:block/tierra_roja_4",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/tierra_roja_4",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/tierra_roja_4",
+        "y": 270
+      }
+    ]
+  }
+}

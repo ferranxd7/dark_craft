@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/roca_helada"
+      },
+      {
+        "model": "darkcraft:block/roca_helada_2"
+      },
+      {
+        "model": "darkcraft:block/roca_helada_3"
+      },
+      {
+        "model": "darkcraft:block/roca_helada_4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "punta=false": {
+      "model": "darkcraft:block/raices_luz"
+    },
+    "punta=true": {
+      "model": "darkcraft:block/raices_luz_punta"
+    }
+  }
+}

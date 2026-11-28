@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/obsidiana"
+      },
+      {
+        "model": "darkcraft:block/obsidiana_2"
+      },
+      {
+        "model": "darkcraft:block/obsidiana_3"
+      },
+      {
+        "model": "darkcraft:block/obsidiana_4"
+      }
+    ]
+  }
+}

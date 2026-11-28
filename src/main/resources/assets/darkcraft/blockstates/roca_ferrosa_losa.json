@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/roca_ferrosa_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/roca_ferrosa_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/roca_ferrosa"
+      },
+      {
+        "model": "darkcraft:block/roca_ferrosa_2"
+      },
+      {
+        "model": "darkcraft:block/roca_ferrosa_3"
+      },
+      {
+        "model": "darkcraft:block/roca_ferrosa_4"
+      }
+    ]
+  }
+}

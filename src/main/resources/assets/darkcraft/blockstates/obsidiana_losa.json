@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/obsidiana_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/obsidiana_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/obsidiana"
+      },
+      {
+        "model": "darkcraft:block/obsidiana_2"
+      },
+      {
+        "model": "darkcraft:block/obsidiana_3"
+      },
+      {
+        "model": "darkcraft:block/obsidiana_4"
+      }
+    ]
+  }
+}

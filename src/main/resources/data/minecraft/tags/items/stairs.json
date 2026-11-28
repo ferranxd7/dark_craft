@@ -49,6 +49,19 @@
     "darkcraft:hierro_oxidado_escalera",
     "darkcraft:oro_gastado_escalera",
     "darkcraft:oro_labrado_escalera",
-    "darkcraft:bronce_escalera"
+    "darkcraft:bronce_escalera",
+    "darkcraft:roca_marina_escalera",
+    "darkcraft:estrato_rojo_escalera",
+    "darkcraft:estrato_ocre_escalera",
+    "darkcraft:estrato_crema_escalera",
+    "darkcraft:escoria_escalera",
+    "darkcraft:obsidiana_escalera",
+    "darkcraft:roca_ferrosa_escalera",
+    "darkcraft:roca_helada_escalera",
+    "darkcraft:roca_blanca_escalera",
+    "darkcraft:roca_carmesi_escalera",
+    "darkcraft:roca_umbria_escalera",
+    "darkcraft:roca_liquen_escalera",
+    "darkcraft:hielo_glaciar_escalera"
   ]
 }

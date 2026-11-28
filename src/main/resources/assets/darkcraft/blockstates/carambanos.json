@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "punta=false": {
+      "model": "darkcraft:block/carambanos"
+    },
+    "punta=true": {
+      "model": "darkcraft:block/carambanos_punta"
+    }
+  }
+}

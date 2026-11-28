@@ -8,7 +8,7 @@ Uso:
 Cada material tiene sus formas: B bloque, E escalera, L losa, M muro, C columna (con lado y tapa; un tronco lleva por
 los lados las variantes de su corteza), V valla, P cancela (la puerta de la valla), D puerta, T trampilla; y sin sufijo
 en el id: X planta, N capas de nieve, H hielo, R rama (Q ramita, U rama gruesa), O hojas, K racimo de hojas, G musgo que
-cuelga, Y liana y A alfombra (hojarasca).
+cuelga, Y liana y A alfombra (hojarasca); ~ lo que flota en el agua (parte 8m).
 Los ids: <id>, <id>_escalera, <id>_losa, <id>_muro, <id>_valla, <id>_cancela, <id>_puerta, <id>_trampilla.
 """
 import json
@@ -31,6 +31,7 @@ import decoracion as De  # noqa: E402
 import agua as Ag  # noqa: E402
 import vivos as Vi  # noqa: E402
 import obras as O  # noqa: E402
+import regiones as Rg  # noqa: E402
 import math  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -199,6 +200,76 @@ R = {
     "cristal_blanco": ["#5a6470", "#7a8692", "#9aa6b2", "#bcc6d0", "#dce4ea", "#f4f8fb"],
     # lo que faltaba (parte 8l)
     "cuerda": ["#2e2112", "#45331d", "#5e4829", "#7a6138", "#957a4a", "#ae935e", "#c6ac76"],
+    # las regiones del mapa (parte 8m): hierbas, suelos, rocas, menas y plantas
+    "h_dorada": ["#2a1e0c", "#3a2a10", "#4c3714", "#5f4518", "#73541c", "#876421", "#9b7527", "#ae872e", "#c09a37", "#d0ad42"],
+    "h_roja": ["#1c0606", "#2a0a09", "#3a0e0c", "#4b1310", "#5c1814", "#6e1d18", "#80231c", "#922a21", "#a33227"],
+    "h_penumbra": ["#0c0a16", "#13101f", "#1a1629", "#221c34", "#2a223f", "#33294a", "#3c3056", "#463862", "#50406e"],
+    "h_brezal": ["#17120d", "#221a12", "#2e2318", "#3a2c1e", "#463625", "#52402c", "#5f4a34", "#6c553c", "#79603f"],
+    "h_tundra": ["#1a1d18", "#252923", "#31362e", "#3d4339", "#4a5045", "#575e52", "#656c5f", "#737a6d", "#81887b"],
+    "h_salina": ["#0d1a16", "#13241f", "#192f28", "#203a32", "#27463c", "#2f5246", "#385e51", "#416a5c", "#4b7767"],
+    "tierra_roja": ["#1a0806", "#260c08", "#33110b", "#40160e", "#4d1b12", "#5b2116", "#69271b", "#772e20", "#853626"],
+    "tierra_umbria": ["#07070a", "#0d0d12", "#13131a", "#1a1a22", "#21212b", "#292935", "#31313f", "#3a3a4a"],
+    "tierra_helada": ["#1e2226", "#2a2f34", "#363c42", "#434a51", "#505860", "#5e666e", "#6c757d", "#7b848c"],
+    "hifas": ["#1a3a4a", "#2a5a6a", "#3e7a8a", "#56a0aa", "#7ec4c6"],
+    "arcilla": ["#3a220e", "#4c2e13", "#5f3b19", "#72481f", "#865626", "#99652e", "#ab7437", "#bc8441", "#cb944c"],
+    "arena_blanca": ["#6e6a5e", "#828074", "#97948a", "#aba99f", "#bebcb3", "#d0cfc6", "#e0e0d8", "#eeeee8"],
+    "concha": ["#8a7a6a", "#b0a090", "#d4c6b6", "#efe4d8", "#fbf4ec"],
+    "arena_roja": ["#3a160a", "#4e1f0e", "#632913", "#783418", "#8c3f1e", "#9f4b25", "#b0582d", "#c06636"],
+    "lodo": ["#060504", "#0c0a08", "#13100c", "#1a1610", "#221c15", "#2a231a", "#332a1f", "#3c3125", "#8a7e6a"],
+    "ceniza_v": ["#0c0b0b", "#161414", "#201d1c", "#2b2725", "#36312f", "#423c39", "#4e4744", "#5a5350"],
+    "neviza": ["#6f7d90", "#8090a2", "#92a2b3", "#a5b4c4", "#b8c6d4", "#cbd7e2", "#dde6ee", "#ecf2f7", "#f8fbfd"],
+    "marina": ["#1d2124", "#282d31", "#343a3e", "#40474c", "#4d555a", "#5b6368", "#697277", "#788186", "#879095", "#979fa3"],
+    "sal": ["#a8aaa4", "#bec0ba", "#d2d4ce", "#e4e6e0", "#f2f3ef"],
+    "bellota": ["#3e3a34", "#5a554c", "#787264", "#968f7e", "#b2ab98", "#ccc5b2"],
+    "estrato_rojo": ["#2a0e08", "#3c150b", "#4f1c0f", "#622413", "#752c18", "#88351d", "#9a3f23", "#ab4a2a", "#bb5632", "#c9633b"],
+    "estrato_ocre": ["#3a240c", "#4e3210", "#634115", "#78511b", "#8d6122", "#a1722a", "#b38333", "#c4943e", "#d3a54a"],
+    "estrato_crema": ["#4a4030", "#5e533f", "#73674f", "#887b60", "#9c8f72", "#b0a385", "#c2b698", "#d2c8ab", "#e0d7bd"],
+    "escoria": ["#0a0606", "#140c0b", "#1e1210", "#291815", "#341e1a", "#40251f", "#4c2c24", "#58332a", "#643a30"],
+    "escoria_roja": ["#1a0604", "#2c0c07", "#40130b", "#541a0f", "#682214", "#7c2b1a", "#903520", "#a24027"],
+    "obsidiana": ["#030205", "#07060b", "#0c0a12", "#120f1a", "#191522", "#211c2c", "#2a2437", "#352e44", "#433a54", "#56497a",
+                  "#7a6aa8"],
+    "lava_costra": ["#060404", "#0e0908", "#170e0c", "#201410", "#2a1a14", "#352119", "#40281e", "#4c3024"],
+    "ferrosa": ["#141516", "#1e2021", "#292b2c", "#343637", "#404243", "#4c4e4f", "#595b5c", "#666868", "#747575", "#838383"],
+    "helada": ["#1a222c", "#232d39", "#2d3946", "#384554", "#445262", "#516070", "#5f6e7e", "#6e7d8c", "#7e8c9a", "#8f9ca8"],
+    "blanca": ["#6a665e", "#7c776e", "#8e897f", "#a09b90", "#b2ada2", "#c3beb3", "#d3cfc4", "#e1ded4", "#eeebe3"],
+    "pedernal": ["#141416", "#222226", "#323238", "#44444c", "#5a5a64", "#727280"],
+    "carmesi": ["#120505", "#1c0807", "#270b0a", "#320f0d", "#3e1311", "#4a1815", "#561d1a", "#62221f", "#6e2824", "#7b2f2a"],
+    "umbria": ["#06070b", "#0b0d13", "#10131b", "#161a23", "#1c212c", "#232935", "#2b313f", "#333a49", "#3c4454", "#8fa6c2"],
+    "liquen_am": ["#4a4a18", "#5e5e20", "#76762a", "#929236", "#acac44", "#c4c45a"],
+    "liquen_bl": ["#6a706a", "#8a8f88", "#a6aba3", "#c0c4bc", "#d6d9d2"],
+    "liquen_na": ["#5a2e0c", "#6a3a10", "#8a4e16", "#aa641e", "#c47c2a", "#d8963e"],
+    "glaciar": ["#0c2a44", "#123656", "#1a4468", "#23537a", "#2e628a", "#3b729a", "#4a82a8", "#5b93b6", "#6ea4c3", "#84b6d0",
+                "#9cc8dc", "#bcdcea"],
+    "mena_hierro": ["#2a120a", "#3a1a0c", "#5a2a12", "#7a3c1a", "#985024", "#b06a36", "#c48a5a", "#d8b08a"],
+    "carbon": ["#020203", "#070709", "#0d0d10", "#141418", "#1d1d23", "#2a2a33", "#3c3c48", "#585868"],
+    "p_dorada": ["#3a2a0c", "#55400f", "#715714", "#8c6e1b", "#a68623", "#bd9d2e", "#d1b33c"],
+    "p_roja": ["#2a0606", "#430b0a", "#5e110e", "#781814", "#91201a", "#a82a22", "#bc372c"],
+    "p_penumbra": ["#14102a", "#1f193e", "#2b2352", "#382e66", "#463a7a", "#55488e", "#6558a2"],
+    "p_brezo": ["#162012", "#1f2c18", "#2a381f", "#354526", "#41522e"],
+    "f_brezo": ["#2a1030", "#45194c", "#622468", "#7f3284", "#9a46a0", "#b462ba"],
+    "p_aulaga": ["#0e1c0c", "#152612", "#1d3118", "#263d1f", "#2f4926", "#39562e"],
+    "f_aulaga": ["#5a4108", "#84600c", "#ad8212", "#d4a61e", "#f0c637", "#fbe07a"],
+    "p_espino": ["#120c0a", "#1c1410", "#271c16", "#33251d", "#3f2e24", "#4c382c"],
+    "p_tundra": ["#3a0c06", "#561408", "#721e0c", "#8c2c12", "#a43e1a", "#ba5426"],
+    "f_oro": ["#5a3a06", "#8a5c0a", "#b88210", "#dcaa22", "#f2cc4a", "#fbe58e"],
+    "f_luna": ["#3a4a6a", "#5a74a0", "#86a6d0", "#b8d4f0", "#e8f4ff"],
+    "f_luna_c": ["#6a8ab0", "#a6c8ea", "#e6f6ff"],
+    "f_cardo": ["#3a1440", "#5a2262", "#7c3486", "#9e4aa8", "#be66c6", "#d68ad8"],
+    "p_cardo": ["#16241c", "#203428", "#2b4534", "#375741", "#44694e", "#527b5c"],
+    "hongo_luz": ["#06303a", "#0a4a56", "#106874", "#1a8a94", "#2eaeb2", "#58d0cc", "#96ecdf", "#d4fff4"],
+    "pie_luz": ["#1e3a3a", "#2e5858", "#467a78", "#6a9e9a", "#9ac6c0"],
+    "hongo_carmesi": ["#2a0404", "#480808", "#680d0c", "#881512", "#a41f18", "#bc2e22", "#d04636"],
+    "hongo_cienaga": ["#1e1a0c", "#2e2812", "#40381a", "#534a23", "#665c2e", "#7a6f3a", "#8e8248"],
+    "pie_cienaga": ["#3a3628", "#524c3a", "#6c654e", "#878064", "#a29b7e"],
+    "trebol": ["#0f2410", "#173418", "#204620", "#2a582a", "#356a34", "#417c3f", "#78a874"],
+    "espiga_trigo": ["#4a3410", "#6a4c16", "#8c661e", "#ae8228", "#cc9e36", "#e2b84a", "#f0d27a"],
+    "p_costa": ["#0e2420", "#16342e", "#1f463d", "#29584c", "#346a5c", "#407c6c", "#4e8e7c"],
+    "enea": ["#1e0f08", "#2e170c", "#3f2012", "#512a18", "#63341f", "#753f26"],
+    "nenufar": ["#0a1c0a", "#10280f", "#163414", "#1d421a", "#255020", "#2e5e27", "#386c2f", "#447a38", "#9cc29a"],
+    "f_nenufar": ["#8a6a72", "#b48e96", "#d8b4ba", "#f0d6da", "#fcf0f2"],
+    "lenteja": ["#14300c", "#1c4010", "#265216", "#30641c", "#3c7624", "#4a882e", "#5c9a3a"],
+    "espeleotema": ["#2a241e", "#3a3229", "#4c4235", "#5e5242", "#716350", "#84755f", "#97876f", "#aa9a80"],
+    "raiz_luz": ["#0e1a1c", "#15292c", "#1c3a3e", "#245052", "#2e6a6a", "#3a8a86", "#52aca4", "#7ccfc2"],
 }
 RAMPAS = {k: P.Rampa(v) for k, v in R.items()}
 
@@ -479,8 +550,9 @@ def t_hielo(s, b):
     return np.dstack([rgb, L.alfa])
 
 
-def t_hierba(rampa, base=0.42, tierra="tierra", nevada=False):
-    """Las dos caras de un bloque de hierba: arriba (briznas o nieve) y el lado (tierra con el fleco)."""
+def t_hierba(rampa, base=0.42, tierra="tierra", nevada=False, motas=None):
+    """Las dos caras de un bloque de hierba: arriba (briznas o nieve) y el lado (tierra con el fleco). `motas`: (rampa,
+    cuantas) florecillas o liquenes sueltos por encima y por el fleco (el brezal, la tundra)."""
     def f(s, b):
         if nevada:
             arriba = RAMPAS["nieve"].pintar(T.nieve(s).v, 0.6)
@@ -491,8 +563,29 @@ def t_hierba(rampa, base=0.42, tierra="tierra", nevada=False):
         lado_t = RAMPAS[tierra].pintar(tl.v, 0.6)
         lado_h = RAMPAS["nieve" if nevada else rampa].pintar(G.v, 0.5)
         lado = np.where(mascara[..., None], lado_h, lado_t)
+        if motas:
+            arriba = _motas(arriba, s, motas[0], motas[1])
+            lado = _motas(lado, s + 1, motas[0], motas[1] // 4, mascara)
         return {"arriba": arriba, "lado": lado}
     return f
+
+
+def _motas(rgb, s, rampa, cuantas, mascara=None):
+    """Motitas de un pixel de diseno (florecillas, liquen) con su sombra debajo; si hay mascara, solo donde dice."""
+    rng = np.random.default_rng(s + 91)
+    n, e = rgb.shape[0], P.E
+    rgb = rgb.copy()
+    for _ in range(cuantas):
+        x, y = int(rng.integers(0, n - e)), int(rng.integers(0, n - 2 * e))
+        if mascara is not None and not mascara[y, x]:
+            continue
+        c = RAMPAS[rampa].pintar(np.array([[rng.uniform(0.45, 0.95)]]), 0)[0, 0]
+        rgb[y:y + e, x:x + e] = c
+        if rng.random() < 0.6:
+            rgb[y + e:y + 2 * e, x:x + e] = rgb[y + e:y + 2 * e, x:x + e] * 0.72
+        if rng.random() < 0.35 and x + 2 * e <= n:
+            rgb[y:y + e, x + e:x + 2 * e] = c * 0.85
+    return rgb
 
 
 def t_roca(rampa, **kw):
@@ -518,6 +611,149 @@ def t_pedregal(s, b):
 def t_planta(funcion, *rampas, **kw):
     """Una planta (con transparencia): rgba de N x N."""
     return lambda s, b: funcion(s, *[RAMPAS[r] for r in rampas], **kw)
+
+
+# ------------------------------------------------------------------ las regiones del mapa (parte 8m)
+
+def t_estratos(rampa, base=0.55):
+    return lambda s, b: RAMPAS[rampa].pintar(Rg.estratos(s, borde=b, base=base).v, 0.6)
+
+
+def t_roca_marina(s, b):
+    L = T.roca(s, borde=b, base=0.5, grietas=0.3, poros=0.25)
+    m = Rg.bellotas(L, s, borde=b)
+    rgb = con_junta(L, "marina")
+    rgb = np.where(m[..., None], RAMPAS["bellota"].pintar(L.v, 0.5), rgb)
+    return capa_bultos(rgb, "sal", Rg.costra(s, borde=b, cuanto=0.24) * ~m, s, base=0.6, sombra=0.10)
+
+
+def t_escoria(s, b):
+    L = Rg.escoria(s, borde=b)
+    rgb = RAMPAS["escoria"].pintar(L.v, 0.6)
+    return np.where(P.dura(L.roja)[..., None], RAMPAS["escoria_roja"].pintar(L.v, 0.6), rgb)
+
+
+def t_obsidiana(s, b):
+    return RAMPAS["obsidiana"].pintar(Rg.obsidiana(s, borde=b).v, 0.4)
+
+
+def t_ferrosa(s, b):
+    L = T.roca(s, borde=b, base=0.5, grietas=0.4, estratos=0.02)
+    rgb = con_junta(L, "ferrosa")
+    return capa(rgb, "oxido", P.verdin(L, s, cuanto=0.7) * 0.8, 0.25 + 0.55 * P.ruido(s + 29, base=12, octavas=2))
+
+
+def t_helada(s, b):
+    L = T.roca(s, borde=b, base=0.52, grietas=0.35)
+    rgb = con_junta(L, "helada")
+    # la escarcha: en trozos de las grietas, unos cristalitos y alguna mancha
+    grieta = L.piedra < 0
+    m = (grieta & (P.ruido(b + 6, base=8, octavas=2) > 0.55)) | Rg.cristalitos(s, 6)
+    m |= P.ruido(b + 7, base=8, octavas=3) > 0.9
+    return capa_bultos(rgb, "escarcha", m.astype(float), s, base=0.62, sombra=0.10)
+
+
+def t_roca_blanca(s, b):
+    L = T.roca(s, borde=b, base=0.6, varia=0.04, grietas=0.25, poros=0.15)
+    rgb = con_junta(L, "blanca")
+    m, luz = Rg.nodulos(s, cuantos=3, radio=(1.6, 3.2))
+    return capa(rgb, "pedernal", m.astype(float), luz)
+
+
+def t_carmesi(s, b):
+    return con_junta(T.roca(s, borde=b, base=0.5, grietas=0.45, estratos=0.03), "carmesi")
+
+
+def t_umbria(s, b):
+    L = T.roca(s, borde=b, base=0.48, grietas=0.35, poros=0.35)
+    rgb = con_junta(L, "umbria")
+    # la roca mojada: brillos sueltos donde la luz da de cara
+    brillo = (P.luz_de(P.ruido(b + 8, base=8, octavas=2)) > 0.03) & (P.ruido(s + 9, base=32, octavas=1) > 0.9)
+    return np.where(brillo[..., None], RAMPAS["umbria"].c[-2], rgb)
+
+
+def t_roca_liquen(s, b):
+    L = T.roca(s, borde=b, base=0.52, grietas=0.3)
+    rgb = con_junta(L, "roca")
+    cual, luz = Rg.liquenes(s, borde=b)
+    for k, rp in enumerate(("liquen_am", "liquen_bl", "liquen_na")):
+        rgb = capa(rgb, rp, (cual == k).astype(float), luz, tramado=0.3)
+    return rgb
+
+
+def t_glaciar(s, b):
+    return RAMPAS["glaciar"].pintar(Rg.glaciar(s, borde=b).v, 0.5)
+
+
+def t_mena(roca, tipo):
+    """Una mena dentro de una roca del catalogo (`roca`): la roca se pinta con el borde de esa roca, asi casa con ella; la
+    mena solo dentro. hierro: nodulos pardos de oxido con puntos de brillo; oro: vetas finas y pepitas; carbon: terrones
+    negros con brillo."""
+    def f(s, b):
+        r = POR_ID[roca]
+        rgb = r["receta"](s, r["semilla"])
+        rng = np.random.default_rng(s + 3)
+        if tipo == "oro":
+            m = Rg.vetas_mena(s, cuantas=3)
+            pep, luz_p = Rg.nodulos(s + 5, cuantos=4, radio=(0.8, 1.6))
+            luz = np.where(pep, luz_p, 0.5 + 0.4 * P.ruido(s + 4, base=16, octavas=1))
+            rgb = capa(rgb, "oro", (m | pep).astype(float), luz, tramado=0.3)
+            brillo = (m | pep) & (rng.random(m.shape) < 0.05)
+            return np.where(brillo[..., None], RAMPAS["oro"].c[-1], rgb)
+        m, luz = Rg.nodulos(s, cuantos=6 if tipo == "hierro" else 7, radio=(1.6, 3.4) if tipo == "hierro" else (1.8, 3.8))
+        rgb = capa(rgb, "mena_hierro" if tipo == "hierro" else "carbon", m.astype(float), luz, tramado=0.4)
+        brillo = m & (luz > 0.6) & (rng.random(m.shape) < (0.06 if tipo == "hierro" else 0.04))
+        return np.where(brillo[..., None], RAMPAS["hierro_n" if tipo == "hierro" else "frio"].c[-1], rgb)
+    return f
+
+
+def t_tierra_umbria(s, b):
+    rgb = RAMPAS["tierra_umbria"].pintar(T.tierra(s, base=0.45).v, 0.6)
+    return capa(rgb, "hifas", Rg.hifas(s, cuantas=6).astype(float), 0.1 + 0.35 * P.ruido(s + 3, base=16, octavas=1),
+                tramado=0.2)
+
+
+def t_tierra_helada(s, b):
+    rgb = RAMPAS["tierra_helada"].pintar(T.tierra(s, base=0.5).v, 0.6)
+    return capa(rgb, "escarcha", Rg.cristalitos(s, 16).astype(float), 0.3 + 0.4 * P.ruido(s + 4, base=16, octavas=1),
+                tramado=0.2)
+
+
+def t_arcilla(s, b):
+    return RAMPAS["arcilla"].pintar(Rg.arcilla(s).v, 0.6)
+
+
+def t_arena_blanca(s, b):
+    rgb = RAMPAS["arena_blanca"].pintar(T.arena(s, base=0.62, borde=b).v, 0.6)
+    m, luz = Rg.conchas(s)
+    return capa(rgb, "concha", m.astype(float), luz, tramado=0.2)
+
+
+def t_lodo(s, b):
+    L = T.barro(s, base=0.36)
+    Rg.burbujas(L, s)
+    return RAMPAS["lodo"].pintar(L.v, 0.6)
+
+
+def t_ceniza_volcanica(s, b):
+    L = T.ceniza(s, base=0.5)
+    rgb = RAMPAS["ceniza_v"].pintar(L.v, 0.6)
+    return np.where(L.brasas[..., None], np.array([170.0, 58.0, 18.0]), rgb)
+
+
+def t_neviza(s, b):
+    return RAMPAS["neviza"].pintar(Rg.neviza(s, borde=b).v, 0.6)
+
+
+def t_conos(rampa, anillos=False):
+    """Lo que cuelga en punta (carambanos, estalactitas): el de en medio y la punta."""
+    return lambda s, b: {"": Rg.conos(s, RAMPAS[rampa], anillos=anillos),
+                         "punta": Rg.conos(s, RAMPAS[rampa], punta=True, anillos=anillos)}
+
+
+def t_matorral_flor(rampa, flor, centro=None, cuantas=40, alto=0.75):
+    return lambda s, b: Rg.flores_en_matorral(s, T.matorral(s, RAMPAS[rampa]), RAMPAS[flor],
+                                              RAMPAS[centro] if centro else None, cuantas=cuantas, alto=alto)
 
 
 # ------------------------------------------------------------------ los arboles (parte 8e)
@@ -772,7 +1008,8 @@ def DECO(id, es, en, forma, semilla, mapa="STONE", sonido="STONE", herramienta="
 # vetas de cristal, 6 piedra sangrante, 7 charco de sangre y 8 lo que se rompe (jarrones y urnas)
 
 VIVOS = ("1", "2", "3", "4", "5", "6", "7", "8")
-CRISTALES = {"azul": "f_almas", "violeta": "f_arcano", "rojo": "f_sangre", "blanco": "cristal_blanco"}
+CRISTALES = {"azul": "f_almas", "violeta": "f_arcano", "rojo": "f_sangre", "blanco": "cristal_blanco",
+             "ambar": "f_sagrado", "verde": "f_veneno"}
 ROMPIBLES = {"jarron": ("barro_cocido", "t_negro"), "jarron_grande": ("barro_cocido", "t_rojo"), "urna_huesos": ("hueso", "t_negro")}
 
 
@@ -788,6 +1025,9 @@ def sueltas_vivos():
     for i, (k, rp) in enumerate(CRISTALES.items()):
         out[f"cristal_{k}"] = Vi.cristal(964 + i, RAMPAS[rp])
     out["vetas_cristal"] = Vi.vetas(970, RAMPAS["f_arcano"])
+    # la lava enfriada (parte 8m): la costra y lo que brilla entre las placas
+    out["lava_costra"] = RAMPAS["lava_costra"].pintar(Rg.costra_lava(975)[0].v, 0.6)
+    out["vetas_lava"] = Rg.vetas_lava(975, RAMPAS["f_natural"])
     out["sangre"] = Vi.sangre(971)
     out["charco_sangre"] = Vi.charco(972)
     ANIM["charco_sangre"] = 4
@@ -832,7 +1072,7 @@ def escribir_vivo(m):
     elif f == "2":
         j(os.path.join(mb, bid + ".json"), cubo_con_brillo("sillar_oscuro", "ojos"))
     elif f == "5":
-        j(os.path.join(mb, bid + ".json"), cubo_con_brillo("roca_oscura", "vetas_cristal"))
+        j(os.path.join(mb, bid + ".json"), cubo_con_brillo(m.get("base_tex", "roca_oscura"), m.get("vetas_tex", "vetas_cristal")))
     elif f == "6":
         j(os.path.join(mb, bid + ".json"), cubo_con_brillo("sillar_gris", "sangre", brilla=False, donde=caras[2:]))
     elif f == "4":
@@ -1127,10 +1367,10 @@ def SUELO(id, es, en, receta, mapa, sonido, semilla, herramienta="shovel", girar
              variantes=4, girar=girar, **kw)
 
 
-def HIERBA(id, es, en, receta, mapa, semilla, sonido="GRASS"):
-    """Un bloque de hierba: arriba, lado (con el fleco) y abajo la tierra; bloque y losa."""
+def HIERBA(id, es, en, receta, mapa, semilla, sonido="GRASS", abajo=None):
+    """Un bloque de hierba: arriba, lado (con el fleco) y abajo la tierra (`abajo`: la textura de debajo); bloque y losa."""
     return M(id, es, en, receta, formas="BL", sonido=sonido, mapa=mapa, semilla=semilla, dureza=0.6, herramienta="shovel",
-             variantes=4, girar=True, caras=True, abajo="tierra" if id != "hierba_pantano" else "turba",
+             variantes=4, girar=True, caras=True, abajo=abajo or ("tierra" if id != "hierba_pantano" else "turba"),
              etiquetas=("dirt",))
 
 
@@ -1140,9 +1380,16 @@ def ROCA(id, es, en, receta, mapa, sonido, semilla, dureza=1.5):
     return M(id, es, en, receta, formas="BELM", sonido=sonido, mapa=mapa, semilla=semilla, dureza=dureza, variantes=4)
 
 
-def PLANTA(id, es, en, receta, semilla, mapa="PLANT", sonido="GRASS"):
-    """Una planta en cruz (con transparencia), sin choque."""
+def PLANTA(id, es, en, receta, semilla, mapa="PLANT", sonido="GRASS", **kw):
+    """Una planta en cruz (con transparencia), sin choque. `luz` (0-15) y `brilla` (se ve a plena luz: lo que reluce)."""
     return M(id, es, en, receta, formas="X", sonido=sonido, mapa=mapa, semilla=semilla, dureza=0.0, herramienta="hoe",
+             variantes=1, **kw)
+
+
+def AGUA(id, es, en, receta, semilla, mapa="PLANT"):
+    """Lo que flota en el agua (nenufares, lenteja de agua): se pone sobre el agua, como el nenufar del juego; una lamina
+    a ras del agua, girada al azar."""
+    return M(id, es, en, receta, formas="~", sonido="LILY_PAD", mapa=mapa, semilla=semilla, dureza=0.0, herramienta="hoe",
              variantes=1)
 
 
@@ -1575,6 +1822,114 @@ MATERIALES = [
     OBRA("estatua_caballero", "Estatua de caballero", "Knight Statue", "&", 879, mapa="SAND", dureza=3.0),
     OBRA("estatua_orante", "Estatua orante", "Praying Statue", "&", 880, mapa="QUARTZ", dureza=3.0),
     OBRA("estatua_doliente", "Estatua doliente", "Mourning Statue", "&", 881, mapa="COLOR_BLACK", dureza=3.0),
+    # ---- parte 8m: el terreno de cada region de las Tierras Veladas
+    # hierbas (bloque y losa): el altiplano dorado, el paramo carmesi, la penumbra de Vael, el brezal, la tundra y la costa
+    HIERBA("hierba_dorada", "Hierba dorada", "Golden Grass", t_hierba("h_dorada", base=0.46), "COLOR_YELLOW", 1301),
+    HIERBA("hierba_roja", "Hierba carmesí", "Crimson Grass", t_hierba("h_roja", tierra="tierra_roja"), "COLOR_RED", 1302,
+           abajo="tierra_roja"),
+    HIERBA("hierba_penumbra", "Hierba de penumbra", "Twilight Grass", t_hierba("h_penumbra", tierra="tierra_umbria"),
+           "COLOR_PURPLE", 1303, abajo="tierra_umbria"),
+    HIERBA("hierba_brezal", "Hierba de brezal", "Heath Grass", t_hierba("h_brezal", motas=("f_brezo", 70)), "COLOR_BROWN",
+           1304),
+    HIERBA("hierba_tundra", "Hierba de la tundra", "Tundra Grass", t_hierba("h_tundra", tierra="tierra_helada",
+                                                                            motas=("liquen_bl", 50)),
+           "COLOR_LIGHT_GRAY", 1305, abajo="tierra_helada"),
+    HIERBA("hierba_salina", "Hierba salina", "Salt Grass", t_hierba("h_salina", tierra="arena_blanca"), "COLOR_CYAN", 1306,
+           abajo="arena_blanca"),
+    # suelos (bloque y losa)
+    SUELO("tierra_roja", "Tierra roja", "Red Earth", t_suelo(T.tierra, "tierra_roja"), "COLOR_RED", "GRAVEL", 1311,
+          etiquetas=("dirt",)),
+    SUELO("arcilla_ocre", "Arcilla ocre", "Ochre Clay", t_arcilla, "TERRACOTTA_ORANGE", "GRAVEL", 1312, etiquetas=("dirt",)),
+    SUELO("arena_blanca", "Arena blanca", "White Sand", t_arena_blanca, "QUARTZ", "SAND", 1313, etiquetas=("sand",),
+          girar=False),
+    SUELO("arena_roja", "Arena roja", "Red Sand", t_arena("arena_roja"), "COLOR_ORANGE", "SAND", 1314, etiquetas=("sand",),
+          girar=False),
+    SUELO("lodo", "Lodo", "Bog Mud", t_lodo, "COLOR_BLACK", "MUD", 1315, etiquetas=("dirt",)),
+    SUELO("ceniza_volcanica", "Ceniza volcánica", "Volcanic Ash", t_ceniza_volcanica, "COLOR_BLACK", "SAND", 1316,
+          etiquetas=("sand",)),
+    SUELO("neviza", "Nieve dura", "Wind-Packed Snow", t_neviza, "SNOW", "SNOW", 1317, etiquetas=("snow",), girar=False),
+    SUELO("tierra_helada", "Tierra helada", "Frozen Earth", t_tierra_helada, "COLOR_LIGHT_GRAY", "GRAVEL", 1318,
+          etiquetas=("dirt",)),
+    SUELO("tierra_umbria", "Tierra umbría", "Umbral Earth", t_tierra_umbria, "COLOR_BLACK", "GRAVEL", 1319,
+          etiquetas=("dirt",)),
+    M("ceniza_capa", "Capa de ceniza", "Ash Layer", None, formas="N", sonido="SAND", mapa="COLOR_LIGHT_GRAY", semilla=1320,
+      herramienta="shovel", textura="ceniza"),
+    # rocas (bloque, escalera, losa y muro)
+    ROCA("roca_marina", "Roca marina", "Sea Rock", t_roca_marina, "COLOR_LIGHT_GRAY", "STONE", 1331),
+    ROCA("estrato_rojo", "Estrato rojo", "Red Stratum", t_estratos("estrato_rojo"), "TERRACOTTA_RED", "STONE", 1332),
+    ROCA("estrato_ocre", "Estrato ocre", "Ochre Stratum", t_estratos("estrato_ocre"), "TERRACOTTA_ORANGE", "STONE", 1333),
+    ROCA("estrato_crema", "Estrato crema", "Cream Stratum", t_estratos("estrato_crema", base=0.6), "TERRACOTTA_WHITE",
+         "STONE", 1334),
+    ROCA("escoria", "Escoria volcánica", "Volcanic Scoria", t_escoria, "COLOR_BLACK", "BASALT", 1335),
+    ROCA("obsidiana", "Obsidiana", "Obsidian", t_obsidiana, "COLOR_BLACK", "STONE", 1336, dureza=3.0),
+    ROCA("roca_ferrosa", "Roca ferrosa", "Ferrous Rock", t_ferrosa, "COLOR_GRAY", "STONE", 1337, dureza=2.0),
+    ROCA("roca_helada", "Roca helada", "Frozen Rock", t_helada, "ICE", "STONE", 1338),
+    ROCA("roca_blanca", "Roca blanca", "White Rock", t_roca_blanca, "QUARTZ", "CALCITE", 1339),
+    ROCA("roca_carmesi", "Roca carmesí", "Crimson Rock", t_carmesi, "COLOR_RED", "STONE", 1340),
+    ROCA("roca_umbria", "Roca umbría", "Umbral Rock", t_umbria, "COLOR_BLACK", "DEEPSLATE", 1341, dureza=2.0),
+    ROCA("roca_liquen", "Roca con líquenes", "Lichen Rock", t_roca_liquen, "COLOR_LIGHT_GRAY", "STONE", 1342),
+    ROCA("hielo_glaciar", "Hielo de glaciar", "Glacier Ice", t_glaciar, "ICE", "GLASS", 1343, dureza=1.0),
+    VIVO("roca_lava", "Lava enfriada", "Cooling Lava", "5", 1344, mapa="COLOR_BLACK", sonido="BASALT", dureza=2.0,
+         base_tex="lava_costra", vetas_tex="vetas_lava", luz=9),
+    # menas (dentro de su roca: casan con ella)
+    M("veta_hierro", "Veta de hierro", "Iron Vein", t_mena("roca_ferrosa", "hierro"), formas="B", sonido="STONE",
+      mapa="COLOR_GRAY", semilla=1345, dureza=3.0),
+    M("veta_oro", "Veta de oro", "Gold Vein", t_mena("roca_gris", "oro"), formas="B", sonido="STONE", mapa="GOLD",
+      semilla=1346, dureza=3.0),
+    M("veta_carbon", "Veta de carbón", "Coal Vein", t_mena("roca_gris", "carbon"), formas="B", sonido="STONE",
+      mapa="COLOR_BLACK", semilla=1347, dureza=3.0),
+    # plantas
+    PLANTA("hierba_alta_dorada", "Hierba alta dorada", "Tall Golden Grass", t_planta(T.hierba_alta, "p_dorada"), 1351,
+           mapa="COLOR_YELLOW"),
+    PLANTA("hierba_alta_roja", "Hierba alta carmesí", "Tall Crimson Grass", t_planta(T.hierba_alta, "p_roja"), 1352,
+           mapa="COLOR_RED"),
+    PLANTA("hierba_alta_penumbra", "Hierba alta de penumbra", "Tall Twilight Grass", t_planta(T.hierba_alta, "p_penumbra"),
+           1353, mapa="COLOR_PURPLE"),
+    PLANTA("hierba_costa", "Hierba de la costa", "Shore Grass",
+           lambda s, b: T.hierba_alta(s, RAMPAS["p_costa"], briznas=44, alto=(16, 50)), 1354, mapa="COLOR_CYAN"),
+    PLANTA("brezo", "Brezo", "Heather", t_planta(Rg.brezo, "p_seco", "p_brezo", "f_brezo"), 1355, mapa="COLOR_PURPLE"),
+    PLANTA("aulaga", "Aulaga", "Gorse", t_matorral_flor("p_aulaga", "f_aulaga", cuantas=55), 1356, mapa="COLOR_YELLOW"),
+    PLANTA("espino", "Espino en flor", "Flowering Hawthorn", t_matorral_flor("p_espino", "f_blanca", "f_centro", cuantas=36),
+           1357, mapa="SNOW"),
+    PLANTA("arbusto_tundra", "Arbusto de la tundra", "Tundra Shrub", t_matorral_flor("p_seco", "p_tundra", cuantas=70,
+                                                                                     alto=0.95), 1358, mapa="COLOR_RED"),
+    PLANTA("trebol", "Trébol", "Clover", t_planta(Rg.trebol, "trebol", "f_blanca"), 1359),
+    PLANTA("flores_prado", "Flores de prado", "Meadow Flowers",
+           lambda s, b: Rg.prado(s, RAMPAS["p_verde"], [RAMPAS["f_blanca"], RAMPAS["f_aulaga"], RAMPAS["f_azul"]],
+                                 RAMPAS["f_centro"]), 1360),
+    PLANTA("flores_oro", "Flores doradas", "Golden Flowers", t_planta(T.flores, "p_dorada", "f_oro", "f_centro"), 1361,
+           mapa="GOLD"),
+    PLANTA("flores_luna", "Flores de luna", "Moon Flowers", t_planta(T.flores, "p_penumbra", "f_luna", "f_luna_c"), 1362,
+           mapa="COLOR_LIGHT_BLUE", luz=5, brilla=True),
+    PLANTA("espigas", "Espigas silvestres", "Wild Grain", t_planta(Rg.espigas, "p_dorada", "espiga_trigo"), 1363,
+           mapa="COLOR_YELLOW"),
+    PLANTA("cardo", "Cardo", "Thistle", t_planta(Rg.cardo, "p_cardo", "f_cardo"), 1364, mapa="COLOR_PURPLE"),
+    PLANTA("eneas", "Eneas", "Cattails", t_planta(Rg.eneas, "junco", "enea"), 1365),
+    PLANTA("helecho_penumbra", "Helecho de penumbra", "Twilight Fern", t_planta(T.helecho, "p_penumbra"), 1366,
+           mapa="COLOR_PURPLE"),
+    PLANTA("hongos_luz", "Hongos luminosos", "Glowing Mushrooms", t_planta(T.hongos, "hongo_luz", "pie_luz"), 1367,
+           mapa="COLOR_CYAN", sonido="FUNGUS", luz=7, brilla=True),
+    PLANTA("hongos_carmesi", "Hongos carmesí", "Crimson Toadstools", t_planta(T.hongos, "hongo_carmesi", "pie_hongo"), 1368,
+           mapa="COLOR_RED", sonido="FUNGUS"),
+    PLANTA("hongos_cienaga", "Hongos de ciénaga", "Bog Mushrooms", t_planta(T.hongos, "hongo_cienaga", "pie_cienaga"), 1369,
+           mapa="COLOR_BROWN", sonido="FUNGUS"),
+    # lo que flota en el agua
+    AGUA("nenufares", "Nenúfares", "Water Lilies", lambda s, b: Rg.nenufares(s, RAMPAS["nenufar"]), 1371),
+    AGUA("nenufares_flor", "Nenúfares en flor", "Flowering Water Lilies",
+         lambda s, b: Rg.nenufares(s, RAMPAS["nenufar"], RAMPAS["f_nenufar"], RAMPAS["f_centro"]), 1372),
+    AGUA("lenteja_agua", "Lenteja de agua", "Duckweed", lambda s, b: Rg.lenteja(s, RAMPAS["lenteja"]), 1373),
+    # lo que cuelga
+    M("carambanos", "Carámbanos", "Icicles", t_conos("hielo"), formas="G", sonido="GLASS", mapa="ICE", semilla=1381,
+      dureza=0.0, variantes=1),
+    M("estalactitas", "Estalactitas", "Stalactites", t_conos("espeleotema", anillos=True), formas="G",
+      sonido="POINTED_DRIPSTONE", mapa="TERRACOTTA_BROWN", semilla=1382, dureza=0.0, variantes=1),
+    M("raices_luz", "Raíces luminosas", "Glowing Roots", t_colgante("raiz_luz"), formas="G", sonido="HANGING_ROOTS",
+      mapa="COLOR_CYAN", semilla=1383, dureza=0.0, herramienta="hoe", variantes=1, luz=6, brilla=True),
+    # cristales
+    VIVO("cristal_ambar", "Cristal ámbar", "Amber Crystal Cluster", "4", 1391, mapa="COLOR_ORANGE",
+         sonido="AMETHYST_CLUSTER", cristal="ambar"),
+    VIVO("cristal_verde", "Cristal verde", "Green Crystal Cluster", "4", 1392, mapa="COLOR_LIGHT_GREEN",
+         sonido="AMETHYST_CLUSTER", cristal="verde"),
 ]
 for _m in MATERIALES:
     if _m["id"] in PIEDRAS_ARCO:
@@ -1591,7 +1946,7 @@ FORMAS = {"B": "", "E": "_escalera", "L": "_losa", "M": "_muro", "V": "_valla", 
 # y ataud, z gargola, S busto y F jaula colgante
 SIN_SUFIJO = ("C", "X", "N", "H", "R", "Q", "U", "O", "K", "G", "Y", "A", "W", "I", "Z", "f", "s", "v", "c", "p", "a", "l", "t",
               "m", "h", "b", "k", "o", "e", "j", "i", "r", "d", "g", "n", "q", "u", "w", "x", "y", "z", "S", "F",
-              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&")
+              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~")
 NOMBRE_FORMA_ES = {"B": "{}", "E": "Escalera de {}", "L": "Losa de {}", "M": "Muro de {}", "V": "Valla de {}",
                    "P": "Cancela de {}", "D": "Puerta de {}", "T": "Trampilla de {}", "J": "Panel de {}", "^": "Arco de {}",
                    "=": "Cornisa de {}"}
@@ -1837,6 +2192,21 @@ def escribir_capa(m):
     j(os.path.join(ASSETS, "blockstates", bid + ".json"), {"variants": v})
     j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": f"darkcraft:block/{bid}_2"})
     return [bid]
+
+
+def cruz(tex, brilla=False):
+    """El modelo de una planta en cruz; si brilla (hongos luminosos, raices que relucen), con los dos planos a plena luz y
+    sin sombra (como el del juego, pero suyo: el del juego no deja poner la luz)."""
+    if not brilla:
+        return {"parent": "minecraft:block/cross", "textures": {"cross": tex}, "render_type": "minecraft:cutout"}
+    luz = {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}
+    els = []
+    for a, b, caras in (((0.8, 0, 8), (15.2, 16, 8), ("north", "south")), ((8, 0, 0.8), (8, 16, 15.2), ("west", "east"))):
+        els.append({"from": list(a), "to": list(b), "shade": False, "forge_data": dict(luz),
+                    "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
+                    "faces": {c: {"uv": [0, 0, 16, 16], "texture": "#cross"} for c in caras}})
+    return {"ambientocclusion": False, "render_type": "minecraft:cutout", "textures": {"particle": tex, "cross": tex},
+            "elements": els}
 
 
 def estado_liana(modelo):
@@ -2490,8 +2860,7 @@ def escribir_material(m):
         return [bid]
     if "G" in m["formas"]:
         for suf in ("", "_punta"):
-            j(os.path.join(mb, bid + suf + ".json"), {"parent": "minecraft:block/cross", "textures": {"cross": tex + suf},
-                                                     "render_type": "minecraft:cutout"})
+            j(os.path.join(mb, bid + suf + ".json"), cruz(tex + suf, m.get("brilla")))
         j(os.path.join(bs, bid + ".json"), {"variants": {"punta=false": {"model": f"darkcraft:block/{bid}"},
                                                          "punta=true": {"model": f"darkcraft:block/{bid}_punta"}}})
         j(os.path.join(mi, bid + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": tex + "_punta"}})
@@ -2525,9 +2894,19 @@ def escribir_material(m):
         return [bid]
     if "N" in m["formas"]:
         return escribir_capa(m)
+    if m["formas"] == "~":
+        # a ras del agua (como el nenufar del juego), por las dos caras, girado al azar
+        j(os.path.join(mb, bid + ".json"), {"ambientocclusion": False, "render_type": "minecraft:cutout",
+                                           "textures": {"particle": tex, "hoja": tex},
+                                           "elements": [{"from": [0, 0.25, 0], "to": [16, 0.25, 16], "faces": {
+                                               "up": {"uv": [0, 0, 16, 16], "texture": "#hoja"},
+                                               "down": {"uv": [0, 16, 16, 0], "texture": "#hoja"}}}]})
+        j(os.path.join(bs, bid + ".json"), {"variants": {"": [dict({"model": f"darkcraft:block/{bid}"}, **({"y": g} if g else {}))
+                                                              for g in (0, 90, 180, 270)]}})
+        j(os.path.join(mi, bid + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": tex}})
+        return [bid]
     if "X" in m["formas"]:
-        j(os.path.join(mb, bid + ".json"), {"parent": "minecraft:block/cross", "textures": {"cross": tex},
-                                           "render_type": "minecraft:cutout"})
+        j(os.path.join(mb, bid + ".json"), cruz(tex, m.get("brilla")))
         j(os.path.join(bs, bid + ".json"), {"variants": {"": {"model": f"darkcraft:block/{bid}"}}})
         j(os.path.join(mi, bid + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": tex}})
         return [bid]
@@ -2748,7 +3127,8 @@ def java():
     filas = []
     for m in MATERIALES:
         filas.append(f'            new Material("{m["id"]}", "{m["formas"]}", SoundType.{m["sonido"]}, MapColor.{m["mapa"]}, {m["dureza"]}F, '
-                     f'BlockSetType.{m["juego"]}, WoodType.{m["madera"]}, {"true" if m["herramienta"] == "pickaxe" else "false"})')
+                     f'BlockSetType.{m["juego"]}, WoodType.{m["madera"]}, {"true" if m["herramienta"] == "pickaxe" else "false"}, '
+                     f'{m.get("luz", 0)})')
     src = """package com.darkcraft.bloques;
 
 import net.minecraft.world.level.block.SoundType;
@@ -2762,9 +3142,10 @@ public final class CatalogoBloques {
 
     /** Un material: su id, sus formas (B bloque, E escalera, L losa, M muro, C columna, V valla, P cancela, D puerta,
      *  T trampilla), su sonido, su color en el mapa, lo que cuesta romperlo, los sonidos de sus puertas y trampillas
-     *  (juego) y de su cancela (madera) y si hace falta un pico para que suelte algo (la piedra; la madera, no). */
+     *  (juego) y de su cancela (madera), si hace falta un pico para que suelte algo (la piedra; la madera, no) y la luz que
+     *  da (0-15; la parte 8m: hongos luminosos, lava enfriada...). */
     public record Material(String id, String formas, SoundType sonido, MapColor mapa, float dureza, BlockSetType juego,
-                           WoodType madera, boolean pico) {}
+                           WoodType madera, boolean pico, int luz) {}
 
     public static final Material[] MATERIALES = {
 """ + ",\n".join(filas) + """

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "darkcraft:block/hierba_alta_dorada"
+  },
+  "render_type": "minecraft:cutout"
+}

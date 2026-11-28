@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/roca_helada_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/roca_helada_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/roca_helada"
+      },
+      {
+        "model": "darkcraft:block/roca_helada_2"
+      },
+      {
+        "model": "darkcraft:block/roca_helada_3"
+      },
+      {
+        "model": "darkcraft:block/roca_helada_4"
+      }
+    ]
+  }
+}

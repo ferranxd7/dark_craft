@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/estrato_ocre_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/estrato_ocre_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/estrato_ocre"
+      },
+      {
+        "model": "darkcraft:block/estrato_ocre_2"
+      },
+      {
+        "model": "darkcraft:block/estrato_ocre_3"
+      },
+      {
+        "model": "darkcraft:block/estrato_ocre_4"
+      }
+    ]
+  }
+}

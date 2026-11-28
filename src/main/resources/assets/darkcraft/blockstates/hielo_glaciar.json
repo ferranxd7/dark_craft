@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hielo_glaciar"
+      },
+      {
+        "model": "darkcraft:block/hielo_glaciar_2"
+      },
+      {
+        "model": "darkcraft:block/hielo_glaciar_3"
+      },
+      {
+        "model": "darkcraft:block/hielo_glaciar_4"
+      }
+    ]
+  }
+}
