@@ -1,4 +1,4 @@
-"""El pintor de los bloques vivos y de lo que se rompe (parte 8k), a 64 x 64 (los animados, tiras de fotogramas que se
+"""El pintor de los bloques vivos y de lo que se rompe (parte 8k), a N x N (tamanos de diseno de 64 por `E`; los animados, tiras de fotogramas que se
 repiten sin salto: todo se mueve un numero entero de vueltas en la animacion).
 
 - raices(): un nudo de raices que se retuercen despacio sobre tierra oscura (16 fotogramas).
@@ -15,7 +15,7 @@ import math
 import numpy as np
 
 import pintor as P
-from pintor import N, ruido
+from pintor import E, N, ruido
 
 
 def _c(rampa, l):
@@ -29,7 +29,7 @@ def raices(semilla, rampa, tierra, fotogramas=16, n=N):
     tiras = []
     for k in range(10):
         tiras.append(dict(y0=rng.uniform(0, n), x0=rng.uniform(0, n), ang=rng.uniform(-0.6, 0.6) + (0 if k % 2 else math.pi / 2),
-                          grueso=rng.uniform(1.6, 4.2), amp=rng.uniform(2, 5), olas=int(rng.integers(1, 3)),
+                          grueso=rng.uniform(1.6, 4.2) * E, amp=rng.uniform(2, 5) * E, olas=int(rng.integers(1, 3)),
                           vel=int(rng.integers(1, 3)), fase=rng.uniform(0, 6.28)))
     tira = np.zeros((fotogramas * n, n, 3))
     for t in range(fotogramas):
@@ -50,14 +50,14 @@ def raices(semilla, rampa, tierra, fotogramas=16, n=N):
                     x, y = int(cx + nx * d) % n, int(cy + ny * d) % n
                     q = d / g
                     luz = 0.42 + 0.38 * q * hacia_luz + 0.30 * math.sqrt(max(0.0, 1 - q * q)) - 0.25 * q * q \
-                        + 0.06 * math.sin(s * 1.9 + r["fase"])
-                    alto = math.sqrt(max(0.0, 1 - q * q)) + 0.01 * r["grueso"]
+                        + 0.06 * math.sin(s / E * 1.9 + r["fase"])
+                    alto = math.sqrt(max(0.0, 1 - q * q)) + 0.01 * r["grueso"] / E
                     if alto > prof[y, x]:
                         prof[y, x] = alto
                         capa[y, x] = _c(rampa, luz)
         hay = prof > -9
         # la sombra de las raices sobre la tierra (abajo a la derecha) y el filo oscuro de cada raiz
-        sombra = (np.roll(hay, (1, 1), (0, 1)) | np.roll(hay, (2, 2), (0, 1)) | np.roll(hay, (1, 0), (0, 1))) & ~hay
+        sombra = (np.roll(hay, (E, E), (0, 1)) | np.roll(hay, (2 * E, 2 * E), (0, 1)) | np.roll(hay, (E, 0), (0, 1))) & ~hay
         img = base.copy()
         img[sombra] *= 0.55
         filo = hay & ~(np.roll(hay, 1, 0) & np.roll(hay, -1, 0) & np.roll(hay, 1, 1) & np.roll(hay, -1, 1))
@@ -72,7 +72,7 @@ def ojos(semilla, fotogramas=32, n=N):
     parpadean (los parpados de piedra oscura los cierran)."""
     centros = [(18, 22, 9.0), (45, 41, 7.5)]
     tira = np.zeros((fotogramas * n, n, 4))
-    ys, xs = np.mgrid[0:n, 0:n] + 0.5
+    ys, xs = (np.mgrid[0:n, 0:n] + 0.5) / E      # en pixeles de diseno
     for t in range(fotogramas):
         img = np.zeros((n, n, 4))
         if t < 8:
@@ -130,12 +130,12 @@ def carne(semilla, rampa, venas, fotogramas=16, n=N):
     tira = np.zeros((fotogramas * n, n, 3))
     for t in range(fotogramas):
         late = np.sin(2 * math.pi * t / fotogramas + fases[cel])
-        bulto = np.clip(1 - d1 / (9 + 1.5 * late), 0, 1)
+        bulto = np.clip(1 - d1 / ((9 + 1.5 * late) * E), 0, 1)
         v = 0.35 + 0.35 * bulto + 0.08 * late * bulto + 0.06 * (fino - 0.5)
         v = v + 0.12 * np.clip(P.luz_de(bulto) * 4, -1, 1)
         img = rampa.pintar(np.clip(v, 0, 1), 0.6)
-        vena = borde < 1.6
-        img = np.where(vena[..., None], venas.pintar(np.clip(0.3 + 0.4 * (1.6 - borde) / 1.6 + 0.1 * late, 0, 1), 0.5), img)
+        vena = borde < 1.6 * E
+        img = np.where(vena[..., None], venas.pintar(np.clip(0.3 + 0.4 * (1.6 * E - borde) / (1.6 * E) + 0.1 * late, 0, 1), 0.5), img)
         # brillo humedo
         humedo = (bulto > 0.75) & (P.luz_de(bulto) > 0.05)
         img = np.where(humedo[..., None], np.minimum(255, img * 1.35 + 25), img)
@@ -149,7 +149,8 @@ def cristal(semilla, rampa, n=N):
     caras de la punta, un filo claro, un brillo por dentro hacia la punta y un borde oscuro que los separa; rgba."""
     rng = np.random.default_rng(semilla)
     img = np.zeros((n, n, 4))
-    ys, xs = np.mgrid[0:n, 0:n] + 0.5
+    ys, xs = (np.mgrid[0:n, 0:n] + 0.5) / E      # en pixeles de diseno
+    n0, n = n, 64
     # (x de la base, alto, medio ancho, inclinacion): los grandes en el centro (detras), los chicos delante
     cristales = [(32, 60, 8.5, 0.0), (20, 46, 6.5, -0.22), (45, 50, 6.5, 0.2), (10, 30, 5.0, -0.35), (55, 32, 5.0, 0.33),
                  (27, 24, 4.5, -0.1), (39, 20, 4.0, 0.15), (3, 16, 3.5, -0.3), (61, 18, 3.5, 0.3)]
@@ -171,12 +172,12 @@ def cristal(semilla, rampa, n=N):
         luz = np.where(tip, np.where(s_ < 0, 0.95, 0.45), luz)
         luz = luz + 0.12 * np.clip(t / alto, 0, 1) + 0.05 * np.sin(t * 0.35 + bx)
         # el filo a la luz (la arista de la izquierda) y la arista de la punta
-        filo = cuerpo & (np.abs(q + 0.33) < 1.1 / w)
+        filo = cuerpo & (np.abs(q + 0.33) < 1.1 / (w * E))
         luz = np.where(filo, 1.0, luz)
-        arista = tip & (np.abs(s_) < 0.7)
+        arista = tip & (np.abs(s_) < 0.7 / E * 1.4)
         luz = np.where(arista, 0.85, luz)
         # una raja por dentro
-        raja = cuerpo & (np.abs(t - alto * 0.45 - 0.6 * s_) < 0.5) & (q > -0.2) & (q < 0.7)
+        raja = cuerpo & (np.abs(t - alto * 0.45 - 0.6 * s_) < 0.5 / E * 1.4) & (q > -0.2) & (q < 0.7)
         luz = np.where(raja, luz + 0.25, luz)
         borde = todo & ~(np.roll(todo, 1, 0) & np.roll(todo, -1, 0) & np.roll(todo, 1, 1) & np.roll(todo, -1, 1))
         luz = np.where(borde, 0.12, luz)
@@ -194,8 +195,8 @@ def vetas(semilla, rampa, n=N):
     for _ in range(4):
         x, y = rng.uniform(0, n), rng.uniform(0, n)
         a = rng.uniform(0, 2 * math.pi)
-        for paso in range(40):
-            g = 1 + int(2 * abs(math.sin(paso * 0.3)))
+        for paso in range(40 * E):
+            g = (1 + int(2 * abs(math.sin(paso / E * 0.3)))) * E
             for dx in range(-g, g + 1):
                 for dy in range(-g, g + 1):
                     if dx * dx + dy * dy <= g * g:
@@ -203,7 +204,7 @@ def vetas(semilla, rampa, n=N):
                         img[yi, xi] = np.concatenate([_c(rampa, 0.5 + 0.4 * (dx < 0) + 0.1 * (dy < 0)), [255]])
             x += math.cos(a) * 1.5
             y += math.sin(a) * 1.5
-            a += rng.uniform(-0.5, 0.5)
+            a += rng.uniform(-0.5, 0.5) / E
     return img
 
 
@@ -216,8 +217,8 @@ def sangre(semilla, n=N):
     for _ in range(7):
         x = rng.uniform(0, n)
         y0 = rng.uniform(0, n * 0.6)
-        largo = rng.uniform(14, 40)
-        ancho = rng.uniform(1.0, 2.2)
+        largo = rng.uniform(14, 40) * E
+        ancho = rng.uniform(1.0, 2.2) * E
         dx = np.abs(xs - x)
         dx = np.minimum(dx, n - dx)
         m |= (dx < ancho * (1 - 0.5 * (ys - y0) / largo)) & (ys > y0) & (ys < y0 + largo)
@@ -237,7 +238,7 @@ def charco(semilla, fotogramas=8, n=N):
     mancha = forma > 0.12
     for _ in range(7):
         a, d = rng.uniform(0, 2 * math.pi), rng.uniform(0.36, 0.46) * n
-        cx, cy, rr = n / 2 + math.cos(a) * d, n / 2 + math.sin(a) * d * 0.85, rng.uniform(1.2, 2.6)
+        cx, cy, rr = n / 2 + math.cos(a) * d, n / 2 + math.sin(a) * d * 0.85, rng.uniform(1.2, 2.6) * E
         mancha |= np.hypot(xs - cx, ys - cy) < rr
     dentro = forma - 0.12
     base = ruido(semilla + 2, base=8, octavas=2)
@@ -261,12 +262,12 @@ def barro_cocido(semilla, rampa, banda, n=N):
     ys, xs = np.mgrid[0:n, 0:n] + 0.5
     v = 0.55 + 0.08 * (ruido(semilla, base=8, octavas=3) - 0.5) + 0.06 * np.cos(xs / n * 2 * math.pi * 4)
     img = rampa.pintar(np.clip(v, 0, 1), 0.6)
-    b = (ys > 26) & (ys < 38)
-    greca = b & ((((xs // 6) + (ys // 6)) % 2) == 0) & (ys > 28) & (ys < 36)
+    b = (ys > 26 * E) & (ys < 38 * E)
+    greca = b & ((((xs // (6 * E)) + (ys // (6 * E))) % 2) == 0) & (ys > 28 * E) & (ys < 36 * E)
     img = np.where(b[..., None], banda.pintar(np.clip(v - 0.25, 0, 1), 0.5), img)
     img = np.where(greca[..., None], rampa.pintar(np.clip(v + 0.15, 0, 1), 0.5), img)
     for _ in range(4):
-        cx, cy, r = rng.uniform(0, n), rng.uniform(0, n), rng.uniform(2, 4)
+        cx, cy, r = rng.uniform(0, n), rng.uniform(0, n), rng.uniform(2, 4) * E
         d = np.hypot(xs - cx, ys - cy) < r
         img = np.where(d[..., None], rampa.pintar(np.clip(v + 0.2, 0, 1), 0.3), img)
     return img

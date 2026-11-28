@@ -28,13 +28,17 @@ bloques se siguen haciendo.
 1. **Por partes y publicadas**: cada parte, cuando su CI pasa, va a `main` con `[publicar]` en el mensaje del commit.
 2. Trabajar solo y **avisar en espanol** al publicar (mensaje y capturas reducidas, diciendo que estan reducidas).
 3. **Borrar los ficheros temporales que cree Claude; preguntar antes de borrar otros.**
-4. **Cero bloques de Minecraft** en lo que se haga: bloques del mod, texturas de **64 x 64**, todas las formas de cada
-   material.
+4. **Cero bloques de Minecraft** en lo que se haga: bloques del mod, texturas de **128 x 128** (el usuario lo cambio de 64 a
+   128 el 28-11-2026), todas las formas de cada material.
 5. Los nombres, en espanol con tildes (y en ingles).
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **252 materiales, 451 bloques**. Todo lo escribe `python3 tools/bloques/bloques.py` (texturas, estados, modelos,
+Hoy: **252 materiales, 451 bloques**, con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
+biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
+una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
+queda a 64). Todo lo escribe `python3 tools/bloques/bloques.py` (texturas, estados, modelos,
 botin, etiquetas, nombres y `CatalogoBloques.java`; no tocar a mano nada de eso). Antes de subir: `python3
 tools/bloques/validar.py` (tiene que dar 0 problemas) y, para verlos sin el juego, `tools/bloques/ver_modelo.py`
 (`Escena().poner(pos, "darkcraft:<id>", props)` y `.dibujar(png, ...)`: isometrica de los modelos de verdad).
@@ -76,7 +80,7 @@ Respuestas 38, 40 y 41 (ver `PLAN.md`: cero bloques de Minecraft, todas las form
   `bloques8b()`: un muestrario en lo alto de un mundo plano (a 250), a mediodia (un modulo por material: muro de
   4 x 4, escaleras, losas, muros; las columnas de pie y tumbadas; suelo de enlosado), capturas `cliente_bq01..05` (de
   cuatro en cuatro) y `bq06..08` de cerca, y la linea `bloques 8b (cliente): ...` (estados y objetos sin modelo y
-  texturas que no miden 64 x 64: tienen que ser 0).
+  texturas que no miden 128 x 128 —64 hasta el 28-11-2026—: tienen que ser 0).
 
 ### Parte 8c: los bloques nuevos, segunda tanda (madera, entramados y tejados)
 
@@ -226,7 +230,7 @@ generadores) van con el clima y los efectos, despues de los bloques.
 Respuestas 35 y 70 del plan: fuegos de seis colores (azul de almas, verde de veneno, morado arcano, rojo de sangre, dorado
 sagrado, blanco de escarcha) mas el natural, "mas realista (llamas suaves con resplandor)"; la luz no tiene color: el color va
 en la llama, las chispas y el resplandor; nunca las particulas de Minecraft.
-- **El pintor del fuego** (`tools/bloques/fuego.py`): `llamas()` (32 fotogramas de 64 x 64 que se repiten sin salto: el
+- **El pintor del fuego** (`tools/bloques/fuego.py`): `llamas()` (32 fotogramas de `N` x `N` que se repiten sin salto: el
   ruido se repite de arriba abajo y sube un numero entero de vueltas en toda la animacion, cada lengua parpadea un numero
   entero de veces; un cuerpo de fuego abajo con su borde que ondea, tres lenguas grandes y tres pequenas que ondean,
   erosion con ruido y chispas que suben), `llamita()` (la llama sola de las velas, faroles y antorchas: una gota con la
@@ -305,7 +309,7 @@ Respuesta 40 del plan ("estandartes y tapices, estatuas, gargolas, ataudes, hues
   de huesos, telarana, lapida, cruz de piedra, ataud, gargola de piedra (`gargola_piedra`),
   busto de marmol y jaula colgante.
 - **Revisar sin el juego** (`tools/bloques/validar.py`): cada estado con sus modelos, cada modelo con sus texturas (todas
-  definidas, de 64 de ancho y fotogramas de 64), elementos en rango y con angulos validos y el botin de cada bloque.
+  definidas, de `P.N` de ancho y fotogramas de `P.N`), elementos en rango y con angulos validos y el botin de cada bloque.
 - Pruebas: servidor, la linea `Bloques 8b: ...` de siempre; cliente, en el muestrario los estandartes y tapices colgados de
   un muro, la jaula de una viga y lo demas dos veces; capturas `cliente_bq01..57` (grupos), `bq58..85` de cerca (tambien el
   estandarte de Valdrenn, la gargola y el ataud), `bq86..90` las luces de noche y `bq91..94` los arboles (y desde la 8j,

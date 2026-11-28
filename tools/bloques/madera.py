@@ -1,5 +1,6 @@
-"""El pintor de la madera, los entramados y los tejados (parte 8c): lo mismo que `pintor.py` (campos de luz de 64 x 64 que se
-repiten, luz de arriba a la izquierda, variantes que casan por la semilla `borde`), con piezas de carpinteria.
+"""El pintor de la madera, los entramados y los tejados (parte 8c): lo mismo que `pintor.py` (campos de luz de N x N que se
+repiten, luz de arriba a la izquierda, variantes que casan por la semilla `borde`), con piezas de carpinteria. Los tamanos,
+en pixeles de diseno (de 64) por `E`, como en `pintor.py`.
 
 - ruido_estirado(): ruido que se repite con distinto numero de celdas a lo ancho y a lo alto (vetas).
 - tablones(): tablas horizontales con vetas, juntas, testas, nudos y clavos (podridas: agujeros; quemadas: cuarteado).
@@ -13,7 +14,7 @@ import math
 import numpy as np
 
 import pintor as P
-from pintor import Lienzo, N, ruido
+from pintor import E, Lienzo, N, ruido
 
 
 def _eje(n, f):
@@ -30,6 +31,8 @@ def ruido_estirado(semilla, fx, fy, octavas=3, persistencia=0.5, n=N):
     rng = np.random.default_rng(semilla)
     total = np.zeros((n, n))
     amp, suma = 1.0, 0.0
+    if n >= 128:
+        octavas += 1
     for o in range(octavas):
         gx, gy = min(fx * 2 ** o, n), min(fy * 2 ** o, n)
         g = rng.random((gy, gx))
@@ -50,8 +53,8 @@ def ruido_estirado(semilla, fx, fy, octavas=3, persistencia=0.5, n=N):
 
 def _nudo(L, cx, cy, r, rng):
     n = L.n
-    for dy in range(-3, 4):
-        for dx in range(-5, 6):
+    for dy in range(-3 * E, 3 * E + 1):
+        for dx in range(-5 * E, 5 * E + 1):
             d = math.hypot(dx / 1.7, dy)
             xx, yy = (cx + dx) % n, (cy + dy) % n
             if L.piedra[yy, xx] < 0:
@@ -72,6 +75,7 @@ def tablones(semilla, ancho=16, largos=(36, 64), varia=0.06, base=0.55, borde=No
     comun = semilla if borde is None else borde
     rb = np.random.default_rng(comun)
     rng = np.random.default_rng(semilla * 7919 + 29)
+    ancho, largos = ancho * E, (largos[0] * E, largos[1] * E)
     L = Lienzo(n)
     veta = ruido_estirado(comun + 1, 2, 32, octavas=2)
     veta2 = ruido_estirado(comun + 2, 1, 16, octavas=3)
@@ -94,36 +98,37 @@ def tablones(semilla, ancho=16, largos=(36, 64), varia=0.06, base=0.55, borde=No
         for (x, w, r) in trozos:
             tono = base + r.normal(0, varia)
             fase = r.uniform(0, 6.3)
-            for j in range(ancho - 1):
+            for j in range(ancho - E):
                 yy = (y + j) % n
-                for i in range(w - 1):
+                for i in range(w - E):
                     xx = (x + i) % n
                     L.piedra[yy, xx] = k
                     v = tono + 0.13 * (veta[yy, xx] - 0.5) + 0.07 * (veta2[yy, xx] - 0.5) + 0.04 * (fino[yy, xx] - 0.5)
-                    v += 0.035 * math.sin((j + 2.5 * veta2[yy, xx]) * 1.7 + fase)
-                    if j == 0:
+                    v += 0.035 * math.sin((j / E + 2.5 * veta2[yy, xx]) * 1.7 + fase)
+                    if j < E:
                         v += 0.10
-                    elif j == ancho - 2:
+                    elif j >= ancho - 2 * E:
                         v -= 0.13
-                    if i == 0:
+                    if i < E:
                         v += 0.05
-                    elif i == w - 2:
+                    elif i >= w - 2 * E:
                         v -= 0.09
                     L.v[yy, xx] = v
             if clavos:
-                for cx in (x + 2, x + w - 4):
-                    for cy in (y + ancho // 4, y + ancho - 2 - ancho // 4):
-                        xx, yy = cx % n, cy % n
-                        L.v[yy, xx] = 0.12
-                        L.v[(yy + 1) % n, (xx + 1) % n] += 0.06
-            if r.random() < nudos and w > 14:
-                _nudo(L, x + int(r.integers(6, w - 7)), y + ancho // 2 - 1, 3.2 + r.random() * 1.6, r)
+                for cx in (x + 2 * E, x + w - 4 * E):
+                    for cy in (y + ancho // 4, y + ancho - 2 * E - ancho // 4):
+                        for a_ in range(E):
+                            for b_ in range(E):
+                                L.v[(cy + b_) % n, (cx + a_) % n] = 0.12
+                                L.v[(cy + b_ + E) % n, (cx + a_ + E) % n] += 0.06
+            if r.random() < nudos and w > 14 * E:
+                _nudo(L, x + int(r.integers(6 * E, w - 7 * E)), y + ancho // 2 - E, (3.2 + r.random() * 1.6) * E, r)
             if agujeros > 0:
                 for _ in range(int(agujeros * 4 * r.random()) + (1 if r.random() < agujeros else 0)):
-                    cx, cy = x + int(r.integers(3, max(4, w - 4))), y + int(r.integers(2, ancho - 3))
-                    rad = 1.0 + r.random() * 2.2
-                    for dy in range(-3, 4):
-                        for dx in range(-4, 5):
+                    cx, cy = x + int(r.integers(3 * E, max(4 * E, w - 4 * E))), y + int(r.integers(2 * E, ancho - 3 * E))
+                    rad = (1.0 + r.random() * 2.2) * E
+                    for dy in range(-3 * E, 3 * E + 1):
+                        for dx in range(-4 * E, 4 * E + 1):
                             if (dx / 1.5) ** 2 + dy ** 2 < rad * rad:
                                 xx, yy = (cx + dx) % n, (cy + dy) % n
                                 if L.piedra[yy, xx] == k:
@@ -134,10 +139,10 @@ def tablones(semilla, ancho=16, largos=(36, 64), varia=0.06, base=0.55, borde=No
         # escamas de carbon: celdas pequenas con su filo claro arriba (Voronoi)
         pts = rb.uniform(0, n, (int(90 * cuarteado), 2))
         d1, d2, idx = P._voronoi(pts, n)
-        filo = (d2 - d1) < 0.9
+        filo = (d2 - d1) < 0.9 * E
         dentro = L.piedra >= 0
         L.v = np.where(filo & dentro, L.v - 0.16, L.v)
-        h = np.clip((d2 - d1) / 3.0, 0, 1)
+        h = np.clip((d2 - d1) / (3.0 * E), 0, 1)
         L.v = np.where(dentro & ~filo, L.v + 0.10 * np.clip(P.luz_de(h) * 2.5, -1, 1), L.v)
     return L
 
@@ -152,14 +157,14 @@ def viga_lado(semilla, base=0.55, n=N):
     L.v = base + 0.14 * (veta - 0.5) + 0.07 * (veta2 - 0.5) + 0.04 * (fino - 0.5)
     L.piedra[:] = 0
     # marcas de azuela: franjas horizontales suaves
-    for y in range(0, n, 7):
-        L.v[y, :] += 0.04
-        L.v[(y + 1) % n, :] -= 0.02
+    for y in range(0, n, 7 * E):
+        L.v[y:y + E, :] += 0.04
+        L.v[(y + E) % n:(y + E) % n + E, :] -= 0.02
     # fendas (grietas a lo largo de la veta)
     for _ in range(2):
-        x = int(rng.integers(8, n - 8))
+        x = int(rng.integers(8 * E, n - 8 * E))
         y = int(rng.integers(0, n))
-        largo = int(rng.integers(20, 44))
+        largo = int(rng.integers(20, 44)) * E
         for j in range(largo):
             yy = (y + j) % n
             hondo = 1 - abs(j / largo * 2 - 1)
@@ -168,10 +173,10 @@ def viga_lado(semilla, base=0.55, n=N):
             if rng.random() < 0.08:
                 x += 1 if rng.random() < 0.5 else -1
     # las aristas: la de la izquierda a la luz, la de la derecha en sombra
-    L.v[:, 0] += 0.14
-    L.v[:, 1] += 0.05
-    L.v[:, n - 1] -= 0.18
-    L.v[:, n - 2] -= 0.06
+    L.v[:, 0:E] += 0.14
+    L.v[:, E:2 * E] += 0.05
+    L.v[:, n - E:] -= 0.18
+    L.v[:, n - 2 * E:n - E] -= 0.06
     return L
 
 
@@ -180,9 +185,9 @@ def viga_tapa(semilla, base=0.55, n=N):
     rng = np.random.default_rng(semilla)
     L = Lienzo(n)
     ys, xs = np.mgrid[0:n, 0:n] + 0.5
-    cx, cy = n / 2 + rng.uniform(-6, 6), n / 2 + rng.uniform(-6, 6)
+    cx, cy = n / 2 + rng.uniform(-6, 6) * E, n / 2 + rng.uniform(-6, 6) * E
     w = ruido(semilla + 1, base=4, octavas=3)
-    r = np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2) + 3.0 * (w - 0.5)
+    r = np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2) / E + 3.0 * (w - 0.5)     # en pixeles de diseno
     anillos = np.sin(r * 2 * np.pi / 3.4)
     L.v = base + 0.07 * anillos + 0.05 * (ruido(semilla + 2, base=16, octavas=2) - 0.5) - 0.004 * r
     L.piedra[:] = 0
@@ -193,10 +198,10 @@ def viga_tapa(semilla, base=0.55, n=N):
         grieta = (np.abs(np.angle(np.exp(1j * (a - ang)))) < 0.9 / np.maximum(r, 1)) & (r < largo)
         L.v = np.where(grieta, 0.12, L.v)
     L.v = np.where(r < 1.5, base - 0.12, L.v)
-    L.v[0, :] += 0.12
-    L.v[:, 0] += 0.12
-    L.v[n - 1, :] -= 0.16
-    L.v[:, n - 1] -= 0.16
+    L.v[0:E, :] += 0.12
+    L.v[:, 0:E] += 0.12
+    L.v[n - E:, :] -= 0.16
+    L.v[:, n - E:] -= 0.16
     return L
 
 
@@ -213,8 +218,8 @@ def enlucido(semilla, base=0.62, grietas=0.6, ladrillo=0.3, n=N):
     L.ladrillo = np.zeros((n, n), dtype=bool)
     if rng.random() < ladrillo:
         # un desconchado: se ve el ladrillo de debajo (hiladas de 4 px)
-        cx, cy = int(rng.integers(20, 44)), int(rng.integers(20, 44))
-        rx, ry = rng.uniform(8, 14), rng.uniform(5, 9)
+        cx, cy = int(rng.integers(20, 44)) * E, int(rng.integers(20, 44)) * E
+        rx, ry = rng.uniform(8, 14) * E, rng.uniform(5, 9) * E
         ys, xs = np.mgrid[0:n, 0:n]
         borde = ruido(semilla + 3, base=8, octavas=2)
         dentro = ((xs - cx) / rx) ** 2 + ((ys - cy) / ry) ** 2 < 0.7 + 0.6 * borde
@@ -225,17 +230,17 @@ def enlucido(semilla, base=0.62, grietas=0.6, ladrillo=0.3, n=N):
     for _ in range(int(grietas * 3)):
         x, y = int(rng.integers(0, n)), int(rng.integers(0, n))
         ang = rng.uniform(0, 2 * math.pi)
-        for _ in range(int(rng.integers(6, 18))):
+        for _ in range(int(rng.integers(6, 18)) * E):
             L.v[y % n, x % n] -= 0.12
             ang += rng.normal(0, 0.5)
             x += int(round(math.cos(ang)))
             y += int(round(math.sin(ang)))
     # suciedad: chorretones desde arriba
     for _ in range(6):
-        x = int(rng.integers(0, n))
-        largo = int(rng.integers(8, 30))
+        x = int(rng.integers(0, n // E)) * E
+        largo = int(rng.integers(8, 30)) * E
         for j in range(largo):
-            L.v[j, x] -= 0.05 * (1 - j / largo)
+            L.v[j, x:x + E] -= 0.05 * (1 - j / largo)
     return L
 
 
@@ -246,7 +251,7 @@ FIGURAS = ("marco", "cruz", "diagonal", "contra", "poste", "travesano")
 def entramado(semilla, figura="marco", base_viga=0.45, ladrillo=0.3, n=N):
     """Enlucido con vigas: el marco (4 px en cada borde: con el bloque de al lado hace una viga de 8) y la figura del
     medio. Devuelve (L del enlucido, L de las vigas, mascara de las vigas)."""
-    E = enlucido(semilla, ladrillo=ladrillo)
+    En = enlucido(semilla, ladrillo=ladrillo)
     V = Lienzo(n)
     ys, xs = np.mgrid[0:n, 0:n] + 0.5
     m = np.zeros((n, n), dtype=bool)
@@ -259,38 +264,38 @@ def entramado(semilla, figura="marco", base_viga=0.45, ladrillo=0.3, n=N):
         dirv[nuevo] = d
         m = m | mask
 
-    t = 4.0
+    t = 4.0 * E
     poner((ys < t) | (ys > n - t), 0)
     poner((xs < t) | (xs > n - t), 1)
     if figura in ("cruz", "diagonal"):
-        poner(np.abs((xs - ys) * 0.7071) < 4.2, 3)
+        poner(np.abs((xs - ys) * 0.7071) < 4.2 * E, 3)
     if figura in ("cruz", "contra"):
-        poner(np.abs((xs + ys - n) * 0.7071) < 4.2, 2)
+        poner(np.abs((xs + ys - n) * 0.7071) < 4.2 * E, 2)
     if figura == "poste":
-        poner(np.abs(xs - n / 2) < 4, 1)
+        poner(np.abs(xs - n / 2) < 4 * E, 1)
     if figura == "travesano":
-        poner(np.abs(ys - n / 2) < 4, 0)
+        poner(np.abs(ys - n / 2) < 4 * E, 0)
     vh = ruido_estirado(semilla + 11, 2, 32, octavas=2)
     vv = ruido_estirado(semilla + 12, 32, 2, octavas=2)
     # las diagonales: la veta a lo largo de la diagonal
     u = ((xs + ys) / (2 * n)) % 1.0
     w2 = ruido(semilla + 13, base=8, octavas=2)
-    vd1 = 0.5 + 0.5 * np.sin((xs - ys) * 0.9 + 4 * w2)
-    vd2 = 0.5 + 0.5 * np.sin((xs + ys) * 0.9 + 4 * w2)
+    vd1 = 0.5 + 0.5 * np.sin((xs - ys) / E * 0.9 + 4 * w2)
+    vd2 = 0.5 + 0.5 * np.sin((xs + ys) / E * 0.9 + 4 * w2)
     veta = np.where(dirv == 0, vh, np.where(dirv == 1, vv, np.where(dirv == 3, vd2, vd1)))
     V.v = base_viga + 0.14 * (veta - 0.5) + 0.05 * (ruido(semilla + 14, base=16, octavas=2) - 0.5)
     h = m.astype(float)
     V.v = V.v + 0.20 * np.clip(P.relieve(h), -1, 1)
     V.piedra = np.where(m, 0, -1)
     # el enlucido: la sombra que echan las vigas
-    sombra = (~m) & (np.roll(m, 1, axis=0) | np.roll(m, 1, axis=1))
-    E.v = np.where(sombra, E.v - 0.12, E.v)
+    sombra = (~m) & (np.roll(m, E, axis=0) | np.roll(m, E, axis=1))
+    En.v = np.where(sombra, En.v - 0.12, En.v)
     # clavijas en los cruces del marco con la figura
-    for (px, py) in ((n // 2, 2), (n // 2, n - 3), (2, n // 2), (n - 3, n // 2)):
+    for (px, py) in ((n // 2, 2 * E), (n // 2, n - 3 * E), (2 * E, n // 2), (n - 3 * E, n // 2)):
         if m[py, px]:
-            V.v[py, px] = 0.12
-            V.v[py, (px + 1) % n] = 0.2
-    return E, V, m
+            V.v[py:py + E, px:px + E] = 0.12
+            V.v[py:py + E, (px + E) % n:(px + E) % n + E] = 0.2
+    return En, V, m
 
 
 # ------------------------------------------------------------------ tejados
@@ -301,6 +306,7 @@ def pizarra(semilla, alto=8, anchos=(11, 18), base=0.5, escamas=False, borde=Non
     comun = semilla if borde is None else borde
     rb = np.random.default_rng(comun)
     rng = np.random.default_rng(semilla * 7919 + 31)
+    alto, anchos = alto * E, (anchos[0] * E, anchos[1] * E)
     L = Lienzo(n)
     fino = ruido(comun + 1, base=16, octavas=2)
     grueso = ruido(comun + 2, base=4, octavas=3)
@@ -322,40 +328,40 @@ def pizarra(semilla, alto=8, anchos=(11, 18), base=0.5, escamas=False, borde=Non
             x += w
         for (x, w, r) in piezas:
             tono = base + r.normal(0, 0.07)
-            caida = int(r.integers(0, 2))
-            for i in range(w - 1):
+            caida = int(r.integers(0, 2)) * E
+            for i in range(w - E):
                 xx = (x + i) % n
                 # el canto de abajo: recto (con una muesca de vez en cuando) o redondo (escamas)
                 if escamas:
-                    u = (i + 0.5) / (w - 1) * 2 - 1
-                    abajo = alto - 1 - int(round((1 - math.sqrt(max(0.0, 1 - u * u))) * (alto * 0.55)))
+                    u = (i + 0.5) / (w - E) * 2 - 1
+                    abajo = alto - E - int(round((1 - math.sqrt(max(0.0, 1 - u * u))) * (alto * 0.55)))
                 else:
-                    abajo = alto - 1 - caida
+                    abajo = alto - E - caida
                 for j in range(abajo):
                     yy = (y + j) % n
                     L.piedra[yy, xx] = k
                     v = tono + 0.08 * (grueso[yy, xx] - 0.5) + 0.08 * (fino[yy, xx] - 0.5) + 0.05 * (j / alto)
-                    if i == 0:
+                    if i < E:
                         v += 0.08
-                    if i == w - 2:
+                    if w - 2 * E <= i < w - E:
                         v -= 0.10
-                    if j == abajo - 1:
+                    if j >= abajo - E:
                         v += 0.06
                     L.v[yy, xx] = v
-            if r.random() < 0.15 and w > 6:
+            if r.random() < 0.15 and w > 6 * E:
                 # una pizarra rota: le falta una esquina
-                i0 = int(r.integers(1, w - 3))
-                for i in range(i0, min(w - 1, i0 + 3)):
+                i0 = int(r.integers(E, w - 3 * E))
+                for i in range(i0, min(w - E, i0 + 3 * E)):
                     xx = (x + i) % n
-                    for j in range(alto - 3, alto - 1):
+                    for j in range(alto - 3 * E, alto - E):
                         L.v[(y + j) % n, xx] = 0.10
                         L.piedra[(y + j) % n, xx] = -1
             k += 1
     # la sombra de cada hilada sobre la de debajo: las dos primeras filas de cada hilada, mas oscuras
     for fila in range(n // alto):
         y = fila * alto
-        L.v[y, :] -= 0.10
-        L.v[(y + 1) % n, :] -= 0.05
+        L.v[y:y + E, :] -= 0.10
+        L.v[(y + E) % n:(y + E) % n + E, :] -= 0.05
     return L
 
 
@@ -364,6 +370,7 @@ def barro(semilla, alto=16, ancho=8, base=0.55, borde=None, n=N):
     hiladas de `alto` con la sombra de la de encima; alguna teja movida o rota."""
     comun = semilla if borde is None else borde
     rng = np.random.default_rng(semilla * 7919 + 37)
+    alto, ancho = alto * E, ancho * E
     L = Lienzo(n)
     fino = ruido(comun + 1, base=16, octavas=2)
     grueso = ruido(comun + 2, base=4, octavas=3)
@@ -383,16 +390,16 @@ def barro(semilla, alto=16, ancho=8, base=0.55, borde=None, n=N):
             for x in range(n):
                 v = tonos[col[x]] + 0.16 * luz[x] * 0.8 + 0.10 * perfil[x] + 0.07 * (grueso[yy, x] - 0.5) + 0.07 * (fino[yy, x] - 0.5)
                 v += 0.05 * (j / alto)
-                if j < 3:
-                    v -= 0.14 - 0.04 * j
+                if j < 3 * E:
+                    v -= 0.14 - 0.04 * (j // E)
                 L.v[yy, x] = v
         # el canto de abajo de cada cobija: una linea oscura
-        L.v[(y + alto - 1) % n, :] -= 0.06
+        L.v[(y + alto - E) % n:(y + alto - E) % n + E, :] -= 0.06
         for c in range(n // ancho):
             if rng.random() < 0.06:
                 x0 = c * ancho
-                for x in range(x0 + 2, x0 + ancho - 2):
-                    for j in range(alto - 4, alto - 1):
+                for x in range(x0 + 2 * E, x0 + ancho - 2 * E):
+                    for j in range(alto - 4 * E, alto - E):
                         L.v[(y + j) % n, x] = 0.22
         k += 1
     L.canal = np.tile((~cobija).astype(float), (n, 1))
@@ -419,21 +426,21 @@ def puerta(semilla, base=0.55, ventana=True, n=N):
         veta = ruido_estirado(semilla + 1, 32, 2, octavas=2)
         fino = ruido(semilla + 2, base=16, octavas=2)
         xs = np.arange(n)
-        tabla = xs // 8
-        tonos = base + rng.normal(0, 0.05, n // 8)
+        tabla = xs // (8 * E)
+        tonos = base + rng.normal(0, 0.05, n // (8 * E))
         L.v = tonos[tabla][None, :] + 0.12 * (veta - 0.5) + 0.04 * (fino - 0.5)
-        L.v[:, (xs % 8) == 7] -= 0.18
-        L.v[:, (xs % 8) == 0] += 0.06
+        L.v[:, (xs % (8 * E)) >= 7 * E] -= 0.18
+        L.v[:, (xs % (8 * E)) < E] += 0.06
         L.piedra[:] = 0
         hierro = np.zeros((n, n), dtype=bool)
         bandas = (8, 48) if mitad == 0 else (12, 52)
         for b in bandas:
-            hierro[b:b + 5, 2:n - 2] = True
+            hierro[b * E:(b + 5) * E, 2 * E:n - 2 * E] = True
         hueco = np.zeros((n, n), dtype=bool)
         if mitad == 1 and ventana:
-            # el ventanuco: un arco apuntado pequeno con dos barrotes
-            ys, xx = np.mgrid[0:n, 0:n] + 0.5
-            c = n / 2
+            # el ventanuco: un arco apuntado pequeno con dos barrotes (en pixeles de diseno)
+            ys, xx = (np.mgrid[0:n, 0:n] + 0.5) / E
+            c = 32
             izq = np.sqrt((xx - c + 4) ** 2 + (ys - 30) ** 2)
             der = np.sqrt((xx - c - 4) ** 2 + (ys - 30) ** 2)
             arco = ((ys < 30) & (izq < 12) & (der < 12)) | ((ys >= 30) & (np.abs(xx - c) < 8) & (ys < 44))
@@ -448,7 +455,7 @@ def puerta(semilla, base=0.55, ventana=True, n=N):
             hueco &= ~((np.abs(ys - 34) < 1) & arco)
         if mitad == 0:
             # la aldaba: una argolla
-            ys, xx = np.mgrid[0:n, 0:n] + 0.5
+            ys, xx = (np.mgrid[0:n, 0:n] + 0.5) / E
             rr = np.sqrt((xx - 46) ** 2 + (ys - 30) ** 2)
             hierro |= (rr > 3.2) & (rr < 5.0)
             hierro |= (np.abs(xx - 46) < 2.2) & (np.abs(ys - 25) < 2.2)
@@ -462,25 +469,35 @@ def trampilla(semilla, base=0.55, n=N):
     rng = np.random.default_rng(semilla)
     veta = ruido_estirado(semilla + 1, 32, 2, octavas=2)
     xs = np.arange(n)
-    tabla = xs // 8
-    tonos = base + rng.normal(0, 0.05, n // 8)
+    tabla = xs // (8 * E)
+    tonos = base + rng.normal(0, 0.05, n // (8 * E))
     L.v = tonos[tabla][None, :] + 0.12 * (veta - 0.5)
-    L.v[:, (xs % 8) == 7] -= 0.18
+    L.v[:, (xs % (8 * E)) >= 7 * E] -= 0.18
     L.piedra[:] = 0
     hierro = np.zeros((n, n), dtype=bool)
-    hierro[:4, :] = hierro[-4:, :] = True
-    hierro[:, :4] = hierro[:, -4:] = True
-    hierro[14:19, :] = hierro[45:50, :] = True
+    hierro[:4 * E, :] = hierro[-4 * E:, :] = True
+    hierro[:, :4 * E] = hierro[:, -4 * E:] = True
+    hierro[14 * E:19 * E, :] = hierro[45 * E:50 * E, :] = True
     return L, hierro
 
 
 def remaches(hierro, n=N):
-    """Donde van los remaches de unas bandas de hierro: cada 8 pixeles, en el medio de cada banda horizontal."""
+    """Donde van los remaches de unas bandas de hierro: cada 8 pixeles de diseno, en el medio de cada banda horizontal (de
+    E x E)."""
     r = np.zeros((n, n), dtype=bool)
-    for y in range(1, n - 1):
-        fila = hierro[y]
-        if fila.sum() > n * 0.6 and hierro[y - 1].sum() > n * 0.6 and hierro[y + 1].sum() > n * 0.6:
-            for x in range(4, n - 4, 8):
-                if fila[x]:
-                    r[y, x] = True
+    llena = hierro.sum(axis=1) > n * 0.6
+    y = 0
+    while y < n:
+        if llena[y]:
+            y1 = y
+            while y1 < n and llena[y1]:
+                y1 += 1
+            if y1 - y >= 3 * E:                 # una banda (no el marco de una fila suelta)
+                yc = (y + y1) // 2 - E // 2
+                for x in range(4 * E, n - 4 * E, 8 * E):
+                    if hierro[yc, x]:
+                        r[yc:yc + E, x:x + E] = True
+            y = y1
+        else:
+            y += 1
     return r

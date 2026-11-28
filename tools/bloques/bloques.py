@@ -1,4 +1,4 @@
-"""Los bloques nuevos de Dark Craft (la gran reforma, parte 8b y siguientes): el catalogo, sus texturas de 64 x 64 y todo
+"""Los bloques nuevos de Dark Craft (la gran reforma, parte 8b y siguientes): el catalogo, sus texturas de N x N (128) y todo
 lo que necesita el juego (estados, modelos, modelos de objeto, etiquetas, nombres y la lista de Java).
 
 Uso:
@@ -263,8 +263,8 @@ def t_sillar_agrietado(s, b):
     L = P.sillares(s, granos=0.04, desconchones=0.9, grietas=1.0, manchas=0.9, picado=0.012, borde=b)
     rng = np.random.default_rng(s + 5)
     for _ in range(2):
-        x, y = int(rng.integers(14, 40)), int(rng.integers(14, 40))
-        P.grieta(L, rng, x, y, 12, 12, largo=20, cruza=True, hondo=0.07)
+        x, y = int(rng.integers(14, 40)) * P.E, int(rng.integers(14, 40)) * P.E
+        P.grieta(L, rng, x, y, 12 * P.E, 12 * P.E, largo=20 * P.E, cruza=True, hondo=0.07)
     return con_junta(L, "granito")
 
 
@@ -297,7 +297,7 @@ def t_marmol_negro(s, b):
 
 def t_sillar_rojo(s, b):
     L = P.sillares(s, anchos=(20, 40), base=0.58, granos=0.02, grietas=0.25, borde=b)
-    bandas = (0.05 * np.sin(np.arange(64) * 2 * np.pi / 8))[:, None]
+    bandas = (0.05 * np.sin(np.arange(P.N) * 2 * np.pi / (8 * P.E)))[:, None]
     L.v = np.where(L.piedra >= 0, L.v + bandas, L.v)
     return con_junta(L, "arenisca")
 
@@ -362,7 +362,7 @@ def _herraje(rgb, hierro, s, hueco=None):
     luz = np.where(rem, 0.95, luz)
     luz = np.where(np.roll(rem, -1, axis=0) | np.roll(rem, -1, axis=1), np.maximum(luz - 0.25, 0.1), luz)
     met = RAMPAS["hierro"].pintar(np.clip(luz, 0, 1), 0.5)
-    sombra = (~hierro) & np.roll(hierro, 1, axis=0)
+    sombra = (~hierro) & np.roll(hierro, P.E, axis=0)
     rgb = np.where(sombra[..., None], rgb * 0.72, rgb)
     rgb = np.where(hierro[..., None], met, rgb)
     alfa = None
@@ -385,13 +385,14 @@ def extra_madera(rampa, base=0.55, puerta=True, trampilla=True):
                 img = P.imagen(rgb, alfa)
                 out[m["id"] + nombre] = img
                 imgs.append(img)
-            # el objeto: la puerta entera reducida a la mitad, en el centro de 64 x 64
-            entera = Image.new("RGBA", (64, 128))
+            # el objeto: la puerta entera reducida a la mitad, en el centro de N x N
+            n = P.N
+            entera = Image.new("RGBA", (n, 2 * n))
             entera.paste(imgs[1], (0, 0))
-            entera.paste(imgs[0], (0, 64))
-            peq = entera.resize((32, 64), Image.BOX)
-            obj = Image.new("RGBA", (64, 64))
-            obj.paste(peq, (16, 0))
+            entera.paste(imgs[0], (0, n))
+            peq = entera.resize((n // 2, n), Image.BOX)
+            obj = Image.new("RGBA", (n, n))
+            obj.paste(peq, (n // 4, 0))
             out["item/" + m["id"] + "_puerta"] = obj
         if trampilla:
             L, hierro = W.trampilla(s + 7, base=base)
@@ -442,7 +443,7 @@ def t_barro(s, b):
 def t_barro_musgo(s, b):
     L = W.barro(s, borde=b)
     rgb = con_junta(L, "teja")
-    abajo = np.tile(((np.arange(64) % 16) >= 9).astype(float)[:, None], (1, 64))
+    abajo = np.tile(((np.arange(P.N) % (16 * P.E)) >= 9 * P.E).astype(float)[:, None], (1, P.N))
     m = 0.55 * P.ruido(b + 63, base=4, octavas=4) + 0.25 * P.ruido(s + 64, base=16, octavas=2) + 0.25 * L.canal + 0.15 * abajo
     return capa_bultos(rgb, "musgo", np.clip((m - 0.62) * 6, 0, 1), s, base=0.42)
 
@@ -515,7 +516,7 @@ def t_pedregal(s, b):
 
 
 def t_planta(funcion, *rampas, **kw):
-    """Una planta (con transparencia): rgba de 64 x 64."""
+    """Una planta (con transparencia): rgba de N x N."""
     return lambda s, b: funcion(s, *[RAMPAS[r] for r in rampas], **kw)
 
 
@@ -612,7 +613,7 @@ def t_cadena(rampa):
 def t_vidrio(color, alfa, tipo, borde):
     """Vidrio: la textura y la del canto del panel (`borde`: (r, g, b, a))."""
     def f(s, b):
-        canto = np.zeros((64, 64, 4))
+        canto = np.zeros((P.N, P.N, 4))
         canto[:] = borde
         canto[..., :3] *= (0.9 + 0.2 * P.ruido(s + 5, base=16, octavas=1))[..., None]
         return {"": Me.vidrio(s, color, alfa, tipo), "borde": canto}
@@ -621,7 +622,7 @@ def t_vidrio(color, alfa, tipo, borde):
 
 def t_vidriera(principal, acento, claro):
     def f(s, b):
-        canto = np.zeros((64, 64, 4))
+        canto = np.zeros((P.N, P.N, 4))
         canto[:] = (34, 33, 36, 255)
         return {"": Me.vidriera(s, RAMPAS[principal], RAMPAS[acento], RAMPAS[claro]), "borde": canto}
     return f
@@ -939,11 +940,12 @@ def sueltas_obras():
             img = P.imagen(rgb, alfa)
             out[bid + suf] = img
             imgs.append(img)
-        entera = Image.new("RGBA", (64, 128))
+        n = P.N
+        entera = Image.new("RGBA", (n, 2 * n))
         entera.paste(imgs[1], (0, 0))
-        entera.paste(imgs[0], (0, 64))
-        obj = Image.new("RGBA", (64, 64))
-        obj.paste(entera.resize((32, 64), Image.BOX), (16, 0))
+        entera.paste(imgs[0], (0, n))
+        obj = Image.new("RGBA", (n, n))
+        obj.paste(entera.resize((n // 2, n), Image.BOX), (n // 4, 0))
         out["item/" + bid] = obj
     for i, (nombre, (rampa, vetas)) in enumerate(PIEDRAS_ESTATUA.items()):
         out[nombre] = O.piedra_lisa(1150 + i, RAMPAS[rampa], vetas)
@@ -2831,7 +2833,7 @@ def vista(carpeta, desde=0):
             for nombre in sorted(tx):
                 if nombre.startswith("item/") or nombre.endswith("_borde"):
                     continue
-                fondo = Image.new("RGBA", (64, 64), color)
+                fondo = Image.new("RGBA", (P.N, P.N), color)
                 fondo.alpha_composite(tx[nombre])
                 lista.append(fondo)
             lado = tapa = lista[0]
@@ -2839,27 +2841,28 @@ def vista(carpeta, desde=0):
             lado = tapa = tx[m["id"]]
             lista = [tx[n] for n in nombres(m)]
         rng = np.random.default_rng(7)
-        rep = Image.new("RGBA", (256, 256))
+        n = P.N
+        rep = Image.new("RGBA", (4 * n, 4 * n))
         for a in range(4):
             for b in range(4):
                 pieza = lista[int(rng.integers(0, len(lista)))]
                 if m.get("girar"):
                     pieza = pieza.rotate(90 * int(rng.integers(0, 4)))
-                rep.paste(pieza, (a * 64, b * 64))
-        cb = cubo(tapa, lado, s=2)
+                rep.paste(pieza, (a * n, b * n))
+        cb = cubo(tapa, lado, s=max(1, 128 // n))
         extra = []
         if m["id"] + "_puerta_abajo" in tx:
-            pu = Image.new("RGBA", (64, 128), (30, 30, 30, 255))
+            pu = Image.new("RGBA", (n, 2 * n), (30, 30, 30, 255))
             pu.alpha_composite(tx[m["id"] + "_puerta_arriba"], (0, 0))
-            pu.alpha_composite(tx[m["id"] + "_puerta_abajo"], (0, 64))
-            extra.append(pu.resize((128, 256), Image.NEAREST))
+            pu.alpha_composite(tx[m["id"] + "_puerta_abajo"], (0, n))
+            extra.append(pu.resize((256, 512), Image.NEAREST))
         if m["id"] + "_trampilla" in tx:
-            extra.append(tx[m["id"] + "_trampilla"].resize((128, 128), Image.NEAREST))
-        ancho = 256 + 8 + cb.size[0] + sum(e.size[0] + 8 for e in extra)
-        t = Image.new("RGB", (ancho, 256), (30, 30, 30))
+            extra.append(tx[m["id"] + "_trampilla"].resize((256, 256), Image.NEAREST))
+        ancho = 4 * n + 8 + cb.size[0] + sum(e.size[0] + 8 for e in extra)
+        t = Image.new("RGB", (ancho, max(4 * n, cb.size[1], max([e.size[1] for e in extra] + [0]))), (30, 30, 30))
         t.paste(rep.convert("RGB"), (0, 0))
-        t.paste(cb, (264, 0))
-        x = 264 + cb.size[0] + 8
+        t.paste(cb, (4 * n + 8, 0))
+        x = 4 * n + 8 + cb.size[0] + 8
         for e in extra:
             t.paste(e.convert("RGB"), (x, 0))
             x += e.size[0] + 8

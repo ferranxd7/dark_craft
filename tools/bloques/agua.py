@@ -17,7 +17,7 @@ import pintor as P
 from madera import ruido_estirado
 from pintor import ruido
 
-N = 64
+N = 64      # el agua se queda a 64 (la del juego es de 16; la que corre, a 128)
 
 
 def _ondas(n, t, fotogramas, ondas):
@@ -33,7 +33,7 @@ def quieta(semilla, fotogramas=32, n=N):
     rng = np.random.default_rng(semilla)
     ondas = [(1, 2, 1, 1.0, rng.uniform(0, 6.28)), (-2, 1, 1, 0.8, rng.uniform(0, 6.28)), (3, -1, 2, 0.5, rng.uniform(0, 6.28)),
              (1, -3, 1, 0.45, rng.uniform(0, 6.28)), (4, 3, 2, 0.25, rng.uniform(0, 6.28))]
-    ruido_fijo = ruido(semilla + 1, base=8, octavas=2)
+    ruido_fijo = ruido(semilla + 1, base=8, octavas=2, n=n)
     motas = [(rng.uniform(0, n), rng.uniform(0, n), int(rng.integers(1, 3)), rng.uniform(0, 6.28)) for _ in range(10)]
     tira = np.zeros((fotogramas * n, n, 4))
     for t in range(fotogramas):
@@ -81,7 +81,7 @@ def fluye(semilla, fotogramas=32, n=2 * N):
 
 def encima(semilla, n=N):
     """water_overlay (la cara del agua vista a traves de otras cosas): gris con algo de onda."""
-    v = 0.5 + 0.12 * (ruido(semilla, base=4, octavas=3) - 0.5)
+    v = 0.5 + 0.12 * (ruido(semilla, base=4, octavas=3, n=n) - 0.5)
     img = np.zeros((n, n, 4))
     img[..., 0] = img[..., 1] = img[..., 2] = np.round(v * 255 / 12) * 12
     img[..., 3] = 170

@@ -41,7 +41,7 @@ personajes, las misiones** y lo demas. Se guardan los bloques y lo que se hablo 
 26. Que se mueva con el viento -> **si** (sin shaders, texturas animadas).
 27. Arboles -> **de los tres tamanos**: normales (8-15), grandes (20-40) y gigantes (60-100).
 28. Arboles con piezas propias (ramas de 2 a 14 px que se curvan, raices, racimos de hojas) -> **asi vale**.
-29. Texturas del mod -> **64 x 64**.
+29. Texturas del mod -> **64 x 64**; el 28-11-2026 el usuario pidio **128 x 128** (hecho para todas).
 35. Fuegos de colores -> **los seis**: azul (almas), verde (veneno), morado (magia), rojo (sangre), dorado (sagrado),
     blanco (escarcha). La luz no tiene color: el color va en la llama, las chispas y el resplandor.
 38. Bloques de Minecraft -> **cero** (solo lo que no se puede quitar).
@@ -103,3 +103,15 @@ La Prision de Carcava, en un farallon frente a la costa del suroeste (-8250, 825
 cae al lago: Cascada de Orvanne), Sauceluto, Hondo (del lago al mar), de Hiel (por las gargantas a la cienaga), Lamento (cae de
 la meseta: Salto del Lamento) y Helado. Tres subidas a la meseta: Subida de los Ecos, Escalera de Vael y Paso de Ferrogris.
 **Pendiente de que el usuario lo apruebe** (o pida cambios).
+
+## Lo que pidio despues del dibujo (28-11-2026)
+
+"podrias crear 300 bloques mas de decoracion y de todo en general y que en vez de 64 que sean de 128x128 los bloques y
+despues sigue con el mapa creado la idea me parece increible pero quiero tambien que pongas lo del cielo me refiero que en
+cada zona haya como un cielo distinto como los de elden ring y los otros creados por nosotros que vayan bien con cualquier
+shader eso tambien miralo."
+- **El mapa, aprobado** ("la idea me parece increible"). El arbol a ~2.000, por encima de las montanas (aprobado en el doc).
+- **Texturas a 128 x 128** (todas): hecho.
+- **300 bloques mas** (decoracion y de todo): por hacer (los de cada region primero, que los pide el terreno).
+- **Un cielo distinto en cada region** (como los de Elden Ring y otros nuestros), **que vaya bien con cualquier shader**: por
+  investigar y hacer con el mapa.

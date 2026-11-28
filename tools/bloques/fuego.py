@@ -1,4 +1,4 @@
-"""El pintor del fuego (parte 8g): llamas animadas de 64 x 64 por fotograma que se repiten sin salto (el ruido se repite
+"""El pintor del fuego (parte 8g): llamas animadas de N x N por fotograma que se repiten sin salto (el ruido se repite
 de arriba abajo y sube un numero entero de vueltas en toda la animacion; cada lengua parpadea un numero entero de veces),
 la llamita de las velas y los faroles, y los dibujos de las particulas (llama, chispa y humo).
 
@@ -11,9 +11,7 @@ import math
 
 import numpy as np
 
-from pintor import ruido
-
-N = 64
+from pintor import E, N, ruido
 
 
 def _ruido_t(semilla, n=N, base=4, octavas=3):
@@ -34,21 +32,21 @@ def llamas(semilla, rampa, fotogramas=32, n=N, alto=0.95, lenguas=3, chispas=10,
             alto=rng.uniform(0.75, 1.0) * alto,
             parpadeo=int(rng.integers(1, 4)),
             fase=rng.uniform(0, 2 * math.pi),
-            ola=rng.uniform(2.0, 4.5),
+            ola=rng.uniform(2.0, 4.5) * E,
             olas=int(rng.integers(1, 3)),
         ))
     # lenguas pequenas entre las grandes
     for k in range(lenguas):
         cuerpo.append(dict(
-            cx=(k + 1.0) * n / lenguas + rng.uniform(-2, 2),
+            cx=(k + 1.0) * n / lenguas + rng.uniform(-2, 2) * E,
             ancho=rng.uniform(0.35, 0.55) * n / lenguas,
             alto=rng.uniform(0.45, 0.7) * alto,
             parpadeo=int(rng.integers(2, 5)),
             fase=rng.uniform(0, 2 * math.pi),
-            ola=rng.uniform(1.0, 2.5),
+            ola=rng.uniform(1.0, 2.5) * E,
             olas=int(rng.integers(1, 4)),
         ))
-    motas = [dict(x=rng.uniform(4, n - 4), y0=rng.uniform(0, n), vel=int(rng.integers(1, 3)), fase=rng.uniform(0, 6.28))
+    motas = [dict(x=rng.uniform(4 * E, n - 4 * E), y0=rng.uniform(0, n), vel=int(rng.integers(1, 3)), fase=rng.uniform(0, 6.28))
              for _ in range(chispas)]
     tira = np.zeros((fotogramas * n, n, 4))
     for t in range(fotogramas):
@@ -82,11 +80,13 @@ def llamas(semilla, rampa, fotogramas=32, n=N, alto=0.95, lenguas=3, chispas=10,
             y = (c["y0"] - f * n * c["vel"]) % n
             if y > n * 0.6:
                 continue
-            x = c["x"] + 2.5 * math.sin(2 * math.pi * f * c["vel"] + c["fase"])
-            xi, yi = int(x) % n, int(y) % n
-            if img[yi, xi, 3] == 0:
-                img[yi, xi, :3] = rampa.pintar(np.array([[0.95]]), 0.0)[0, 0]
-                img[yi, xi, 3] = 255
+            x = c["x"] + 2.5 * E * math.sin(2 * math.pi * f * c["vel"] + c["fase"])
+            for a_ in range(E):
+                for b_ in range(E):
+                    xi, yi = (int(x) + a_) % n, (int(y) + b_) % n
+                    if img[yi, xi, 3] == 0:
+                        img[yi, xi, :3] = rampa.pintar(np.array([[0.95 - 0.1 * (a_ + b_) / E]]), 0.0)[0, 0]
+                        img[yi, xi, 3] = 255
         tira[t * n:(t + 1) * n] = img
     return tira
 
@@ -100,8 +100,8 @@ def llamita(semilla, rampa, fotogramas=16, n=N):
     for t in range(fotogramas):
         f = t / fotogramas
         alto = 0.78 + 0.08 * math.sin(2 * math.pi * f * 2) + 0.04 * math.sin(2 * math.pi * f * 3 + 1.0)
-        sway = 2.5 * math.sin(2 * math.pi * f + 0.5)
-        y_rel = (n - 4 - ys) / (n - 8)  # 0 en la base de la llama
+        sway = 2.5 * E * math.sin(2 * math.pi * f + 0.5)
+        y_rel = (n - 4 * E - ys) / (n - 8 * E)  # 0 en la base de la llama
         cy = 0.28
         # gota: ancha abajo (radio 0.22) y en punta arriba
         dx = xs - n / 2 - sway * np.clip(y_rel, 0, 1) ** 1.5
@@ -181,12 +181,12 @@ def brasas(semilla, rampa, n=N):
     img = np.zeros((n, n, 4))
     img[..., 3] = 255
     # el carbon: gris muy oscuro con un brillo arriba a la izquierda en cada trozo
-    g = 18 + 22 * np.clip(borde / 6, 0, 1) + 10 * (ruido(semilla + 2, base=16, octavas=1) - 0.5)
+    g = 18 + 22 * np.clip(borde / (6 * E), 0, 1) + 10 * (ruido(semilla + 2, base=16, octavas=1) - 0.5)
     img[..., 0] = g
     img[..., 1] = g * 0.95
     img[..., 2] = g * 0.92
     # las grietas entre trozos brillan (mas donde el ruido de calor es alto)
-    brillo = np.clip((1.6 - borde) / 1.6, 0, 1) * np.clip(calor * 1.4 - 0.2, 0, 1)
+    brillo = np.clip((1.6 * E - borde) / (1.6 * E), 0, 1) * np.clip(calor * 1.4 - 0.2, 0, 1)
     col = rampa.pintar(np.clip(0.35 + 0.6 * brillo, 0, 1), 0.6)
     m = brillo > 0.25
     img[..., :3] = np.where(m[..., None], col, img[..., :3])
@@ -201,13 +201,13 @@ def cera(semilla, rampa, n=N):
     v = v + 0.10 * np.cos(xs / n * 2 * math.pi * 4)  # redondez repetida (cada vela usa 2 de 16)
     for _ in range(9):
         x = rng.uniform(0, n)
-        largo = rng.uniform(10, 40)
-        ancho = rng.uniform(1.5, 3.5)
+        largo = rng.uniform(10, 40) * E
+        ancho = rng.uniform(1.5, 3.5) * E
         d = np.abs(xs - x)
         d = np.minimum(d, n - d)
         gota = (d < ancho) & (ys < largo) | (np.hypot(xs - x, ys - largo) < ancho * 1.3)
         v = np.where(gota, v + 0.12, v)
-    v = np.where(ys < 4, v + 0.12, v)
+    v = np.where(ys < 4 * E, v + 0.12, v)
     return rampa.pintar(np.clip(v, 0, 1), 0.6)
 
 

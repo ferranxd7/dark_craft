@@ -1,5 +1,5 @@
 """Revisa sin abrir el juego lo que escribe `bloques.py`: que cada estado tenga sus modelos, que cada modelo tenga sus
-texturas (todas definidas, de 64 de ancho y fotogramas de 64), que los elementos esten en rango (-16..32) con angulos
+texturas (todas definidas, de N de ancho y fotogramas de N: 128), que los elementos esten en rango (-16..32) con angulos
 validos (-45, -22,5, 0, 22,5, 45) y que cada bloque tenga su botin. Uso: python3 tools/bloques/validar.py (desde la raiz)."""
 import json, os, sys, zipfile
 from PIL import Image
@@ -7,6 +7,7 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 A = os.path.join(RAIZ, "src/main/resources/assets/darkcraft")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bloques as B
+import pintor as P
 malos = []
 vistos = set()
 jar = zipfile.ZipFile("/tmp/cp/cpjars/client-extra.jar")
@@ -42,7 +43,7 @@ def textura(ref):
     f = f"{A}/textures/{path}.png"
     if not os.path.exists(f): malos.append("falta textura " + ref); return
     w, h = Image.open(f).size
-    if w != 64 or h % 64: malos.append(f"textura {ref} {w}x{h}")
+    if w != P.N or h % P.N: malos.append(f"textura {ref} {w}x{h}")
 def rev(ref):
     """Un modelo usado por un estado: sus texturas (todas definidas) y sus elementos (en rango, angulos validos)."""
     if ref in vistos: return

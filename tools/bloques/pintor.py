@@ -1,4 +1,9 @@
-"""El pintor de las texturas de los bloques nuevos (parte 8b): 64 x 64, que se repiten sin costuras.
+"""El pintor de las texturas de los bloques nuevos (parte 8b): 128 x 128 (antes 64), que se repiten sin costuras.
+
+**La escala**: todo se diseno a 64 x 64; `N` es la resolucion de verdad (128) y `E = N // 64` lo que mide un pixel de
+diseno. Lo que es tamano de diseno (hiladas, anchos, radios, bandas, biseles) se multiplica por `E`; los detalles de un
+pixel (poros, granos, grietas, filos) se quedan en un pixel: asi a 128 hay el doble de detalle con el mismo dibujo. El
+ruido lleva una octava mas a 128 (el grano fino). Para volver a 64 basta con poner `N = 64`.
 
 Todo se pinta como un campo de luz (0 = lo mas oscuro de la rampa, 1 = lo mas claro) y al final se pasa a una rampa de
 colores de cada material con un tramado ordenado (Bayer 4 x 4): asi queda pixel art nitido y no un degradado borroso.
@@ -27,7 +32,8 @@ import math
 import numpy as np
 from PIL import Image
 
-N = 64
+N = 128
+E = N // 64          # pixeles de verdad por pixel de diseno
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=float) / 16.0 - 0.5
 
 
@@ -63,6 +69,8 @@ def ruido(semilla, base=4, octavas=4, persistencia=0.5, n=N):
     rng = np.random.default_rng(semilla)
     total = np.zeros((n, n))
     amp, suma = 1.0, 0.0
+    if n >= 128:
+        octavas += 1         # el grano fino que a 64 no cabia
     for o in range(octavas):
         f = base * (2 ** o)
         f = min(f, n)
@@ -128,7 +136,7 @@ def luz_de(h):
     """Luz de un relieve suave (gradiente; luz de arriba a la izquierda): >0 lo que mira a la luz."""
     gx = (_rol(h, 0, -1) - _rol(h, 0, 1)) / 2
     gy = (_rol(h, -1, 0) - _rol(h, 1, 0)) / 2
-    return gx + gy
+    return (gx + gy) * (h.shape[0] / 64)      # por pixel de diseno (asi la luz es la misma a cualquier tamano)
 
 
 # ------------------------------------------------------------------ piezas comunes
@@ -240,13 +248,14 @@ def _piedra(L, r, k, x, y, pw, ph, tono, fino, grueso, bisel, mancha, granos, pi
             v = tono + 0.10 * (grueso[yy, xx] - 0.5) + 0.12 * (fino[yy, xx] - 0.5)
             if mancha:
                 v -= 0.07 * (j / max(1, ph - 1)) ** 1.5
-            if j == 0 or i == 0:
+            a, b_ = min(i, j) // E, min(pw - 1 - i, ph - 1 - j) // E
+            if a == 0:
                 v += 0.16 * bisel
-            elif j == 1 or i == 1:
+            elif a == 1:
                 v += 0.05 * bisel
-            if j == ph - 1 or i == pw - 1:
+            if b_ == 0:
                 v -= 0.20 * bisel
-            elif j == ph - 2 or i == pw - 2:
+            elif b_ == 1:
                 v -= 0.07 * bisel
             L.v[yy, xx] = v
     # los filos gastados: pixeles sueltos del borde que se han ido
@@ -264,7 +273,7 @@ def _piedra(L, r, k, x, y, pw, ph, tono, fino, grueso, bisel, mancha, granos, pi
     # desconchones en las esquinas
     for (cx, cy, sx, sy) in ((0, 0, 1, 1), (pw - 1, 0, -1, 1), (0, ph - 1, 1, -1), (pw - 1, ph - 1, -1, -1)):
         if r.random() < desconchones:
-            rr = int(r.integers(1, 4))
+            rr = int(r.integers(1, 4)) * E
             for a in range(rr):
                 for b in range(rr - a):
                     xx, yy = (x + cx + sx * a) % n, (y + cy + sy * b) % n
@@ -292,6 +301,9 @@ def sillares(semilla, hiladas=(16, 16, 16, 16), anchos=(18, 40), junta=1, bisel=
     comun = semilla if borde is None else borde
     rb = np.random.default_rng(comun)
     rng = np.random.default_rng(semilla * 7919 + 13)
+    hiladas = [h * E for h in hiladas]
+    anchos = (anchos[0] * E, anchos[1] * E)
+    junta = junta * E
     L = Lienzo(n)
     fino = ruido(comun + 1, base=16, octavas=2)
     grueso = ruido(comun + 2, base=4, octavas=3)
@@ -323,13 +335,14 @@ def ladrillos(semilla, alto=8, anchos=(15, 18), junta=1, varia=0.09, base=0.55, 
     comun = semilla if borde is None else borde
     rb = np.random.default_rng(comun)
     rng = np.random.default_rng(semilla * 7919 + 17)
+    alto, anchos, junta = alto * E, (anchos[0] * E, anchos[1] * E), junta * E
     L = Lienzo(n)
     fino = ruido(comun + 1, base=16, octavas=2)
     L.v[:] = 0.70 + 0.14 * (fino - 0.5)  # la junta de cal, clara
     y, k, fila = 0, 0, 0
     while y < n:
         w0 = int(rb.integers(anchos[0], anchos[1] + 1))
-        a0 = -((fila % 2) * 8 + int(rb.integers(1, 5)))
+        a0 = -((fila % 2) * 8 * E + int(rb.integers(1, 5)) * E)
         lista = [(a0, w0, rb)]
         x = a0 + w0
         fin = a0 + n
@@ -347,17 +360,20 @@ def ladrillos(semilla, alto=8, anchos=(15, 18), junta=1, varia=0.09, base=0.55, 
                 for i, xx in enumerate(xs):
                     L.piedra[yy, xx] = k
                     v = tono + 0.14 * (fino[yy, xx] - 0.5)
-                    if j == 0:
+                    if j < E:
                         v += 0.10
-                    if j == ph - 1 or i == pw - 1:
+                    if j >= ph - E or i >= pw - E:
                         v -= 0.14
                     L.v[yy, xx] = v
             if r.random() < 0.35:
-                xx = (x + (pw - 1 if r.random() < 0.5 else 0)) % n
-                yy = (y + (ph - 1 if r.random() < 0.5 else 0)) % n
-                L.v[yy, xx] = 0.66
-                L.piedra[yy, xx] = -1
-            for _ in range(int(r.integers(0, 3))):
+                ex = pw - E if r.random() < 0.5 else 0
+                ey = ph - E if r.random() < 0.5 else 0
+                for a_ in range(E):
+                    for b_ in range(E):
+                        xx, yy = (x + ex + a_) % n, (y + ey + b_) % n
+                        L.v[yy, xx] = 0.66
+                        L.piedra[yy, xx] = -1
+            for _ in range(int(r.integers(0, 3)) * E * E):
                 xx, yy = (x + int(r.integers(1, pw - 1))) % n, (y + int(r.integers(1, ph - 1))) % n
                 L.v[yy, xx] -= 0.12
             k += 1
@@ -393,6 +409,7 @@ def cantos(semilla, cuantos=22, junta=1.0, redondez=4.0, varia=0.08, base=0.56, 
     comun = semilla if borde is None else borde
     rb = np.random.default_rng(comun)
     rng = np.random.default_rng(semilla * 7919 + 19)
+    junta, redondez, margen = junta * E, redondez * E, margen * E
     todos = rb.uniform(0, n, (cuantos, 2))
     for _ in range(relajar):
         _, _, idx = _voronoi(todos, n)
@@ -413,10 +430,11 @@ def cantos(semilla, cuantos=22, junta=1.0, redondez=4.0, varia=0.08, base=0.56, 
     for (sx, sy) in dentro if borde is not None else []:
         nx, ny = sx, sy
         for _ in range(8):
-            cx, cy = sx + rng.normal(0, 4), sy + rng.normal(0, 4)
+            cx, cy = sx + rng.normal(0, 4 * E), sy + rng.normal(0, 4 * E)
             if not (margen <= cx <= n - margen and margen <= cy <= n - margen):
                 continue
-            if all(min(abs(cx - ox), n - abs(cx - ox)) ** 2 + min(abs(cy - oy), n - abs(cy - oy)) ** 2 > 36 for (ox, oy) in pts):
+            if all(min(abs(cx - ox), n - abs(cx - ox)) ** 2 + min(abs(cy - oy), n - abs(cy - oy)) ** 2 > 36 * E * E
+                   for (ox, oy) in pts):
                 nx, ny = cx, cy
                 break
         pts.append((float(nx), float(ny)))
@@ -448,30 +466,30 @@ def losas(semilla, varia=0.06, base=0.55, borde=None, n=N):
     L.v[:] = 0.12 + 0.06 * fino
     k = 0
     y = 0
-    for h in (24, 18, 22):
-        w0 = int(rb.integers(16, 30))
-        a0 = -int(rb.integers(2, w0 - 2))
+    for h in (24 * E, 18 * E, 22 * E):
+        w0 = int(rb.integers(16, 30)) * E
+        a0 = -int(rb.integers(2, w0 // E - 2)) * E
         bordes = [a0, a0 + w0]
         x = a0 + w0
         fin = a0 + n
         while fin - x > 0:
-            w = int(rng.integers(14, 30))
-            if fin - x - w < 12:
+            w = int(rng.integers(14, 30)) * E
+            if fin - x - w < 12 * E:
                 w = fin - x
             x += w
             bordes.append(x)
         for a, b in zip(bordes[:-1], bordes[1:]):
             r = rb if a == a0 else rng
-            pw, ph = b - a - 1, h - 1
+            pw, ph = b - a - E, h - E
             ys, xs = _rect_toro(n, a % n, y, pw, ph)
             tono = base + r.normal(0, varia)
             for j, yy in enumerate(ys):
                 for i, xx in enumerate(xs):
                     L.piedra[yy, xx] = k
                     v = tono + 0.12 * (grueso[yy, xx] - 0.5) + 0.08 * (fino[yy, xx] - 0.5)
-                    if j == 0 or i == 0:
+                    if j < E or i < E:
                         v += 0.07
-                    if j == ph - 1 or i == pw - 1:
+                    if j >= ph - E or i >= pw - E:
                         v -= 0.10
                     L.v[yy, xx] = v
             for _ in range(int(0.004 * pw * ph)):
@@ -506,20 +524,20 @@ def marmol(semilla, vetas=1, base=0.62, placas=True, n=N):
     d1 = _distancia_a_cero(np.sin(fase))
     fase2 = 2 * np.pi * (2 * xs / n - sx * ys / n) + 3.0 * (w2 - 0.5) + 1.5 * (nube - 0.5)
     d2 = _distancia_a_cero(np.sin(fase2))
-    vena = (d1 < 0.52).astype(float)
-    vena = np.maximum(vena, ((d1 < 1.1) & (w2 > 0.70)).astype(float))
-    L.vena2 = ((d2 < 0.45) & (nube > 0.55) & (vena < 0.5)).astype(float)
-    L.v = base + 0.10 * (nube - 0.5) + 0.04 * (fino - 0.5) - 0.05 * (d1 < 2.5) - 0.03 * (d2 < 1.5)
+    vena = (d1 < 0.52 * E).astype(float)
+    vena = np.maximum(vena, ((d1 < 1.1 * E) & (w2 > 0.70)).astype(float))
+    L.vena2 = ((d2 < 0.45 * E) & (nube > 0.55) & (vena < 0.5)).astype(float)
+    L.v = base + 0.10 * (nube - 0.5) + 0.04 * (fino - 0.5) - 0.05 * (d1 < 2.5 * E) - 0.03 * (d2 < 1.5 * E)
     L.vena = vena
     L.piedra[:] = 0
     if placas:
         for yy in (0, n // 2):
-            L.v[yy, :] = 0.16
-            L.piedra[yy, :] = -1
-            L.v[(yy + 1) % n, :] += 0.05
-        L.v[:, 0] = 0.16
-        L.piedra[:, 0] = -1
-        L.v[:, 1] += 0.05
+            L.v[yy:yy + E, :] = 0.16
+            L.piedra[yy:yy + E, :] = -1
+            L.v[(yy + E) % n:(yy + E) % n + E, :] += 0.05
+        L.v[:, 0:E] = 0.16
+        L.piedra[:, 0:E] = -1
+        L.v[:, E:2 * E] += 0.05
         L.vena[L.piedra < 0] = 0
         L.vena2[L.piedra < 0] = 0
     return L
@@ -534,11 +552,11 @@ def columna_lado(semilla, estrias=4, base=0.58, n=N):
     ancho = n / estrias
     xs = np.arange(n) + 0.5
     f = (xs % ancho) / ancho
-    filete = 2.5 / ancho
+    filete = 2.5 * E / ancho
     t = np.clip((f - filete) / (1 - filete), 0, 1)
     perfil = np.where(f < filete, 1.0, 1.0 - np.sin(np.pi * t))
     d = (np.roll(perfil, -1) - np.roll(perfil, 1)) / 2
-    fila = base + np.clip(d * 3.2, -1, 1) * 0.24 - 0.10 * (1 - perfil)
+    fila = base + np.clip(d * 3.2 * E, -1, 1) * 0.24 - 0.10 * (1 - perfil)
     # el filo de la estria: una linea oscura donde empieza y una clara donde acaba
     for x in range(n):
         if f[x] >= filete and f[x - 1] < filete if x > 0 else f[x] >= filete and f[n - 1] < filete:
@@ -547,14 +565,14 @@ def columna_lado(semilla, estrias=4, base=0.58, n=N):
     # chorretones: bajan desde arriba, mas oscuros
     rng = np.random.default_rng(semilla + 3)
     for _ in range(5):
-        x = int(rng.integers(0, n))
-        largo = int(rng.integers(10, 40))
+        x = int(rng.integers(0, n // E)) * E
+        largo = int(rng.integers(10, 40)) * E
         for j in range(largo):
-            L.v[j, x] -= 0.05 * (1 - j / largo)
-    L.v[0, :] = base - 0.22
-    L.v[1, :] += 0.07
+            L.v[j, x:x + E] -= 0.05 * (1 - j / largo)
+    L.v[0:E, :] = base - 0.22
+    L.v[E:2 * E, :] += 0.07
     L.piedra[:] = 0
-    L.piedra[0, :] = -1
+    L.piedra[0:E, :] = -1
     return L
 
 
@@ -563,7 +581,7 @@ def columna_tapa(semilla, base=0.58, n=N):
     L = Lienzo(n)
     fino = ruido(semilla + 1, base=16, octavas=2)
     ys, xs = np.mgrid[0:n, 0:n] + 0.5
-    r = np.sqrt((xs - n / 2) ** 2 + (ys - n / 2) ** 2)
+    r = np.sqrt((xs - n / 2) ** 2 + (ys - n / 2) ** 2) / E      # en pixeles de diseno
     a = np.arctan2(ys - n / 2, xs - n / 2)
     v = np.full((n, n), base) + 0.08 * (fino - 0.5)
     v = np.where(r > 29, v - 0.06, v)
@@ -575,10 +593,10 @@ def columna_tapa(semilla, base=0.58, n=N):
     v = np.where(flor, base + 0.08 + 0.10 * np.cos(a * 8 - 0.8), v)
     v = np.where(r <= 3.2, base - 0.10, v)
     v = np.where((r > 13.5) & (r <= 15), base - 0.16, v)
-    v[0, :] += 0.12
-    v[:, 0] += 0.12
-    v[n - 1, :] -= 0.16
-    v[:, n - 1] -= 0.16
+    v[0:E, :] += 0.12
+    v[:, 0:E] += 0.12
+    v[n - E:, :] -= 0.16
+    v[:, n - E:] -= 0.16
     L.v = v
     L.piedra[:] = 0
     return L
@@ -589,13 +607,15 @@ def tallado(semilla, base=0.58, n=N):
     y molduras arriba y abajo. Se pinta como un relieve (`relieve`) mas el ruido de la piedra."""
     fino = ruido(semilla + 1, base=16, octavas=2)
     grueso = ruido(semilla + 2, base=4, octavas=3)
-    ys, xs = np.mgrid[0:n, 0:n] + 0.5
-    h = np.full((n, n), 0.5)
+    ys, xs = (np.mgrid[0:n, 0:n] + 0.5) / E      # en pixeles de diseno
+    n0 = n
+    n = 64
+    h = np.full((n0, n0), 0.5)
     arriba = [1.0, 1.0, 0.8, 0.62, 0.58, 0.66, 0.9, 0.9]
     abajo = [0.9, 0.9, 0.72, 0.78, 1.0, 1.0, 0.86, 0.86]
-    for j in range(8):
-        h[j, :] = arriba[j]
-        h[n - 8 + j, :] = abajo[j]
+    for j in range(8 * E):
+        h[j, :] = arriba[j // E]
+        h[n0 - 8 * E + j, :] = abajo[j // E]
     banda = (ys > 8) & (ys < n - 8)
     for c in (16, 48):
         dx = xs - c
@@ -625,17 +645,18 @@ def tallado(semilla, base=0.58, n=N):
         h = np.where(col, 0.86 + 0.1 * np.cos(np.clip(dx / 2.6, -1, 1) * np.pi / 2), h)
         cap = (np.abs(dx) < 3.6) & (ys >= ys0 - 2) & (ys < ys0) & banda
         h = np.where(cap, 0.95, h)
+    n = n0
     L = Lienzo(n)
     L.v = base + 0.22 * relieve(h) + 0.14 * (h - 0.5) + 0.08 * (grueso - 0.5) + 0.07 * (fino - 0.5)
     L.piedra[:] = 0
     # juntas: arriba del todo, sobre y bajo la banda; en la banda, en medio de cada arco (dentro del hueco no se ve)
-    for yy in (0, 8, n - 8):
-        L.v[yy, :] = np.minimum(L.v[yy, :], 0.14)
-        L.piedra[yy, :] = -1
-    for xx in (16, 48):
-        L.v[9:n - 8, xx] -= 0.06
+    for yy in (0, 8 * E, n - 8 * E):
+        L.v[yy:yy + E, :] = np.minimum(L.v[yy:yy + E, :], 0.14)
+        L.piedra[yy:yy + E, :] = -1
+    for xx in (16 * E, 48 * E):
+        L.v[9 * E:n - 8 * E, xx:xx + E] -= 0.06
     rng = np.random.default_rng(semilla + 5)
-    for _ in range(40):
+    for _ in range(40 * E * E):
         x, y = int(rng.integers(0, n)), int(rng.integers(0, n))
         L.v[y, x] -= 0.1
     return L
@@ -651,7 +672,7 @@ def musgo(L, semilla, cuanto=0.5, borde=None):
     fino = ruido(semilla + 8, base=16, octavas=2)
     arr = arriba_de(L)
     junta = (L.piedra < 0).astype(float)
-    cerca = np.clip(1.0 - np.where(arr < 0, 0, arr) / 5.0, 0, 1)
+    cerca = np.clip(1.0 - np.where(arr < 0, 0, arr) / (5.0 * E), 0, 1)
     m = 0.62 * gran + 0.18 * fino + 0.30 * cerca + 0.12 * junta
     umbral = 1.02 - 0.5 * cuanto
     return np.clip((m - umbral) * 7 + 0.5, 0, 1)
@@ -663,12 +684,12 @@ def escarcha(L, semilla, cuanto=0.5, borde=None):
     comun = semilla if borde is None else borde
     rng = np.random.default_rng(semilla + 11)
     arr = arriba_de(L)
-    grosor = 1 + np.floor(ruido(comun + 9, base=8, octavas=2) * 3.6 * (0.6 + cuanto * 0.8))
+    grosor = (1 + np.floor(ruido(comun + 9, base=8, octavas=2) * 3.6 * (0.6 + cuanto * 0.8))) * E
     m = ((arr >= 0) & (arr < grosor)).astype(float)
     junta = L.piedra < 0
-    debajo_piedra = np.roll(L.piedra, -1, axis=0) >= 0
+    debajo_piedra = np.roll(L.piedra, -E, axis=0) >= 0
     m = np.maximum(m, (junta & debajo_piedra).astype(float))
-    for _ in range(int(cuanto * 70)):
+    for _ in range(int(cuanto * 70) * E * E):
         x, y = int(rng.integers(0, L.n)), int(rng.integers(0, L.n))
         m[y, x] = 1.0
     return m
@@ -681,8 +702,8 @@ def verdin(L, semilla, cuanto=0.5):
     for _ in range(int(14 * cuanto) + 4):
         x = int(rng.integers(0, L.n))
         y = int(rng.integers(0, L.n))
-        largo = int(rng.integers(6, 26))
-        ancho = 1 + int(rng.random() < 0.4)
+        largo = int(rng.integers(6, 26)) * E
+        ancho = (1 + int(rng.random() < 0.4)) * E
         for j in range(largo):
             yy = (y + j) % L.n
             a = 1.0 - j / largo

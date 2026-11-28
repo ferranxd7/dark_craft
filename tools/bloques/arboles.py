@@ -1,4 +1,5 @@
-"""El pintor de los arboles (parte 8e): cortezas, testas, hojas, hojarasca, musgo que cuelga y lianas, a 64 x 64.
+"""El pintor de los arboles (parte 8e): cortezas, testas, hojas, hojarasca, musgo que cuelga y lianas, a N x N (los
+tamanos, en pixeles de diseno de 64 por `E`, como en `pintor.py`).
 
 Las variantes de una corteza casan entre si por arriba, por abajo y por los lados: cada una se pinta dos veces, una con
 lo comun (`borde`: los surcos de los bordes y su ruido) y otra con lo suyo (los surcos de dentro serpentean distinto, los
@@ -21,11 +22,12 @@ import numpy as np
 
 import pintor as P
 from madera import ruido_estirado
-from pintor import Lienzo, N, ruido
+from pintor import E, Lienzo, N, ruido
 
 
 def _peso(n=N, m0=2.0, m1=7.0):
-    """0 en los bordes (a menos de m0 pixeles), 1 desde m1 hacia dentro, suave entre medias."""
+    """0 en los bordes (a menos de m0 pixeles de diseno), 1 desde m1 hacia dentro, suave entre medias."""
+    m0, m1 = m0 * E, m1 * E
     d = np.minimum(np.arange(n) + 0.5, n - (np.arange(n) + 0.5))
     w = np.clip((d - m0) / (m1 - m0), 0, 1)
     w = w * w * (3 - 2 * w)
@@ -51,6 +53,7 @@ class _Red:
     def __init__(self, comun, semilla, cuantos, ancho=(0.9, 1.5), amp_comun=1.5, amp_var=3.0, dentro=15, n=N):
         rb = np.random.default_rng(comun + 11)
         rv = np.random.default_rng(semilla + 13)
+        ancho, amp_comun, amp_var, dentro = (ancho[0] * E, ancho[1] * E), amp_comun * E, amp_var * E, dentro * E
         self.n = n
         ys = np.arange(n) + 0.5
         paso = n / cuantos
@@ -86,6 +89,7 @@ class _Red:
     def puentes(self, D, rng, cuantos, largo=(6, 12)):
         """Surcos cortos en diagonal de un surco de dentro al de al lado (solo en la variante): la red de rombos."""
         n = self.n
+        largo = (largo[0] * E, largo[1] * E)
         dentro = [k for k in range(len(self.xv)) if self.dentro[k]]
         for _ in range(cuantos):
             if len(dentro) < 2:
@@ -94,7 +98,7 @@ class _Red:
             k1, k2 = dentro[i], dentro[i + 1]
             if rng.random() < 0.5:
                 k1, k2 = k2, k1
-            y1 = rng.uniform(10, n - 10 - largo[1])
+            y1 = rng.uniform(10 * E, n - 10 * E - largo[1])
             y2 = y1 + rng.uniform(*largo)
             x1, x2 = self.xv[k1][int(y1)], self.xv[k2][int(y2)]
             a = min(self.anchos[k1], self.anchos[k2]) * 0.85
@@ -143,7 +147,7 @@ def corteza(semilla, tipo="surcos", base=0.5, borde=None, n=N):
         if tipo == "placas":
             # placas irregulares, largas, cada una con su tono; el corte entre placas, hondo
             Pc, Pv, tc, tv = _voronoi_placas(comun, semilla, n)
-            Dc, Dv = Pc / 1.15, Pv / 1.15
+            Dc, Dv = Pc / (1.15 * E), Pv / (1.15 * E)
             vc = _cuerpo(Dc, vetas_c, fino_c, base + tc, hondo=0.12, plano=2.0)
             vv = _cuerpo(Dv, vetas_v, fino_v, base + tv, hondo=0.12, plano=2.0)
         elif tipo == "seca":
@@ -158,8 +162,8 @@ def corteza(semilla, tipo="surcos", base=0.5, borde=None, n=N):
             vv = _cuerpo(Dv, vetas_v, fino_v, base, hondo=0.08 if tipo == "surcos" else 0.12)
             # grietas cortas de traves en las mesetas (solo dentro)
             for _ in range(10):
-                x, y = rng.uniform(9, n - 9), int(rng.uniform(9, n - 9))
-                for i in range(int(rng.integers(2, 5))):
+                x, y = rng.uniform(9 * E, n - 9 * E), int(rng.uniform(9 * E, n - 9 * E))
+                for i in range(int(rng.integers(2, 5)) * E):
                     xi = int(x + i) % n
                     if Dv[y, xi] > 2.5:
                         vv[y, xi] -= 0.09
@@ -173,18 +177,18 @@ def corteza(semilla, tipo="surcos", base=0.5, borde=None, n=N):
         rb = np.random.default_rng(comun + 17)
         for _ in range(30):
             x, y = rb.uniform(0, n), rb.uniform(0, n)
-            if min(x, n - x, y, n - y) < 9:
+            if min(x, n - x, y, n - y) < 9 * E:
                 _lenticela(vc, x, y, n)
                 _lenticela(vv, x, y, n)
         for _ in range(20):
-            x, y = rng.uniform(10, n - 10), rng.uniform(10, n - 10)
+            x, y = rng.uniform(10 * E, n - 10 * E), rng.uniform(10 * E, n - 10 * E)
             _lenticela(vv, x, y, n)
         for _ in range(2):
             # cicatrices (ojos) oscuras donde hubo una rama
-            cx, cy = rng.uniform(16, n - 16), rng.uniform(16, n - 16)
-            for dy in range(-3, 4):
-                for dx in range(-6, 7):
-                    d = (dx / 5.0) ** 2 + (dy / 2.4) ** 2
+            cx, cy = rng.uniform(16 * E, n - 16 * E), rng.uniform(16 * E, n - 16 * E)
+            for dy in range(-3 * E, 3 * E + 1):
+                for dx in range(-6 * E, 6 * E + 1):
+                    d = (dx / (5.0 * E)) ** 2 + (dy / (2.4 * E)) ** 2
                     if d < 1:
                         x, y = int(cx + dx) % n, int(cy + dy) % n
                         vv[y, x] = 0.16 + 0.04 * rng.random() if d < 0.45 else vv[y, x] - 0.08
@@ -195,7 +199,7 @@ def corteza(semilla, tipo="surcos", base=0.5, borde=None, n=N):
 
 def _lenticela(v, x, y, n):
     """Una lenticela: una raya corta y oscura de lado, con un brillo debajo."""
-    largo = 2 + int((x * 7 + y * 3) % 5)
+    largo = (2 + int((x * 7 + y * 3) % 5)) * E
     for i in range(largo):
         xi, yi = int(x + i) % n, int(y) % n
         v[yi, xi] = 0.14 + 0.05 * (((xi * 5 + yi * 3) % 7) / 7)
@@ -238,6 +242,7 @@ def _voronoi_placas(comun, semilla, n=N, estira=0.42, banda=11, dentro=15):
     pixeles) en la version comun y en la de la variante, y el tono de cada placa."""
     rb = np.random.default_rng(comun + 41)
     rv = np.random.default_rng(semilla + 43)
+    banda, dentro = banda * E, dentro * E
     puntos_c = []
     while len(puntos_c) < 30:
         x, y = rb.uniform(0, n), rb.uniform(0, n)
@@ -280,18 +285,18 @@ def _rajas(v, rng, n):
     """Rajas finas a lo largo y algun nudo en la madera muerta (solo dentro)."""
     v = v.copy()
     for _ in range(4):
-        x = rng.uniform(10, n - 10)
-        y0 = rng.uniform(9, n - 30)
-        for j in range(int(rng.integers(10, 22))):
+        x = rng.uniform(10 * E, n - 10 * E)
+        y0 = rng.uniform(9 * E, n - 30 * E)
+        for j in range(int(rng.integers(10, 22)) * E):
             y = int(y0 + j)
             v[y, int(x) % n] -= 0.14
             if rng.random() < 0.15:
                 x += 1 if rng.random() < 0.5 else -1
     for _ in range(1):
-        cx, cy = rng.uniform(16, n - 16), rng.uniform(16, n - 16)
-        for dy in range(-5, 6):
-            for dx in range(-3, 4):
-                d = (dx / 2.6) ** 2 + (dy / 4.5) ** 2
+        cx, cy = rng.uniform(16 * E, n - 16 * E), rng.uniform(16 * E, n - 16 * E)
+        for dy in range(-5 * E, 5 * E + 1):
+            for dx in range(-3 * E, 3 * E + 1):
+                d = (dx / (2.6 * E)) ** 2 + (dy / (4.5 * E)) ** 2
                 if d < 1:
                     x, y = int(cx + dx) % n, int(cy + dy) % n
                     v[y, x] = 0.12 if d < 0.4 else v[y, x] + 0.06
@@ -305,9 +310,9 @@ def testa(semilla, base=0.55, n=N):
     L = Lienzo(n)
     L.piedra[:] = 0
     ys, xs = np.mgrid[0:n, 0:n] + 0.5
-    cx, cy = n / 2 + rng.uniform(-3, 3), n / 2 + rng.uniform(-3, 3)
+    cx, cy = n / 2 + rng.uniform(-3, 3) * E, n / 2 + rng.uniform(-3, 3) * E
     w = ruido(semilla + 1, base=4, octavas=3)
-    r = np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2) + 2.2 * (w - 0.5)
+    r = np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2) / E + 2.2 * (w - 0.5)     # en pixeles de diseno
     L.v = base + 0.07 * np.sin(r * 2 * np.pi / 3.4) + 0.05 * (ruido(semilla + 2, base=16, octavas=2) - 0.5)
     # mas claro hacia fuera (albura) y mas oscuro el corazon
     L.v += 0.06 * np.clip((r - 8) / 18, -1, 1)
@@ -318,7 +323,7 @@ def testa(semilla, base=0.55, n=N):
     L.v = np.where(grieta, 0.14, L.v)
     L.v = np.where(r < 1.8, base - 0.18, L.v)
     # el aro de corteza: los pixeles de fuera, con surcos hacia dentro
-    borde = np.minimum(np.minimum(xs, n - xs), np.minimum(ys, n - ys))
+    borde = np.minimum(np.minimum(xs, n - xs), np.minimum(ys, n - ys)) / E
     dientes = 3.5 + 2.0 * ruido(semilla + 3, base=16, octavas=1)
     L.corteza = borde < dientes
     L.v = np.where(L.corteza, 0.30 + 0.35 * ruido(semilla + 4, base=16, octavas=2) - 0.2 * (borde < 1.2), L.v)
@@ -334,7 +339,8 @@ def _color(rampa, l):
 
 def _hoja(img, cx, cy, ang, largo, ancho, rampa, luz, n=N, nervio=True, limite=0):
     """Una hoja (elipse girada) con la luz de arriba a la izquierda y el nervio; se repite sobre el toro. `limite`: no
-    pinta a menos de esos pixeles de los bordes."""
+    pinta a menos de esos pixeles de los bordes. Los tamanos, en pixeles de diseno."""
+    largo, ancho, limite = largo * E, ancho * E, limite * E
     ca, sa = math.cos(ang), math.sin(ang)
     r = int(largo) + 1
     for dy in range(-r, r + 1):
@@ -371,7 +377,7 @@ def hojas(semilla, rampa, cuantas=520, tam=(3.2, 5.0), huecos=0.36, agujas=False
     masa = dens > huecos
     for y, x in zip(*np.nonzero(masa)):
         img[y, x] = _color(rampa, 0.05 + 0.08 * dens[y, x])
-    margen = 15 if agujas else 9
+    margen = (15 if agujas else 9) * E
     banda = 1 - ((n - 2 * margen) / n) ** 2
     capas = ((0.20, 0.42), (0.42, 0.36), (0.66, 0.22))
     for capa, (luz0, cuota) in enumerate(capas):
@@ -401,7 +407,7 @@ def hojas(semilla, rampa, cuantas=520, tam=(3.2, 5.0), huecos=0.36, agujas=False
     if nieve is not None:
         # y en el pixel de hoja que no tiene nada encima (el azar, comun: asi casan los bordes)
         al = img[..., 3] > 0
-        arriba = al & ~np.roll(al, 1, axis=0) & ~np.roll(al, 2, axis=0)
+        arriba = al & ~np.roll(al, E, axis=0) & ~np.roll(al, 2 * E, axis=0)
         azar = np.random.default_rng(comun + 107).random((n, n))
         azar2 = np.random.default_rng(comun + 109).random((n, n))
         for y, x in zip(*np.nonzero(arriba)):
@@ -413,6 +419,8 @@ def hojas(semilla, rampa, cuantas=520, tam=(3.2, 5.0), huecos=0.36, agujas=False
 def _ramita(img, x, y, rng, rampa, luz, n, nieve=None, limite=0):
     """Una ramita de pino: un tallo que cae hacia fuera con agujas a los dos lados (espina de pez), las puntas mas claras.
     Con `nieve`, las agujas de encima del tallo llevan nieve."""
+    limite = limite * E
+
     def poner(px, py, c):
         xi, yi = int(px) % n, int(py) % n
         if limite and min(xi, n - 1 - xi, yi, n - 1 - yi) < limite:
@@ -420,7 +428,7 @@ def _ramita(img, x, y, rng, rampa, luz, n, nieve=None, limite=0):
         img[yi, xi] = c
     sentido = 1 if rng.random() < 0.5 else -1
     ang = math.pi / 2 - sentido * rng.uniform(0.9, 1.35)
-    largo = rng.uniform(7, 13)
+    largo = rng.uniform(7, 13) * E
     ca, sa = math.cos(ang), math.sin(ang)
     pasos = int(largo * 2)
     for i in range(pasos):
@@ -430,7 +438,7 @@ def _ramita(img, x, y, rng, rampa, luz, n, nieve=None, limite=0):
         if i % 2:
             continue
         for lado in (-1, 1):
-            al = 3.2 * (1 - 0.55 * t)
+            al = 3.2 * E * (1 - 0.55 * t)
             # las agujas salen hacia delante y un poco hacia abajo
             nx, ny = -sa * lado, ca * lado
             arriba = ny < 0
@@ -457,7 +465,7 @@ def hojarasca(semilla, rampas, cuantas=150, agujas=False, n=N):
         luz = rng.uniform(0.3, 0.75)
         if agujas:
             a = rng.uniform(0, math.pi)
-            largo = rng.uniform(3, 6)
+            largo = rng.uniform(3, 6) * E
             for t in np.linspace(0, 1, int(largo * 2)):
                 img[int(y + math.sin(a) * largo * t) % n, int(x + math.cos(a) * largo * t) % n] = _color(rp, luz + 0.1 * t)
         else:
@@ -473,28 +481,28 @@ def colgante(semilla, rampa, punta=False, n=N):
     cuantas = 16
     for k in range(cuantas):
         x0 = (k + rng.uniform(0.2, 0.8)) * n / cuantas
-        amp = rng.uniform(0.8, 2.2)
+        amp = rng.uniform(0.8, 2.2) * E
         fase = rng.uniform(0, 2 * math.pi)
         vueltas = int(rng.integers(1, 3))
-        largo = n if not punta else rng.uniform(14, n - 4)
-        grueso = 2 if rng.random() < 0.45 else 1
+        largo = n if not punta else rng.uniform(14 * E, n - 4 * E)
+        grueso = (2 if rng.random() < 0.45 else 1) * E
         tono = rng.uniform(-0.08, 0.08)
         for y in range(int(largo)):
             xx = x0 + amp * math.sin(2 * math.pi * vueltas * y / n + fase)
-            l = 0.62 + tono - 0.25 * (y / n) + 0.10 * math.sin(y * 0.9 + fase)
+            l = 0.62 + tono - 0.25 * (y / n) + 0.10 * math.sin(y / E * 0.9 + fase)
             if punta:
                 l -= 0.15 * (y / largo)
-            g = grueso if (not punta or y < largo - 6) else 1
+            g = grueso if (not punta or y < largo - 6 * E) else E
             for a in range(g):
                 img[y, int(xx + a) % n] = _color(rampa, l - 0.08 * a)
         # hebras sueltas a los lados
         for _ in range(4):
             y0 = int(rng.uniform(0, largo * 0.85))
             lado = 1 if rng.random() < 0.5 else -1
-            for j in range(int(rng.integers(3, 7))):
+            for j in range(int(rng.integers(3, 7)) * E):
                 yi = y0 + j
                 if yi < (n if not punta else largo):
-                    xi = int(x0 + amp * math.sin(2 * math.pi * vueltas * yi / n + fase) + lado * (1 + j * 0.5))
+                    xi = int(x0 + amp * math.sin(2 * math.pi * vueltas * yi / n + fase) + lado * (E + j * 0.5))
                     img[yi % n, xi % n] = _color(rampa, 0.38 + tono)
     return img
 
@@ -507,19 +515,22 @@ def liana(semilla, tallo, hoja, flor=None, n=N):
     for k in range(tallos):
         x = (k + rng.uniform(0.25, 0.75)) * n / tallos
         fase = rng.uniform(0, 2 * math.pi)
-        amp = rng.uniform(3, 6)
+        amp = rng.uniform(3, 6) * E
         for y in range(n):
             xx = int(x + amp * math.sin(2 * math.pi * y / n + fase)) % n
-            img[y, xx] = _color(tallo, 0.5)
-            img[y, (xx + 1) % n] = _color(tallo, 0.3)
-        for y in range(0, n, 3):
+            for a_ in range(E):
+                img[y, (xx + a_) % n] = _color(tallo, 0.5)
+                img[y, (xx + E + a_) % n] = _color(tallo, 0.3)
+        for y in range(0, n, 3 * E):
             if rng.random() < 0.75:
                 xx = x + amp * math.sin(2 * math.pi * y / n + fase)
-                lado = 1 if (y // 3) % 2 else -1
-                _hoja(img, xx + lado * 3.2, y + rng.uniform(-1, 1), rng.uniform(-0.5, 0.5) + (0 if lado > 0 else math.pi),
+                lado = 1 if (y // (3 * E)) % 2 else -1
+                _hoja(img, xx + lado * 3.2 * E, y + rng.uniform(-1, 1) * E, rng.uniform(-0.5, 0.5) + (0 if lado > 0 else math.pi),
                       rng.uniform(2.6, 3.8), rng.uniform(1.4, 2.0), hoja, rng.uniform(0.35, 0.8), n)
             if flor is not None and rng.random() < 0.06:
                 xx = int(x + amp * math.sin(2 * math.pi * y / n + fase))
                 for (dx, dy) in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-                    img[(y + dy) % n, (xx + 2 + dx) % n] = _color(flor, 0.85 if dx == dy == 0 else 0.55)
+                    for a_ in range(E):
+                        for b_ in range(E):
+                            img[(y + dy * E + b_) % n, (xx + 2 * E + dx * E + a_) % n] = _color(flor, 0.85 if dx == dy == 0 else 0.55)
     return img

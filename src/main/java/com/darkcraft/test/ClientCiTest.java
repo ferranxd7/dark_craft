@@ -194,7 +194,7 @@ public final class ClientCiTest {
      * delante dos escaleras, una losa abajo, otra colgada arriba y tres muros (uno sobre otro y uno pegado al muro); las
      * columnas, tres de pie y dos tumbadas. Suelo de enlosado. Capturas {@code cliente_bq01..05} (de cuatro en cuatro) y
      * {@code bq06..08} de cerca (musgo, marmol negro y la arqueria tallada). Lineas {@code bloques 8b ...}: lo registrado y,
-     * en el cliente, los estados sin modelo, los objetos sin modelo y las texturas que no miden 64 x 64.
+     * en el cliente, los estados sin modelo, los objetos sin modelo y las texturas que no miden 128 x 128.
      */
     private static int bloques8b(int t0) {
         base = 0;
@@ -962,11 +962,11 @@ public final class ClientCiTest {
     }
 
     /** En el cliente: cuantos estados de los bloques nuevos no tienen modelo, cuantos objetos no lo tienen y cuantas texturas
-     *  no miden 64 x 64 (deberian ser cero las tres cosas). */
+     *  no miden 128 x 128 (deberian ser cero las tres cosas). */
     private static String modelosBloques(Minecraft m) {
         net.minecraft.client.renderer.block.BlockModelShaper forma = m.getModelManager().getBlockModelShaper();
         net.minecraft.client.resources.model.BakedModel falta = m.getModelManager().getMissingModel();
-        int estados = 0, sinModelo = 0, objetos = 0, objSinModelo = 0, de64 = 0, otras = 0;
+        int estados = 0, sinModelo = 0, objetos = 0, objSinModelo = 0, de128 = 0, otras = 0;
         java.util.List<String> malos = new java.util.ArrayList<>();
         for (String id : com.darkcraft.bloques.Bloques.ids()) {
             net.minecraft.world.level.block.Block b = com.darkcraft.bloques.Bloques.de(id);
@@ -983,14 +983,14 @@ public final class ClientCiTest {
                 if (malos.size() < 6) malos.add("objeto " + id);
             }
             net.minecraft.client.renderer.texture.SpriteContents c = forma.getParticleIcon(b.defaultBlockState()).contents();
-            if (c.width() == 64 && c.height() == 64) de64++;
+            if (c.width() == 128 && c.height() == 128) de128++;
             else {
                 otras++;
                 if (malos.size() < 6) malos.add(id + " " + c.width() + "x" + c.height());
             }
         }
-        return estados + " estados, " + sinModelo + " sin modelo; " + objetos + " objetos, " + objSinModelo + " sin modelo; texturas de 64x64 "
-                + de64 + ", de otro tamano " + otras + (malos.isEmpty() ? "" : " | " + malos);
+        return estados + " estados, " + sinModelo + " sin modelo; " + objetos + " objetos, " + objSinModelo + " sin modelo; texturas de 128x128 "
+                + de128 + ", de otro tamano " + otras + (malos.isEmpty() ? "" : " | " + malos);
     }
 
 }
