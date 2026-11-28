@@ -568,8 +568,23 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   humo de Fragua). **Memoria**: en la build 11 el cliente acabo sin memoria (5 GB) al final del recorrido (el servidor, lento,
   no soltaba los chunks de los miradores de antes); el recorrido va ahora a 12 de vista, cada captura dice la memoria y los
   chunks cargados, y `lanzar.sh` apunta cada 90 s lo que ocupa el monton (`memoria.txt`).
+- **Las Simas de Umbria (parte 9f)**: la region de abajo (`SIMAS` en `continente.py`: el contorno, los `pozos` —las simas:
+  x, z, radio— y el `rio` de abajo con sus niveles; `exportar.py` lo pasa a `DatosContinente.SIMAS_*` y escribe el bioma
+  `darkcraft:simas`). `mapa/Simas` (solo Java) da para cada columna el hueco de la cueva (`hueco(x, z, superficie, h)`:
+  suelo, techo y agua; 2,5 D): salas en cupula de 170 a 340 de ancho (una por casilla de 420, alguna sin sala) unidas por
+  galerias (donde dos ruidos pasan por cero), pilares, el techo algo desigual, hasta 80 de alto y siempre a 22 o mas de
+  la superficie (y por debajo de 28); el rio (escalones de 4, de -38 a -50) con su cauce y orillas, y bajo cada sima una
+  sala; las simas son pozos abiertos al cielo (la superficie baja hasta su fondo, ~-57) con el borde hundido en embudo
+  (`hundir`). `Terreno.alturaDe` lo apunta en la columna (`cuevaSuelo`, `cuevaTecho`, `cuevaAgua`, `pozo`) y `en` lo pinta:
+  el techo de roca umbria con vetas de cristal que relucen (`roca_cristal`, material nuevo del terreno), el suelo de
+  musgo, tierra umbria, grava o roca (grava y arena bajo el agua). `GeneradorContinente.uniforme` no da por igual una
+  seccion con cueva. `Vegetacion.simas`: en el techo el cielo falso (raices que relucen, estalactitas, racimos de
+  cristal y raices colgantes) y en el suelo hongos que relucen, helechos, cristales y alguna seta gigante.
+  `FuenteRegiones`: dentro de la cueva el bioma es `darkcraft:simas` (en 3D); `AireRegiones`: brillos y esporas
+  violetas. Pruebas: servidor, `Simas 9f: ...` (una sala: el aire, el agua, lo que reluce y que no haya bloques de
+  Minecraft; el fondo de cada sima y el bioma); cliente, `cliente_simas01_sima_desde_el_borde`, `02_sala` y `03_rio`.
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
-  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos}.java
+  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas}.java
   tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta ...`
   (desde la raiz);
   las alturas se ven en perspectiva con `python3 tools/mapa/vista_juego.py`.

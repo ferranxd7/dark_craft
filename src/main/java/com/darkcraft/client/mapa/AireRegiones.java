@@ -48,6 +48,8 @@ public final class AireRegiones {
         REGIONES.put("escarcha", new Que[]{new Que("polvo_diamante", 4.0F, 0, false)});
         REGIONES.put("cumbres", new Que[]{new Que("copo", 3.0F, 0, true)});
         REGIONES.put("dientes", new Que[]{new Que("copo", 5.0F, 0, true)});
+        // las cuevas de las Simas: brillos de cristal y esporas violetas que relucen
+        REGIONES.put("simas", new Que[]{new Que("polvo_diamante", 1.6F, 0, false), new Que("luciernaga_violeta", 0.9F, 0, false)});
         for (String r : new String[]{"prados", "aurelia", "sauceluto", "hondaraiz", "brezales", "ecos"})
             REGIONES.put(r, new Que[]{luciernagas});
     }

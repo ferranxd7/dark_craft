@@ -32,7 +32,7 @@ public final class Terreno {
             "darkcraft:hierba_brezal", "darkcraft:hierba_tundra", "darkcraft:hierba_salina",
             "darkcraft:tierra_roja", "darkcraft:arcilla_ocre", "darkcraft:arena_blanca", "darkcraft:arena_roja",
             "darkcraft:lodo", "darkcraft:ceniza_volcanica", "darkcraft:neviza", "darkcraft:tierra_helada",
-            "darkcraft:tierra_umbria", "darkcraft:nieve_capa", "darkcraft:ceniza_capa",
+            "darkcraft:tierra_umbria", "darkcraft:nieve_capa", "darkcraft:ceniza_capa", "darkcraft:roca_cristal",
     };
     public static final int AIRE = 0, AGUA = 1, LAVA = 2, ROCA_FONDO = 3, ROCA_OSCURA = 4, ROCA_GRIS = 5, ROCA_MUSGOSA = 6,
             ROCA_CALIZA = 7, ROCA_ARENISCA = 8, ROCA_PIZARRA = 9, ROCA_TOBA = 10, PEDREGAL = 11, ROCA_MARINA = 12,
@@ -44,12 +44,13 @@ public final class Terreno {
             HIERBA_DORADA = 43, HIERBA_ROJA = 44, HIERBA_PENUMBRA = 45, HIERBA_BREZAL = 46, HIERBA_TUNDRA = 47,
             HIERBA_SALINA = 48, TIERRA_ROJA = 49, ARCILLA_OCRE = 50, ARENA_BLANCA = 51, ARENA_ROJA = 52, LODO = 53,
             CENIZA_VOLCANICA = 54, NEVIZA = 55, TIERRA_HELADA = 56, TIERRA_UMBRIA = 57, NIEVE_CAPA = 58,
-            CENIZA_CAPA = 59;
+            CENIZA_CAPA = 59, ROCA_CRISTAL = 60;
 
     // ------------------------------------------------------------------ las regiones
     public static final int REGIONES = DatosContinente.REGIONES.length;
     /** Los biomas: uno por region y estos dos. */
-    public static final int BIOMA_MAR = REGIONES, BIOMA_DIENTES = REGIONES + 1, BIOMAS = REGIONES + 2;
+    public static final int BIOMA_MAR = REGIONES, BIOMA_DIENTES = REGIONES + 1, BIOMA_SIMAS = REGIONES + 2,
+            BIOMAS = REGIONES + 3;
 
     static final int COLINAS = 0, BREZAL = 1, VALLE = 2, LAGO = 3, MESETA = 4, MESETA_ALTA = 5, OTERO = 6, VOLCAN = 7,
             DUNAS = 8, GARGANTAS = 9, TUNDRA = 10, AGUJAS = 11, CIENAGA = 12, MONTANAS = 13;
@@ -67,7 +68,8 @@ public final class Terreno {
     private final int[] id;                 // el numero de cada region por su nombre (para los casos especiales)
     private final Ruido rDet = new Ruido(9101), rCr = new Ruido(9102), rMic = new Ruido(9103), rBx = new Ruido(9104),
             rBz = new Ruido(9105), rPar = new Ruido(9106), rPar2 = new Ruido(9107), rDuna = new Ruido(9108),
-            rCapa = new Ruido(9109), rNieve = new Ruido(9110), rTer = new Ruido(9111), rRoca = new Ruido(9112);
+            rCapa = new Ruido(9109), rNieve = new Ruido(9110), rTer = new Ruido(9111), rRoca = new Ruido(9112),
+            rCueva = new Ruido(9113);
     private final int iPrados, iHondaraiz, iEcos, iAurelia, iSauceluto, iCefiro, iAltiplano, iCorazon, iLithar, iFragua,
             iYermo, iFerrogris, iCumbres, iEscarcha, iParamo, iGargantas, iVael, iCienaga, iBrezales;
     /** La lava del crater: su centro, radio y nivel. */
@@ -280,6 +282,12 @@ public final class Terreno {
         /** Cosas para despues (la vegetacion): cuanto bosque, si es orilla, la distancia al agua. */
         public double bosque;
         public boolean orilla, cauce, camino;
+        /**
+         * La cueva de las Simas (parte 9f): hueca de {@code cuevaSuelo} + 1 a {@code cuevaTecho} - 1, con agua hasta
+         * {@code cuevaAgua} - 1 ({@link Simas#SIN}: no hay); {@code pozo}: una de las simas (la superficie es su fondo).
+         */
+        public int cuevaSuelo = Simas.SIN, cuevaTecho = Simas.SIN, cuevaAgua = Simas.SIN;
+        public boolean pozo;
         // de trabajo
         double rioD = Double.MAX_VALUE, rioAncho, rioNivel;
         int nivelAgua0 = MIN_Y;
@@ -427,7 +435,31 @@ public final class Terreno {
             agua = MIN_Y;
         }
         c.agua = agua;
+        // las Simas de Umbria (parte 9f): la cueva de debajo y, en las simas, la superficie baja hasta su fondo
+        if (simas.cerca(x, z)) {
+            Simas.Hueco hu = HUECO.get();
+            simas.hueco(x, z, c.yTop, hu);
+            if (hu.hundir > 0) {
+                c.yTop -= hu.hundir;
+                c.alto -= hu.hundir;
+            }
+            if (hu.pozo) {
+                c.pozo = true;
+                c.yTop = hu.suelo;
+                c.alto = hu.suelo + 1;
+                c.agua = hu.agua == Simas.SIN ? MIN_Y : hu.agua;
+                c.lava = MIN_Y;
+                c.cauce = false;
+            } else if (hu.hay()) {
+                c.cuevaSuelo = hu.suelo;
+                c.cuevaTecho = hu.techo;
+                c.cuevaAgua = hu.agua;
+            }
+        }
     }
+
+    private final Simas simas = Simas.get();
+    private static final ThreadLocal<Simas.Hueco> HUECO = ThreadLocal.withInitial(Simas.Hueco::new);
 
     /** Escalones: de cada {@code esc} bloques, la parte {@code llano} casi llana y el resto, pared. */
     static double terraza(double v, double esc, double llano) {
@@ -747,6 +779,19 @@ public final class Terreno {
             if (y < c.agua) return c.helada && y == c.agua - 1 ? HIELO : AGUA;
             if (y == c.yTop + 1 && c.encima != AIRE && c.agua <= y) return c.encima;
             return AIRE;
+        }
+        if (c.cuevaSuelo != Simas.SIN && y > c.cuevaSuelo - 3 && y < c.cuevaTecho + 3) {
+            if (y > c.cuevaSuelo && y < c.cuevaTecho) return y < c.cuevaAgua ? AGUA : AIRE;
+            if (y >= c.cuevaTecho) {
+                // el techo: roca umbria y, a manchas, las vetas de cristal que relucen (el cielo falso)
+                return y == c.cuevaTecho && azar(c.x, y, c.z, 31) < 0.12 + 0.2 * Math.max(0, rCueva.fbm(c.x, c.z, 24, 2))
+                        ? ROCA_CRISTAL : ROCA_UMBRIA;
+            }
+            if (y < c.cuevaSuelo) return ROCA_UMBRIA;
+            // el suelo: bajo el agua grava; si no, musgo, tierra umbria, grava o la roca
+            if (c.cuevaAgua > y + 1) return azar(c.x, y, c.z, 32) < 0.5 ? GRAVA : ARENA_GRIS;
+            double v = rCueva.fbm(c.x + 311, c.z - 97, 30, 2);
+            return v > 0.25 ? MUSGO : v > -0.05 ? TIERRA_UMBRIA : v > -0.3 ? GRAVA : ROCA_UMBRIA;
         }
         if (y <= c.fondoHasta) return ROCA_FONDO;
         if (y == c.yTop) return c.arriba;

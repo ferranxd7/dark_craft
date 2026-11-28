@@ -180,7 +180,7 @@ public final class ArbolAureo {
         int[] lim = {Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE};
         for (int i = 0; i < caps.size(); i++) {
             float[] c = caps.get(i);
-            float rr = Math.max(c[6], c[7]);
+            float rr = Math.max(c[6], c[7]) * 1.12F;
             indexar(capsChunk, i, Math.min(c[0], c[3]) - rr, Math.max(c[0], c[3]) + rr, Math.min(c[2], c[5]) - rr,
                     Math.max(c[2], c[5]) + rr, lim);
         }
@@ -441,8 +441,16 @@ public final class ArbolAureo {
                         double x = x0 + lx + 0.5, z = z0 + lz + 0.5;
                         double hondo = -1e9;          // lo que la columna se mete en la hebra mas cercana (+ dentro)
                         for (int k = 0; k < HEBRAS; k++) {
-                            double ax = x - hx[i][k], az = z - hz[i][k];
-                            double d = hr[i][k] - Math.sqrt(ax * ax + az * az);
+                            double ax = x - hx[i][k], az = z - hz[i][k], r = hr[i][k];
+                            double dist2 = ax * ax + az * az;
+                            if (dist2 > r * r * 1.21) continue;
+                            double dist = Math.sqrt(dist2), d;
+                            if (dist < r * 0.88) d = r - dist;
+                            else {
+                                // la corteza con surcos que suben en espiral (si no, cada hebra era un tubo liso)
+                                double th = Math.atan2(az, ax);
+                                d = r * (1 + 0.065 * Math.sin(7 * th + y * 0.045 + k * 1.3) + 0.03 * Math.sin(13 * th - y * 0.08 + k)) - dist;
+                            }
                             if (d > hondo) hondo = d;
                         }
                         if (hondo < 0) continue;
@@ -462,11 +470,29 @@ public final class ArbolAureo {
 
     private void capsulaEn(float[] c, int x0, int z0, Pintor p) {
         double ax = c[0], ay = c[1], az = c[2], bx = c[3], by = c[4], bz = c[5], ra = c[6], rb = c[7];
-        double rr = Math.max(ra, rb);
+        double rr = Math.max(ra, rb) * 1.12;          // con los surcos, algo mas
         int xa = Math.max(x0, (int) Math.floor(Math.min(ax, bx) - rr)), xb = Math.min(x0 + 15, (int) Math.ceil(Math.max(ax, bx) + rr));
         int za = Math.max(z0, (int) Math.floor(Math.min(az, bz) - rr)), zb = Math.min(z0 + 15, (int) Math.ceil(Math.max(az, bz) + rr));
         int ya = (int) Math.floor(Math.min(ay, by) - rr), yb = Math.min(TECHO, (int) Math.ceil(Math.max(ay, by) + rr));
-        double vx = bx - ax, vy = by - ay, vz = bz - az, l2 = vx * vx + vy * vy + vz * vz;
+        double vx = bx - ax, vy = by - ay, vz = bz - az, l2 = vx * vx + vy * vy + vz * vz, largo = Math.sqrt(l2);
+        // dos ejes perpendiculares a la capsula, para los surcos de la corteza alrededor
+        double ux, uy, uz;
+        if (Math.abs(vy) < 0.9 * largo) {
+            ux = vz;
+            uy = 0;
+            uz = -vx;
+        } else {
+            ux = 0;
+            uy = -vz;
+            uz = vy;
+        }
+        double ul = Math.max(1e-9, Math.sqrt(ux * ux + uy * uy + uz * uz));
+        ux /= ul;
+        uy /= ul;
+        uz /= ul;
+        double wx = (vy * uz - vz * uy) / Math.max(1e-9, largo), wy = (vz * ux - vx * uz) / Math.max(1e-9, largo),
+                wz = (vx * uy - vy * ux) / Math.max(1e-9, largo);
+        double fase = (c[0] * 0.37 + c[2] * 0.21) % 6.28, hondura = Math.min(0.09, 0.012 * Math.max(ra, rb));
         for (int x = xa; x <= xb; x++)
             for (int z = za; z <= zb; z++)
                 for (int y = ya; y <= yb; y++) {
@@ -475,8 +501,15 @@ public final class ArbolAureo {
                     double qx = px - vx * t, qy = py - vy * t, qz = pz - vz * t;
                     double rad = ra + (rb - ra) * t;
                     double d2 = qx * qx + qy * qy + qz * qz;
-                    if (d2 > rad * rad) continue;
-                    double hondo = rad - Math.sqrt(d2);
+                    if (d2 > rad * rad * 1.21) continue;
+                    double dist = Math.sqrt(d2);
+                    if (dist > rad * (1 - 1.5 * hondura)) {
+                        // los surcos (solo cerca de la superficie): siguen la rama dando una vuelta lenta
+                        double th = Math.atan2(qx * wx + qy * wy + qz * wz, qx * ux + qy * uy + qz * uz);
+                        rad *= 1 + hondura * Math.sin(6 * th + t * largo * 0.05 + fase) + hondura * 0.4 * Math.sin(11 * th - t * largo * 0.09);
+                        if (dist > rad) continue;
+                    }
+                    double hondo = rad - dist;
                     if (hondo > 9) continue;                 // las ramas gordas, huecas por dentro
                     p.pon(x, y, z, hondo < 3 ? CORTEZA : TRONCO);
                 }

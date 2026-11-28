@@ -65,6 +65,9 @@ MAR = dict(id="mar", nombre="Mar de la Bruma", en="Sea of Mist", agua=0x2f4a5e,
            cielo=0x8aa8c8, niebla=0xb0c0c8, agua_niebla=0x0a141c, temp=0.6, lluvia=0.6)
 DIENTES = dict(id="dientes", nombre="Los Dientes del Mundo", en="The Teeth of the World", agua=0x506a80,
                cielo=0xa8b8c8, niebla=0xd0d8e0, agua_niebla=0x182230, temp=-0.8, lluvia=0.7)
+# las cuevas de las Simas de Umbria (bioma en 3D: solo dentro de las cuevas): niebla oscura azulada
+SIMAS_B = dict(id="simas", nombre="Simas de Umbría", en="Umbria Chasms", agua=0x1a2a3a,
+               cielo=0x101828, niebla=0x141a2c, agua_niebla=0x060a12, temp=0.5, lluvia=0.0, llueve=False)
 
 
 def _j(ruta, d):
@@ -107,7 +110,7 @@ def escribir_mapas(c):
     dx = np.round(c.desvio_x.reshape(NW, k, NW, k).mean(axis=(1, 3)) * 8).astype(np.int64)
     dz = np.round(c.desvio_z.reshape(NW, k, NW, k).mean(axis=(1, 3)) * 8).astype(np.int64)
     os.makedirs(os.path.dirname(BIN), exist_ok=True)
-    with gzip.open(BIN, "wb", compresslevel=9) as f:
+    with gzip.GzipFile(BIN, "wb", 9, mtime=0) as f:
         f.write(b"DCMAPA01")
         f.write(struct.pack(">iii", n, C.LADO, NW))
         f.write(_delta16(alt).tobytes())
@@ -152,6 +155,11 @@ def escribir_java(c):
     cam = []
     for pts in C.CAMINOS:
         cam.append("        {" + ", ".join("%d, %d" % p for p in pts) + "}")
+    sim = C.suavizar(C.SIMAS["contorno"], cerrada=True, pasos=14)
+    simas_contorno = ", ".join("%d, %d" % (int(round(x)), int(round(z))) for x, z in sim)
+    simas_pozos = ", ".join("{%d, %d, %d}" % p for p in C.SIMAS["pozos"])
+    rio = C.suavizar(C.SIMAS["rio"], pasos=10)
+    simas_rio = ", ".join("%d, %d" % (int(round(x)), int(round(z))) for x, z in rio)
     cas = []
     for nombre, (x, z), caida in c.cascadas:
         cas.append('        new Cascada(%s, %d, %d, %d)' % (_js(nombre), int(x), int(z), int(caida)))
@@ -198,6 +206,13 @@ public final class DatosContinente {{
 {(","+chr(10)).join(cam)}
     }};
 
+    /** Las Simas de Umbria (la region de abajo): el contorno (x, z, x, z...), los pozos (x, z, radio) y el rio de abajo. */
+    public static final String SIMAS_NOMBRE = {_js(C.SIMAS["nombre"])}, SIMAS_EN = {_js(C.SIMAS["en"])};
+    public static final int[] SIMAS_CONTORNO = {{{simas_contorno}}};
+    public static final int[][] SIMAS_POZOS = {{{simas_pozos}}};
+    public static final int[] SIMAS_RIO = {{{simas_rio}}};
+    public static final int SIMAS_RIO_ARRIBA = {C.SIMAS["rio_niveles"][0]}, SIMAS_RIO_ABAJO = {C.SIMAS["rio_niveles"][1]};
+
     /** Donde el agua de un rio baja de golpe (la caida en bloques). */
     public record Cascada(String rio, int x, int z, int caida) {{}}
 
@@ -241,7 +256,7 @@ def escribir_datos():
         es["biome.darkcraft." + r["id"]] = r["nombre"]
         en["biome.darkcraft." + r["id"]] = r["en"]
         biomas.append(r["id"])
-    for b in (MAR, DIENTES):
+    for b in (MAR, DIENTES, SIMAS_B):
         _j(os.path.join(DATA, "darkcraft", "worldgen", "biome", b["id"] + ".json"), _bioma(b, b["agua"]))
         es["biome.darkcraft." + b["id"]] = b["nombre"]
         en["biome.darkcraft." + b["id"]] = b["en"]
@@ -290,7 +305,10 @@ def _lang(nombre, d):
             viejo = json.load(f)
     viejo = {k: v for k, v in viejo.items() if not k.startswith("biome.darkcraft.") and not k.startswith("generator.")}
     viejo.update(d)
-    _j(ruta, dict(sorted(viejo.items())))
+    # como los escribe bloques.py (con \u para las tildes): asi no cambia todo el fichero cada vez que pasa uno u otro
+    with open(ruta, "w", encoding="utf-8") as f:
+        json.dump(dict(sorted(viejo.items())), f, indent=2)
+        f.write("\n")
 
 
 if __name__ == "__main__":

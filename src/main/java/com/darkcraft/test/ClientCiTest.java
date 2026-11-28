@@ -135,6 +135,7 @@ public final class ClientCiTest {
         base = 0;
         fin = mapa9a(fin + 20);
         fin = cielos9e(fin + 20);
+        fin = simas9f(fin + 20);
         fin = lejania9d(fin + 20);
         atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
     }
@@ -382,6 +383,77 @@ public final class ClientCiTest {
             t += 410;
         }
         atTicks(t, "Cielos 9e: de dia otra vez", m -> server(m, sp -> sp.serverLevel().setDayTime(4500)));
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ las Simas de Umbria (fase 2, parte 9f)
+
+    /**
+     * Las Simas (parte 9f): una sima vista desde su borde, una sala de las cuevas por dentro (con el techo de cristales y
+     * raices que relucen) y el rio de abajo. Capturas {@code cliente_simas<NN>_<nombre>}.
+     */
+    private static int simas9f(int t0) {
+        int t = t0;
+        String[] nombres = {"sima_desde_el_borde", "sala", "rio"};
+        for (int i = 0; i < nombres.length; i++) {
+            final int n = i + 1;
+            final String nombre = nombres[i];
+            atTicks(t, "Simas 9f: " + nombre, m -> server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                com.darkcraft.mapa.Simas S = com.darkcraft.mapa.Simas.get();
+                com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
+                double x, y, z;
+                float yaw, pitch;
+                if (n == 1) {
+                    int[] p = com.darkcraft.mapa.DatosContinente.SIMAS_POZOS[0];
+                    x = p[0] + p[2] * 2.2;
+                    z = p[1] + 0.5;
+                    y = com.darkcraft.mapa.Terreno.cima(T.columna((int) x, (int) z)) + 14;
+                    yaw = 90f;            // hacia el oeste, al centro de la sima
+                    pitch = 48f;
+                } else if (n == 2) {
+                    int[] p = com.darkcraft.mapa.DatosContinente.SIMAS_POZOS[3];
+                    com.darkcraft.mapa.Simas.Hueco h = new com.darkcraft.mapa.Simas.Hueco();
+                    int bx = p[0], bz = p[1], mejor = 0;
+                    for (int dx = -260; dx <= 260; dx += 10)
+                        for (int dz = -260; dz <= 260; dz += 10) {
+                            S.hueco(p[0] + dx, p[1] + dz, 100, h);
+                            if (h.hay() && !h.pozo && h.techo - h.suelo > mejor) {
+                                mejor = h.techo - h.suelo;
+                                bx = p[0] + dx;
+                                bz = p[1] + dz;
+                            }
+                        }
+                    com.darkcraft.mapa.Terreno.Columna c = T.columna(bx, bz);
+                    x = bx + 0.5;
+                    z = bz + 0.5;
+                    y = c.cuevaSuelo + 9;
+                    yaw = 0f;
+                    pitch = -22f;
+                } else {
+                    int[] r = com.darkcraft.mapa.DatosContinente.SIMAS_RIO;
+                    int k = (r.length / 4) * 2;
+                    x = r[k] + 0.5;
+                    z = r[k + 1] + 0.5;
+                    com.darkcraft.mapa.Terreno.Columna c = T.columna((int) x, (int) z);
+                    y = (c.cuevaAgua != com.darkcraft.mapa.Simas.SIN ? c.cuevaAgua : c.cuevaSuelo + 1) + 4;
+                    yaw = (float) Math.toDegrees(Math.atan2(-(r[k + 2] - r[k]), r[k + 3] - r[k + 1]));
+                    pitch = 10f;
+                }
+                sp.setInvisible(true);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                lvl.setDayTime(6000);
+                sp.teleportTo(lvl, x, y, z, yaw, pitch);
+                log("  simas 9f: " + nombre + " en " + (int) x + "," + (int) y + "," + (int) z + " (bioma "
+                        + lvl.getBiome(BlockPos.containing(x, y, z)).unwrapKey().map(k2 -> k2.location().getPath()).orElse("?") + ")");
+            }));
+            atTicks(t + 500, "captura: las Simas, " + nombre, m -> {
+                log("  simas 9f: " + memoria(m));
+                shot(m, String.format(java.util.Locale.ROOT, "cliente_simas%02d_%s", n, nombre));
+            });
+            t += 510;
+        }
         return t + 10;
     }
 

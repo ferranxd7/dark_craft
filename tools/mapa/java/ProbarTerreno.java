@@ -17,7 +17,7 @@ import java.util.Locale;
  * Java). Desde la raiz del repositorio:
  *
  * <pre>
- *   javac -d /tmp/pt src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos}.java tools/mapa/java/ProbarTerreno.java
+ *   javac -d /tmp/pt src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas}.java tools/mapa/java/ProbarTerreno.java
  *   java -cp /tmp/pt ProbarTerreno general salida.png [pixeles_por_bloque]   el continente entero desde arriba (0,05)
  *   java -cp /tmp/pt ProbarTerreno trozo salida.png x z lado                 un trozo bloque a bloque
  *   java -cp /tmp/pt ProbarTerreno alturas salida.bin x z lado [paso]        alturas y colores (para vista_juego.py)

@@ -216,6 +216,8 @@ public final class GeneradorContinente extends ChunkGenerator {
     private static int uniforme(Terreno.Columna[] cols, int y0, int y1) {
         int mat = -1;
         for (Terreno.Columna c : cols) {
+            // una cueva de las Simas que pase por la seccion: no es toda igual
+            if (c.cuevaSuelo != Simas.SIN && c.cuevaSuelo - 3 < y1 && c.cuevaTecho + 3 > y0) return -1;
             int tope = Math.min(c.rocaHasta, c.yTop - c.hondo);
             int m;
             if (y0 > c.fondoHasta && y0 >= c.yOscura && y1 <= tope) m = c.nucleo;

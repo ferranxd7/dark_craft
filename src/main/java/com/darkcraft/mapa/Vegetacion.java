@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
 
 import java.util.ArrayList;
@@ -543,7 +544,57 @@ public final class Vegetacion {
             String id = c.orilla && r.nextDouble() < 0.6 ? (r.nextDouble() < 0.5 ? "juncos" : "eneas") : ps[r.nextInt(ps.length)];
             L.pon(x, y, z, b(id), 0);
         }
+        // 3) las cuevas de las Simas (parte 9f)
+        simas(L, r, cols, cx, cz);
         L.unir();
+    }
+
+    /**
+     * Lo de las cuevas de las Simas (parte 9f): en el techo, el cielo falso (raices que relucen, estalactitas y racimos de
+     * cristal que cuelgan; las vetas de cristal ya son del terreno) y en el suelo hongos que relucen, cristales, helechos y,
+     * de vez en cuando, una seta gigante en las salas altas.
+     */
+    private static void simas(Lienzo L, SplittableRandom r, Terreno.Columna[] cols, int cx, int cz) {
+        String[] cristales = {"cristal_azul", "cristal_violeta", "cristal_azul", "cristal_blanco"};
+        for (int k = 0; k < 256; k++) {
+            Terreno.Columna c = cols[k];
+            if (c.cuevaSuelo == Simas.SIN) continue;
+            int x = cx * 16 + (k & 15), z = cz * 16 + (k >> 4);
+            // el techo
+            int yt = c.cuevaTecho - 1;
+            double u = r.nextDouble();
+            if (yt > c.cuevaSuelo + 3 && L.aire(x, yt, z)) {
+                if (u < 0.035) colgar(L, x, yt, z, b("raices_luz"), 1 + r.nextInt(4));
+                else if (u < 0.07) colgar(L, x, yt, z, b("estalactitas"), 1 + r.nextInt(3));
+                else if (u < 0.088) {
+                    BlockState cr = b(cristales[r.nextInt(cristales.length)]);
+                    if (cr.hasProperty(BlockStateProperties.FACING)) cr = cr.setValue(BlockStateProperties.FACING, Direction.DOWN);
+                    L.pon(x, yt, z, cr, 0);
+                } else if (u < 0.1) colgar(L, x, yt, z, b("raices_colgantes"), 2 + r.nextInt(5));
+            }
+            // el suelo (si no hay agua encima)
+            int ys = c.cuevaSuelo + 1;
+            if (c.cuevaAgua > ys || !L.aire(x, ys, z)) continue;
+            double v = r.nextDouble();
+            if (v < 0.0006 && c.cuevaTecho - c.cuevaSuelo > 24) seta(L, r, x, ys, z, 8 + r.nextInt(10));
+            else if (v < 0.055) L.pon(x, ys, z, b("hongos_luz"), 0);
+            else if (v < 0.07) L.pon(x, ys, z, b("helecho_penumbra"), 0);
+            else if (v < 0.082) {
+                BlockState cr = b(cristales[r.nextInt(cristales.length)]);
+                if (cr.hasProperty(BlockStateProperties.FACING)) cr = cr.setValue(BlockStateProperties.FACING, Direction.UP);
+                L.pon(x, ys, z, cr, 0);
+            }
+        }
+    }
+
+    /** Algo que cuelga del techo (raices, estalactitas): hacia abajo mientras haya aire, la punta en el ultimo. */
+    private static void colgar(Lienzo L, int x, int y, int z, BlockState s, int largo) {
+        for (int k = 0; k < largo; k++) {
+            boolean ultimo = k == largo - 1 || !L.aire(x, y - k - 1, z);
+            if (!L.aire(x, y - k, z)) break;
+            L.pon(x, y - k, z, s.hasProperty(Colgante.PUNTA) ? s.setValue(Colgante.PUNTA, ultimo) : s, 0);
+            if (ultimo) break;
+        }
     }
 
     private static final Ruido CLAROS = new Ruido(9201), PARCHES = new Ruido(9202);

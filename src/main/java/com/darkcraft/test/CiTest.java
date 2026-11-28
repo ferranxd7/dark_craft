@@ -36,6 +36,12 @@ public final class CiTest {
                 DarkCraftMod.LOGGER.error("[CI] mapa 9a", t);
             }
             try {
+                simas9f(lvl, log);
+            } catch (Throwable t) {
+                log.println("Simas 9f: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] simas 9f", t);
+            }
+            try {
                 lejania9d(log);
             } catch (Throwable t) {
                 log.println("Lejania 9d: ERROR " + t);
@@ -48,6 +54,69 @@ public final class CiTest {
         } finally {
             server.halt(false);
         }
+    }
+
+    /**
+     * Las Simas de Umbria (parte 9f): una sala de las cuevas (el hueco que dice {@code Simas} y lo que hay de verdad en el
+     * mundo: aire, agua, lo que reluce del techo y del suelo) y las simas (su fondo, abierto al cielo).
+     */
+    private static void simas9f(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.Simas S = com.darkcraft.mapa.Simas.get();
+        com.darkcraft.mapa.Simas.Hueco h = new com.darkcraft.mapa.Simas.Hueco();
+        // una sala alta cerca de la primera sima
+        int[] p0 = com.darkcraft.mapa.DatosContinente.SIMAS_POZOS[0];
+        int sx = 0, sz = 0, mejor = 0;
+        for (int dx = -300; dx <= 300; dx += 12)
+            for (int dz = -300; dz <= 300; dz += 12) {
+                S.hueco(p0[0] + dx, p0[1] + dz, 100, h);
+                if (h.hay() && !h.pozo && h.techo - h.suelo > mejor) {
+                    mejor = h.techo - h.suelo;
+                    sx = p0[0] + dx;
+                    sz = p0[1] + dz;
+                }
+            }
+        StringBuilder sb = new StringBuilder("Simas 9f: ");
+        if (mejor == 0) sb.append("ninguna sala cerca de la sima 0; ");
+        else {
+            com.darkcraft.mapa.Terreno.Columna c = com.darkcraft.mapa.Terreno.get().columna(sx, sz);
+            int aire = 0, agua = 0, luz = 0, raros = 0, total = 0;
+            for (int cx = (sx >> 4) - 1; cx <= (sx >> 4) + 1; cx++)
+                for (int cz = (sz >> 4) - 1; cz <= (sz >> 4) + 1; cz++) {
+                    net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(cx, cz);
+                    net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+                    for (int x = 0; x < 16; x++)
+                        for (int z = 0; z < 16; z++)
+                            for (int y = -60; y <= 30; y++) {
+                                q.set(cx * 16 + x, y, cz * 16 + z);
+                                net.minecraft.world.level.block.state.BlockState st = ch.getBlockState(q);
+                                total++;
+                                if (st.isAir()) aire++;
+                                else if (st.is(net.minecraft.world.level.block.Blocks.WATER)) agua++;
+                                else {
+                                    if (st.getLightEmission() > 0) luz++;
+                                    if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getNamespace().equals("darkcraft")) raros++;
+                                }
+                            }
+                }
+            sb.append("sala en ").append(sx).append(",").append(sz).append(" de ").append(c.cuevaSuelo).append(" a ")
+                    .append(c.cuevaTecho).append(" (alto ").append(mejor).append("); en sus 3 x 3 chunks de -60 a 30: aire ")
+                    .append(100 * aire / total).append("%, agua ").append(agua).append(", relucen ").append(luz)
+                    .append(", de Minecraft ").append(raros).append("; ");
+        }
+        // las simas: el fondo de cada una (lo mas alto de la columna del centro)
+        sb.append("simas (fondo / alrededor):");
+        for (int[] p : com.darkcraft.mapa.DatosContinente.SIMAS_POZOS) {
+            int fondo = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, p[0], p[1]);
+            int fuera = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, p[0] + p[2] * 2, p[1]);
+            sb.append(" ").append(fondo).append("/").append(fuera);
+        }
+        if (mejor > 0) {
+            com.darkcraft.mapa.Terreno.Columna c = com.darkcraft.mapa.Terreno.get().columna(sx, sz);
+            int ym = (c.cuevaSuelo + Math.min(c.cuevaTecho, 30)) / 2;
+            sb.append("; bioma en medio de la sala (a ").append(ym).append("): ").append(lvl.getBiome(new net.minecraft.core.BlockPos(sx, ym, sz))
+                    .unwrapKey().map(k -> k.location().toString()).orElse("?"));
+        }
+        log.println(sb);
     }
 
     /**

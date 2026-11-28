@@ -126,7 +126,14 @@ SIMAS = dict(id="simas", nombre="Simas de Umbría", en="Umbria Chasms",
              contorno=[(-9000, -1200), (-6000, -2300), (-3700, -500), (-3100, 3000), (-4200, 6400), (-6600, 7000),
                        (-8800, 4700)],
              luz="ninguna: cristales y hongos que brillan", clima="humedad y goteo", agua=0x1a2a3a,
-             que="Cuevas inmensas bajo el lago y los prados, con ríos subterráneos y cristales que brillan.")
+             que="Cuevas inmensas bajo el lago y los prados, con ríos subterráneos y cristales que brillan.",
+             # las simas que dan nombre a la region: pozos que bajan desde los prados hasta las cuevas (x, z, radio)
+             pozos=[(-4300, 3600, 34), (-6400, 4300, 26), (-7600, 3200, 30), (-5600, 5800, 40), (-4600, 300, 24),
+                    (-6500, 2500, 22)],
+             # el rio de abajo: entra por el noroeste (bajo el lago) y sale hacia el sur (de -38 a -50)
+             rio=[(-8700, 300), (-7600, 1500), (-6500, 2500), (-5300, 3200), (-4500, 4500), (-5200, 5800),
+                  (-6300, 6600)],
+             rio_niveles=(-38, -50))
 DIENTES = dict(nombre="Los Dientes del Mundo", que="La muralla de montañas que cierra el norte: no se puede pasar.")
 MAR_NOMBRE = "Mar de la Bruma"
 
