@@ -89,7 +89,7 @@ Las 20 regiones (km2 de tierra; alturas en bloques):
 10. **Monte Fragua** (18; hasta 1.400): el volcan, con lava.
 11. **Yermo de Ceniza** (15; 80-200): dunas de ceniza.
 12. **Montes de Ferrogris** (17; 420-1.100): montes de minas, el paso de la meseta a las cumbres.
-13. **Cumbres de Nevermar** (34; 700-2.000): las montanas mas altas, nieve y glaciares.
+13. **Cumbres de Nevermar** (34; 700-1.880): las montanas mas altas, nieve y glaciares.
 14. **Campos de Escarcha** (20; 220-330): la llanura helada escondida, con el Lago Helado.
 15. **Paramo Carmesi** (38; 90-230): tierra roja y enferma.
 16. **Gargantas de Hiel** (22; 90-300): meseta rota en canones.
@@ -98,7 +98,7 @@ Las 20 regiones (km2 de tierra; alturas en bloques):
 19. **Brezales de los Tumulos** (26; 90-230): brezo, tumulos y circulos de piedra.
 20. **Simas de Umbria** (bajo tierra, bajo el lago y los prados): cuevas inmensas con rios subterraneos.
 
-El arbol aureo esta en (600, -1800): tronco de 240 de ancho, copa hasta ~2.000 (el techo del mundo de Minecraft es 2.031).
+El arbol aureo esta en (600, -1800): tronco de 240 de ancho, copa hasta ~2.020 (el techo del mundo de Minecraft es 2.031). **El usuario lo aprobo en el doc (28-11-2026): el arbol a unos 2.000, por encima de las montanas mas altas**; asi que las cimas se aplastan hacia 1.880.
 La Prision de Carcava, en un farallon frente a la costa del suroeste (-8250, 8250). Rios: Aureo (de Ferrogris a la meseta y
 cae al lago: Cascada de Orvanne), Sauceluto, Hondo (del lago al mar), de Hiel (por las gargantas a la cienaga), Lamento (cae de
 la meseta: Salto del Lamento) y Helado. Tres subidas a la meseta: Subida de los Ecos, Escalera de Vael y Paso de Ferrogris.

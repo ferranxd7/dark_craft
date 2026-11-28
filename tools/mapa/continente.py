@@ -130,7 +130,7 @@ SIMAS = dict(id="simas", nombre="Simas de Umbría", en="Umbria Chasms",
 DIENTES = dict(nombre="Los Dientes del Mundo", que="La muralla de montañas que cierra el norte: no se puede pasar.")
 MAR_NOMBRE = "Mar de la Bruma"
 
-ARBOL = (600, -1800)             # el arbol aureo: tronco de 240 de ancho, copa hasta unos 2.000 de alto
+ARBOL = (600, -1800)             # el arbol aureo: tronco de 240 de ancho, copa hasta unos 2.020 (por encima de todo)
 PRISION = (-8250, 8250)          # la Prision de Carcava: en un farallon frente a la costa (aqui se empieza)
 
 # los rios: (nombre, puntos, ancho al nacer, ancho al final). El agua baja sola: su nivel sale del terreno.
@@ -434,8 +434,9 @@ class Continente:
         d = smooth(DIENTES_Z + 1300, DIENTES_Z - 700, self.Z + 500 * self.R.fbm(14, 2600, 3))
         muralla = 1300 + 700 * self.R.crestas(206, 1600, 5) + 100 * self.N["medio"]
         h = h * (1 - d) + np.maximum(h, muralla) * d
-        alto = h > 1600                       # las cimas se aplastan suave hacia los 2.000 (sin mesetas)
-        h = np.where(alto, 1600 + 395 * np.tanh((h - 1600) / 395), h)
+        # las cimas se aplastan suave (sin mesetas) hacia 1.880: el arbol aureo (hasta ~2.020) queda por encima de todas
+        alto = h > 1500
+        h = np.where(alto, 1500 + 380 * np.tanh((h - 1500) / 380), h)
         # la costa: playas que bajan despacio o acantilados que caen de golpe
         s = self.sdf
         h_playa = MAR + 1 + (h - MAR - 1) * smooth(0, 700, s)
@@ -1043,7 +1044,7 @@ def dibujar(c, salida, ancho_final=None):
     for k in range(3):
         d.line([(lx + k * 22, ly + 62), (lx + k * 22 + 13, ly + 62)], fill=MORADO, width=6)
     _texto(d, (lx + 66, ly + 62), "región bajo tierra", _it(28), TINTA, ancho_halo=0, ancla="lm")
-    _texto(d, (lx + 330, ly + 62), "Alturas: el mar a 64 · los prados a 70-150 · la meseta a 350-480 · las cumbres a 2.000",
+    _texto(d, (lx + 330, ly + 62), "Alturas: el mar a 64 · los prados a 70-150 · la meseta a 350-480 · las cumbres a 1.880 · el árbol, 2.000",
            _it(28), TINTA, ancho_halo=0, ancla="lm")
     if ancho_final and ancho_final != W:
         hoja = hoja.resize((ancho_final, int(H * ancho_final / W)), Image.LANCZOS)
