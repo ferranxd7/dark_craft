@@ -37,6 +37,7 @@ public final class CiTest {
             }
             try {
                 simas9f(lvl, log);
+                tiempo9g(lvl, log);
             } catch (Throwable t) {
                 log.println("Simas 9f: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] simas 9f", t);
@@ -119,6 +120,40 @@ public final class CiTest {
             sb.append("; bioma en medio de la sala (a ").append(ym).append("): ").append(lvl.getBiome(new net.minecraft.core.BlockPos(sx, ym, sz))
                     .unwrapKey().map(k -> k.location().toString()).orElse("?"));
         }
+        log.println(sb);
+    }
+
+    /**
+     * El tiempo de cada region (parte 9g): lo que hace el tiempo en cada sitio (lluvia, nieve o nada: la temperatura de cada
+     * bioma sale de su linea de las nieves) y los rayos de las tormentas secas (en las Gargantas si; en los Prados no).
+     */
+    private static void tiempo9g(ServerLevel lvl, PrintWriter log) {
+        Object[][] sitios = {
+                {"prados", -4200, 5000, 120, "RAIN"}, {"altiplano", -1400, -2600, 450, "RAIN"},
+                {"lithar", -3900, -4400, 480, "RAIN"}, {"ferrogris", -1000, -6000, 700, "RAIN"},
+                {"cumbres", 2600, -7400, 900, "RAIN"}, {"cumbres", 3440, -6960, 1450, "SNOW"},
+                {"escarcha", 8220, -9220, 290, "SNOW"}, {"corazon", 600, -1800, 560, "NONE"},
+                {"fragua", -6060, -8260, 900, "NONE"}, {"yermo", -9380, -7820, 130, "NONE"},
+                {"gargantas", 7620, -3580, 115, "NONE"}, {"paramo", 6560, 1800, 130, "RAIN"},
+        };
+        StringBuilder sb = new StringBuilder("Tiempo 9g:");
+        int mal = 0;
+        for (Object[] s : sitios) {
+            net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos((int) s[1], (int) s[3], (int) s[2]);
+            net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> b = lvl.getBiome(p);
+            String bioma = b.unwrapKey().map(k -> k.location().getPath()).orElse("?");
+            String pr = b.value().getPrecipitationAt(p).name();
+            boolean bien = pr.equals(s[4]) && bioma.equals(s[0]);
+            if (!bien) mal++;
+            sb.append(" ").append(s[0]).append("@").append(s[3]).append("=").append(pr).append(bien ? "" : " (MAL: " + bioma + ")");
+        }
+        lvl.getChunk(7620 >> 4, -3580 >> 4);
+        lvl.getChunk(-4200 >> 4, 5000 >> 4);
+        boolean enGargantas = com.darkcraft.mapa.Tormentas.rayo(lvl, 7620, -3580);
+        boolean enPrados = com.darkcraft.mapa.Tormentas.rayo(lvl, -4200, 5000);
+        if (!enGargantas || enPrados) mal++;
+        sb.append("; rayo seco en las Gargantas ").append(enGargantas ? "si" : "NO").append(", en los Prados ")
+                .append(enPrados ? "SI (mal)" : "no").append("; mal ").append(mal);
         log.println(sb);
     }
 

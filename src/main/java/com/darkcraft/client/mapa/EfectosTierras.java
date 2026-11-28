@@ -12,7 +12,8 @@ import net.minecraftforge.fml.common.Mod;
 /**
  * Como se ve el cielo de las Tierras Veladas sin shaders ({@code "effects": "darkcraft:tierras_veladas"} en su tipo de
  * dimension; parte 9a): las nubes a 600 (por encima de la meseta, que llega a 480; las cumbres quedan por encima de las
- * nubes) y, desde la parte 9e, el cielo pintado de cada region ({@link Cielo}; ver PLAN.md, "Los cielos de cada region").
+ * nubes), desde la parte 9e, el cielo pintado de cada region ({@link Cielo}; ver PLAN.md, "Los cielos de cada region") y,
+ * desde la 9g, lo que cae y la luz de cada region ({@link Tiempo}).
  */
 @Mod.EventBusSubscriber(modid = DarkCraftMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class EfectosTierras extends DimensionSpecialEffects {
@@ -38,6 +39,20 @@ public final class EfectosTierras extends DimensionSpecialEffects {
                              com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.Camera camara,
                              org.joml.Matrix4f proyeccion, boolean niebla, Runnable ponerNiebla) {
         return Cielo.pintar(nivel, parcial, pose, camara, proyeccion, niebla, ponerNiebla);
+    }
+
+    /** Lo que cae en cada region (parte 9g, {@link Tiempo}): lluvia, llovizna, lluvia roja, nieve, ventisca, polvo, ceniza. */
+    @Override
+    public boolean renderSnowAndRain(net.minecraft.client.multiplayer.ClientLevel nivel, int ticks, float parcial,
+                                     net.minecraft.client.renderer.LightTexture luz, double x, double y, double z) {
+        return Tiempo.pintar(nivel, ticks, parcial, luz, x, y, z);
+    }
+
+    /** La luz de cada region (parte 9g, {@link Tiempo#luz}): el tinte de la luz del cielo y la luz de noche del arbol. */
+    @Override
+    public void adjustLightmapColors(net.minecraft.client.multiplayer.ClientLevel nivel, float parcial, float oscuro,
+                                     float parpadeo, float cielo, int pixelX, int pixelY, org.joml.Vector3f colores) {
+        Tiempo.luz(oscuro, cielo, pixelY, colores);
     }
 
     @SubscribeEvent

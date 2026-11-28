@@ -136,6 +136,7 @@ public final class ClientCiTest {
         fin = mapa9a(fin + 20);
         fin = cielos9e(fin + 20);
         fin = simas9f(fin + 20);
+        fin = tiempo9g(fin + 20);
         fin = lejania9d(fin + 20);
         atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
     }
@@ -395,6 +396,80 @@ public final class ClientCiTest {
             t += 410;
         }
         atTicks(t, "Cielos 9e: de dia otra vez", m -> server(m, sp -> sp.serverLevel().setDayTime(4500)));
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ el tiempo de cada region (fase 2, parte 9g)
+
+    /** Un tiempo que mirar: el sitio (como un mirador), hacia donde y cuanto hacia abajo, si hay tormenta y si con el shader. */
+    private record TiempoDe(String nombre, double x, double z, double alto, double mx, double mz, float abajo, boolean tormenta,
+                            boolean shader) {}
+
+    private static final TiempoDe[] TIEMPOS = {
+            new TiempoDe("prados_lluvia", -4200, 5000, 2, -3200, 5200, 3f, false, false),
+            new TiempoDe("sauceluto_llovizna", -8920, -4580, 2, -7900, -4400, 3f, false, false),
+            new TiempoDe("paramo_lluvia_roja", 6560, 1800, 2, 7600, 1800, 3f, false, false),
+            new TiempoDe("cumbres_ventisca", 3440, -6960, 2, 4400, -6960, 3f, false, false),
+            new TiempoDe("escarcha_nieve", 8220, -9220, 2, 7400, -8800, 3f, false, false),
+            new TiempoDe("yermo_polvo", -9380, -7820, 2, -8400, -7820, 3f, true, false),
+            new TiempoDe("gargantas_tormenta_seca", 7620, -3580, 4, 8600, -3580, -2f, true, false),
+            new TiempoDe("fragua_ceniza", -6060, -8260, 2, -6060, -7600, 3f, false, false),
+            new TiempoDe("cienaga_niebla", 7380, 6780, 2, 8400, 6780, 3f, false, false),
+            new TiempoDe("paramo_lluvia_roja_shader", 6560, 1800, 2, 7600, 1800, 3f, false, true),
+    };
+
+    /**
+     * El tiempo de cada region (parte 9g): con lluvia (o tormenta) en cada sitio, lo que cae alli (lluvia, llovizna, lluvia
+     * roja, ventisca, nieve, polvo, ceniza), la niebla de la Cienaga y los rayos secos de las Gargantas (dos, delante, justo
+     * antes de la captura); la lluvia roja otra vez con el shader. Capturas {@code cliente_tiempo<NN>_<nombre>}.
+     */
+    private static int tiempo9g(int t0) {
+        int t = t0;
+        for (int i = 0; i < TIEMPOS.length; i++) {
+            final TiempoDe v = TIEMPOS[i];
+            final int n = i + 1;
+            if (v.shader()) {
+                if (!Lejania.hayOculus()) continue;
+                atTicks(t, "Tiempo 9g: con shaders", m -> log("  tiempo 9g: " + Lejania.shaders(true)));
+                t += 20;
+            }
+            atTicks(t, "Tiempo 9g: " + v.nombre(), m -> server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                com.darkcraft.mapa.Terreno.Columna c = com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(v.x()),
+                        (int) Math.floor(v.z()));
+                double y = com.darkcraft.mapa.Terreno.cima(c) + 1 + v.alto();
+                float yaw = (float) Math.toDegrees(Math.atan2(-(v.mx() - v.x()), v.mz() - v.z()));
+                sp.setInvisible(true);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                lvl.setDayTime(5000);
+                lvl.setWeatherParameters(0, 24000, true, v.tormenta());
+                sp.teleportTo(lvl, v.x() + 0.5, y, v.z() + 0.5, yaw, v.abajo());
+                log("  tiempo 9g: " + v.nombre() + " en " + (int) v.x() + "," + (int) y + "," + (int) v.z());
+            }));
+            int espera = v.shader() ? 700 : 400;
+            if (v.tormenta())
+                for (int k : new int[]{espera - 7, espera - 3})
+                    atTicks(t + k, "Tiempo 9g: un rayo, " + v.nombre(), m -> server(m, sp -> {
+                        double a = Math.toRadians(sp.getYRot());
+                        int x = (int) Math.floor(sp.getX() - Math.sin(a) * 48), z = (int) Math.floor(sp.getZ() + Math.cos(a) * 48);
+                        log("  tiempo 9g: rayo seco en " + x + "," + z + ": "
+                                + com.darkcraft.mapa.Tormentas.rayo(sp.serverLevel(), x, z));
+                    }));
+            atTicks(t + espera, "captura: el tiempo, " + v.nombre(), m -> {
+                log("  tiempo 9g: " + com.darkcraft.client.mapa.Tiempo.estado() + "; " + memoria(m));
+                shot(m, String.format(java.util.Locale.ROOT, "cliente_tiempo%02d_%s", n, v.nombre()));
+            });
+            t += espera + 10;
+            if (v.shader()) {
+                atTicks(t, "Tiempo 9g: sin shaders otra vez", m -> log("  tiempo 9g: " + Lejania.shaders(false)));
+                t += 20;
+            }
+        }
+        atTicks(t, "Tiempo 9g: sin lluvia otra vez", m -> server(m, sp -> {
+            sp.serverLevel().setWeatherParameters(24000, 0, false, false);
+            sp.serverLevel().setDayTime(4500);
+        }));
         return t + 10;
     }
 

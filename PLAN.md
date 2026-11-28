@@ -155,6 +155,11 @@ y lluvia roja; Gargantas de Hiel, luz dura y tormentas secas de rayos; Penumbra 
 primeras estrellas y luciernagas); Cienaga de Morvos, verdoso, niebla espesa y fuegos fatuos; Brezales de los Tumulos,
 niebla malva y viento frio; Simas de Umbria, el cielo falso de cristales.
 
+**Hecho** (partes 9e y 9g): la capa 1 (colores, lo que va por el aire, el tiempo de cada region: lluvia, llovizna, lluvia
+roja, nieve, ventisca, polvo, ceniza y rayos secos) y la capa 2 (el cielo pintado, la niebla y la luz de cada region). Con
+Complementary (el shader que pone el instalador) se ven las particulas, lo que cae y los rayos, pero el cielo es el suyo:
+la capa 3 (el parche) queda por decidir con el usuario.
+
 ## Fase 2: el terreno en el juego (parte 9a, 28-11-2026)
 
 El continente ya es el mundo por defecto (ver `CLAUDE.md`, "El generador del terreno"): el relieve del dibujo aprobado con

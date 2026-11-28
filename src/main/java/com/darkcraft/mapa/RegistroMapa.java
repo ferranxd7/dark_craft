@@ -45,6 +45,7 @@ public final class RegistroMapa {
         MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alCrearElMundo);
         MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alArrancar);
         MinecraftForge.EVENT_BUS.addListener(RegistroMapa::alCambiarUnBloque);
+        MinecraftForge.EVENT_BUS.addListener(Tormentas::alTick);
         modBus.addListener(RegistroMapa::alPreparar);
     }
 

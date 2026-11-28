@@ -590,6 +590,19 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   `FuenteRegiones`: dentro de la cueva el bioma es `darkcraft:simas` (en 3D); `AireRegiones`: brillos y esporas
   violetas. Pruebas: servidor, `Simas 9f: ...` (una sala: el aire, el agua, lo que reluce y que no haya bloques de
   Minecraft; el fondo de cada sima y el bioma); cliente, `cliente_simas01_sima_desde_el_borde`, `02_sala` y `03_rio`.
+- **El tiempo de cada region (parte 9g)**: la temperatura de cada bioma sale de su linea de las nieves (ver 9a).
+  `client/mapa/Tiempo` (desde `EfectosTierras.renderSnowAndRain`; como la lluvia del juego, columna a columna con el shader
+  de las particulas, asi la ven tambien los shaders: Oculus le pone su programa de la lluvia): lo que cae en cada region
+  —lluvia, llovizna (Sauceluto, Brezales, Cienaga), lluvia roja (Paramo), nieve, ventisca (Nevermar y los Dientes), polvo
+  (el Yermo con lluvia o tormenta; las Gargantas, con tormenta) y ceniza (Fragua)—, tumbado con el viento de
+  `AireRegiones`; texturas de `python3 tools/mapa/tiempo.py` (`textures/environment/<nombre>.png`, 128 x 512: un bloque de
+  ancho y cuatro de alto); sin shaders, la niebla de cada region (`ViewportEvent.RenderFog`: mas espesa en la Cienaga, los
+  Brezales, Hondaraiz, Vael y Sauceluto, y con la lluvia, la ventisca o el polvo) y el tinte de la luz del cielo
+  (`EfectosTierras.adjustLightmapColors` → `Tiempo.luz`: violeta en Vael, roja en el Paramo y en Fragua, verdosa en la
+  Cienaga, fria en la nieve y, de noche, la luz dorada del arbol en el Corazon Aureo). `mapa/Tormentas`: los rayos de las
+  tormentas secas (Gargantas y Yermo; "de vista": se ven y se oyen, pero no queman ni hacen dano). Pruebas: servidor
+  `Tiempo 9g: ...` (lluvia, nieve o nada en cada sitio y los rayos secos); cliente `cliente_tiempo<NN>_<sitio>` (la lluvia
+  roja tambien con el shader). Con DH dibujando, DH quita la niebla del juego (la de cada region solo se ve sin DH).
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
   src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas}.java
   tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta ...`
