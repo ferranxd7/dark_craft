@@ -1,0 +1,374 @@
+# Dark Craft — notas permanentes para Claude
+
+Mod de Forge 1.20.1 (Java 17, mappings oficiales; id `darkcraft`, paquete `com.darkcraft`). El usuario habla espanol,
+juega en **TLauncher** e instala con `instalar_mods.bat` (baja la ultima release de GitHub). **Nunca compila**: todo se
+compila y se prueba en la CI. El repositorio de GitHub es `ferranxd7/ciudadela-gotica` (**no renombrarlo**: el
+instalador baja de ahi).
+
+## Empezamos de cero (28-11-2026)
+
+El usuario pidio **borrarlo todo y empezar de nuevo, bien y por partes**: fuera el mapa y los mundos, la interfaz, los
+personajes, las misiones, los jefes y enemigos, las voces, la musica, las cinematicas y los comandos (tambien de GitHub y
+de estas notas). **Lo unico que se guarda son los bloques** (partes 8b a 8k, abajo) y lo hablado de ellos (`PLAN.md`); los
+bloques se siguen haciendo.
+- Lo que hay ahora en el mod: los bloques (`com.darkcraft.bloques`, `client/bloques`, `tools/bloques`) con su pestana del
+  creativo, y la "sala de maquinas" para jugarlo: Distant Horizons, Oculus y Embeddium dentro del jar
+  (`ci/dentro`), el shader Complementary Unbound que baja el instalador (`ci/instalador.py`), lo que se pone por defecto
+  la primera vez (`arranque/`, `client/Lejania.java`) y la CI con las pruebas solo de bloques.
+- El orden nuevo (lo marca el usuario; ver `PLAN.md`): **primero el mapa** (un solo mapa coherente: nada de ir de un
+  mundo a otro; se es un caballero), despues las casas y estructuras, despues los personajes, las misiones y lo demas.
+  Cada parte, publicada.
+
+## Reglas del usuario (forma de trabajar)
+
+1. **Por partes y publicadas**: cada parte, cuando su CI pasa, va a `main` con `[publicar]` en el mensaje del commit.
+2. Trabajar solo y **avisar en espanol** al publicar (mensaje y capturas reducidas, diciendo que estan reducidas).
+3. **Borrar los ficheros temporales que cree Claude; preguntar antes de borrar otros.**
+4. **Cero bloques de Minecraft** en lo que se haga: bloques del mod, texturas de **64 x 64**, todas las formas de cada
+   material.
+5. Los nombres, en espanol con tildes (y en ingles).
+
+## Los bloques (partes 8b a 8k)
+
+Hoy: **241 materiales, 428 bloques**. Todo lo escribe `python3 tools/bloques/bloques.py` (texturas, estados, modelos,
+botin, etiquetas, nombres y `CatalogoBloques.java`; no tocar a mano nada de eso). Antes de subir: `python3
+tools/bloques/validar.py` (tiene que dar 0 problemas) y, para verlos sin el juego, `tools/bloques/ver_modelo.py`
+(`Escena().poner(pos, "darkcraft:<id>", props)` y `.dibujar(png, ...)`: isometrica de los modelos de verdad).
+Lo que queda por hacer de bloques (de la hoja de ruta): contenedores (arcones con su pantalla, atriles), escaleras de
+mano y puertas especiales.
+
+### Parte 8b: los bloques nuevos, primera tanda (la piedra)
+
+Respuestas 38, 40 y 41 (ver `PLAN.md`: cero bloques de Minecraft, todas las formas, texturas de 64 x 64). Las tandas que vienen
+(madera, tejados, tierra y roca del terreno, agua, metal, cristal, adornos...) siguen el mismo camino.
+- **Todo sale de `tools/bloques/bloques.py`** (`python3 tools/bloques/bloques.py [--vista carpeta]`): el catalogo
+  (`MATERIALES`: id, nombre en espanol e ingles, receta de la textura, formas, sonido —una constante de `SoundType`—,
+  color del mapa —de `MapColor`—, dureza, variantes) y lo escribe todo: las texturas (`textures/block/<id>[_2|_3].png`),
+  estados (los de escalera y muro iguales que los del juego: lo comprobe contra `stone_brick_stairs` y
+  `cobblestone_wall`), modelos de bloque y de objeto, el botin (`loot_tables/blocks`: se suelta a si mismo, la losa doble
+  dos), las etiquetas de Minecraft (`walls`, `stairs`, `slabs` de bloques y objetos y `mineable/pickaxe`: asi los muros se
+  unen entre si), los nombres (`assets/darkcraft/lang/es_es.json` y `en_us.json`: desde que se empezo de cero solo hay bloques) y
+  `bloques/CatalogoBloques.java`. **No tocar a mano nada de eso**: se cambia el script y se vuelve a pasar. `--vista`
+  dibuja hojas para revisar sin abrir el juego (un muro de 4 x 4 con las variantes al azar y un cubo en isometrica).
+- **Formas**: B bloque entero (`<id>`), E escalera (`<id>_escalera`), L losa (`<id>_losa`), M muro (`<id>_muro`), C columna
+  (`RotatedPillarBlock`, textura `_lado` y `_tapa`). **Variantes**: el bloque entero tiene 3 texturas y el estado las
+  elige al azar en cada sitio (lista de modelos); la losa doble igual. Para que casen entre si, cada receta recibe dos
+  semillas: la de su variante y la comun (`borde`): el ruido y la piedra que cruza el borde de cada hilada (o las semillas
+  de cantos cerca del borde) salen de la comun.
+- **El pintor** (`tools/bloques/pintor.py`): todo es un campo de luz que al final pasa por una rampa de colores con
+  tramado de Bayer (pixel art nitido). La luz siempre de arriba a la izquierda (`relieve` para relieves a escalones,
+  `luz_de` para los suaves). Piezas: `sillares` (hiladas, llagas, bisel, desconchones, filos gastados, picado, grietas
+  con su labio de luz y ramas, manchas), `ladrillos`, `cantos` (Voronoi sobre el toro), `losas`, `marmol` (vetas de grueso
+  parejo con la distancia a la linea del cero), `columna_lado` / `columna_tapa`, `tallado` (arqueria ciega gotica) y las
+  capas `musgo`, `escarcha`, `verdin` (en `bloques.py`: `capa` y `capa_bultos`, que pone bultitos, borde de luz y la
+  sombra que echan sobre la piedra).
+- **Primera tanda** (20 materiales, 68 bloques): sillar de granito, de caliza, de basalto, musgoso, agrietado, escarchado,
+  con verdin y de arenisca roja; marmol blanco (vetas grises) y negro (vetas de oro); ladrillo viejo y oscuro; adoquin,
+  enlosado, piedra tallada (arcos apuntados con trebol) y mamposteria, todos con escalera, losa y muro; y cuatro columnas
+  estriadas (granito, caliza, marmol y basalto).
+- **Java**: `bloques/Bloques` registra cada material del catalogo con sus formas (y su objeto) y la pestana del creativo
+  "Dark Craft · Bloques"; `Bloques.de(id)`, `ids()`, `formas(material)`, `cuantos()`. Lo registra `DarkCraftMod`
+  (`Bloques.registrar(modBus)`).
+- Pruebas: servidor, linea `Bloques 8b: ...` (botin, etiquetas y lo que suelta cada uno con un pico); cliente, tramo
+  `bloques8b()`: un muestrario en lo alto de un mundo plano (a 250), a mediodia (un modulo por material: muro de
+  4 x 4, escaleras, losas, muros; las columnas de pie y tumbadas; suelo de enlosado), capturas `cliente_bq01..05` (de
+  cuatro en cuatro) y `bq06..08` de cerca, y la linea `bloques 8b (cliente): ...` (estados y objetos sin modelo y
+  texturas que no miden 64 x 64: tienen que ser 0).
+
+### Parte 8c: los bloques nuevos, segunda tanda (madera, entramados y tejados)
+
+- **Formas nuevas** (`tools/bloques/bloques.py`, estados comprobados contra los del juego: `oak_door`, `oak_trapdoor`,
+  `oak_fence`, `oak_fence_gate`): V valla (`_valla`, `FenceBlock`), P cancela (`_cancela`, `FenceGateBlock` con el
+  `WoodType` del material), D puerta (`_puerta`, `DoorBlock` + `DoubleHighBlockItem`; texturas `_puerta_abajo` y
+  `_puerta_arriba` con ventanuco de rejas transparente —modelos con `render_type` cutout— y su dibujo de objeto en
+  `textures/item/<id>_puerta.png`; solo suelta la mitad de abajo) y T trampilla (`_trampilla`, `TrapDoorBlock`). Puertas y
+  trampillas suenan con el `BlockSetType` del material. Las vallas van en `fences` y `wooden_fences` (asi se unen), las
+  cancelas en `fence_gates`, etc.; la madera se rompe con hacha (`mineable/axe`) y suelta sin herramienta; la piedra
+  necesita pico (`Material.pico`).
+- **El pintor de la madera** (`tools/bloques/madera.py`): `ruido_estirado` (vetas), `tablones` (tablas de 16 con vetas,
+  juntas, testas con clavos, nudos; `agujeros` para la podrida, `cuarteado` para la carbonizada), `viga_lado` /
+  `viga_tapa` (veta a lo largo, fendas, aristas; anillos y grietas en la testa), `enlucido` (cal con manchas, grietas,
+  chorretones y a veces un desconchado con el ladrillo), `entramado` (vigas de 4 en cada borde —con el bloque de al lado
+  hacen una de 8— y la figura: `marco`, `cruz`, `diagonal`, `contra`, `poste`, `travesano`), `pizarra` (hiladas con
+  sombra; `escamas`: canto redondo), `barro` (teja arabe: canales y cobijas), `tejamanil`, `puerta` y `trampilla`
+  (tablas en vertical con bandas de hierro remachadas, aldaba y ventanuco).
+- **Variantes con peso** (`pesos` en el catalogo → `weight` en el estado): el enlucido y los entramados tienen la tercera
+  variante (la del ladrillo a la vista) con peso 1 contra 4 y 4.
+- **Segunda tanda** (23 materiales, 76 bloques; ya son 43 y 144): siete maderas —negra, roble viejo, gris, de ceniza,
+  podrida, carbonizada (sin puerta ni trampilla) y caoba— con bloque, escalera, losa, valla, cancela, puerta y
+  trampilla; cuatro vigas (negra, roble, gris, podrida); seis entramados; el enlucido (bloque, escalera, losa, muro); y
+  cinco tejados (pizarra, escamas, barro, barro musgoso, tejamanil) con bloque, escalera y losa.
+- Pruebas: servidor, la misma linea `Bloques 8b: ...` (ahora tambien vallas, cancelas, puertas y trampillas en sus
+  etiquetas y el hacha); cliente, el muestrario lleva tambien la valla con su cancela delante, la puerta en el muro y
+  una trampilla en el suelo y otra abierta como postigo; capturas `cliente_bq01..11` (de cuatro en cuatro) y
+  `bq12..17` de cerca (musgo, marmol negro, tallada, la puerta de roble, el entramado en aspa y el tejado de escamas).
+
+### Parte 8d: los bloques nuevos, tercera tanda (el terreno)
+
+- **El pintor del terreno** (`tools/bloques/terreno.py`): en el terreno hay muchisimos bloques iguales seguidos, asi que
+  nada de formas grandes dentro de un bloque (se veria la cuadricula): detalle de 4-16 pixeles. `tierra` (terrones,
+  raices, piedrecitas que nunca cruzan el borde), `tierra_seca` (placas cuarteadas; las de cerca del borde, comunes),
+  `barro` (charquitos que brillan), `turba` (fibras), `ceniza` (carbonillas y brasas apagadas), `grava`, `arena` (ondas del
+  viento de la semilla comun: siguen de un bloque al otro), `nieve`, `hielo` (con transparencia), `musgo_suelo`,
+  `hierba_arriba` (matas y claros, briznas con la punta clara) y `hierba_lado` (la tierra con el fleco de hierba que
+  cuelga; el largo del fleco en cada columna es comun a las variantes: casa con el bloque de al lado), `roca` (bultos
+  suaves con costuras apenas marcadas y algunas grietas, manchas grandes, estratos, poros), `pizarra_natural` (capas
+  finas onduladas) y las plantas con transparencia (`hierba_alta`, `helecho`, `matorral`, `flores`, `hongos`, `juncos`).
+- **Formas nuevas**: X planta (`bloques/Planta`, un `BushBlock`: cruz con `render_type` cutout, sin choque, se rompe al
+  instante, se mueve un poco en cada sitio; se pone sobre tierra, arena o cualquier cara firme), N capas de nieve
+  (`SnowLayerBlock`, ocho alturas con la textura de `nieve`; la de 8 es el bloque entero) y H hielo
+  (`HalfTransparentBlock`, translucido y resbaladizo). Los bloques de hierba (`caras`) son `cube_bottom_top`: arriba
+  `<variante>_arriba`, el lado `<variante>_lado` y abajo la tierra; sus losas tienen modelo propio (`losa_caras`: el lado
+  coge la mitad de ARRIBA de la textura, asi se ve el fleco). **Variantes giradas** (`girar`): cada variante en cuatro
+  giros al azar (`y` 0/90/180/270), salvo lo que tiene que seguir de un bloque a otro (arenas, tierra cuarteada, roca).
+- **Etiquetas**: `minecraft:dirt` (tierras, turba, musgo y hierbas), `sand` (arenas y ceniza), `snow`, `ice`,
+  `mineable/shovel` y `mineable/hoe` (plantas y musgo).
+- **Tercera tanda** (37 materiales, 77 bloques; ya son 80 materiales y 221 bloques): tierra, tierra cuarteada, barro,
+  turba, ceniza, grava, arena palida, gris y negra, nieve y manto de musgo (bloque y losa), la capa de nieve, el hielo,
+  cinco hierbas (palida, verde, marchita, de pantano y nevada; bloque y losa), ocho rocas (gris, oscura, caliza, pizarra,
+  arenisca, toba, musgosa y pedregal; bloque, escalera, losa y muro) y once plantas (hierba alta palida, verde y marchita,
+  helecho, matorral seco, flores de ceniza, de sangre y de escarcha, hongos rojos y palidos, juncos).
+- Pruebas: servidor, la linea `Bloques 8b: ...` (tambien pala y azada); cliente, en el muestrario las plantas en un
+  parche de 4 x 3 sobre hierba, las ocho alturas de la nieve y los suelos tambien de suelo delante; capturas
+  `cliente_bq01..20` (de cuatro en cuatro) y `bq21..30` de cerca (las de antes y la hierba, la roca, las flores y los hongos,
+  mirando hacia abajo).
+
+### Parte 8e: los bloques nuevos, cuarta tanda (los arboles)
+
+Las piezas de los arboles de tres tamanos (8-15, 20-40 y 60-100 bloques, "hechos de piezas", respuestas 27 y 28: ramas de
+2 a 14 pixeles, raices y racimos de hojas): los pequenos con troncos y ramas; los grandes con troncos gordos de corteza
+redondeados con escaleras, losas y muros, raices de escaleras y ramas gruesas de troncos tumbados. Los arboles en si (sus
+generadores) van con el clima y los efectos, despues de los bloques.
+- **El pintor de los arboles** (`tools/bloques/arboles.py`). **Variantes que casan por todos los lados aunque lo de
+  dentro cambie**: cada textura se pinta dos veces, con lo comun (semilla `borde`) y con lo suyo, y se mezclan con
+  `_peso` (0 en los 2 pixeles de fuera, 1 desde 7 hacia dentro); lo que cae cerca de un borde se pinta en las dos y lo de
+  la variante solo dentro. Asi `corteza()`: `surcos` (`_Red`: surcos que bajan de arriba abajo con su vaiven comun; los de
+  dentro serpentean ademas a su manera en cada variante —un vaiven que vale 0 arriba y abajo— y llevan puentes en
+  diagonal, la red de rombos del roble; `_cuerpo`: fondo del surco oscuro, laderas con luz y meseta con vetas), `musgosa`,
+  `placas` (pino: celdas de Voronoi estiradas, las semillas de la banda de los bordes comunes), `seca` (madera muerta
+  gris con grano y rajas) y `lisa` (fresno palido: lenticelas comunes en los bordes); `hojas()` (el ruido de los huecos
+  comun en los bordes; las hojas cuyo centro cae cerca de un borde salen de la semilla comun y las de la variante nunca
+  tocan los 2 pixeles de fuera; tres capas de hojas sobre la sombra de dentro, cada racimo con la luz de su ladera;
+  `agujas`: ramitas de pino en espina de pez; `nieve`: nieve en las agujas de encima de cada ramita); `testa()` (anillos,
+  medula, una grieta y el aro de corteza), `hojarasca()`, `colgante()` (el de en medio se repite de arriba abajo; la
+  `punta`, acaba) y `liana()`. La prueba de que casan: los 2 pixeles de cada borde son iguales en todas las variantes.
+- **Formas nuevas** (sin sufijo en el id, `SIN_SUFIJO`): R rama, Q ramita y U rama gruesa (`bloques/Rama`, un `PipeBlock`
+  de 8, 4 y 12 pixeles como la planta de coro, `GRUESOS`: el nudo del centro y un brazo por cada cara unida —el brazo se
+  escribe mirando al norte y se gira, x 270 arriba y x 90 abajo—; los lados del brazo llevan la corteza tumbada
+  `rama_<sp>_h` (la escribe la rama de 8 y la usan las tres) para que la veta vaya a lo largo, y la punta del brazo,
+  corteza: donde una gruesa se une a una mas fina queda un reborde de corteza; se une a ramas, `minecraft:logs`,
+  `minecraft:leaves` y caras firmes; `unida(nivel, pos)` da el estado ya unido), O hojas (`bloques/Hojas`, un
+  `LeavesBlock` que no se cae nunca: sin ticks ni cuenta de la distancia; `cube_all` con `cutout_mipped` y tres
+  variantes), K racimo de hojas (`bloques/Racimo`: tres modelos de tres o cuatro bultos de hojas de distinto tamano
+  —`RACIMOS`—, cada uno en cuatro giros, con la textura de sus hojas: para las puntas de las ramas y el borde de las copas,
+  que asi no se ven cuadradas), G lo que cuelga (`bloques/Colgante`: cruz sin choque que se sostiene de lo de arriba —cara
+  firme, hojas, troncos u otro igual— y se cae si se lo quitan; `punta` = el de abajo del todo, con su textura `_punta`),
+  Y liana (`VineBlock` sin ticks al azar —no crece sola—, el modelo de la enredadera sin tinte) y A alfombra (hojarasca:
+  `CarpetBlock` con `noOcclusion` —si no, tapaba la cara de arriba del suelo y por los huecos se veia el vacio—, cuatro
+  giros). **Los troncos** son columnas (`C`) con `lado_de`: por los lados las variantes de su corteza (un modelo por
+  variante, girados al azar de pie) y la testa `tronco_<sp>_tapa` arriba y abajo.
+- **Cuarta tanda** (52 materiales, 70 bloques; ya son 132 materiales y 291 bloques): seis especies —roble, fresno palido
+  (`ceniza`), madera muerta (`muerto`, sin hojas), cipres musgoso (`pantano`, con musgo en la corteza), sanguino (`sangre`)
+  y pino negro (`pino`)— con su corteza (bloque, escalera, losa y muro), su tronco y sus ramas (ramita, rama y rama
+  gruesa); hojas y racimos de roble, de roble otonal, de fresno, de cipres, de sanguino, de pino y de pino nevado; musgo
+  colgante y barba de viejo; liana y liana seca; hojarasca de roble, de fresno, de sanguino y pinocha.
+- **Etiquetas**: `minecraft:logs` (troncos, cortezas enteras y ramas), `leaves` (hojas y racimos), `climbable` (lianas;
+  solo de bloques) y `mineable/axe` / `hoe`.
+- **Ver bloques sin abrir el juego** (`tools/bloques/ver_modelo.py`): un dibujante por software de los modelos de bloque
+  (lee los estados —`variants` y `multipart`—, los modelos con sus padres —los de Minecraft del `client-extra.jar`, solo
+  para dibujar—, los giros x / y de los estados, el giro de los elementos y de las texturas en cada cara, transparencia
+  y z-buffer): `Escena().poner(pos, "darkcraft:<id>", {propiedades})` y `dibujar(png)` en isometrica desde el sureste. Con
+  el se revisaron las ramas (la veta, los rebordes entre gruesos) y los racimos.
+- Pruebas: servidor, la linea `Bloques 8b: ...` de siempre; cliente, en el muestrario las ramas (de pie, un codo y brazos),
+  un monton de hojas, racimos, lo que cuelga de una viga, la liana por un muro y la hojarasca sobre tierra, y despues
+  **seis arboles de muestra** hechos a mano sobre un prado (`arbolesMuestra`: roble con liana y hojarasca, fresno, pino
+  nevado arriba con racimos en las puntas y pinocha, cipres de tronco 2 x 2 con raices de escaleras, ramas, copa ancha y
+  musgo y barba que cuelgan, sanguino y uno muerto de ramas de tres gruesos; los redondos con ramas gruesa-rama-ramita y
+  racimos en el borde de la copa); capturas `cliente_bq01..33` (grupos), `bq34..49` de cerca (tambien el tronco, la corteza
+  del cipres, la rama, las hojas, el musgo y la liana) y `bq50..53` los arboles (tres vistas y una desde abajo del cipres)
+  (desde la 8f los numeros cambian: ver la 8f).
+
+### Parte 8f: los bloques nuevos, quinta tanda (el metal y el vidrio)
+
+- **El pintor del metal y del vidrio** (`tools/bloques/metal.py`): `planchas()` (cuadricula fija de planchas con la junta
+  en la fila y la columna 0: todo borde de bloque es una junta, asi las variantes no tienen que casar; bisel, remaches en
+  las esquinas y en medio de los lados largos, abolladuras de martillo, rayas y un brillo en diagonal), `oxido()` (la
+  mascara del oxido o del verdin: manchas, las juntas y chorretones que bajan de los remaches), `labrado()` (oro labrado:
+  marco, cuadrifolio con su boton, hojitas en las esquinas, fondo punteado), `barrotes()` (tres barras redondas en las
+  columnas 8-15, 28-35 y 48-55 —las de los barrotes del juego escaladas— y dos travesanos con remaches; `forjada`:
+  volutas; con oxido: comidos), `cadena()` (en el plano de las columnas 0-11 los eslabones de frente y en el de las 12-23
+  los de canto, alternando: el modelo de la cadena del juego usa esas columnas) y `cadena_objeto()` (su dibujo para el
+  inventario, `textures/item/<id>.png`), `vidrio()` (`viejo`: verdoso, ondas y burbujas; `sucio`: mugre y grietas;
+  `emplomado`: rombos de plomo de 32 x 32) y `vidriera()` (un cuadrifolio de plomo por bloque, cuartos de circulo en las
+  esquinas que con los bloques de al lado hacen otro circulo, media linea de plomo en cada borde, piezas de colores de
+  tres rampas: principal, acento y claro).
+- **Formas nuevas**: W vidrio (`GlassBlock`, `cube_all` translucido; entre dos iguales no se dibuja la cara de en medio),
+  J su panel (`<id>_panel`, un `IronBarsBlock` con los modelos `template_glass_pane_*` del juego y el canto
+  `<id>_borde`), I reja (`IronBarsBlock` con los modelos `iron_bars_*` del juego y nuestra textura en `bars` y `edge`) y Z
+  cadena (`ChainBlock` con el modelo `chain` del juego). Los metales son bloque, escalera, losa y muro (con pico).
+- **Quinta tanda** (20 materiales, 46 bloques; ya son 152 materiales y 337 bloques): planchas de hierro negro (id
+  `planchas_hierro`: en la 8f `hierro_negro` chocaba con un bloque del mod de antes
+  y el juego no arrancaba —"One of more entry values did not copy to the correct id"—; desde entonces `bloques.py` mira
+  antes de escribir nada que ningun id del catalogo lo use otra cosa del mod, `choques()`), hierro remachado,
+  hierro oxidado, oro gastado, oro labrado y bronce con verdin; barrotes de hierro negro, reja forjada y barrotes
+  oxidados; cadenas de hierro negro, dorada y oxidada; vidrio viejo, sucio y emplomado y vidrieras roja, azul, ambar,
+  verde y violeta (bloque y panel).
+- Pruebas: servidor, la linea `Bloques 8b: ...` de siempre; cliente, en el muestrario el vidrio (muro de 4 x 3 y dos
+  filas de paneles unidos delante), las rejas (4 x 2 unidas y un poste suelto) y las cadenas (dos colgando de una viga y
+  una tendida entre dos postes); capturas `cliente_bq01..38` (grupos), `bq39..57` de cerca (tambien el oro labrado, los
+  barrotes y la vidriera roja) y `bq58..61` los arboles (desde la 8g los numeros cambian: ver la 8g).
+
+### Parte 8g: los bloques nuevos, sexta tanda (las luces y el fuego propio)
+
+Respuestas 35 y 70 del plan: fuegos de seis colores (azul de almas, verde de veneno, morado arcano, rojo de sangre, dorado
+sagrado, blanco de escarcha) mas el natural, "mas realista (llamas suaves con resplandor)"; la luz no tiene color: el color va
+en la llama, las chispas y el resplandor; nunca las particulas de Minecraft.
+- **El pintor del fuego** (`tools/bloques/fuego.py`): `llamas()` (32 fotogramas de 64 x 64 que se repiten sin salto: el
+  ruido se repite de arriba abajo y sube un numero entero de vueltas en toda la animacion, cada lengua parpadea un numero
+  entero de veces; un cuerpo de fuego abajo con su borde que ondea, tres lenguas grandes y tres pequenas que ondean,
+  erosion con ruido y chispas que suben), `llamita()` (la llama sola de las velas, faroles y antorchas: una gota con la
+  punta que oscila, 16 fotogramas), `brasas()` (carbones con grietas que brillan del color del fuego), `cera()`, `palo()`
+  y `trapo()` (la antorcha), y los dibujos de las particulas (`sprite_llama`, `sprite_chispa`, `sprite_humo`, 16 x 16).
+  **Texturas animadas**: `bloques.py` apunta en `ANIM` las que son tiras de fotogramas y escribe su `.png.mcmeta`
+  (`frametime` 1 el fuego, 2 las llamitas); **texturas sueltas** (`sueltas()`: las que comparten varios bloques y las de
+  `textures/particle`) y `particulas_json()` (los `particles/<nombre>.json`).
+- **Las particulas propias** (`bloques/Fuegos`: el registro de `llama_<color>` y `chispa_<color>` de los siete colores y
+  `humo`; `color(id)` saca el color del id —lo que va tras el ultimo "_"— y `avivar(...)` es lo que sale de un fuego en un
+  tick: llamas, alguna chispa, humo y, de vez en cuando, el chisporroteo del fuego del juego, flojo) y en el cliente
+  `client/bloques/ParticulasFuego` (la llama sube, se encoge y se apaga a plena luz; la chispa sube deprisa y parpadea; el
+  humo crece y se deshace).
+- **Formas nuevas** (letras minusculas, sin sufijo): f fuego (`bloques/Fuego`: en el suelo sobre una cara firme, no se
+  extiende ni se apaga, quema 1,5 a quien lo pisa sin el fuego de Minecraft encima; el modelo `template_fire_floor` del juego
+  con dos animaciones al azar), s brasero (`Brasero`: cuatro patas, el cuenco de hierro negro, las brasas y cuatro planos de
+  fuego inclinados), v velas (`Vela`: de una a cuatro como las del juego, propiedad `velas`, 3 de luz cada una), c
+  candelabro de pie (tres velas, los brazos de lado a lado de quien lo pone), p aplique de pared (`Candelabro.PARED`: mira
+  hacia donde sale de la pared), a arana (`Arana`: ocho velas y sus cadenas; cuelga de un techo o de una cadena), l farol
+  (`LanternBlock` con modelo propio: de pie y colgado) y t antorcha (`Antorcha` y `Antorcha.Pared`, con el objeto de las
+  antorchas del juego, `StandingAndWallBlockItem`; la de pared, `<id>_pared`, no tiene objeto propio y suelta la antorcha).
+  Las llamas de velas, candelabros, faroles y antorchas van en el modelo (dos planos con la `llamita` animada) y los
+  modelos se escriben caja a caja (`_caja`, `_llama`, `_vela`, `VELAS`). La pestana del creativo no pone dos veces el
+  mismo objeto.
+- **Sexta tanda** (27 materiales, 29 bloques; ya son 179 materiales y 366 bloques): el fuego de los siete colores
+  (`fuego`, `fuego_almas`, `_veneno`, `_arcano`, `_sangre`, `_sagrado`, `_escarcha`), sus braseros, velas blancas, negras y
+  rojas, candelabro de hierro y dorado, aplique de hierro y dorado, arana de hierro y dorada, farol y farol de almas,
+  antorcha y antorcha de almas.
+- **Los nombres en espanol llevan sus tildes** (Mármol, Adoquín, Mampostería, ciprés, fresno pálido, otoñal, Araña...).
+- Pruebas: servidor, la linea `Bloques 8b: ...` de siempre (la antorcha de pared tambien: su botin es la antorcha); cliente,
+  en el muestrario `luces(...)` pone cada luz donde se ve (el fuego en el suelo, las velas de una a cuatro, los apliques y la
+  antorcha de pared en un muro, las aranas y el farol colgados de una viga, una arana de una cadena); capturas
+  `cliente_bq01..45` (grupos), `bq46..67` de cerca (tambien el brasero de almas, el candelabro y el farol), `bq68..72` las
+  luces de noche y `bq73..76` los arboles (desde la 8h los numeros cambian: ver la 8h).
+
+### Parte 8h: los bloques nuevos, septima tanda (los muebles)
+
+Respuestas 40, 42 y 47 del plan: "muebles con modelo propio", "todo amueblado". Solo decorado (los contenedores, con su
+pantalla, van aparte).
+- **El pintor de los muebles** (`tools/bloques/muebles.py`): `libros()` (el lado de una estanteria: baldas y costados de
+  madera y dos filas de lomos de colores apagados con bandas doradas y algun titulo, alguno inclinado; `vacia`: pocos libros,
+  polvo y telaranas; `polvo`: todo polvoriento), `barril_lado()` / `barril_tapa()` (duelas y aros de hierro; la tapa en un
+  circulo), `caja()` (marco, riostra en diagonal, esquinas de hierro), `paja()`, `lino()`, `alacena()` (marco, dos puertas
+  de cuarterones, bisagras y tiradores) y `libro_tapa()` / `libro_hojas()`. `sueltas_muebles()`: las tres estanterias de
+  cada madera, los frentes de las alacenas y lo demas.
+- **Formas nuevas** (minusculas, sin sufijo; modelos caja a caja con las tablas de la parte 8c): m mesa, h silla, b banco,
+  k taburete, o alacena (`orientable` con su frente), e estanteria (`cube_column` con tres variantes de libros), j jergon
+  de paja, i pila de libros (`bloques/Pila`, de una a cuatro como las velas, propiedad `cuantos`) y r atril (con un libro
+  abierto). `bloques/Mueble`: la forma de cada uno (`Mueble.forma`) y, si mira a un lado (silla, banco, alacena, jergon,
+  atril), mira a quien lo pone; las formas se escriben mirando al norte y se giran como el modelo (`Mueble.girar`). Los
+  barriles son columnas (`C`, tumbados tambien) y las cajas bloques.
+- **Septima tanda** (27 materiales, 27 bloques; ya son 206 materiales y 393 bloques): mesa, silla, banco, taburete, alacena
+  y estanteria de roble viejo, madera negra y caoba; estanteria medio vacia y polvorienta, barril y barril viejo, caja de
+  madera y caja vieja, jergon de paja, pila de libros y atril.
+- Pruebas: servidor, la linea `Bloques 8b: ...` de siempre; cliente, en el muestrario los muebles tres veces (dos mirando al
+  norte y uno al este), las estanterias en un muro y las pilas de una a cuatro; capturas `cliente_bq01..52` (grupos),
+  `bq53..77` de cerca (tambien la silla, la estanteria y los libros), `bq78..82` las luces de noche y `bq83..86` los arboles
+  (desde la 8i los numeros cambian: ver la 8i).
+
+### Parte 8i: los bloques nuevos, octava tanda (la decoracion)
+
+Respuesta 40 del plan ("estandartes y tapices, estatuas, gargolas, ataudes, huesos y calaveras").
+- **El pintor de la decoracion** (`tools/bloques/decoracion.py`): `estandarte()` (un pano de dos bloques de alto —devuelve la
+  mitad de arriba y la de abajo—: campo con pliegues, cenefa, emblema —corona, ojo, llama, calavera— y cola de golondrina;
+  `roto`: desgarrado), `tapiz()` (damasco que se repite), `alfombra()` (rombos con ribetes que se repiten), `hueso()`,
+  `calavera_cara()`, `telarana()` y `lapida()` (cruz grabada, lineas de letras y liquen). `sueltas_decoracion()`.
+- **Formas nuevas** (sin sufijo; `DECORACION`): d estandarte (cuelga de una barra en lo alto del bloque y el pano baja hasta
+  el bloque de debajo —el modelo llega a y -16—; se cuelga de la pared contra la que se pone), g tapiz (un panel contra la
+  pared que con los de al lado hace un tapiz grande), n calavera, q monton de huesos, u telarana (`WebBlock`: frena como la
+  del juego), w lapida, x cruz de piedra, y ataud (de pie, dos bloques de alto de modelo), z gargola (agazapada, alas y ojos
+  rojos), S busto de marmol y F jaula colgante (con una calavera dentro; cuelga como la arana). Las alfombras son la forma A
+  de la hojarasca (con textura opaca). `Mueble` tiene ademas `pared` (estandartes y tapices: miran hacia fuera de la pared
+  contra la que se ponen y se caen si se la quitan); `Arana` acepta otra forma (la jaula).
+- **Octava tanda** (21 materiales, 21 bloques; ya son 227 materiales y 414 bloques): estandartes de Valdrenn, de la Sombra (nombres del mod de antes: cambiarlos si la historia nueva es otra),
+  de las almas, del hueso y desgarrado; tapices carmesi, verde, azul y negro; alfombras roja, azul y raida; calavera, monton
+  de huesos, telarana, lapida, cruz de piedra, ataud, gargola de piedra (`gargola_piedra`),
+  busto de marmol y jaula colgante.
+- **Revisar sin el juego** (`tools/bloques/validar.py`): cada estado con sus modelos, cada modelo con sus texturas (todas
+  definidas, de 64 de ancho y fotogramas de 64), elementos en rango y con angulos validos y el botin de cada bloque.
+- Pruebas: servidor, la linea `Bloques 8b: ...` de siempre; cliente, en el muestrario los estandartes y tapices colgados de
+  un muro, la jaula de una viga y lo demas dos veces; capturas `cliente_bq01..57` (grupos), `bq58..85` de cerca (tambien el
+  estandarte de Valdrenn, la gargola y el ataud), `bq86..90` las luces de noche y `bq91..94` los arboles (y desde la 8j,
+  `bq95` el estanque y `bq96` dentro del agua).
+
+### Parte 8j: el agua propia
+
+Respuesta 39 del plan ("agua propia: color por region, mas oscura, espuma"). **El agua sigue siendo el agua del juego** (asi
+se puede anegar cualquier bloque —escaleras, losas, vallas: el `waterlogged` del juego solo vale con su agua—, nadar,
+ahogarse siguen igual), **pero se ve la del mod**: `tools/bloques/agua.py` escribe en
+`assets/minecraft/textures` sus texturas (`bloques.py` → `agua()`): `water_still` (32 fotogramas de 64 x 64: ondas que se
+cruzan como causticas —lineas claras donde la suma de ondas vale lo mismo— y brillos de espuma que van y vienen; las ondas
+avanzan un numero entero de vueltas en la animacion), `water_flow` (32 fotogramas de 128 x 128: vetas que bajan 4 pixeles
+por fotograma y chorros de espuma; el juego usa la mitad, como su textura de 32 para la de 16), `water_overlay`,
+`misc/underwater` (las manchas de luz bajo el agua) y los dibujos de las particulas del agua (`bubble`, `bubble_pop_0..4`,
+`splash_0..3`, `drip_hang/fall/land`, 16 x 16). En gris y mas oscura que la del juego: **el bioma la tine** (cada bioma del mapa
+nuevo tendra su color de agua; oscuros, como `0x2f4f6e` o `0x2a3f55`).
+- Pruebas: cliente, un estanque de 3 de hondo con borde de sillar y una cascada que cae de una columna (junto a los
+  arboles de muestra), capturas `cliente_bq95_agua` y `bq96_agua_dentro`.
+
+### Parte 8k: los bloques nuevos, novena tanda (lo vivo y lo que se rompe)
+
+Respuestas 26 y 31 del plan. Pinta `tools/bloques/vivos.py`; ya no quedan letras para las formas, asi que estas son cifras
+(`VIVOS` en `bloques.py`, `escribir_vivo`, `sueltas_vivos`, `botin_rompibles`):
+- `1` **raices vivas** (`raices_vivas`, cubo animado: raices como tubos con luz y sombra sobre tierra que se retuercen
+  despacio, 16 fotogramas), `3` **carne viva** (`carne`, celdas que laten, 16 fotogramas) y, con la forma `G` de lo que
+  cuelga, `raices_colgantes`.
+- `2` **pared con ojos** (`pared_ojos`: sillar oscuro y encima, en otro elemento del mismo tamano con `forge_data` a plena
+  luz, los ojos —miran a un lado, al centro, al otro y parpadean, 32 fotogramas—; luz 4), `5` **roca con vetas de cristal**
+  (`roca_cristal`, roca oscura y vetas violetas que brillan; luz 6) y `6` **piedra sangrante** (`piedra_sangrante`: sillar
+  gris con regueros de sangre solo en los lados; la clase `Sangrante` suelta gotas —particula `gota_sangre` de `Fuegos`, en
+  el cliente `ParticulasFuego.Gota`: cuelga, engorda, cae y se deshace en el suelo— por el borde de abajo de sus caras
+  libres y por debajo).
+- `4` **racimos de cristal** `cristal_azul/violeta/rojo/blanco`: `AmethystClusterBlock` del juego (crecen hacia la cara en
+  que se ponen: estado `facing` girado como el de la amatista; luz 10); el modelo son seis planos en cruz a plena luz que
+  ensenan cada uno un trozo del dibujo sin estirarlo (todo el alto; de ancho, `ancho * 16 / alto`), y el dibujo son
+  prismas con tres caras, punta, filo y borde oscuro (el objeto es el dibujo entero).
+- `7` **charco de sangre** (`charco_sangre`: `CarpetBlock` sin choque, `cutout`, mancha irregular con gotas sueltas y un
+  brillo que se mueve, 8 fotogramas).
+- `8` **lo que se rompe**: `jarron`, `jarron_grande` (anfora con asas) y `urna_huesos`, clase `Rompible`: se rompen al
+  instante, de un golpe de arma (`Rompible.golpe(sp)`: **el combate nuevo lo tiene que llamar** en cada golpe —en aventura no
+  llega el clic de romper bloques—; el combate de antes se borro) o de cualquier proyectil (`onProjectileHit`), y sueltan su botin propio (`botin_rompibles`):
+  60 nada, 25 de 1 a 4 flechas y 12 de 1 a 2 huesos (la urna, 40); nunca a si mismos. **Son objetos del juego
+  de momento** (los del mod de antes se borraron): cuando el mod tenga los suyos, van ahi.
+- Herramientas: `ver_modelo.py` ahora deja ganar, a igual hondura, lo que se dibuja despues (los dibujos de encima de un
+  modelo, como en el juego).
+- Pruebas: servidor, la linea `Bloques 8b` cuenta los rompibles (40 roturas de cada uno: ninguna los suelta a ellos
+  mismos; `con botin` es al azar); cliente, el muestrario los pone (cristales en el suelo, en un muro y colgando; charcos
+  en el suelo; jarrones en fila y sobre un pedestal) y hay cinco capturas de cerca mas (`raices_vivas`, `pared_ojos`,
+  `cristal_violeta`, `piedra_sangrante`, `jarron_grande`).
+
+
+## Compilar, probar y publicar
+
+- La CI (`.github/workflows/build.yml`) compila, mete Distant Horizons, Oculus y Embeddium en el jar, prueba un servidor
+  real (`CiTest`: un mundo **plano**; linea `Bloques 8b: ...` y "OK" al final de `informe.txt`) y un cliente
+  (`ClientCiTest`, el juego de verdad con portablemc: abre ese mundo, monta el muestrario en lo alto y saca las capturas
+  `cliente_bq..`; informe `informe_cliente.txt`) y sube una release `build-N`. Con `[publicar]` en el mensaje del commit
+  es la *latest* (la que instala el usuario); sin el es "en desarrollo". Tambien se puede lanzar a mano en una rama:
+  `gh workflow run build.yml -R ferranxd7/ciudadela-gotica --ref RAMA`. **Que una ejecucion salga "success" no basta**:
+  mirar los informes (bajar la release y leer `vanilla_informe.txt`, `informe_cliente.txt` y las capturas).
+- Compilar en local (solo para ver errores, ~4 s): bajar la release `classpath` (asset `classpath.tgz`) a
+  `/tmp/cp/cpjars` y lanzar `javac` sobre `src/main/java` con esos jars (`[cp]` en un commit la vuelve a subir).
+- Bajar assets de releases: `gh api -H "Accept: application/octet-stream" repos/ferranxd7/ciudadela-gotica/releases/assets/<id>`.
+  Las capturas van en `capturas.zip`. GraphQL no va desde aqui (`gh release list` falla): usar la API REST.
+- Commits: `git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit`.
+- Si una build falla por la red (maven), `gh run rerun ID --failed` la repite con el mismo numero: el paso "Subir
+  release" borra antes la release `build-N` que dejo el intento fallido (desde esta sesion no se pueden borrar
+  releases a mano: da 403; desde un workflow con `contents: write`, si).

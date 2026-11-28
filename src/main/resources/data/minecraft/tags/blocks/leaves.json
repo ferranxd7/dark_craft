@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "darkcraft:hojas_roble",
+    "darkcraft:racimo_roble",
+    "darkcraft:hojas_otono",
+    "darkcraft:racimo_otono",
+    "darkcraft:hojas_ceniza",
+    "darkcraft:racimo_ceniza",
+    "darkcraft:hojas_pantano",
+    "darkcraft:racimo_pantano",
+    "darkcraft:hojas_sangre",
+    "darkcraft:racimo_sangre",
+    "darkcraft:hojas_pino",
+    "darkcraft:racimo_pino",
+    "darkcraft:hojas_pino_nevado",
+    "darkcraft:racimo_pino_nevado"
+  ]
+}

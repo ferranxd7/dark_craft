@@ -1,0 +1,133 @@
+name: Compilar y probar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FORGE: 1.20.1-47.3.0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 226
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.8'
+
+      - name: Compilar el mod
+        run: |
+          set -o pipefail
+          gradle build --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Distant Horizons, Oculus y Embeddium dentro del jar (y el shader para el instalador)
+        run: |
+          set -o pipefail
+          mkdir -p out
+          python3 ci/dentro/meter.py build/libs/darkcraft-0.1.0.jar ci/dentro/mods.json out 2>&1 | tee out/mods_dentro.txt
+
+      - name: Firmas de la API (para programar)
+        if: always()
+        run: bash ci/firmas.sh > out/firmas.txt 2>&1 || true
+
+      - name: Classpath para compilar en local
+        if: always() && contains(github.event.head_commit.message, '[cp]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CP=$(gradle -q rutaClases --no-daemon 2>/dev/null | grep '^CP=' | cut -c4-)
+          mkdir -p cpjars
+          IFS=':' read -ra J <<< "$CP"
+          for j in "${J[@]}"; do [ -f "$j" ] && cp -n "$j" cpjars/; done
+          tar czf classpath.tgz cpjars
+          ls -la classpath.tgz
+          gh release view classpath >/dev/null 2>&1 || gh release create classpath --title "classpath" --notes "jars para compilar" --prerelease --latest=false
+          gh release upload classpath classpath.tgz --clobber
+        continue-on-error: true
+
+      - name: Preparar servidor Forge real
+        run: |
+          mkdir -p srv out
+          curl -sL -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/${FORGE}/forge-${FORGE}-installer.jar"
+          (cd srv && java -jar ../installer.jar --installServer > ../out/installer.log 2>&1)
+          echo "eula=true" > srv/eula.txt
+          printf "level-seed=darkcraft\nlevel-type=minecraft\\:flat\nonline-mode=false\nspawn-protection=0\nmax-tick-time=-1\nview-distance=4\nsimulation-distance=4\n" > srv/server.properties
+
+      - name: El modpack y el instalador (solo Dark Craft y el shader; sin mods de decoracion desde la parte 8a)
+        run: |
+          echo "[]" > srv/mrpack_files.json
+          python3 ci/make_mrpack.py srv/mrpack_files.json build/libs/darkcraft-0.1.0.jar out/DarkCraft-modpack.mrpack "${FORGE#1.20.1-}" out/shader.json
+          python3 ci/instalador.py srv/mrpack_files.json out/shader.json out/instalar_mods.bat || true
+          echo "-Xmx6G -Ddarkcraft.ciTest=true" > srv/user_jvm_args.txt
+
+      - name: Prueba del servidor (los bloques)
+        run: |
+          mkdir -p srv2
+          cp -r srv/libraries srv/run.sh srv/user_jvm_args.txt srv/eula.txt srv/server.properties srv2/ 2>/dev/null || true
+          cp srv/*.jar srv2/ 2>/dev/null || true
+          mkdir -p srv2/mods && cp build/libs/darkcraft-*.jar srv2/mods/
+          (cd srv2 && timeout 40m ./run.sh nogui 2>&1 | tee ../out/server_vanilla.log) || true
+          mkdir -p out/vanilla && cp -r srv2/ci-out/* out/vanilla/ 2>/dev/null || true
+          grep -nE "Error construyendo|Exception" out/server_vanilla.log | head -100 > out/vanilla/errores.txt || true
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.pmc
+          key: pmc-${{ env.FORGE }}-v1
+
+      - name: Prueba del cliente (el muestrario de los bloques)
+        timeout-minutes: 178
+        run: |
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils python3-numpy python3-pil python3-venv > /dev/null 2>&1 || true
+          # el juego de verdad con el jar de la release (DH, Oculus y Embeddium dentro); si no entra, en desarrollo
+          bash ci/cliente/lanzar.sh "$FORGE" build/libs/darkcraft-0.1.0.jar
+          cp run/ci-cliente/* out/ 2>/dev/null || true
+          python3 ci/cliente/hoja.py run/screenshots out || true
+          for f in run/screenshots/cliente_*.png; do [ -f "$f" ] && cp "$f" out/; done
+          rm -f out/audio_cliente.wav
+          grep -nE "\[CI cliente\]|Exception|ERROR" out/cliente_latest.log out/cliente.log 2>/dev/null | head -300 > out/cliente_resumen.txt || true
+
+      - name: Publicar resultados
+        if: always()
+        run: |
+          cd out
+          for f in mods/*; do [ -f "$f" ] && mv "$f" "mods_$(basename "$f")"; done
+          for f in vanilla/*; do [ -f "$f" ] && mv "$f" "vanilla_$(basename "$f")"; done
+          ls -la
+        continue-on-error: true
+
+      - name: Subir release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLICAR: ${{ contains(github.event.head_commit.message, '[publicar]') && 'si' || 'no' }}
+        run: |
+          shopt -s nullglob
+          # el instalador antiguo baja ciudadela-0.1.0.jar: se sube tambien con ese nombre (es el mismo mod)
+          [ -f build/libs/darkcraft-0.1.0.jar ] && cp build/libs/darkcraft-0.1.0.jar out/ciudadela-0.1.0.jar
+          # las capturas van en un zip (subir cientos de ficheros sueltos choca con el limite de GitHub)
+          (cd out && pngs=(*.png) && [ ${#pngs[@]} -gt 0 ] && zip -q -0 capturas.zip "${pngs[@]}") || true
+          files=()
+          for f in build/libs/*.jar out/*.jar build.log out/*.txt out/*.log out/capturas.zip out/*.mrpack out/instalar_mods.bat; do [ -s "$f" ] && files+=("$f"); done
+          # si es un reintento, la version que dejo el intento fallido anterior se sustituye
+          gh release delete "build-${{ github.run_number }}" --yes >/dev/null 2>&1 || true
+          if ls build/libs/*.jar >/dev/null 2>&1 && grep -q "^OK" out/vanilla_informe.txt 2>/dev/null && [ "$PUBLICAR" = "si" ]; then
+            { echo "Version automatica ${{ github.run_number }}. Se instala con instalar_mods.bat (en esta pagina)."; echo; echo '```'; cat out/creditos_mods.txt 2>/dev/null; echo '```'; } > out/notas.md
+            gh release create "build-${{ github.run_number }}" "${files[@]}" --title "Dark Craft - Build ${{ github.run_number }}" --notes-file out/notas.md --latest
+          elif ls build/libs/*.jar >/dev/null 2>&1 && grep -q "^OK" out/vanilla_informe.txt 2>/dev/null; then
+            gh release create "build-${{ github.run_number }}" "${files[@]}" --title "Build ${{ github.run_number }} (en desarrollo)" --notes "Version de pruebas: no es la que se instala" --prerelease --latest=false
+          else
+            gh release create "build-${{ github.run_number }}" "${files[@]}" --title "Build ${{ github.run_number }} (fallida)" --notes "Compilacion o prueba fallida" --prerelease --latest=false
+          fi

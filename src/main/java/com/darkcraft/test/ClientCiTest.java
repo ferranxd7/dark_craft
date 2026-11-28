@@ -1,0 +1,911 @@
+package com.darkcraft.test;
+
+import com.darkcraft.DarkCraftMod;
+import com.darkcraft.client.Lejania;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.io.File;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Prueba automatica del CLIENTE (solo en la CI, con -Ddarkcraft.ciClient=true): abre el mundo que dejo la prueba del
+ * servidor (plano), monta el muestrario de los bloques en lo alto, saca las capturas y cierra el juego. Informe en
+ * {@code ci-cliente/informe_cliente.txt} (la linea "Dentro del mundo" la busca {@code ci/cliente/lanzar.sh}).
+ */
+@Mod.EventBusSubscriber(modid = DarkCraftMod.MODID, value = Dist.CLIENT)
+public final class ClientCiTest {
+    private ClientCiTest() {}
+
+    public static final boolean ON = Boolean.getBoolean("darkcraft.ciClient");
+    private static final int LIMIT = 144 * 60 * 20;
+
+    private static boolean loading, done;
+    private static int ticks, inGame = -1, frames, fps;
+    private static long fpsT;
+    private static PrintWriter log;
+    private static final List<Step> steps = new ArrayList<>();
+    private static int next;
+    private static int base;
+
+    private record Step(int at, String what, Consumer<Minecraft> run) {}
+
+    private static void log(String s) {
+        try {
+            if (log == null) {
+                File d = new File(net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().toFile(), "ci-cliente");
+                d.mkdirs();
+                log = new PrintWriter(new FileWriter(new File(d, "informe_cliente.txt")), true);
+            }
+            log.println(String.format("[%6.1f s] %s", ticks / 20f, s));
+        } catch (Exception ex) {
+            DarkCraftMod.LOGGER.error("[CI cliente] no se puede escribir el informe", ex);
+        }
+        DarkCraftMod.LOGGER.info("[CI cliente] {}", s);
+    }
+
+    @SubscribeEvent
+    public static void onRender(TickEvent.RenderTickEvent e) {
+        if (!ON || e.phase != TickEvent.Phase.START) return;
+        frames++;
+        long now = System.currentTimeMillis();
+        if (now - fpsT >= 1000) {
+            fps = frames;
+            frames = 0;
+            fpsT = now;
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.ClientTickEvent e) {
+        if (!ON || done || e.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+        ticks++;
+        try {
+            if (ticks > LIMIT) {
+                log("TIEMPO AGOTADO: se cierra el juego");
+                finish(mc);
+                return;
+            }
+            if ((mc.level == null || mc.player == null) && inGame < 0) {
+                if (!loading && mc.screen instanceof TitleScreen && ticks > 40) {
+                    loading = true;
+                    log("Pantalla de titulo: abriendo el mundo 'darkcraft'");
+                    lejaniaAlEmpezar();
+                    mc.createWorldOpenFlows().loadLevel(mc.screen, "darkcraft");
+                } else if (ticks % 200 == 0) {
+                    log("esperando... pantalla=" + (mc.screen == null ? "ninguna" : mc.screen.getClass().getName()));
+                }
+                return;
+            }
+            if (inGame < 0) {
+                inGame = ticks;
+                log("Dentro del mundo");
+                plan();
+            }
+            int t = ticks - inGame;
+            while (next < steps.size() && t >= steps.get(next).at) {
+                Step s = steps.get(next++);
+                log(s.what + "  | fps=" + fps + " | " + (mc.level != null ? mc.levelRenderer.getChunkStatistics() : "fuera del mundo"));
+                s.run.accept(mc);
+            }
+        } catch (Throwable ex) {
+            log("ERROR: " + ex);
+            DarkCraftMod.LOGGER.error("[CI cliente] fallo", ex);
+            finish(mc);
+        }
+    }
+
+    /** Lo que se hace, en orden: el muestrario de los bloques y cerrar. */
+    private static void plan() {
+        steps.clear();
+        next = 0;
+        int fin = bloques8b(20);
+        base = 0;
+        atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+    }
+
+    /** Las versiones de Distant Horizons, Oculus y Embeddium (van dentro del jar) y, para la prueba, sin shaders ni lejania. */
+    private static void lejaniaAlEmpezar() {
+        log("Mods dentro de Dark Craft: distanthorizons " + Lejania.version("distanthorizons") + ", oculus " + Lejania.version("oculus")
+                + ", embeddium " + Lejania.version("embeddium"));
+        log("  al arrancar: " + Lejania.resumenDH());
+        log("  al arrancar: " + Lejania.resumenOculus());
+        if (Lejania.hayOculus()) log("  para la prueba: " + Lejania.shaders(false));
+        if (Lejania.hayDH()) log("  para la prueba: " + Lejania.dhPoner(false, "graphics", "renderingEnabled") + ", "
+                + Lejania.dhPoner(false, "worldGenerator", "enableDistantWorldGeneration") + " -> " + Lejania.resumenDH());
+    }
+
+    private static void server(Minecraft mc, Consumer<ServerPlayer> r) {
+        MinecraftServer srv = mc.getSingleplayerServer();
+        if (srv == null) {
+            log("sin servidor integrado");
+            return;
+        }
+        srv.execute(() -> {
+            try {
+                ServerPlayer sp = srv.getPlayerList().getPlayers().get(0);
+                r.accept(sp);
+            } catch (Throwable ex) {
+                log("ERROR en el servidor: " + ex);
+                DarkCraftMod.LOGGER.error("[CI cliente] fallo en el servidor", ex);
+            }
+        });
+    }
+
+    private static void shot(Minecraft mc, String name) {
+        try {
+            Consumer<net.minecraft.network.chat.Component> msg = c -> {};
+            net.minecraft.client.Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), msg);
+            log("captura " + name);
+        } catch (Throwable ex) {
+            log("captura " + name + " fallida: " + ex);
+        }
+    }
+
+    private static void atTicks(int t, String what, Consumer<Minecraft> r) {
+        steps.add(new Step(base + t, what, r));
+    }
+
+    private static void enPrimeraPersona(Minecraft m) {
+        m.setCameraEntity(m.player);
+        m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        m.options.hideGui = false;
+    }
+
+    private static void finish(Minecraft mc) {
+        if (done) return;
+        done = true;
+        log("Cerrando el juego");
+        if (log != null) log.close();
+        mc.stop();
+    }
+
+    // ------------------------------------------------------------------ los bloques nuevos (parte 8b)
+
+    private static int mx, my, mz, arbolesX;
+
+    /**
+     * El muestrario de los bloques (parte 8b en adelante), en lo alto de un mundo plano (a 250), a mediodia: un modulo por
+     * material en fila a lo largo de x (cada 7). Los de bloque entero: un muro de 4 x 4 (asi se ven las variantes al azar),
+     * delante dos escaleras, una losa abajo, otra colgada arriba y tres muros (uno sobre otro y uno pegado al muro); las
+     * columnas, tres de pie y dos tumbadas. Suelo de enlosado. Capturas {@code cliente_bq01..05} (de cuatro en cuatro) y
+     * {@code bq06..08} de cerca (musgo, marmol negro y la arqueria tallada). Lineas {@code bloques 8b ...}: lo registrado y,
+     * en el cliente, los estados sin modelo, los objetos sin modelo y las texturas que no miden 64 x 64.
+     */
+    private static int bloques8b(int t0) {
+        base = 0;
+        int t = t0;
+        atTicks(t, "Bloques 8b: el muestrario", m -> {
+            m.setScreen(null);
+            m.options.hideGui = true;
+            enPrimeraPersona(m);
+            server(m, sp -> {
+                sp.setGameMode(GameType.CREATIVE);
+                ServerLevel lvl = sp.serverLevel();
+                mx = 1000;
+                my = 250;
+                mz = 1000;
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(6000, 0, false, false);
+                sp.setInvisible(true);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                int n = muestrario(lvl, mx, my, mz);
+                log("  bloques 8b: " + com.darkcraft.bloques.Bloques.cuantos() + " bloques de "
+                        + com.darkcraft.bloques.CatalogoBloques.MATERIALES.length + " materiales; puestos " + n + " en " + mx + "," + my + "," + mz);
+                sp.setInvisible(true);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.teleportTo(lvl, mx + 12.5, my + 1.4, mz - 12.5, 0f, 9f);
+            });
+        });
+        t += 50;
+        atTicks(t, "Bloques 8b: los modelos y las texturas en el cliente", m -> log("  bloques 8b (cliente): " + modelosBloques(m)));
+        int grupos = (com.darkcraft.bloques.CatalogoBloques.MATERIALES.length + 3) / 4;
+        for (int g = 0; g < grupos; g++) {
+            final int gg = g;
+            atTicks(t, "Bloques 8b: grupo " + (g + 1), m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), mx + gg * 28 + 12.5, my + 1.4, mz - 12.5, 0f, 9f)));
+            atTicks(t + 30, "captura: bloques, grupo " + (g + 1), m -> shot(m, String.format(java.util.Locale.ROOT, "cliente_bq%02d_grupo", gg + 1)));
+            t += 34;
+        }
+        final String[] cercaIds = {"sillar_musgoso", "marmol_negro", "piedra_tallada", "madera_roble", "entramado_cruz",
+                "tejado_escamas", "hierba_verde", "roca_gris", "flores_sangre", "hongos_rojos", "tronco_roble", "corteza_pantano",
+                "rama_roble", "hojas_roble", "musgo_colgante", "liana", "oro_labrado", "barrotes", "vidriera_roja", "brasero_almas",
+                "candelabro", "farol", "silla_roble", "estanteria_roble", "libros", "estandarte_valdrenn", "gargola_piedra", "ataud",
+                "raices_vivas", "pared_ojos", "cristal_violeta", "piedra_sangrante", "jarron_grande"};
+        final String[] nombres = {"musgo", "marmol_negro", "tallada", "roble_puerta", "entramado_cruz", "tejado_escamas",
+                "hierba_verde", "roca_gris", "flores_sangre", "hongos_rojos", "tronco_roble", "corteza_pantano", "rama_roble",
+                "hojas_roble", "musgo_colgante", "liana", "oro_labrado", "barrotes", "vidriera_roja", "brasero_almas", "candelabro",
+                "farol", "silla_roble", "estanteria_roble", "libros", "estandarte_valdrenn", "gargola_piedra", "ataud",
+                "raices_vivas", "pared_ojos", "cristal_violeta", "piedra_sangrante", "jarron_grande"};
+        final int[] cerca = new int[cercaIds.length];
+        final float[] cabeceo = new float[cercaIds.length];
+        for (int i = 0; i < cercaIds.length; i++) {
+            for (int k = 0; k < com.darkcraft.bloques.CatalogoBloques.MATERIALES.length; k++)
+                if (com.darkcraft.bloques.CatalogoBloques.MATERIALES[k].id().equals(cercaIds[i])) cerca[i] = k;
+            cabeceo[i] = cercaIds[i].startsWith("hierba") || cercaIds[i].startsWith("flores") || cercaIds[i].startsWith("hongos")
+                    || cercaIds[i].startsWith("cristal") || cercaIds[i].startsWith("jarron") ? 32f : 2f;
+        }
+        for (int i = 0; i < cerca.length; i++) {
+            final int k = cerca[i], n = i + 6;
+            final String nom = nombres[i];
+            final float pitch = cabeceo[i];
+            atTicks(t, "Bloques 8b: de cerca, " + nom, m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), mx + k * 7 + 2.0,
+                    my + (pitch > 10 ? 1.6 : 1.15), mz - (pitch > 10 ? 2.2 : 0.6), 0f, pitch)));
+            atTicks(t + 24, "captura: de cerca, " + nom, m -> shot(m, String.format(java.util.Locale.ROOT, "cliente_bq%02d_%s", n + grupos - 5, nom)));
+            t += 28;
+        }
+        // las luces de noche (parte 8g): el fuego de los siete colores y los braseros, y las velas, candelabros, aranas, faroles
+        // y antorchas
+        int luz0 = 0;
+        for (int k = 0; k < com.darkcraft.bloques.CatalogoBloques.MATERIALES.length; k++)
+            if (com.darkcraft.bloques.CatalogoBloques.MATERIALES[k].id().equals("fuego")) luz0 = k;
+        final int kLuz = luz0;
+        final int nNoche = grupos + cercaIds.length + 1;
+        // (27 materiales de luces, 7 bloques cada uno: cinco capturas las cubren)
+        final double[] centros = {21.5, 63.5, 105.5, 147.5, 182.5};
+        atTicks(t, "Bloques 8g: de noche", m -> server(m, sp -> sp.serverLevel().setDayTime(18000)));
+        for (int i = 0; i < centros.length; i++) {
+            final double cx = centros[i];
+            final int n = nNoche + i;
+            atTicks(t, "Bloques 8g: las luces de noche, " + (i + 1), m -> server(m, sp -> sp.teleportTo(sp.serverLevel(),
+                    mx + kLuz * 7 + cx, my + 4.0, mz - 16.5, 0f, 12f)));
+            atTicks(t + 40, "captura: las luces de noche, " + (i + 1), m -> shot(m, String.format(java.util.Locale.ROOT,
+                    "cliente_bq%02d_luces_noche", n)));
+            t += 44;
+        }
+        atTicks(t, "Bloques 8g: de dia otra vez", m -> server(m, sp -> sp.serverLevel().setDayTime(6000)));
+        t += 4;
+        // los arboles de muestra (parte 8e): tres capturas desde el sur y una desde abajo
+        final double[][] vistasArboles = {{12.5, 7.0, -17.0, 0f, 14f}, {44.5, 7.0, -18.0, 0f, 14f}, {62.5, 6.0, -12.0, 0f, 12f},
+                {41.5, 1.6, -2.5, 45f, -40f}, {66.5, 5.0, -12.0, -47f, 25f}, {73.5, 1.0, -4.5, 0f, 5f}};
+        final String[] nombresArboles = {"arboles_1", "arboles_2", "arboles_3", "arboles_desde_abajo", "agua", "agua_dentro"};
+        for (int i = 0; i < vistasArboles.length; i++) {
+            final double[] v = vistasArboles[i];
+            final int n = grupos + cercaIds.length + 6 + i;
+            final String nom = nombresArboles[i];
+            atTicks(t, "Bloques 8e: " + nom, m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), arbolesX + v[0], my + v[1],
+                    mz + v[2], (float) v[3], (float) v[4])));
+            atTicks(t + 30, "captura: " + nom, m -> shot(m, String.format(java.util.Locale.ROOT, "cliente_bq%02d_%s", n, nom)));
+            t += 34;
+        }
+        atTicks(t, "Fin del muestrario", m -> {
+            m.options.hideGui = false;
+            server(m, sp -> {
+                sp.setInvisible(false);
+                sp.teleportTo(sp.serverLevel(), mx + 0.5, my + 1.0, mz - 8.5, 0f, 0f);
+            });
+        });
+        return t + 10;
+    }
+
+    private static int muestrario(ServerLevel lvl, int x0, int y0, int z0) {
+        int n = 0;
+        net.minecraft.world.level.block.state.BlockState suelo = com.darkcraft.bloques.Bloques.de("enlosado").defaultBlockState();
+        java.util.List<BlockPos> unir = new java.util.ArrayList<>();
+        com.darkcraft.bloques.CatalogoBloques.Material[] mats = com.darkcraft.bloques.CatalogoBloques.MATERIALES;
+        for (int i = 0; i < mats.length; i++) {
+          try {
+            String id = mats[i].id();
+            String f = mats[i].formas();
+            int x = x0 + i * 7;
+            for (int dx = -2; dx <= 5; dx++)
+                for (int dz = -4; dz <= 4; dz++) {
+                    lvl.setBlock(new BlockPos(x + dx, y0 - 1, z0 + dz), suelo, 2);
+                    n++;
+                }
+            net.minecraft.world.level.block.Block b = com.darkcraft.bloques.Bloques.de(id);
+            if (f.indexOf('X') >= 0) {
+                // una planta: un parche de 4 x 3 sobre hierba
+                net.minecraft.world.level.block.state.BlockState hierba = com.darkcraft.bloques.Bloques.de("hierba_verde").defaultBlockState();
+                for (int dx = 0; dx < 4; dx++)
+                    for (int dz = 0; dz < 3; dz++) {
+                        lvl.setBlock(new BlockPos(x + dx, y0 - 1, z0 + dz), hierba, 2);
+                        lvl.setBlock(new BlockPos(x + dx, y0, z0 + dz), b.defaultBlockState(), 2);
+                        n++;
+                    }
+                continue;
+            }
+            if (f.length() == 1 && "fsvcpalt".indexOf(f.charAt(0)) >= 0) {
+                n += luces(lvl, f, id, b, x, y0, z0);
+                continue;
+            }
+            if (f.length() == 1 && "dgnqwxyzSuF".indexOf(f.charAt(0)) >= 0) {
+                // la decoracion (parte 8i): estandartes y tapices colgados de un muro, la jaula de una viga y lo demas dos veces
+                if (f.equals("d") || f.equals("g")) {
+                    for (int dx = 0; dx < 4; dx++)
+                        for (int dy = 0; dy < 4; dy++) lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 2), bq("sillar_gris"), 2);
+                    net.minecraft.world.level.block.state.BlockState st = b.defaultBlockState().setValue(
+                            net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.NORTH);
+                    if (f.equals("d")) {
+                        lvl.setBlock(new BlockPos(x + 1, y0 + 3, z0 + 1), st, 2);
+                    } else {
+                        for (int dx = 1; dx < 3; dx++)
+                            for (int dy = 1; dy < 3; dy++) lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 1), st, 2);
+                    }
+                    n += 20;
+                } else if (f.equals("F")) {
+                    for (int dx = 0; dx < 4; dx++) lvl.setBlock(new BlockPos(x + dx, y0 + 3, z0 + 1), bq("sillar_gris"), 2);
+                    lvl.setBlock(new BlockPos(x + 1, y0 + 2, z0 + 1), b.defaultBlockState(), 2);
+                    n += 5;
+                } else {
+                    // (la telarana no tiene hacia donde mirar: las dos iguales)
+                    net.minecraft.world.level.block.state.BlockState st = b.defaultBlockState();
+                    lvl.setBlock(new BlockPos(x + 1, y0, z0 + 1), st, 2);
+                    lvl.setBlock(new BlockPos(x + 2, y0, z0 + 1), st.hasProperty(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)
+                            ? st.setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.EAST) : st, 2);
+                    n += 2;
+                }
+                continue;
+            }
+            if (f.length() == 1 && "mhbkoejir".indexOf(f.charAt(0)) >= 0) {
+                // los muebles (parte 8h): las pilas de una a cuatro, las estanterias en un muro de 4 x 2 y los demas tres veces
+                // (dos mirando al norte y uno al este)
+                if (f.equals("i")) {
+                    for (int k = 0; k < 4; k++)
+                        lvl.setBlock(new BlockPos(x + k, y0, z0 + 1), b.defaultBlockState().setValue(com.darkcraft.bloques.Pila.CUANTOS, k + 1), 2);
+                    n += 4;
+                } else if (f.equals("e")) {
+                    for (int dx = 0; dx < 4; dx++)
+                        for (int dy = 0; dy < 2; dy++) lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 2), b.defaultBlockState(), 2);
+                    n += 8;
+                } else {
+                    net.minecraft.world.level.block.state.BlockState st = b.defaultBlockState();
+                    lvl.setBlock(new BlockPos(x + 1, y0, z0 + 1), st, 2);
+                    lvl.setBlock(new BlockPos(x + 2, y0, z0 + 1), st, 2);
+                    lvl.setBlock(new BlockPos(x + 1, y0, z0 - 1), st.setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,
+                            net.minecraft.core.Direction.EAST), 2);
+                    n += 3;
+                }
+                continue;
+            }
+            if (f.length() == 1 && "478".indexOf(f.charAt(0)) >= 0) {
+                // lo vivo que no es un bloque entero (parte 8k): los cristales en el suelo, en un muro y colgando de una viga; el
+                // charco de sangre en el suelo; los jarrones, tres en fila y uno sobre un pedestal
+                if (f.equals("4")) {
+                    for (int dx = 0; dx < 4; dx++) {
+                        for (int dy = 0; dy < 3; dy++) lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 2), bq("sillar_gris"), 2);
+                        lvl.setBlock(new BlockPos(x + dx, y0 + 3, z0 + 1), bq("sillar_gris"), 2);
+                    }
+                    net.minecraft.world.level.block.state.properties.DirectionProperty hacia = net.minecraft.world.level.block.AmethystClusterBlock.FACING;
+                    lvl.setBlock(new BlockPos(x, y0, z0), b.defaultBlockState().setValue(hacia, net.minecraft.core.Direction.UP), 2);
+                    lvl.setBlock(new BlockPos(x + 2, y0, z0), b.defaultBlockState().setValue(hacia, net.minecraft.core.Direction.UP), 2);
+                    lvl.setBlock(new BlockPos(x + 1, y0 + 1, z0 + 1), b.defaultBlockState().setValue(hacia, net.minecraft.core.Direction.NORTH), 2);
+                    lvl.setBlock(new BlockPos(x + 3, y0 + 1, z0 + 1), b.defaultBlockState().setValue(hacia, net.minecraft.core.Direction.NORTH), 2);
+                    lvl.setBlock(new BlockPos(x + 2, y0 + 2, z0 + 1), b.defaultBlockState().setValue(hacia, net.minecraft.core.Direction.DOWN), 2);
+                    n += 5;
+                } else if (f.equals("7")) {
+                    int[][] ps = {{0, 0}, {1, 0}, {1, 1}, {2, 1}, {3, 0}, {0, 2}};
+                    for (int[] q : ps) lvl.setBlock(new BlockPos(x + q[0], y0, z0 + q[1]), b.defaultBlockState(), 2);
+                    n += ps.length;
+                } else {
+                    for (int dx = 1; dx < 4; dx++) lvl.setBlock(new BlockPos(x + dx, y0, z0 + 1), b.defaultBlockState(), 2);
+                    lvl.setBlock(new BlockPos(x, y0, z0 + 2), bq("sillar_gris"), 2);
+                    lvl.setBlock(new BlockPos(x, y0 + 1, z0 + 2), b.defaultBlockState(), 2);
+                    n += 5;
+                }
+                continue;
+            }
+            if (f.indexOf('W') >= 0) {
+                // vidrio: un muro de 4 x 3 y, delante, dos filas de paneles (se unen entre si)
+                for (int dx = 0; dx < 4; dx++)
+                    for (int dy = 0; dy < 3; dy++) {
+                        lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 2), b.defaultBlockState(), 2);
+                        n++;
+                    }
+                net.minecraft.world.level.block.Block panel = com.darkcraft.bloques.Bloques.de(id + "_panel");
+                if (panel != null)
+                    for (int dx = 0; dx < 4; dx++)
+                        for (int dy = 0; dy < 2; dy++) {
+                            BlockPos p = new BlockPos(x + dx, y0 + dy, z0);
+                            lvl.setBlock(p, panel.defaultBlockState(), 2);
+                            unir.add(p);
+                            n++;
+                        }
+                continue;
+            }
+            if (f.equals("I")) {
+                // una reja: cuatro de ancho y dos de alto, y un poste suelto
+                for (int dx = 0; dx < 4; dx++)
+                    for (int dy = 0; dy < 2; dy++) {
+                        BlockPos p = new BlockPos(x + dx, y0 + dy, z0 + 1);
+                        lvl.setBlock(p, b.defaultBlockState(), 2);
+                        unir.add(p);
+                        n++;
+                    }
+                lvl.setBlock(new BlockPos(x + 1, y0, z0 - 1), b.defaultBlockState(), 2);
+                n++;
+                continue;
+            }
+            if (f.equals("Z")) {
+                // cadenas: dos colgando de una viga y una tendida entre dos postes
+                for (int dx = 0; dx < 4; dx++) lvl.setBlock(new BlockPos(x + dx, y0 + 3, z0 + 1), suelo, 2);
+                for (int k = 0; k < 3; k++) lvl.setBlock(new BlockPos(x + 1, y0 + 2 - k, z0 + 1), b.defaultBlockState(), 2);
+                for (int k = 0; k < 2; k++) lvl.setBlock(new BlockPos(x + 2, y0 + 2 - k, z0 + 1), b.defaultBlockState(), 2);
+                lvl.setBlock(new BlockPos(x, y0, z0 - 1), suelo, 2);
+                lvl.setBlock(new BlockPos(x + 3, y0, z0 - 1), suelo, 2);
+                net.minecraft.world.level.block.state.BlockState tendida = b.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X);
+                lvl.setBlock(new BlockPos(x + 1, y0, z0 - 1), tendida, 2);
+                lvl.setBlock(new BlockPos(x + 2, y0, z0 - 1), tendida, 2);
+                n += 7;
+                continue;
+            }
+            if (f.equals("K")) {
+                // racimos de hojas: una fila de cuatro y dos encima
+                for (int dx = 0; dx < 4; dx++) {
+                    lvl.setBlock(new BlockPos(x + dx, y0, z0 + 1), b.defaultBlockState(), 2);
+                    n++;
+                }
+                lvl.setBlock(new BlockPos(x + 1, y0 + 1, z0 + 1), b.defaultBlockState(), 2);
+                lvl.setBlock(new BlockPos(x + 2, y0 + 1, z0 + 2), b.defaultBlockState(), 2);
+                n += 2;
+                continue;
+            }
+            if (f.equals("R") || f.equals("Q") || f.equals("U")) {
+                // una rama: de pie (se une al suelo), un codo, dos brazos y un trozo de lado
+                BlockPos[] ps = {new BlockPos(x + 1, y0, z0 + 1), new BlockPos(x + 1, y0 + 1, z0 + 1), new BlockPos(x + 1, y0 + 2, z0 + 1),
+                        new BlockPos(x + 2, y0 + 2, z0 + 1), new BlockPos(x + 3, y0 + 2, z0 + 1), new BlockPos(x + 3, y0 + 3, z0 + 1),
+                        new BlockPos(x + 1, y0 + 2, z0), new BlockPos(x, y0 + 1, z0 + 1), new BlockPos(x + 3, y0, z0 - 1)};
+                for (BlockPos p : ps) lvl.setBlock(p, b.defaultBlockState(), 2);
+                for (BlockPos p : ps) lvl.setBlock(p, ((com.darkcraft.bloques.Rama) b).unida(lvl, p), 2);
+                n += ps.length;
+                continue;
+            }
+            if (f.indexOf('O') >= 0) {
+                // hojas: un monton de 4 x 3 x 2
+                for (int dx = 0; dx < 4; dx++)
+                    for (int dy = 0; dy < 3; dy++)
+                        for (int dz = 1; dz < 3; dz++) {
+                            if (dy == 2 && (dx == 0 || dx == 3)) continue;
+                            lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + dz), b.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 2);
+                            n++;
+                        }
+                continue;
+            }
+            if (f.indexOf('G') >= 0) {
+                // lo que cuelga: de una viga de enlosado, de uno a tres de largo
+                int[] largos = {1, 3, 2, 3};
+                for (int dx = 0; dx < 4; dx++) {
+                    lvl.setBlock(new BlockPos(x + dx, y0 + 3, z0 + 1), suelo, 2);
+                    for (int k = 0; k < largos[dx]; k++) {
+                        lvl.setBlock(new BlockPos(x + dx, y0 + 2 - k, z0 + 1), b.defaultBlockState()
+                                .setValue(com.darkcraft.bloques.Colgante.PUNTA, k == largos[dx] - 1), 2);
+                        n++;
+                    }
+                }
+                continue;
+            }
+            if (f.indexOf('Y') >= 0) {
+                // una liana: por la cara de delante de un muro de sillar (con huecos)
+                net.minecraft.world.level.block.state.BlockState muro = com.darkcraft.bloques.Bloques.de("sillar_gris").defaultBlockState();
+                for (int dx = 0; dx < 4; dx++)
+                    for (int dy = 0; dy < 4; dy++) {
+                        lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 2), muro, 2);
+                        if ((dx == 0 && dy == 3) || (dx == 3 && dy >= 2)) continue;
+                        lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 1), b.defaultBlockState()
+                                .setValue(net.minecraft.world.level.block.VineBlock.SOUTH, true), 2);
+                        n++;
+                    }
+                continue;
+            }
+            if (f.indexOf('A') >= 0) {
+                // hojarasca: sobre tierra, 4 x 3
+                net.minecraft.world.level.block.state.BlockState tierra = com.darkcraft.bloques.Bloques.de("tierra").defaultBlockState();
+                for (int dx = 0; dx < 4; dx++)
+                    for (int dz = 0; dz < 3; dz++) {
+                        lvl.setBlock(new BlockPos(x + dx, y0 - 1, z0 + dz), tierra, 2);
+                        lvl.setBlock(new BlockPos(x + dx, y0, z0 + dz), b.defaultBlockState(), 2);
+                        n++;
+                    }
+                continue;
+            }
+            if (f.indexOf('N') >= 0) {
+                // las ocho alturas de la capa de nieve
+                for (int k = 0; k < 8; k++) {
+                    lvl.setBlock(new BlockPos(x + k % 4, y0, z0 + k / 4), b.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, k + 1), 2);
+                    n++;
+                }
+                continue;
+            }
+            if (f.equals("BL")) {
+                // un suelo: tambien de suelo delante del muro (asi se ve la cara de arriba)
+                for (int dx = -1; dx <= 4; dx++)
+                    for (int dz = -3; dz <= 1; dz++)
+                        lvl.setBlock(new BlockPos(x + dx, y0 - 1, z0 + dz), b.defaultBlockState(), 2);
+            }
+            if (f.indexOf('C') >= 0) {
+                for (int y = 0; y < 4; y++)
+                    lvl.setBlock(new BlockPos(x + 1, y0 + y, z0 + 2), b.defaultBlockState(), 2);
+                net.minecraft.world.level.block.state.BlockState tumbada = b.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X);
+                lvl.setBlock(new BlockPos(x + 2, y0, z0), tumbada, 2);
+                lvl.setBlock(new BlockPos(x + 3, y0, z0), tumbada, 2);
+                n += 6;
+                continue;
+            }
+            for (int dx = 0; dx < 4; dx++)
+                for (int dy = 0; dy < 4; dy++) {
+                    lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 2), b.defaultBlockState(), 2);
+                    n++;
+                }
+            net.minecraft.world.level.block.Block e = com.darkcraft.bloques.Bloques.de(id + "_escalera");
+            net.minecraft.world.level.block.Block l = com.darkcraft.bloques.Bloques.de(id + "_losa");
+            net.minecraft.world.level.block.Block w = com.darkcraft.bloques.Bloques.de(id + "_muro");
+            net.minecraft.world.level.block.Block v = com.darkcraft.bloques.Bloques.de(id + "_valla");
+            net.minecraft.world.level.block.Block c = com.darkcraft.bloques.Bloques.de(id + "_cancela");
+            net.minecraft.world.level.block.Block d = com.darkcraft.bloques.Bloques.de(id + "_puerta");
+            net.minecraft.world.level.block.Block t = com.darkcraft.bloques.Bloques.de(id + "_trampilla");
+            if (e != null) {
+                net.minecraft.world.level.block.state.BlockState st = e.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.SOUTH);
+                lvl.setBlock(new BlockPos(x, y0, z0), st, 2);
+                lvl.setBlock(new BlockPos(x + 1, y0, z0), st, 2);
+                lvl.setBlock(new BlockPos(x, y0, z0 + 1), b.defaultBlockState(), 2);
+                lvl.setBlock(new BlockPos(x + 1, y0, z0 + 1), b.defaultBlockState(), 2);
+                lvl.setBlock(new BlockPos(x, y0 + 1, z0 + 1), st, 2);
+                lvl.setBlock(new BlockPos(x + 1, y0 + 1, z0 + 1), st.setValue(net.minecraft.world.level.block.StairBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.Half.TOP), 2);
+                n += 6;
+            }
+            if (l != null) {
+                lvl.setBlock(new BlockPos(x + 2, y0, z0), l.defaultBlockState(), 2);
+                lvl.setBlock(new BlockPos(x + 2, y0 + 2, z0 + 1), l.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE,
+                        net.minecraft.world.level.block.state.properties.SlabType.TOP), 2);
+                n += 2;
+            }
+            net.minecraft.world.level.block.Block poste = w != null ? w : v;
+            if (poste != null) {
+                for (BlockPos p : new BlockPos[]{new BlockPos(x + 3, y0, z0), new BlockPos(x + 3, y0 + 1, z0), new BlockPos(x + 3, y0, z0 + 1)}) {
+                    lvl.setBlock(p, poste.defaultBlockState(), 2);
+                    unir.add(p);
+                    n++;
+                }
+            }
+            if (v != null) {
+                // una valla delante con su cancela en medio
+                for (int dx = 0; dx < 4; dx++) {
+                    BlockPos p = new BlockPos(x + dx, y0, z0 - 2);
+                    if (dx == 1 && c != null)
+                        lvl.setBlock(p, c.defaultBlockState().setValue(net.minecraft.world.level.block.FenceGateBlock.FACING,
+                                net.minecraft.core.Direction.NORTH), 2);
+                    else
+                        lvl.setBlock(p, v.defaultBlockState(), 2);
+                    unir.add(p);
+                    n++;
+                }
+            }
+            if (d != null) {
+                net.minecraft.world.level.block.state.BlockState abajo = d.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH)
+                        .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
+                lvl.setBlock(new BlockPos(x + 2, y0 + 1, z0 + 2), abajo, 2);
+                lvl.setBlock(new BlockPos(x + 2, y0 + 2, z0 + 2), abajo.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+                n += 2;
+            }
+            if (t != null) {
+                // una cerrada en el suelo y otra abierta en el muro, como un postigo
+                lvl.setBlock(new BlockPos(x + 3, y0, z0 - 1), t.defaultBlockState(), 2);
+                lvl.setBlock(new BlockPos(x + 3, y0 + 2, z0 + 1), t.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.TrapDoorBlock.FACING, net.minecraft.core.Direction.NORTH)
+                        .setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true), 2);
+                n += 2;
+            }
+                  } catch (Throwable t) {
+            log("  muestrario: ERROR en " + mats[i].id() + ": " + t);
+          }
+        }
+        // los muros y las vallas se unen a lo que tienen al lado (como al ponerlos a mano)
+        for (BlockPos p : unir)
+            lvl.setBlock(p, net.minecraft.world.level.block.Block.updateFromNeighbourShapes(lvl.getBlockState(p), lvl, p), 2);
+        arbolesX = x0 + mats.length * 7 + 8;
+        n += arbolesMuestra(lvl, arbolesX, y0, z0);
+        return n;
+    }
+
+    /** Las luces de la parte 8g en el muestrario: el fuego en el suelo, braseros, velas de una a cuatro, candelabros, apliques
+     *  en un muro, aranas colgadas de una viga (una de una cadena), faroles de pie y colgados y antorchas de pie y de pared. */
+    private static int luces(ServerLevel lvl, String f, String id, net.minecraft.world.level.block.Block b, int x, int y0, int z0) {
+        int n = 0;
+        net.minecraft.world.level.block.state.BlockState sillar = bq("sillar_gris");
+        java.util.function.BiConsumer<BlockPos, net.minecraft.world.level.block.state.BlockState> poner = (p, st) -> lvl.setBlock(p, st, 2);
+        switch (f) {
+            case "f" -> {
+                for (int dx = 0; dx < 3; dx++) poner.accept(new BlockPos(x + dx, y0, z0 + 1), b.defaultBlockState());
+                n += 3;
+            }
+            case "s" -> {
+                poner.accept(new BlockPos(x + 1, y0, z0 + 1), b.defaultBlockState());
+                poner.accept(new BlockPos(x + 3, y0, z0), b.defaultBlockState());
+                n += 2;
+            }
+            case "v" -> {
+                for (int k = 0; k < 4; k++)
+                    poner.accept(new BlockPos(x + k, y0, z0 + 1), b.defaultBlockState().setValue(com.darkcraft.bloques.Vela.VELAS, k + 1));
+                n += 4;
+            }
+            case "c" -> {
+                poner.accept(new BlockPos(x + 1, y0, z0 + 1), b.defaultBlockState());
+                poner.accept(new BlockPos(x + 3, y0, z0), b.defaultBlockState().setValue(
+                        net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.EAST));
+                n += 2;
+            }
+            case "p", "t" -> {
+                for (int dx = 0; dx < 4; dx++)
+                    for (int dy = 0; dy < 3; dy++) poner.accept(new BlockPos(x + dx, y0 + dy, z0 + 2), sillar);
+                if (f.equals("p")) {
+                    net.minecraft.world.level.block.state.BlockState ap = b.defaultBlockState().setValue(
+                            net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.NORTH);
+                    poner.accept(new BlockPos(x + 1, y0 + 1, z0 + 1), ap);
+                    poner.accept(new BlockPos(x + 2, y0 + 2, z0 + 1), ap);
+                } else {
+                    poner.accept(new BlockPos(x + 1, y0, z0 + 1), b.defaultBlockState());
+                    poner.accept(new BlockPos(x + 2, y0 + 1, z0 + 1), com.darkcraft.bloques.Bloques.de(id + "_pared").defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, net.minecraft.core.Direction.NORTH));
+                }
+                n += 14;
+            }
+            case "a", "l" -> {
+                for (int dx = 0; dx < 4; dx++) poner.accept(new BlockPos(x + dx, y0 + 3, z0 + 1), sillar);
+                if (f.equals("a")) {
+                    poner.accept(new BlockPos(x + 1, y0 + 2, z0 + 1), b.defaultBlockState());
+                    poner.accept(new BlockPos(x + 3, y0 + 2, z0 + 1), bq("cadena_hierro"));
+                    poner.accept(new BlockPos(x + 3, y0 + 1, z0 + 1), b.defaultBlockState());
+                } else {
+                    poner.accept(new BlockPos(x + 1, y0, z0 + 1), b.defaultBlockState());
+                    poner.accept(new BlockPos(x + 2, y0 + 2, z0 + 1), b.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+                }
+                n += 7;
+            }
+            default -> {
+            }
+        }
+        return n;
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState bq(String id) {
+        return com.darkcraft.bloques.Bloques.de(id).defaultBlockState();
+    }
+
+    /** Seis arboles pequenos hechos a mano con las piezas de la parte 8e, sobre un prado: roble (con liana y hojarasca),
+     *  fresno palido, pino negro (nevado arriba, con pinocha), cipres musgoso (tronco de 2 x 2 de corteza, raices de
+     *  escaleras, ramas, musgo y barba que cuelgan), sanguino y uno muerto. */
+    private static int arbolesMuestra(ServerLevel lvl, int x0, int y0, int z0) {
+        int n = 0;
+        net.minecraft.world.level.block.state.BlockState hierba = bq("hierba_verde");
+        for (int dx = -6; dx <= 78; dx++)
+            for (int dz = -8; dz <= 10; dz++) {
+                lvl.setBlock(new BlockPos(x0 + dx, y0 - 1, z0 + dz), hierba, 2);
+                for (int dy = 0; dy < 16; dy++) lvl.setBlock(new BlockPos(x0 + dx, y0 + dy, z0 + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+        java.util.List<BlockPos> ramas = new java.util.ArrayList<>();
+        // 1) roble
+        n += redondo(lvl, x0, y0, z0 + 2, "roble", 6, 3, ramas);
+        for (int dy = 0; dy < 3; dy++)
+            lvl.setBlock(new BlockPos(x0, y0 + dy, z0 + 1), bq("liana").setValue(net.minecraft.world.level.block.VineBlock.SOUTH, true), 2);
+        n += alfombra(lvl, x0, y0, z0 + 2, "hojarasca_roble", 4);
+        // 2) fresno palido
+        n += redondo(lvl, x0 + 12, y0, z0 + 2, "ceniza", 7, 3, ramas);
+        n += alfombra(lvl, x0 + 12, y0, z0 + 2, "hojarasca_ceniza", 3);
+        // 3) pino negro
+        int xp = x0 + 24, zp = z0 + 2;
+        for (int dy = 0; dy < 10; dy++) lvl.setBlock(new BlockPos(xp, y0 + dy, zp), bq("tronco_pino"), 2);
+        int[] radios = {0, 0, 0, 3, 3, 2, 3, 2, 2, 1, 1, 0};
+        for (int dy = 3; dy < radios.length; dy++) {
+            int r = radios[dy];
+            for (int dx = -r; dx <= r; dx++)
+                for (int dz = -r; dz <= r; dz++) {
+                    if (dx * dx + dz * dz > r * r + r) continue;
+                    BlockPos p = new BlockPos(xp + dx, y0 + dy, zp + dz);
+                    if (!lvl.getBlockState(p).isAir()) continue;
+                    lvl.setBlock(p, bq("hojas_pino"), 2);
+                    n++;
+                }
+        }
+        lvl.setBlock(new BlockPos(xp, y0 + radios.length, zp), bq("hojas_pino"), 2);
+        // racimos de agujas en las puntas de cada piso
+        for (int dy = 3; dy < radios.length; dy++) {
+            int r = radios[dy] + 1;
+            if (r < 2) continue;
+            for (net.minecraft.core.Direction d : new net.minecraft.core.Direction[]{net.minecraft.core.Direction.NORTH,
+                    net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.WEST}) {
+                BlockPos p = new BlockPos(xp, y0 + dy, zp).relative(d, r);
+                if (lvl.getBlockState(p).isAir()) {
+                    lvl.setBlock(p, bq("racimo_pino"), 2);
+                    n++;
+                }
+            }
+        }
+        // la nieve en lo de arriba de cada columna de agujas
+        for (int dx = -3; dx <= 3; dx++)
+            for (int dz = -3; dz <= 3; dz++)
+                for (int dy = radios.length + 1; dy >= 3; dy--) {
+                    BlockPos p = new BlockPos(xp + dx, y0 + dy, zp + dz);
+                    if (lvl.getBlockState(p).is(com.darkcraft.bloques.Bloques.de("hojas_pino"))) {
+                        lvl.setBlock(p, bq("hojas_pino_nevado"), 2);
+                        break;
+                    }
+                }
+        n += alfombra(lvl, xp, y0, zp, "pinocha", 4);
+        // 4) cipres musgoso: tronco de 2 x 2, raices, ramas, copa ancha y lo que cuelga
+        int xc = x0 + 37, zc = z0 + 1;
+        for (int dy = 0; dy < 8; dy++)
+            for (int a = 0; a < 2; a++)
+                for (int b = 0; b < 2; b++) lvl.setBlock(new BlockPos(xc + a, y0 + dy, zc + b), bq("corteza_pantano"), 2);
+        net.minecraft.world.level.block.state.BlockState raiz = bq("corteza_pantano_escalera");
+        for (int a = 0; a < 2; a++) {
+            lvl.setBlock(new BlockPos(xc + a, y0, zc - 1), raiz.setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.SOUTH), 2);
+            lvl.setBlock(new BlockPos(xc + a, y0, zc + 2), raiz.setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.NORTH), 2);
+            lvl.setBlock(new BlockPos(xc - 1, y0, zc + a), raiz.setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.EAST), 2);
+            lvl.setBlock(new BlockPos(xc + 2, y0, zc + a), raiz.setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.WEST), 2);
+        }
+        lvl.setBlock(new BlockPos(xc - 2, y0, zc), bq("corteza_pantano_losa"), 2);
+        lvl.setBlock(new BlockPos(xc + 3, y0, zc + 1), bq("corteza_pantano_losa"), 2);
+        for (int k = 1; k <= 3; k++) {
+            lvl.setBlock(new BlockPos(xc - k, y0 + 6, zc), bq("tronco_pantano").setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X), 2);
+            BlockPos r = new BlockPos(xc + 1 + k, y0 + 5 + (k > 1 ? 1 : 0), zc + 1);
+            lvl.setBlock(r, bq("rama_pantano"), 2);
+            ramas.add(r);
+        }
+        for (int dx = -5; dx <= 6; dx++)
+            for (int dz = -4; dz <= 5; dz++)
+                for (int dy = 7; dy <= 10; dy++) {
+                    double ex = (dx - 0.5) / 5.5, ez = (dz - 0.5) / 4.6, ey = (dy - 8.6) / 1.9;
+                    if (ex * ex + ez * ez + ey * ey > 1.0) continue;
+                    BlockPos p = new BlockPos(xc + dx, y0 + dy, zc + dz);
+                    if (!lvl.getBlockState(p).isAir()) continue;
+                    lvl.setBlock(p, bq("hojas_pantano"), 2);
+                    n++;
+                }
+        int[][] cuelgan = {{-4, 0, 3}, {-2, -3, 4}, {3, -2, 2}, {5, 2, 3}, {0, 4, 4}, {-3, 3, 2}, {4, -1, 3}, {2, 4, 2}};
+        for (int i = 0; i < cuelgan.length; i++) {
+            int cx = xc + cuelgan[i][0], cz = zc + cuelgan[i][1];
+            int arriba = y0 + 10;
+            while (arriba > y0 + 6 && lvl.getBlockState(new BlockPos(cx, arriba, cz)).isAir()) arriba--;
+            for (int k = 1; k <= cuelgan[i][2]; k++) {
+                BlockPos p = new BlockPos(cx, arriba - k, cz);
+                if (!lvl.getBlockState(p).isAir()) break;
+                lvl.setBlock(p, bq(i % 3 == 2 ? "barba_gris" : "musgo_colgante").setValue(com.darkcraft.bloques.Colgante.PUNTA, k == cuelgan[i][2]), 2);
+                n++;
+            }
+        }
+        for (int dy = 1; dy < 5; dy++)
+            lvl.setBlock(new BlockPos(xc, y0 + dy, zc - 1), bq("liana").setValue(net.minecraft.world.level.block.VineBlock.SOUTH, true), 2);
+        // 5) sanguino
+        n += redondo(lvl, x0 + 52, y0, z0 + 2, "sangre", 5, 3, ramas);
+        n += alfombra(lvl, x0 + 52, y0, z0 + 2, "hojarasca_sangre", 3);
+        // 6) muerto: tronco y ramas en zigzag, sin hojas
+        int xm = x0 + 64, zm = z0 + 2;
+        for (int dy = 0; dy < 7; dy++) lvl.setBlock(new BlockPos(xm, y0 + dy, zm), bq("tronco_muerto"), 2);
+        // {dx, dy, dz, grueso: 0 ramita, 1 rama, 2 gruesa}
+        int[][] rm = {{1, 3, 0, 2}, {2, 3, 0, 1}, {2, 4, 0, 1}, {3, 5, 0, 0}, {3, 6, 0, 0}, {-1, 5, 0, 2}, {-2, 5, 0, 1}, {-2, 6, 0, 1},
+                {-3, 7, 0, 0}, {-3, 8, 0, 0}, {0, 7, 0, 1}, {0, 8, 0, 1}, {1, 8, 0, 0}, {1, 9, 0, 0}, {0, 4, -1, 1}, {0, 4, -2, 1},
+                {0, 5, -2, 0}, {0, 6, -2, 0}, {0, 6, 1, 1}, {0, 6, 2, 0}, {0, 7, 2, 0}};
+        String[] gruesos = {"ramita_muerto", "rama_muerto", "rama_gruesa_muerto"};
+        for (int[] r : rm) {
+            BlockPos p = new BlockPos(xm + r[0], y0 + r[1], zm + r[2]);
+            lvl.setBlock(p, bq(gruesos[r[3]]), 2);
+            ramas.add(p);
+        }
+        for (BlockPos p : ramas) {
+            com.darkcraft.bloques.Rama rama = (com.darkcraft.bloques.Rama) lvl.getBlockState(p).getBlock();
+            lvl.setBlock(p, rama.unida(lvl, p), 2);
+            n++;
+        }
+        // 7) el agua (parte 8j): un estanque de 3 de hondo con su borde de sillar y una cascada que cae de una columna
+        int ax = x0 + 70, az = z0 - 7;
+        net.minecraft.world.level.block.state.BlockState sillar = bq("sillar_gris");
+        for (int dx = 0; dx < 8; dx++)
+            for (int dz = 0; dz < 6; dz++)
+                for (int dy = 0; dy < 3; dy++) {
+                    boolean borde = dx == 0 || dx == 7 || dz == 0 || dz == 5;
+                    lvl.setBlock(new BlockPos(ax + dx, y0 + dy, az + dz), borde ? sillar : net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+                    n++;
+                }
+        // una columna dentro del estanque con la fuente de la cascada arriba (con la bandera 3: el agua corre y cae al
+        // estanque por los cuatro lados)
+        for (int dy = 0; dy < 6; dy++) lvl.setBlock(new BlockPos(ax + 5, y0 + dy, az + 2), sillar, 2);
+        lvl.setBlock(new BlockPos(ax + 5, y0 + 6, az + 2), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 3);
+        return n;
+    }
+
+    /** Un arbol de copa redonda de una especie (tronco, cuatro ramas en cruz y la copa con huecos al azar fijo). */
+    private static int redondo(ServerLevel lvl, int x, int y0, int z, String sp, int alto, int r, java.util.List<BlockPos> ramas) {
+        int n = 0;
+        for (int dy = 0; dy < alto; dy++) lvl.setBlock(new BlockPos(x, y0 + dy, z), bq("tronco_" + sp), 2);
+        net.minecraft.core.Direction[] lados = {net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.WEST};
+        for (int i = 0; i < 4; i++) {
+            BlockPos a = new BlockPos(x, y0 + alto - 2 + (i % 2), z).relative(lados[i]);
+            BlockPos b = a.relative(lados[i]).above();
+            lvl.setBlock(a, bq("rama_gruesa_" + sp), 2);
+            lvl.setBlock(a.above(), bq("rama_" + sp), 2);
+            lvl.setBlock(b, bq("ramita_" + sp), 2);
+            ramas.add(a);
+            ramas.add(a.above());
+            ramas.add(b);
+        }
+        int cy = y0 + alto + 1;
+        for (int dx = -r - 2; dx <= r + 2; dx++)
+            for (int dz = -r - 2; dz <= r + 2; dz++)
+                for (int dy = -r - 1; dy <= r + 1; dy++) {
+                    double d = (dx * dx + dz * dz) / (double) ((r + 0.7) * (r + 0.7)) + dy * dy / (double) (r * r);
+                    BlockPos p = new BlockPos(x + dx, cy + dy, z + dz);
+                    if (!lvl.getBlockState(p).isAir()) continue;
+                    if (d <= 1.0 && !(d > 0.7 && Math.floorMod(dx * 31 + dz * 17 + dy * 13, 7) == 0)) {
+                        lvl.setBlock(p, bq("hojas_" + sp), 2);
+                        n++;
+                    } else if (d <= 1.45 && dy > -r && Math.floorMod(dx * 13 + dz * 29 + dy * 7, 3) == 0) {
+                        // el borde de la copa, con racimos (no un cubo)
+                        lvl.setBlock(p, bq("racimo_" + sp), 2);
+                        n++;
+                    }
+                }
+        return n;
+    }
+
+    /** Hojarasca alrededor de un tronco (no en todos los sitios). */
+    private static int alfombra(ServerLevel lvl, int x, int y0, int z, String id, int r) {
+        int n = 0;
+        for (int dx = -r; dx <= r; dx++)
+            for (int dz = -r; dz <= r; dz++) {
+                if (dx * dx + dz * dz > r * r || Math.floorMod(dx * 7 + dz * 11, 5) == 0) continue;
+                BlockPos p = new BlockPos(x + dx, y0, z + dz);
+                if (!lvl.getBlockState(p).isAir()) continue;
+                lvl.setBlock(p, bq(id), 2);
+                n++;
+            }
+        return n;
+    }
+
+    /** En el cliente: cuantos estados de los bloques nuevos no tienen modelo, cuantos objetos no lo tienen y cuantas texturas
+     *  no miden 64 x 64 (deberian ser cero las tres cosas). */
+    private static String modelosBloques(Minecraft m) {
+        net.minecraft.client.renderer.block.BlockModelShaper forma = m.getModelManager().getBlockModelShaper();
+        net.minecraft.client.resources.model.BakedModel falta = m.getModelManager().getMissingModel();
+        int estados = 0, sinModelo = 0, objetos = 0, objSinModelo = 0, de64 = 0, otras = 0;
+        java.util.List<String> malos = new java.util.ArrayList<>();
+        for (String id : com.darkcraft.bloques.Bloques.ids()) {
+            net.minecraft.world.level.block.Block b = com.darkcraft.bloques.Bloques.de(id);
+            for (net.minecraft.world.level.block.state.BlockState st : b.getStateDefinition().getPossibleStates()) {
+                estados++;
+                if (forma.getBlockModel(st) == falta) {
+                    sinModelo++;
+                    if (malos.size() < 6) malos.add(st.toString());
+                }
+            }
+            objetos++;
+            if (m.getItemRenderer().getItemModelShaper().getItemModel(b.asItem()) == falta) {
+                objSinModelo++;
+                if (malos.size() < 6) malos.add("objeto " + id);
+            }
+            net.minecraft.client.renderer.texture.SpriteContents c = forma.getParticleIcon(b.defaultBlockState()).contents();
+            if (c.width() == 64 && c.height() == 64) de64++;
+            else {
+                otras++;
+                if (malos.size() < 6) malos.add(id + " " + c.width() + "x" + c.height());
+            }
+        }
+        return estados + " estados, " + sinModelo + " sin modelo; " + objetos + " objetos, " + objSinModelo + " sin modelo; texturas de 64x64 "
+                + de64 + ", de otro tamano " + otras + (malos.isEmpty() ? "" : " | " + malos);
+    }
+
+}
