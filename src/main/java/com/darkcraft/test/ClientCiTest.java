@@ -499,6 +499,9 @@ public final class ClientCiTest {
             new VistaL("arbol_lejos_noche", -4000, 4000, 40, 600, -1800, -9f, 18000),
             new VistaL("arbol_rayos_bosque", 300, 9500, 2, 600, -1800, -14f, 3000),
             new VistaL("arbol_desde_escarcha", 7700, -8120, 20, 600, -1800, -6f, 18000),
+            new VistaL("ecos_manana", -4700, 2300, 70, -4700, 2900, 10f, 23700),
+            new VistaL("ecos_mediodia", -4700, 2300, 70, -4700, 2900, 10f, 6000),
+            new VistaL("vael_suelo", 3700, -1500, 0.2, 3900, -1300, 4f, 6000),
     };
 
     /** Lleva al jugador (invisible y volando) a un sitio, mirando hacia (mx, mz) y bajando la vista {@code abajo}. */
