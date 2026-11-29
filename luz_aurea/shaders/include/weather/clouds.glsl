@@ -170,7 +170,7 @@ CloudsParameters get_clouds_parameters(Weather weather) {
             );
     params.l0_extinction_coeff *= 1.0 - 0.5 * params.l0_cumulus_stratus_blend;
     // Luz Aurea: cubierto, mas espesas (las bases mas oscuras, de tormenta)
-    params.l0_extinction_coeff *= 1.0 + 0.9 * velo_cubierto();
+    params.l0_extinction_coeff *= 1.0 + 0.1 * velo_cubierto();
     params.l0_scattering_coeff
         = params.l0_extinction_coeff * mix(1.00, 0.66, rainStrength);
 

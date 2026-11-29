@@ -108,18 +108,18 @@ Estilo velo_estilo(int i) {
         e.horizonte_noche = vec3(0.22, 0.16, 0.30);
         e.sol = vec3(0.80, 0.84, 1.00);
         e.luna = vec3(0.78, 0.70, 1.12);
-        e.brillo_sol = 0.55;
+        e.brillo_sol = 0.85;
         e.brillo_luna = 0.8;
         e.noche = 0.0;
         e.ocaso = 0.0;
         e.estrellas = 0.4;
         e.fuerza = 1.0;
-        e.brillo_dia = 0.55;
+        e.brillo_dia = 0.85;
         e.brillo_noche = 0.9;
         e.halo_fuerza = 0.12;
         e.nubes = 1.0;
         e.nubes_color = vec3(0.42, 0.38, 0.52);
-        e.nubes_oscuro = 0.55;
+        e.nubes_oscuro = 1.0;
         e.cubierto = 1.0;
         e.estrellas_dia = 0.45;
         e.luna_dia = 1.0;
@@ -285,18 +285,18 @@ Estilo velo_estilo(int i) {
         e.horizonte_noche = vec3(0.16, 0.17, 0.28);
         e.sol = vec3(0.80, 0.85, 1.00);
         e.luna = vec3(0.86, 0.90, 1.05);
-        e.brillo_sol = 0.55;
+        e.brillo_sol = 0.85;
         e.brillo_luna = 1.1;
         e.noche = 0.0;
         e.ocaso = 0.0;
         e.estrellas = 0.4;
         e.fuerza = 0.9;
-        e.brillo_dia = 0.55;
+        e.brillo_dia = 0.85;
         e.brillo_noche = 0.9;
         e.halo_fuerza = 0.12;
         e.nubes = 1.0;
         e.nubes_color = vec3(0.42, 0.39, 0.52);
-        e.nubes_oscuro = 0.55;
+        e.nubes_oscuro = 1.0;
         e.cubierto = 1.0;
         e.estrellas_dia = 0.45;
         e.luna_dia = 1.0;
@@ -516,6 +516,9 @@ vec3 velo_nubes(vec3 nubes, float t, vec3 ray_dir, vec3 sun_dir, vec3 atmosfera)
     color = mix(color, frio, 0.7);
 #endif
     float oscuro = (e.nubes_oscuro / max(w, 1e-3)) * (1.0 + 0.35 * cerca_sol);
+#if defined PROGRAM_DEFERRED0
+    oscuro *= 1.3; // con todo cubierto, casi toda la luz del suelo es la de las nubes: algo mas clara que como se ven
+#endif
     return mix(nubes, color * L * oscuro, w) + rayo;
 }
 
