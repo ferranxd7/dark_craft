@@ -168,3 +168,36 @@ cada region. Lo siguiente, por partes: la vegetacion de cada region (con las pie
 aureo, las Simas (cuevas y rios bajo tierra), los cielos (capas 2 y 3), las cascadas de verdad y la lejania (Distant
 Horizons con un generador propio para ver de lejos).
 
+
+## Antes de la fase 3: arreglar el mapa y los cielos propios (29-11-2026, 36 preguntas)
+
+Lo que pidio: menos arboles en Hondaraiz y Vael ("no los elimines todos pero quita unos cuantos"); la cienaga sin agua, "como
+un toque de charco que parece como que andas por el agua pero no es asi" (el rio, igual); y un motor de shaders propio (Oculus
+cambiado y con otro nombre, del mod) con un shader propio (de base ComplementaryUnbound) y cielos como los de Elden Ring en
+cada region, "lo mas parecido posible" a sus cuatro imagenes (cielo violeta de tormenta con luz dorada; dorado y verde con
+rayos de luz del arbol; el remolino rojo de Caelid; noche azul nevada con estrellas).
+**Complementary no se puede cambiar** (su licencia 1.8 no deja modificarlo dentro de un modpack ni contar codigo que no sea
+escrito por personas): se le dijo y eligio **partir de Photon** (licencia que deja hacer versiones cambiadas, fuera de
+Modrinth y CurseForge y sin cobrar). Oculus es LGPL-3.0: se puede cambiar si el codigo sigue publico.
+
+Las respuestas (en blanco = lo decido yo):
+1. Hondaraiz: **la mitad** de arboles. 2. Robles gigantes: **quitar algunos**. 3. Vael: **la mitad**. 4. **Claros pequenos**.
+5. Cienaga: **lamina de agua** (agua finisima sobre el barro: parece agua, se anda como suelo). 6. **Casi todo** el suelo.
+7. **No frena**. 8. **Chapoteo y salpicaduras** al andar. 9. **La lluvia hace anillos** en los charcos. 10. Nenufares **solo en
+el rio y los lagos**. 11. **Niebla baja espesa**. 12. **Charcos en todas las regiones cuando llueve**.
+13. Shader: **partir de Photon**. 14. El motor se llama **Velo**. 15. El shader, **Luz Aurea**. 16. Cambiar Oculus
+**muchisimo**. 17. **Se podran poner otros shaders** con Velo. 18. **Encendido por defecto**. 19. Su grafica: **RTX 5060 Ti de
+16 GB**. 20. **60 FPS**.
+21. Prados, Hondaraiz, Aurelia y los Ecos: **como su primera imagen** (violeta de tormenta con luz dorada). 22. Corazon Aureo:
+**como la segunda** (dorado y verde, rayos de luz). 23. Paramo: **como la tercera** (rojo, nubes que giran). 24. Cumbres,
+Escarcha y Dientes: **como la cuarta siempre** (noche azul y estrellas). 25. Vael: **anochecer violeta eterno con el shader
+puesto, que se vea perfecto** ("ahora con shader no se ve nada bien"). 26. Fragua y Yermo: **humo rojo y negro con brasas**.
+27. Cienaga: **verde turbio con niebla**. 28. El resto: **como la primera imagen**. 29. **Rayos de luz del arbol siempre,
+desde todo el mapa**. 30. Nubes **grandes y con volumen**, pero "controlalo: por dentro de las nubes se ve como bugeado y no se
+ve nada; y la niebla tambien". 31. Niebla en los valles **solo por la manana**. 32. **De noche cada region mantiene su color**
+(el Paramo, rojo tambien de noche). 33. Al cruzar de region, el cielo cambia **poco a poco (unos 200 bloques)**. 34. Sin
+shaders, **como esta ahora**. 35. **Primero arboles y cienaga (rapido) y luego el shader**.
+
+**Hecho** (parte 9k): la mitad de arboles en Hondaraiz y Vael, menos robles gigantes, claros pequenos con flores; la cienaga sin
+agua quieta (el suelo encharcado, con su lamina de agua, chapoteo, salpicaduras, ondas de la lluvia, niebla baja sin shaders).
+**Por hacer**: Velo (el motor) y Luz Aurea (el shader, con los cielos, la niebla, las nubes y los charcos de la lluvia).

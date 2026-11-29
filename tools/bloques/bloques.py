@@ -1023,6 +1023,9 @@ def sueltas():
         out[f"cera_{cera}"] = F.cera(770 + len(cera), RAMPAS["cera_" + cera])
     out["antorcha_palo"] = F.palo(780, RAMPAS["m_roble"])
     out["antorcha_trapo"] = F.trapo(781, RAMPAS["trapo"])
+    # la lamina de agua del suelo encharcado (parte 9k): la comparten todos
+    out["lamina_agua"] = Ag.lamina(955)
+    ANIM["lamina_agua"] = 3
     return out
 
 
@@ -1722,6 +1725,14 @@ def HOJARASCA(id, es, en, receta, mapa, semilla, sonido="AZALEA_LEAVES"):
     """Hojas caidas: una alfombra de un pixel con huecos (se ve el suelo de debajo)."""
     return M(id, es, en, receta, formas="A", sonido=sonido, mapa=mapa, semilla=semilla, dureza=0.1, herramienta="hoe",
              variantes=1)
+
+
+def ENCHARCADO(id, es, en, base, mapa, semilla):
+    """Un suelo encharcado (parte 9k, la cienaga): el bloque `base` (con sus variantes y sus giros) y encima una lamina de agua
+    de un pixel (translucida, animada, del color del agua del bioma): parece agua y se anda como suelo. Sin texturas propias:
+    el estado es un multipart con los modelos de `base` y el de la lamina."""
+    return M(id, es, en, None, formas="@", sonido="MUD", mapa=mapa, semilla=semilla, dureza=0.6, herramienta="shovel",
+             variantes=1, base=base, etiquetas=("dirt",))
 
 
 def METAL(id, es, en, receta, mapa, semilla, sonido="METAL", variantes=3):
@@ -2424,6 +2435,12 @@ MATERIALES = [
     # copa es enorme y debajo no puede quedar a oscuras)
     HOJAS("hojas_aureo_copa", "Hojas de la copa áurea", "Aureate Canopy Leaves",
           t_hojas("o_aureo", tam=(2.8, 4.2), chispas=("vena_aurea", 50)), "GOLD", 1702, opciones="c"),
+    # ---- parte 9k (la cienaga sin agua quieta): el suelo encharcado, con una lamina de agua de un pixel encima
+    ENCHARCADO("lodo_encharcado", "Lodo encharcado", "Flooded Bog Mud", "lodo", "COLOR_BLACK", 1711),
+    ENCHARCADO("barro_encharcado", "Barro encharcado", "Flooded Mud", "barro", "COLOR_BROWN", 1712),
+    ENCHARCADO("turba_encharcada", "Turba encharcada", "Flooded Peat", "turba", "COLOR_BROWN", 1713),
+    ENCHARCADO("hierba_pantano_encharcada", "Hierba de pantano encharcada", "Flooded Swamp Grass", "hierba_pantano",
+               "COLOR_GREEN", 1714),
 ]
 for _m in MATERIALES:
     if _m["id"] in PIEDRAS_ARCO:
@@ -2440,7 +2457,7 @@ FORMAS = {"B": "", "E": "_escalera", "L": "_losa", "M": "_muro", "V": "_valla", 
 # y ataud, z gargola, S busto y F jaula colgante
 SIN_SUFIJO = ("C", "X", "N", "H", "R", "Q", "U", "O", "K", "G", "Y", "A", "W", "I", "Z", "f", "s", "v", "c", "p", "a", "l", "t",
               "m", "h", "b", "k", "o", "e", "j", "i", "r", "d", "g", "n", "q", "u", "w", "x", "y", "z", "S", "F",
-              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~", "%", "$")
+              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~", "%", "$", "@")
 NOMBRE_FORMA_ES = {"B": "{}", "E": "Escalera de {}", "L": "Losa de {}", "M": "Muro de {}", "V": "Valla de {}",
                    "P": "Cancela de {}", "D": "Puerta de {}", "T": "Trampilla de {}", "J": "Panel de {}", "^": "Arco de {}",
                    "=": "Cornisa de {}"}
@@ -2487,7 +2504,7 @@ def texturas(m):
         for k in range(2):
             out[f"fuego_{c}_{k}"] = _img(F.llamas(s + 37 * k, RAMPAS["f_" + c]))
             ANIM[f"fuego_{c}_{k}"] = 1
-    elif m["formas"] in ("s", "v", "c", "p", "a", "l", "t", "m", "h", "b", "k", "o", "e", "j", "i", "r", "%", "$") + DECORACION + VIVOS + OBRAS:
+    elif m["formas"] in ("s", "v", "c", "p", "a", "l", "t", "m", "h", "b", "k", "o", "e", "j", "i", "r", "%", "$", "@") + DECORACION + VIVOS + OBRAS:
         out = {}
     elif m["receta"] is None and "N" not in m["formas"]:
         out = {}   # (sus texturas son de las sueltas: las alfombras de la parte 8i)
@@ -3347,6 +3364,8 @@ def escribir_material(m):
         return escribir_adorno(m)
     if m["formas"] == "$":
         return escribir_doble(m)
+    if m["formas"] == "@":
+        return escribir_encharcado(m)
     if "W" in m["formas"]:
         return escribir_vidrio(m)
     if m["formas"] == "I":
@@ -3544,6 +3563,42 @@ def escribir_material(m):
     return ids
 
 
+def escribir_encharcado(m):
+    """El suelo encharcado (parte 9k): un multipart con el bloque de debajo (sus modelos, variantes y giros: los de su
+    material) y la lamina de agua encima (`lamina_agua`: un plano a un pixel por encima de la cara de arriba, translucido,
+    con el tinte del agua del bioma —tintindex 0—, que no se pinta si encima hay un bloque entero). El objeto, el cubo con
+    su lamina."""
+    bid = m["id"]
+    b = POR_ID[m["base"]]
+    bs = os.path.join(ASSETS, "blockstates")
+    mb = os.path.join(ASSETS, "models", "block")
+    mi = os.path.join(ASSETS, "models", "item")
+    abajo = []
+    for n in nombres(b):
+        for giro in ((0, 90, 180, 270) if b.get("girar") else (0,)):
+            abajo.append(dict({"model": f"darkcraft:block/{n}"}, **({"y": giro} if giro else {})))
+    lam = "darkcraft:block/lamina_agua"
+    j(os.path.join(mb, "lamina_agua.json"), {
+        "render_type": "minecraft:translucent", "textures": {"agua": lam, "particle": lam},
+        "elements": [{"from": [0, 17, 0], "to": [16, 17, 16], "faces": {
+            "up": {"uv": [0, 0, 16, 16], "texture": "#agua", "tintindex": 0, "cullface": "up"}}}]})
+    j(os.path.join(bs, bid + ".json"), {"multipart": [{"apply": abajo}, {"apply": {"model": lam}}]})
+    base = f"darkcraft:block/{b['id']}"
+    if b.get("caras"):
+        t = {"top": base + "_arriba", "side": base + "_lado", "bottom": f"darkcraft:block/{b['abajo']}"}
+        caras = {"up": "#top", "down": "#bottom", "north": "#side", "south": "#side", "east": "#side", "west": "#side"}
+    else:
+        t = {"all": base}
+        caras = {c: "#all" for c in ("up", "down", "north", "south", "east", "west")}
+    t.update({"agua": lam, "particle": base + ("_arriba" if b.get("caras") else "")})
+    j(os.path.join(mi, bid + ".json"), {
+        "parent": "minecraft:block/block", "render_type": "minecraft:translucent", "textures": t,
+        "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {c: {"texture": v} for c, v in caras.items()}},
+                     {"from": [0, 16.25, 0], "to": [16, 16.25, 16], "faces": {
+                         "up": {"uv": [0, 0, 16, 16], "texture": "#agua", "tintindex": 0}}}]})
+    return [bid]
+
+
 def botin(ids):
     """Lo que suelta cada bloque al romperlo (en supervivencia): el mismo; la losa doble, dos."""
     d = os.path.join(DATA, "darkcraft", "loot_tables", "blocks")
@@ -3609,7 +3664,7 @@ def etiquetas():
                 tags["wooden_trapdoors"].append(bid)
             elif f == "B" and "V" in m["formas"]:
                 tags["planks"].append(bid)
-            if f in ("B", "H", "N", "C", "R", "Q", "U", "O", "K", "Y"):
+            if f in ("B", "H", "N", "C", "R", "Q", "U", "O", "K", "Y", "@"):
                 for e in m.get("etiquetas", ()):
                     tags[e].append(bid)
     t = os.path.join(DATA, "minecraft", "tags", "blocks")
@@ -3737,7 +3792,7 @@ def vista(carpeta, desde=0):
     os.makedirs(carpeta, exist_ok=True)
     tarjetas = []
     for m in MATERIALES[desde:]:
-        if "N" in m["formas"]:
+        if "N" in m["formas"] or m["formas"] == "@":
             continue
         tx = texturas(m)
         if "C" in m["formas"] and m.get("lado_de"):

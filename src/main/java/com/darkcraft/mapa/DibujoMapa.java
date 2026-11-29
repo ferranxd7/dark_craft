@@ -28,6 +28,9 @@ public final class DibujoMapa {
                 String n = id.substring(id.indexOf(':') + 1);
                 if (n.equals("nieve_capa")) n = "nieve";
                 if (n.equals("ceniza_capa")) n = "ceniza";
+                // el suelo encharcado (parte 9k): el de debajo visto a traves de la lamina de agua
+                boolean agua = n.endsWith("_encharcado") || n.endsWith("_encharcada");
+                if (agua) n = n.substring(0, n.lastIndexOf('_'));
                 for (String f : new String[]{n + "_arriba.png", n + ".png", n + "_lado.png"}) {
                     BufferedImage im = leer(texturas, f);
                     if (im != null) {
@@ -35,6 +38,7 @@ public final class DibujoMapa {
                         break;
                     }
                 }
+                if (agua) c = mezcla(c, 0x3a4a2a, 0.55);
             }
             color[i] = c;
         }

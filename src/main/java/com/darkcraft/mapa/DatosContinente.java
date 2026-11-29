@@ -20,7 +20,7 @@ public final class DatosContinente {
 
     public static final Region[] REGIONES = {
         new Region("prados", "Prados de Velmora", "Velmora Meadows", new int[][]{{-4200, 5000, 1300}, {-6800, 6400, 800}, {-2200, 6800, 500}}, "colinas", 72, 150, 0.22F, "acantilado", 0x3a5a6e),
-        new Region("hondaraiz", "Bosque de Hondaraíz", "Hondaraiz Forest", new int[][]{{100, 9900, 900}, {-1100, 8700, 300}, {1300, 8900, 400}}, "colinas", 70, 190, 0.92F, "acantilado", 0x2f4f45),
+        new Region("hondaraiz", "Bosque de Hondaraíz", "Hondaraiz Forest", new int[][]{{100, 9900, 900}, {-1100, 8700, 300}, {1300, 8900, 400}}, "colinas", 70, 190, 0.46F, "acantilado", 0x2f4f45),
         new Region("ecos", "Valle de los Ecos", "Vale of Echoes", new int[][]{{-4700, 2500, 450}}, "valle", 80, 300, 0.08F, "acantilado", 0x3d4f5c),
         new Region("aurelia", "Lago de Aurelia", "Aurelia Lake", new int[][]{{-7600, -400, 1500}, {-8800, 2000, 500}, {-5600, 1300, 400}}, "lago", 74, 130, 0.15F, "playa", 0x2f5f7e),
         new Region("sauceluto", "Riberas de Sauceluto", "Willowlute Banks", new int[][]{{-8900, -4600, 600}, {-7100, -5300, 300}}, "valle", 70, 320, 0.5F, "playa", 0x34525a),
@@ -35,7 +35,7 @@ public final class DatosContinente {
         new Region("escarcha", "Campos de Escarcha", "Rimefields", new int[][]{{7800, -8800, 900}, {5400, -10000, 400}, {9800, -7200, 300}}, "tundra", 220, 330, 0.1F, "acantilado", 0x4a6a80),
         new Region("paramo", "Páramo Carmesí", "Crimson Moor", new int[][]{{6600, 1800, 1300}, {9000, -400, 600}, {4400, 3200, 400}}, "colinas", 90, 230, 0.14F, "acantilado", 0x5a2a28),
         new Region("gargantas", "Gargantas de Hiel", "Gall Gorges", new int[][]{{7600, -3600, 1000}, {9800, -5000, 400}}, "gargantas", 90, 300, 0.04F, "acantilado", 0x4a5a3a),
-        new Region("vael", "Penumbra de Vael", "Vael Twilight", new int[][]{{3800, -1400, 700}, {4200, -4200, 400}}, "colinas", 150, 330, 0.85F, "acantilado", 0x2a2a4a),
+        new Region("vael", "Penumbra de Vael", "Vael Twilight", new int[][]{{3800, -1400, 700}, {4200, -4200, 400}}, "colinas", 150, 330, 0.43F, "acantilado", 0x2a2a4a),
         new Region("cienaga", "Ciénaga de Morvos", "Morvos Mire", new int[][]{{7400, 6800, 1100}, {9200, 4600, 400}, {5600, 8600, 400}}, "cienaga", 56, 70, 0.5F, "marisma", 0x3a4a2a),
         new Region("brezales", "Brezales de los Túmulos", "Barrow Heaths", new int[][]{{1800, 5400, 900}, {3400, 7600, 400}}, "brezal", 90, 230, 0.08F, "acantilado", 0x3a3a4a)
     };

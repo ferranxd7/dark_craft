@@ -62,6 +62,10 @@
     "darkcraft:tierra_helada_losa",
     "darkcraft:tierra_umbria",
     "darkcraft:tierra_umbria_losa",
-    "darkcraft:ceniza_capa"
+    "darkcraft:ceniza_capa",
+    "darkcraft:lodo_encharcado",
+    "darkcraft:barro_encharcado",
+    "darkcraft:turba_encharcada",
+    "darkcraft:hierba_pantano_encharcada"
   ]
 }

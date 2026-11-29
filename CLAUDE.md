@@ -34,7 +34,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **439 materiales, 780 bloques** (con el fondo del mundo, `roca_fondo`, y las hojas de la copa del arbol aureo), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **443 materiales, 784 bloques** (con el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo y el suelo encharcado de la cienaga), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -619,9 +619,25 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   (3 ticks por fotograma). Y se tumban al pasar: `Planta` tiene la propiedad `pisada` (un ser vivo que entra la tumba y
   suena el paso de su sonido, flojo; al rato, si ya no hay nadie, se levanta: `tick`), con el modelo `<id>_pisada`
   (`cruz_pisada`: los dos planos tumbados 45 grados desde la base) girado al azar. Prueba: servidor, `Plantas 9j: ...`.
+- **Los bosques mas claros y la cienaga sin agua quieta (parte 9k; ver `PLAN.md`, "Antes de la fase 3")**: Hondaraiz y Vael
+  con la mitad de arboles (`bosque` 0,46 y 0,43 en `continente.py`), menos robles gigantes (`Lejanos.GIGANTES`, 0,45 de cada
+  3 x 3 chunks; la misma tirada en `Vegetacion`) y claros pequenos con hierba y flores (`Terreno.claro`: los mismos de cerca y
+  en la lejania). La cienaga: lo que quedaba por debajo del mar tierra adentro (las charcas, el 44 % de la region) sube a su
+  nivel, llano (`Terreno.alturaDe`), y casi todo el suelo bajo y llano (el 80 %) es **suelo encharcado** (`Terreno.materiales`:
+  `lodo_encharcado`, `barro_encharcado`, `turba_encharcada`, `hierba_pantano_encharcada`): la forma `@` de `bloques.py`
+  (`ENCHARCADO`, `escribir_encharcado`): un multipart con los modelos del bloque de debajo y `lamina_agua` (un plano a un pixel
+  por encima de la cara de arriba, translucido, con el tinte del agua del bioma —`ClienteBloques`, tintindex 0— y la textura
+  animada de `agua.lamina`). Parece agua y se anda como suelo (`bloques/Encharcado`: no frena; pasos con el nado del juego,
+  flojo, y la caida con la salpicadura). El rio, la marisma de la costa y los lagos siguen con agua; los nenufares, solo en el
+  rio (cerca de la orilla) y en los lagos; juncos y eneas en el suelo encharcado. En el cliente, `client/mapa/Charcos`: las
+  ondas que hace la lluvia en el agua y en el suelo encharcado (particula `anillo`, tumbada), las gotas y las ondas de lo que
+  anda por el (`espuma` y `anillo`) y, sin shaders, la niebla a ras de suelo de la cienaga (`niebla_baja`: jirones grandes y
+  muy transparentes que se apagan al acercarse a la camara). Pruebas: servidor, `Cienaga 9k: ...` y `Bosques 9k: ...`;
+  cliente, `cliente_cienaga<NN>_...` (de cerca, desde arriba, con lluvia, al amanecer, de noche, Hondaraiz y Vael por dentro
+  y con el shader). `ProbarTerreno region <id> <paso>` dice lo que hay arriba en una region (agua, encharcado, materiales).
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
   src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas}.java
-  tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta ...`
+  tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta|region ...`
   (desde la raiz);
   las alturas se ven en perspectiva con `python3 tools/mapa/vista_juego.py`.
 - Pruebas: servidor, `Mapa 9a: ...` (el generador, la aparicion, el borde, lo que tarda un chunk de cada region, que no

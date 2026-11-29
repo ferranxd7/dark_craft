@@ -33,6 +33,8 @@ public final class Terreno {
             "darkcraft:tierra_roja", "darkcraft:arcilla_ocre", "darkcraft:arena_blanca", "darkcraft:arena_roja",
             "darkcraft:lodo", "darkcraft:ceniza_volcanica", "darkcraft:neviza", "darkcraft:tierra_helada",
             "darkcraft:tierra_umbria", "darkcraft:nieve_capa", "darkcraft:ceniza_capa", "darkcraft:roca_cristal",
+            "darkcraft:lodo_encharcado", "darkcraft:barro_encharcado", "darkcraft:turba_encharcada",
+            "darkcraft:hierba_pantano_encharcada",
     };
     public static final int AIRE = 0, AGUA = 1, LAVA = 2, ROCA_FONDO = 3, ROCA_OSCURA = 4, ROCA_GRIS = 5, ROCA_MUSGOSA = 6,
             ROCA_CALIZA = 7, ROCA_ARENISCA = 8, ROCA_PIZARRA = 9, ROCA_TOBA = 10, PEDREGAL = 11, ROCA_MARINA = 12,
@@ -44,7 +46,13 @@ public final class Terreno {
             HIERBA_DORADA = 43, HIERBA_ROJA = 44, HIERBA_PENUMBRA = 45, HIERBA_BREZAL = 46, HIERBA_TUNDRA = 47,
             HIERBA_SALINA = 48, TIERRA_ROJA = 49, ARCILLA_OCRE = 50, ARENA_BLANCA = 51, ARENA_ROJA = 52, LODO = 53,
             CENIZA_VOLCANICA = 54, NEVIZA = 55, TIERRA_HELADA = 56, TIERRA_UMBRIA = 57, NIEVE_CAPA = 58,
-            CENIZA_CAPA = 59, ROCA_CRISTAL = 60;
+            CENIZA_CAPA = 59, ROCA_CRISTAL = 60, LODO_ENCHARCADO = 61, BARRO_ENCHARCADO = 62, TURBA_ENCHARCADA = 63,
+            HIERBA_PANTANO_ENCHARCADA = 64;
+
+    /** Si el material es suelo encharcado (la cienaga, parte 9k: el suelo con una lamina de agua de un pixel encima). */
+    public static boolean encharcado(int m) {
+        return m >= LODO_ENCHARCADO && m <= HIERBA_PANTANO_ENCHARCADA;
+    }
 
     // ------------------------------------------------------------------ las regiones
     public static final int REGIONES = DatosContinente.REGIONES.length;
@@ -204,6 +212,18 @@ public final class Terreno {
         return t * t * (3 - 2 * t);
     }
 
+    private static final Ruido CLARITOS = new Ruido(9203);
+
+    /**
+     * Los claros pequenos de los bosques espesos (Hondaraiz y Vael, parte 9k): manchas de 20 a 40 bloques sin arboles, con
+     * hierba y flores. Los mira la vegetacion y la lejania (los mismos claros de cerca y de lejos).
+     */
+    public static boolean claro(double x, double z, int region) {
+        String id = DatosContinente.REGIONES[region].id();
+        if (!id.equals("hondaraiz") && !id.equals("vael")) return false;
+        return CLARITOS.fbm(x, z, 72, 2) > 0.34;
+    }
+
     /** Un numero de 0 a 1 que solo depende de la posicion (para lo que va bloque a bloque). */
     static double azar(int x, int y, int z, int sal) {
         long h = x * 0x9E3779B97F4A7C15L ^ (long) y * 0xC2B2AE3D27D4EB4FL ^ (long) z * 0x165667B19E3779F9L ^ sal * 0x27D4EB2F165667C5L;
@@ -288,11 +308,12 @@ public final class Terreno {
          */
         public int cuevaSuelo = Simas.SIN, cuevaTecho = Simas.SIN, cuevaAgua = Simas.SIN;
         public boolean pozo;
+        /** El agua que habria sin los rios (el mar o el nivel del lago; MIN_Y si ninguna) y la distancia a la costa (+ en tierra). */
+        public int nivelAgua0 = MIN_Y;
+        public double costa;
         // de trabajo
         double rioD = Double.MAX_VALUE, rioAncho, rioNivel;
-        int nivelAgua0 = MIN_Y;
         int banderas;
-        double costa;
         final double[] pesos = new double[REGIONES];
     }
 
@@ -375,8 +396,12 @@ public final class Terreno {
             d += wDunas * 7 * (duna - 0.4);
         }
         double h = hb + d * k;
-        // la cienaga, un poco mas baja que en el diseno: mas charcas
+        // la cienaga, un poco mas baja que en el diseno
         if (wCienaga > 0) h -= 0.7 * wCienaga;
+        // y sin agua quieta tierra adentro (parte 9k): lo que quedaba por debajo del mar (las charcas) sube hasta su nivel, llano
+        // (materiales() le pone el suelo encharcado: una lamina de agua de un pixel encima, que parece agua y se anda); el mar
+        // de la costa (la marisma), los lagos y el rio siguen con su agua
+        if (wCienaga > 0 && lago == 0 && w0 == MAR && h < MAR + 0.3) h += (MAR + 0.3 - h) * wCienaga * suave(14, 40, c.costa);
         // las terrazas: las gargantas enteras (paredes de escalones) y los cantiles de la meseta
         if (wGarg > 0.02) {
             double esc = 22;
@@ -729,6 +754,18 @@ public final class Terreno {
                     if (r == iYermo || r == iFragua) arriba = g < 0.5 ? GRAVA : ARENA_NEGRA;
                     suelo = TIERRA;
                     c.camino = true;
+                }
+            }
+            // la cienaga (parte 9k): casi todo el suelo bajo y llano, encharcado (una lamina de agua de un pixel encima: parece
+            // agua y se anda como suelo; tambien la marisma de la costa); quedan secos los montecillos, las orillas del rio y
+            // de los lagos y los caminos
+            if (r == iCienaga && !c.camino && !orillaRio && !orillaLago && pend < 0.5 && expuesto <= 2
+                    && (arriba == HIERBA_PANTANO || arriba == LODO || arriba == BARRO || arriba == TURBA)) {
+                double seco = rPar2.fbm(x + 517, z - 233, 30, 2) + 0.16 * (alto - (MAR + 1));
+                if (yTop <= MAR - 1 || seco < 0.3) {
+                    arriba = par > 0.3 ? HIERBA_PANTANO_ENCHARCADA : par < -0.35 ? TURBA_ENCHARCADA
+                            : par2 > 0.05 ? BARRO_ENCHARCADO : LODO_ENCHARCADO;
+                    suelo = BARRO;
                 }
             }
             // los estratos: las paredes de las gargantas y los cantiles de la meseta

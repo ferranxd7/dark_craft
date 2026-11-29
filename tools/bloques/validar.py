@@ -70,7 +70,7 @@ for m in B.MATERIALES:
             n += 1
             bs = json.load(open(f"{A}/blockstates/{b}.json"))
             refs = [e["model"] for v in bs.get("variants", {}).values() for e in (v if isinstance(v, list) else [v])] + \
-                   [p["apply"]["model"] for p in bs.get("multipart", [])]
+                   [e["model"] for p in bs.get("multipart", []) for e in (p["apply"] if isinstance(p["apply"], list) else [p["apply"]])]
             for r in refs: rev(r)
             assert os.path.exists(os.path.join(RAIZ, f"src/main/resources/data/darkcraft/loot_tables/blocks/{b}.json")), b
         it = json.load(open(f"{A}/models/item/{bid}.json"))

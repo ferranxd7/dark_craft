@@ -283,6 +283,11 @@ public final class Bloques {
             }
             return;
         }
+        if (f.equals("@")) {
+            // el suelo encharcado (parte 9k): un bloque entero con su lamina de agua encima; suena a chapoteo
+            reg(ids, m.id(), () -> new Encharcado(props(m).sound(Encharcado.SONIDO)));
+            return;
+        }
         if (f.indexOf('W') >= 0) {
             // vidrio: el bloque translucido y, con J, su panel
             reg(ids, m.id(), () -> new GlassBlock(vidrio(m)));

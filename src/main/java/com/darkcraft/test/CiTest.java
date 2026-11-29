@@ -44,6 +44,12 @@ public final class CiTest {
                 DarkCraftMod.LOGGER.error("[CI] simas 9f", t);
             }
             try {
+                cienaga9k(lvl, log);
+            } catch (Throwable t) {
+                log.println("Cienaga 9k: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] cienaga 9k", t);
+            }
+            try {
                 lejania9d(log);
             } catch (Throwable t) {
                 log.println("Lejania 9d: ERROR " + t);
@@ -184,6 +190,64 @@ public final class CiTest {
         lvl.setBlock(p, antes, 2);
         lvl.setBlock(p.below(), debajo, 2);
         log.println("Plantas 9j: " + r);
+    }
+
+    /**
+     * La cienaga sin agua quieta y los bosques mas claros (parte 9k): en 6 x 6 chunks de la cienaga, cuanto suelo es
+     * encharcado (con su lamina de agua) y que no quede agua quieta tierra adentro (el rio y la marisma de la costa si); el
+     * bloque (entero, que no frena, con su sonido de chapoteo); y cuanto tronco sale del suelo por chunk en Hondaraiz y en
+     * Vael (la mitad de arboles que antes).
+     */
+    private static void cienaga9k(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
+        int total = 0, charco = 0, agua = 0, quieta = 0, plantas = 0;
+        com.darkcraft.mapa.Terreno.Columna[] buf = new com.darkcraft.mapa.Terreno.Columna[256];
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int cx = (7300 >> 4); cx < (7300 >> 4) + 6; cx++)
+            for (int cz = (6700 >> 4); cz < (6700 >> 4) + 6; cz++) {
+                net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(cx, cz);
+                T.chunk(cx, cz, buf);
+                for (int k = 0; k < 256; k++) {
+                    com.darkcraft.mapa.Terreno.Columna c = buf[k];
+                    if (!com.darkcraft.mapa.DatosContinente.REGIONES[c.region].id().equals("cienaga")) continue;
+                    total++;
+                    q.set(cx * 16 + (k & 15), c.yTop, cz * 16 + (k >> 4));
+                    if (ch.getBlockState(q).getBlock() instanceof com.darkcraft.bloques.Encharcado) charco++;
+                    q.setY(c.yTop + 1);
+                    net.minecraft.world.level.block.state.BlockState encima = ch.getBlockState(q);
+                    if (encima.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                        agua++;
+                        if (!c.cauce && c.nivelAgua0 == com.darkcraft.mapa.Terreno.MAR && c.costa > 40) quieta++;
+                    } else if (encima.getBlock() instanceof com.darkcraft.bloques.Planta) plantas++;
+                }
+            }
+        net.minecraft.world.level.block.state.BlockState st = com.darkcraft.bloques.Bloques.de("lodo_encharcado").defaultBlockState();
+        boolean lleno = st.isCollisionShapeFullBlock(lvl, net.minecraft.core.BlockPos.ZERO);
+        String paso = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getKey(st.getSoundType().getStepSound()).getPath();
+        log.println("Cienaga 9k: " + total + " columnas de la cienaga en 6 x 6 chunks; encharcadas " + (100 * charco / Math.max(1, total))
+                + "%, con agua " + agua + " (quieta tierra adentro: " + quieta + ", tiene que ser 0), con plantas " + plantas
+                + "; el bloque: entero " + (lleno ? "si" : "NO") + ", frena " + (st.getBlock().getSpeedFactor() < 1 ? "SI" : "no")
+                + ", pasos '" + paso + "'");
+        // los arboles: los troncos que salen del suelo (un tronco con algo que no es tronco debajo), por chunk
+        StringBuilder sb = new StringBuilder("Bosques 9k (columnas de tronco a ras de suelo por chunk, en 6 x 6 chunks):");
+        Object[][] bosques = {{"hondaraiz", 200, 9400}, {"vael", 3700, -1500}};
+        for (Object[] b : bosques) {
+            int x0 = (Integer) b[1], z0 = (Integer) b[2], troncos = 0, chunks = 0;
+            for (int cx = (x0 >> 4); cx < (x0 >> 4) + 6; cx++)
+                for (int cz = (z0 >> 4); cz < (z0 >> 4) + 6; cz++) {
+                    net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(cx, cz);
+                    T.chunk(cx, cz, buf);
+                    chunks++;
+                    for (int k = 0; k < 256; k++) {
+                        q.set(cx * 16 + (k & 15), buf[k].yTop + 1, cz * 16 + (k >> 4));
+                        net.minecraft.world.level.block.state.BlockState t = ch.getBlockState(q);
+                        if (t.is(net.minecraft.tags.BlockTags.LOGS) && !(t.getBlock() instanceof com.darkcraft.bloques.Rama)) troncos++;
+                    }
+                }
+            sb.append(" ").append(b[0]).append(" ").append(String.format(java.util.Locale.ROOT, "%.1f", troncos / (double) chunks));
+        }
+        sb.append(" (los troncos de 2 x 2 cuentan 4 y los gigantes, todo lo ancho de su tronco)");
+        log.println(sb);
     }
 
     /**

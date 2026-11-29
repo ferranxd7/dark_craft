@@ -137,6 +137,7 @@ public final class ClientCiTest {
         fin = cielos9e(fin + 20);
         fin = simas9f(fin + 20);
         fin = tiempo9g(fin + 20);
+        fin = cienaga9k(fin + 20);
         fin = lejania9d(fin + 20);
         atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
     }
@@ -456,6 +457,72 @@ public final class ClientCiTest {
             }
         }
         atTicks(t, "Tiempo 9g: sin lluvia otra vez", m -> server(m, sp -> {
+            sp.serverLevel().setWeatherParameters(24000, 0, false, false);
+            sp.serverLevel().setDayTime(4500);
+        }));
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ la cienaga y los bosques (fase 2, parte 9k)
+
+    /** Algo que mirar de la parte 9k: el sitio (como un mirador), la hora, si llueve y si con el shader. */
+    private record VistaK(String nombre, double x, double z, double alto, double mx, double mz, float abajo, int hora,
+                          boolean lluvia, boolean shader) {}
+
+    private static final VistaK[] VISTAS_K = {
+            new VistaK("cienaga_suelo", 7380, 6780, 0.2, 8400, 6780, 14f, 5000, false, false),
+            new VistaK("cienaga_alto", 7300, 6700, 22, 7800, 7200, 24f, 5000, false, false),
+            new VistaK("cienaga_lluvia", 7380, 6780, 0.2, 8400, 6780, 24f, 5000, true, false),
+            new VistaK("cienaga_amanecer", 7380, 6780, 0.2, 8400, 6780, 4f, 23300, false, false),
+            new VistaK("cienaga_noche", 7380, 6780, 0.2, 8400, 6780, 4f, 18000, false, false),
+            new VistaK("hondaraiz_dentro", 250, 9450, 0.2, 400, 9650, -4f, 5000, false, false),
+            new VistaK("vael_dentro", 3700, -1500, 0.2, 3900, -1300, -4f, 5000, false, false),
+            new VistaK("cienaga_shader", 7380, 6780, 0.2, 8400, 6780, 14f, 5000, false, true),
+    };
+
+    /**
+     * La cienaga sin agua quieta y los bosques mas claros (parte 9k): el suelo encharcado de cerca, desde arriba, con lluvia (las
+     * ondas), al amanecer y de noche (la niebla a ras de suelo, sin shaders) y con el shader; y Hondaraiz y Vael por dentro.
+     * Capturas {@code cliente_cienaga<NN>_<nombre>}.
+     */
+    private static int cienaga9k(int t0) {
+        int t = t0;
+        for (int i = 0; i < VISTAS_K.length; i++) {
+            final VistaK v = VISTAS_K[i];
+            final int n = i + 1;
+            if (v.shader()) {
+                if (!Lejania.hayOculus()) continue;
+                atTicks(t, "Cienaga 9k: con shaders", m -> log("  cienaga 9k: " + Lejania.shaders(true)));
+                t += 20;
+            }
+            atTicks(t, "Cienaga 9k: " + v.nombre(), m -> server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                com.darkcraft.mapa.Terreno.Columna c = com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(v.x()),
+                        (int) Math.floor(v.z()));
+                double y = com.darkcraft.mapa.Terreno.cima(c) + 1 + v.alto();
+                float yaw = (float) Math.toDegrees(Math.atan2(-(v.mx() - v.x()), v.mz() - v.z()));
+                sp.setInvisible(true);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                lvl.setDayTime(v.hora());
+                if (v.lluvia()) lvl.setWeatherParameters(0, 24000, true, false);
+                else lvl.setWeatherParameters(24000, 0, false, false);
+                sp.teleportTo(lvl, v.x() + 0.5, y, v.z() + 0.5, yaw, v.abajo());
+                log("  cienaga 9k: " + v.nombre() + " en " + (int) v.x() + "," + (int) y + "," + (int) v.z() + ": "
+                        + com.darkcraft.mapa.Terreno.get().describir((int) v.x(), (int) v.z()));
+            }));
+            int espera = v.shader() ? 700 : 450;
+            atTicks(t + espera, "captura: " + v.nombre(), m -> {
+                log("  cienaga 9k: " + com.darkcraft.client.mapa.Charcos.estado() + "; " + memoria(m));
+                shot(m, String.format(java.util.Locale.ROOT, "cliente_cienaga%02d_%s", n, v.nombre()));
+            });
+            t += espera + 10;
+            if (v.shader()) {
+                atTicks(t, "Cienaga 9k: sin shaders otra vez", m -> log("  cienaga 9k: " + Lejania.shaders(false)));
+                t += 20;
+            }
+        }
+        atTicks(t, "Cienaga 9k: de dia y sin lluvia otra vez", m -> server(m, sp -> {
             sp.serverLevel().setWeatherParameters(24000, 0, false, false);
             sp.serverLevel().setDayTime(4500);
         }));

@@ -16,6 +16,8 @@ Las particulas las registra `mapa/Aire.java` y las mueve `client/mapa/Particulas
 - copo: copos de nieve con viento (Cumbres de Nevermar y los Dientes)
 - bruma: la bruma que levantan las cascadas (parte 9h): una nube blanda que crece y se deshace
 - espuma: las gotas que salpican al pie de las cascadas (parte 9h)
+- anillo: las ondas que hacen la lluvia y los pasos en el agua y en el suelo encharcado (parte 9k; 32 x 32, tumbado)
+- niebla_baja: la niebla a ras de suelo de la cienaga sin shaders (parte 9k; 64 x 64, blanda)
 """
 import json
 import os
@@ -150,6 +152,39 @@ def gota(rampa, k):
     return img
 
 
+def anillo(k, lado=32):
+    """Una onda en el agua (parte 9k): un aro fino y blando (k = 1: dos aros, el de dentro mas flojo). Blanco: el color lo
+    pone la particula."""
+    yy, xx = np.mgrid[0:lado, 0:lado] + 0.5
+    d = np.hypot(xx - lado / 2, yy - lado / 2)
+    v = np.clip(1 - np.abs(d - lado * 0.42) / 1.3, 0, 1)
+    if k == 1:
+        v = np.maximum(v, 0.55 * np.clip(1 - np.abs(d - lado * 0.27) / 1.1, 0, 1))
+    img = np.zeros((lado, lado, 4))
+    img[..., :3] = 235
+    img[..., 3] = np.clip(255 * v, 0, 255)
+    return img
+
+
+def niebla_baja(semilla, k, lado=64):
+    """Un jiron de niebla a ras de suelo (parte 9k): un borron grande y blando, mas ancho que alto, con el borde que se
+    deshace (tres formas). Gris claro: la particula le pone el color y la luz."""
+    r = np.random.default_rng(semilla + k)
+    yy, xx = np.mgrid[0:lado, 0:lado] + 0.5
+    v = np.zeros((lado, lado))
+    for _ in range(9):
+        cx, cy = r.uniform(lado * 0.25, lado * 0.75), r.uniform(lado * 0.38, lado * 0.62)
+        rx, ry = r.uniform(lado * 0.12, lado * 0.22), r.uniform(lado * 0.08, lado * 0.14)
+        v += np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) / 2)
+    v = v / v.max()
+    borde = np.clip(1 - np.hypot((xx - lado / 2) / (lado * 0.5), (yy - lado / 2) / (lado * 0.42)), 0, 1)
+    v = np.clip(v * borde * 1.6, 0, 1) ** 1.2
+    img = np.zeros((lado, lado, 4))
+    img[..., :3] = 225
+    img[..., 3] = np.clip(255 * v, 0, 255)
+    return img
+
+
 def escribir():
     tdir = os.path.join(ASSETS, "textures", "particle")
     pdir = os.path.join(ASSETS, "particles")
@@ -168,6 +203,8 @@ def escribir():
         "copo": [copo_nieve(RAMPAS["nieve"], k) for k in range(3)],
         "bruma": [bruma(9131, RAMPAS["nieve"], k) for k in range(3)],
         "espuma": [gota(RAMPAS["nieve"], k) for k in range(2)],
+        "anillo": [anillo(k) for k in range(2)],
+        "niebla_baja": [niebla_baja(9141, k) for k in range(3)],
     }
     for nombre, imgs in dibujos.items():
         texturas = []

@@ -211,7 +211,7 @@ public final class Lejanos {
                     int a = Math.max(0, Math.min(n - 1, Math.round((tx - ox) / (float) w)));
                     int b = Math.max(0, Math.min(n - 1, Math.round((tz - oz) / (float) w)));
                     Terreno.Columna c = cols[b * n + a];
-                    if (!sirve(c, 0.7)) continue;
+                    if (!sirve(c, 0.7) || Terreno.claro(tx, tz, c.region)) continue;
                     double bosque = c.bosque * claros(tx, tz);
                     if (Terreno.azar(gi, 31, gj, 9) >= 0.68 * bosque) continue;
                     celdas[cj * cn + ci] = arbol(DatosContinente.REGIONES[c.region].id(), c, tx, tz, c.yTop + 1,
@@ -281,8 +281,12 @@ public final class Lejanos {
                 && (hierba(m) || m == Terreno.TIERRA || m == Terreno.PEDREGAL || m == Terreno.CENIZA
                 || m == Terreno.CENIZA_VOLCANICA || m == Terreno.NIEVE || m == Terreno.NEVIZA || m == Terreno.BARRO
                 || m == Terreno.LODO || m == Terreno.TURBA || m == Terreno.GRAVA || m == Terreno.ARCILLA_OCRE
-                || m == Terreno.TIERRA_ROJA);
+                || m == Terreno.TIERRA_ROJA || Terreno.encharcado(m));
     }
+
+    /** De cada 3 x 3 chunks de Hondaraiz, la parte que tiene su roble gigante (la misma tirada que en {@code Vegetacion}; en
+     *  la parte 9k, de 0,75 a 0,45: el bosque se veia demasiado espeso). */
+    public static final double GIGANTES = 0.45;
 
     private static boolean hierba(int m) {
         return m >= Terreno.HIERBA_PALIDA && m <= Terreno.HIERBA_SALINA || m == Terreno.MUSGO || m == Terreno.TIERRA_UMBRIA;
@@ -386,7 +390,7 @@ public final class Lejanos {
 
     /** De lejos: la copa que cubriria el bosque en la columna (o el suelo, si cae en un claro). */
     private void bosque(Terreno.Columna c, double px, double pz, int detalle, Tramos t) {
-        if (c.bosque <= 0 || !sirve(c, 0.7)) return;
+        if (c.bosque <= 0 || !sirve(c, 0.7) || Terreno.claro(px, pz, c.region)) return;
         double b = c.bosque * claros(px, pz);
         double cubre = 1 - Math.exp(-1.75 * b);
         if (Terreno.azar(c.x, 41 + detalle, c.z, 13) >= cubre) return;
@@ -414,7 +418,7 @@ public final class Lejanos {
         g = NADA;
         if (DatosContinente.REGIONES[T.region(cx * 16 + 8, cz * 16 + 8, null, true)].id().equals("hondaraiz")) {
             SplittableRandom r = new SplittableRandom(cx * 341873128712L + cz * 132897987541L + 0x5EEDL);
-            if (r.nextDouble() < 0.75) {
+            if (r.nextDouble() < GIGANTES) {
                 int lx = 6 + r.nextInt(4), lz = 6 + r.nextInt(4);
                 Terreno.Columna c = T.columna(cx * 16 + lx, cz * 16 + lz);
                 if (sirve(c, 0.5)) {

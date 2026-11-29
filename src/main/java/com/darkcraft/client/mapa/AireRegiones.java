@@ -112,6 +112,11 @@ public final class AireRegiones {
                 .orElse(null);
     }
 
+    /** El id de la region del sitio (su bioma), o null si no es de las Tierras Veladas. */
+    public static String regionEn(ClientLevel nivel, BlockPos p) {
+        return region(nivel.getBiome(p));
+    }
+
     /** Para la prueba: cuantas regiones tienen algo en el aire. */
     public static int regionesConAire() {
         int n = 0;

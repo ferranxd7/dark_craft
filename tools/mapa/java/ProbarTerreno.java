@@ -1,4 +1,5 @@
 import com.darkcraft.mapa.ArbolAureo;
+import com.darkcraft.mapa.DatosContinente;
 import com.darkcraft.mapa.DibujoMapa;
 import com.darkcraft.mapa.Lejanos;
 import com.darkcraft.mapa.Mapa;
@@ -54,6 +55,7 @@ public final class ProbarTerreno {
             case "silueta" -> silueta(a[1], Integer.parseInt(a[2]));
             case "lejos" -> lejos(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]),
                     Integer.parseInt(a[5]));
+            case "region" -> region(a[1], Integer.parseInt(a[2]));
             default -> System.out.println("?");
         }
         System.out.println(a[0] + ": " + (System.currentTimeMillis() - t0) + " ms");
@@ -103,6 +105,33 @@ public final class ProbarTerreno {
                 o.writeInt(D.pixel(c, 1.0));
             }
         }
+    }
+
+    /** Lo que hay arriba en una region (una columna cada {@code paso} bloques): cuanto es agua (del rio, de un lago o del
+     *  mar), suelo encharcado (parte 9k) o lo demas, y los materiales de arriba que mas salen. */
+    static void region(String id, int paso) {
+        int lado = DatosContinente.LADO / 2;
+        long total = 0, rio = 0, lago = 0, mar = 0, charco = 0;
+        java.util.Map<String, Integer> mats = new java.util.TreeMap<>();
+        for (int z = -lado; z < lado; z += paso)
+            for (int x = -lado; x < lado; x += paso) {
+                Terreno.Columna c = T.columna(x, z);
+                if (!DatosContinente.REGIONES[c.region].id().equals(id) || c.costa < 0) continue;
+                total++;
+                if (c.agua > c.yTop + 1) {
+                    if (c.cauce) rio++;
+                    else if (c.nivelAgua0 > Terreno.MAR) lago++;
+                    else mar++;
+                    continue;
+                }
+                if (Terreno.encharcado(c.arriba)) charco++;
+                mats.merge(Terreno.MATERIALES[c.arriba], 1, Integer::sum);
+            }
+        System.out.printf("%s: %d columnas | rio %.1f%% | lago %.1f%% | mar %.1f%% | encharcado %.1f%%%n", id, total,
+                100.0 * rio / total, 100.0 * lago / total, 100.0 * mar / total, 100.0 * charco / total);
+        final long tot = Math.max(1, total);
+        mats.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(12)
+                .forEach(e -> System.out.printf("  %-40s %5.1f%%%n", e.getKey(), 100.0 * e.getValue() / tot));
     }
 
     static void tiempo() {

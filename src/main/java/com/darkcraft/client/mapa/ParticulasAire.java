@@ -39,6 +39,137 @@ public final class ParticulasAire {
         e.registerSpriteSet(Aire.tipo("polvo_diamante"), s -> (t, l, x, y, z, dx, dy, dz) -> new Flota(l, x, y, z, s, Flota.POLVO));
         e.registerSpriteSet(Aire.tipo("bruma"), s -> (t, l, x, y, z, dx, dy, dz) -> new Bruma(l, x, y, z, dx, dy, dz, s));
         e.registerSpriteSet(Aire.tipo("espuma"), s -> (t, l, x, y, z, dx, dy, dz) -> new Espuma(l, x, y, z, dx, dy, dz, s));
+        e.registerSpriteSet(Aire.tipo("anillo"), s -> (t, l, x, y, z, dx, dy, dz) -> new Anillo(l, x, y, z, dx, s));
+        e.registerSpriteSet(Aire.tipo("niebla_baja"), s -> (t, l, x, y, z, dx, dy, dz) -> new NieblaBaja(l, x, y, z, dx, dz, s));
+    }
+
+    /**
+     * Una onda en el agua o en el suelo encharcado (parte 9k): un aro tumbado (no mira a la camara) que se abre y se apaga;
+     * {@code tam}: lo que se abre (0 = el de una gota de lluvia; los pasos, mas).
+     */
+    static final class Anillo extends TextureSheetParticle {
+        private final float tam0, tam1;
+
+        Anillo(ClientLevel l, double x, double y, double z, double tam, SpriteSet s) {
+            super(l, x, y, z);
+            hasPhysics = false;
+            gravity = 0;
+            lifetime = 12 + random.nextInt(8);
+            tam1 = tam > 0 ? (float) tam : 0.16F + random.nextFloat() * 0.14F;
+            tam0 = tam1 * 0.12F;
+            quadSize = tam0;
+            alpha = 0.6F;
+            rCol = 0.86F;
+            gCol = 0.9F;
+            bCol = 0.92F;
+            xd = yd = zd = 0;
+            pickSprite(s);
+        }
+
+        @Override
+        public void tick() {
+            xo = x;
+            yo = y;
+            zo = z;
+            if (age++ >= lifetime) {
+                remove();
+                return;
+            }
+            float t = (float) age / lifetime;
+            quadSize = Mth.lerp((float) Math.sqrt(t), tam0, tam1);
+            alpha = 0.6F * (1 - t) * (1 - t);
+        }
+
+        @Override
+        public void render(com.mojang.blaze3d.vertex.VertexConsumer vc, net.minecraft.client.Camera camara, float parcial) {
+            net.minecraft.world.phys.Vec3 c = camara.getPosition();
+            float px = (float) (Mth.lerp(parcial, xo, x) - c.x()), py = (float) (Mth.lerp(parcial, yo, y) - c.y()),
+                    pz = (float) (Mth.lerp(parcial, zo, z) - c.z());
+            float r = getQuadSize(parcial);
+            float u0 = getU0(), u1 = getU1(), v0 = getV0(), v1 = getV1();
+            int luz = getLightColor(parcial);
+            // tumbado y por las dos caras (se ve desde arriba y desde abajo del agua)
+            vc.vertex(px - r, py, pz - r).uv(u0, v0).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(px - r, py, pz + r).uv(u0, v1).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(px + r, py, pz + r).uv(u1, v1).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(px + r, py, pz - r).uv(u1, v0).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(px + r, py, pz - r).uv(u1, v0).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(px + r, py, pz + r).uv(u1, v1).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(px - r, py, pz + r).uv(u0, v1).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(px - r, py, pz - r).uv(u0, v0).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
+    }
+
+    /**
+     * La niebla a ras de suelo de la cienaga sin shaders (parte 9k): jirones grandes y blandos que van con el viento, muy
+     * transparentes (muchos juntos hacen la niebla). Se apagan al acercarse a la camara (si no, desde dentro de uno se veia
+     * una mancha que lo tapaba todo, como dentro de las nubes) y de lejos los deja la niebla del juego.
+     */
+    public static final class NieblaBaja extends TextureSheetParticle {
+        /** Las que hay ahora (las pone {@link Charcos} hasta un maximo; las que el juego quita sin avisar —al cambiar de
+         *  mundo, si hay demasiadas— se olvidan cuando ya tendrian que haberse ido). */
+        static final java.util.List<NieblaBaja> VIVAS = new java.util.ArrayList<>();
+        private final float maxAlfa;
+        private final long nace;
+        private float alfa;
+
+        static int vivas(long ahora) {
+            VIVAS.removeIf(n -> !n.isAlive() || ahora - n.nace > n.lifetime + 40);
+            return VIVAS.size();
+        }
+
+        NieblaBaja(ClientLevel l, double x, double y, double z, double dx, double dz, SpriteSet s) {
+            super(l, x, y, z);
+            hasPhysics = false;
+            gravity = 0;
+            friction = 1;
+            lifetime = 280 + random.nextInt(260);
+            quadSize = 2.2F + random.nextFloat() * 2.2F;
+            maxAlfa = 0.09F + random.nextFloat() * 0.08F;
+            alpha = 0;
+            xd = dx;
+            yd = 0;
+            zd = dz;
+            rCol = 0.80F;
+            gCol = 0.84F;
+            bCol = 0.74F;
+            pickSprite(s);
+            nace = l.getGameTime();
+            VIVAS.add(this);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            xd = xd * 0.98 + AireRegiones.vientoX() * 0.0005;
+            zd = zd * 0.98 + AireRegiones.vientoZ() * 0.0005;
+            alfa = maxAlfa * Math.min(1, age / 70.0F) * Math.min(1, (lifetime - age) / 90.0F);
+        }
+
+        @Override
+        public void render(com.mojang.blaze3d.vertex.VertexConsumer vc, net.minecraft.client.Camera camara, float parcial) {
+            net.minecraft.world.phys.Vec3 c = camara.getPosition();
+            double d = Math.sqrt(c.distanceToSqr(Mth.lerp(parcial, xo, x), Mth.lerp(parcial, yo, y), Mth.lerp(parcial, zo, z)));
+            float cerca = (float) Mth.clamp((d - 1.5) / 7.0, 0, 1);
+            alpha = alfa * cerca * cerca * (3 - 2 * cerca);
+            if (alpha > 0.003F) super.render(vc, camara, parcial);
+        }
+
+        @Override
+        public boolean shouldCull() {
+            // es grande: que no la quite el juego cuando su centro se sale de la pantalla
+            return false;
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
     }
 
     /** La bruma de las cascadas (parte 9h): sube despacio, crece, se la lleva el viento y se deshace. */

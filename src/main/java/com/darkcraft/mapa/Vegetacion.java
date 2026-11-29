@@ -536,6 +536,16 @@ public final class Vegetacion {
         }
     }
 
+    /** Lo que crece en el suelo encharcado de la cienaga (parte 9k): juncos y eneas, con los pies en la lamina de agua. */
+    private static final String[] EN_EL_AGUA = {"juncos", "juncos", "eneas", "eneas", "juncos", "hierba_alta_verde"};
+
+    /** Lo que crece en los claros de Hondaraiz y Vael (parte 9k): hierba y flores. */
+    private static String[] claro(int region) {
+        if (DatosContinente.REGIONES[region].id().equals("vael"))
+            return new String[]{"flores_luna", "flores_luna", "hierba_alta_penumbra", "hierba_alta_penumbra", "hongos_luz"};
+        return new String[]{"flores_prado", "flores_prado", "trebol", "hierba_alta_verde", "hierba_alta_verde", "espigas", "helecho"};
+    }
+
     private static double plantasDensidad(int region) {
         switch (DatosContinente.REGIONES[region].id()) {
             case "prados", "altiplano", "paramo", "brezales", "corazon": return 0.30;
@@ -560,7 +570,7 @@ public final class Vegetacion {
         int regionC = centro.region;
         String idC = DatosContinente.REGIONES[regionC].id();
         // el gigante de Hondaraiz: uno cada 3 x 3 chunks, en el centro del de en medio
-        if (idC.equals("hondaraiz") && Math.floorMod(cx, 3) == 1 && Math.floorMod(cz, 3) == 1 && r.nextDouble() < 0.75) {
+        if (idC.equals("hondaraiz") && Math.floorMod(cx, 3) == 1 && Math.floorMod(cz, 3) == 1 && r.nextDouble() < Lejanos.GIGANTES) {
             int lx = 6 + r.nextInt(4), lz = 6 + r.nextInt(4);
             Terreno.Columna c = cols[lx + 16 * lz];
             if (sirve(c, 0.5)) gigante(L, ANCIANO, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 60 + r.nextInt(36));
@@ -573,6 +583,8 @@ public final class Vegetacion {
             boolean charca = charca(c);
             if (!sirve(c, 0.7) && !charca) continue;
             int x = cx * 16 + lx, z = cz * 16 + lz, y = c.yTop + 1;
+            // los claros pequenos de Hondaraiz y Vael (parte 9k): sin arboles
+            if (Terreno.claro(x, z, c.region)) continue;
             if (!charca && (!L.aire(x, y, z) || !L.aire(x, y + 1, z))) continue;
             arbol(L, r, c, x, y, z);
         }
@@ -588,9 +600,12 @@ public final class Vegetacion {
             int x = cx * 16 + (k & 15), z = cz * 16 + (k >> 4);
             if (c.agua > c.yTop + 1) {
                 int prof = c.agua - c.yTop - 1;
-                if (c.helada || c.bioma == Terreno.BIOMA_MAR || c.cauce || prof > 4) continue;
+                if (c.helada || c.bioma == Terreno.BIOMA_MAR || c.cauce && !DatosContinente.REGIONES[c.region].id().equals("cienaga")
+                        || prof > 4) continue;
                 String id = DatosContinente.REGIONES[c.region].id();
-                double p = id.equals("cienaga") ? 0.16 : (id.equals("sauceluto") || id.equals("aurelia") || id.equals("hondaraiz") ? 0.05 : 0.0);
+                double p = id.equals("sauceluto") || id.equals("aurelia") || id.equals("hondaraiz") ? 0.05 : 0.0;
+                // la cienaga (parte 9k): solo en los lagos y en el rio, cerca de la orilla (no en el mar de la marisma)
+                if (id.equals("cienaga")) p = c.cauce ? (prof <= 2 ? 0.12 : 0) : (c.nivelAgua0 > Terreno.MAR ? 0.16 : 0);
                 if (p > 0 && r.nextDouble() < p && L.aire(x, c.agua, z)) {
                     double u = r.nextDouble();
                     String f = id.equals("cienaga") && u < 0.55 ? "lenteja_agua" : (u < 0.85 ? "nenufares" : "nenufares_flor");
@@ -598,12 +613,15 @@ public final class Vegetacion {
                 }
                 continue;
             }
-            if (c.encima != Terreno.AIRE || !hierba(c.arriba)) continue;
-            double p = plantasDensidad(c.region) * (0.6 + 0.8 * Terreno.suave(-0.5, 0.5, PARCHES.fbm(x, z, 40, 2)));
+            if (c.encima != Terreno.AIRE) continue;
+            boolean agua = Terreno.encharcado(c.arriba);
+            if (!agua && !hierba(c.arriba)) continue;
+            boolean claro = !agua && Terreno.claro(x, z, c.region);
+            double p = agua ? 0.07 : claro ? 0.42 : plantasDensidad(c.region) * (0.6 + 0.8 * Terreno.suave(-0.5, 0.5, PARCHES.fbm(x, z, 40, 2)));
             if (r.nextDouble() >= p) continue;
             int y = c.yTop + 1;
             if (!L.aire(x, y, z)) continue;
-            String[] ps = plantas(c.region);
+            String[] ps = agua ? EN_EL_AGUA : claro ? claro(c.region) : plantas(c.region);
             // las orillas: juncos y eneas
             String id = c.orilla && r.nextDouble() < 0.6 ? (r.nextDouble() < 0.5 ? "juncos" : "eneas") : ps[r.nextInt(ps.length)];
             L.pon(x, y, z, b(id), 0);
@@ -669,7 +687,7 @@ public final class Vegetacion {
                 && (hierba(c.arriba) || c.arriba == Terreno.TIERRA || c.arriba == Terreno.PEDREGAL || c.arriba == Terreno.CENIZA
                 || c.arriba == Terreno.CENIZA_VOLCANICA || c.arriba == Terreno.NIEVE || c.arriba == Terreno.NEVIZA
                 || c.arriba == Terreno.BARRO || c.arriba == Terreno.LODO || c.arriba == Terreno.TURBA || c.arriba == Terreno.GRAVA
-                || c.arriba == Terreno.ARCILLA_OCRE || c.arriba == Terreno.TIERRA_ROJA);
+                || c.arriba == Terreno.ARCILLA_OCRE || c.arriba == Terreno.TIERRA_ROJA || Terreno.encharcado(c.arriba));
     }
 
     /** El agua poco honda de la cienaga (de 1 a 3): ahi crecen los cipreses con los pies en el agua, como en los pantanos de verdad. */

@@ -21,6 +21,10 @@
     "darkcraft:arcilla_ocre",
     "darkcraft:lodo",
     "darkcraft:tierra_helada",
-    "darkcraft:tierra_umbria"
+    "darkcraft:tierra_umbria",
+    "darkcraft:lodo_encharcado",
+    "darkcraft:barro_encharcado",
+    "darkcraft:turba_encharcada",
+    "darkcraft:hierba_pantano_encharcada"
   ]
 }

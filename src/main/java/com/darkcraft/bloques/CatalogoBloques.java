@@ -456,6 +456,10 @@ public final class CatalogoBloques {
             new Material("cama_negra", "$", SoundType.WOOD, MapColor.COLOR_BLUE, 1.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", new double[]{0.0, 0.0, 0.0, 16.0, 9.0, 16.0}),
             new Material("sarcofago", "$", SoundType.STONE, MapColor.SAND, 3.0F, BlockSetType.STONE, WoodType.OAK, true, 0, "", new double[]{1.0, 0.0, 0.0, 15.0, 11.0, 16.0}),
             new Material("roca_fondo", "B", SoundType.DEEPSLATE, MapColor.COLOR_BLACK, -1.0F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
-            new Material("hojas_aureo_copa", "O", SoundType.AZALEA_LEAVES, MapColor.GOLD, 0.2F, BlockSetType.STONE, WoodType.OAK, false, 0, "c", null)
+            new Material("hojas_aureo_copa", "O", SoundType.AZALEA_LEAVES, MapColor.GOLD, 0.2F, BlockSetType.STONE, WoodType.OAK, false, 0, "c", null),
+            new Material("lodo_encharcado", "@", SoundType.MUD, MapColor.COLOR_BLACK, 0.6F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
+            new Material("barro_encharcado", "@", SoundType.MUD, MapColor.COLOR_BROWN, 0.6F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
+            new Material("turba_encharcada", "@", SoundType.MUD, MapColor.COLOR_BROWN, 0.6F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
+            new Material("hierba_pantano_encharcada", "@", SoundType.MUD, MapColor.COLOR_GREEN, 0.6F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null)
     };
 }

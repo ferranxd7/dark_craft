@@ -58,6 +58,38 @@ def quieta(semilla, fotogramas=32, n=N):
     return tira
 
 
+def lamina(semilla, fotogramas=32, n=128):
+    """La lamina de agua del suelo encharcado (parte 9k, la cienaga): una capa de agua de un pixel sobre el barro, que deja
+    ver lo de debajo. Gris (el bioma la tine, como el agua) y bastante transparente; ondas finas que apenas se mueven,
+    crestas de luz y algun brillo que va y viene; 128 de lado, como los bloques, y fotogramas que se repiten sin salto."""
+    rng = np.random.default_rng(semilla)
+    ondas = [(2, 3, 1, 1.0, rng.uniform(0, 6.28)), (-3, 2, 1, 0.8, rng.uniform(0, 6.28)), (5, -2, 2, 0.45, rng.uniform(0, 6.28)),
+             (2, -5, 1, 0.4, rng.uniform(0, 6.28)), (7, 5, 2, 0.22, rng.uniform(0, 6.28))]
+    ruido_fijo = ruido(semilla + 1, base=16, octavas=2, n=n)
+    motas = [(rng.uniform(0, n), rng.uniform(0, n), int(rng.integers(1, 3)), rng.uniform(0, 6.28)) for _ in range(16)]
+    tira = np.zeros((fotogramas * n, n, 4))
+    for t in range(fotogramas):
+        w = _ondas(n, t, fotogramas, ondas)
+        cresta = np.clip(1 - np.abs(w - 1.2) / 0.26, 0, 1) + 0.5 * np.clip(1 - np.abs(w + 0.5) / 0.18, 0, 1)
+        cresta = np.clip(cresta, 0, 1)
+        valle = np.clip((-w - 1.3) / 1.0, 0, 1)
+        v = 0.60 + 0.16 * cresta - 0.06 * valle + 0.05 * (ruido_fijo - 0.5)
+        g = (P.bayer((n, n)) * 0.05 + v) * 255
+        img = np.zeros((n, n, 4))
+        img[..., 0] = img[..., 1] = img[..., 2] = np.round(np.clip(g, 0, 255) / 10) * 10
+        # transparente: se ve el barro de debajo; las crestas, algo mas
+        img[..., 3] = 104 + 46 * cresta + 18 * (ruido_fijo - 0.5)
+        for (mx, my, vel, fase) in motas:
+            if math.sin(2 * math.pi * vel * t / fotogramas + fase) > 0.6:
+                x, y = int(mx + 4 * math.sin(2 * math.pi * t / fotogramas + fase)) % n, int(my) % n
+                img[y, x, :3] = 250
+                img[y, x, 3] = 220
+                img[y, (x + 1) % n, :3] = 220
+                img[y, (x + 1) % n, 3] = 170
+        tira[t * n:(t + 1) * n] = img
+    return tira
+
+
 def fluye(semilla, fotogramas=32, n=2 * N):
     """El agua que corre: vetas a lo largo (hacia abajo de la textura) que bajan 4 pixeles por fotograma, y espuma."""
     vetas = ruido_estirado(semilla, 16, 2, octavas=3, n=n)
