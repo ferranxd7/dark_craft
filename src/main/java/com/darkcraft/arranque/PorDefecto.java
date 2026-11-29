@@ -16,8 +16,9 @@ import java.util.regex.Pattern;
 
 /**
  * Lo que Dark Craft deja puesto la PRIMERA vez que arranca en un cliente (parte 6): la lejania de Distant Horizons a
- * 192 chunks (256 hasta la parte 8a) (sin su actualizador automatico: DH va dentro del jar) y los shaders de Oculus encendidos con
- * Complementary Unbound si el instalador lo ha bajado a {@code shaderpacks/}.
+ * 192 chunks (256 hasta la parte 8a) (sin su actualizador automatico: DH va dentro del jar) y los shaders encendidos con
+ * Luz Áurea, el shader de Dark Craft (parte 9l: va dentro del jar y se copia a {@code shaderpacks/} en cada arranque si
+ * falta o ha cambiado; antes, Complementary Unbound, que baja el instalador).
  *
  * <p>Se hace una sola vez por instalacion (lo apunta en {@code config/darkcraft-arranque.properties}): si luego el
  * jugador cambia la lejania o los shaders, se respeta. Lo llama {@link Arranque} antes de que arranque el juego (Oculus
@@ -30,6 +31,11 @@ public final class PorDefecto {
     /** La lejania de Distant Horizons por defecto (respuesta 82 del plan; 88 del plan nuevo: "menos de 256"). */
     public static final int LEJANIA = 192;
     public static final String MARCA = "darkcraft-arranque.properties";
+    /** El shader de Dark Craft (parte 9l): va dentro del jar y se copia a {@code shaderpacks/} con este nombre. */
+    public static final String LUZ_AUREA = "Luz Áurea.zip";
+    static final String LUZ_AUREA_JAR = "/darkcraft/shaderpacks/luz_aurea.zip";
+    /** Version de los shaders por defecto (si sube, se ponen una vez mas): 1 = Complementary (parte 6); 2 = Luz Áurea (9l). */
+    static final int SHADERS_VERSION = 2;
     static final String DH = "DistantHorizons.toml";
     static final String OCULUS = "oculus.properties";
 
@@ -90,6 +96,13 @@ public final class PorDefecto {
                 marca.load(in);
             }
             boolean cambia = false;
+            // Luz Aurea: cada arranque, la del jar (cada version del mod trae la suya)
+            try {
+                String r = copiarLuzAurea(juego.resolve("shaderpacks"));
+                if (r != null) hecho.add("Luz Áurea: " + r);
+            } catch (Throwable t) {
+                hecho.add("Luz Áurea: no se ha podido copiar: " + t);
+            }
             if (version(marca.getProperty("lejania")) < DH_VERSION) {
                 String r = lejania(config);
                 hecho.add(r);
@@ -98,11 +111,11 @@ public final class PorDefecto {
                     cambia = true;
                 }
             }
-            if (!"1".equals(marca.getProperty("shaders"))) {
+            if (version(marca.getProperty("shaders")) < SHADERS_VERSION) {
                 String r = shaders(juego, config);
                 hecho.add(r);
                 if (r.startsWith("shaders:")) {
-                    marca.setProperty("shaders", "1");
+                    marca.setProperty("shaders", String.valueOf(SHADERS_VERSION));
                     cambia = true;
                 }
             }
@@ -175,10 +188,30 @@ public final class PorDefecto {
         return hecho;
     }
 
-    /** "shaders: ..." si quedan puestos; si no hay Complementary en shaderpacks/ se reintenta en el siguiente arranque. */
+    /**
+     * Copia Luz Áurea (dentro del jar) a {@code shaderpacks/} si falta o es distinta: "copiado", "igual" o null si el jar no
+     * la lleva. Se escribe aparte y se cambia de nombre al final (un zip a medias no lo lee nadie).
+     */
+    static String copiarLuzAurea(Path dir) throws IOException {
+        byte[] datos;
+        try (InputStream in = PorDefecto.class.getResourceAsStream(LUZ_AUREA_JAR)) {
+            if (in == null) return null;
+            datos = in.readAllBytes();
+        }
+        Files.createDirectories(dir);
+        Path f = dir.resolve(LUZ_AUREA);
+        if (Files.exists(f) && Files.size(f) == datos.length && java.util.Arrays.equals(Files.readAllBytes(f), datos)) return "igual";
+        Path tmp = dir.resolve("luz_aurea.zip.tmp");
+        Files.write(tmp, datos);
+        Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        return "copiado a shaderpacks/ (" + datos.length / 1024 + " KiB)";
+    }
+
+    /** "shaders: ..." si quedan puestos (Luz Áurea; si no esta, Complementary); si no hay ninguno, se reintenta despues. */
     static String shaders(Path juego, Path config) throws IOException {
-        String pack = buscarPack(juego.resolve("shaderpacks"));
-        if (pack == null) return "shaders pendientes: no hay Complementary en shaderpacks/ (lo baja el instalador)";
+        Path dir = juego.resolve("shaderpacks");
+        String pack = Files.exists(dir.resolve(LUZ_AUREA)) ? LUZ_AUREA : buscarPack(dir);
+        if (pack == null) return "shaders pendientes: no hay Luz Áurea ni Complementary en shaderpacks/";
         Path f = config.resolve(OCULUS);
         Properties p = new Properties();
         if (Files.exists(f)) try (InputStream in = Files.newInputStream(f)) {

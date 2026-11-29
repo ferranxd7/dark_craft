@@ -142,6 +142,41 @@ except SystemExit as e:  # sin shader el mod va igual: se avisa
 except Exception as e:
     informe.append(f"AVISO shader: {e}")
 
+# Luz Aurea (fase 2, parte 9l): el shader de Dark Craft, hecho a partir de Photon (de SixthSurge). Va DENTRO del jar
+# (darkcraft/shaderpacks/luz_aurea.zip: com.darkcraft.arranque.PorDefecto lo copia a shaderpacks/ y lo pone por defecto),
+# con su licencia (luz_aurea/LICENSE, la de Photon, sin tocar: tiene que ir en todas las copias)
+RAIZ = os.path.normpath(os.path.join(AQUI, "..", ".."))
+LUZ = os.path.join(RAIZ, "luz_aurea")
+luz_zip = os.path.join(OUT, "luz_aurea.zip")
+if os.path.isdir(os.path.join(LUZ, "shaders")):
+    ficheros = []
+    for base, dirs, fs in os.walk(LUZ):
+        dirs.sort()
+        for fn in sorted(fs):
+            ficheros.append(os.path.join(base, fn))
+    with zipfile.ZipFile(luz_zip, "w") as zl:
+        for ruta in ficheros:
+            nombre = os.path.relpath(ruta, LUZ).replace(os.sep, "/")
+            zi = zipfile.ZipInfo(nombre, date_time=(2026, 1, 1, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = 0o644 << 16
+            with open(ruta, "rb") as fi:
+                zl.writestr(zi, fi.read())
+    informe.append(f"OK Luz Aurea (el shader de Dark Craft, a partir de Photon) -> darkcraft/shaderpacks/luz_aurea.zip "
+                   f"({len(ficheros)} ficheros, {os.path.getsize(luz_zip) // 1024} KiB)")
+    creditos += [
+        "EL SHADER DE DARK CRAFT (va dentro del jar y se pone por defecto)",
+        "",
+        "- Luz Aurea (darkcraft/shaderpacks/luz_aurea.zip; se copia a shaderpacks/ como \"Luz Aurea.zip\"), de Dark Craft,",
+        "  hecho a partir de Photon Shaders, de Benjamin Stott (\"SixthSurge\"): https://github.com/sixthsurge/photon",
+        "  Con la licencia de Photon (Photon Shaders License Agreement, el fichero LICENSE dentro del zip, sin cambios): se",
+        "  reparte gratis y fuera de las plataformas que pagan a los creadores. Lo cambiado, en LEEME.md (dentro del zip).",
+        "",
+    ]
+else:
+    luz_zip = None
+    informe.append("AVISO: no hay luz_aurea/shaders: el jar va sin el shader de Dark Craft")
+
 texto = "\n".join(creditos) + "\n"
 with zipfile.ZipFile(JAR, "a") as z:
     ya = set(z.namelist())
@@ -154,6 +189,9 @@ with zipfile.ZipFile(JAR, "a") as z:
     z.write(os.path.join(AQUI, "LGPL-3.0.txt"), "META-INF/darkcraft/LGPL-3.0.txt", compress_type=zipfile.ZIP_DEFLATED)
     z.write(os.path.join(AQUI, "GPL-3.0.txt"), "META-INF/darkcraft/GPL-3.0.txt", compress_type=zipfile.ZIP_DEFLATED)
     z.writestr("META-INF/darkcraft/CREDITOS-MODS.txt", texto, compress_type=zipfile.ZIP_DEFLATED)
+    if luz_zip:
+        # sin comprimir: el zip ya va comprimido
+        z.write(luz_zip, "darkcraft/shaderpacks/luz_aurea.zip", compress_type=zipfile.ZIP_STORED)
 open(os.path.join(OUT, "creditos_mods.txt"), "w", encoding="utf-8").write(texto)
 json.dump([{"modid": m["modid"], "nombre": m["nombre"], "version": m["_version"], "fichero": m["_fichero"]} for m in lista["mods"]],
           open(os.path.join(OUT, "mods_dentro.json"), "w"), indent=1)

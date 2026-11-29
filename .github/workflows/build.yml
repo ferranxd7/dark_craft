@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      plan:
+        description: "Plan de la prueba del cliente: completo, o shader (solo Luz Aurea en unos sitios, deprisa)"
+        required: false
+        default: completo
 
 permissions:
   contents: write
@@ -89,6 +94,8 @@ jobs:
 
       - name: Prueba del cliente (el muestrario de los bloques y el terreno)
         timeout-minutes: 178
+        env:
+          DARKCRAFT_PLAN: ${{ github.event.inputs.plan || 'completo' }}
         run: |
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils python3-numpy python3-pil python3-venv > /dev/null 2>&1 || true
           # el juego de verdad con el jar de la release (DH, Oculus y Embeddium dentro); si no entra, en desarrollo

@@ -127,10 +127,22 @@ public final class ClientCiTest {
         }
     }
 
+    /**
+     * El plan de la prueba ({@code -Ddarkcraft.ciPlan}): "completo" (todo) o "shader" (solo Luz Áurea en unos sitios, para
+     * probar el shader deprisa: se lanza a mano, {@code gh workflow run build.yml -f plan=shader}).
+     */
+    private static final String PLAN = System.getProperty("darkcraft.ciPlan", "completo");
+
     /** Lo que se hace, en orden: el muestrario de los bloques y cerrar. */
     private static void plan() {
         steps.clear();
         next = 0;
+        if (PLAN.equals("shader")) {
+            log("Plan: solo el shader");
+            int fin = luzAurea(20);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
         int fin = bloques8b(20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -461,6 +473,81 @@ public final class ClientCiTest {
             sp.serverLevel().setDayTime(4500);
         }));
         return t + 10;
+    }
+
+    // ------------------------------------------------------------------ Luz Aurea, el shader de Dark Craft (parte 9l)
+
+    /** Un sitio con el shader: como un mirador (x NaN = la aparicion) y la hora. */
+    private record VistaL(String nombre, double x, double z, double alto, double mx, double mz, float abajo, int hora) {}
+
+    private static final VistaL[] VISTAS_L = {
+            new VistaL("prados_dia", Double.NaN, 0, 2, 0, 0, -8f, 6000),
+            new VistaL("prados_tarde", Double.NaN, 0, 2, 0, 0, -6f, 12200),
+            new VistaL("corazon_aureo", 820, -1560, 25, 600, -1800, -12f, 6000),
+            new VistaL("paramo", 6600, 1800, 12, 7600, 1800, -28f, 6000),
+            new VistaL("vael_mediodia", 3800, -1400, 24, 4800, -1400, -14f, 6000),
+            new VistaL("escarcha_noche", 7700, -8120, 20, 7700, -9200, -28f, 18000),
+            new VistaL("cumbres_nubes", 3440, -6960, 30, 4400, -6960, -4f, 6000),
+            new VistaL("cienaga", 7380, 6780, 1.6, 8400, 6780, 12f, 5000),
+            new VistaL("fragua", -6000, -7000, 30, -6000, -7600, -10f, 7000),
+    };
+
+    /** Lleva al jugador (invisible y volando) a un sitio, mirando hacia (mx, mz) y bajando la vista {@code abajo}. */
+    private static void ir(ServerPlayer sp, double x0, double z0, double alto, double mx, double mz, float abajo, int hora) {
+        ServerLevel lvl = sp.serverLevel();
+        double x = x0, z = z0, y;
+        float yaw;
+        if (Double.isNaN(x)) {
+            float[] mirada = {0};
+            BlockPos p = com.darkcraft.mapa.RegistroMapa.aparicion(mirada);
+            x = p.getX() + 0.5;
+            z = p.getZ() + 0.5;
+            y = p.getY() + alto;
+            yaw = mirada[0];
+        } else {
+            com.darkcraft.mapa.Terreno.Columna c = com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(x), (int) Math.floor(z));
+            y = alto >= 1000 ? alto : com.darkcraft.mapa.Terreno.cima(c) + 1 + alto;
+            yaw = (float) Math.toDegrees(Math.atan2(-(mx - x), mz - z));
+        }
+        sp.setInvisible(true);
+        sp.getAbilities().flying = true;
+        sp.onUpdateAbilities();
+        lvl.setDayTime(hora);
+        sp.teleportTo(lvl, x, y, z, yaw, abajo);
+    }
+
+    /**
+     * Luz Áurea (parte 9l): con el shader encendido, unos sitios a unas horas (cada region con su cielo), capturas
+     * {@code cliente_luz<NN>_<nombre>} y lo que dice Oculus del pack.
+     */
+    private static int luzAurea(int t0) {
+        int t = t0;
+        atTicks(t, "Luz Aurea: el shader encendido", m -> {
+            m.options.renderDistance().set(12);
+            m.options.hideGui = true;
+            log("  luz aurea: " + Lejania.shaders(true) + "; " + Lejania.resumenOculus());
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.setWeatherParameters(24000, 0, false, false);
+            });
+        });
+        t += 40;
+        for (int i = 0; i < VISTAS_L.length; i++) {
+            final VistaL v = VISTAS_L[i];
+            final int n = i + 1;
+            atTicks(t, "Luz Aurea: " + v.nombre(), m -> server(m, sp -> {
+                ir(sp, v.x(), v.z(), v.alto(), v.mx(), v.mz(), v.abajo(), v.hora());
+                log("  luz aurea: " + v.nombre() + " en " + (int) sp.getX() + "," + (int) sp.getY() + "," + (int) sp.getZ()
+                        + " a las " + v.hora());
+            }));
+            atTicks(t + 600, "captura: Luz Aurea, " + v.nombre(), m -> {
+                log("  luz aurea: " + Lejania.resumenOculus() + "; fps " + fps + "; " + memoria(m));
+                shot(m, String.format(java.util.Locale.ROOT, "cliente_luz%02d_%s", n, v.nombre()));
+            });
+            t += 610;
+        }
+        return t;
     }
 
     // ------------------------------------------------------------------ la cienaga y los bosques (fase 2, parte 9k)
