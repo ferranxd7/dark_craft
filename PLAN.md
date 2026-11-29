@@ -198,6 +198,9 @@ ve nada; y la niebla tambien". 31. Niebla en los valles **solo por la manana**. 
 (el Paramo, rojo tambien de noche). 33. Al cruzar de region, el cielo cambia **poco a poco (unos 200 bloques)**. 34. Sin
 shaders, **como esta ahora**. 35. **Primero arboles y cienaga (rapido) y luego el shader**.
 
-**Hecho** (parte 9k): la mitad de arboles en Hondaraiz y Vael, menos robles gigantes, claros pequenos con flores; la cienaga sin
-agua quieta (el suelo encharcado, con su lamina de agua, chapoteo, salpicaduras, ondas de la lluvia, niebla baja sin shaders).
-**Por hacer**: Velo (el motor) y Luz Aurea (el shader, con los cielos, la niebla, las nubes y los charcos de la lluvia).
+**Hecho y publicado** (parte 9k, 29-11-2026): la mitad de arboles en Hondaraiz y Vael, menos robles gigantes, claros pequenos
+con flores; la cienaga sin agua quieta (el suelo encharcado, con su lamina de agua, chapoteo, salpicaduras, ondas de la lluvia,
+niebla baja sin shaders) y con lagunas sin cipreses (la mitad de la cienaga al aire: antes las copas la tapaban casi toda y no
+se veia ni el suelo ni el cielo).
+**En marcha** (parte 9l, rama `luz-aurea`): Velo (el motor) y Luz Aurea (el shader, con los cielos, la niebla, las nubes, el
+arbol y los charcos de la lluvia).
