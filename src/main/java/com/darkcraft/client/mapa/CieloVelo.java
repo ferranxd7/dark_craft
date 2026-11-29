@@ -121,6 +121,9 @@ public final class CieloVelo {
             datos[0] = valle;
             datos[1] = suelo;
             datos[2] = "simas".equals(AireRegiones.regionEn(nivel, BlockPos.containing(cam))) ? 1 : 0;
+            // lo cubierto que esta el cielo (la tormenta violeta y el mar): se lo pasa ya hecho a Luz Aurea (velo_datos_b.w)
+            // para que el shader no tenga que mezclar los ocho estilos en cada pixel de la niebla y de las nubes
+            datos[7] = Math.min(1F, cielo[TORMENTA] + cielo[MAR]);
             Relampagos.tick(mc, nivel, cam, cielo[TORMENTA] + cielo[MAR], datos);
             activo.setBoolean(null, true);
         } catch (Throwable t) {

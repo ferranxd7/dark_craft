@@ -466,7 +466,14 @@ vec2 velo_remolino(vec2 pos, float tiempo) {
 }
 
 // Lo cubierto que esta el cielo (1: las nubes lo tapan todo; la tormenta violeta y el mar)
-float velo_cubierto() { return clamp01(velo_estilo_actual().cubierto); }
+// (lo cubierto lo pasa Dark Craft ya mezclado, en velo_datos_b.w: asi no se mezclan los ocho estilos en cada pixel de la niebla
+// y de las nubes; con tanto codigo, llvmpipe —el dibujante por software de la prueba— se caia)
+float velo_cubierto() {
+#ifdef VELO
+    if (velo_activo != 0) return clamp01(velo_datos_b.w);
+#endif
+    return 0.0;
+}
 
 // El destello de un relampago dentro de las nubes: lo decide Dark Craft cuando llueve en la tormenta violeta
 // (velo_datos_a.w, la fuerza; velo_datos_b.xyz, hacia donde): fuerte hacia alli y algo en todo el cielo
@@ -519,7 +526,7 @@ vec3 velo_nubes(vec3 nubes, float t, vec3 ray_dir, vec3 sun_dir, vec3 atmosfera)
 #endif
     float oscuro = (e.nubes_oscuro / max(w, 1e-3)) * (1.0 + 0.35 * cerca_sol);
 #if defined PROGRAM_DEFERRED0
-    oscuro *= 1.3; // con todo cubierto, casi toda la luz del suelo es la de las nubes: algo mas clara que como se ven
+    oscuro *= 1.5; // con todo cubierto, casi toda la luz del suelo es la de las nubes: algo mas clara que como se ven
 #endif
     return mix(nubes, color * L * oscuro, w) + rayo;
 }

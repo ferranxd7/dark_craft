@@ -695,7 +695,8 @@ codigo publico (esta en `velo/`) y con los avisos de lo cambiado (`velo/LEEME.md
   nota su luz), la luz del suelo mas apagada y fria, la luna y algunas estrellas a traves de las nubes y **relampagos** dentro
   de las nubes cuando llueve: los decide `client/mapa/Relampagos` (cada 6-21 s mientras llueve donde esta la camara, de uno a
   tres pulsos, y un trueno lejano por ese lado; `prueba` deja uno quieto para las capturas) y se los pasa a Luz Áurea por Velo
-  (`velo_datos_a.w`, la fuerza; `velo_datos_b.xyz`, hacia donde; `velo_relampago`). **Mas lluvia** en todo el mapa
+  (`velo_datos_a.w`, la fuerza; `velo_datos_b.xyz`, hacia donde; `velo_relampago`; y `velo_datos_b.w`, lo cubierto que esta, ya
+  mezclado: calcularlo en cada pixel hacia caer a llvmpipe). **Mas lluvia** en todo el mapa
   (`mapa/Tormentas.masLluvia`: los ratos despejados duran la mitad y los de lluvia la mitad mas).
 - **Probar**: `gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA -f plan=shader` (unos 20 minutos: solo Luz Áurea,
   capturas `cliente_luz<NN>_<sitio>`, cada una con los pesos de los estilos en `informe_cliente.txt`); el plan completo
