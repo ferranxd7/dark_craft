@@ -622,19 +622,22 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
 - **Los bosques mas claros y la cienaga sin agua quieta (parte 9k; ver `PLAN.md`, "Antes de la fase 3")**: Hondaraiz y Vael
   con la mitad de arboles (`bosque` 0,46 y 0,43 en `continente.py`), menos robles gigantes (`Lejanos.GIGANTES`, 0,45 de cada
   3 x 3 chunks; la misma tirada en `Vegetacion`) y claros pequenos con hierba y flores (`Terreno.claro`: los mismos de cerca y
-  en la lejania). La cienaga: lo que quedaba por debajo del mar tierra adentro (las charcas, el 44 % de la region) sube a su
+  en la lejania; en la cienaga, lagunas de 40 a 90 bloques sin cipreses: con ellas se ve el suelo encharcado y el cielo —la
+  mitad de la cienaga queda al aire; antes las copas la tapaban casi toda—). La cienaga: lo que quedaba por debajo del mar tierra adentro (las charcas, el 44 % de la region) sube a su
   nivel, llano (`Terreno.alturaDe`), y casi todo el suelo bajo y llano (el 80 %) es **suelo encharcado** (`Terreno.materiales`:
   `lodo_encharcado`, `barro_encharcado`, `turba_encharcada`, `hierba_pantano_encharcada`): la forma `@` de `bloques.py`
   (`ENCHARCADO`, `escribir_encharcado`): un multipart con los modelos del bloque de debajo y `lamina_agua` (un plano a un pixel
-  por encima de la cara de arriba, translucido, con el tinte del agua del bioma —`ClienteBloques`, tintindex 0— y la textura
+  por encima de la cara de arriba, translucido, con el tinte del agua del bioma mezclado con el de su niebla —`ClienteBloques`,
+  tintindex 0: con el agua oliva sola no se veia— y la textura
   animada de `agua.lamina`). Parece agua y se anda como suelo (`bloques/Encharcado`: no frena; pasos con el nado del juego,
   flojo, y la caida con la salpicadura). El rio, la marisma de la costa y los lagos siguen con agua; los nenufares, solo en el
   rio (cerca de la orilla) y en los lagos; juncos y eneas en el suelo encharcado. En el cliente, `client/mapa/Charcos`: las
   ondas que hace la lluvia en el agua y en el suelo encharcado (particula `anillo`, tumbada), las gotas y las ondas de lo que
-  anda por el (`espuma` y `anillo`) y, sin shaders, la niebla a ras de suelo de la cienaga (`niebla_baja`: jirones grandes y
-  muy transparentes que se apagan al acercarse a la camara). Pruebas: servidor, `Cienaga 9k: ...` y `Bosques 9k: ...`;
-  cliente, `cliente_cienaga<NN>_...` (de cerca, desde arriba, con lluvia, al amanecer, de noche, Hondaraiz y Vael por dentro
-  y con el shader). `ProbarTerreno region <id> <paso>` dice lo que hay arriba en una region (agua, encharcado, materiales).
+  anda por el (`espuma` y `anillo`) y, sin shaders, la niebla a ras de suelo de la cienaga (`niebla_baja`: bandas anchas y
+  bajas, muy transparentes, que solo giran de lado hacia la camara —con la cara siempre a la camara parecian bolas grises— y
+  se apagan al acercarse). Pruebas: servidor, `Cienaga 9k: ...` y `Bosques 9k: ...`; cliente, `cliente_cienaga<NN>_...` (en
+  una laguna que busca `ClientCiTest.laguna` cerca de (7380, 6780): de cerca, desde arriba, con lluvia, al amanecer, de
+  noche y con el shader; y Hondaraiz y Vael por dentro). `ProbarTerreno region <id> <paso>` dice lo que hay arriba en una region (agua, encharcado, materiales).
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
   src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas}.java
   tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta|region ...`

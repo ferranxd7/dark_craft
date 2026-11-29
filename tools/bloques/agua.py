@@ -73,12 +73,12 @@ def lamina(semilla, fotogramas=32, n=128):
         cresta = np.clip(1 - np.abs(w - 1.2) / 0.26, 0, 1) + 0.5 * np.clip(1 - np.abs(w + 0.5) / 0.18, 0, 1)
         cresta = np.clip(cresta, 0, 1)
         valle = np.clip((-w - 1.3) / 1.0, 0, 1)
-        v = 0.60 + 0.16 * cresta - 0.06 * valle + 0.05 * (ruido_fijo - 0.5)
+        v = 0.70 + 0.2 * cresta - 0.07 * valle + 0.05 * (ruido_fijo - 0.5)
         g = (P.bayer((n, n)) * 0.05 + v) * 255
         img = np.zeros((n, n, 4))
         img[..., 0] = img[..., 1] = img[..., 2] = np.round(np.clip(g, 0, 255) / 10) * 10
         # transparente: se ve el barro de debajo; las crestas, algo mas
-        img[..., 3] = 104 + 46 * cresta + 18 * (ruido_fijo - 0.5)
+        img[..., 3] = 112 + 50 * cresta + 18 * (ruido_fijo - 0.5)
         for (mx, my, vel, fase) in motas:
             if math.sin(2 * math.pi * vel * t / fotogramas + fase) > 0.6:
                 x, y = int(mx + 4 * math.sin(2 * math.pi * t / fotogramas + fase)) % n, int(my) % n
