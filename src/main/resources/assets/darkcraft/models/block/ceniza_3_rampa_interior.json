@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "interior",
+  "textures": {
+    "arriba": "darkcraft:block/ceniza_3",
+    "lado": "darkcraft:block/ceniza_3",
+    "diagonal": "darkcraft:block/ceniza_3",
+    "abajo": "darkcraft:block/ceniza_3",
+    "particle": "darkcraft:block/ceniza_3"
+  }
+}

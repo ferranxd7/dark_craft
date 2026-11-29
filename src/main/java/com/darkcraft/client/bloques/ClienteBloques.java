@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -26,6 +27,12 @@ public final class ClienteBloques {
 
     /** El color de la lamina en el inventario (no hay bioma): el agua de la cienaga, algo mas clara. */
     private static final int AGUA_OBJETO = 0x5a6e48;
+
+    /** El cargador de los modelos de las rampas (parte 10a): {@code "loader": "darkcraft:rampa"}. */
+    @SubscribeEvent
+    public static void alRegistrarCargadores(ModelEvent.RegisterGeometryLoaders e) {
+        e.register("rampa", ModeloRampa.CARGADOR);
+    }
 
     @SubscribeEvent
     public static void alPreparar(FMLClientSetupEvent e) {

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "recta",
+  "textures": {
+    "arriba": "darkcraft:block/roca_liquen",
+    "lado": "darkcraft:block/roca_liquen",
+    "diagonal": "darkcraft:block/roca_liquen",
+    "abajo": "darkcraft:block/roca_liquen",
+    "particle": "darkcraft:block/roca_liquen"
+  }
+}

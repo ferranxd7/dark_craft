@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "exterior",
+  "textures": {
+    "arriba": "darkcraft:block/tierra_helada",
+    "lado": "darkcraft:block/tierra_helada",
+    "diagonal": "darkcraft:block/tierra_helada",
+    "abajo": "darkcraft:block/tierra_helada",
+    "particle": "darkcraft:block/tierra_helada"
+  }
+}

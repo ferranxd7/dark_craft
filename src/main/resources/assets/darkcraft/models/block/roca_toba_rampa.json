@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "recta",
+  "textures": {
+    "arriba": "darkcraft:block/roca_toba",
+    "lado": "darkcraft:block/roca_toba",
+    "diagonal": "darkcraft:block/roca_toba",
+    "abajo": "darkcraft:block/roca_toba",
+    "particle": "darkcraft:block/roca_toba"
+  }
+}

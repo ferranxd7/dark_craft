@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "interior",
+  "textures": {
+    "arriba": "darkcraft:block/hielo_glaciar_3",
+    "lado": "darkcraft:block/hielo_glaciar_3",
+    "diagonal": "darkcraft:block/hielo_glaciar_3",
+    "abajo": "darkcraft:block/hielo_glaciar_3",
+    "particle": "darkcraft:block/hielo_glaciar_3"
+  }
+}

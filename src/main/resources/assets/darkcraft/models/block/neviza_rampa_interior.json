@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "interior",
+  "textures": {
+    "arriba": "darkcraft:block/neviza",
+    "lado": "darkcraft:block/neviza",
+    "diagonal": "darkcraft:block/neviza",
+    "abajo": "darkcraft:block/neviza",
+    "particle": "darkcraft:block/neviza"
+  }
+}

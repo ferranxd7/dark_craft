@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "exterior",
+  "textures": {
+    "arriba": "darkcraft:block/roca_carmesi_3",
+    "lado": "darkcraft:block/roca_carmesi_3",
+    "diagonal": "darkcraft:block/roca_carmesi_3",
+    "abajo": "darkcraft:block/roca_carmesi_3",
+    "particle": "darkcraft:block/roca_carmesi_3"
+  }
+}

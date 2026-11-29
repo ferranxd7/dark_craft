@@ -315,6 +315,8 @@ public final class Bloques {
         }
         RegistryObject<Block> base = reg(ids, m.id(), () -> new Block(props(m)));
         if (f.indexOf('E') >= 0) reg(ids, m.id() + "_escalera", () -> new StairBlock(() -> base.get().defaultBlockState(), props(m)));
+        // la rampa (parte 10a): una escalera inclinada, con su modelo hecho en el cliente (ModeloRampa)
+        if (f.indexOf('/') >= 0) reg(ids, m.id() + "_rampa", () -> new Rampa(() -> base.get().defaultBlockState(), props(m).noOcclusion()));
         if (f.indexOf('L') >= 0) reg(ids, m.id() + "_losa", () -> new SlabBlock(props(m)));
         if (f.indexOf('M') >= 0) reg(ids, m.id() + "_muro", () -> new WallBlock(props(m).forceSolidOn()));
         if (f.indexOf('V') >= 0) reg(ids, m.id() + "_valla", () -> new FenceBlock(props(m).forceSolidOn()));

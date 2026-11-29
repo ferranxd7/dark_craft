@@ -157,6 +157,10 @@ class Escena:
             self.modelo(pos, ref, rx, ry)
 
     def modelo(self, pos, ref, rx=0, ry=0):
+        ns, ruta = _ref(ref)
+        crudo = json.loads(_leer(ns, f"models/{ruta}.json"))
+        if crudo.get("loader") == "darkcraft:rampa":
+            return self._rampa(pos, crudo.get("forma", "recta"), modelo(ref)[1], rx, ry)
         elementos, texs = modelo(ref)
         for el in elementos:
             a, b = el["from"], el["to"]
@@ -176,6 +180,76 @@ class Escena:
                 pts = [_rot(p, "y", -ry, (8, 8, 8)) for p in pts]
                 pts = [(pos[0] + p[0] / 16, pos[1] + p[1] / 16, pos[2] + p[2] / 16) for p in pts]
                 self.quads.append((pts, esquinas_uv, textura(f["texture"], texs), _LUZ[cara] if el.get("shade", True) else 1.0))
+
+    def _rampa(self, pos, forma, texs, rx, ry):
+        """Una rampa (parte 10a), como la hace ModeloRampa.java en el juego: las caras con sus esquinas de verdad (la cuesta, la
+        base y los lados en cuadrado o triangulo), giradas como el estado y con las uv de donde queda cada punto."""
+        alt = {"recta": lambda x, z: x, "interior": max, "exterior": min}[forma]
+        h00, h10, h11, h01 = (float(alt(x, z)) for x, z in ((0, 0), (1, 0), (1, 1), (0, 1)))
+        caras = []
+        if forma == "recta":
+            caras.append(([(0, h00, 0), (0, h01, 1), (1, h11, 1), (1, h10, 0)], (0, 1, 0)))
+        else:
+            caras.append(([(0, h00, 0), (1, h11, 1), (1, h10, 0)], (0, 1, 0)))
+            caras.append(([(0, h00, 0), (0, h01, 1), (1, h11, 1)], (0, 1, 0)))
+        caras.append(([(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)], (0, -1, 0)))
+
+        def lado(a, b, ha, hb, n):
+            if ha <= 0 and hb <= 0:
+                return
+            if ha > 0 and hb > 0:
+                caras.append(([a, b, (b[0], hb, b[2]), (a[0], ha, a[2])], n))
+            elif ha > 0:
+                caras.append(([a, b, (a[0], ha, a[2])], n))
+            else:
+                caras.append(([a, b, (b[0], hb, b[2])], n))
+        lado((0, 0, 0), (1, 0, 0), h00, h10, (0, 0, -1))
+        lado((1, 0, 0), (1, 0, 1), h10, h11, (1, 0, 0))
+        lado((1, 0, 1), (0, 0, 1), h11, h01, (0, 0, 1))
+        lado((0, 0, 1), (0, 0, 0), h01, h00, (-1, 0, 0))
+
+        def girar(p):
+            q = (p[0] * 16, p[1] * 16, p[2] * 16)
+            q = _rot(q, "x", -rx, (8, 8, 8))
+            q = _rot(q, "y", -ry, (8, 8, 8))
+            return tuple(round(c / 16, 5) for c in q)
+        for pts, n in caras:
+            P = [girar(p) for p in pts]
+            # la normal de verdad, girada (con el punto de enfrente: asi no importa el orden)
+            a, b, c = np.array(P[0]), np.array(P[1]), np.array(P[2])
+            nn = np.cross(b - a, c - a)
+            nn = nn / (np.linalg.norm(nn) + 1e-9)
+            centro = np.mean(np.array(P), axis=0)
+            fuera = np.array(girar((0.5 + n[0], 0.5 + n[1], 0.5 + n[2]))) - np.array(girar((0.5, 0.5, 0.5)))
+            if np.dot(nn, fuera) < 0:
+                nn = -nn
+            uvs = []
+            if abs(nn[1]) >= 0.3:
+                tex_k = "arriba" if nn[1] > 0 else "abajo"
+                for q in P:
+                    uvs.append((q[0] * 16, (q[2] if nn[1] > 0 else 1 - q[2]) * 16))
+                # la cuesta, con la luz de arriba a la izquierda segun hacia donde mira (si no, no se ve que es una cuesta)
+                L = np.array([-0.45, 1.0, -0.55])
+                L = L / np.linalg.norm(L)
+                luz = float(np.clip(0.35 + 0.75 * np.dot(nn, L), 0.45, 1.0)) if nn[1] > 0 else _LUZ["down"]
+            else:
+                en_x = abs(nn[0]) > abs(nn[2])
+                for q in P:
+                    u = (1 - q[2] if nn[0] > 0 else q[2]) if en_x else (q[0] if nn[2] > 0 else 1 - q[0])
+                    uvs.append((u * 16, (1 - q[1]) * 16))
+                tex_k = "lado"
+                if len(P) == 3:
+                    arriba = [i for i, q in enumerate(P) if q[1] > 0.999]
+                    if len(arriba) == 1:
+                        tex_k = "diagonal"
+                        if uvs[arriba[0]][0] > 8:
+                            uvs = [(16 - u, v) for u, v in uvs]
+                luz = _LUZ["east"] if en_x else _LUZ["north"]
+            if len(P) == 3:
+                P = P + [P[2]]
+                uvs = uvs + [uvs[2]]
+            mundo = [(pos[0] + q[0], pos[1] + q[1], pos[2] + q[2]) for q in P]
+            self.quads.append((mundo, uvs, textura(texs.get(tex_k, texs.get("lado")), texs), luz))
 
     def dibujar(self, salida, ancho=900, alto=700, giro=35, inclina=30, fondo=(70, 92, 120), escala=None):
         """Proyeccion ortografica: mirando desde el sureste (`giro` grados desde el sur hacia el este) y desde arriba."""

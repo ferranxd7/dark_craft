@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "recta",
+  "textures": {
+    "arriba": "darkcraft:block/escoria",
+    "lado": "darkcraft:block/escoria",
+    "diagonal": "darkcraft:block/escoria",
+    "abajo": "darkcraft:block/escoria",
+    "particle": "darkcraft:block/escoria"
+  }
+}

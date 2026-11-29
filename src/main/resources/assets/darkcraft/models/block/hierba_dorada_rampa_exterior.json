@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "exterior",
+  "textures": {
+    "arriba": "darkcraft:block/hierba_dorada_arriba",
+    "lado": "darkcraft:block/hierba_dorada_lado",
+    "diagonal": "darkcraft:block/hierba_dorada_rampa",
+    "abajo": "darkcraft:block/tierra",
+    "particle": "darkcraft:block/hierba_dorada_lado"
+  }
+}

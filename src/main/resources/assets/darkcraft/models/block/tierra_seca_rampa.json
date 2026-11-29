@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "recta",
+  "textures": {
+    "arriba": "darkcraft:block/tierra_seca",
+    "lado": "darkcraft:block/tierra_seca",
+    "diagonal": "darkcraft:block/tierra_seca",
+    "abajo": "darkcraft:block/tierra_seca",
+    "particle": "darkcraft:block/tierra_seca"
+  }
+}

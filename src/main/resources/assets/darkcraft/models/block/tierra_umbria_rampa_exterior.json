@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "exterior",
+  "textures": {
+    "arriba": "darkcraft:block/tierra_umbria",
+    "lado": "darkcraft:block/tierra_umbria",
+    "diagonal": "darkcraft:block/tierra_umbria",
+    "abajo": "darkcraft:block/tierra_umbria",
+    "particle": "darkcraft:block/tierra_umbria"
+  }
+}

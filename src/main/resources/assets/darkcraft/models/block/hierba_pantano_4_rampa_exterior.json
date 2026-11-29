@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "exterior",
+  "textures": {
+    "arriba": "darkcraft:block/hierba_pantano_4_arriba",
+    "lado": "darkcraft:block/hierba_pantano_4_lado",
+    "diagonal": "darkcraft:block/hierba_pantano_4_rampa",
+    "abajo": "darkcraft:block/turba",
+    "particle": "darkcraft:block/hierba_pantano_4_lado"
+  }
+}

@@ -2445,10 +2445,32 @@ MATERIALES = [
 for _m in MATERIALES:
     if _m["id"] in PIEDRAS_ARCO:
         _m["formas"] += "^="
+# las rampas (parte 10a, forma /) y las escaleras de tierra (29-11-2026 por la noche, respuestas 46-50 del formulario de la
+# Prision de Carcava: "las dos cosas", solo de 45 grados, con esquinas, de las hierbas de cada region, las tierras, las
+# arenas, la nieve y las rocas; ni el barro ni la turba ni el lodo, que no se pidieron)
+RAMPAS_DE = (
+    # las hierbas de cada region
+    "hierba_palida", "hierba_verde", "hierba_marchita", "hierba_pantano", "hierba_nevada", "hierba_dorada", "hierba_roja",
+    "hierba_penumbra", "hierba_brezal", "hierba_tundra", "hierba_salina",
+    # las tierras
+    "tierra", "tierra_seca", "ceniza", "grava", "tierra_roja", "arcilla_ocre", "ceniza_volcanica", "tierra_helada",
+    "tierra_umbria",
+    # las arenas y la nieve
+    "arena_palida", "arena_gris", "arena_negra", "arena_blanca", "arena_roja", "nieve", "neviza",
+    # las rocas
+    "roca_gris", "roca_oscura", "roca_caliza", "roca_pizarra", "roca_arenisca", "roca_toba", "roca_musgosa", "pedregal",
+    "roca_marina", "estrato_rojo", "estrato_ocre", "estrato_crema", "escoria", "obsidiana", "roca_ferrosa", "roca_helada",
+    "roca_blanca", "roca_carmesi", "roca_umbria", "roca_liquen", "hielo_glaciar")
+for _m in MATERIALES:
+    if _m["id"] in RAMPAS_DE:
+        if "E" not in _m["formas"]:
+            _m["formas"] = _m["formas"].replace("B", "BE", 1)
+        _m["formas"] += "/"
 POR_ID = {m["id"]: m for m in MATERIALES}
+assert all(i in POR_ID for i in RAMPAS_DE), [i for i in RAMPAS_DE if i not in POR_ID]
 
 FORMAS = {"B": "", "E": "_escalera", "L": "_losa", "M": "_muro", "V": "_valla", "P": "_cancela", "D": "_puerta",
-          "T": "_trampilla", "J": "_panel", "^": "_arco", "=": "_cornisa"}
+          "T": "_trampilla", "J": "_panel", "^": "_arco", "=": "_cornisa", "/": "_rampa"}
 # las formas que son el material entero (sin sufijo en el id): columna, planta, capas de nieve, hielo, ramas (de 8, 4 y
 # 12 pixeles), hojas, racimo, musgo que cuelga, liana, alfombra (hojarasca), vidrio, reja y cadena; y las luces (parte
 # 8g): f fuego, s brasero, v velas, c candelabro, p aplique, a arana, l farol y t antorcha (con su `_pared`); y los muebles
@@ -2460,10 +2482,10 @@ SIN_SUFIJO = ("C", "X", "N", "H", "R", "Q", "U", "O", "K", "G", "Y", "A", "W", "
               "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~", "%", "$", "@")
 NOMBRE_FORMA_ES = {"B": "{}", "E": "Escalera de {}", "L": "Losa de {}", "M": "Muro de {}", "V": "Valla de {}",
                    "P": "Cancela de {}", "D": "Puerta de {}", "T": "Trampilla de {}", "J": "Panel de {}", "^": "Arco de {}",
-                   "=": "Cornisa de {}"}
+                   "=": "Cornisa de {}", "/": "Rampa de {}"}
 NOMBRE_FORMA_EN = {"B": "{}", "E": "{} Stairs", "L": "{} Slab", "M": "{} Wall", "V": "{} Fence", "P": "{} Fence Gate",
                    "D": "{} Door", "T": "{} Trapdoor", "J": "{} Pane", "^": "{} Arch",
-                   "=": "{} Cornice"}
+                   "=": "{} Cornice", "/": "{} Ramp"}
 
 
 def minus(es):
@@ -2521,8 +2543,23 @@ def texturas(m):
                 out[n] = _img(r)
         if m.get("extra"):
             out.update(m["extra"](m))
+        if "/" in m["formas"] and m.get("caras"):
+            for n in nombres(m):
+                out[n + "_rampa"] = rampa_lado(out[n + "_lado"])
     _CACHE[m["id"]] = out
     return out
+
+
+def rampa_lado(img):
+    """El lado en triangulo de una rampa de hierba (parte 10a): el lado del bloque con su fleco bajado columna a columna
+    para que siga la cuesta: lo alto a la izquierda (arriba del todo) y lo bajo a la derecha; se ve lo de debajo de la
+    diagonal (fila >= columna). Lo de encima no se ve (se deja la tierra)."""
+    a = np.asarray(img.convert("RGB")).astype(np.uint8)
+    n = a.shape[0]
+    out = a.copy()
+    for x in range(n):
+        out[x:, x] = a[:n - x, x]
+    return Image.fromarray(out)
 
 
 def _img(r):
@@ -2600,6 +2637,54 @@ def estado_escalera(modelo):
                     e["uvlock"] = True
                 v[f"facing={facing},half={half},shape={shape}"] = e
     return {"variants": v}
+
+
+def estado_rampa(bases):
+    """El estado de una rampa (parte 10a): el de la escalera (los mismos giros), con una lista de modelos (las variantes,
+    al azar en cada sitio) en cada estado; sin uvlock (las uv las pone el modelo segun donde queda cada punto)."""
+    v = {}
+    for clave, e in estado_escalera("X")["variants"].items():
+        suf = e["model"][1:]
+        lista = []
+        for b in bases:
+            d = {"model": b + suf}
+            if "x" in e:
+                d["x"] = e["x"]
+            if "y" in e:
+                d["y"] = e["y"]
+            lista.append(d)
+        v[clave] = lista if len(lista) > 1 else lista[0]
+    return {"variants": v}
+
+
+def escaleras_caras(t):
+    """Los tres modelos de una escalera de hierba (recta, interior y exterior, como los del juego: lo alto al este): arriba
+    la hierba, abajo la tierra y todos los lados con la mitad de arriba de su textura (el fleco debajo de cada escalon)."""
+    def caja(x0, y0, z0, x1, y1, z1, abajo=False):
+        f = {}
+        f["up"] = {"uv": [x0, z0, x1, z1], "texture": "#top"}
+        if y1 == 16:
+            f["up"]["cullface"] = "up"
+        if abajo:
+            f["down"] = {"uv": [x0, 16 - z1, x1, 16 - z0], "texture": "#bottom", "cullface": "down"}
+        alto = y1 - y0
+        lados = {"north": ([16 - x1, 0, 16 - x0, alto], z0 == 0), "south": ([x0, 0, x1, alto], z1 == 16),
+                 "west": ([z0, 0, z1, alto], x0 == 0), "east": ([16 - z1, 0, 16 - z0, alto], x1 == 16)}
+        for cara, (uv, borde) in lados.items():
+            f[cara] = {"uv": uv, "texture": "#side"}
+            if borde:
+                f[cara]["cullface"] = cara
+        return {"from": [x0, y0, z0], "to": [x1, y1, z1], "faces": f}
+    base = caja(0, 0, 0, 16, 8, 16, abajo=True)
+    texturas = dict(t, particle=t["side"])
+    return {
+        "": {"parent": "minecraft:block/block", "textures": texturas,
+             "elements": [base, caja(8, 8, 0, 16, 16, 16)]},
+        "_interior": {"parent": "minecraft:block/block", "textures": texturas,
+                      "elements": [base, caja(8, 8, 0, 16, 16, 16), caja(0, 8, 8, 8, 16, 16)]},
+        "_exterior": {"parent": "minecraft:block/block", "textures": texturas,
+                      "elements": [base, caja(8, 8, 8, 16, 16, 16)]},
+    }
 
 
 def estado_muro(id):
@@ -3474,13 +3559,39 @@ def escribir_material(m):
         ids.append(bid)
     if "E" in m["formas"]:
         e = bid + "_escalera"
-        t = {"bottom": tex, "top": tex, "side": tex}
-        j(os.path.join(mb, e + ".json"), {"parent": "minecraft:block/stairs", "textures": t})
-        j(os.path.join(mb, e + "_interior.json"), {"parent": "minecraft:block/inner_stairs", "textures": t})
-        j(os.path.join(mb, e + "_exterior.json"), {"parent": "minecraft:block/outer_stairs", "textures": t})
+        if m.get("caras"):
+            # la escalera de hierba (parte 10a): arriba la hierba, abajo la tierra y en los lados el fleco debajo de cada
+            # escalon (la mitad de arriba de la textura del lado, como la losa)
+            t = {"top": tex + "_arriba", "side": tex + "_lado", "bottom": f"darkcraft:block/{m['abajo']}"}
+            for sufijo, modelo in escaleras_caras(t).items():
+                j(os.path.join(mb, e + sufijo + ".json"), modelo)
+        else:
+            t = {"bottom": tex, "top": tex, "side": tex}
+            j(os.path.join(mb, e + ".json"), {"parent": "minecraft:block/stairs", "textures": t})
+            j(os.path.join(mb, e + "_interior.json"), {"parent": "minecraft:block/inner_stairs", "textures": t})
+            j(os.path.join(mb, e + "_exterior.json"), {"parent": "minecraft:block/outer_stairs", "textures": t})
         j(os.path.join(bs, e + ".json"), estado_escalera(f"darkcraft:block/{e}"))
         j(os.path.join(mi, e + ".json"), {"parent": f"darkcraft:block/{e}"})
         ids.append(e)
+    if "/" in m["formas"]:
+        # la rampa (parte 10a): el modelo lo hace el cliente (ModeloRampa, cargador darkcraft:rampa) con la forma (recta,
+        # interior, exterior) y sus texturas; una por variante, al azar en cada sitio
+        r = bid + "_rampa"
+        bases = []
+        for n in nombres(m):
+            if m.get("caras"):
+                t = {"arriba": f"darkcraft:block/{n}_arriba", "lado": f"darkcraft:block/{n}_lado",
+                     "diagonal": f"darkcraft:block/{n}_rampa", "abajo": f"darkcraft:block/{m['abajo']}",
+                     "particle": f"darkcraft:block/{n}_lado"}
+            else:
+                t = {k: f"darkcraft:block/{n}" for k in ("arriba", "lado", "diagonal", "abajo", "particle")}
+            for forma, suf in (("recta", ""), ("interior", "_interior"), ("exterior", "_exterior")):
+                j(os.path.join(mb, f"{n}_rampa{suf}.json"), {"parent": "minecraft:block/block", "loader": "darkcraft:rampa",
+                                                             "forma": forma, "textures": t})
+            bases.append(f"darkcraft:block/{n}_rampa")
+        j(os.path.join(bs, r + ".json"), estado_rampa(bases))
+        j(os.path.join(mi, r + ".json"), {"parent": f"darkcraft:block/{nombres(m)[0]}_rampa"})
+        ids.append(r)
     if "L" in m["formas"] and m.get("caras"):
         l = bid + "_losa"
         t = {"top": tex + "_arriba", "side": tex + "_lado", "bottom": f"darkcraft:block/{m['abajo']}"}

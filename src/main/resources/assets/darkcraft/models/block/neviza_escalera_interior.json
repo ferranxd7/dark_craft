@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "darkcraft:block/neviza",
+    "top": "darkcraft:block/neviza",
+    "side": "darkcraft:block/neviza"
+  }
+}

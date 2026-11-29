@@ -52,6 +52,10 @@ def rev(ref):
     T = texs(ref)
     for k, v in T.items():
         if not v.startswith("#"): textura(v)
+    # las rampas (parte 10a): el modelo lo hace el cliente; solo tienen que estar sus texturas
+    if leer(ref).get("loader") == "darkcraft:rampa":
+        for k in ("arriba", "lado", "abajo"):
+            if k not in T: malos.append(f"rampa sin textura {k}: {ref}")
     for el in elementos(ref):
         for c in ("from", "to"):
             if any(x < -16 or x > 32 for x in el[c]): malos.append(f"fuera de rango {ref} {el[c]}")

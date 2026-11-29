@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "darkcraft:block/ceniza_volcanica",
+    "top": "darkcraft:block/ceniza_volcanica",
+    "side": "darkcraft:block/ceniza_volcanica"
+  }
+}
