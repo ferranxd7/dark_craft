@@ -1,6 +1,8 @@
 #if !defined INCLUDE_SKY_CLOUDS_ALTOCUMULUS
 #define INCLUDE_SKY_CLOUDS_ALTOCUMULUS
 
+#include "/include/velo/cielos.glsl"
+
 // 2nd layer: volumetric altocumulus clouds
 
 #include "common.glsl"
@@ -34,6 +36,7 @@ float clouds_altocumulus_density(vec3 pos) {
     float altitude_fraction = 0.8 * (r - clouds_altocumulus_radius)
         * rcp(clouds_altocumulus_thickness * dynamic_thickness);
 
+    pos.xz = velo_remolino(pos.xz, world_age); // Luz Aurea: el remolino del Paramo
     pos.xz += cameraPosition.xz * CLOUDS_SCALE + wind_velocity * world_age;
 
     vec4 noise = vec4(

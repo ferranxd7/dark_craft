@@ -1,6 +1,8 @@
 #if !defined INCLUDE_SKY_CLOUDS_COVERAGE_MAP
 #define INCLUDE_SKY_CLOUDS_COVERAGE_MAP
 
+#include "/include/velo/cielos.glsl"
+
 // Distance covered by the cumulus coverage map on each axis (m^2)
 const float clouds_cumulus_coverage_map_scale = 1.5e5;
 
@@ -11,6 +13,7 @@ float clouds_cumulus_local_coverage(vec2 pos) {
     const vec2 wind_velocity
         = CLOUDS_CUMULUS_WIND_SPEED * vec2(cos(wind_angle), sin(wind_angle));
 
+    pos = velo_remolino(pos, world_age); // Luz Aurea: el remolino del Paramo
     pos += cameraPosition.xz * CLOUDS_SCALE;
     pos += wind_velocity * world_age;
 

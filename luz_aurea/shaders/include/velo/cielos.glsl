@@ -363,6 +363,20 @@ vec3 velo_cielo(vec3 atmosfera, vec3 ray_dir, vec3 sun_dir) {
     return mix(atmosfera, region, clamp01(e.fuerza));
 }
 
+// El remolino del Paramo (la tercera imagen, el cielo de Caelid): las nubes giran alrededor de lo que hay sobre la
+// cabeza, mas cuanto mas cerca del centro (brazos en espiral), y todo el remolino da vueltas despacio. pos: la posicion
+// de la nube respecto de la camara (en horizontal, en metros); tiempo: world_age (segundos)
+vec2 velo_remolino(vec2 pos, float tiempo) {
+    vec4 a, b;
+    velo_pesos(a, b);
+    float w = a.z;
+    if (w < 0.01) return pos;
+    float r = length(pos);
+    float giro = w * (2.8 * exp(-r / 8000.0) + 0.010 * tiempo);
+    float c = cos(giro), s = sin(giro);
+    return mat2(c, -s, s, c) * pos;
+}
+
 // La niebla baja y espesa de la cienaga (todo el dia): lo que se suma a la densidad de la niebla de Mie
 float velo_niebla_cienaga() {
     vec4 a, b;

@@ -53,3 +53,6 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   2.000 de alto; `analytic.glsl`, `raymarched.glsl` y `lpv_fog.glsl` la usan): la niebla de los valles **solo por la
   mañana** (`weather/fog.glsl`: por la tarde y de noche, la de mediodía) y la **niebla baja y espesa de la ciénaga** todo
   el día (con su peso, `velo_niebla_cienaga()`).
+- 9l: **el remolino del Páramo** (`cielos.glsl`, `velo_remolino`; enganchado en `sky/clouds/coverage_map.glsl` para los
+  cúmulos y en `sky/clouds/altocumulus.glsl`): las nubes giran alrededor de lo que hay sobre la cabeza, más cuanto más cerca
+  del centro (brazos en espiral), y todo el remolino da vueltas despacio, con el peso del estilo carmesí.
