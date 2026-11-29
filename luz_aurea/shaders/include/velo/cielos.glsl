@@ -91,7 +91,7 @@ Estilo velo_estilo(int i) {
     Estilo e;
     if (i == 0) {
         // tormenta violeta con luz dorada: cenit lavanda, horizonte crema dorado, nubes de tormenta con claros
-        e.cenit = vec3(0.45, 0.37, 0.72);
+        e.cenit = vec3(0.42, 0.32, 0.76);
         e.horizonte = vec3(0.98, 0.82, 0.58);
         e.halo = vec3(1.00, 0.78, 0.42);
         e.cenit_noche = vec3(0.10, 0.08, 0.20);
@@ -128,12 +128,12 @@ Estilo velo_estilo(int i) {
     } else if (i == 2) {
         // carmesi: el cielo de herida, rojo de dia y de noche
         e.cenit = vec3(0.46, 0.06, 0.05);
-        e.horizonte = vec3(0.86, 0.24, 0.11);
+        e.horizonte = vec3(0.80, 0.18, 0.09);
         e.halo = vec3(1.00, 0.38, 0.16);
         e.cenit_noche = vec3(0.16, 0.03, 0.03);
         e.horizonte_noche = vec3(0.34, 0.07, 0.05);
-        e.sol = vec3(1.25, 0.52, 0.34);
-        e.luna = vec3(1.25, 0.45, 0.38);
+        e.sol = vec3(1.30, 0.34, 0.22);
+        e.luna = vec3(1.30, 0.36, 0.30);
         e.brillo_sol = 0.92;
         e.brillo_luna = 1.8;
         e.noche = 0.0;
@@ -168,9 +168,9 @@ Estilo velo_estilo(int i) {
         e.cenit = vec3(0.20, 0.12, 0.38);
         e.horizonte = vec3(0.92, 0.46, 0.52);
         e.halo = vec3(1.00, 0.55, 0.42);
-        e.cenit_noche = vec3(0.17, 0.09, 0.34);
-        e.horizonte_noche = vec3(0.78, 0.38, 0.50);
-        e.sol = vec3(0.98, 0.60, 0.90);
+        e.cenit_noche = vec3(0.20, 0.10, 0.44);
+        e.horizonte_noche = vec3(0.70, 0.32, 0.60);
+        e.sol = vec3(0.90, 0.56, 1.00);
         e.luna = vec3(0.86, 0.66, 1.10);
         e.brillo_sol = 1.0;
         e.brillo_luna = 2.6;

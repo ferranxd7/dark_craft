@@ -21,6 +21,11 @@ FICHERO = os.path.join(RAIZ, "luz_aurea", "shaders", "block.properties")
 
 # las familias de Photon (block.properties: los numeros, con su comentario)
 AGUA_ENCHARCADA = 10031   # nueva de Luz Aurea: la lamina de agua del suelo encharcado
+COPA_AUREA = 10110        # nueva: las hojas del arbol aureo (como las hojas, pero sin sombra)
+MADERA_AUREA = 10111      # nueva: la madera del arbol aureo (como la madera, pero sin sombra)
+NUEVAS = {AGUA_ENCHARCADA: "la lamina de agua del suelo encharcado",
+          COPA_AUREA: "las hojas del arbol aureo (hojas sin sombra: la copa dejaba a oscuras el Corazon Aureo)",
+          MADERA_AUREA: "la madera del arbol aureo (madera sin sombra)"}
 PLANTAS = 10002
 HOJAS = 10005
 ARENA = 10007
@@ -65,6 +70,11 @@ def familias():
         todos = ids(m)
         if f == "@":
             pon(AGUA_ENCHARCADA, i)
+        elif "aureo" in i and f in ("O", "K"):
+            pon(COPA_AUREA, i)
+        elif i in ("corteza_aureo", "tronco_aureo", "rama_aureo", "ramita_aureo", "rama_gruesa_aureo"):
+            for b in todos:
+                pon(MADERA_AUREA, b)
         elif f == "X":
             pon(PLANTAS, i)
         elif f in ("O", "K"):
@@ -110,12 +120,12 @@ def escribir():
     texto = open(FICHERO, encoding="utf-8").read()
     # fuera lo de antes
     texto = re.sub(r"[ \t]+darkcraft:[a-z0-9_]+", "", texto)
-    texto = re.sub(r"\n# Luz Aurea \(Dark Craft\): la lamina de agua del suelo encharcado\nblock\.10031 =[^\n]*\n", "\n", texto)
+    texto = re.sub(r"\n# Luz Aurea \(Dark Craft\): [^\n]*\nblock\.10(031|110|111) =[^\n]*\n", "\n", texto)
     fam = familias()
     lineas = texto.split("\n")
     puestos = 0
     for n, lista in sorted(fam.items()):
-        if n == AGUA_ENCHARCADA:
+        if n in NUEVAS:
             continue
         clave = f"block.{n} ="
         for k, l in enumerate(lineas):
@@ -126,11 +136,11 @@ def escribir():
         else:
             raise SystemExit(f"no esta {clave} en block.properties")
     texto = "\n".join(lineas)
-    # la nueva: despues de la del agua
-    nueva = ("\n# Luz Aurea (Dark Craft): la lamina de agua del suelo encharcado\nblock.10031 = "
-             + " ".join(fam.get(AGUA_ENCHARCADA, [])) + "\n")
+    # las nuevas: despues de la del agua
+    nueva = "".join(f"\n# Luz Aurea (Dark Craft): {que}\nblock.{n} = " + " ".join(fam.get(n, [])) + "\n"
+                    for n, que in NUEVAS.items())
     texto = texto.replace("block.10001 = water\n", "block.10001 = water\n" + nueva, 1)
-    puestos += len(fam.get(AGUA_ENCHARCADA, []))
+    puestos += sum(len(fam.get(n, [])) for n in NUEVAS)
     open(FICHERO, "w", encoding="utf-8").write(texto)
     print(f"block.properties: {puestos} bloques de Dark Craft en {len(fam)} familias")
     for n, lista in sorted(fam.items()):

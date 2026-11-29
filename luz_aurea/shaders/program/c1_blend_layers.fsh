@@ -212,7 +212,9 @@ vec3 velo_rayos_arbol(vec2 p_uv) {
     luz /= max(suma_pesos, 1e-4);
 
     float dia = smoothstep(-0.10, 0.22, sun_dir.y);
-    float fuerza = velo_arbol_fuerza(ambient_color, dia) * velo_arbol_lejos(length(copa.xz)) * mira;
+    // de cerca (bajo la copa) la copa lo llena todo: mas flojos
+    float fuerza = velo_arbol_fuerza(ambient_color, dia) * velo_arbol_lejos(length(copa.xz)) * mira
+        * mix(0.35, 1.0, smoothstep(700.0, 2600.0, length(copa.xz)));
     return from_srgb(velo_arbol_oro) * luz * fuerza * 0.9;
 }
 #endif

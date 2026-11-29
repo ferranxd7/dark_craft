@@ -56,3 +56,7 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
 - 9l: **el remolino del Páramo** (`cielos.glsl`, `velo_remolino`; enganchado en `sky/clouds/coverage_map.glsl` para los
   cúmulos y en `sky/clouds/altocumulus.glsl`): las nubes giran alrededor de lo que hay sobre la cabeza, más cuanto más cerca
   del centro (brazos en espiral), y todo el remolino da vueltas despacio, con el peso del estilo carmesí.
+- 9l: **el árbol áureo no da sombra** (`block.properties`: familias nuevas 10110, sus hojas, y 10111, su madera, que pone
+  `tools/luz_aurea/bloques_shader.py`; `include/vertex/utility.glsl` las trata como hojas y madera y `program/shadow.vsh` las
+  deja fuera del mapa de sombras): con su copa de 900 bloques de radio, el Corazón Áureo quedaba a oscuras a mediodía. Y los
+  rayos del árbol, más flojos debajo de la copa.

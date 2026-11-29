@@ -86,9 +86,19 @@ void main() {
     material_mask = uint(mc_Entity.x - 10000.0);
     tint = gl_Color.rgb;
 
+    // Luz Aurea: el arbol aureo (110 sus hojas, 111 su madera) no da sombra: con su copa de 900 bloques de radio el
+    // Corazon Aureo quedaba a oscuras a mediodia (como el Arbol Hacia, alumbra y no tapa)
+    bool velo_sin_sombra = material_mask == 110u || material_mask == 111u;
+    if (velo_sin_sombra) material_mask = material_mask == 110u ? 5u : 29u;
+
 #if defined COLORED_LIGHTS && !defined PROGRAM_SHADOW_ENTITIES
     update_voxel_map(material_mask);
 #endif
+
+    if (velo_sin_sombra) {
+        gl_Position = vec4(-1.0);
+        return;
+    }
 
 #if defined WORLD_NETHER
     // No shadows, discard vertices now

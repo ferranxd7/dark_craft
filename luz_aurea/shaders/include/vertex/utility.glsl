@@ -4,7 +4,9 @@
 uint get_material_mask() {
 #if defined PROGRAM_GBUFFERS_TERRAIN || defined PROGRAM_GBUFFERS_WATER
     // Terrain
-    return uint(max0(mc_Entity.x - 10000.0));
+    uint terreno = uint(max0(mc_Entity.x - 10000.0));
+    // Luz Aurea: el arbol aureo (110 sus hojas, 111 su madera) es hojas y madera; solo cambia en las sombras (shadow.vsh)
+    return terreno == 110u ? 5u : terreno == 111u ? 29u : terreno;
 #elif defined PROGRAM_GBUFFERS_ENTITIES \
     || defined PROGRAM_GBUFFERS_ENTITIES_TRANSLUCENT
     // Entities
