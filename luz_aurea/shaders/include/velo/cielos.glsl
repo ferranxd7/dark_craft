@@ -40,6 +40,14 @@ uniform vec4 velo_cielo_b;
 uniform vec4 velo_datos_a; // x: el fondo del valle, y: el suelo bajo la camara, z: en las Simas
 #endif
 
+// La altura en la que se apoya la niebla: el fondo del valle de alrededor (Velo, velo_datos_a.x); sin Velo, el mar
+float velo_base_niebla() {
+#ifdef VELO
+    if (velo_activo != 0) return max(velo_datos_a.x, float(SEA_LEVEL));
+#endif
+    return float(SEA_LEVEL);
+}
+
 // Los pesos de los ocho estilos; todo 0 sin Velo (entonces no se cambia nada)
 void velo_pesos(out vec4 a, out vec4 b) {
 #ifdef VELO
@@ -353,6 +361,13 @@ vec3 velo_cielo(vec3 atmosfera, vec3 ray_dir, vec3 sun_dir) {
 
     vec3 region = c * claro + halo + ocaso;
     return mix(atmosfera, region, clamp01(e.fuerza));
+}
+
+// La niebla baja y espesa de la cienaga (todo el dia): lo que se suma a la densidad de la niebla de Mie
+float velo_niebla_cienaga() {
+    vec4 a, b;
+    velo_pesos(a, b);
+    return b.z;
 }
 
 // El tiempo de la region para las nubes (temperatura, humedad, viento), y cuanto pesa sobre el de Photon

@@ -13,12 +13,12 @@
 
 vec2 air_fog_density(vec3 world_pos) {
     const vec2 mul = -rcp(air_fog_falloff_half_life);
-    const vec2 add = -mul * air_fog_falloff_start;
+    vec2 add = -mul * air_fog_falloff_start; // Luz Aurea: la base cambia
 
     vec2 density = exp2(min(world_pos.y * mul + add, 0.0));
 
     // fade away below sea level
-    density *= linear_step(air_fog_volume_bottom, SEA_LEVEL, world_pos.y);
+    density *= linear_step(air_fog_volume_bottom, air_fog_base, world_pos.y);
 
 #ifdef AIR_FOG_CLOUDY_NOISE
     const vec3 wind = 0.0003 * vec3(1.0, 0.0, 0.7);

@@ -48,3 +48,8 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   `ProbarTerreno silueta`; `customTexture.velo_arbol`), su resplandor dorado y los rayos que salen de la copa; y en
   `program/c1_blend_layers.fsh` los rayos de luz que pasan entre lo que lo tapa (de cada píxel hacia la copa: lo que queda
   más lejos que el árbol da luz y lo que queda más cerca hace sombra). Más fuerte de noche.
+- 9l: **la niebla en el fondo de cada valle** (`fog/overworld/constants.glsl`: la base de la niebla, `air_fog_base`, es el
+  fondo del valle de alrededor que pasa Velo —`velo_datos_a.x`— y no el nivel del mar; las Tierras Veladas van del mar a
+  2.000 de alto; `analytic.glsl`, `raymarched.glsl` y `lpv_fog.glsl` la usan): la niebla de los valles **solo por la
+  mañana** (`weather/fog.glsl`: por la tarde y de noche, la de mediodía) y la **niebla baja y espesa de la ciénaga** todo
+  el día (con su peso, `velo_niebla_cienaga()`).

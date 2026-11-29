@@ -50,7 +50,7 @@ float velo_arbol_lejos(float d) {
 // la exposicion automatica): ambiente = el ambient_color de Photon (2 pi por la luz del cielo, mas o menos)
 float velo_arbol_fuerza(vec3 ambiente, float dia) {
     float cielo = dot(ambiente, luminance_weights_rec2020) / 7.1;
-    return cielo * mix(3.2, 1.0, dia) * velo_cuanto();
+    return cielo * mix(3.4, 1.4, dia) * velo_cuanto();
 }
 
 // El resplandor de la copa: x = el angulo a su centro partido por su radio aparente

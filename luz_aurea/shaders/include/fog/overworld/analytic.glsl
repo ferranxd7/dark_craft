@@ -14,7 +14,7 @@ vec2 air_fog_analytic_airmass(
     // Integral of density function with respect to t
 
     const vec2 mul = -rcp(air_fog_falloff_half_life);
-    const vec2 add = -mul * air_fog_falloff_start;
+    vec2 add = -mul * air_fog_falloff_start; // Luz Aurea: la base cambia
 
     vec2 a = ray_origin_world.y * mul + add;
     vec2 p1 = exp2(ray_length * ray_direction_world.y * mul + a);

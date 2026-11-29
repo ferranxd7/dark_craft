@@ -7,6 +7,8 @@
 
 uniform float biome_pale_garden;
 
+#include "/include/velo/cielos.glsl"
+
 OverworldFogParameters get_fog_parameters(Weather weather) {
     OverworldFogParameters params;
 
@@ -93,6 +95,16 @@ OverworldFogParameters get_fog_parameters(Weather weather) {
         + AIR_FOG_MIE_DENSITY_EVENING * time_sunset
         + AIR_FOG_MIE_DENSITY_MIDNIGHT * time_midnight
         + AIR_FOG_MIE_DENSITY_BLUE_HOUR * blue_hour;
+
+    // Luz Aurea: la niebla de los valles es de la manana (por la tarde y de noche, poca) y la cienaga tiene la suya,
+    // baja y espesa, todo el dia
+    float velo_peso = velo_cuanto();
+    mie = mix(mie,
+        AIR_FOG_MIE_DENSITY_MORNING * time_sunrise
+            + AIR_FOG_MIE_DENSITY_NOON * (time_noon + 0.6 * time_sunset + time_midnight)
+            + 0.15 * AIR_FOG_MIE_DENSITY_BLUE_HOUR * blue_hour,
+        velo_peso);
+    mie += 0.011 * velo_niebla_cienaga();
 
     // Weather influence
     mie = mix(

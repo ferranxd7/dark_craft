@@ -18,12 +18,12 @@ vec3 sample_lpv(vec3 position_world) {
 #if defined WORLD_OVERWORLD
 vec2 overworld_fog_density_no_noise(vec3 position_world) {
     const vec2 mul = -rcp(air_fog_falloff_half_life);
-    const vec2 add = -mul * air_fog_falloff_start;
+    vec2 add = -mul * air_fog_falloff_start; // Luz Aurea: la base cambia
 
     vec2 density = exp2(min(position_world.y * mul + add, 0.0));
 
     // fade away below sea level
-    density *= linear_step(air_fog_volume_bottom, SEA_LEVEL, position_world.y);
+    density *= linear_step(air_fog_volume_bottom, air_fog_base, position_world.y);
 
     return density * (0.5 * OVERWORLD_FOG_INTENSITY);
 }
