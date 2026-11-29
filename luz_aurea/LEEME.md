@@ -36,3 +36,15 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   mecen, fuegos y luces de su color, vidrieras que tiñen la luz, metales, madera, hielo... y la familia nueva 10031: el
   suelo encharcado de la ciénaga, cuya lámina es agua en el paso de lo translúcido (`gbuffers_all_translucent.fsh`) y su
   barro, mojado (`surface/material.glsl`).
+- 9l: **la hora del cielo** (con Velo, `Velo.HORA`): la noche azul y el anochecer de Vael ya no se fingen en el color del
+  cielo; Velo pone el sol y la luna a su hora (noche con la luna alta; el sol recién puesto) y las sombras con ellos, y aquí
+  solo va el color de cada uno (`cielos.glsl`: `brillo_dia`, lo claro del cielo de día de cada estilo, más oscuro y con más
+  color en el Páramo y en Fragua).
+- 9l: **las nubes no guardan lo de otro sitio tras un salto** (`shaders.properties`: `camera_teleported`, si la cámara se
+  mueve más de 32 bloques de un fotograma a otro; `program/d2_clouds_upscaling.fsh` tira entonces lo de antes): al viajar
+  de golpe quedaban trozos del cielo del sitio de antes durante mucho rato.
+- 9l: **el árbol áureo desde todo el mapa** (`include/velo/arbol.glsl`, nuevo): en el cielo (`sky/sky.glsl`, deferred4) su
+  silueta cuando queda más lejos de lo que se dibuja (`image/velo/arbol_lejos.png`, la misma de Dark Craft sin shaders, de
+  `ProbarTerreno silueta`; `customTexture.velo_arbol`), su resplandor dorado y los rayos que salen de la copa; y en
+  `program/c1_blend_layers.fsh` los rayos de luz que pasan entre lo que lo tapa (de cada píxel hacia la copa: lo que queda
+  más lejos que el árbol da luz y lo que queda más cerca hace sombra). Más fuerte de noche.

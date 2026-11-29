@@ -29,3 +29,7 @@ ANTLR 4 y JCPP (anarres).
   - **La macro `VELO`** (`StandardMacros`): los shaders saben que están en Velo (`#ifdef VELO`) y la versión de sus
     uniforms.
   - El aviso de `LaunchWarn` (si se abre el jar con doble clic) habla de Velo.
+  - **La hora del cielo de cada región** (`Velo.HORA` y `Velo.anguloCielo`, que usan `CelestialUniforms` y
+    `ShadowRenderer`): el sol, la luna y las sombras que ven los shaders pueden ir a otra hora que la del reloj del mundo
+    (el anochecer eterno de Vael, la noche de las cumbres), mezclada con el peso de cada estilo de cielo. El reloj del
+    mundo no cambia.

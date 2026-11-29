@@ -30,6 +30,36 @@ public final class Velo {
 	 */
 	public static final float[] DATOS = new float[16];
 
+	/**
+	 * La hora del cielo de cada estilo (como {@code ClientLevel#getTimeOfDay}: 0 mediodia, 0,25 puesta del sol, 0,5
+	 * medianoche), o NaN si ese estilo sigue el reloj del mundo. El sol, la luna y las sombras van de la hora del reloj
+	 * hacia la de cada estilo con su peso ({@link #CIELO}): asi una region puede tener el anochecer o la noche siempre,
+	 * con su luz y sus sombras de verdad, y al ir de una region a otra el sol se mueve poco a poco. Lo que no es el cielo
+	 * (la luz de los bloques, los monstruos, el reloj) sigue con la hora del mundo. Lo pone Dark Craft.
+	 */
+	public static final float[] HORA = new float[8];
+
+	static {
+		java.util.Arrays.fill(HORA, Float.NaN);
+	}
+
 	/** Si Dark Craft ha escrito algo (los shaders lo ven como {@code velo_activo}). */
 	public static volatile boolean activo;
+
+	/**
+	 * El angulo del cielo que ven los shaders: el del reloj ({@code real}, de 0 a 1) llevado hacia la hora de cada estilo
+	 * por el camino mas corto, con su peso. Sin Dark Craft (o sin horas), el del reloj.
+	 */
+	public static float anguloCielo(float real) {
+		if (!activo) return real;
+		float a = real;
+		for (int i = 0; i < HORA.length; i++) {
+			float h = HORA[i], w = CIELO[i];
+			if (Float.isNaN(h) || !(w > 0)) continue;
+			float d = h - real;
+			d -= Math.round(d);
+			a += d * Math.min(w, 1);
+		}
+		return a - (float) Math.floor(a);
+	}
 }

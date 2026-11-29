@@ -25,7 +25,7 @@ import java.util.Map;
  * (la primera imagen del usuario: Prados, Hondaraiz, Aurelia, los Ecos y el resto), 1 aureo (la segunda: el Corazon Aureo),
  * 2 carmesi (la tercera, el remolino rojo: el Paramo), 3 noche azul siempre (la cuarta: las Cumbres, la Escarcha y los
  * Dientes), 4 anochecer violeta eterno (Vael), 5 humo rojo y negro (Fragua y el Yermo), 6 verde turbio (la Cienaga) y 7 el
- * mar.</p>
+ * mar. La noche azul y el anochecer llevan ademas su hora del cielo ({@link #HORAS}).</p>
  */
 @Mod.EventBusSubscriber(modid = DarkCraftMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class CieloVelo {
@@ -53,6 +53,14 @@ public final class CieloVelo {
         return region == null ? TORMENTA : ESTILO.getOrDefault(region, TORMENTA);
     }
 
+    /**
+     * La hora del cielo de cada estilo en Velo (como {@code getTimeOfDay}: 0 mediodia, 0,25 la puesta, 0,5 medianoche; NaN,
+     * la del reloj): la noche azul con la luna alta (0,40: el sol 36 grados por debajo del horizonte y la luna a 54 por
+     * encima) y el anochecer violeta de Vael con el sol recien puesto (0,254: 1,5 grados por debajo). Velo mueve el sol, la
+     * luna y las sombras hacia esa hora con el peso de cada estilo; el reloj del mundo no cambia.
+     */
+    static final float[] HORAS = {Float.NaN, Float.NaN, Float.NaN, 0.40F, 0.254F, Float.NaN, Float.NaN, Float.NaN};
+
     private static float[] cielo, datos;
     private static java.lang.reflect.Field activo;
     private static boolean buscado, empezado;
@@ -69,6 +77,12 @@ public final class CieloVelo {
                 cielo = (float[]) v.getField("CIELO").get(null);
                 datos = (float[]) v.getField("DATOS").get(null);
                 activo = v.getField("activo");
+                try {
+                    float[] hora = (float[]) v.getField("HORA").get(null);
+                    System.arraycopy(HORAS, 0, hora, 0, Math.min(hora.length, HORAS.length));
+                } catch (NoSuchFieldException viejo) {
+                    DarkCraftMod.LOGGER.info("[cielos] Velo sin la hora del cielo (version vieja)");
+                }
                 DarkCraftMod.LOGGER.info("[cielos] Velo encontrado (version {}): Luz Áurea sabra la region", v.getField("VERSION").get(null));
             } catch (Throwable t) {
                 cielo = datos = null;

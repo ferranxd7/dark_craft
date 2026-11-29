@@ -480,6 +480,7 @@ public final class ClientCiTest {
     /** Un sitio con el shader: como un mirador (x NaN = la aparicion) y la hora. */
     private record VistaL(String nombre, double x, double z, double alto, double mx, double mz, float abajo, int hora) {}
 
+    /** Las del arbol (mx = 600, mz = -1800) lo miran de lejos; la de la cienaga (x = z = 0) va a la laguna de {@link #laguna}. */
     private static final VistaL[] VISTAS_L = {
             new VistaL("prados_dia", Double.NaN, 0, 2, 0, 0, -8f, 6000),
             new VistaL("prados_tarde", Double.NaN, 0, 2, 0, 0, -6f, 12200),
@@ -488,12 +489,16 @@ public final class ClientCiTest {
             new VistaL("vael_mediodia", 3800, -1400, 24, 4800, -1400, -14f, 6000),
             new VistaL("escarcha_noche", 7700, -8120, 20, 7700, -9200, -28f, 18000),
             new VistaL("cumbres_nubes", 3440, -6960, 30, 4400, -6960, -4f, 6000),
-            new VistaL("cienaga", 7380, 6780, 1.6, 8400, 6780, 12f, 5000),
+            new VistaL("cienaga", 0, 0, 0.6, 0, 0, 8f, 5000),
             new VistaL("fragua", -6000, -7000, 30, -6000, -7600, -10f, 7000),
             new VistaL("paramo_noche", 6600, 1800, 12, 7600, 1800, -28f, 18000),
             new VistaL("vael_medianoche", 3800, -1400, 24, 4800, -1400, -14f, 18000),
             new VistaL("escarcha_mediodia", 7700, -8120, 20, 7700, -9200, -20f, 6000),
             new VistaL("corazon_noche", 820, -1560, 25, 600, -1800, -12f, 16000),
+            new VistaL("arbol_lejos_dia", -4000, 4000, 40, 600, -1800, -9f, 6000),
+            new VistaL("arbol_lejos_noche", -4000, 4000, 40, 600, -1800, -9f, 18000),
+            new VistaL("arbol_rayos_bosque", 300, 9500, 2, 600, -1800, -14f, 3000),
+            new VistaL("arbol_desde_escarcha", 7700, -8120, 20, 600, -1800, -6f, 18000),
     };
 
     /** Lleva al jugador (invisible y volando) a un sitio, mirando hacia (mx, mz) y bajando la vista {@code abajo}. */
@@ -509,6 +514,14 @@ public final class ClientCiTest {
             y = p.getY() + alto;
             yaw = mirada[0];
         } else {
+            if (x == 0 && z == 0) {
+                // la laguna de la cienaga (parte 9k)
+                double[] l = laguna(7380, 6780);
+                x = l[0];
+                z = l[1];
+                mx = l[2];
+                mz = l[3];
+            }
             com.darkcraft.mapa.Terreno.Columna c = com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(x), (int) Math.floor(z));
             y = alto >= 1000 ? alto : com.darkcraft.mapa.Terreno.cima(c) + 1 + alto;
             yaw = (float) Math.toDegrees(Math.atan2(-(mx - x), mz - z));

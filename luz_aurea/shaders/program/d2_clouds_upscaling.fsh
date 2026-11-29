@@ -67,6 +67,7 @@ uniform vec2 clouds_offset;
 
 uniform bool daylight_cycle_enabled;
 uniform bool world_age_changed;
+uniform bool camera_teleported; // Luz Aurea
 
 // ------------
 //   Includes
@@ -315,6 +316,7 @@ void main() {
     disocclusion = disocclusion || history_depth == 0.0; // Signals hand
     disocclusion = disocclusion || any(isnan(history));
     disocclusion = disocclusion || world_age_changed;
+    disocclusion = disocclusion || camera_teleported; // Luz Aurea: tras un salto, nada de lo de antes
 
     // Replace history if a disocclusion was detected
     if (disocclusion) {

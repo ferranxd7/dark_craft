@@ -19,6 +19,11 @@
 #include "/include/sky/stars.glsl"
 #include "/include/utility/geometry.glsl"
 
+#if defined PROGRAM_DEFERRED4 && defined VELO
+// Luz Aurea: el arbol aureo en el cielo (silueta, resplandor y rayos)
+#include "/include/velo/arbol.glsl"
+#endif
+
 #if defined PROGRAM_DEFERRED0
 #include "/include/sky/clouds.glsl"
 
@@ -204,6 +209,28 @@ vec3 draw_sky(
             1e6,
             linear_step(1.0, 0.95, clouds_and_aurora.w))
     );
+
+    // Luz Aurea: el arbol aureo, desde todo el mapa
+
+#if defined PROGRAM_DEFERRED4 && defined VELO
+#if defined DISTANT_HORIZONS
+    float velo_vista = float(dhRenderDistance);
+#else
+    float velo_vista = far;
+#endif
+    sky = velo_arbol_en_cielo(
+        sky,
+        ray_dir,
+        cameraPosition,
+        velo_vista,
+        clouds_and_aurora.a,
+        clouds_apparent_distance,
+        ambient_color,
+        light_color,
+        smoothstep(-0.10, 0.22, sun_dir.y),
+        world_age
+    );
+#endif
 
     // Cave sky fix
 

@@ -169,7 +169,8 @@ public class ShadowRenderer {
 	}
 
 	private static float getSkyAngle() {
-		return getLevel().getTimeOfDay(CapturedRenderingState.INSTANCE.getTickDelta());
+		// Velo: la hora del cielo de la region (ver Velo#HORA), la misma que la de CelestialUniforms
+		return net.irisshaders.iris.velo.Velo.anguloCielo(getLevel().getTimeOfDay(CapturedRenderingState.INSTANCE.getTickDelta()));
 	}
 
 	private static float getSunAngle() {

@@ -155,6 +155,68 @@ uniform mat4 shadowModelViewInverse;
 #include "/include/misc/distant_water.glsl"
 #endif
 
+#if defined WORLD_OVERWORLD && defined VELO
+// Luz Aurea: los rayos de luz del arbol aureo que pasan entre lo que lo tapa
+#include "/include/utility/dithering.glsl"
+#include "/include/velo/arbol.glsl"
+
+// La distancia a lo que se ve en un sitio de la pantalla (1e6 si es cielo)
+float velo_distancia_en(vec2 p) {
+    ivec2 t = ivec2(clamp(p, vec2(0.0), vec2(0.9999)) * view_res * taau_render_scale);
+    float z = texelFetch(depthtex1, t, 0).x;
+    if (z < 1.0) return -screen_to_view_space_depth(gbufferProjectionInverse, z);
+#ifdef LOD_MOD_ACTIVE
+    float zl = texelFetch(lod_depth_tex_solid, t, 0).x;
+    if (zl < 1.0) return -screen_to_view_space_depth(lod_projection_matrix_inverse, zl);
+#endif
+    return 1e6;
+}
+
+// La luz de los rayos que llega a este pixel: desde el pixel hacia la copa, cuanto de lo que hay por el camino es el
+// arbol o lo de detras (mas lejos que el arbol: da luz) y cuanto lo tapa (mas cerca: hace sombra)
+vec3 velo_rayos_arbol(vec2 p_uv) {
+    if (velo_cuanto() < 0.001) return vec3(0.0);
+    vec3 copa = velo_arbol_copa_escena(cameraPosition);
+    float d_copa = length(copa);
+    vec4 clip = gbufferProjection * (gbufferModelView * vec4(copa, 1.0));
+    if (clip.w <= 1.0) return vec3(0.0);
+    vec2 copa_uv = clip.xy / clip.w * 0.5 + 0.5;
+    // el radio aparente de la copa (en uv, a lo alto) y el aspecto de la pantalla
+    float radio_uv = velo_arbol_radio_copa / clip.w * gbufferProjection[1][1] * 0.5;
+    float aspecto = view_res.x / view_res.y;
+
+    // cuanto mira la camara hacia el arbol: con el arbol fuera de la pantalla, se apagan
+    vec2 fuera = max(abs(copa_uv - 0.5) - 0.5, 0.0);
+    float mira = exp(-3.0 * length(fuera * vec2(aspecto, 1.0)));
+    if (mira < 0.01) return vec3(0.0);
+
+    vec2 delta = copa_uv - p_uv;
+    float largo = length(delta * vec2(aspecto, 1.0));
+    // hasta 0,9 de la pantalla hacia la copa
+    float hasta = min(1.0, 0.9 / max(largo, 1e-4));
+    vec2 paso = delta * hasta / float(VELO_RAYOS_PASOS);
+    float dither = interleaved_gradient_noise(gl_FragCoord.xy, frameCounter);
+    float cerca = d_copa * 0.8; // lo que esta mas cerca que esto tapa el arbol
+
+    float luz = 0.0, peso = 1.0, suma_pesos = 0.0;
+    vec2 q = p_uv + paso * dither;
+    for (int i = 0; i < VELO_RAYOS_PASOS; ++i) {
+        float x = length((q - copa_uv) * vec2(aspecto, 1.0)) / max(radio_uv, 1e-4);
+        float fuente = velo_arbol_halo(x);
+        float libre = step(cerca, velo_distancia_en(q));
+        luz += fuente * libre * peso;
+        suma_pesos += peso;
+        peso *= 0.96;
+        q += paso;
+    }
+    luz /= max(suma_pesos, 1e-4);
+
+    float dia = smoothstep(-0.10, 0.22, sun_dir.y);
+    float fuerza = velo_arbol_fuerza(ambient_color, dia) * velo_arbol_lejos(length(copa.xz)) * mira;
+    return from_srgb(velo_arbol_oro) * luz * fuerza * 0.9;
+}
+#endif
+
 vec3 blend_layers_with_fog(
     vec3 background_color,
     vec4 translucent_color,
@@ -497,6 +559,11 @@ void main() {
 #endif
 #endif
     }
+#endif
+
+#if defined WORLD_OVERWORLD && defined VELO
+    // Luz Aurea: los rayos del arbol aureo (encima de todo, como la luz que se ve en el aire)
+    if (isEyeInWater == 0) fragment_color += velo_rayos_arbol(uv);
 #endif
 
 #ifdef BLOOMY_FOG

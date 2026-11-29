@@ -69,7 +69,8 @@ public final class CelestialUniforms {
 	}
 
 	private static float getSkyAngle() {
-		return getWorld().getTimeOfDay(CapturedRenderingState.INSTANCE.getTickDelta());
+		// Velo: la hora del cielo de la region (ver Velo#HORA)
+		return net.irisshaders.iris.velo.Velo.anguloCielo(getWorld().getTimeOfDay(CapturedRenderingState.INSTANCE.getTickDelta()));
 	}
 
 	public void addCelestialUniforms(UniformHolder uniforms) {
