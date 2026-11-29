@@ -507,6 +507,9 @@ public final class ClientCiTest {
             new VistaL("ecos_manana", -4700, 2300, 70, -4700, 2900, 10f, 23700),
             new VistaL("ecos_mediodia", -4700, 2300, 70, -4700, 2900, 10f, 6000),
             new VistaL("vael_suelo", 3700, -1500, 0.2, 3900, -1300, 4f, 6000),
+            new VistaL("prados_tormenta_tarde", -6500, 6300, 30, -9000, 6300, -12f, 10000),
+            new VistaL("prados_tormenta_manana", -6500, 6300, 30, -4000, 6300, -12f, 1500),
+            new VistaL("hondaraiz_tormenta", 300, 9520, 25, 600, -1800, -10f, 8000),
     };
 
     /** Lleva al jugador (invisible y volando) a un sitio, mirando hacia (mx, mz) y bajando la vista {@code abajo}. */

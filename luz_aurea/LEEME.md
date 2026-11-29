@@ -60,3 +60,7 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   `tools/luz_aurea/bloques_shader.py`; `include/vertex/utility.glsl` las trata como hojas y madera y `program/shadow.vsh` las
   deja fuera del mapa de sombras): con su copa de 900 bloques de radio, el Corazón Áureo quedaba a oscuras a mediodía. Y los
   rayos del árbol, más flojos debajo de la copa.
+- 9l: **la tormenta violeta, más fuerte** (el usuario: "no se nota casi nada, es como un cielo normal"): el cielo lavanda y
+  violeta (el oro, solo alrededor del sol: `halo_fuerza`), la luz del sol dorada y **las nubes teñidas**
+  (`velo_nubes`, en `sky/sky.glsl`: el cuerpo y las sombras de las nubes violeta oscuro y lo que les da el sol —lo que
+  reluce más que el cielo de detrás y lo que queda cerca del sol—, dorado; de noche, violeta oscuro), más nubes.

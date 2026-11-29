@@ -197,6 +197,9 @@ vec3 draw_sky(
 
     // Clouds, aurora, crepuscular rays
 
+    // Luz Aurea: las nubes de la tormenta violeta (violeta en el cuerpo, oro al sol)
+    clouds_and_aurora.rgb = velo_nubes(clouds_and_aurora.rgb, clouds_and_aurora.a, ray_dir, sun_dir, atmosphere);
+
     sky *= clouds_and_aurora.a; // Transmittance
     sky += clouds_and_aurora.rgb; // Scattering
 
