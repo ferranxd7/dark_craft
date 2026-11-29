@@ -99,8 +99,11 @@ OverworldFogParameters get_fog_parameters(Weather weather) {
     // Luz Aurea: la niebla de los valles es de la manana (por la tarde y de noche, poca) y la cienaga tiene la suya,
     // baja y espesa, todo el dia
     float velo_peso = velo_cuanto();
+    // (en la tormenta violeta siempre es por la manana: ahi, la niebla de la manana mas floja)
+    vec4 velo_a, velo_b;
+    velo_pesos(velo_a, velo_b);
     mie = mix(mie,
-        AIR_FOG_MIE_DENSITY_MORNING * time_sunrise
+        AIR_FOG_MIE_DENSITY_MORNING * time_sunrise * (1.0 - 0.6 * (velo_a.x + velo_b.w))
             + AIR_FOG_MIE_DENSITY_NOON * (time_noon + 0.6 * time_sunset + time_midnight)
             + 0.15 * AIR_FOG_MIE_DENSITY_BLUE_HOUR * blue_hour,
         velo_peso);

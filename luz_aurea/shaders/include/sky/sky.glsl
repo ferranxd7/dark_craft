@@ -195,6 +195,21 @@ vec3 draw_sky(
         * (1.0 - rainStrength);
     sky += atmosphere;
 
+#if defined PROGRAM_DEFERRED4
+    // Luz Aurea: en la tormenta violeta, siempre de manana, algunas estrellas y la luna aunque sea de dia
+    {
+        float velo_l = dot(atmosphere, luminance_weights_rec2020);
+        sky += velo_luna_de_dia(ray_dir, velo_l) * (1.0 - rainStrength);
+#ifdef STARS
+        float velo_ed = velo_estrellas_dia();
+        if (velo_ed > 0.01) {
+            sky += draw_stars(celestial_dir, 0.0) * (velo_l * 1.6 * velo_ed / max(STARS_INTENSITY, 1e-3))
+                * (1.0 - rainStrength);
+        }
+#endif
+    }
+#endif
+
     // Clouds, aurora, crepuscular rays
 
     // Luz Aurea: las nubes de la tormenta violeta (violeta en el cuerpo, oro al sol)

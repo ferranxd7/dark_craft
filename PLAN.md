@@ -210,3 +210,13 @@ verde turbio), mezclados a unos 200 bloques; el arbol aureo desde todo el mapa (
 rayos que pasan entre lo que lo tapa) y sin sombra (el Corazon no queda a oscuras); las nubes por encima de todo; la
 niebla en el fondo de cada valle (la de los valles solo por la manana) y la de la cienaga, baja y espesa; la lamina de la
 cienaga como agua; los charcos de la lluvia en todas las regiones (los de Photon). Sin shaders, todo como estaba.
+
+## El dia sin noche en la tormenta violeta (29-11-2026, 10 preguntas)
+
+Lo que pidio al verlo: "el cielo esta morado solo de noche, pero quiero que en esas zonas nunca se haga de noche; quiero el
+morado pero de dia para que se vea todo bien" (de noche "si que se ve bien, pero muy oscuro").
+Las respuestas: 1. **Solo en las zonas de la tormenta violeta** (Prados, Hondaraiz, Aurelia, los Ecos y el resto). 2. **Hora
+fija, el sol quieto**. 3. **Por la manana** (sol bajo, dorado). 4. **Igual de morado que de noche, pero claro**. 5. Morado
+**el cielo y las nubes** (no la niebla del horizonte ni la luz del suelo). 6. **Normal** de claro. 7. **Algunas estrellas y
+la luna** aunque sea de dia. 8. Las Cumbres, la Escarcha, los Dientes y Vael **se quedan como estan**. 9. **Nunca** habra
+noche ahi. 10. **Menos lluvia y tormentas**.

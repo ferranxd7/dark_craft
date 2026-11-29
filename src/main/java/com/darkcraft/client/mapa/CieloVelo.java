@@ -54,12 +54,14 @@ public final class CieloVelo {
     }
 
     /**
-     * La hora del cielo de cada estilo en Velo (como {@code getTimeOfDay}: 0 mediodia, 0,25 la puesta, 0,5 medianoche; NaN,
-     * la del reloj): la noche azul con la luna alta (0,40: el sol 36 grados por debajo del horizonte y la luna a 54 por
-     * encima) y el anochecer violeta de Vael con el sol recien puesto (0,254: 1,5 grados por debajo). Velo mueve el sol, la
-     * luna y las sombras hacia esa hora con el peso de cada estilo; el reloj del mundo no cambia.
+     * La hora del cielo de cada estilo en Velo (como {@code getTimeOfDay}: 0 mediodia, 0,25 la puesta, 0,5 medianoche, 0,75
+     * la salida; NaN, la del reloj): la tormenta violeta (y el mar, que es "el resto") **siempre por la manana** con el sol
+     * quieto, bajo y dorado al este (0,805: unos 16 grados por encima del horizonte con la inclinacion de Luz Áurea; el usuario
+     * no quiere noche ahi: "quiero el morado pero de dia"), la noche azul con la luna alta (0,40: el sol 36 grados por debajo
+     * del horizonte y la luna a 54 por encima) y el anochecer violeta de Vael con el sol recien puesto (0,254: 1,5 grados por
+     * debajo). Velo mueve el sol, la luna y las sombras hacia esa hora con el peso de cada estilo; el reloj del mundo no cambia.
      */
-    static final float[] HORAS = {Float.NaN, Float.NaN, Float.NaN, 0.40F, 0.254F, Float.NaN, Float.NaN, Float.NaN};
+    static final float[] HORAS = {0.805F, Float.NaN, Float.NaN, 0.40F, 0.254F, Float.NaN, Float.NaN, 0.805F};
 
     private static float[] cielo, datos;
     private static java.lang.reflect.Field activo;

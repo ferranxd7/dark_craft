@@ -666,8 +666,9 @@ codigo publico (esta en `velo/`) y con los avisos de lo cambiado (`velo/LEEME.md
   uniforms `velo_activo`, `velo_cielo_a/b` (los pesos de los ocho estilos de cielo) y `velo_datos_a..d` (`Velo.DATOS`: x el
   fondo del valle, y el suelo, z si se esta en las Simas); y **la hora del cielo** (`Velo.HORA` y `Velo.anguloCielo`, en
   `CelestialUniforms` y `ShadowRenderer`): el sol, la luna y las sombras que ven los shaders van hacia la hora de cada estilo
-  con su peso (la noche azul a 0,40, con la luna alta; el anochecer de Vael a 0,254, el sol recien puesto); el reloj del
-  mundo no cambia. Lo rellena Dark Craft por reflexion: `client/mapa/CieloVelo` (cada 10 ticks, el estilo de la region del
+  con su peso (la tormenta violeta y el mar **siempre por la manana**, 0,805: el usuario no quiere noche en esas zonas —ver
+  `PLAN.md`, "El dia sin noche"—; la noche azul a 0,40, con la luna alta; el anochecer de Vael a 0,254, el sol recien
+  puesto); el reloj del mundo no cambia (sin shaders, alli sigue habiendo noche). Lo rellena Dark Craft por reflexion: `client/mapa/CieloVelo` (cada 10 ticks, el estilo de la region del
   sitio —doble— y de ocho sitios a 100 bloques, mezclados despacio; `HORAS`; el valle y el suelo de `Terreno`).
 - **Luz Áurea** (`luz_aurea/shaders`, Photon del 8-11-2026, commit 2a3d502): `ci/dentro/meter.py` la mete en el jar
   (`darkcraft/shaderpacks/luz_aurea.zip`) y `arranque/PorDefecto` la copia a `shaderpacks/Luz Áurea.zip` en cada arranque y la
@@ -685,7 +686,10 @@ codigo publico (esta en `velo/`) y con los avisos de lo cambiado (`velo/LEEME.md
   (`weather/fog.glsl`); las nubes a su escala y **por encima de todo** (cumulos a 2.300: nunca se esta dentro); **tras un salto
   de mas de 32 bloques las nubes tiran lo de antes** (`camera_teleported`, en `shaders.properties`); los bloques de Dark Craft
   en `block.properties` (`python3 tools/luz_aurea/bloques_shader.py`, que se puede pasar las veces que haga falta: hojas y
-  plantas que se mecen, luces de su color, vidrieras, la lamina de la cienaga como agua —familia 10031—).
+  plantas que se mecen, luces de su color, vidrieras, la lamina de la cienaga como agua —familia 10031—). En la tormenta
+  violeta, de dia: el cielo y las nubes moradas (`velo_nubes`; la luz del suelo casi sin morado: en deferred0 el color de la
+  region pesa mucho menos), algunas estrellas y la luna de dia. **Menos lluvia y tormentas** en todo el mapa
+  (`mapa/Tormentas.menosLluvia`: los ratos despejados duran el doble y los de lluvia la mitad).
 - **Probar**: `gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA -f plan=shader` (unos 20 minutos: solo Luz Áurea,
   capturas `cliente_luz<NN>_<sitio>`, cada una con los pesos de los estilos en `informe_cliente.txt`); el plan completo
   tambien las saca. Con llvmpipe (la CI) el shader va a 2-3 fotogramas por segundo; **la memoria compartida de los compute

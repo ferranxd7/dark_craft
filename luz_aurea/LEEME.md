@@ -64,3 +64,8 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   violeta (el oro, solo alrededor del sol: `halo_fuerza`), la luz del sol dorada y **las nubes teñidas**
   (`velo_nubes`, en `sky/sky.glsl`: el cuerpo y las sombras de las nubes violeta oscuro y lo que les da el sol —lo que
   reluce más que el cielo de detrás y lo que queda cerca del sol—, dorado; de noche, violeta oscuro), más nubes.
+- 9l: **la tormenta violeta, siempre de día** (29-11-2026, 10 preguntas al usuario: "quiero el morado pero de día"): Velo
+  pone allí la hora del cielo fija por la mañana (el sol quieto, bajo y dorado al este; también en el mar); el cielo y las
+  nubes, del morado que tenía de noche pero claros (`cielos.glsl`; en el mapa del cielo —la luz que da al suelo y los
+  reflejos— mucho menos: la luz del suelo, sin morado); algunas estrellas y la luna aunque sea de día (`velo_estrellas_dia`,
+  `velo_luna_de_dia`, en `sky/sky.glsl`); la niebla de la mañana, más floja allí (`weather/fog.glsl`).
