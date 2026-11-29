@@ -46,8 +46,10 @@ vec3 stable_star_field(vec2 coord, float star_threshold) {
 vec3 draw_stars(vec3 ray_dir, float galaxy_luminance) {
     // Adjust star threshold so that brightest stars appear first
 #if defined WORLD_OVERWORLD
+    // Luz Aurea: tambien de dia en la noche azul y en Vael
     float star_threshold = 1.0
-        - 0.05 * STARS_COVERAGE * smoothstep(-0.2, 0.05, -sun_dir.y)
+        - 0.05 * STARS_COVERAGE
+            * max(smoothstep(-0.2, 0.05, -sun_dir.y), velo_estrellas())
         - 0.5 * cube(galaxy_luminance);
 #else
     float star_threshold = 1.0 - 0.008 * STARS_COVERAGE;

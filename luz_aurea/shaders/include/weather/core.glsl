@@ -3,6 +3,7 @@
 
 #include "/include/utility/fast_math.glsl"
 #include "/include/utility/random.glsl"
+#include "/include/velo/cielos.glsl"
 
 uniform float day_factor;
 
@@ -114,6 +115,13 @@ Weather get_weather() {
     weather.temperature = weather_temperature();
     weather.humidity = weather_humidity();
     weather.wind = weather_wind();
+
+    // Luz Aurea: el tiempo de la region (tormenta, cielo despejado de noche, humo...) pesa mas que el del dia
+    float peso;
+    vec3 region = velo_tiempo_nubes(peso);
+    weather.temperature = mix(weather.temperature, region.x, 0.75 * peso);
+    weather.humidity = mix(weather.humidity, clamp01(region.y + 0.25 * wetness), 0.8 * peso);
+    weather.wind = mix(weather.wind, region.z, 0.75 * peso);
 
     return weather;
 }

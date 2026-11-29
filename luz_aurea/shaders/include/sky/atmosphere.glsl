@@ -1,6 +1,9 @@
 #if !defined INCLUDE_SKY_ATMOSPHERE
 #define INCLUDE_SKY_ATMOSPHERE
 
+// Luz Aurea: los cielos de cada region (include/velo/cielos.glsl)
+#include "/include/velo/cielos.glsl"
+
 #include "/include/post_processing/aces/matrices.glsl"
 #include "/include/utility/color.glsl"
 #include "/include/utility/fast_math.glsl"
@@ -310,7 +313,12 @@ vec3 atmosphere_scattering(
     float mu = ray_dir.y;
     float mu_s = light_dir.y;
 
-    return atmosphere_scattering(nu, mu, mu_s, use_klein_nishina_phase);
+    // Luz Aurea: con el color de la region
+    return velo_cielo(
+        atmosphere_scattering(nu, mu, mu_s, use_klein_nishina_phase),
+        ray_dir,
+        light_dir
+    );
 }
 
 // Samples atmospheric scattering LUT for both sun and moon together
@@ -492,7 +500,8 @@ vec3 atmosphere_scattering(
         = (scattering_sc + scattering_sm * mie_phase_sun) * sun_color
         + (scattering_mc + scattering_mm * mie_phase_moon) * moon_color;
 
-    return atmosphere_post_processing(atmosphere);
+    // Luz Aurea: con el color de la region
+    return velo_cielo(atmosphere_post_processing(atmosphere), ray_dir, sun_dir);
 }
 #else
 vec3 atmosphere_scattering(vec3 ray_dir, vec3 light_dir) { return vec3(0.0); }

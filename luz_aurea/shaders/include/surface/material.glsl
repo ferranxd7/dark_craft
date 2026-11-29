@@ -531,6 +531,12 @@ Material material_from(
                             material.f0 = vec3(0.03);
 #endif
                         } else { // 31
+                            // Luz Aurea: el barro bajo la lamina de agua de la
+                            // cienaga, mojado
+#ifdef HARDCODED_SPECULAR
+                            material.roughness = 0.3;
+                            material.f0 = vec3(0.02);
+#endif
                         }
                     }
                 }

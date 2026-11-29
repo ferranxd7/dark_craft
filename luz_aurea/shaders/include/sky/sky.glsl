@@ -42,8 +42,9 @@ vec3 draw_sun(vec3 ray_dir) {
     vec3 limb_darkening
         = pow(vec3(1.0 - sqr(1.0 - center_to_edge)), 0.5 * alpha);
 
+    // Luz Aurea: en las regiones de noche siempre o de ocaso eterno no se ve
     return sun_luminance * sun_color * step(0.0, center_to_edge)
-        * limb_darkening;
+        * limb_darkening * velo_sol_visible();
 }
 
 vec4 draw_moon(vec3 ray_dir) {

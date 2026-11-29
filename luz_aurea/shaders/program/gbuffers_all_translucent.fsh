@@ -412,7 +412,9 @@ void main() {
     vec3 normal = tbn[2];
     vec3 normal_tangent = vec3(0.0, 0.0, 1.0);
 
-    bool is_water = material_mask == MATERIAL_WATER;
+    // Luz Aurea: la lamina de agua del suelo encharcado tambien es agua (sin moverse: es un pixel de agua sobre el barro)
+    bool is_water = material_mask == MATERIAL_WATER
+        || material_mask == MATERIAL_ENCHARCADO;
     bool is_nether_portal = material_mask == MATERIAL_NETHER_PORTAL;
 
     vec2 adjusted_light_levels = light_levels;

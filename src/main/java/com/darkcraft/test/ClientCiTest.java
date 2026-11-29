@@ -490,6 +490,10 @@ public final class ClientCiTest {
             new VistaL("cumbres_nubes", 3440, -6960, 30, 4400, -6960, -4f, 6000),
             new VistaL("cienaga", 7380, 6780, 1.6, 8400, 6780, 12f, 5000),
             new VistaL("fragua", -6000, -7000, 30, -6000, -7600, -10f, 7000),
+            new VistaL("paramo_noche", 6600, 1800, 12, 7600, 1800, -28f, 18000),
+            new VistaL("vael_medianoche", 3800, -1400, 24, 4800, -1400, -14f, 18000),
+            new VistaL("escarcha_mediodia", 7700, -8120, 20, 7700, -9200, -20f, 6000),
+            new VistaL("corazon_noche", 820, -1560, 25, 600, -1800, -12f, 16000),
     };
 
     /** Lleva al jugador (invisible y volando) a un sitio, mirando hacia (mx, mz) y bajando la vista {@code abajo}. */

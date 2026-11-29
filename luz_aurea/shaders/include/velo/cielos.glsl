@@ -1,0 +1,352 @@
+#if !defined INCLUDE_VELO_CIELOS
+#define INCLUDE_VELO_CIELOS
+
+/*
+--------------------------------------------------------------------------------
+
+  Luz Aurea (Dark Craft), a partir de Photon de SixthSurge. Fichero nuevo de Luz
+  Aurea (29-11-2026).
+
+  include/velo/cielos.glsl:
+  Los cielos de cada region de las Tierras Veladas, como en Elden Ring. Velo (el
+  motor de shaders de Dark Craft) pasa los pesos de los ocho estilos alrededor de
+  la camara (velo_cielo_a / velo_cielo_b, se mezclan a unos 200 bloques) y aqui
+  se decide como es cada uno: el color del cielo de dia y de noche, la luz del
+  sol y de la luna, si es siempre de noche o siempre al anochecer, las
+  estrellas y el tiempo de las nubes.
+
+  0 tormenta violeta con luz dorada (Prados, Hondaraiz, Aurelia, los Ecos y casi
+    todo lo demas: la primera imagen del usuario)
+  1 aureo, dorado y verde (el Corazon Aureo: la segunda)
+  2 carmesi, rojo con nubes que giran, tambien de noche (el Paramo: la tercera)
+  3 noche azul con estrellas, siempre (Cumbres, Escarcha y Dientes: la cuarta)
+  4 anochecer violeta eterno (Vael)
+  5 humo rojo y negro (Fragua y el Yermo)
+  6 verde turbio con niebla (la Cienaga)
+  7 el mar
+
+  Sin Velo (otro Iris u Oculus) o fuera de las Tierras Veladas, el cielo de
+  Photon sin tocar.
+
+--------------------------------------------------------------------------------
+*/
+
+#include "/include/utility/color.glsl"
+
+#ifdef VELO
+uniform int velo_activo;
+uniform vec4 velo_cielo_a;
+uniform vec4 velo_cielo_b;
+uniform vec4 velo_datos_a; // x: el fondo del valle, y: el suelo bajo la camara, z: en las Simas
+#endif
+
+// Los pesos de los ocho estilos; todo 0 sin Velo (entonces no se cambia nada)
+void velo_pesos(out vec4 a, out vec4 b) {
+#ifdef VELO
+    if (velo_activo != 0) {
+        a = velo_cielo_a;
+        b = velo_cielo_b;
+        return;
+    }
+#endif
+    a = vec4(0.0);
+    b = vec4(0.0);
+}
+
+float velo_cuanto() {
+    vec4 a, b;
+    velo_pesos(a, b);
+    return clamp01(dot(a, vec4(1.0)) + dot(b, vec4(1.0)));
+}
+
+// Lo de cada estilo (colores en sRGB; la luz se multiplica)
+struct Estilo {
+    vec3 cenit;            // el cielo arriba, de dia
+    vec3 horizonte;        // abajo, de dia
+    vec3 halo;             // alrededor del sol
+    vec3 cenit_noche;
+    vec3 horizonte_noche;
+    vec3 sol;              // el tinte de la luz del sol
+    vec3 luna;             // el tinte de la luz de la luna
+    float brillo_sol;      // cuanta luz da el sol (1 = la de Photon)
+    float brillo_luna;
+    float noche;           // 1: siempre de noche
+    float ocaso;           // 1: siempre al anochecer
+    float estrellas;       // estrellas aunque haya sol (0-1)
+    float fuerza;          // cuanto se cambia el color del cielo de Photon (0-1)
+    float brillo_noche;    // lo claro que queda el cielo de noche (1 = el de Photon)
+    vec3 tiempo;           // el tiempo para las nubes: temperatura, humedad, viento (0-1)
+};
+
+Estilo velo_estilo(int i) {
+    Estilo e;
+    if (i == 0) {
+        // tormenta violeta con luz dorada: cenit lavanda, horizonte crema dorado, nubes de tormenta con claros
+        e.cenit = vec3(0.47, 0.42, 0.68);
+        e.horizonte = vec3(0.98, 0.83, 0.62);
+        e.halo = vec3(1.00, 0.78, 0.42);
+        e.cenit_noche = vec3(0.10, 0.08, 0.20);
+        e.horizonte_noche = vec3(0.22, 0.16, 0.30);
+        e.sol = vec3(1.08, 0.93, 0.74);
+        e.luna = vec3(0.86, 0.80, 1.05);
+        e.brillo_sol = 1.0;
+        e.brillo_luna = 1.1;
+        e.noche = 0.0;
+        e.ocaso = 0.0;
+        e.estrellas = 0.0;
+        e.fuerza = 0.85;
+        e.brillo_noche = 1.6;
+        e.tiempo = vec3(0.55, 0.80, 0.72);
+    } else if (i == 1) {
+        // aureo: dorado y verde, el arbol lo ilumina todo
+        e.cenit = vec3(0.52, 0.62, 0.46);
+        e.horizonte = vec3(1.00, 0.86, 0.48);
+        e.halo = vec3(1.00, 0.80, 0.35);
+        e.cenit_noche = vec3(0.10, 0.10, 0.05);
+        e.horizonte_noche = vec3(0.30, 0.22, 0.08);
+        e.sol = vec3(1.12, 0.96, 0.62);
+        e.luna = vec3(1.05, 0.92, 0.62);
+        e.brillo_sol = 1.08;
+        e.brillo_luna = 1.6;
+        e.noche = 0.0;
+        e.ocaso = 0.0;
+        e.estrellas = 0.0;
+        e.fuerza = 0.9;
+        e.brillo_noche = 2.4;
+        e.tiempo = vec3(0.75, 0.50, 0.35);
+    } else if (i == 2) {
+        // carmesi: el cielo de herida, rojo de dia y de noche
+        e.cenit = vec3(0.42, 0.09, 0.07);
+        e.horizonte = vec3(0.92, 0.36, 0.16);
+        e.halo = vec3(1.00, 0.45, 0.20);
+        e.cenit_noche = vec3(0.16, 0.03, 0.03);
+        e.horizonte_noche = vec3(0.34, 0.07, 0.05);
+        e.sol = vec3(1.25, 0.52, 0.34);
+        e.luna = vec3(1.25, 0.45, 0.38);
+        e.brillo_sol = 0.92;
+        e.brillo_luna = 1.8;
+        e.noche = 0.0;
+        e.ocaso = 0.0;
+        e.estrellas = 0.15;
+        e.fuerza = 0.95;
+        e.brillo_noche = 3.0;
+        e.tiempo = vec3(0.85, 0.90, 0.85);
+    } else if (i == 3) {
+        // noche azul con estrellas, siempre (aunque sea mediodia)
+        e.cenit = vec3(0.04, 0.07, 0.18);
+        e.horizonte = vec3(0.12, 0.20, 0.38);
+        e.halo = vec3(0.30, 0.42, 0.70);
+        e.cenit_noche = vec3(0.02, 0.04, 0.12);
+        e.horizonte_noche = vec3(0.07, 0.12, 0.26);
+        e.sol = vec3(0.45, 0.58, 1.00);
+        e.luna = vec3(0.72, 0.84, 1.10);
+        e.brillo_sol = 0.11;
+        e.brillo_luna = 1.3;
+        e.noche = 1.0;
+        e.ocaso = 0.0;
+        e.estrellas = 1.0;
+        e.fuerza = 1.0;
+        e.brillo_noche = 1.5;
+        e.tiempo = vec3(0.15, 0.35, 0.40);
+    } else if (i == 4) {
+        // anochecer violeta eterno (Vael): el cielo de un ocaso que no acaba
+        e.cenit = vec3(0.16, 0.10, 0.32);
+        e.horizonte = vec3(0.92, 0.46, 0.52);
+        e.halo = vec3(1.00, 0.55, 0.42);
+        e.cenit_noche = vec3(0.14, 0.08, 0.28);
+        e.horizonte_noche = vec3(0.70, 0.34, 0.44);
+        e.sol = vec3(0.92, 0.55, 0.88);
+        e.luna = vec3(0.80, 0.62, 1.05);
+        e.brillo_sol = 0.32;
+        e.brillo_luna = 2.2;
+        e.noche = 0.0;
+        e.ocaso = 1.0;
+        e.estrellas = 0.55;
+        e.fuerza = 1.0;
+        e.brillo_noche = 3.5;
+        e.tiempo = vec3(0.50, 0.45, 0.30);
+    } else if (i == 5) {
+        // humo rojo y negro: el volcan tapa el cielo y lo enciende desde abajo
+        e.cenit = vec3(0.16, 0.10, 0.09);
+        e.horizonte = vec3(0.74, 0.26, 0.10);
+        e.halo = vec3(1.00, 0.42, 0.16);
+        e.cenit_noche = vec3(0.07, 0.03, 0.03);
+        e.horizonte_noche = vec3(0.38, 0.09, 0.03);
+        e.sol = vec3(1.18, 0.46, 0.25);
+        e.luna = vec3(1.20, 0.50, 0.30);
+        e.brillo_sol = 0.55;
+        e.brillo_luna = 2.0;
+        e.noche = 0.0;
+        e.ocaso = 0.0;
+        e.estrellas = 0.0;
+        e.fuerza = 1.0;
+        e.brillo_noche = 2.6;
+        e.tiempo = vec3(0.95, 1.00, 0.55);
+    } else if (i == 6) {
+        // verde turbio: la cienaga, cielo bajo y verdoso
+        e.cenit = vec3(0.36, 0.42, 0.30);
+        e.horizonte = vec3(0.62, 0.68, 0.50);
+        e.halo = vec3(0.90, 0.92, 0.62);
+        e.cenit_noche = vec3(0.05, 0.08, 0.05);
+        e.horizonte_noche = vec3(0.12, 0.17, 0.10);
+        e.sol = vec3(0.82, 0.95, 0.62);
+        e.luna = vec3(0.80, 1.00, 0.80);
+        e.brillo_sol = 0.62;
+        e.brillo_luna = 1.3;
+        e.noche = 0.0;
+        e.ocaso = 0.0;
+        e.estrellas = 0.0;
+        e.fuerza = 0.9;
+        e.brillo_noche = 1.4;
+        e.tiempo = vec3(0.70, 0.95, 0.20);
+    } else {
+        // el mar: el del estilo 0, mas frio
+        e.cenit = vec3(0.40, 0.46, 0.68);
+        e.horizonte = vec3(0.86, 0.84, 0.80);
+        e.halo = vec3(1.00, 0.86, 0.62);
+        e.cenit_noche = vec3(0.07, 0.08, 0.18);
+        e.horizonte_noche = vec3(0.16, 0.17, 0.28);
+        e.sol = vec3(1.02, 0.97, 0.88);
+        e.luna = vec3(0.86, 0.90, 1.05);
+        e.brillo_sol = 1.0;
+        e.brillo_luna = 1.1;
+        e.noche = 0.0;
+        e.ocaso = 0.0;
+        e.estrellas = 0.0;
+        e.fuerza = 0.7;
+        e.brillo_noche = 1.4;
+        e.tiempo = vec3(0.50, 0.70, 0.75);
+    }
+    return e;
+}
+
+void velo_sumar(inout Estilo t, Estilo e, float w) {
+    t.cenit += e.cenit * w;
+    t.horizonte += e.horizonte * w;
+    t.halo += e.halo * w;
+    t.cenit_noche += e.cenit_noche * w;
+    t.horizonte_noche += e.horizonte_noche * w;
+    t.sol += e.sol * w;
+    t.luna += e.luna * w;
+    t.brillo_sol += e.brillo_sol * w;
+    t.brillo_luna += e.brillo_luna * w;
+    t.noche += e.noche * w;
+    t.ocaso += e.ocaso * w;
+    t.estrellas += e.estrellas * w;
+    t.fuerza += e.fuerza * w;
+    t.brillo_noche += e.brillo_noche * w;
+    t.tiempo += e.tiempo * w;
+}
+
+// El estilo de ahora: la mezcla de los de alrededor (sin Velo, todo a 0: el cielo de Photon)
+Estilo velo_estilo_actual() {
+    vec4 a, b;
+    velo_pesos(a, b);
+    Estilo t;
+    t.cenit = t.horizonte = t.halo = t.cenit_noche = t.horizonte_noche = vec3(0.0);
+    t.sol = t.luna = t.tiempo = vec3(0.0);
+    t.brillo_sol = t.brillo_luna = t.noche = t.ocaso = t.estrellas = t.fuerza = t.brillo_noche = 0.0;
+    if (a.x > 0.001) velo_sumar(t, velo_estilo(0), a.x);
+    if (a.y > 0.001) velo_sumar(t, velo_estilo(1), a.y);
+    if (a.z > 0.001) velo_sumar(t, velo_estilo(2), a.z);
+    if (a.w > 0.001) velo_sumar(t, velo_estilo(3), a.w);
+    if (b.x > 0.001) velo_sumar(t, velo_estilo(4), b.x);
+    if (b.y > 0.001) velo_sumar(t, velo_estilo(5), b.y);
+    if (b.z > 0.001) velo_sumar(t, velo_estilo(6), b.z);
+    if (b.w > 0.001) velo_sumar(t, velo_estilo(7), b.w);
+    float total = dot(a, vec4(1.0)) + dot(b, vec4(1.0));
+    // lo que falte hasta 1 (sin Velo, todo), sin cambios
+    float resto = clamp01(1.0 - total);
+    t.sol += vec3(resto);
+    t.luna += vec3(resto);
+    t.brillo_sol += resto;
+    t.brillo_luna += resto;
+    t.brillo_noche += resto;
+    t.tiempo += vec3(0.5) * resto;
+    return t;
+}
+
+// La luz del sol y de la luna de la region (multiplican la de Photon)
+vec3 velo_tinte_sol() {
+    Estilo e = velo_estilo_actual();
+    return e.sol * e.brillo_sol;
+}
+
+vec3 velo_tinte_luna() {
+    Estilo e = velo_estilo_actual();
+    return e.luna * e.brillo_luna;
+}
+
+// Cuanto se ven las estrellas aunque sea de dia (noche azul, Vael...)
+float velo_estrellas() { return clamp01(velo_estilo_actual().estrellas); }
+
+// Cuanto se ve el disco del sol (en la noche azul y en Vael, no se ve)
+float velo_sol_visible() {
+    Estilo e = velo_estilo_actual();
+    return clamp01(1.0 - e.noche - e.ocaso);
+}
+
+// La luz de referencia (la del sol de Photon sin la hora)
+float velo_exposicion() { return 7.0 * SUN_I; }
+
+// La direccion del ocaso eterno de Vael: al oeste, un poco por debajo del horizonte
+const vec3 velo_dir_ocaso = vec3(-0.966, -0.035, 0.256);
+
+/*
+ * El color del cielo de la region a partir del de Photon (la atmosfera de
+ * verdad, con su luz): se queda con lo claro que es en cada sitio (el sol, el
+ * horizonte, la noche) y le cambia el color por el de la region; los estilos
+ * de siempre de noche o al anochecer ponen su propia luz.
+ */
+vec3 velo_cielo(vec3 atmosfera, vec3 ray_dir, vec3 sun_dir) {
+    Estilo e = velo_estilo_actual();
+    if (e.fuerza < 0.001) return atmosfera;
+
+    float L = dot(atmosfera, luminance_weights_rec2020);
+    float alto = pow(clamp01(ray_dir.y), 0.45);
+    float dia = smoothstep(-0.10, 0.22, sun_dir.y);
+    float nu = dot(ray_dir, sun_dir);
+
+    // el color del cielo de la region (de luminancia 1)
+    vec3 c_dia = mix(from_srgb(e.horizonte), from_srgb(e.cenit), alto);
+    vec3 c_noche = mix(from_srgb(e.horizonte_noche), from_srgb(e.cenit_noche), alto);
+    vec3 c = mix(c_noche, c_dia, dia);
+    c /= max(dot(c, luminance_weights_rec2020), 1e-4);
+    float contraste = mix(1.15, 0.85, alto);
+
+    // lo claro que es: el de Photon; de noche, algo mas (cada region mantiene su color)
+    float claro = L * mix(e.brillo_noche, 1.0, dia) * contraste;
+
+    // siempre de noche: el dia se apaga hasta parecer de noche (con su azul)
+    float noche_dia = e.noche * dia;
+    claro *= mix(1.0, 0.07, noche_dia);
+
+    // siempre al anochecer: el cielo de un ocaso al oeste, sea la hora que sea
+    vec3 ocaso = vec3(0.0);
+    if (e.ocaso > 0.001) {
+        float hacia = clamp01(dot(ray_dir, velo_dir_ocaso) * 0.5 + 0.5);
+        float banda = exp(-6.0 * clamp01(ray_dir.y));
+        vec3 brillo_ocaso = from_srgb(e.halo) * (0.6 * pow(hacia, 3.0) + 1.6 * pow(hacia, 12.0)) * banda
+            + from_srgb(e.horizonte) * 0.35 * banda;
+        // la luz de un ocaso (la de Photon con el sol a -3 grados, mas o menos): parecida de dia y de noche
+        float L_ocaso = 0.035 * velo_exposicion();
+        ocaso = (brillo_ocaso + from_srgb(e.cenit) * 0.25) * L_ocaso * e.ocaso;
+        claro *= 1.0 - e.ocaso * mix(0.75, 0.0, 1.0 - dia);
+    }
+
+    // el halo alrededor del sol (de dia)
+    vec3 halo = from_srgb(e.halo) * (0.35 * pow(clamp01(nu * 0.5 + 0.5), 10.0)) * L * dia
+        * (1.0 - e.noche) * (1.0 - e.ocaso);
+
+    vec3 region = c * claro + halo + ocaso;
+    return mix(atmosfera, region, clamp01(e.fuerza));
+}
+
+// El tiempo de la region para las nubes (temperatura, humedad, viento), y cuanto pesa sobre el de Photon
+vec3 velo_tiempo_nubes(out float peso) {
+    Estilo e = velo_estilo_actual();
+    peso = velo_cuanto();
+    return e.tiempo;
+}
+
+#endif // INCLUDE_VELO_CIELOS

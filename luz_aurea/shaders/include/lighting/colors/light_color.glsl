@@ -3,6 +3,7 @@
 
 #include "/include/sky/atmosphere.glsl"
 #include "/include/utility/color.glsl"
+#include "/include/velo/cielos.glsl"
 
 uniform float moon_phase_brightness;
 
@@ -42,7 +43,8 @@ vec3 get_sun_tint() {
     vec3 user_tint = mix(tint_noon, tint_morning, time_sunrise);
     user_tint = mix(user_tint, tint_evening, time_sunset);
 
-    return morning_evening_tint * blue_hour_tint * user_tint;
+    // Luz Aurea: la luz de la region (dorada, roja, azul de noche...)
+    return morning_evening_tint * blue_hour_tint * user_tint * velo_tinte_sol();
 }
 
 float get_moon_exposure() {
@@ -56,7 +58,8 @@ float get_moon_exposure() {
 vec3 get_moon_tint() {
     const vec3 base_tint = from_srgb(vec3(MOON_R, MOON_G, MOON_B));
 
-    return base_tint;
+    // Luz Aurea: la luz de la luna de la region (cada region mantiene su color de noche)
+    return base_tint * velo_tinte_luna();
 }
 
 vec3 get_light_color() {

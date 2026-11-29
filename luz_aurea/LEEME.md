@@ -21,3 +21,18 @@ Games, momentsingraphics.de (ruido azul), la NASA SVS (la imagen de la galaxia) 
 Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `PLAN.md`).
 
 - 9l: el nombre (Luz Áurea) y el arranque: va dentro del jar y se pone por defecto.
+- 9l: `program/d4a_generate_sky_sh.csh` con la mitad de memoria compartida (128 x 9): con 36 KB no cargaba en las tarjetas
+  que solo dejan 32 KB.
+- 9l: **los cielos de cada región** (`include/velo/cielos.glsl`, nuevo): con los pesos que pasa Velo (`velo_cielo_a/b`),
+  ocho estilos (tormenta violeta con luz dorada, áureo, carmesí, noche azul siempre, anochecer violeta eterno, humo rojo y
+  negro, verde turbio y el mar) con su color de cielo de día y de noche, su luz de sol y de luna, el sol escondido donde
+  siempre es de noche o de ocaso, estrellas de día ahí y el tiempo de las nubes de cada región. Enganchado en
+  `sky/atmosphere.glsl` (el color del cielo), `lighting/colors/light_color.glsl` (la luz), `sky/sky.glsl` (el sol),
+  `sky/stars.glsl` y `weather/core.glsl`. Sin Velo, el cielo de Photon sin tocar.
+- 9l: las nubes a escala de verdad y por encima de todo (`settings.glsl`: `CLOUDS_SCALE` 1, cúmulos a 2.300, altocúmulos a
+  4.600, cirros a 9.000): las cimas llegan a ~1.880 y el árbol a ~2.020, así que nunca se está dentro de una nube (se veía
+  mal por dentro). `SEA_LEVEL` 64 (el mar de las Tierras Veladas).
+- 9l: los bloques de Dark Craft en `block.properties` (los pone `tools/luz_aurea/bloques_shader.py`): hojas y plantas que se
+  mecen, fuegos y luces de su color, vidrieras que tiñen la luz, metales, madera, hielo... y la familia nueva 10031: el
+  suelo encharcado de la ciénaga, cuya lámina es agua en el paso de lo translúcido (`gbuffers_all_translucent.fsh`) y su
+  barro, mojado (`surface/material.glsl`).
