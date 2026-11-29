@@ -1398,6 +1398,19 @@ public final class ClientCiTest {
                         net.minecraft.world.level.block.state.properties.Half.TOP), 2);
                 n += 6;
             }
+            // las rampas (parte 10a): delante, dos rectas que suben hacia el modulo, una esquina de fuera y una boca abajo
+            net.minecraft.world.level.block.Block ra = com.darkcraft.bloques.Bloques.de(id + "_rampa");
+            if (ra != null) {
+                net.minecraft.world.level.block.state.BlockState sr = ra.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.SOUTH);
+                lvl.setBlock(new BlockPos(x, y0, z0 - 2), sr, 2);
+                lvl.setBlock(new BlockPos(x + 1, y0, z0 - 2), sr, 2);
+                lvl.setBlock(new BlockPos(x + 2, y0, z0 - 2), sr.setValue(net.minecraft.world.level.block.StairBlock.SHAPE,
+                        net.minecraft.world.level.block.state.properties.StairsShape.OUTER_RIGHT), 2);
+                lvl.setBlock(new BlockPos(x + 3, y0 + 1, z0 - 2), sr.setValue(net.minecraft.world.level.block.StairBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.Half.TOP), 2);
+                n += 4;
+            }
             if (l != null) {
                 lvl.setBlock(new BlockPos(x + 2, y0, z0), l.defaultBlockState(), 2);
                 lvl.setBlock(new BlockPos(x + 2, y0 + 2, z0 + 1), l.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE,
