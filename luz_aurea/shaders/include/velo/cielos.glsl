@@ -97,15 +97,15 @@ Estilo velo_estilo(int i) {
         e.cenit_noche = vec3(0.10, 0.08, 0.20);
         e.horizonte_noche = vec3(0.22, 0.16, 0.30);
         e.sol = vec3(1.08, 0.93, 0.74);
-        e.luna = vec3(0.86, 0.80, 1.05);
+        e.luna = vec3(0.78, 0.70, 1.12);
         e.brillo_sol = 1.0;
-        e.brillo_luna = 1.1;
+        e.brillo_luna = 0.8;
         e.noche = 0.0;
         e.ocaso = 0.0;
         e.estrellas = 0.0;
         e.fuerza = 0.85;
         e.brillo_dia = 0.95;
-        e.brillo_noche = 1.6;
+        e.brillo_noche = 0.9;
         e.tiempo = vec3(0.55, 0.80, 0.72);
     } else if (i == 1) {
         // aureo: dorado y verde, el arbol lo ilumina todo
@@ -165,11 +165,11 @@ Estilo velo_estilo(int i) {
     } else if (i == 4) {
         // anochecer violeta eterno (Vael): Velo pone la hora del cielo con el sol recien puesto (0,254) y aqui el color:
         // el cenit violeta, el horizonte rosa y el resplandor del ocaso; mas claro que un anochecer de verdad (que se vea)
-        e.cenit = vec3(0.20, 0.12, 0.38);
+        e.cenit = vec3(0.18, 0.11, 0.42);
         e.horizonte = vec3(0.92, 0.46, 0.52);
         e.halo = vec3(1.00, 0.55, 0.42);
-        e.cenit_noche = vec3(0.20, 0.10, 0.44);
-        e.horizonte_noche = vec3(0.70, 0.32, 0.60);
+        e.cenit_noche = vec3(0.16, 0.09, 0.46);
+        e.horizonte_noche = vec3(0.60, 0.30, 0.64);
         e.sol = vec3(0.90, 0.56, 1.00);
         e.luna = vec3(0.86, 0.66, 1.10);
         e.brillo_sol = 1.0;
@@ -233,7 +233,7 @@ Estilo velo_estilo(int i) {
         e.estrellas = 0.0;
         e.fuerza = 0.7;
         e.brillo_dia = 1.0;
-        e.brillo_noche = 1.4;
+        e.brillo_noche = 0.9;
         e.tiempo = vec3(0.50, 0.70, 0.75);
     }
     return e;
