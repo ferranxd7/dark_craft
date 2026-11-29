@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/estatua_carcava"
+      },
+      {
+        "model": "darkcraft:block/estatua_carcava_2"
+      },
+      {
+        "model": "darkcraft:block/estatua_carcava_3"
+      }
+    ]
+  }
+}

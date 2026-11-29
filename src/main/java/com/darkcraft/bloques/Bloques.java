@@ -283,6 +283,11 @@ public final class Bloques {
             }
             return;
         }
+        if (f.equals("*")) {
+            // la piedra tallada pixel a pixel de las obras (fase 3): una familia de piezas (cuantas, en las opciones)
+            reg(ids, m.id(), () -> Talla.crear(props(m).noOcclusion(), m.id(), Integer.parseInt(m.opciones())));
+            return;
+        }
         if (f.equals("@")) {
             // el suelo encharcado (parte 9k): un bloque entero con su lamina de agua encima; suena a chapoteo
             reg(ids, m.id(), () -> new Encharcado(props(m).sound(Encharcado.SONIDO)));

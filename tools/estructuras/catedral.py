@@ -1,0 +1,868 @@
+"""La Prision de Carcava (fase 3; ver `PLAN.md`, "El cielo cubierto y la Prision de Carcava"): una catedral gotica vieja pero
+entera convertida en prision, sobre una loma de 24 bloques en el islote de la prision (-8250, 8250), como la imagen del
+usuario (`zona-inicial.webp`): la fachada al norte con su hastial y el roseton de piedra (sin vidrio) entre dos torrecillas
+coronadas de pinaculos (sin agujas), las portadas, la nave de ocho tramos con sus naves laterales, contrafuertes con
+pinaculos y algunos arbotantes, el crucero con la torre del campanario (~70) y la cabecera; delante, la escalinata recta de
+3 de ancho con descansillos y estatuas que baja a la explanada; alrededor, la isla con su hierba seca y algun cipres.
+
+Uso (desde la raiz): `python3 tools/estructuras/catedral.py [--vistas carpeta] [--guardar]`. Las alturas de la isla salen
+de `islas.txt` (las escribe tools/mapa/java/ProbarTerreno `zona`: la cima de cada columna; asi la loma y la explanada casan
+con el terreno de verdad).
+
+Ejes: x de oeste a este, z de norte a sur (la fachada mira al norte, -z), y hacia arriba. Las medidas, desde el eje
+(dx = x - EJE), la cara de la fachada (dz = z - ZF) y el suelo de dentro (dy = y - F).
+"""
+import math
+import os
+import sys
+
+import numpy as np
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+import elementos as E  # noqa: E402
+import talla as T  # noqa: E402
+from obra import Obra  # noqa: E402
+
+RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
+
+# ---------------------------------------------------------------------------------------------------- el sitio
+CENTRO = (-8250, 8250)      # el islote de la prision (tools/mapa/continente.py, PRISION)
+EJE = -8250                 # el eje de la catedral (x)
+ZF = 8215                   # la cara de fuera de la fachada (z)
+F = 173                     # el suelo de dentro (lo primero que es aire): la loma, 24 por encima de lo alto de la isla
+P = F - 1                   # el enlosado
+ISLA_X0, ISLA_Z0 = -8430, 8070   # la esquina de `islas.txt` (una cima por bloque, 361 x 361)
+
+# la planta (dz): la fachada, ocho tramos de nave, el crucero, tres tramos de coro y la cabecera
+TRAMO = 7
+NAVE_TRAMOS = 8
+NAVE = (3, 3 + TRAMO * NAVE_TRAMOS - 1)          # 3..58
+CRUCERO = (NAVE[1] + 1, NAVE[1] + 13)             # 59..71
+CORO_TRAMOS = 3
+CORO = (CRUCERO[1] + 1, CRUCERO[1] + TRAMO * CORO_TRAMOS)   # 72..92
+CABECERA = (CORO[1] + 1, CORO[1] + 3)             # 93..95: el muro del testero
+# el ancho (dx)
+NAVE_X = 6                  # la nave central por dentro: -6..6
+ARCADA = (7, 8)             # los muros de la arcada y el claristorio
+LATERAL = (9, 14)           # las naves laterales por dentro
+MURO_X = (15, 16)           # los muros de fuera
+CONTRA = (17, 19)           # los contrafuertes
+BRAZO = 29                  # el crucero llega hasta aqui (la cara de fuera de sus testeros)
+# las alturas (dy)
+H_LATERAL = 13              # lo ultimo del muro de las naves laterales (la cornisa en 14)
+H_NAVE = 29                 # lo ultimo del muro del claristorio (la cornisa en 30)
+H_TORRE = 60                # lo ultimo del muro de la torre (la cornisa en 61)
+
+
+def X(dx):
+    return EJE + dx
+
+
+def Z(dz):
+    return ZF + dz
+
+
+def Y(dy):
+    return F + dy
+
+
+class Catedral:
+    def __init__(self):
+        self.o = Obra("prision_carcava", -8430, 100, 8070, 361, 180, 361)
+        self.fam = T.Familia("talla_carcava")
+        self.m = T.MundoVox(self.o, self.fam)
+        self.rng = np.random.default_rng(1234)
+        self.h, self.agua = self._alturas()
+        self._cortes = {}
+
+    # ------------------------------------------------------------------------------------------- el terreno
+    def _alturas(self):
+        f = os.path.join(AQUI, "islas.txt")
+        filas = [linea.split() for linea in open(f)]
+        h = np.array([[int(v.rstrip("a")) for v in r] for r in filas])
+        agua = np.array([[v.endswith("a") for v in r] for r in filas])
+        return h, agua   # [z, x]
+
+    def cima(self, x, z):
+        i, k = z - ISLA_Z0, x - ISLA_X0
+        if 0 <= i < self.h.shape[0] and 0 <= k < self.h.shape[1]:
+            return int(self.h[i, k]), bool(self.agua[i, k])
+        return 63, True
+
+    # ------------------------------------------------------------------------------------------- ayudas
+    def piedra(self, x, y, z):
+        """La piedra de un muro: sillar de Carcava; con musgo abajo y alguno suelto, sucia en las vetas de los chorretones."""
+        r = self.rng.random()
+        dy = y - F
+        if dy < 3 and r < 0.35 - dy * 0.08:
+            return "carcava_musgosa"
+        # vetas sucias: columnas fijas
+        if (x * 7 + z * 13) % 11 == 0 and r < 0.6:
+            return "carcava_sucia"
+        if r < 0.05:
+            return "carcava_musgosa"
+        if r < 0.09:
+            return "carcava_sucia"
+        return "carcava"
+
+    def muro(self, dx0, dy0, dz0, dx1, dy1, dz1):
+        """Un muro de sillares (en medidas de la catedral)."""
+        xa, xb = sorted((X(dx0), X(dx1)))
+        ya, yb = sorted((Y(dy0), Y(dy1)))
+        za, zb = sorted((Z(dz0), Z(dz1)))
+        for x in range(xa, xb + 1):
+            for y in range(ya, yb + 1):
+                for z in range(za, zb + 1):
+                    self.m.bloque(x, y, z, self.piedra(x, y, z))
+
+    def aire(self, dx0, dy0, dz0, dx1, dy1, dz1):
+        self.m.caja(X(dx0), Y(dy0), Z(dz0), X(dx1), Y(dy1), Z(dz1), "minecraft:air")
+
+    def lleno(self, dx0, dy0, dz0, dx1, dy1, dz1, b):
+        self.m.caja(X(dx0), Y(dy0), Z(dz0), X(dx1), Y(dy1), Z(dz1), b)
+
+    def corte(self, clave, hacer):
+        """Un lienzo hecho una vez (las piezas que se repiten)."""
+        if clave not in self._cortes:
+            self._cortes[clave] = hacer()
+        return self._cortes[clave]
+
+    def en_muro(self, lienzo, cara, fuera, desde, dy0, delante=1):
+        """Pone un lienzo en un muro que mira hacia `cara`: `fuera` es la x (este y oeste) o la z (norte y sur) de la cara de
+        fuera del muro (dz o dx de la catedral), `desde` lo primero a lo largo del muro (la x o la z mas pequenas, en
+        medidas de la catedral), `dy0` la fila de abajo y `delante` cuantas celdas del lienzo (desde el frente) quedan fuera
+        del muro."""
+        W, H, D = (s // T.R for s in lienzo.v.shape)
+        if cara == "east":
+            x0 = X(fuera) + delante - D + 1
+            esquina = (x0, Y(dy0), Z(desde))
+        elif cara == "west":
+            esquina = (X(fuera) - delante, Y(dy0), Z(desde))
+        elif cara == "north":
+            esquina = (X(desde), Y(dy0), Z(fuera) - delante)
+        else:
+            esquina = (X(desde), Y(dy0), Z(fuera) + delante - D + 1)
+        self.m.pieza(lienzo, esquina, cara)
+
+    def libre(self, dx0, dy0, dz0, lienzo, facing="north"):
+        """Pone un lienzo con su esquina (ya girado) en dx0, dy0, dz0."""
+        self.m.pieza(lienzo, (X(dx0), Y(dy0), Z(dz0)), facing)
+
+    # ------------------------------------------------------------------------------------------- todo
+    def hacer(self):
+        self.isla()
+        self.loma()
+        self.cuerpo()
+        self.ventanas()
+        self.contrafuertes()
+        self.fachada()
+        self.cabecera()
+        self.crucero()
+        self.torre()
+        self.remates()
+        self.tejados()
+        self.escalinata()
+        n = self.m.volcar()
+        self.hiedra()
+        print("tallas puestas:", n, "piezas distintas:", len(self.fam.piezas), "ajenos:", self.m.ajenos)
+        return self.o
+
+    # ------------------------------------------------------------------------------------------- la isla y la loma
+    def isla(self):
+        """La cima de la isla: hierba seca (marchita y dorada) y matas de hierba alta, espigas; los arboles los quita el
+        generador alrededor de la obra."""
+        cx, cz = CENTRO
+        o = self.o
+        for x in range(cx - 175, cx + 176):
+            for z in range(cz - 175, cz + 176):
+                h, agua = self.cima(x, z)
+                if agua or h < 100 or not o.dentro(x, h, z):
+                    continue
+                n = math.sin(x * 0.11) * math.cos(z * 0.13) + 0.6 * math.sin((x + z) * 0.07)
+                o.poner(x, h, z, "hierba_marchita" if n > -0.3 else "hierba_dorada")
+                r = self.rng.random()
+                if r < 0.34:
+                    o.poner(x, h + 1, z, "hierba_alta_marchita" if r < 0.24 else "hierba_alta_dorada")
+                elif r < 0.37:
+                    o.poner(x, h + 1, z, "espigas")
+                elif r < 0.375:
+                    o.poner(x, h + 1, z, "cardo")
+
+    def h_escalinata(self, dz):
+        """El nivel de la escalinata (dy donde se pisa) a la altura dz (None fuera de ella)."""
+        return self._esc.get(dz)
+
+    def loma(self):
+        """La loma: el alto llano de la catedral y una ladera natural alrededor (suave arriba, empinada en medio y suave al
+        pie, con ruido), de tierra con hierba seca, rampas de hierba en los escalones y peñascos de caliza donde es mas
+        empinada. Por el norte, la lengua de tierra que acompana a la escalinata."""
+        o = self.o
+        # la escalinata: el nivel en cada dz (lo calcula escalinata con los mismos numeros)
+        self._esc = {}
+        y, z = 0, -10
+        for t in range(5):
+            for e in range(5):
+                y -= 1
+                self._esc[z] = y
+                z -= 1
+            if t < 4:
+                for dz in range(3):
+                    self._esc[z - dz] = y
+                z -= 3
+        self.pie = (y, z)
+        fx0, fx1 = X(-BRAZO - 1), X(BRAZO + 1)
+        fz0, fz1 = Z(-10), Z(CABECERA[1] + 4)
+
+        def ruido(x, z, k=1.0):
+            return k * (2.2 * math.sin(x * 0.083 + z * 0.031) + 1.7 * math.cos(z * 0.071 - x * 0.047)
+                        + 1.1 * math.sin((x - z) * 0.13) + 0.6 * math.cos((x + 2 * z) * 0.29))
+        self.alto_loma = {}
+        L = 44.0
+        for x in range(fx0 - 60, fx1 + 61):
+            for z in range(fz0 - 70, fz1 + 61):
+                h, agua = self.cima(x, z)
+                if agua:
+                    continue
+                dxt = max(fx0 - x, 0, x - fx1)
+                dzt = max(fz0 - z, 0, z - fz1)
+                d = math.hypot(dxt, dzt)
+                m = 3.0 + 2.0 * (1 + math.sin(x * 0.05 + z * 0.09))     # el llano de arriba, de 3 a 7
+                t = min(1.0, max(0.0, (d - m) / (L + 6 * math.sin(z * 0.03 + x * 0.02))))
+                g = (P - h) * (3 * t * t - 2 * t * t * t)
+                alto = P - g + (ruido(x, z, min(0.7, t * 2)) if t > 0 else 0)
+                # la lengua de la escalinata
+                dzc = z - ZF
+                ye = self._esc.get(dzc)
+                if ye is None and dzc < -10 and dzc >= self.pie[1]:
+                    ye = self.pie[0]
+                if ye is not None:
+                    # junto a la escalinata el suelo la acompana (un escalon por debajo) y se va juntando con la ladera
+                    dxc = abs(x - EJE)
+                    w = min(1.0, max(0.0, (dxc - 4) / 10.0))
+                    w = w * w * (3 - 2 * w)
+                    alto = (F + ye - 1) * (1 - w) + alto * w
+                alto = int(math.floor(min(alto, P)))
+                if alto < h and ye is not None:
+                    # (la escalinata baja mas que la isla: se cava)
+                    for yy in range(alto + 1, h + 3):
+                        o.poner(x, yy, z, "minecraft:air")
+                    self.alto_loma[(x, z)] = alto
+                    continue
+                if alto <= h:
+                    continue
+                self.alto_loma[(x, z)] = alto
+                for yy in range(h, alto):
+                    o.poner(x, yy, z, "tierra")
+                for yy in range(alto + 1, alto + 3):
+                    o.poner(x, yy, z, "minecraft:air")
+        # la cara de arriba: hierba (o roca donde es empinado)
+        for (x, z), alto in self.alto_loma.items():
+            sube = max(alto - self.alto_loma.get((x + dx, z + dz), alto) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            n = math.sin(x * 0.19) * math.cos(z * 0.23) + 0.5 * math.sin((x + z) * 0.11)
+            if sube >= 3 or (sube >= 2 and n > 0.2):
+                o.poner(x, alto, z, "roca_caliza")
+                if sube >= 3:
+                    o.poner(x, alto - 1, z, "roca_caliza")
+            else:
+                o.poner(x, alto, z, "hierba_marchita" if n > -0.62 else "hierba_dorada")
+                r = self.rng.random()
+                if r < 0.30:
+                    o.poner(x, alto + 1, z, "hierba_alta_marchita" if r < 0.22 else "hierba_alta_dorada")
+                elif r < 0.33:
+                    o.poner(x, alto + 1, z, "espigas")
+        self._rampas_ladera()
+
+    def _rampas_ladera(self):
+        """Encima de cada escalon de la ladera (una columna con un vecino un bloque mas alto), una rampa que sube hacia el;
+        en las esquinas, la de dentro o la de fuera."""
+        o = self.o
+        alto = self.alto_loma
+        dirs = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
+        derecha = {"north": "east", "east": "south", "south": "west", "west": "north"}
+        for (x, z), y in alto.items():
+            s = o.que(x, y, z)
+            if not (s.startswith("darkcraft:hierba") or s.startswith("darkcraft:roca")):
+                continue
+            mat = s.split(":")[1].split("[")[0]
+            arriba = [d for d, (dx, dz) in dirs.items() if alto.get((x + dx, z + dz), -999) == y + 1]
+            vecinos_altos = [d for d, (dx, dz) in dirs.items() if alto.get((x + dx, z + dz), -999) > y + 1]
+            if vecinos_altos:
+                continue
+            forma, mira = None, None
+            if len(arriba) == 1:
+                forma, mira = "straight", arriba[0]
+            elif len(arriba) == 2 and derecha[arriba[0]] in arriba or (len(arriba) == 2 and derecha[arriba[1]] in arriba):
+                a, b = arriba
+                mira = a if derecha[a] == b else b
+                forma = "inner_right"
+            elif not arriba:
+                for (a, b) in (("north", "east"), ("east", "south"), ("south", "west"), ("west", "north")):
+                    da, db = dirs[a], dirs[b]
+                    if alto.get((x + da[0] + db[0], z + da[1] + db[1]), -999) == y + 1:
+                        forma, mira = "outer_right", a
+                        break
+            if forma:
+                o.poner(x, y + 1, z, mat + "_rampa", facing=mira, half="bottom", shape=forma, waterlogged="false")
+
+    # ------------------------------------------------------------------------------------------- el cuerpo
+    def cuerpo(self):
+        """Los muros, el enlosado y lo de dentro (aire)."""
+        largo = CABECERA[1]
+        # los cimientos y el enlosado de dentro; lo de dentro, aire
+        self.lleno(-MURO_X[1], -9, 0, MURO_X[1], -2, largo, "carcava")
+        self.lleno(-BRAZO, -9, CRUCERO[0] - 2, BRAZO, -2, CRUCERO[1] + 2, "carcava")
+        self.lleno(-MURO_X[1], -1, 0, MURO_X[1], -1, largo, "enlosado")
+        self.lleno(-BRAZO, -1, CRUCERO[0] - 2, BRAZO, -1, CRUCERO[1] + 2, "enlosado")
+        self.aire(-MURO_X[1], 0, 0, MURO_X[1], H_NAVE + 18, largo)
+        self.aire(-BRAZO, 0, CRUCERO[0] - 2, BRAZO, H_NAVE + 18, CRUCERO[1] + 2)
+        # los muros de las naves laterales (nave y coro)
+        for s in (-1, 1):
+            self.muro(s * MURO_X[0], 0, NAVE[0], s * MURO_X[1], H_LATERAL, NAVE[1])
+            self.muro(s * MURO_X[0], 0, CORO[0], s * MURO_X[1], H_LATERAL, CORO[1])
+            # el muro de la arcada y el claristorio (nave y coro); los huecos de la arcada se tallan luego
+            self.muro(s * ARCADA[0], 0, NAVE[0], s * ARCADA[1], H_NAVE, NAVE[1])
+            self.muro(s * ARCADA[0], 0, CORO[0], s * ARCADA[1], H_NAVE, CORO[1])
+            # el techo de las naves laterales
+            self.lleno(s * LATERAL[0], H_LATERAL, NAVE[0], s * LATERAL[1], H_LATERAL, NAVE[1], "carcava")
+            self.lleno(s * LATERAL[0], H_LATERAL, CORO[0], s * LATERAL[1], H_LATERAL, CORO[1], "carcava")
+        # los huecos de la arcada: un arco apuntado de 5 en cada tramo, de dos de grueso, sin traceria
+        arcada = self.corte("arcada", lambda: E.ventana(5, 11, grosor=2, luces=1, alfeizar=0, frente=0,
+                                                         perfil=lambda zz, g: 2 + abs(zz - 15.5) * 0.12 if 4 < zz < 28 else 5))
+        for s, cara in ((-1, "west"), (1, "east")):
+            for t in range(NAVE_TRAMOS):
+                z0 = NAVE[0] + TRAMO * t + 1 - 1
+                self.en_muro(arcada, cara, s * ARCADA[1], z0, -1, delante=0)
+            for t in range(CORO_TRAMOS):
+                z0 = CORO[0] + TRAMO * t + 1 - 1
+                self.en_muro(arcada, cara, s * ARCADA[1], z0, -1, delante=0)
+
+    def ventanas(self):
+        """Las ventanas de las naves laterales y del claristorio: una por tramo."""
+        baja = self.corte(("v3", 8), lambda: E.ventana(3, 8, grosor=2, luces=2))
+        alta = baja
+        for s, cara in ((-1, "west"), (1, "east")):
+            tramos = [NAVE[0] + TRAMO * t for t in range(NAVE_TRAMOS)] + [CORO[0] + TRAMO * t for t in range(CORO_TRAMOS)]
+            for z0 in tramos:
+                # la ventana de 3 centrada en el tramo (de 7): z0 + 2 .. z0 + 4; el lienzo, uno mas a cada lado
+                self.en_muro(baja, cara, s * MURO_X[1], z0 + 1, 2)
+                self.en_muro(alta, cara, s * ARCADA[1], z0 + 1, 19)
+
+    # ------------------------------------------------------------------------------------------- contrafuertes
+    def contrafuertes(self):
+        """Los contrafuertes entre los tramos (con su pinaculo) y los arbotantes de algunos."""
+        cf = self.corte("contrafuerte", lambda: E.contrafuerte(H_LATERAL + 5, fondo=3, ancho=2, retallos=((6, 2.5), (12, 2)),
+                                                                impostas=(5,)))
+        pin = self.corte("pin_contra", lambda: E.pinaculo(1, fuste=1.2, aguja=2.6, base=0))
+        arbo = self.corte("arbotante", lambda: arbotante())
+        for s, cara in ((-1, "west"), (1, "east")):
+            bordes = [NAVE[0] + TRAMO * t - 1 for t in range(1, NAVE_TRAMOS)] + \
+                     [CORO[0] + TRAMO * t - 1 for t in range(1, CORO_TRAMOS)] + [CORO[1]]
+            for i, z0 in enumerate(bordes):
+                self.en_muro(cf, cara, s * MURO_X[1], z0, 0, delante=3)
+                # el pinaculo: encima del contrafuerte, centrado en su fondo de arriba (2 bloques: el de fuera)
+                xpin = s * (MURO_X[1] + 2)
+                for k in range(2):
+                    self.libre(xpin, H_LATERAL + 5, z0 + k, pin)
+                # los arbotantes: en los contrafuertes pares
+                if i % 2 == 0:
+                    largo_a = arbo.v.shape[2] // T.R
+                    if cara == "east":
+                        self.libre(ARCADA[1] + 1, H_LATERAL + 4, z0, arbo, "west")
+                    else:
+                        self.libre(-(ARCADA[1] + 1) - largo_a + 1, H_LATERAL + 4, z0, arbo, "east")
+            # el muro de la arcada por encima del tejado de las laterales: contrafuertes finos (lesenas) en cada borde
+        # el cuerpo de la nave por encima: los muros del claristorio ya estan
+
+    # ------------------------------------------------------------------------------------------- fachada
+    def fachada(self):
+        """La fachada: el muro de tres, las torrecillas con su corona de pinaculos, las torres de las esquinas, las
+        portadas, el roseton y el hastial."""
+        # el muro
+        self.muro(-MURO_X[1], 0, 0, MURO_X[1], H_LATERAL, 1)
+        self.muro(-ARCADA[1], H_LATERAL + 1, 0, ARCADA[1], H_NAVE, 1)
+        # el hastial de la nave (17 de ancho: de cara a cara del claristorio)
+        hast = self.corte("hastial", lambda: E.hastial(2 * ARCADA[1] + 1, pendiente=2.0, grosor=2))
+        self.en_muro(hast, "north", 0, -ARCADA[1], H_NAVE + 1, delante=1)
+        # el roseton (11 de diametro, lienzo de 13) centrado en el eje, de dy 16 a 28
+        ros = self.corte("roseton", lambda: E.roseton(11, grosor=2, marco=1))
+        self.en_muro(ros, "north", 0, -6, 16, delante=1)
+        # la portada central (5 de hueco) y las de los lados (3)
+        pc = self.corte("portada", lambda: portada(5, 9))
+        self.en_muro(pc, "north", 0, -4, -1, delante=1)
+        pl = self.corte("portada_l", lambda: portada(3, 7))
+        for s in (-1, 1):
+            self.en_muro(pl, "north", 0, s * 12 - 3, -1, delante=1)
+            # la ventana encima de las portadas de los lados
+            vl = self.corte(("v3", 6), lambda: E.ventana(3, 6, grosor=2, luces=2))
+            self.en_muro(vl, "north", 0, s * 12 - 2, 7, delante=1)
+        # ventanas altas del muro de la nave, a los lados del roseton? (no: el roseton llena)
+        # las torrecillas (3 x 3) a los lados del hastial y las torres de las esquinas
+        tor = self.corte("torrecilla", lambda: torrecilla(3, H_NAVE + 20, bandas=(H_LATERAL + 1, H_NAVE + 1)))
+        cor = self.corte("corona", lambda: corona(3))
+        esq = self.corte("torre_esquina", lambda: torrecilla(3, H_LATERAL + 9, bandas=(H_LATERAL + 1,)))
+        cor_e = self.corte("corona", lambda: corona(3))
+        for s in (-1, 1):
+            dx0 = ARCADA[0] if s > 0 else -ARCADA[1] - 1
+            self.libre(dx0, 0, -1, tor)
+            self.libre(dx0, H_NAVE + 20, -1, cor)
+            dx1 = CONTRA[0] if s > 0 else -CONTRA[1]
+            self.libre(dx1, 0, -1, esq)
+            self.libre(dx1, H_LATERAL + 9, -1, cor_e)
+        # los tejadillos de una agua de los lados de la fachada (lo de encima de las naves laterales, de fuera a dentro)
+        # (los pone tejados())
+        # la cornisa de los lados de la fachada, encima de las portadas de los lados
+        cp = self.corte("cornisa", lambda: E.cornisa_parapeto())
+        for dx in list(range(-MURO_X[1], -ARCADA[1] - 2)) + list(range(ARCADA[1] + 3, MURO_X[1] + 1)):
+            self.en_muro(cp, "north", 0, dx, H_LATERAL + 1, delante=1)
+        # la imposta encima de la portada central, debajo del roseton
+        im = self.corte("imposta", lambda: E.imposta())
+        for dx in range(-6, 7):
+            self.en_muro(im, "north", 0, dx, 15, delante=1)
+
+    def cabecera(self):
+        """El testero de la cabecera (al sur): muro de tres, una gran ventana de cinco luces y su hastial, y los contrafuertes
+        de las esquinas."""
+        z1 = CABECERA[1]
+        self.muro(-MURO_X[1], 0, z1 - 1, MURO_X[1], H_LATERAL, z1)
+        self.muro(-ARCADA[1], H_LATERAL + 1, z1 - 1, ARCADA[1], H_NAVE, z1)
+        hast = self.corte("hastial", lambda: E.hastial(2 * ARCADA[1] + 1, pendiente=2.0, grosor=2))
+        self.en_muro(hast, "south", z1, -ARCADA[1], H_NAVE + 1, delante=1)
+        # tres ventanas altas (la de en medio mas alta) y una en cada nave lateral
+        for d0, alto in ((-6, 15), (-2, 18), (2, 15)):
+            v = self.corte(("v3", alto), lambda alto=alto: E.ventana(3, alto, grosor=2, luces=2))
+            self.en_muro(v, "south", z1, d0, 3, delante=1)
+        vl = self.corte(("v3", 8), lambda: E.ventana(3, 8, grosor=2, luces=2))
+        for s in (-1, 1):
+            self.en_muro(vl, "south", z1, s * 12 - 2, 2, delante=1)
+        tor = self.corte("torrecilla", lambda: torrecilla(3, H_NAVE + 20, bandas=(H_LATERAL + 1, H_NAVE + 1)))
+        cor = self.corte("corona", lambda: corona(3))
+        esq = self.corte("torre_esquina", lambda: torrecilla(3, H_LATERAL + 9, bandas=(H_LATERAL + 1,)))
+        cor_e = self.corte("corona", lambda: corona(3))
+        for s in (-1, 1):
+            dx0 = ARCADA[0] if s > 0 else -ARCADA[1] - 1
+            self.libre(dx0, 0, z1 - 1, tor)
+            self.libre(dx0, H_NAVE + 20, z1 - 1, cor)
+            dx1 = CONTRA[0] if s > 0 else -CONTRA[1]
+            self.libre(dx1, 0, z1 - 1, esq)
+            self.libre(dx1, H_LATERAL + 9, z1 - 1, cor_e)
+        cp = self.corte("cornisa", lambda: E.cornisa_parapeto())
+        for dx in list(range(-MURO_X[1], -ARCADA[1] - 2)) + list(range(ARCADA[1] + 3, MURO_X[1] + 1)):
+            self.en_muro(cp, "south", z1, dx, H_LATERAL + 1, delante=1)
+
+    def crucero(self):
+        """Los brazos del crucero: muros de dos, los testeros de tres con un roseton menor y su hastial, contrafuertes en las
+        esquinas."""
+        za, zb = CRUCERO[0] - 2, CRUCERO[1] + 2     # los muros de los brazos: 57..58 y 72..73
+        for s in (-1, 1):
+            xa, xb = sorted((s * (MURO_X[1] + 1), s * (BRAZO - 3)))
+            self.muro(xa, 0, za, xb, H_NAVE, za + 1)
+            self.muro(xa, 0, zb - 1, xb, H_NAVE, zb)
+            # el testero (3 de grueso)
+            xt = sorted((s * (BRAZO - 1), s * BRAZO))
+            self.muro(xt[0], 0, za, xt[1], H_NAVE, zb)
+            # las ventanas de los muros de los brazos (norte y sur): una alta en cada uno
+            vb = self.corte(("v3", 9), lambda: E.ventana(3, 9, grosor=2, luces=2))
+            cx = s * ((MURO_X[1] + 1 + BRAZO - 3) // 2)
+            self.en_muro(vb, "north", za, cx - 2, 14, delante=1)
+            self.en_muro(vb, "south", zb, cx - 2, 14, delante=1)
+            vb2 = self.corte(("v3", 8), lambda: E.ventana(3, 8, grosor=2, luces=2))
+            self.en_muro(vb2, "north", za, cx - 2, 2, delante=1)
+            self.en_muro(vb2, "south", zb, cx - 2, 2, delante=1)
+            # el testero: dos ventanas altas y dos bajas
+            cara = "east" if s > 0 else "west"
+            zc = (za + zb) // 2
+            vt = self.corte(("v3", 9), lambda: E.ventana(3, 9, grosor=2, luces=2))
+            vt2 = self.corte(("v3", 11), lambda: E.ventana(3, 11, grosor=2, luces=2))
+            for d0 in (-5, 1):
+                self.en_muro(vt, cara, s * BRAZO, zc + d0, 2, delante=1)
+                self.en_muro(vt2, cara, s * BRAZO, zc + d0, 15, delante=1)
+            # el hastial del testero
+            hast = self.corte("hastial", lambda: E.hastial(zb - za + 1, pendiente=2.0, grosor=2))
+            self.en_muro(hast, cara, s * BRAZO, za, H_NAVE + 1, delante=1)
+            # las torres de las esquinas de los testeros
+            esq = self.corte("torre_esquina_b", lambda: torrecilla(3, H_NAVE + 4, bandas=(H_LATERAL + 1, H_NAVE - 2)))
+            cor_e = self.corte("corona", lambda: corona(3))
+            xe = BRAZO - 1 if s > 0 else -BRAZO - 1
+            for ze in (za - 1, zb - 1):
+                self.libre(xe, 0, ze, esq)
+                self.libre(xe, H_NAVE + 4, ze, cor_e)
+            # cornisas de los muros de los brazos
+            cp = self.corte("cornisa", lambda: E.cornisa_parapeto())
+            for dx in range(xa, xb + 1):
+                self.en_muro(cp, "north", za, dx, H_NAVE + 1, delante=1)
+                self.en_muro(cp, "south", zb, dx, H_NAVE + 1, delante=1)
+
+    def torre(self):
+        """La torre del crucero (el campanario): de 17 x 17, hueca (una linterna sobre el crucero), con dos ventanas altas
+        pareadas en cada cara, contrafuertes en las esquinas, la cornisa con su parapeto y cuatro pinaculos grandes."""
+        za, zb = CRUCERO[0] - 2, CRUCERO[1] + 2
+        xa, xb = -ARCADA[1], ARCADA[1]
+        y0 = H_NAVE + 1
+        self.muro(xa, y0, za, xb, H_TORRE, za + 1)
+        self.muro(xa, y0, zb - 1, xb, H_TORRE, zb)
+        self.muro(xa, y0, za, xa + 1, H_TORRE, zb)
+        self.muro(xb - 1, y0, za, xb, H_TORRE, zb)
+        # las ventanas del campanario: dos por cara, de 3 x 11
+        vt = self.corte(("v3", 11), lambda: E.ventana(3, 11, grosor=2, luces=2))
+        for d0 in (-6, 2):
+            self.en_muro(vt, "north", za, d0, H_TORRE - 13, delante=1)
+            self.en_muro(vt, "south", zb, d0, H_TORRE - 13, delante=1)
+            self.en_muro(vt, "east", xb, (za + zb) // 2 + d0 + 1 - 1, H_TORRE - 13, delante=1)
+            self.en_muro(vt, "west", xa, (za + zb) // 2 + d0 + 1 - 1, H_TORRE - 13, delante=1)
+        # cornisa y parapeto
+        cp = self.corte("cornisa", lambda: E.cornisa_parapeto())
+        for d in range(xa + 2, xb - 1):
+            self.en_muro(cp, "north", za, d, H_TORRE + 1, delante=1)
+            self.en_muro(cp, "south", zb, d, H_TORRE + 1, delante=1)
+        for d in range(za + 2, zb - 1):
+            self.en_muro(cp, "east", xb, d, H_TORRE + 1, delante=1)
+            self.en_muro(cp, "west", xa, d, H_TORRE + 1, delante=1)
+        # contrafuertes de las esquinas (torrecillas de 3) y los pinaculos grandes
+        esq = self.corte("torre_esquina_t", lambda: torrecilla(3, H_TORRE - H_NAVE + 2, bandas=(14,)))
+        cor = self.corte("corona", lambda: corona(3))
+        for ex in (xa - 1, xb - 1):
+            for ez in (za - 1, zb - 1):
+                self.libre(ex, H_NAVE + 1, ez, esq)
+                self.libre(ex, H_TORRE + 3, ez, cor)
+        # el suelo del campanario (con un hueco en medio)
+        self.lleno(xa + 2, H_TORRE - 14, za + 2, xb - 2, H_TORRE - 14, zb - 2, "carcava")
+        self.aire(-2, H_TORRE - 14, (za + zb) // 2 - 2, 2, H_TORRE - 14, (za + zb) // 2 + 2)
+
+    def remates(self):
+        """Las cornisas con su parapeto en lo alto de los muros: las naves laterales y el claristorio."""
+        cp = self.corte("cornisa", lambda: E.cornisa_parapeto())
+        for s, cara in ((-1, "west"), (1, "east")):
+            for (a, b) in (NAVE, CORO):
+                for z in range(a, b + 1):
+                    self.en_muro(cp, cara, s * MURO_X[1], z, H_LATERAL + 1, delante=1)
+                    self.en_muro(cp, cara, s * ARCADA[1], z, H_NAVE + 1, delante=1)
+
+    # ------------------------------------------------------------------------------------------- hiedra y musgo
+    def hiedra(self):
+        """La hiedra que sube por los muros desde el suelo (y algo que cuelga de las cornisas) y el musgo de lo de arriba de
+        las cornisas: matas que crecen a saltos hacia arriba, mas en los rincones y en el lado del norte."""
+        o = self.o
+        rng = np.random.default_rng(77)
+        caras = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
+        x0, x1 = X(-BRAZO - 3), X(BRAZO + 3)
+        z0, z1 = Z(-3), Z(CABECERA[1] + 4)
+        piedras = ("darkcraft:carcava", "darkcraft:carcava_musgosa", "darkcraft:carcava_sucia")
+        n = 0
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                y = F
+                if o.get(x, y, z) != 1:      # tiene que ser aire junto al muro
+                    continue
+                for cara, (dx, dz) in caras.items():
+                    if not o.que(x + dx, y, z + dz).split("[")[0] in piedras:
+                        continue
+                    p_mata = 0.10 + (0.12 if cara == "north" else 0)
+                    if rng.random() > p_mata:
+                        continue
+                    # una mata: sube hasta una altura al azar; se ensancha un poco
+                    alto = int(rng.integers(4, 22))
+                    for k in range(alto):
+                        yy = y + k
+                        for dl in (-1, 0, 1):
+                            if dl and rng.random() > 0.55 - k * 0.02:
+                                continue
+                            xx, zz = (x + dl * (dz != 0), z + dl * (dx != 0))
+                            if o.get(xx, yy, zz) != 1:
+                                continue
+                            if not o.que(xx + dx, yy, zz + dz).split("[")[0] in piedras:
+                                continue
+                            props = {"north": "false", "south": "false", "east": "false", "west": "false", "up": "false"}
+                            props[cara] = "true"
+                            o.poner(xx, yy, zz, "liana", **props)
+                            n += 1
+        print("hiedra:", n)
+
+    # ------------------------------------------------------------------------------------------- tejados
+    def tejados(self):
+        """El tejado de pizarra de la nave y el coro (2:1, de cara a cara del claristorio), el del crucero (este-oeste) y los
+        de una agua de las naves laterales."""
+        ancho = 2 * ARCADA[1] + 1
+        tj = self.corte("tejado", lambda: E.tejado(ancho, pendiente=2.0, grosor=1.0, largo=1))
+        for z in list(range(NAVE[0] - 1, CRUCERO[0] - 2)) + list(range(CRUCERO[1] + 3, CABECERA[1] - 1)):
+            self.libre(-ARCADA[1], H_NAVE + 1, z, tj)
+        # el del crucero: de testero a testero, girado
+        tc = self.corte("tejado_c", lambda: E.tejado(CRUCERO[1] - CRUCERO[0] + 5, pendiente=2.0, grosor=1.0, largo=1))
+        for x in list(range(-BRAZO + 1, -ARCADA[1])) + list(range(ARCADA[1] + 1, BRAZO)):
+            self.libre(x, H_NAVE + 1, CRUCERO[0] - 2, tc, "east")
+        # los de las naves laterales: de una agua, de la cornisa (fuera) al muro del claristorio
+        tl = self.corte("tejado_l", lambda: E.tejado_una_agua(LATERAL[1] - LATERAL[0] + 3, 5.0, grosor=1.0, largo=1))
+        w = LATERAL[1] - LATERAL[0] + 3
+        for (a, b) in (NAVE, CORO):
+            for z in range(a, b + 1):
+                # este: lo bajo fuera (x grande): el lienzo girado al oeste? lo bajo esta en x = 0 del lienzo
+                self.libre(ARCADA[1] + 1, H_LATERAL + 1, z, tl, "south")
+                self.libre(-ARCADA[1] - w, H_LATERAL + 1, z, tl, "north")
+
+    # ------------------------------------------------------------------------------------------- la escalinata
+    def escalinata(self):
+        """La terraza de delante de la fachada y la escalinata recta de 3 de ancho que baja de la loma a la explanada: cinco
+        tramos de cinco escalones con cuatro descansillos de 3, pretiles bajos y estatuas en pedestales a los lados de cada
+        descansillo y al pie y arriba."""
+        # la terraza (atrio): enlosado con un pretil bajo alrededor (abierto a la escalinata)
+        self.lleno(-14, -9, -9, 14, -2, -1, "carcava")
+        self.lleno(-14, -1, -9, 14, -1, -1, "enlosado")
+        muro = dict(east="low", west="low", north="none", south="none", up="true", waterlogged="false")
+        for dx in range(-14, 15):
+            if abs(dx) > 1:
+                self.m.bloque(X(dx), Y(0), Z(-9), "carcava_muro", **dict(muro, east="low" if dx < 14 else "none",
+                                                                         west="low" if dx > -14 else "none"))
+        for dz in range(-8, -1):
+            for s_ in (-14, 14):
+                self.m.bloque(X(s_), Y(0), Z(dz), "carcava_muro", north="low", south="low", east="none", west="none",
+                              up="true", waterlogged="false")
+        figuras = [self.corte("estatua_orante", lambda: estatua("orante")),
+                   self.corte("estatua_doliente", lambda: estatua("doliente"))]
+        k = 0
+
+        def estatua_en(dx, dy, dz, mira):
+            nonlocal k
+            # el pedestal (desde el suelo de la loma), su cornisa y la estatua (de tres de alto, tallada)
+            x, z = X(dx), Z(dz)
+            suelo = self.alto_loma.get((x, z), F + dy - 1)
+            for yy in range(min(suelo, F + dy - 1), F + dy):
+                self.m.bloque(x, yy, z, "carcava_lisa")
+            self.m.bloque(x, F + dy, z, "carcava_cornisa", facing=mira)
+            self.libre(dx, dy + 1, dz, figuras[k % 2], mira)
+            k += 1
+        # arriba, a los lados de la entrada de la escalinata
+        estatua_en(-3, 1, -10, "north")
+        estatua_en(3, 1, -10, "north")
+        for dz, y in sorted(self._esc.items(), reverse=True):
+            escalon = self._esc.get(dz + 1, 0) != y
+            for dx in (-1, 0, 1):
+                if escalon:
+                    self.m.bloque(X(dx), Y(y), Z(dz), "carcava_escalera", facing="south", half="bottom", shape="straight",
+                                  waterlogged="false")
+                else:
+                    self.m.bloque(X(dx), Y(y - 1), Z(dz), "enlosado")
+                    self.m.bloque(X(dx), Y(y), Z(dz), "minecraft:air")
+                for yy in range(y - 1 if escalon else y - 2, y - 14, -1):
+                    if self.o.que(X(dx), Y(yy), Z(dz)) in ("#nada", "minecraft:air") or yy >= y - 3:
+                        self.m.bloque(X(dx), Y(yy), Z(dz), "carcava")
+                for yy in range(y + 1, y + 4):
+                    self.m.bloque(X(dx), Y(yy), Z(dz), "minecraft:air")
+            # los pretiles: un muro de un bloque por encima del escalon
+            for s_ in (-1, 1):
+                x = X(2 * s_)
+                for yy in range(y - 12, y + 1):
+                    self.m.bloque(x, Y(yy), Z(dz), "carcava")
+                self.m.bloque(x, Y(y + 1), Z(dz), "carcava_losa", type="bottom", waterlogged="false")
+        # las estatuas de los descansillos (en medio de cada uno) y al pie
+        vistos = set()
+        for dz, y in sorted(self._esc.items(), reverse=True):
+            if self._esc.get(dz + 1) == y and self._esc.get(dz - 1) == y and y not in vistos:
+                vistos.add(y)
+                estatua_en(-3, y + 1, dz, "east")
+                estatua_en(3, y + 1, dz, "west")
+        ypie, zpie = self.pie
+        estatua_en(-3, ypie + 1, zpie + 1, "north")
+        estatua_en(3, ypie + 1, zpie + 1, "north")
+        # el rellano del pie
+        self.lleno(-4, ypie - 1, zpie - 4, 4, ypie - 1, zpie, "enlosado")
+        self.lleno(-4, ypie - 8, zpie - 4, 4, ypie - 2, zpie, "carcava")
+        self.aire(-4, ypie, zpie - 4, 4, ypie + 3, zpie)
+
+
+# ---------------------------------------------------------------------------------------------------- piezas propias
+def torrecilla(ancho, alto, bandas=()):
+    """Una torrecilla (o contrafuerte de esquina) de `ancho` bloques: ochavada (los cantos cortados a 45 grados, las caras
+    rectas en el borde de las celdas: asi las del medio son bloques enteros), con un bocel en cada canto, impostas cada 8
+    bloques (y en `bandas`, redondeadas a la de 8 mas cercana) y un arquillo ciego alto en cada cara por cada 8 bloques. Todo
+    se repite cada 8 filas: pocas piezas distintas."""
+    L = T.Lienzo(ancho, alto, ancho, fondo=T.GUARDA)
+    Xg, Yg, Zg = L.rejilla()
+    n = ancho * T.R
+    c = n / 2
+    ax, az = np.abs(Xg - c), np.abs(Zg - c)
+    ocho = (ax < c) & (az < c) & (ax + az < c * 1.42)
+    L.v[ocho] = E.SILLAR
+    # el bocel de cada chaflan: un cilindro en medio de la cara de 45 grados
+    for sx_ in (-1, 1):
+        for sz_ in (-1, 1):
+            px = c + sx_ * c * 0.71 * 0.98
+            pz = c + sz_ * c * 0.71 * 0.98
+            L.v[((Xg - px) ** 2 + (Zg - pz) ** 2 <= 2.4 ** 2) & ocho] = E.LISA
+    fila = (Yg // T.R).astype(int)
+    en_fila = Yg - fila * T.R
+    # arquillos ciegos en las caras rectas (las celdas del medio): de 9 de ancho, hondos 2, de la fila 8k+1 a la 8k+6
+    p8 = fila % 8
+    lat_x, lat_z = Xg - c, Zg - c
+    for lat, fondo in ((lat_x, az), (lat_z, ax)):
+        u = lat + 4.5
+        vv = (p8 - 1) * T.R + en_fila
+        alto_a = 5.6 * T.R
+        hueco = T.arco_apuntado(u, vv, 0, 9, alto_a - T.alto_arco(9)) & (vv >= 0) & (p8 >= 1) & (p8 <= 6)
+        L.v[hueco & (fondo > c - 2.0) & ocho] = 0
+    # impostas: cada 8 filas (en la fila 8k), una banda de piedra labrada con una garganta encima y debajo
+    banda = (p8 == 0) & (fila > 0)
+    L.v[banda & (en_fila >= 5) & (en_fila < 11) & ocho] = E.LISA
+    garg = banda & ((en_fila == 4) | (en_fila == 11)) & (np.maximum(ax, az) > c - 1) & ocho
+    L.v[garg] = 0
+    # el zocalo: la primera fila de piedra labrada
+    L.v[(fila == 0) & ocho] = E.LISA
+    return L
+
+
+def estatua(tipo="orante"):
+    """Una estatua de piedra (tres bloques de alto) tallada voxel a voxel, mirando al norte: una figura con habito y
+    capucha, los pliegues del habito, los hombros, las manos juntas (orante) o cruzadas y la cabeza baja (doliente)."""
+    L = T.Lienzo(1, 3, 1, fondo=0)
+    Xg, Yg, Zg = L.rejilla()
+    c = 8.0
+    x, y, z = Xg - c, Yg, Zg - c
+    ang = np.arctan2(x, z)
+    pliegues = 0.55 * np.sin(ang * 9 + y * 0.05) + 0.25 * np.sin(ang * 17)
+    # el habito: de abajo (ancho) a la cintura
+    t = np.clip(y / 26.0, 0, 1)
+    rx = 6.3 - 1.4 * t + pliegues * (1 - t * 0.6)
+    rz = 5.2 - 1.2 * t + pliegues * 0.6 * (1 - t * 0.6)
+    habito = (y < 26) & ((x / rx) ** 2 + (z / rz) ** 2 <= 1)
+    # el pecho y los hombros
+    t2 = np.clip((y - 26) / 10.0, 0, 1)
+    rx2 = 4.9 + 1.3 * np.sin(t2 * math.pi * 0.85)
+    rz2 = 4.0 + 0.3 * t2
+    torso = (y >= 26) & (y < 37) & ((x / rx2) ** 2 + (z / rz2) ** 2 <= 1)
+    v = habito | torso
+    baja = 2.0 if tipo == "doliente" else 0.0
+    # la cabeza con su capucha
+    hy, hz = 41.0 - baja * 0.5, -0.3 - baja * 0.5
+    cabeza = (x ** 2 + ((y - hy) / 1.15) ** 2 + (z - hz) ** 2) <= 3.0 ** 2
+    capucha = ((x ** 2 + ((y - hy - 0.5) / 1.1) ** 2 + (z - hz + 0.4) ** 2) <= 3.9 ** 2) & ~(
+        (z - hz < -1.6) & (np.abs(x) < 2.6) & (y - hy < 2.4) & (y - hy > -3.2))
+    cuello = (y >= 36) & (y < 39) & (x ** 2 + z ** 2 <= 2.5 ** 2)
+    v |= cabeza | capucha | cuello
+    # las manos y los brazos (las mangas): juntas delante del pecho o cruzadas
+    if tipo == "orante":
+        manos = (np.abs(x) < 1.6) & (y >= 30) & (y < 36.5) & (z < -3.0) & (z > -6.0)
+        mangas = (((x - 2.2) ** 2 + ((y - 30) / 1.6) ** 2 + (z + 2.8) ** 2 <= 2.4 ** 2) |
+                  ((x + 2.2) ** 2 + ((y - 30) / 1.6) ** 2 + (z + 2.8) ** 2 <= 2.4 ** 2))
+    else:
+        manos = (np.abs(x) < 3.2) & (y >= 27) & (y < 30) & (z < -3.0) & (z > -5.2)
+        mangas = (((x - 3.4) ** 2 + ((y - 29) / 1.8) ** 2 + (z + 2.4) ** 2 <= 2.5 ** 2) |
+                  ((x + 3.4) ** 2 + ((y - 29) / 1.8) ** 2 + (z + 2.4) ** 2 <= 2.5 ** 2))
+    v |= manos | mangas
+    L.v[v] = E.ESTATUA
+    # la cara (un poco mas hundida: la sombra de la capucha) y el musgo de los hombros y la capucha
+    E.musgo_encima(L, prob=0.35, semilla=11 if tipo == "orante" else 12, de=(E.ESTATUA,))
+    return L
+
+
+def corona(ancho=3):
+    """La corona de una torrecilla (sin aguja: respuesta 20): un parapeto ochavado calado, un pinaculo corto en medio y
+    cuatro pinaculillos en los cantos."""
+    L = T.Lienzo(ancho, 4, ancho, fondo=T.GUARDA)
+    Xg, Yg, Zg = L.rejilla()
+    n = ancho * T.R
+    c = n / 2
+    ax, az = np.abs(Xg - c), np.abs(Zg - c)
+    s = c - 0.5
+    ocho = (ax < s) & (az < s) & (ax + az < s * 1.45)
+    # la cornisa que sale un poco y el parapeto calado (arquillos)
+    corn = (ax < c) & (az < c) & (ax + az < c * 1.5) & (Yg < 4)
+    L.v[corn] = E.LISA
+    par = ocho & ~((ax < s - 3) & (az < s - 3) & (ax + az < (s - 3) * 1.45)) & (Yg >= 4) & (Yg < 14)
+    # arquillos calados en el parapeto: huecos de 4 de ancho cada 8
+    lat = np.where(ax > az, Zg, Xg)
+    hueco = (np.abs((lat % 8) - 4) < 2) & (Yg >= 5) & (Yg < 11)
+    L.v[par & ~hueco] = E.LISA
+    L.v[ocho & (Yg >= 14) & (Yg < 16) & ~((ax < s - 3) & (az < s - 3) & (ax + az < (s - 3) * 1.45))] = E.LISA
+    # el pinaculo de en medio (de 12 voxeles de lado), corto
+    p = E.pinaculo(1, fuste=0.9, aguja=1.6, remate=0.6)
+    h = p.v.shape[1]
+    o = int(c - 8)
+    sub = L.v[o:o + 16, 4:4 + h, o:o + 16]
+    m = p.v[:, :sub.shape[1], :] != 0
+    sub[m[:sub.shape[0], :, :sub.shape[2]]] = p.v[:sub.shape[0], :sub.shape[1], :sub.shape[2]][m[:sub.shape[0], :, :sub.shape[2]]]
+    # los pinaculillos de los cantos: piramides de 6 de lado sobre el parapeto
+    for sx_ in (-1, 1):
+        for sz_ in (-1, 1):
+            px, pz = c + sx_ * (s - 6), c + sz_ * (s - 6)
+            lado = 3.2 * np.clip(1 - (Yg - 16) / 22, 0, 1)
+            m = (np.abs(Xg - px) < lado) & (np.abs(Zg - pz) < lado) & (Yg >= 16) & (Yg < 38)
+            L.v[m] = E.LISA
+            L.v[((Xg - px) ** 2 + (Yg - 39) ** 2 + (Zg - pz) ** 2) <= 1.8 ** 2] = E.LISA
+    return L
+
+
+def portada(ancho, alto, grosor=2):
+    """Una portada: el hueco apuntado hasta el suelo (sin traceria) con arquivoltas hondas (varias roscas que bajan hacia
+    dentro, con boceles), el guardapolvo y un gablete encima con cardinas y su florón."""
+    def perfil(zz, g):
+        # roscas: cada 6 voxeles de hondo, 5 voxeles mas estrecho, con un bocel
+        orden = min(int(zz // 6), 5)
+        base = 26 - orden * 5
+        f = zz - orden * 6
+        bocel = math.sqrt(max(0.0, 4 - (f - 3) ** 2))
+        return max(0.0, base - bocel) if zz < 36 else 0.0
+    L = E.ventana(ancho, alto, grosor=grosor, luces=1, alfeizar=0, frente=1, perfil=perfil)
+    # el gablete: un triangulo de 2:1 encima del arco, en la celda de delante y la primera del muro
+    W, H, D = (s // T.R for s in L.v.shape)
+    Xg, Yg, Zg = L.rejilla()
+    c = W * T.R / 2
+    y0 = (alto + 1) * T.R - 8
+    sup = y0 + ((ancho + 1) * T.R / 2 - np.abs(Xg - c)) * 1.6
+    tri = (Yg >= y0) & (Yg < sup) & (Zg >= T.R - 4) & (Zg < T.R + 4)
+    L.v[tri & ((L.v == T.GUARDA) | (L.v == E.SILLAR))] = E.LISA
+    return L
+
+
+def arbotante(largo=None):
+    """Un arbotante: el arco que va de lo alto del contrafuerte (fuera) al muro del claristorio (dentro), mirando al norte:
+    lo largo hacia z (el frente, k = 0, contra el muro del claristorio; lo de atras sobre el contrafuerte). Un medio arco
+    apuntado con el lomo en cuesta y un caballete de piedra encima. Lienzo de 2 de ancho, 7 de alto y 9 de fondo."""
+    W, H, D = 2, 7, 9
+    L = T.Lienzo(W, H, D, fondo=T.GUARDA)
+    Xg, Yg, Zg = L.rejilla()
+    # el lomo: de (z = 0, y = 6.5 bloques) a (z = 9, y = 2 bloques)
+    lomo = 6.4 * T.R - (Zg / (D * T.R)) * (4.6 * T.R)
+    # el intrados: un cuarto de circulo con centro en (z = D, y = 0) y radio ...
+    r = D * T.R - 4
+    intr = np.sqrt(np.maximum(0, r * r - (D * T.R - Zg) ** 2))
+    cuerpo = (Yg < lomo) & (Yg > intr * 0.75 + 0.4 * T.R) & (Xg > 4) & (Xg < W * T.R - 4)
+    L.v[cuerpo] = E.LISA
+    # el caballete (lo de arriba, en cuesta)
+    tapa = (Yg < lomo + 3) & (Yg >= lomo) & (Xg > 3) & (Xg < W * T.R - 3)
+    L.v[tapa] = E.LISA
+    return L
+
+
+def main():
+    args = sys.argv[1:]
+    import time
+    t = time.time()
+    c = Catedral()
+    T.colocar.familias = {"talla_carcava": c.fam}
+    o = c.hacer()
+    print("bloques:", o.cuantos(), "estados:", len(o.paleta), "piezas:", len(c.fam.piezas), "%.1f s" % (time.time() - t))
+    if "--vistas" in args:
+        from vista import Vista
+        d = args[args.index("--vistas") + 1]
+        os.makedirs(d, exist_ok=True)
+        v = Vista(o, {"talla_carcava": c.fam})
+        caja = (X(-BRAZO - 60), F - 60, Z(-80), X(BRAZO + 60), F + 80, Z(CABECERA[1] + 60))
+        q = v.quads(caja)
+        print("caras:", len(q), "%.1f s" % (time.time() - t))
+        vistas = {
+            "1_frente": ((X(-40), Y(10), Z(-95)), (X(0), Y(28), Z(20))),
+            "2_lado": ((X(85), Y(25), Z(40)), (X(0), Y(25), Z(48))),
+            "3_tres_cuartos": ((X(-70), Y(6), Z(-55)), (X(0), Y(30), Z(30))),
+            "4_escalinata": ((X(-6), Y(-20), Z(-62)), (X(0), Y(8), Z(0))),
+            "5_detras": ((X(60), Y(40), Z(150)), (X(0), Y(20), Z(60))),
+        }
+        for nombre, (cam, mira) in vistas.items():
+            v.dibujar(os.path.join(d, nombre + ".png"), cam=cam, mira=mira, quads=q, fov=60, ancho=1280, alto=720,
+                      sol=(-0.45, 0.62, -0.62), niebla=420)
+            print(nombre, "%.1f s" % (time.time() - t))
+    if "--guardar" in args:
+        print(o.guardar())
+        print(c.fam.guardar())
+
+
+if __name__ == "__main__":
+    main()

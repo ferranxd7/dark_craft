@@ -155,6 +155,12 @@ public final class GeneradorContinente extends ChunkGenerator {
         // el arbol aureo (parte 9c), encima del terreno
         ArbolAureo A = ArbolAureo.get();
         if (A.toca(cx, cz)) arbol(A, chunk, cx, cz, fondo, arriba);
+        // las obras hechas a mano (fase 3: la Prision de Carcava...)
+        try {
+            Estructuras.pintar(chunk);
+        } catch (Throwable t) {
+            DarkCraftMod.LOGGER.error("[obras] el chunk {} ha fallado", chunk.getPos(), t);
+        }
         return chunk;
     }
 

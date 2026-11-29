@@ -34,6 +34,7 @@ import obras as O  # noqa: E402
 import regiones as Rg  # noqa: E402
 import especies as Es  # noqa: E402
 import adornos as Ad  # noqa: E402
+import gotico as Go  # noqa: E402
 import math  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -1431,7 +1432,8 @@ PUERTAS_ESP = ("puerta_reja", "porton_hierro")
 PIEDRAS_ESTATUA = {"estatua_caliza": ("caliza", None), "estatua_marmol": ("marmol", 1), "estatua_basalto": ("basalto", None)}
 ESTATUAS = {"estatua_caballero": "estatua_caliza", "estatua_orante": "estatua_marmol", "estatua_doliente": "estatua_basalto"}
 PIEDRAS_ARCO = ("sillar_gris", "sillar_palido", "sillar_oscuro", "sillar_rojo", "marmol_blanco", "marmol_negro",
-                "sillar_aureo", "sillar_serpentina", "sillar_carmesi", "sillar_obsidiana", "sillar_blanco")
+                "sillar_aureo", "sillar_serpentina", "sillar_carmesi", "sillar_obsidiana", "sillar_blanco", "carcava",
+                "carcava_lisa")
 
 
 def sueltas_obras():
@@ -2441,6 +2443,25 @@ MATERIALES = [
     ENCHARCADO("turba_encharcada", "Turba encharcada", "Flooded Peat", "turba", "COLOR_BROWN", 1713),
     ENCHARCADO("hierba_pantano_encharcada", "Hierba de pantano encharcada", "Flooded Swamp Grass", "hierba_pantano",
                "COLOR_GREEN", 1714),
+    # ---- fase 3 (la Prision de Carcava; respuestas 22-25 del formulario de la prision): la piedra de Carcava, gris clara y
+    # gastada, pintada con color continuo (`gotico.py`: "lo mas realista posible"), con sus formas; la labrada (la de las
+    # tallas), con musgo, sucia y la de las estatuas
+    M("carcava", "Sillar de Cárcava", "Carcava Ashlar", Go.t_carcava, sonido="STONE", mapa="STONE", semilla=1801),
+    M("carcava_lisa", "Piedra labrada de Cárcava", "Dressed Carcava Stone", Go.t_carcava_lisa, sonido="STONE", mapa="STONE",
+      semilla=1802),
+    M("carcava_musgosa", "Sillar de Cárcava musgoso", "Mossy Carcava Ashlar", Go.t_carcava_musgosa, sonido="STONE",
+      mapa="COLOR_GREEN", semilla=1803),
+    M("carcava_sucia", "Sillar de Cárcava ennegrecido", "Grimy Carcava Ashlar", Go.t_carcava_sucia, sonido="STONE",
+      mapa="COLOR_GRAY", semilla=1804),
+    M("carcava_musgo", "Piedra de Cárcava con musgo", "Moss-Covered Carcava Stone", Go.t_carcava_musgo, formas="BL",
+      sonido="MOSS", mapa="COLOR_GREEN", semilla=1805),
+    M("estatua_carcava", "Piedra de las estatuas de Cárcava", "Carcava Statue Stone", Go.t_estatua_carcava, formas="B",
+      sonido="STONE", mapa="STONE", semilla=1806),
+    # la piedra tallada pixel a pixel de la Prision de Carcava (forma *: sus piezas las escribe tools/estructuras/catedral.py;
+    # las ranuras de textura, las de `talla.FAMILIAS`)
+    M("talla_carcava", "Talla de Cárcava", "Carcava Carving", None, formas="*", sonido="STONE", mapa="STONE", semilla=1807,
+      variantes=1, ranuras={1: "carcava_lisa", 2: "carcava", 3: "carcava_musgo", 4: "tejado_pizarra", 5: "planchas_hierro",
+                            6: "carcava_sucia", 7: "estatua_carcava"}),
 ]
 for _m in MATERIALES:
     if _m["id"] in PIEDRAS_ARCO:
@@ -2460,7 +2481,9 @@ RAMPAS_DE = (
     # las rocas
     "roca_gris", "roca_oscura", "roca_caliza", "roca_pizarra", "roca_arenisca", "roca_toba", "roca_musgosa", "pedregal",
     "roca_marina", "estrato_rojo", "estrato_ocre", "estrato_crema", "escoria", "obsidiana", "roca_ferrosa", "roca_helada",
-    "roca_blanca", "roca_carmesi", "roca_umbria", "roca_liquen", "hielo_glaciar")
+    "roca_blanca", "roca_carmesi", "roca_umbria", "roca_liquen", "hielo_glaciar",
+    # (fase 3: la piedra de Carcava, para los taludes y las albardillas)
+    "carcava", "carcava_lisa", "carcava_musgosa")
 for _m in MATERIALES:
     if _m["id"] in RAMPAS_DE:
         if "E" not in _m["formas"]:
@@ -2479,7 +2502,7 @@ FORMAS = {"B": "", "E": "_escalera", "L": "_losa", "M": "_muro", "V": "_valla", 
 # y ataud, z gargola, S busto y F jaula colgante
 SIN_SUFIJO = ("C", "X", "N", "H", "R", "Q", "U", "O", "K", "G", "Y", "A", "W", "I", "Z", "f", "s", "v", "c", "p", "a", "l", "t",
               "m", "h", "b", "k", "o", "e", "j", "i", "r", "d", "g", "n", "q", "u", "w", "x", "y", "z", "S", "F",
-              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~", "%", "$", "@")
+              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~", "%", "$", "@", "*")
 NOMBRE_FORMA_ES = {"B": "{}", "E": "Escalera de {}", "L": "Losa de {}", "M": "Muro de {}", "V": "Valla de {}",
                    "P": "Cancela de {}", "D": "Puerta de {}", "T": "Trampilla de {}", "J": "Panel de {}", "^": "Arco de {}",
                    "=": "Cornisa de {}", "/": "Rampa de {}"}
@@ -2526,7 +2549,7 @@ def texturas(m):
         for k in range(2):
             out[f"fuego_{c}_{k}"] = _img(F.llamas(s + 37 * k, RAMPAS["f_" + c]))
             ANIM[f"fuego_{c}_{k}"] = 1
-    elif m["formas"] in ("s", "v", "c", "p", "a", "l", "t", "m", "h", "b", "k", "o", "e", "j", "i", "r", "%", "$", "@") + DECORACION + VIVOS + OBRAS:
+    elif m["formas"] in ("s", "v", "c", "p", "a", "l", "t", "m", "h", "b", "k", "o", "e", "j", "i", "r", "%", "$", "@", "*") + DECORACION + VIVOS + OBRAS:
         out = {}
     elif m["receta"] is None and "N" not in m["formas"]:
         out = {}   # (sus texturas son de las sueltas: las alfombras de la parte 8i)
@@ -3451,6 +3474,8 @@ def escribir_material(m):
         return escribir_doble(m)
     if m["formas"] == "@":
         return escribir_encharcado(m)
+    if m["formas"] == "*":
+        return escribir_talla(m)
     if "W" in m["formas"]:
         return escribir_vidrio(m)
     if m["formas"] == "I":
@@ -3672,6 +3697,45 @@ def escribir_material(m):
         j(os.path.join(mi, tr + ".json"), {"parent": f"darkcraft:block/{tr}_abajo"})
         ids.append(tr)
     return ids
+
+
+def piezas_talla(familia):
+    """Cuantas piezas tiene una familia de tallas (las escribe tools/estructuras/talla.py en darkcraft/tallas/<familia>.bin)."""
+    import gzip
+    import struct
+    ruta = os.path.join(RAIZ, "src", "main", "resources", "darkcraft", "tallas", familia + ".bin")
+    if not os.path.exists(ruta):
+        return 1
+    with open(ruta, "rb") as f:
+        d = gzip.decompress(f.read())
+    return max(1, struct.unpack(">i", d[4:8])[0])
+
+
+def escribir_talla(m):
+    """La piedra tallada pixel a pixel (fase 3, forma *): el estado con una variante por pieza (`pieza=N`), el modelo de
+    cada una con el cargador `darkcraft:talla` (sus voxeles salen de darkcraft/tallas/<id>.bin: el modelo lo hace el juego)
+    y las texturas de sus ranuras; el objeto, la pieza de muestra."""
+    bid = m["id"]
+    n = piezas_talla(bid)
+    m["opciones"] = str(n)
+    B_ = "darkcraft:block/"
+    texs = {str(k): B_ + v for k, v in m["ranuras"].items()}
+    texs["particle"] = B_ + m["ranuras"][1]
+    mb = os.path.join(ASSETS, "models", "block", "talla")
+    os.makedirs(mb, exist_ok=True)
+    # (los modelos de antes de otra tanda de piezas se quitan: los escribe todos este)
+    for f in os.listdir(mb):
+        if f.startswith(bid + "_") and f.endswith(".json"):
+            os.remove(os.path.join(mb, f))
+    variantes = {}
+    for i in range(n):
+        j(os.path.join(mb, f"{bid}_{i}.json"), {"loader": "darkcraft:talla", "familia": bid, "pieza": i, "textures": texs})
+        variantes[f"pieza={i}"] = {"model": f"{B_}talla/{bid}_{i}"}
+    j(os.path.join(ASSETS, "blockstates", bid + ".json"), {"variants": variantes})
+    muestra = min(m.get("muestra", 0), n - 1)
+    j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": f"{B_}talla/{bid}_{muestra}",
+                                                              "display": _item_display(True)})
+    return [bid]
 
 
 def escribir_encharcado(m):

@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/carcava_musgo"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgo_2"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgo_3"
+      }
+    ]
+  }
+}

@@ -67,6 +67,10 @@
     "darkcraft:adobe_muro",
     "darkcraft:ladrillo_cocido_muro",
     "darkcraft:piedra_rio_muro",
-    "darkcraft:losas_pizarra_muro"
+    "darkcraft:losas_pizarra_muro",
+    "darkcraft:carcava_muro",
+    "darkcraft:carcava_lisa_muro",
+    "darkcraft:carcava_musgosa_muro",
+    "darkcraft:carcava_sucia_muro"
   ]
 }

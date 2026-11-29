@@ -112,6 +112,10 @@
     "darkcraft:losas_pizarra_escalera",
     "darkcraft:tejado_cobre_escalera",
     "darkcraft:tejado_paja_escalera",
-    "darkcraft:tejado_oro_escalera"
+    "darkcraft:tejado_oro_escalera",
+    "darkcraft:carcava_escalera",
+    "darkcraft:carcava_lisa_escalera",
+    "darkcraft:carcava_musgosa_escalera",
+    "darkcraft:carcava_sucia_escalera"
   ]
 }

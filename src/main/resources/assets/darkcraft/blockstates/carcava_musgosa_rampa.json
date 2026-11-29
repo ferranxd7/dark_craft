@@ -1,0 +1,594 @@
+{
+  "variants": {
+    "facing=east,half=bottom,shape=straight": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa"
+      }
+    ],
+    "facing=east,half=bottom,shape=inner_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "y": 270
+      }
+    ],
+    "facing=east,half=bottom,shape=inner_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior"
+      }
+    ],
+    "facing=east,half=bottom,shape=outer_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "y": 270
+      }
+    ],
+    "facing=east,half=bottom,shape=outer_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior"
+      }
+    ],
+    "facing=east,half=top,shape=straight": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa",
+        "x": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa",
+        "x": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa",
+        "x": 180
+      }
+    ],
+    "facing=east,half=top,shape=inner_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "x": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "x": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "x": 180
+      }
+    ],
+    "facing=east,half=top,shape=inner_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "x": 180,
+        "y": 90
+      }
+    ],
+    "facing=east,half=top,shape=outer_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "x": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "x": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "x": 180
+      }
+    ],
+    "facing=east,half=top,shape=outer_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "x": 180,
+        "y": 90
+      }
+    ],
+    "facing=south,half=bottom,shape=straight": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa",
+        "y": 90
+      }
+    ],
+    "facing=south,half=bottom,shape=inner_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior"
+      }
+    ],
+    "facing=south,half=bottom,shape=inner_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "y": 90
+      }
+    ],
+    "facing=south,half=bottom,shape=outer_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior"
+      }
+    ],
+    "facing=south,half=bottom,shape=outer_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "y": 90
+      }
+    ],
+    "facing=south,half=top,shape=straight": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa",
+        "x": 180,
+        "y": 90
+      }
+    ],
+    "facing=south,half=top,shape=inner_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "x": 180,
+        "y": 90
+      }
+    ],
+    "facing=south,half=top,shape=inner_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "x": 180,
+        "y": 180
+      }
+    ],
+    "facing=south,half=top,shape=outer_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "x": 180,
+        "y": 90
+      }
+    ],
+    "facing=south,half=top,shape=outer_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "x": 180,
+        "y": 180
+      }
+    ],
+    "facing=west,half=bottom,shape=straight": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa",
+        "y": 180
+      }
+    ],
+    "facing=west,half=bottom,shape=inner_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "y": 90
+      }
+    ],
+    "facing=west,half=bottom,shape=inner_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "y": 180
+      }
+    ],
+    "facing=west,half=bottom,shape=outer_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "y": 90
+      }
+    ],
+    "facing=west,half=bottom,shape=outer_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "y": 180
+      }
+    ],
+    "facing=west,half=top,shape=straight": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa",
+        "x": 180,
+        "y": 180
+      }
+    ],
+    "facing=west,half=top,shape=inner_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "x": 180,
+        "y": 180
+      }
+    ],
+    "facing=west,half=top,shape=inner_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "x": 180,
+        "y": 270
+      }
+    ],
+    "facing=west,half=top,shape=outer_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "x": 180,
+        "y": 180
+      }
+    ],
+    "facing=west,half=top,shape=outer_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "x": 180,
+        "y": 270
+      }
+    ],
+    "facing=north,half=bottom,shape=straight": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa",
+        "y": 270
+      }
+    ],
+    "facing=north,half=bottom,shape=inner_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "y": 180
+      }
+    ],
+    "facing=north,half=bottom,shape=inner_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "y": 270
+      }
+    ],
+    "facing=north,half=bottom,shape=outer_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "y": 180
+      }
+    ],
+    "facing=north,half=bottom,shape=outer_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "y": 270
+      }
+    ],
+    "facing=north,half=top,shape=straight": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa",
+        "x": 180,
+        "y": 270
+      }
+    ],
+    "facing=north,half=top,shape=inner_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "x": 180,
+        "y": 270
+      }
+    ],
+    "facing=north,half=top,shape=inner_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_interior",
+        "x": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_interior",
+        "x": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_interior",
+        "x": 180
+      }
+    ],
+    "facing=north,half=top,shape=outer_left": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "x": 180,
+        "y": 270
+      }
+    ],
+    "facing=north,half=top,shape=outer_right": [
+      {
+        "model": "darkcraft:block/carcava_musgosa_rampa_exterior",
+        "x": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2_rampa_exterior",
+        "x": 180
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3_rampa_exterior",
+        "x": 180
+      }
+    ]
+  }
+}

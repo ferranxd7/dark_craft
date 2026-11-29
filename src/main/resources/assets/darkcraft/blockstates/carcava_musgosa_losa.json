@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/carcava_musgosa_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/carcava_musgosa_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/carcava_musgosa"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_2"
+      },
+      {
+        "model": "darkcraft:block/carcava_musgosa_3"
+      }
+    ]
+  }
+}

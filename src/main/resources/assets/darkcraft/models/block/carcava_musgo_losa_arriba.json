@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "darkcraft:block/carcava_musgo",
+    "top": "darkcraft:block/carcava_musgo",
+    "side": "darkcraft:block/carcava_musgo"
+  }
+}

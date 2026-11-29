@@ -28,10 +28,12 @@ public final class ClienteBloques {
     /** El color de la lamina en el inventario (no hay bioma): el agua de la cienaga, algo mas clara. */
     private static final int AGUA_OBJETO = 0x5a6e48;
 
-    /** El cargador de los modelos de las rampas (parte 10a): {@code "loader": "darkcraft:rampa"}. */
+    /** Los cargadores de los modelos de las rampas (parte 10a: {@code "loader": "darkcraft:rampa"}) y de las tallas (fase 3:
+     * {@code "loader": "darkcraft:talla"}). */
     @SubscribeEvent
     public static void alRegistrarCargadores(ModelEvent.RegisterGeometryLoaders e) {
         e.register("rampa", ModeloRampa.CARGADOR);
+        e.register("talla", ModeloTalla.CARGADOR);
     }
 
     @SubscribeEvent

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "recta",
+  "textures": {
+    "arriba": "darkcraft:block/carcava_lisa_3",
+    "lado": "darkcraft:block/carcava_lisa_3",
+    "diagonal": "darkcraft:block/carcava_lisa_3",
+    "abajo": "darkcraft:block/carcava_lisa_3",
+    "particle": "darkcraft:block/carcava_lisa_3"
+  }
+}
