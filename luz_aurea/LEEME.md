@@ -77,3 +77,6 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   frio; en el mapa del cielo de `deferred0`, las nubes grises azuladas), la luna y las estrellas de dia **a traves de las
   nubes** (se suman despues de ellas, en `sky/sky.glsl`) y los **relampagos** dentro de las nubes cuando llueve
   (`velo_relampago`: lo decide Dark Craft y lo pasa Velo en `velo_datos_a.w` y `velo_datos_b.xyz`).
+  Ajustado en las pruebas: la primera salio casi de noche (y llvmpipe se caia con las nubes tan espesas); el cielo de detras de
+  las nubes, cerca del horizonte, mas oscuro y parejo; la niebla de la humedad mucho mas floja y mas gris bajo el cielo
+  cubierto (`weather/fog.glsl`); sin arcoiris bajo el cielo cubierto (`weather/rainbow.glsl`).

@@ -37,7 +37,7 @@ vec2 clouds_l0_coverage(Weather weather, float cumulus_congestus_blend) {
     vec2 local_variation = vec2(-0.1, 1.0) * (0.1 + 0.1 * weather.wind);
 
     // Luz Aurea: con el cielo cubierto (la tormenta violeta y el mar), las nubes lo tapan todo
-    vec2 velo_cubre = vec2(0.45, 0.35) * velo_cubierto();
+    vec2 velo_cubre = vec2(0.30, 0.45) * velo_cubierto();
 
     return clamp01(
                temperature_weight * humidity_weight + local_variation

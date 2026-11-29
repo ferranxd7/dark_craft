@@ -116,6 +116,8 @@ jobs:
           # el juego de verdad con el jar de la release (DH, Oculus y Embeddium dentro); si no entra, en desarrollo
           bash ci/cliente/lanzar.sh "$FORGE" build/libs/darkcraft-0.1.0.jar
           cp run/ci-cliente/* out/ 2>/dev/null || true
+          # si el juego se cae (SIGSEGV de la JVM o de llvmpipe), su informe, para ver donde
+          for f in run/hs_err_pid*.log; do [ -f "$f" ] && cp "$f" out/cliente_caida_$(basename "$f"); done
           python3 ci/cliente/hoja.py run/screenshots out || true
           for f in run/screenshots/cliente_*.png; do [ -f "$f" ] && cp "$f" out/; done
           rm -f out/audio_cliente.wav

@@ -102,7 +102,7 @@ Estilo velo_estilo(int i) {
         // tormenta; cubierto del todo; nubes grises oscuras con tinte morado; el sol tapado, solo se nota su luz; la luna y
         // las estrellas a traves de las nubes; la luz del suelo mas apagada y fria"): siempre de manana (Velo)
         e.cenit = vec3(0.30, 0.27, 0.44);
-        e.horizonte = vec3(0.50, 0.46, 0.60);
+        e.horizonte = vec3(0.40, 0.37, 0.49);
         e.halo = vec3(0.92, 0.88, 0.84);
         e.cenit_noche = vec3(0.10, 0.08, 0.20);
         e.horizonte_noche = vec3(0.22, 0.16, 0.30);
@@ -123,7 +123,7 @@ Estilo velo_estilo(int i) {
         e.cubierto = 1.0;
         e.estrellas_dia = 0.45;
         e.luna_dia = 1.0;
-        e.tiempo = vec3(0.45, 1.00, 0.45);
+        e.tiempo = vec3(0.45, 0.80, 0.45);
     } else if (i == 1) {
         // aureo: dorado y verde, el arbol lo ilumina todo
         e.cenit = vec3(0.40, 0.58, 0.34);
@@ -279,7 +279,7 @@ Estilo velo_estilo(int i) {
     } else {
         // el mar: la misma tormenta, cubierta y oscura (la isla de la prision y su puente quedan entre el mar y los Prados)
         e.cenit = vec3(0.30, 0.28, 0.44);
-        e.horizonte = vec3(0.50, 0.48, 0.60);
+        e.horizonte = vec3(0.40, 0.38, 0.49);
         e.halo = vec3(0.92, 0.88, 0.84);
         e.cenit_noche = vec3(0.07, 0.08, 0.18);
         e.horizonte_noche = vec3(0.16, 0.17, 0.28);
@@ -300,7 +300,7 @@ Estilo velo_estilo(int i) {
         e.cubierto = 1.0;
         e.estrellas_dia = 0.45;
         e.luna_dia = 1.0;
-        e.tiempo = vec3(0.45, 1.00, 0.50);
+        e.tiempo = vec3(0.45, 0.80, 0.50);
     }
     return e;
 }
@@ -420,6 +420,8 @@ vec3 velo_cielo(vec3 atmosfera, vec3 ray_dir, vec3 sun_dir) {
     vec3 c = mix(c_noche, c_dia, dia);
     c /= max(dot(c, luminance_weights_rec2020), 1e-4);
     float contraste = mix(1.15, 0.85, alto);
+    // con el cielo cubierto, parejo (sin la franja clara del horizonte bajo las nubes)
+    contraste = mix(contraste, 0.8, clamp01(e.cubierto));
 
     // lo claro que es: el de Photon; de noche, algo mas (cada region mantiene su color)
     float claro = L * mix(e.brillo_noche, e.brillo_dia, dia) * contraste;

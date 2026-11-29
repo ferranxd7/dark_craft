@@ -110,16 +110,19 @@ OverworldFogParameters get_fog_parameters(Weather weather) {
     mie += 0.011 * velo_niebla_cienaga();
 
     // Weather influence
+    // (Luz Aurea: con el cielo cubierto de la tormenta violeta, la niebla de la humedad mucho mas floja: si no, todo blanco)
     mie = mix(
         mie
             + 8.0 * AIR_FOG_MIE_DENSITY_NOON
-                * sqr(clamp01(weather.humidity * rcp(0.8))),
+                * sqr(clamp01(weather.humidity * rcp(0.8))) * (1.0 - 0.8 * velo_cubierto()),
         AIR_FOG_MIE_DENSITY_RAIN,
         rainStrength * biome_may_rain
     );
     mie = mix(mie, AIR_FOG_MIE_DENSITY_SNOW, rainStrength * biome_may_snow);
 
     float mie_albedo = mix(0.9, 0.5, rainStrength * biome_may_rain);
+    // Luz Aurea: bajo el cielo cubierto, la niebla mas gris (le llega menos luz)
+    mie_albedo *= 1.0 - 0.35 * velo_cubierto();
     params.mie_scattering_coeff = vec3(mie_albedo * mie);
     params.mie_extinction_coeff = vec3(mie);
 
