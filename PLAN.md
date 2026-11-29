@@ -202,5 +202,11 @@ shaders, **como esta ahora**. 35. **Primero arboles y cienaga (rapido) y luego e
 con flores; la cienaga sin agua quieta (el suelo encharcado, con su lamina de agua, chapoteo, salpicaduras, ondas de la lluvia,
 niebla baja sin shaders) y con lagunas sin cipreses (la mitad de la cienaga al aire: antes las copas la tapaban casi toda y no
 se veia ni el suelo ni el cielo).
-**En marcha** (parte 9l, rama `luz-aurea`): Velo (el motor) y Luz Aurea (el shader, con los cielos, la niebla, las nubes, el
-arbol y los charcos de la lluvia).
+**Hecho y publicado** (parte 9l, 29-11-2026): **Velo**, el motor de shaders (Oculus cambiado: nombre, textos y logo, las
+uniforms de cada region y la hora del cielo de cada region —Vael siempre al anochecer y las Cumbres, la Escarcha y los
+Dientes siempre de noche, con sus sombras—) y **Luz Aurea**, el shader (de Photon), por defecto: el cielo de cada region
+(tormenta violeta con luz dorada, aureo, carmesi con su remolino de nubes, noche azul, anochecer violeta, humo rojo y negro,
+verde turbio), mezclados a unos 200 bloques; el arbol aureo desde todo el mapa (silueta, resplandor, rayos en el cielo y
+rayos que pasan entre lo que lo tapa) y sin sombra (el Corazon no queda a oscuras); las nubes por encima de todo; la
+niebla en el fondo de cada valle (la de los valles solo por la manana) y la de la cienaga, baja y espesa; la lamina de la
+cienaga como agua; los charcos de la lluvia en todas las regiones (los de Photon). Sin shaders, todo como estaba.
