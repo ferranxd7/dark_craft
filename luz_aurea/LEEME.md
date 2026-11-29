@@ -68,4 +68,5 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   pone allí la hora del cielo fija por la mañana (el sol quieto, bajo y dorado al este; también en el mar); el cielo y las
   nubes, del morado que tenía de noche pero claros (`cielos.glsl`; en el mapa del cielo —la luz que da al suelo y los
   reflejos— mucho menos: la luz del suelo, sin morado); algunas estrellas y la luna aunque sea de día (`velo_estrellas_dia`,
-  `velo_luna_de_dia`, en `sky/sky.glsl`); la niebla de la mañana, más floja allí (`weather/fog.glsl`).
+  `velo_luna_de_dia`, en `sky/sky.glsl`); la niebla de la mañana, más floja allí (`weather/fog.glsl`); las nubes se
+  abren alrededor de la luna de día, con el borde roto (`velo_claro_luna`: si no, casi siempre la tapaban).

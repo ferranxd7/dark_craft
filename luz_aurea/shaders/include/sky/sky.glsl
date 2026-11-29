@@ -215,6 +215,15 @@ vec3 draw_sky(
     // Luz Aurea: las nubes de la tormenta violeta (violeta en el cuerpo, oro al sol)
     clouds_and_aurora.rgb = velo_nubes(clouds_and_aurora.rgb, clouds_and_aurora.a, ray_dir, sun_dir, atmosphere);
 
+#if defined PROGRAM_DEFERRED4
+    // Luz Aurea: las nubes se abren alrededor de la luna de dia (si no, casi siempre la tapaban)
+    {
+        float velo_claro = velo_claro_luna(ray_dir) * (1.0 - rainStrength);
+        clouds_and_aurora.a = 1.0 - (1.0 - clouds_and_aurora.a) * (1.0 - velo_claro);
+        clouds_and_aurora.rgb *= 1.0 - velo_claro;
+    }
+#endif
+
     sky *= clouds_and_aurora.a; // Transmittance
     sky += clouds_and_aurora.rgb; // Scattering
 

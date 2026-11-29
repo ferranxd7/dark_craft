@@ -491,6 +491,22 @@ vec3 velo_luna_de_dia(vec3 ray_dir, float L_cielo) {
     return color * L_cielo * (disco * manchas * mix(0.35, 1.0, fase) * 1.1 + halo) * w;
 }
 
+// Cuanto se abren las nubes alrededor de la luna de dia (0 nada, 1 del todo): con las nubes de la tormenta casi siempre
+// la tapaban; ahora se aclaran a su alrededor, con el borde roto por un ruido (no un circulo)
+float velo_claro_luna(vec3 ray_dir) {
+    float w = clamp01(velo_estilo_actual().luna_dia);
+    if (w < 0.01) return 0.0;
+    vec3 d = normalize(velo_luna_dia_dir);
+    float c = dot(ray_dir, d);
+    if (c < 0.96) return 0.0; // mas de unos 16 grados
+    float r = fast_acos(clamp(c, -1.0, 1.0)) / 0.042; // en radios de la luna
+    vec3 t = normalize(cross(vec3(0.0, 1.0, 0.0), d));
+    vec3 b2 = cross(d, t);
+    vec2 q = vec2(dot(ray_dir - d, t), dot(ray_dir - d, b2));
+    float n = 0.6 * velo_ruido2(q * 38.0 + 3.0) + 0.4 * velo_ruido2(q * 105.0 + 9.0);
+    return w * 0.88 * (1.0 - smoothstep(1.5 + 1.3 * n, 4.0 + 2.2 * n, r));
+}
+
 // La niebla baja y espesa de la cienaga (todo el dia): lo que se suma a la densidad de la niebla de Mie
 float velo_niebla_cienaga() {
     vec4 a, b;
