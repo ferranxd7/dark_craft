@@ -82,3 +82,5 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   cubierto (`weather/fog.glsl`); sin arcoiris bajo el cielo cubierto (`weather/rainbow.glsl`); el sol ya no ilumina la niebla
   de lleno ni hace brillar la de su lado (`fog/overworld/analytic.glsl` y `raymarched.glsl`: con el cielo cubierto, la cuarta
   parte de su luz y repartida: la niebla de lejos y del mar salia casi blanca) y la luz del suelo un poco mas clara (`deferred0`).
+  Lo cubierto que esta (`velo_cubierto`) lo pasa Dark Craft ya mezclado (`velo_datos_b.w`): calcularlo en cada pixel de la
+  niebla y las nubes (la mezcla de los ocho estilos) hacia caer a llvmpipe en la prueba.
