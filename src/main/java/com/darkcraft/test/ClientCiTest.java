@@ -511,6 +511,11 @@ public final class ClientCiTest {
             new VistaL("prados_medianoche", Double.NaN, 0, 2, 0, 0, -8f, 18000),
             new VistaL("prados_luna_de_dia", -6500, 6300, 30, -9000, 7600, -30f, 18000),
             new VistaL("hondaraiz_medianoche", 300, 9520, 130, 600, -1800, -6f, 18000),
+            // el cielo cubierto de la tormenta violeta (29-11-2026 por la noche): con lluvia y un relampago, la isla de la
+            // prision y el mar a la altura del puente (a medianoche: tiene que ser de manana)
+            new VistaL("prados_lluvia_relampago", -6500, 6300, 30, -4000, 6300, -12f, 6000),
+            new VistaL("isla_prision", -8250, 8250, 30, -7820, 7920, -6f, 6000),
+            new VistaL("mar_puente", -8060, 8105, 82, -7820, 7920, -4f, 18000),
     };
 
     /** Lleva al jugador (invisible y volando) a un sitio, mirando hacia (mx, mz) y bajando la vista {@code abajo}. */
@@ -565,11 +570,18 @@ public final class ClientCiTest {
         for (int i = 0; i < VISTAS_L.length; i++) {
             final VistaL v = VISTAS_L[i];
             final int n = i + 1;
-            atTicks(t, "Luz Aurea: " + v.nombre(), m -> server(m, sp -> {
-                ir(sp, v.x(), v.z(), v.alto(), v.mx(), v.mz(), v.abajo(), v.hora());
-                log("  luz aurea: " + v.nombre() + " en " + (int) sp.getX() + "," + (int) sp.getY() + "," + (int) sp.getZ()
-                        + " a las " + v.hora());
-            }));
+            final boolean lluvia = v.nombre().contains("lluvia");
+            atTicks(t, "Luz Aurea: " + v.nombre(), m -> {
+                // con lluvia, un relampago quieto para la captura
+                com.darkcraft.client.mapa.Relampagos.prueba = lluvia ? 1F : -1F;
+                server(m, sp -> {
+                    if (lluvia) sp.serverLevel().setWeatherParameters(0, 24000, true, false);
+                    else sp.serverLevel().setWeatherParameters(24000, 0, false, false);
+                    ir(sp, v.x(), v.z(), v.alto(), v.mx(), v.mz(), v.abajo(), v.hora());
+                    log("  luz aurea: " + v.nombre() + " en " + (int) sp.getX() + "," + (int) sp.getY() + "," + (int) sp.getZ()
+                            + " a las " + v.hora() + (lluvia ? ", lloviendo" : ""));
+                });
+            });
             atTicks(t + 600, "captura: Luz Aurea, " + v.nombre(), m -> {
                 log("  luz aurea: " + Lejania.resumenOculus() + "; " + com.darkcraft.client.mapa.CieloVelo.estado() + "; fps " + fps
                         + "; " + memoria(m));

@@ -70,3 +70,10 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   reflejos— mucho menos: la luz del suelo, sin morado); algunas estrellas y la luna aunque sea de día (`velo_estrellas_dia`,
   `velo_luna_de_dia`, en `sky/sky.glsl`); la niebla de la mañana, más floja allí (`weather/fog.glsl`); las nubes se
   abren alrededor de la luna de día, con el borde roto (`velo_claro_luna`: si no, casi siempre la tapaban).
+- **El cielo cubierto de la tormenta violeta** (29-11-2026 por la noche): la tormenta violeta y el mar, bastante mas oscuros
+  y cubiertos del todo (`velo_cubierto`: en `weather/clouds.glsl` las nubes bajas tapan todo el cielo, mas espesas y sin rayos
+  de sol entre ellas), las nubes grises oscuras con algo de morado (`nubes_color`, `nubes_oscuro` en `velo_nubes`), el sol
+  tapado (solo se nota su luz: las nubes, algo mas claras hacia el), la luz del suelo mas apagada y fria (el sol, mas flojo y
+  frio; en el mapa del cielo de `deferred0`, las nubes grises azuladas), la luna y las estrellas de dia **a traves de las
+  nubes** (se suman despues de ellas, en `sky/sky.glsl`) y los **relampagos** dentro de las nubes cuando llueve
+  (`velo_relampago`: lo decide Dark Craft y lo pasa Velo en `velo_datos_a.w` y `velo_datos_b.xyz`).

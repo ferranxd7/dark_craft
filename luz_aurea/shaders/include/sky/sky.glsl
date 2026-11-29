@@ -195,15 +195,17 @@ vec3 draw_sky(
         * (1.0 - rainStrength);
     sky += atmosphere;
 
+    // Luz Aurea: en la tormenta violeta, siempre de manana, algunas estrellas y la luna aunque sea de dia; con el cielo
+    // cubierto se ven a traves de las nubes (se suman despues de ellas)
+    vec3 velo_encima = vec3(0.0);
 #if defined PROGRAM_DEFERRED4
-    // Luz Aurea: en la tormenta violeta, siempre de manana, algunas estrellas y la luna aunque sea de dia
     {
         float velo_l = dot(atmosphere, luminance_weights_rec2020);
-        sky += velo_luna_de_dia(ray_dir, velo_l) * (1.0 - rainStrength);
+        velo_encima += velo_luna_de_dia(ray_dir, velo_l) * (1.0 - rainStrength);
 #ifdef STARS
         float velo_ed = velo_estrellas_dia();
         if (velo_ed > 0.01) {
-            sky += draw_stars(celestial_dir, 0.0) * (velo_l * 1.6 * velo_ed / max(STARS_INTENSITY, 1e-3))
+            velo_encima += draw_stars(celestial_dir, 0.0) * (velo_l * 1.6 * velo_ed / max(STARS_INTENSITY, 1e-3))
                 * (1.0 - rainStrength);
         }
 #endif
@@ -212,7 +214,7 @@ vec3 draw_sky(
 
     // Clouds, aurora, crepuscular rays
 
-    // Luz Aurea: las nubes de la tormenta violeta (violeta en el cuerpo, oro al sol)
+    // Luz Aurea: las nubes de la tormenta violeta (grises oscuras con algo de morado; los relampagos)
     clouds_and_aurora.rgb = velo_nubes(clouds_and_aurora.rgb, clouds_and_aurora.a, ray_dir, sun_dir, atmosphere);
 
 #if defined PROGRAM_DEFERRED4
@@ -224,8 +226,13 @@ vec3 draw_sky(
     }
 #endif
 
+    // Luz Aurea: la luna y las estrellas de dia: detras de las nubes; con el cielo cubierto, a traves (algo mas de un tercio)
+    sky += velo_encima;
     sky *= clouds_and_aurora.a; // Transmittance
     sky += clouds_and_aurora.rgb; // Scattering
+#if defined PROGRAM_DEFERRED4
+    sky += velo_encima * ((1.0 - clouds_and_aurora.a) * 0.42 * velo_cubierto());
+#endif
 
     // Rainbow
 

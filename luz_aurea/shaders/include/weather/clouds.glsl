@@ -36,9 +36,12 @@ vec2 clouds_l0_coverage(Weather weather, float cumulus_congestus_blend) {
     float stratus_sheet = sqr(clouds_l0_cumulus_stratus_blend(weather));
     vec2 local_variation = vec2(-0.1, 1.0) * (0.1 + 0.1 * weather.wind);
 
+    // Luz Aurea: con el cielo cubierto (la tormenta violeta y el mar), las nubes lo tapan todo
+    vec2 velo_cubre = vec2(0.45, 0.35) * velo_cubierto();
+
     return clamp01(
                temperature_weight * humidity_weight + local_variation
-               + 0.3 * stratus_sheet
+               + 0.3 * stratus_sheet + velo_cubre
            )
         * CLOUDS_CUMULUS_COVERAGE;
 }
@@ -166,12 +169,15 @@ CloudsParameters get_clouds_parameters(Weather weather) {
                     - params.l0_coverage.y * params.l0_cumulus_stratus_blend
             );
     params.l0_extinction_coeff *= 1.0 - 0.5 * params.l0_cumulus_stratus_blend;
+    // Luz Aurea: cubierto, mas espesas (las bases mas oscuras, de tormenta)
+    params.l0_extinction_coeff *= 1.0 + 0.9 * velo_cubierto();
     params.l0_scattering_coeff
         = params.l0_extinction_coeff * mix(1.00, 0.66, rainStrength);
 
     // Crepuscular rays
 
-    params.crepuscular_rays_amount = dampen(clamp01(2.0 * weather.humidity))
+    // Luz Aurea: cubierto del todo, sin rayos de sol entre las nubes
+    params.crepuscular_rays_amount = (1.0 - 0.85 * velo_cubierto()) * dampen(clamp01(2.0 * weather.humidity))
         * (linear_step(
             0.45,
             0.7,

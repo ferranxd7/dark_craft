@@ -121,6 +121,7 @@ public final class CieloVelo {
             datos[0] = valle;
             datos[1] = suelo;
             datos[2] = "simas".equals(AireRegiones.regionEn(nivel, BlockPos.containing(cam))) ? 1 : 0;
+            Relampagos.tick(mc, nivel, cam, cielo[TORMENTA] + cielo[MAR], datos);
             activo.setBoolean(null, true);
         } catch (Throwable t) {
             DarkCraftMod.LOGGER.warn("[cielos] no se puede pasar la region a Velo", t);
@@ -167,7 +168,7 @@ public final class CieloVelo {
         if (!velo()) return "sin Velo";
         StringBuilder sb = new StringBuilder("estilos");
         for (int i = 0; i < 8; i++) sb.append(String.format(java.util.Locale.ROOT, " %.2f", cielo[i]));
-        return sb.append(String.format(java.util.Locale.ROOT, "; valle %.0f, suelo %.0f, simas %.0f", datos[0], datos[1], datos[2]))
-                .toString();
+        return sb.append(String.format(java.util.Locale.ROOT, "; valle %.0f, suelo %.0f, simas %.0f; ", datos[0], datos[1], datos[2]))
+                .append(Relampagos.estado()).toString();
     }
 }

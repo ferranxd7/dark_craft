@@ -37,7 +37,8 @@
 uniform int velo_activo;
 uniform vec4 velo_cielo_a;
 uniform vec4 velo_cielo_b;
-uniform vec4 velo_datos_a; // x: el fondo del valle, y: el suelo bajo la camara, z: en las Simas
+uniform vec4 velo_datos_a; // x: el fondo del valle, y: el suelo bajo la camara, z: en las Simas, w: el relampago
+uniform vec4 velo_datos_b; // xyz: hacia donde esta el relampago
 #endif
 
 // La altura en la que se apoya la niebla: el fondo del valle de alrededor (Velo, velo_datos_a.x); sin Velo, el mar
@@ -85,7 +86,10 @@ struct Estilo {
     float brillo_noche;    // lo claro que queda el cielo de noche (1 = el de Photon)
     float brillo_dia;      // lo claro que queda el cielo de dia (1 = el de Photon; menos, mas oscuro y con mas color)
     float halo_fuerza;     // lo fuerte del halo alrededor del sol (0,35 normal)
-    float nubes;           // cuanto se tinen las nubes de tormenta (violeta en el cuerpo, oro al sol; 0 nada)
+    float nubes;           // cuanto se tinen las nubes (0 nada)
+    vec3 nubes_color;      // el color de las nubes (gris con algo de morado en la tormenta)
+    float nubes_oscuro;    // lo oscuras que quedan (1 = las de Photon)
+    float cubierto;        // 1: el cielo cubierto del todo (las nubes lo tapan todo, mas espesas; la luna y las estrellas, a traves)
     float estrellas_dia;   // estrellas encima del cielo de dia (0 ninguna)
     float luna_dia;        // la luna palida en el cielo de dia (0 no)
     vec3 tiempo;           // el tiempo para las nubes: temperatura, humedad, viento (0-1)
@@ -94,27 +98,32 @@ struct Estilo {
 Estilo velo_estilo(int i) {
     Estilo e;
     if (i == 0) {
-        // tormenta violeta con luz dorada: cenit lavanda, horizonte crema dorado, nubes de tormenta con claros
-        e.cenit = vec3(0.40, 0.31, 0.82);
-        e.horizonte = vec3(0.74, 0.58, 0.92);
-        e.halo = vec3(1.00, 0.78, 0.46);
+        // tormenta violeta (desde el 29-11-2026 por la noche, el formulario del cielo: "bastante mas oscuro, un dia de
+        // tormenta; cubierto del todo; nubes grises oscuras con tinte morado; el sol tapado, solo se nota su luz; la luna y
+        // las estrellas a traves de las nubes; la luz del suelo mas apagada y fria"): siempre de manana (Velo)
+        e.cenit = vec3(0.30, 0.27, 0.44);
+        e.horizonte = vec3(0.50, 0.46, 0.60);
+        e.halo = vec3(0.92, 0.88, 0.84);
         e.cenit_noche = vec3(0.10, 0.08, 0.20);
         e.horizonte_noche = vec3(0.22, 0.16, 0.30);
-        e.sol = vec3(1.10, 0.94, 0.72);
+        e.sol = vec3(0.80, 0.84, 1.00);
         e.luna = vec3(0.78, 0.70, 1.12);
-        e.brillo_sol = 1.0;
+        e.brillo_sol = 0.55;
         e.brillo_luna = 0.8;
         e.noche = 0.0;
         e.ocaso = 0.0;
         e.estrellas = 0.4;
         e.fuerza = 1.0;
-        e.brillo_dia = 1.0;
+        e.brillo_dia = 0.55;
         e.brillo_noche = 0.9;
-        e.halo_fuerza = 0.5;
-        e.nubes = 0.85;
+        e.halo_fuerza = 0.12;
+        e.nubes = 1.0;
+        e.nubes_color = vec3(0.42, 0.38, 0.52);
+        e.nubes_oscuro = 0.55;
+        e.cubierto = 1.0;
         e.estrellas_dia = 0.45;
         e.luna_dia = 1.0;
-        e.tiempo = vec3(0.60, 0.76, 0.70);
+        e.tiempo = vec3(0.45, 1.00, 0.45);
     } else if (i == 1) {
         // aureo: dorado y verde, el arbol lo ilumina todo
         e.cenit = vec3(0.40, 0.58, 0.34);
@@ -136,6 +145,9 @@ Estilo velo_estilo(int i) {
         e.nubes = 0.0;
         e.estrellas_dia = 0.0;
         e.luna_dia = 0.0;
+        e.nubes_color = vec3(0.5);
+        e.nubes_oscuro = 1.0;
+        e.cubierto = 0.0;
         e.tiempo = vec3(0.75, 0.50, 0.35);
     } else if (i == 2) {
         // carmesi: el cielo de herida, rojo de dia y de noche
@@ -158,6 +170,9 @@ Estilo velo_estilo(int i) {
         e.nubes = 0.0;
         e.estrellas_dia = 0.0;
         e.luna_dia = 0.0;
+        e.nubes_color = vec3(0.5);
+        e.nubes_oscuro = 1.0;
+        e.cubierto = 0.0;
         e.tiempo = vec3(0.85, 0.90, 0.85);
     } else if (i == 3) {
         // noche azul con estrellas, siempre: Velo pone la hora del cielo de noche (la luna alta, 0,40) y aqui solo el
@@ -181,6 +196,9 @@ Estilo velo_estilo(int i) {
         e.nubes = 0.0;
         e.estrellas_dia = 0.0;
         e.luna_dia = 0.0;
+        e.nubes_color = vec3(0.5);
+        e.nubes_oscuro = 1.0;
+        e.cubierto = 0.0;
         e.tiempo = vec3(0.15, 0.35, 0.40);
     } else if (i == 4) {
         // anochecer violeta eterno (Vael): Velo pone la hora del cielo con el sol recien puesto (0,254) y aqui el color:
@@ -204,6 +222,9 @@ Estilo velo_estilo(int i) {
         e.nubes = 0.0;
         e.estrellas_dia = 0.0;
         e.luna_dia = 0.0;
+        e.nubes_color = vec3(0.5);
+        e.nubes_oscuro = 1.0;
+        e.cubierto = 0.0;
         e.tiempo = vec3(0.50, 0.45, 0.30);
     } else if (i == 5) {
         // humo rojo y negro: el volcan tapa el cielo y lo enciende desde abajo
@@ -226,6 +247,9 @@ Estilo velo_estilo(int i) {
         e.nubes = 0.0;
         e.estrellas_dia = 0.0;
         e.luna_dia = 0.0;
+        e.nubes_color = vec3(0.5);
+        e.nubes_oscuro = 1.0;
+        e.cubierto = 0.0;
         e.tiempo = vec3(0.95, 1.00, 0.55);
     } else if (i == 6) {
         // verde turbio: la cienaga, cielo bajo y verdoso
@@ -248,29 +272,35 @@ Estilo velo_estilo(int i) {
         e.nubes = 0.0;
         e.estrellas_dia = 0.0;
         e.luna_dia = 0.0;
+        e.nubes_color = vec3(0.5);
+        e.nubes_oscuro = 1.0;
+        e.cubierto = 0.0;
         e.tiempo = vec3(0.70, 0.95, 0.20);
     } else {
-        // el mar: el del estilo 0, mas frio
-        e.cenit = vec3(0.42, 0.36, 0.82);
-        e.horizonte = vec3(0.76, 0.66, 0.92);
-        e.halo = vec3(1.00, 0.86, 0.62);
+        // el mar: la misma tormenta, cubierta y oscura (la isla de la prision y su puente quedan entre el mar y los Prados)
+        e.cenit = vec3(0.30, 0.28, 0.44);
+        e.horizonte = vec3(0.50, 0.48, 0.60);
+        e.halo = vec3(0.92, 0.88, 0.84);
         e.cenit_noche = vec3(0.07, 0.08, 0.18);
         e.horizonte_noche = vec3(0.16, 0.17, 0.28);
-        e.sol = vec3(1.02, 0.97, 0.88);
+        e.sol = vec3(0.80, 0.85, 1.00);
         e.luna = vec3(0.86, 0.90, 1.05);
-        e.brillo_sol = 1.0;
+        e.brillo_sol = 0.55;
         e.brillo_luna = 1.1;
         e.noche = 0.0;
         e.ocaso = 0.0;
         e.estrellas = 0.4;
-        e.fuerza = 0.7;
-        e.brillo_dia = 1.0;
+        e.fuerza = 0.9;
+        e.brillo_dia = 0.55;
         e.brillo_noche = 0.9;
-        e.halo_fuerza = 0.35;
-        e.nubes = 0.6;
+        e.halo_fuerza = 0.12;
+        e.nubes = 1.0;
+        e.nubes_color = vec3(0.42, 0.39, 0.52);
+        e.nubes_oscuro = 0.55;
+        e.cubierto = 1.0;
         e.estrellas_dia = 0.45;
         e.luna_dia = 1.0;
-        e.tiempo = vec3(0.50, 0.70, 0.75);
+        e.tiempo = vec3(0.45, 1.00, 0.50);
     }
     return e;
 }
@@ -293,6 +323,11 @@ void velo_sumar(inout Estilo t, Estilo e, float w) {
     t.brillo_dia += e.brillo_dia * w;
     t.halo_fuerza += e.halo_fuerza * w;
     t.nubes += e.nubes * w;
+    // el color y lo oscuro de las nubes, con el peso de cuanto tine cada estilo (asi, partido por t.nubes, es la media de
+    // los que las tinen)
+    t.nubes_color += e.nubes_color * (e.nubes * w);
+    t.nubes_oscuro += e.nubes_oscuro * (e.nubes * w);
+    t.cubierto += e.cubierto * w;
     t.estrellas_dia += e.estrellas_dia * w;
     t.luna_dia += e.luna_dia * w;
     t.tiempo += e.tiempo * w;
@@ -307,6 +342,8 @@ Estilo velo_estilo_actual() {
     t.sol = t.luna = t.tiempo = vec3(0.0);
     t.brillo_sol = t.brillo_luna = t.noche = t.ocaso = t.estrellas = t.fuerza = t.brillo_noche = t.brillo_dia = 0.0;
     t.halo_fuerza = t.nubes = t.estrellas_dia = t.luna_dia = 0.0;
+    t.nubes_color = vec3(0.0);
+    t.nubes_oscuro = t.cubierto = 0.0;
     if (a.x > 0.001) velo_sumar(t, velo_estilo(0), a.x);
     if (a.y > 0.001) velo_sumar(t, velo_estilo(1), a.y);
     if (a.z > 0.001) velo_sumar(t, velo_estilo(2), a.z);
@@ -426,31 +463,60 @@ vec2 velo_remolino(vec2 pos, float tiempo) {
     return mat2(c, -s, s, c) * pos;
 }
 
-// Las nubes de la tormenta violeta (la primera imagen): el cuerpo y las sombras de las nubes, violeta oscuro; lo que les da
-// el sol (los bordes y lo que queda cerca del sol), dorado. nubes: la luz que dan (premultiplicada); t: lo que dejan pasar;
-// atmosfera: el cielo de detras (asi se sabe que parte de la nube esta al sol: la que reluce mas que el cielo)
+// Lo cubierto que esta el cielo (1: las nubes lo tapan todo; la tormenta violeta y el mar)
+float velo_cubierto() { return clamp01(velo_estilo_actual().cubierto); }
+
+// El destello de un relampago dentro de las nubes: lo decide Dark Craft cuando llueve en la tormenta violeta
+// (velo_datos_a.w, la fuerza; velo_datos_b.xyz, hacia donde): fuerte hacia alli y algo en todo el cielo
+float velo_relampago(vec3 ray_dir) {
+#ifdef VELO
+    if (velo_activo != 0 && velo_datos_a.w > 0.001) {
+        vec3 d = velo_datos_b.xyz;
+        d = dot(d, d) > 1e-4 ? normalize(d) : vec3(0.0, 1.0, 0.0);
+        float c = clamp01(dot(ray_dir, d));
+        return velo_datos_a.w * (0.22 + 1.4 * pow(c, 6.0) + 2.6 * pow(c, 48.0));
+    }
+#endif
+    return 0.0;
+}
+
+// Las nubes de la tormenta violeta: grises oscuras con algo de morado (nubes_color, nubes_oscuro); hacia el sol, algo mas
+// claras (el sol, tapado: solo se nota su luz detras); y los destellos de los relampagos. nubes: la luz que dan
+// (premultiplicada); t: lo que dejan pasar; atmosfera: el cielo de detras
 vec3 velo_nubes(vec3 nubes, float t, vec3 ray_dir, vec3 sun_dir, vec3 atmosfera) {
     Estilo e = velo_estilo_actual();
     float w = clamp01(e.nubes);
-#if defined PROGRAM_DEFERRED0
-    w *= 0.3; // la luz del suelo, casi sin morado
-#endif
     float cobertura = 1.0 - t;
-    if (w < 0.01 || cobertura < 0.002) return nubes;
-    float L = dot(nubes, luminance_weights_rec2020);
+    if (cobertura < 0.002) return nubes;
     float L_cielo = dot(atmosfera, luminance_weights_rec2020);
-    float r = L / max(L_cielo * cobertura, 1e-6);
+
+    // el relampago: luz blanca azulada desde dentro de la nube
+    vec3 rayo = vec3(0.0);
+    float f_rayo = velo_relampago(ray_dir);
+    if (f_rayo > 0.0) {
+        rayo = from_srgb(vec3(0.82, 0.80, 1.00)) * (f_rayo * cobertura * max(L_cielo, 0.004 * velo_exposicion()) * 3.0);
+#if defined PROGRAM_DEFERRED0
+        rayo *= 0.5; // en la luz del suelo, mas flojo
+#endif
+    }
+    if (w < 0.01) return nubes + rayo;
+
+    float L = dot(nubes, luminance_weights_rec2020);
     float dia = smoothstep(-0.10, 0.22, sun_dir.y);
-    float cerca_sol = pow(clamp01(dot(ray_dir, sun_dir) * 0.5 + 0.5), 14.0) * dia;
-    float oro = clamp01(max(smoothstep(2.2, 5.0, r) * dia * 0.6, cerca_sol));
-    vec3 violeta = from_srgb(vec3(0.50, 0.36, 0.78));
-    vec3 dorado = from_srgb(vec3(1.00, 0.76, 0.40));
-    violeta /= dot(violeta, luminance_weights_rec2020);
-    dorado /= dot(dorado, luminance_weights_rec2020);
-    // de noche, las nubes violetas oscuras (sin oro)
-    vec3 color = mix(violeta, dorado, oro);
-    float oscuro = mix(0.9, 1.05, oro);
-    return mix(nubes, color * L * oscuro, w);
+    float cerca_sol = pow(clamp01(dot(ray_dir, sun_dir) * 0.5 + 0.5), 6.0) * dia;
+    vec3 gris = from_srgb(e.nubes_color / max(w, 1e-3));
+    gris /= max(dot(gris, luminance_weights_rec2020), 1e-4);
+    vec3 luz_sol = from_srgb(vec3(0.96, 0.93, 0.88));
+    luz_sol /= dot(luz_sol, luminance_weights_rec2020);
+    vec3 color = mix(gris, luz_sol, 0.45 * cerca_sol);
+#if defined PROGRAM_DEFERRED0
+    // la luz del suelo: fria (gris azulada, casi sin morado), igual de apagada
+    vec3 frio = from_srgb(vec3(0.80, 0.86, 1.00));
+    frio /= dot(frio, luminance_weights_rec2020);
+    color = mix(color, frio, 0.7);
+#endif
+    float oscuro = (e.nubes_oscuro / max(w, 1e-3)) * (1.0 + 0.35 * cerca_sol);
+    return mix(nubes, color * L * oscuro, w) + rayo;
 }
 
 // Cuantas estrellas se ven de dia (la tormenta violeta: "algunas estrellas y la luna aunque sea de dia")
@@ -494,7 +560,8 @@ vec3 velo_luna_de_dia(vec3 ray_dir, float L_cielo) {
 // Cuanto se abren las nubes alrededor de la luna de dia (0 nada, 1 del todo): con las nubes de la tormenta casi siempre
 // la tapaban; ahora se aclaran a su alrededor, con el borde roto por un ruido (no un circulo)
 float velo_claro_luna(vec3 ray_dir) {
-    float w = clamp01(velo_estilo_actual().luna_dia);
+    Estilo e = velo_estilo_actual();
+    float w = clamp01(e.luna_dia) * (1.0 - clamp01(e.cubierto));
     if (w < 0.01) return 0.0;
     vec3 d = normalize(velo_luna_dia_dir);
     float c = dot(ray_dir, d);

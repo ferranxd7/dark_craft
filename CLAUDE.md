@@ -689,9 +689,14 @@ codigo publico (esta en `velo/`) y con los avisos de lo cambiado (`velo/LEEME.md
   de mas de 32 bloques las nubes tiran lo de antes** (`camera_teleported`, en `shaders.properties`); los bloques de Dark Craft
   en `block.properties` (`python3 tools/luz_aurea/bloques_shader.py`, que se puede pasar las veces que haga falta: hojas y
   plantas que se mecen, luces de su color, vidrieras, la lamina de la cienaga como agua —familia 10031—). En la tormenta
-  violeta, de dia: el cielo y las nubes moradas (`velo_nubes`; la luz del suelo casi sin morado: en deferred0 el color de la
-  region pesa mucho menos), algunas estrellas y la luna de dia (las nubes se abren a su alrededor, `velo_claro_luna`: si no, la tapaban). **Menos lluvia y tormentas** en todo el mapa
-  (`mapa/Tormentas.menosLluvia`: los ratos despejados duran el doble y los de lluvia la mitad).
+  violeta y el mar (desde el 29-11-2026 por la noche; ver `PLAN.md`, "El cielo cubierto y la Prision de Carcava"): **un dia de
+  tormenta, cubierto del todo** (`velo_cubierto`: en `weather/clouds.glsl` las nubes bajas lo tapan todo, mas espesas y sin
+  rayos de sol), nubes grises oscuras con algo de morado (`velo_nubes`: `nubes_color`, `nubes_oscuro`), el sol tapado (solo se
+  nota su luz), la luz del suelo mas apagada y fria, la luna y algunas estrellas a traves de las nubes y **relampagos** dentro
+  de las nubes cuando llueve: los decide `client/mapa/Relampagos` (cada 6-21 s mientras llueve donde esta la camara, de uno a
+  tres pulsos, y un trueno lejano por ese lado; `prueba` deja uno quieto para las capturas) y se los pasa a Luz Áurea por Velo
+  (`velo_datos_a.w`, la fuerza; `velo_datos_b.xyz`, hacia donde; `velo_relampago`). **Mas lluvia** en todo el mapa
+  (`mapa/Tormentas.masLluvia`: los ratos despejados duran la mitad y los de lluvia la mitad mas).
 - **Probar**: `gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA -f plan=shader` (unos 20 minutos: solo Luz Áurea,
   capturas `cliente_luz<NN>_<sitio>`, cada una con los pesos de los estilos en `informe_cliente.txt`); el plan completo
   tambien las saca. Con llvmpipe (la CI) el shader va a 2-3 fotogramas por segundo; **la memoria compartida de los compute

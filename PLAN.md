@@ -220,3 +220,46 @@ fija, el sol quieto**. 3. **Por la manana** (sol bajo, dorado). 4. **Igual de mo
 **el cielo y las nubes** (no la niebla del horizonte ni la luz del suelo). 6. **Normal** de claro. 7. **Algunas estrellas y
 la luna** aunque sea de dia. 8. Las Cumbres, la Escarcha, los Dientes y Vael **se quedan como estan**. 9. **Nunca** habra
 noche ahi. 10. **Menos lluvia y tormentas**.
+
+**Hecho y publicado** (build 35, 29-11-2026): siempre de manana en la tormenta violeta y en el mar, el cielo y las nubes
+moradas y claras de dia, algunas estrellas y la luna de dia (las nubes se abrian a su alrededor) y menos lluvia.
+
+## El cielo cubierto y la Prision de Carcava (29-11-2026 por la noche, 55 preguntas)
+
+Lo que pidio: acabar el cielo de la fase 2 ("el cielo morado ahora esta perfecto, pero quiero que sea todo bastante mas
+oscuro y que este todo nublado") y empezar la fase 3 por la **Prision de Carcava**, con una imagen de como debe ser
+(`zona-inicial.webp`: una catedral gotica vieja y entera sobre una loma, con su roseton, pinaculos, estatuas delante,
+escalinata, hiedra y musgo, hierba alta seca y un cipres, bajo un cielo de tormenta): "lo mas realista y fotorrealista
+posible, de pixel en pixel, con un detalle perfecto"; la iglesia en una montanita y se baja por escaleras; un puente
+"currado" de la isla a la isla grande; **rampas** de bloques de tierra de los colores de cada region (para la salida de la
+iglesia, el puente y las demas regiones); y el orden: **primero la isla pequena, despues la primera region, despues otra**...
+Este formulario sustituye al de las 80 preguntas de la fase 3 de antes (no se contesto).
+
+Las respuestas (en blanco = lo decido yo):
+- **El cielo** (solo la tormenta violeta; el mar va con ella, que es la misma tormenta y la isla y el puente quedan en
+  medio): 1. **Bastante mas oscuro: un dia de tormenta**. 2. **Cubierto del todo**. 3. Nubes **grises oscuras con tinte
+  morado**. 4. El sol **tapado: solo se nota su luz**. 5. La luna y las estrellas **a traves de las nubes**. 6. **Solo en la
+  tormenta violeta**. 7. Relampagos dentro de las nubes **solo cuando llueve**. 8. **Mas lluvia**. 9. La luz del suelo **mas
+  apagada y fria**.
+- **La isla**: 10. **Asi esta bien** (el farallon redondo de unos 330 de ancho y 80 sobre el mar). 11. **Muralla con
+  puerta**. 12. Las plantas **como la imagen** (hierba alta seca, algun cipres). 13. **Olas rompiendo con espuma**. 14. **Un
+  sendero por el acantilado** para bajar al mar.
+- **La iglesia**: 15. **Una catedral convertida en prision**. 16. **Como la imagen a escala real** (unos 110 de largo y
+  torres de 70). 17. **Entera pero vieja** (musgo y grietas). 18. El roseton **sin cristales, solo la piedra** (19, los
+  colores, sin contestar). 20. Las torres **como la imagen: pinaculos y torres sin aguja**. 21. **Algunos** arbotantes y
+  pinaculos. 22. **Estatuas por toda la escalera**. 23. **Piedra gris clara desgastada**. 24. **Sin gargolas**. 25. **Mucha
+  hiedra y musgo**, como la imagen. 26. **Todos los bloques nuevos que hagan falta**. 27. **Primero unas vistas para
+  aprobarla**.
+- **Dentro**: 28. **Todo**: nave, bovedas, altar, capillas, cripta, campanario. 29. Donde se despierta: **mas adelante**. 30.
+  **8 celdas**. 31. Ademas, **una capilla pequena**. 32. Luz de **antorchas y braseros**. 33. **Escaleras de caracol** al
+  campanario y a los tejados. 34. Al crear un mundo, **se sigue apareciendo en los Prados** hasta la fase de la historia.
+- **La montanita y las escaleras**: 35. **24 bloques** mas alta que la isla. 36. **Escalinata recta con descansillos**. 37.
+  **3 de ancho**. 38. **Estatuas** a los lados. 39. Bajan **a una explanada, y de ahi al puente**.
+- **El puente**: 40. **Arcos de piedra muy altos, como un acueducto**. 41. **Entero y viejo**. 42. **7 de ancho**. 43. **Una
+  torre o puerta a la entrada** y **restos de batalla**. 44. **Alto, al nivel de la isla** (unos 80 sobre el mar). 45. Llega
+  a tierra **con una puerta y rampas de tierra que bajan a los Prados**.
+- **Las rampas**: 46. **Las dos cosas**: bloques inclinados de verdad (cunas) y escaleras y losas de tierra y hierba. 47.
+  **Solo de 45 grados**. 48. **Con esquinas de dentro y de fuera**. 49. De **las hierbas de cada region, las tierras, las
+  arenas, la nieve y las rocas**. 50. **Solo a mano** (iglesia, puente, pueblos).
+- **El orden**: 51. Despues de la isla, **los Prados de Velmora**. 52. Luego, **la region que diga el usuario cada vez**. 53.
+  **Un formulario corto antes de cada region**. 54. **Por partes**, cada una publicada.

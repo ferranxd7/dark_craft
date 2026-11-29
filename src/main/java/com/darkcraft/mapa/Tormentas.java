@@ -19,7 +19,7 @@ import java.util.Set;
  * caen rayos (el juego solo los echa donde llueve) y se levanta el polvo (eso lo pinta el cliente: {@code Tiempo}). Rayos
  * "de vista": se ven y se oyen, pero no queman ni hacen dano (una tormenta no puede quemar nada ni matar a nadie de un golpe
  * que no se ve venir). Uno cada cuatro segundos, mas o menos, cerca de cada jugador que este en esas regiones. Y en todo el
- * mapa, menos lluvia y menos tormentas ({@link #menosLluvia}).
+ * mapa, mas lluvia ({@link #masLluvia}).
  */
 public final class Tormentas {
     private Tormentas() {}
@@ -29,7 +29,7 @@ public final class Tormentas {
     static void alTick(TickEvent.LevelTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.level instanceof ServerLevel nivel)) return;
         if (!(nivel.getChunkSource().getGenerator() instanceof GeneradorContinente)) return;
-        menosLluvia(nivel);
+        masLluvia(nivel);
         if (!nivel.isThundering()) return;
         for (ServerPlayer p : nivel.players()) {
             if (nivel.random.nextInt(80) != 0) continue;
@@ -38,21 +38,18 @@ public final class Tormentas {
     }
 
     /**
-     * Menos lluvia y menos tormentas (29-11-2026, el dia sin noche, respuesta 10: "menos"): el ciclo del tiempo del juego va
-     * igual, pero los ratos despejados duran el doble y los de lluvia y tormenta la mitad (la cuenta del juego, que corre un
-     * tick por tick, va a medio tick si esta despejado y a dos si llueve). Solo si el tiempo va solo: con {@code /weather clear}
-     * el juego cuenta aparte y con la regla {@code doWeatherCycle} apagada no cuenta.
+     * Mas lluvia (29-11-2026 por la noche, el formulario del cielo, respuesta 8: "mas lluvia, que va con lo nublado"; antes,
+     * por la tarde, se habia pedido menos): el ciclo del tiempo del juego va igual, pero los ratos despejados duran la mitad
+     * (la cuenta del juego, que corre un tick por tick, va a dos si esta despejado) y los de lluvia la mitad mas (a dos
+     * tercios de tick). Las tormentas, como en el juego. Solo si el tiempo va solo: con {@code /weather clear} el juego
+     * cuenta aparte y con la regla {@code doWeatherCycle} apagada no cuenta.
      */
-    static void menosLluvia(ServerLevel nivel) {
+    static void masLluvia(ServerLevel nivel) {
         if (!(nivel.getLevelData() instanceof ServerLevelData d) || d.getClearWeatherTime() > 0
                 || !nivel.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE)) return;
-        boolean par = (nivel.getGameTime() & 1) == 0;
         if (!d.isRaining()) {
-            if (par) d.setRainTime(d.getRainTime() + 1);
-        } else if (d.getRainTime() > 1) d.setRainTime(d.getRainTime() - 1);
-        if (!d.isThundering()) {
-            if (par) d.setThunderTime(d.getThunderTime() + 1);
-        } else if (d.getThunderTime() > 1) d.setThunderTime(d.getThunderTime() - 1);
+            if (d.getRainTime() > 1) d.setRainTime(d.getRainTime() - 1);
+        } else if (nivel.getGameTime() % 3 == 0) d.setRainTime(d.getRainTime() + 1);
     }
 
     /** Un rayo seco en (x, z), si alli hay tormentas secas y el chunk esta cargado; true si cae. */
