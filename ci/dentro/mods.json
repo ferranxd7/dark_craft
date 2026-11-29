@@ -1,5 +1,5 @@
 {
-  "_": "Lo que va dentro del jar de Dark Craft (parte 6) y el shader que baja el instalador. Version fijada: si no esta en Modrinth se usa la mas nueva con el mismo principio (y se avisa).",
+  "_": "Lo que va dentro del jar de Dark Craft (parte 6) y el shader que baja el instalador. Version fijada: si no esta en Modrinth se usa la mas nueva con el mismo principio (y se avisa). Velo (parte 9l) no se baja: se compila de velo/ (\"local\": la carpeta de su jar).",
   "mods": [
     {
       "proyecto": "distanthorizons",
@@ -13,15 +13,19 @@
       "pagina": "https://modrinth.com/mod/distanthorizons"
     },
     {
-      "proyecto": "oculus",
-      "version": "1.20.1-1.8.0",
-      "prefijo": "1.20.1-1.",
+      "proyecto": "velo",
+      "local": "velo/build/libs",
       "modid": "oculus",
-      "nombre": "Oculus",
-      "autores": "Asek3, dima_dencep y colaboradores (version para Forge de Iris, de coderbot, IMS212 y colaboradores)",
+      "nombre": "Velo",
+      "autores": "Dark Craft, a partir de Oculus (NanoLive, dima_dencep y Asek3) y de Iris (coderbot, IMS212 y colaboradores)",
       "licencia": "LGPL-3.0-only",
-      "fuente": "https://github.com/Asek3/Oculus (rama 1.20.1-new)",
-      "pagina": "https://modrinth.com/mod/oculus"
+      "fuente": "https://github.com/ferranxd7/dark_craft (carpeta velo/: el codigo entero, con lo cambiado en velo/LEEME.md)",
+      "pagina": "https://github.com/ferranxd7/dark_craft",
+      "respaldo": {
+        "proyecto": "oculus",
+        "version": "1.20.1-1.8.0",
+        "prefijo": "1.20.1-1."
+      }
     },
     {
       "proyecto": "embeddium",

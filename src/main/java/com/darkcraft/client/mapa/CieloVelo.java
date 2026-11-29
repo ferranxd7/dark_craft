@@ -1,0 +1,157 @@
+package com.darkcraft.client.mapa;
+
+import com.darkcraft.DarkCraftMod;
+import com.darkcraft.mapa.Terreno;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Lo que Dark Craft le cuenta a Velo (el motor de shaders del mod, parte 9l) para Luz Áurea, el shader del mod: los pesos de
+ * los estilos de cielo alrededor de la camara (cada region el suyo, como en Elden Ring; se mezclan a unos 200 bloques y
+ * cambian despacio) y unos datos del sitio (la altura del fondo del valle y la del suelo, para la niebla de los valles; si se
+ * esta en las Simas). Los escribe en {@code net.irisshaders.iris.velo.Velo} por reflexion: sin Velo (con otro Oculus o sin
+ * shaders) no hace nada.
+ *
+ * <p>Los estilos (los mismos numeros en Luz Áurea, {@code include/velo/cielos.glsl}): 0 tormenta violeta con luz dorada
+ * (la primera imagen del usuario: Prados, Hondaraiz, Aurelia, los Ecos y el resto), 1 aureo (la segunda: el Corazon Aureo),
+ * 2 carmesi (la tercera, el remolino rojo: el Paramo), 3 noche azul siempre (la cuarta: las Cumbres, la Escarcha y los
+ * Dientes), 4 anochecer violeta eterno (Vael), 5 humo rojo y negro (Fragua y el Yermo), 6 verde turbio (la Cienaga) y 7 el
+ * mar.</p>
+ */
+@Mod.EventBusSubscriber(modid = DarkCraftMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+public final class CieloVelo {
+    private CieloVelo() {}
+
+    public static final int TORMENTA = 0, AUREO = 1, CARMESI = 2, NOCHE_AZUL = 3, ANOCHECER = 4, HUMO = 5, TURBIO = 6, MAR = 7;
+    private static final Map<String, Integer> ESTILO = new HashMap<>();
+
+    static {
+        for (String r : new String[]{"prados", "hondaraiz", "aurelia", "ecos", "altiplano", "lithar", "gargantas", "sauceluto",
+                "cefiro", "ferrogris", "brezales", "simas"})
+            ESTILO.put(r, TORMENTA);
+        ESTILO.put("corazon", AUREO);
+        ESTILO.put("paramo", CARMESI);
+        for (String r : new String[]{"cumbres", "escarcha", "dientes"}) ESTILO.put(r, NOCHE_AZUL);
+        ESTILO.put("vael", ANOCHECER);
+        ESTILO.put("fragua", HUMO);
+        ESTILO.put("yermo", HUMO);
+        ESTILO.put("cienaga", TURBIO);
+        ESTILO.put("mar", MAR);
+    }
+
+    /** El estilo de cielo de una region (por su id; las que no son de las Tierras Veladas, la tormenta violeta). */
+    public static int estilo(String region) {
+        return region == null ? TORMENTA : ESTILO.getOrDefault(region, TORMENTA);
+    }
+
+    private static float[] cielo, datos;
+    private static java.lang.reflect.Field activo;
+    private static boolean buscado, empezado;
+    private static final float[] objetivo = new float[8], ahora = new float[8];
+    private static float valle, suelo, valleObjetivo, sueloObjetivo;
+    private static long ultimaMuestra = Long.MIN_VALUE;
+
+    /** Busca Velo (una vez): sin el, nada. */
+    private static boolean velo() {
+        if (!buscado) {
+            buscado = true;
+            try {
+                Class<?> v = Class.forName("net.irisshaders.iris.velo.Velo");
+                cielo = (float[]) v.getField("CIELO").get(null);
+                datos = (float[]) v.getField("DATOS").get(null);
+                activo = v.getField("activo");
+                DarkCraftMod.LOGGER.info("[cielos] Velo encontrado (version {}): Luz Áurea sabra la region", v.getField("VERSION").get(null));
+            } catch (Throwable t) {
+                cielo = datos = null;
+                DarkCraftMod.LOGGER.info("[cielos] sin Velo (otro motor de shaders o ninguno): los shaders no sabran la region");
+            }
+        }
+        return cielo != null;
+    }
+
+    @SubscribeEvent
+    public static void alTick(TickEvent.ClientTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel nivel = mc.level;
+        if (nivel == null || !velo()) return;
+        try {
+            if (!(nivel.effects() instanceof EfectosTierras)) {
+                activo.setBoolean(null, false);
+                return;
+            }
+            Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+            muestrear(nivel, cam);
+            // despacio hacia lo de alrededor (unos 3 segundos)
+            float k = empezado ? 0.035F : 1;
+            empezado = true;
+            float suma = 0;
+            for (int i = 0; i < 8; i++) {
+                ahora[i] += (objetivo[i] - ahora[i]) * k;
+                suma += ahora[i];
+            }
+            for (int i = 0; i < 8; i++) cielo[i] = suma > 0 ? ahora[i] / suma : (i == 0 ? 1 : 0);
+            valle += (valleObjetivo - valle) * Math.max(k, 0.02F);
+            suelo += (sueloObjetivo - suelo) * Math.max(k, 0.1F);
+            datos[0] = valle;
+            datos[1] = suelo;
+            datos[2] = "simas".equals(AireRegiones.regionEn(nivel, BlockPos.containing(cam))) ? 1 : 0;
+            activo.setBoolean(null, true);
+        } catch (Throwable t) {
+            DarkCraftMod.LOGGER.warn("[cielos] no se puede pasar la region a Velo", t);
+            cielo = null;
+        }
+    }
+
+    /**
+     * Lo de alrededor (cada 10 ticks): el estilo de la region del sitio de la camara (cuenta doble) y de ocho sitios a 100
+     * bloques; la altura del fondo del valle (lo mas bajo de 17 sitios hasta 300 bloques) y la del suelo bajo la camara.
+     */
+    private static void muestrear(ClientLevel nivel, Vec3 cam) {
+        long t = nivel.getGameTime();
+        if (t - ultimaMuestra < 10 && ultimaMuestra != Long.MIN_VALUE) return;
+        ultimaMuestra = t;
+        java.util.Arrays.fill(objetivo, 0);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int i = -1; i < 8; i++) {
+            double x = cam.x, z = cam.z;
+            if (i >= 0) {
+                x += Math.cos(i * Math.PI / 4) * 100;
+                z += Math.sin(i * Math.PI / 4) * 100;
+            }
+            p.set(x, Math.min(cam.y, 300), z);
+            objetivo[estilo(AireRegiones.regionEn(nivel, p))] += i < 0 ? 2 : 1;
+        }
+        Terreno T = Terreno.get();
+        double bajo = T.altura(cam.x, cam.z);
+        sueloObjetivo = (float) bajo;
+        for (int anillo = 1; anillo <= 2; anillo++)
+            for (int i = 0; i < 8; i++) {
+                double a = (i + 0.5 * anillo) * Math.PI / 4, d = 150 * anillo;
+                bajo = Math.min(bajo, T.altura(cam.x + Math.cos(a) * d, cam.z + Math.sin(a) * d));
+            }
+        valleObjetivo = (float) Math.max(Terreno.MAR, bajo);
+        if (ultimaMuestra == t && !empezado) {
+            valle = valleObjetivo;
+            suelo = sueloObjetivo;
+        }
+    }
+
+    /** Para la prueba: los pesos de ahora y los datos. */
+    public static String estado() {
+        if (!velo()) return "sin Velo";
+        StringBuilder sb = new StringBuilder("estilos");
+        for (int i = 0; i < 8; i++) sb.append(String.format(java.util.Locale.ROOT, " %.2f", cielo[i]));
+        return sb.append(String.format(java.util.Locale.ROOT, "; valle %.0f, suelo %.0f, simas %.0f", datos[0], datos[1], datos[2]))
+                .toString();
+    }
+}

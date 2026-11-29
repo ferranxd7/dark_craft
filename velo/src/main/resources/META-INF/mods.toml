@@ -1,17 +1,21 @@
 modLoader="javafml"
 loaderVersion="*"
-issueTrackerURL="https://github.com/Asek3/Oculus/issues"
+issueTrackerURL="https://github.com/ferranxd7/dark_craft/issues"
 license="LGPL-3.0-only"
 
+# Velo, el motor de shaders de Dark Craft (a partir de Oculus y de Iris). El id sigue siendo "oculus": asi Distant Horizons,
+# Embeddium y los demas mods que miran si esta Oculus lo reconocen igual.
 [[mods]]
 modId="oculus"
 version="${version}"
-displayURL = "https://curseforge.com/minecraft/mc-mods/oculus"
-displayName="Oculus"
-logoFile="oculus-logo.png"
-authors="NanoLive, dima_dencep, coderbot, IMS212, Justsnoopy30, FoundationGames"
+displayURL = "https://github.com/ferranxd7/dark_craft"
+displayName="Velo"
+logoFile="velo-logo.png"
+authors="Dark Craft; a partir de Oculus (NanoLive, dima_dencep y Asek3) y de Iris (coderbot, IMS212, Justsnoopy30, FoundationGames y colaboradores)"
+credits="Velo es una version cambiada de Oculus, la version para Forge de Iris. Licencia GNU LGPL-3.0; su codigo, en la carpeta velo/ de https://github.com/ferranxd7/dark_craft"
 description='''
-Unofficial Fork of "Iris", made to work with FML
+Velo: el motor de shaders de Dark Craft. Carga shaders (los de OptiFine e Iris, y Luz Aurea, el de Dark Craft) y les pasa
+lo de cada region de las Tierras Veladas. A partir de Oculus e Iris (LGPL-3.0).
 '''
 provides = ["iris"]
 

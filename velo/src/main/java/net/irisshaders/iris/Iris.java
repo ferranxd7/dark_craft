@@ -78,7 +78,9 @@ public class Iris {
 	 * easy branding changes (for forks). You'll still need to change this
 	 * separately in mixin plugin classes & the language files.
 	 */
-	public static final String MODNAME = "Oculus";
+	// Velo (Dark Craft, 29-11-2026): el nombre que se ve es Velo; el id del mod sigue siendo "oculus" para que Distant
+	// Horizons, Embeddium y los demas mods lo reconozcan como siempre
+	public static final String MODNAME = "Velo";
 	public static final IrisLogging logger = new IrisLogging(MODNAME);
 	private static final Map<String, String> shaderPackOptionQueue = new HashMap<>();
 	// Change this for snapshots!

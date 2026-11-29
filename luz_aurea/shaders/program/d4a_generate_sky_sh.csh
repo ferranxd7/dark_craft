@@ -35,7 +35,9 @@ uniform sampler2D colortex4;
 // crash and die on Intel.
 shared vec3 shared_memory[32][9];
 #else
-shared vec3 shared_memory[256][9];
+// Luz Aurea (Dark Craft): la mitad (128 x 9 en vez de 256 x 9): con 256 son 36 KB y algunas tarjetas solo dejan 32 KB
+// (en ellas el shader no cargaba)
+shared vec3 shared_memory[128][9];
 #endif
 
 uniform int worldTime;
@@ -134,9 +136,21 @@ void main() {
         }
     }
 #else
-    for (uint band = 0u; band < 9u; ++band) {
-        shared_memory[i][band] = radiance * coeff[band / 3u][band % 3u]
-            * (tau / float(sample_count));
+    // Luz Aurea: la mitad de arriba deja lo suyo y la de abajo lo suma (asi basta con 128 x 9)
+    if (i >= 128u) {
+        for (uint band = 0u; band < 9u; ++band) {
+            shared_memory[i - 128u][band] = radiance
+                * coeff[band / 3u][band % 3u] * (tau / float(sample_count));
+        }
+    }
+
+    barrier();
+
+    if (i < 128u) {
+        for (uint band = 0u; band < 9u; ++band) {
+            shared_memory[i][band] += radiance * coeff[band / 3u][band % 3u]
+                * (tau / float(sample_count));
+        }
     }
 
     barrier();
@@ -165,7 +179,6 @@ void main() {
     } \
     barrier();
 
-    PARALLEL_REDUCTION_ITER(128u)
     PARALLEL_REDUCTION_ITER(64u)
     PARALLEL_REDUCTION_ITER(32u)
     PARALLEL_REDUCTION_ITER(16u)

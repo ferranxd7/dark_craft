@@ -37,7 +37,22 @@ jobs:
           set -o pipefail
           gradle build --no-daemon --stacktrace 2>&1 | tee build.log
 
-      - name: Distant Horizons, Oculus y Embeddium dentro del jar (y el shader para el instalador)
+      - uses: actions/cache@v4
+        id: cache-velo
+        with:
+          path: velo/build/libs
+          key: velo-${{ hashFiles('velo/**') }}
+
+      - name: Velo, el motor de shaders de Dark Craft (Oculus cambiado; se compila solo si cambia velo/)
+        if: steps.cache-velo.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p out
+          cd velo && chmod +x gradlew && ./gradlew build --no-daemon --stacktrace 2>&1 | tee ../out/velo_build.log
+          ls -la build/libs
+
+      - name: Distant Horizons, Velo y Embeddium dentro del jar (y los shaders)
         run: |
           set -o pipefail
           mkdir -p out

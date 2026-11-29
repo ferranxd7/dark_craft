@@ -25,6 +25,9 @@ public class IrisExclusiveUniforms {
 
 		uniforms.uniform1i(UniformUpdateFrequency.PER_TICK, "currentColorSpace", () -> IrisVideoSettings.colorSpace.ordinal());
 
+		// Velo (Dark Craft, 29-11-2026): las uniforms velo_* (lo que Dark Craft cuenta de cada region)
+		net.irisshaders.iris.velo.VeloUniforms.add(uniforms);
+
 		//All Iris-exclusive uniforms (uniforms which do not exist in either OptiFine or ShadersMod) should be registered here.
 		uniforms.uniform1f(UniformUpdateFrequency.PER_FRAME, "thunderStrength", IrisExclusiveUniforms::getThunderStrength);
 		uniforms.uniform1f(UniformUpdateFrequency.PER_TICK, "currentPlayerHealth", IrisExclusiveUniforms::getCurrentHealth);

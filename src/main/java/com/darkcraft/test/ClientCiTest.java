@@ -542,7 +542,8 @@ public final class ClientCiTest {
                         + " a las " + v.hora());
             }));
             atTicks(t + 600, "captura: Luz Aurea, " + v.nombre(), m -> {
-                log("  luz aurea: " + Lejania.resumenOculus() + "; fps " + fps + "; " + memoria(m));
+                log("  luz aurea: " + Lejania.resumenOculus() + "; " + com.darkcraft.client.mapa.CieloVelo.estado() + "; fps " + fps
+                        + "; " + memoria(m));
                 shot(m, String.format(java.util.Locale.ROOT, "cliente_luz%02d_%s", n, v.nombre()));
             });
             t += 610;

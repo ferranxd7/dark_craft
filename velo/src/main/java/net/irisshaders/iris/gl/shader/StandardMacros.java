@@ -50,6 +50,8 @@ public class StandardMacros {
 		define(standardDefines, getRenderer());
 		define(standardDefines, "IS_IRIS");
 		define(standardDefines, "IS_OCULUS");
+		// Velo (Dark Craft, 29-11-2026): los shaders saben que estan en Velo y que version de sus uniforms tiene
+		define(standardDefines, "VELO", String.valueOf(net.irisshaders.iris.velo.Velo.VERSION));
 
 
 		if (LoadingModList.get().getModFileById("distanthorizons") != null && DHCompat.hasRenderingEnabled()) {

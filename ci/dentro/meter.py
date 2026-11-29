@@ -86,9 +86,39 @@ creditos += [
     "",
 ]
 dentro = os.path.join(OUT, "dentro")
+
+
+def local(m):
+    """Un mod que no se baja: se compila aqui (Velo, parte 9l: velo/). Su jar es el de la carpeta sin clasificador."""
+    carpeta = os.path.join(os.path.dirname(os.path.dirname(AQUI)), m["local"])
+    jars = sorted(j for j in os.listdir(carpeta) if j.endswith(".jar")
+                  and not any(c in j for c in ("-sources", "-shadow", "-dev", "-all")))
+    if not jars:
+        raise SystemExit(f"ERROR: no hay jar de {m['nombre']} en {carpeta} (hay que compilarlo antes)")
+    ruta = os.path.join(carpeta, jars[-1])
+    datos = open(ruta, "rb").read()
+    version = jars[-1][:-4].split("-", 2)[-1]
+    f = {"filename": jars[-1], "hashes": {"sha512": hashlib.sha512(datos).hexdigest()}}
+    return {"version_number": version}, f, ruta, datos
+
+
 for m in lista["mods"]:
-    v, aviso = elegir(m, ["forge"])
-    f, ruta, datos = bajar(v, dentro)
+    if m.get("local") and m.get("respaldo") and not any(
+            j.endswith(".jar") for j in (os.listdir(os.path.join(os.path.dirname(os.path.dirname(AQUI)), m["local"]))
+                                         if os.path.isdir(os.path.join(os.path.dirname(os.path.dirname(AQUI)), m["local"])) else [])):
+        # sin el jar compilado (la compilacion de Velo ha fallado): el de respaldo, avisando
+        informe.append(f"AVISO: no hay jar de {m['nombre']}: va {m['respaldo']['proyecto']} {m['respaldo']['version']} en su lugar")
+        r = dict(m["respaldo"])
+        v, aviso = elegir(r, ["forge"])
+        f, ruta, datos = bajar(v, dentro)
+        m["proyecto"], m["local"] = r["proyecto"], None
+        m["nombre"] += " (respaldo: " + r["proyecto"] + ")"
+    elif m.get("local"):
+        v, f, ruta, datos = local(m)
+        aviso = " (compilado aqui)"
+    else:
+        v, aviso = elegir(m, ["forge"])
+        f, ruta, datos = bajar(v, dentro)
     informe.append(f"OK {m['nombre']} {v['version_number']} -> {f['filename']} ({len(datos) // 1024} KiB, sha512 bien){aviso}")
     # lo que pide (Forge, Minecraft y otros mods): en TLauncher hay que tener un Forge que valga
     try:
@@ -105,7 +135,7 @@ for m in lista["mods"]:
     except Exception as e:
         informe.append(f"   (no se lee su mods.toml: {e})")
     meta.append({
-        "identifier": {"group": "maven.modrinth", "artifact": m["proyecto"]},
+        "identifier": {"group": "darkcraft" if m.get("local") else "maven.modrinth", "artifact": m["proyecto"]},
         "version": {"range": f"[{v['version_number']}]", "artifactVersion": v["version_number"]},
         "path": "META-INF/jarjar/" + f["filename"],
         "isObfuscated": False,
