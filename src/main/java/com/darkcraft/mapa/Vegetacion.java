@@ -583,7 +583,7 @@ public final class Vegetacion {
             boolean charca = charca(c);
             if (!sirve(c, 0.7) && !charca) continue;
             int x = cx * 16 + lx, z = cz * 16 + lz, y = c.yTop + 1;
-            // los claros pequenos de Hondaraiz y Vael (parte 9k): sin arboles
+            // los claros pequenos de Hondaraiz y Vael y las lagunas de la cienaga (parte 9k): sin arboles
             if (Terreno.claro(x, z, c.region)) continue;
             if (!charca && (!L.aire(x, y, z) || !L.aire(x, y + 1, z))) continue;
             arbol(L, r, c, x, y, z);
@@ -616,7 +616,8 @@ public final class Vegetacion {
             if (c.encima != Terreno.AIRE) continue;
             boolean agua = Terreno.encharcado(c.arriba);
             if (!agua && !hierba(c.arriba)) continue;
-            boolean claro = !agua && Terreno.claro(x, z, c.region);
+            // los claros con flores son los de Hondaraiz y Vael (las lagunas de la cienaga llevan lo de siempre)
+            boolean claro = !agua && Terreno.claro(x, z, c.region) && !DatosContinente.REGIONES[c.region].id().equals("cienaga");
             double p = agua ? 0.07 : claro ? 0.42 : plantasDensidad(c.region) * (0.6 + 0.8 * Terreno.suave(-0.5, 0.5, PARCHES.fbm(x, z, 40, 2)));
             if (r.nextDouble() >= p) continue;
             int y = c.yTop + 1;

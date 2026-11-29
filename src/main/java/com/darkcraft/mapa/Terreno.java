@@ -216,10 +216,12 @@ public final class Terreno {
 
     /**
      * Los claros pequenos de los bosques espesos (Hondaraiz y Vael, parte 9k): manchas de 20 a 40 bloques sin arboles, con
-     * hierba y flores. Los mira la vegetacion y la lejania (los mismos claros de cerca y de lejos).
+     * hierba y flores; en la cienaga, lagunas de suelo encharcado sin cipreses. Los mira la vegetacion y la lejania (los mismos claros de cerca y de lejos).
      */
     public static boolean claro(double x, double z, int region) {
         String id = DatosContinente.REGIONES[region].id();
+        // la cienaga: lagunas mas grandes (de 40 a 90 bloques), para que se vea el suelo encharcado y el cielo
+        if (id.equals("cienaga")) return CLARITOS.fbm(x + 1300, z - 900, 110, 2) > 0.15;
         if (!id.equals("hondaraiz") && !id.equals("vael")) return false;
         return CLARITOS.fbm(x, z, 72, 2) > 0.34;
     }

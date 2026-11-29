@@ -5,7 +5,7 @@ import com.darkcraft.bloques.Bloques;
 import com.darkcraft.bloques.CatalogoBloques;
 import com.darkcraft.bloques.Contenedores;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * Lo de los bloques que solo existe en el cliente: la pantalla de los arcones (parte 8l) y el tinte de la lamina de agua del
- * suelo encharcado (parte 9k: el color del agua del bioma, como el agua de verdad).
+ * suelo encharcado (parte 9k: el color del agua del bioma mezclado con el de su niebla).
  */
 @Mod.EventBusSubscriber(modid = DarkCraftMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClienteBloques {
@@ -40,10 +40,23 @@ public final class ClienteBloques {
         return l.toArray(new Block[0]);
     }
 
+    /**
+     * El tinte de la lamina: el agua del bioma mezclada con el color de su niebla (el cielo que se refleja). Con el agua sola
+     * (la de la cienaga es oliva oscuro) la lamina no se veia sobre el barro.
+     */
+    private static final ColorResolver LAMINA = (bioma, x, z) -> mezcla(bioma.getWaterColor(), bioma.getFogColor(), 0.55);
+
+    private static int mezcla(int a, int b, double t) {
+        int r = (int) Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+        int g = (int) Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+        int bl = (int) Math.round((a & 255) * (1 - t) + (b & 255) * t);
+        return r << 16 | g << 8 | bl;
+    }
+
     @SubscribeEvent
     public static void alColorearBloques(RegisterColorHandlersEvent.Block e) {
         e.register((st, nivel, pos, tinte) -> tinte != 0 ? -1
-                : nivel != null && pos != null ? BiomeColors.getAverageWaterColor(nivel, pos) : AGUA_OBJETO, encharcados());
+                : nivel != null && pos != null ? nivel.getBlockTint(pos, LAMINA) : AGUA_OBJETO, encharcados());
     }
 
     @SubscribeEvent

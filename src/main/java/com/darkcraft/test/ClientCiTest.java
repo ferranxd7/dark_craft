@@ -469,16 +469,64 @@ public final class ClientCiTest {
     private record VistaK(String nombre, double x, double z, double alto, double mx, double mz, float abajo, int hora,
                           boolean lluvia, boolean shader) {}
 
+    /** Las de la cienaga (x = z = 0) van a una laguna: la busca {@link #laguna} cerca de (7380, 6780). */
     private static final VistaK[] VISTAS_K = {
-            new VistaK("cienaga_suelo", 7380, 6780, 0.2, 8400, 6780, 14f, 5000, false, false),
-            new VistaK("cienaga_alto", 7300, 6700, 22, 7800, 7200, 24f, 5000, false, false),
-            new VistaK("cienaga_lluvia", 7380, 6780, 0.2, 8400, 6780, 24f, 5000, true, false),
-            new VistaK("cienaga_amanecer", 7380, 6780, 0.2, 8400, 6780, 4f, 23300, false, false),
-            new VistaK("cienaga_noche", 7380, 6780, 0.2, 8400, 6780, 4f, 18000, false, false),
+            new VistaK("cienaga_suelo", 0, 0, 0.6, 0, 0, 10f, 5000, false, false),
+            new VistaK("cienaga_alto", 0, 0, 24, 0, 0, 32f, 5000, false, false),
+            new VistaK("cienaga_lluvia", 0, 0, 0.6, 0, 0, 18f, 5000, true, false),
+            new VistaK("cienaga_amanecer", 0, 0, 0.6, 0, 0, 4f, 23300, false, false),
+            new VistaK("cienaga_noche", 0, 0, 0.6, 0, 0, 4f, 18000, false, false),
             new VistaK("hondaraiz_dentro", 250, 9450, 0.2, 400, 9650, -4f, 5000, false, false),
             new VistaK("vael_dentro", 3700, -1500, 0.2, 3900, -1300, -4f, 5000, false, false),
-            new VistaK("cienaga_shader", 7380, 6780, 0.2, 8400, 6780, 14f, 5000, false, true),
+            new VistaK("cienaga_shader", 0, 0, 0.6, 0, 0, 10f, 5000, false, true),
     };
+
+    private static double[] laguna;
+
+    /**
+     * Una laguna de la cienaga (parte 9k) para mirarla: el sitio cerca de (x0, z0) con mas suelo encharcado y sin arboles
+     * alrededor (los claros de {@link com.darkcraft.mapa.Terreno#claro}), y hacia donde se ve mas lejos sin salir de ella.
+     * Devuelve {x, z, mx, mz} (desde donde y hacia donde mirar).
+     */
+    static double[] laguna(double x0, double z0) {
+        if (laguna != null) return laguna;
+        com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
+        double mejor = -1, bx = x0, bz = z0;
+        for (int dx = -240; dx <= 240; dx += 12)
+            for (int dz = -240; dz <= 240; dz += 12) {
+                double x = x0 + dx, z = z0 + dz;
+                int bien = 0, mal = 0;
+                for (int a = 0; a < 25 && mal == 0; a++)
+                    for (double rr = a == 24 ? 0 : 7; rr <= (a == 24 ? 0 : 28) && mal == 0; rr += 7) {
+                        double px = x + Math.cos(a * Math.PI / 12) * rr, pz = z + Math.sin(a * Math.PI / 12) * rr;
+                        com.darkcraft.mapa.Terreno.Columna c = T.columna((int) Math.floor(px), (int) Math.floor(pz));
+                        if (!com.darkcraft.mapa.DatosContinente.REGIONES[c.region].id().equals("cienaga")
+                                || !com.darkcraft.mapa.Terreno.claro(px, pz, c.region)) mal++;
+                        else if (com.darkcraft.mapa.Terreno.encharcado(c.arriba)) bien++;
+                    }
+                double nota = mal > 0 ? -1 : bien - Math.hypot(dx, dz) * 0.01;
+                if (nota > mejor) { mejor = nota; bx = x; bz = z; }
+            }
+        // hacia donde: la direccion en la que la laguna llega mas lejos
+        double largo = -1, ang = 0;
+        for (int a = 0; a < 24; a++) {
+            double ca = Math.cos(a * Math.PI / 12), sa = Math.sin(a * Math.PI / 12);
+            double d = 0;
+            while (d < 90) {
+                double px = bx + ca * (d + 2), pz = bz + sa * (d + 2);
+                com.darkcraft.mapa.Terreno.Columna c = T.columna((int) Math.floor(px), (int) Math.floor(pz));
+                if (!com.darkcraft.mapa.Terreno.claro(px, pz, c.region)) break;
+                d += 2;
+            }
+            if (d > largo) { largo = d; ang = a * Math.PI / 12; }
+        }
+        // la camara, un poco hacia atras de la laguna, mirando a lo largo de ella
+        double x = bx - Math.cos(ang) * 8, z = bz - Math.sin(ang) * 8;
+        laguna = new double[]{x, z, x + Math.cos(ang) * 200, z + Math.sin(ang) * 200};
+        log("  cienaga 9k: la laguna en " + (int) bx + "," + (int) bz + " (nota " + (int) mejor + ", se ve hasta " + (int) largo
+                + " bloques hacia " + (int) Math.toDegrees(ang) + " grados)");
+        return laguna;
+    }
 
     /**
      * La cienaga sin agua quieta y los bosques mas claros (parte 9k): el suelo encharcado de cerca, desde arriba, con lluvia (las
@@ -497,19 +545,21 @@ public final class ClientCiTest {
             }
             atTicks(t, "Cienaga 9k: " + v.nombre(), m -> server(m, sp -> {
                 ServerLevel lvl = sp.serverLevel();
-                com.darkcraft.mapa.Terreno.Columna c = com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(v.x()),
-                        (int) Math.floor(v.z()));
+                double[] sitio = v.x() == 0 && v.z() == 0 ? laguna(7380, 6780) : new double[]{v.x(), v.z(), v.mx(), v.mz()};
+                double vx = sitio[0], vz = sitio[1];
+                com.darkcraft.mapa.Terreno.Columna c = com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(vx),
+                        (int) Math.floor(vz));
                 double y = com.darkcraft.mapa.Terreno.cima(c) + 1 + v.alto();
-                float yaw = (float) Math.toDegrees(Math.atan2(-(v.mx() - v.x()), v.mz() - v.z()));
+                float yaw = (float) Math.toDegrees(Math.atan2(-(sitio[2] - vx), sitio[3] - vz));
                 sp.setInvisible(true);
                 sp.getAbilities().flying = true;
                 sp.onUpdateAbilities();
                 lvl.setDayTime(v.hora());
                 if (v.lluvia()) lvl.setWeatherParameters(0, 24000, true, false);
                 else lvl.setWeatherParameters(24000, 0, false, false);
-                sp.teleportTo(lvl, v.x() + 0.5, y, v.z() + 0.5, yaw, v.abajo());
-                log("  cienaga 9k: " + v.nombre() + " en " + (int) v.x() + "," + (int) y + "," + (int) v.z() + ": "
-                        + com.darkcraft.mapa.Terreno.get().describir((int) v.x(), (int) v.z()));
+                sp.teleportTo(lvl, vx + 0.5, y, vz + 0.5, yaw, v.abajo());
+                log("  cienaga 9k: " + v.nombre() + " en " + (int) vx + "," + (int) y + "," + (int) vz + ": "
+                        + com.darkcraft.mapa.Terreno.get().describir((int) vx, (int) vz));
             }));
             int espera = v.shader() ? 700 : 450;
             atTicks(t + espera, "captura: " + v.nombre(), m -> {

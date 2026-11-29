@@ -107,14 +107,14 @@ public final class Charcos {
         int max = Math.round(NIEBLAS * cuantas * (dia > 0.5F ? 0.7F : 1.0F));
         int vivas = ParticulasAire.NieblaBaja.vivas(nivel.getGameTime());
         for (int i = 0; i < 6 && vivas < max; i++) {
-            double a = r.nextDouble() * Math.PI * 2, d = 4 + r.nextDouble() * 28;
+            double a = r.nextDouble() * Math.PI * 2, d = 6 + r.nextDouble() * 34;
             double x = cam.x + Math.cos(a) * d, z = cam.z + Math.sin(a) * d;
             int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
             int arriba = nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, ix, iz);
             if (arriba > 74 || Math.abs(arriba - cam.y) > 30) continue;
             p.set(ix, arriba, iz);
             if (!nivel.isLoaded(p) || !"cienaga".equals(AireRegiones.regionEn(nivel, p))) continue;
-            double y = arriba + 0.25 + r.nextDouble() * 1.4;
+            double y = arriba + 0.5 + r.nextDouble() * 1.2;
             nivel.addParticle(Aire.tipo("niebla_baja"), x, y, z, (r.nextDouble() - 0.5) * 0.01, 0, (r.nextDouble() - 0.5) * 0.01);
             vivas++;
         }

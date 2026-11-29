@@ -167,18 +167,19 @@ def anillo(k, lado=32):
 
 
 def niebla_baja(semilla, k, lado=64):
-    """Un jiron de niebla a ras de suelo (parte 9k): un borron grande y blando, mas ancho que alto, con el borde que se
-    deshace (tres formas). Gris claro: la particula le pone el color y la luz."""
+    """Un jiron de niebla a ras de suelo (parte 9k): un borron grande y blando con el borde que se deshace (tres formas).
+    La particula lo estira a lo ancho (una banda tendida sobre el suelo). Gris claro: la particula le pone el color y la
+    luz."""
     r = np.random.default_rng(semilla + k)
     yy, xx = np.mgrid[0:lado, 0:lado] + 0.5
     v = np.zeros((lado, lado))
-    for _ in range(9):
-        cx, cy = r.uniform(lado * 0.25, lado * 0.75), r.uniform(lado * 0.38, lado * 0.62)
-        rx, ry = r.uniform(lado * 0.12, lado * 0.22), r.uniform(lado * 0.08, lado * 0.14)
-        v += np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) / 2)
+    for _ in range(12):
+        cx, cy = r.uniform(lado * 0.22, lado * 0.78), r.uniform(lado * 0.32, lado * 0.68)
+        rx, ry = r.uniform(lado * 0.09, lado * 0.17), r.uniform(lado * 0.1, lado * 0.17)
+        v += r.uniform(0.5, 1.0) * np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) / 2)
     v = v / v.max()
-    borde = np.clip(1 - np.hypot((xx - lado / 2) / (lado * 0.5), (yy - lado / 2) / (lado * 0.42)), 0, 1)
-    v = np.clip(v * borde * 1.6, 0, 1) ** 1.2
+    borde = np.clip(1 - np.hypot((xx - lado / 2) / (lado * 0.5), (yy - lado / 2) / (lado * 0.5)), 0, 1)
+    v = np.clip(v * borde * 1.5, 0, 1) ** 1.3
     img = np.zeros((lado, lado, 4))
     img[..., :3] = 225
     img[..., 3] = np.clip(255 * v, 0, 255)

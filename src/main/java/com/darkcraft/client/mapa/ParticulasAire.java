@@ -128,16 +128,16 @@ public final class ParticulasAire {
             hasPhysics = false;
             gravity = 0;
             friction = 1;
-            lifetime = 280 + random.nextInt(260);
-            quadSize = 2.2F + random.nextFloat() * 2.2F;
-            maxAlfa = 0.09F + random.nextFloat() * 0.08F;
+            lifetime = 320 + random.nextInt(300);
+            quadSize = 2.6F + random.nextFloat() * 2.4F;
+            maxAlfa = 0.07F + random.nextFloat() * 0.06F;
             alpha = 0;
             xd = dx;
             yd = 0;
             zd = dz;
-            rCol = 0.80F;
-            gCol = 0.84F;
-            bCol = 0.74F;
+            rCol = 0.74F;
+            gCol = 0.80F;
+            bCol = 0.70F;
             pickSprite(s);
             nace = l.getGameTime();
             VIVAS.add(this);
@@ -151,13 +151,36 @@ public final class ParticulasAire {
             alfa = maxAlfa * Math.min(1, age / 70.0F) * Math.min(1, (lifetime - age) / 90.0F);
         }
 
+        /**
+         * Una banda ancha y baja (2,4 veces mas ancha que el lado de la particula y 0,7 de alto) que solo gira de lado hacia la
+         * camara: asi es un jiron tendido sobre el suelo y no una bola gris (con la cara de siempre a la camara se veian
+         * borrones redondos). Se apaga al acercarse.
+         */
         @Override
         public void render(com.mojang.blaze3d.vertex.VertexConsumer vc, net.minecraft.client.Camera camara, float parcial) {
             net.minecraft.world.phys.Vec3 c = camara.getPosition();
-            double d = Math.sqrt(c.distanceToSqr(Mth.lerp(parcial, xo, x), Mth.lerp(parcial, yo, y), Mth.lerp(parcial, zo, z)));
-            float cerca = (float) Mth.clamp((d - 1.5) / 7.0, 0, 1);
+            float fx = (float) (Mth.lerp(parcial, xo, x) - c.x), fy = (float) (Mth.lerp(parcial, yo, y) - c.y),
+                    fz = (float) (Mth.lerp(parcial, zo, z) - c.z);
+            float d = Mth.sqrt(fx * fx + fy * fy + fz * fz);
+            float cerca = Mth.clamp((d - 2.5F) / 10F, 0, 1);
             alpha = alfa * cerca * cerca * (3 - 2 * cerca);
-            if (alpha > 0.003F) super.render(vc, camara, parcial);
+            if (alpha <= 0.003F) return;
+            float h = Mth.sqrt(fx * fx + fz * fz);
+            if (h < 0.01F) return;
+            float ex = fz / h, ez = -fx / h;          // de lado, en horizontal
+            float an = quadSize * 2.4F, al = quadSize * 0.7F;
+            float u0 = getU0(), u1 = getU1(), v0 = getV0(), v1 = getV1();
+            int luz = getLightColor(parcial);
+            float ax = fx - ex * an, az = fz - ez * an, bx = fx + ex * an, bz = fz + ez * an;
+            vc.vertex(ax, fy - al, az).uv(u1, v1).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(ax, fy + al, az).uv(u1, v0).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(bx, fy + al, bz).uv(u0, v0).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(bx, fy - al, bz).uv(u0, v1).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            // y por detras (por si el juego quita las caras de atras)
+            vc.vertex(bx, fy - al, bz).uv(u0, v1).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(bx, fy + al, bz).uv(u0, v0).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(ax, fy + al, az).uv(u1, v0).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(ax, fy - al, az).uv(u1, v1).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
         }
 
         @Override
