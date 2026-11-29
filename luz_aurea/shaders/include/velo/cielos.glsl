@@ -519,7 +519,7 @@ vec3 velo_nubes(vec3 nubes, float t, vec3 ray_dir, vec3 sun_dir, vec3 atmosfera)
 #endif
     float oscuro = (e.nubes_oscuro / max(w, 1e-3)) * (1.0 + 0.35 * cerca_sol);
 #if defined PROGRAM_DEFERRED0
-    oscuro *= 1.3; // con todo cubierto, casi toda la luz del suelo es la de las nubes: algo mas clara que como se ven
+    oscuro *= 1.5; // con todo cubierto, casi toda la luz del suelo es la de las nubes: algo mas clara que como se ven
 #endif
     return mix(nubes, color * L * oscuro, w) + rayo;
 }

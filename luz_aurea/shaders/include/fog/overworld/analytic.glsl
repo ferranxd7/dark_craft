@@ -83,6 +83,11 @@ mat2x3 air_fog_analytic(
     scattering += 2.0 * (rayleigh_scattering + mie_scattering) * isotropic_phase
         * ambient_color;
 
+    // Luz Aurea: con el cielo cubierto el sol no llega directo a la niebla (las nubes lo tapan): mucha menos luz del sol y
+    // repartida (sin el brillo hacia el sol)
+    float velo_tapado = 1.0 - 0.75 * velo_cubierto();
+    anisotropy = 1.0 - 0.8 * velo_cubierto();
+
     for (int i = 0; i < 4; ++i) {
         float mie_phase = 0.7 * henyey_greenstein_phase(LoV, 0.5 * anisotropy)
             + 0.3 * henyey_greenstein_phase(LoV, -0.2 * anisotropy);
@@ -90,7 +95,7 @@ mat2x3 air_fog_analytic(
         scattering += scatter_amount
             * (rayleigh_scattering * isotropic_phase
                + mie_scattering * mie_phase)
-            * light_color * (1.0 - 0.9 * rainStrength) * shadow;
+            * light_color * (1.0 - 0.9 * rainStrength) * shadow * velo_tapado;
 
         scatter_amount *= 0.5;
         anisotropy *= 0.7;
