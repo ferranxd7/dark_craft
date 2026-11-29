@@ -795,7 +795,7 @@ def _arbol_aureo(capa, cx, cy, e):
         dib.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=(240, 200, 90, 220))
 
 
-def dibujar(c, salida, ancho_final=None):
+def dibujar(c, salida, ancho_final=None, escala=1, rejilla=False):
     n = c.n
     esc = c.esc
     h = c.altura
@@ -845,21 +845,38 @@ def dibujar(c, salida, ancho_final=None):
     c.bosque_dib = bosque
 
     # ----------------------------------------------------------------- lo de encima, al doble (y luego se reduce)
+    # con escala K > 1 el fondo se agranda (el diseno es de 10 bloques por pixel a 2400) y lo de encima —nombres, rios,
+    # caminos, arboles, simbolos— se dibuja ya a ese tamano: sale nitido; los tamanos de todo, por K
+    K = max(1, int(escala))
+    nK = n * K
+    if K > 1:
+        base = base.resize((nK, nK), Image.LANCZOS)
     S = 2
-    capa = Image.new("RGBA", (n * S, n * S), (0, 0, 0, 0))
+    SK = S * K
+    capa = Image.new("RGBA", (nK * S, nK * S), (0, 0, 0, 0))
     dib = ImageDraw.Draw(capa, "RGBA")
 
     def P(x, z):
-        return c.px(x, z, S)
+        return c.px(x, z, SK)
 
+    # la rejilla de las coordenadas (cada 2.000 bloques), muy suave: para buscar sitios
+    if rejilla:
+        for v in range(-10000, 10001, 2000):
+            a = (v + LADO / 2) / esc * SK
+            fuerte = v % 4000 == 0
+            col = TINTA + (46 if fuerte else 26,)
+            for k in range(0, nK * S, int(14 * SK)):
+                dib.line([(a, k), (a, k + 7 * SK)], fill=col, width=max(1, int(1.1 * SK)))
+                dib.line([(k, a), (k + 7 * SK, a)], fill=col, width=max(1, int(1.1 * SK)))
     # las fronteras de las regiones: puntitos
     reg = np.where(c.tierra & ~c.dientes, c.region, -1)
     fr = (reg != np.roll(reg, 1, 0)) | (reg != np.roll(reg, 1, 1))
     fr &= (reg >= 0) & (np.roll(reg, 1, 0) >= 0) & (np.roll(reg, 1, 1) >= 0) & ~c.agua
     ys, xs = np.nonzero(fr)
+    rp = 1.7 * K
     for y, x in zip(ys, xs):
         if (x // 3 + y // 3) % 3 == 0:
-            dib.ellipse([x * S - 1.7, y * S - 1.7, x * S + 1.7, y * S + 1.7], fill=(112, 36, 30, 165))
+            dib.ellipse([x * SK - rp, y * SK - rp, x * SK + rp, y * SK + rp], fill=(112, 36, 30, 165))
     # los arboles de los bosques
     rng = np.random.default_rng(5)
     paso = 7
@@ -873,20 +890,20 @@ def dibujar(c, salida, ancho_final=None):
             if b <= 0.05 or rng.random() > b * 0.9 or c.agua[y, x] or roca[y, x, 0] > 0.6:
                 continue
             ac = c.arboles_col[y, x] * (0.82 + 0.25 * rng.random()) * (1 - 0.25 * sombra[y, x])
-            r = (2.4 + 1.5 * rng.random()) * S
-            X0, Y0 = x * S, y * S
-            dib.ellipse([X0 - r + 1.6 * S, Y0 - r + 1.6 * S, X0 + r + 1.6 * S, Y0 + r + 1.6 * S], fill=(28, 24, 18, 80))
+            r = (2.4 + 1.5 * rng.random()) * SK
+            X0, Y0 = x * SK, y * SK
+            dib.ellipse([X0 - r + 1.6 * SK, Y0 - r + 1.6 * SK, X0 + r + 1.6 * SK, Y0 + r + 1.6 * SK], fill=(28, 24, 18, 80))
             dib.ellipse([X0 - r, Y0 - r, X0 + r, Y0 + r], fill=tuple(int(v) for v in np.clip(ac, 0, 255)) + (235,))
             cl = np.clip(ac * 1.3 + 22, 0, 255)
             dib.ellipse([X0 - r * 0.6, Y0 - r * 0.65, X0 - r * 0.05, Y0 - r * 0.1], fill=tuple(int(v) for v in cl) + (190,))
     # los rios: tinta por fuera, agua por dentro
     for rio in c.rios:
         pts = [P(x, z) for x, z in rio["q"]]
-        anchos = [max(2.4 * S, a / esc * S * 1.15) for a in rio["ancho"]]
+        anchos = [max(2.4 * SK, a / esc * SK * 1.15) for a in rio["ancho"]]
         for i in range(len(pts) - 1):
-            dib.line([pts[i], pts[i + 1]], fill=AGUA_TINTA + (255,), width=int(anchos[i] + 2 * S))
+            dib.line([pts[i], pts[i + 1]], fill=AGUA_TINTA + (255,), width=int(anchos[i] + 2 * SK))
         for i in range(len(pts) - 1):
-            dib.line([pts[i], pts[i + 1]], fill=(140, 172, 170, 255), width=max(1, int(anchos[i] - 1.2 * S)))
+            dib.line([pts[i], pts[i + 1]], fill=(140, 172, 170, 255), width=max(1, int(anchos[i] - 1.2 * SK)))
     # los caminos: rayas
     for camino in CAMINOS:
         q = suavizar(camino, pasos=20)
@@ -894,44 +911,51 @@ def dibujar(c, salida, ancho_final=None):
         acum = 0.0
         for p0, p1 in zip(pts[:-1], pts[1:]):
             L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-            if (acum // (10 * S)) % 2 == 0:
-                dib.line([p0, p1], fill=(236, 222, 190, 210), width=int(5.6 * S))
-                dib.line([p0, p1], fill=CAMINO + (250,), width=int(3.4 * S))
+            if (acum // (10 * SK)) % 2 == 0:
+                dib.line([p0, p1], fill=(236, 222, 190, 210), width=int(5.6 * SK))
+                dib.line([p0, p1], fill=CAMINO + (250,), width=int(3.4 * SK))
             acum += L
     # las subidas a la meseta: peldanos
     for (nombre, a, b, ancho) in SUBIDAS:
         pa, pb = P(*a), P(*b)
         vx, vy = pb[0] - pa[0], pb[1] - pa[1]
         L = math.hypot(vx, vy)
-        nx, ny = -vy / L * 8 * S, vx / L * 8 * S
+        nx, ny = -vy / L * 8 * SK, vx / L * 8 * SK
         for k in range(8):
             t = (k + 0.5) / 8
             x, y = pa[0] + vx * t, pa[1] + vy * t
-            dib.line([(x - nx, y - ny), (x + nx, y + ny)], fill=(236, 222, 190, 220), width=int(4.4 * S))
-            dib.line([(x - nx, y - ny), (x + nx, y + ny)], fill=TINTA + (240,), width=int(2.2 * S))
+            dib.line([(x - nx, y - ny), (x + nx, y + ny)], fill=(236, 222, 190, 220), width=int(4.4 * SK))
+            dib.line([(x - nx, y - ny), (x + nx, y + ny)], fill=TINTA + (240,), width=int(2.2 * SK))
     # las Simas de Umbria: raya morada
     pts = [P(x, z) for x, z in suavizar(SIMAS["contorno"], cerrada=True, pasos=14)]
     pts.append(pts[0])
     acum = 0.0
     for p0, p1 in zip(pts[:-1], pts[1:]):
         L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-        if (acum // (14 * S)) % 2 == 0:
-            dib.line([p0, p1], fill=(236, 222, 200, 150), width=int(5.6 * S))
-            dib.line([p0, p1], fill=MORADO + (235,), width=int(3.4 * S))
+        if (acum // (14 * SK)) % 2 == 0:
+            dib.line([p0, p1], fill=(236, 222, 200, 150), width=int(5.6 * SK))
+            dib.line([p0, p1], fill=MORADO + (235,), width=int(3.4 * SK))
         acum += L
+    # los pozos de las simas (bajan de la superficie a las cuevas): un agujero negro con su anillo morado
+    if K > 1:
+        for (x, z, radio) in SIMAS["pozos"]:
+            X0, Y0 = P(x, z)
+            r = max(radio / esc * SK, 6 * SK)
+            dib.ellipse([X0 - r - 2.4 * SK, Y0 - r - 2.4 * SK, X0 + r + 2.4 * SK, Y0 + r + 2.4 * SK], fill=MORADO + (235,))
+            dib.ellipse([X0 - r, Y0 - r, X0 + r, Y0 + r], fill=(14, 10, 18, 255))
     # las cascadas (las que caen de verdad: mas de 30 bloques)
     for (nombre, (x, z), caida) in c.cascadas:
         if caida < 30:
             continue
         X0, Y0 = P(x, z)
-        r = (8 + min(8, caida / 50)) * S
-        dib.ellipse([X0 - r, Y0 - r, X0 + r, Y0 + r], fill=(240, 246, 246, 240), outline=AGUA_TINTA + (255,), width=int(2 * S))
+        r = (8 + min(8, caida / 50)) * SK
+        dib.ellipse([X0 - r, Y0 - r, X0 + r, Y0 + r], fill=(240, 246, 246, 240), outline=AGUA_TINTA + (255,), width=int(2 * SK))
         for k in (-1, 0, 1):
             dib.line([(X0 + k * r * 0.42, Y0 - r * 0.55), (X0 + k * r * 0.42, Y0 + r * 0.55)], fill=AGUA_TINTA + (255,),
-                     width=int(1.7 * S))
+                     width=int(1.7 * SK))
     # la prision: una torre en su farallon, con el puente a la costa
     X0, Y0 = P(*PRISION)
-    e = S
+    e = SK
     pc = P(PRISION[0] + 430, PRISION[1] - 330)
     dib.line([(X0, Y0), pc], fill=TINTA + (255,), width=int(4 * e))
     dib.line([(X0, Y0), pc], fill=(150, 140, 128, 255), width=int(2 * e))
@@ -943,13 +967,13 @@ def dibujar(c, salida, ancho_final=None):
     dib.rectangle([X0 - 2.5 * e, Y0 - 24 * e, X0 + 2.5 * e, Y0 - 14 * e], fill=(240, 196, 92, 255))
     # el arbol aureo
     ax, ay = P(*ARBOL)
-    _arbol_aureo(capa, ax, ay, 1.0 * S)
+    _arbol_aureo(capa, ax, ay, 1.0 * SK)
     dib = ImageDraw.Draw(capa, "RGBA")
     # ----------------------------------------------------------------- los nombres
     areas = c.areas()
     for reg in REGIONES:
         a = areas[reg["id"]]
-        tam = float(np.clip(14 + math.sqrt(a) * 4.4, 28, 60)) * S
+        tam = float(np.clip(14 + math.sqrt(a) * 4.4, 28, 60)) * SK
         X0, Y0 = P(*ETIQUETAS[reg["id"]])
         lineas = PARTIR.get(reg["id"], (reg["nombre"],))
         blanco = reg["id"] in ("cumbres", "aurelia")
@@ -957,24 +981,24 @@ def dibujar(c, salida, ancho_final=None):
         halo = (58, 66, 80) if blanco else (234, 222, 192)
         for i, linea in enumerate(lineas):
             yy = Y0 + (i - (len(lineas) - 1) / 2) * tam * 1.02
-            _texto(dib, (X0, yy), linea.upper(), _sc(tam), color, halo=halo, ancho_halo=int(3.4 * S), espacio=tam * 0.12)
+            _texto(dib, (X0, yy), linea.upper(), _sc(tam), color, halo=halo, ancho_halo=int(3.4 * SK), espacio=tam * 0.12)
     for nombre, (x, z, giro) in ETQ_RIOS.items():
-        _texto_girado(capa, P(x, z), nombre, _it(30 * S), AGUA_TINTA, giro, halo=(222, 228, 214), ancho_halo=int(2.6 * S))
+        _texto_girado(capa, P(x, z), nombre, _it(30 * SK), AGUA_TINTA, giro, halo=(222, 228, 214), ancho_halo=int(2.6 * SK))
     dib = ImageDraw.Draw(capa, "RGBA")
     for lg in LAGOS:
         if lg["nombre"] == "Lago de Aurelia":
             continue
-        _texto(dib, P(*lg["etiqueta"]), lg["nombre"], _it(28 * S), AGUA_TINTA, halo=(222, 228, 214), ancho_halo=int(2.6 * S))
-    _texto(dib, P(ARBOL[0], ARBOL[1] - 3450), "EL  ÁRBOL  ÁUREO", _sc(46 * S), (116, 72, 6), halo=(252, 238, 200),
-           ancho_halo=int(4 * S), espacio=4 * S)
+        _texto(dib, P(*lg["etiqueta"]), lg["nombre"], _it(28 * SK), AGUA_TINTA, halo=(222, 228, 214), ancho_halo=int(2.6 * SK))
+    _texto(dib, P(ARBOL[0], ARBOL[1] - 3450), "EL  ÁRBOL  ÁUREO", _sc(46 * SK), (116, 72, 6), halo=(252, 238, 200),
+           ancho_halo=int(4 * SK), espacio=4 * SK)
     X0, Y0 = P(*PRISION)
-    _texto(dib, (X0 + 4 * S, Y0 + 36 * S), "Prisión de Cárcava", _it(31 * S), TINTA, ancho_halo=int(3 * S))
-    _texto(dib, (X0 + 4 * S, Y0 + 66 * S), "(aquí empiezas)", _it(27 * S), TINTA, ancho_halo=int(3 * S))
-    _texto(dib, P(-7300, 3650), "Simas de Umbría", _it(32 * S), MORADO, ancho_halo=int(3 * S))
-    _texto(dib, P(-7300, 4000), "(bajo tierra)", _it(26 * S), MORADO, ancho_halo=int(3 * S))
+    _texto(dib, (X0 + 4 * SK, Y0 + 36 * SK), "Prisión de Cárcava", _it(31 * SK), TINTA, ancho_halo=int(3 * SK))
+    _texto(dib, (X0 + 4 * SK, Y0 + 66 * SK), "(aquí empiezas)", _it(27 * SK), TINTA, ancho_halo=int(3 * SK))
+    _texto(dib, P(-7300, 3650), "Simas de Umbría", _it(32 * SK), MORADO, ancho_halo=int(3 * SK))
+    _texto(dib, P(-7300, 4000), "(bajo tierra)", _it(26 * SK), MORADO, ancho_halo=int(3 * SK))
     SUB = {"Subida de los Ecos": (-5600, 1250), "Escalera de Vael": (3700, 450), "Paso de Ferrogrís": (-650, -6250)}
     for (nombre, a, b, ancho) in SUBIDAS:
-        _texto(dib, P(*SUB[nombre]), nombre, _it(26 * S), TINTA, ancho_halo=int(2.6 * S))
+        _texto(dib, P(*SUB[nombre]), nombre, _it(26 * SK), TINTA, ancho_halo=int(2.6 * SK))
     usadas = set()
     for nombre, (qx, qz) in CASCADAS:
         cand = [(math.hypot(x - qx, z - qz), (x, z)) for (_, (x, z), cd) in c.cascadas if cd >= 30]
@@ -985,87 +1009,109 @@ def dibujar(c, salida, ancho_final=None):
             continue
         usadas.add((round(x), round(z)))
         X0, Y0 = P(x, z)
-        _texto(dib, (X0, Y0 + 30 * S), nombre, _it(26 * S), AGUA_TINTA, halo=(226, 232, 216), ancho_halo=int(2.6 * S))
-    _texto(dib, P(-8600, 10900), "MAR DE LA BRUMA", _sc(36 * S), (64, 92, 102), halo=(150, 176, 174),
-           ancho_halo=int(2 * S), espacio=4 * S)
-    _texto(dib, P(-600, -11500), "LOS  DIENTES  DEL  MUNDO", _sc(46 * S), (244, 244, 246), halo=(58, 60, 70),
-           ancho_halo=int(3.4 * S), espacio=6 * S)
+        _texto(dib, (X0, Y0 + 30 * SK), nombre, _it(26 * SK), AGUA_TINTA, halo=(226, 232, 216), ancho_halo=int(2.6 * SK))
+    _texto(dib, P(-8600, 10900), "MAR DE LA BRUMA", _sc(36 * SK), (64, 92, 102), halo=(150, 176, 174),
+           ancho_halo=int(2 * SK), espacio=4 * SK)
+    _texto(dib, P(-600, -11500), "LOS  DIENTES  DEL  MUNDO", _sc(46 * SK), (244, 244, 246), halo=(58, 60, 70),
+           ancho_halo=int(3.4 * SK), espacio=6 * SK)
     # ----------------------------------------------------------------- juntar
-    capa = capa.resize((n, n), Image.LANCZOS)
+    capa = capa.resize((nK, nK), Image.LANCZOS)
     mapa = Image.alpha_composite(base.convert("RGBA"), capa).convert("RGB")
+    del capa
     arr = np.asarray(mapa).astype(np.float32)
-    yy, xx = np.mgrid[0:n, 0:n]
-    d = np.minimum.reduce([xx, yy, n - 1 - xx, n - 1 - yy]).astype(np.float32)
-    arr *= 1 - 0.25 * np.clip(1 - d / 90, 0, 1)[..., None] ** 2
+    yy, xx = np.mgrid[0:nK, 0:nK]
+    d = np.minimum.reduce([xx, yy, nK - 1 - xx, nK - 1 - yy]).astype(np.float32)
+    del yy, xx
+    arr *= 1 - 0.25 * np.clip(1 - d / (90 * K), 0, 1)[..., None] ** 2
     mapa = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+    del arr, d
     # ----------------------------------------------------------------- la hoja: marco, titulo, rosa, escala y leyenda
-    M, T, B = 110, 200, 240
-    W, H = n + 2 * M, T + n + B
+    # en el grande, el margen de arriba algo mayor: el subtitulo pisaba las coordenadas de arriba
+    M, T, B = 110 * K, (200 + (34 if K > 1 else 0)) * K, (240 + (62 if K > 1 else 0)) * K
+    W, H = nK + 2 * M, T + nK + B
     rr = Ruidos(max(W, H))
     arr = np.ones((H, W, 3), np.float32) * PAPEL * (0.95 + 0.05 * rr.fbm(530, 2400, 4)[:H, :W, None])
     hoja = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+    del arr
     hoja.paste(mapa, (M, T))
     d = ImageDraw.Draw(hoja, "RGBA")
-    d.rectangle([M - 6, T - 6, M + n + 5, T + n + 5], outline=TINTA, width=5)
-    d.rectangle([M - 16, T - 16, M + n + 15, T + n + 15], outline=TINTA + (170,), width=2)
-    d.rectangle([12, 12, W - 13, H - 13], outline=TINTA, width=4)
-    for v in range(-12000, 12001, 4000):
-        x = M + (v + LADO / 2) / esc
-        y = T + (v + LADO / 2) / esc
-        for (p0, p1) in (((x, T - 6), (x, T - 26)), ((x, T + n + 5), (x, T + n + 25)), ((M - 6, y), (M - 26, y)),
-                         ((M + n + 5, y), (M + n + 25, y))):
-            d.line([p0, p1], fill=TINTA, width=3)
+    d.rectangle([M - 6 * K, T - 6 * K, M + nK + 5 * K, T + nK + 5 * K], outline=TINTA, width=5 * K)
+    d.rectangle([M - 16 * K, T - 16 * K, M + nK + 15 * K, T + nK + 15 * K], outline=TINTA + (170,), width=2 * K)
+    d.rectangle([12 * K, 12 * K, W - 13 * K, H - 13 * K], outline=TINTA, width=4 * K)
+    for v in range(-12000, 12001, 2000 if K > 1 else 4000):
+        x = M + (v + LADO / 2) / esc * K
+        y = T + (v + LADO / 2) / esc * K
+        largo = 20 if v % 4000 == 0 else 11
+        for (p0, p1) in (((x, T - 6 * K), (x, T - (6 + largo) * K)), ((x, T + nK + 5 * K), (x, T + nK + (5 + largo) * K)),
+                         ((M - 6 * K, y), (M - (6 + largo) * K, y)), ((M + nK + 5 * K, y), (M + nK + (5 + largo) * K, y))):
+            d.line([p0, p1], fill=TINTA, width=3 * K)
         etq = f"{v:,}".replace(",", ".")
-        _texto(d, (x, T - 42), etq, _it(24), TINTA, ancho_halo=0)
-        _texto(d, (x, T + n + 42), etq, _it(24), TINTA, ancho_halo=0)
-        _texto(d, (M - 32, y), etq, _it(22), TINTA, ancho_halo=0, ancla="rm")
-        _texto(d, (M + n + 32, y), etq, _it(22), TINTA, ancho_halo=0, ancla="lm")
-    _texto(d, (W / 2, 84), "LAS  TIERRAS  VELADAS", _sc(90), TINTA, ancho_halo=0, espacio=6)
-    _texto(d, (W / 2, 152), "Dark Craft · el continente · 24.000 × 24.000 bloques · un solo mapa, sin portales",
-           _it(36), TINTA, ancho_halo=0)
+        _texto(d, (x, T - 42 * K), etq, _it(24 * K), TINTA, ancho_halo=0)
+        _texto(d, (x, T + nK + 42 * K), etq, _it(24 * K), TINTA, ancho_halo=0)
+        _texto(d, (M - 32 * K, y), etq, _it(22 * K), TINTA, ancho_halo=0, ancla="rm")
+        _texto(d, (M + nK + 32 * K, y), etq, _it(22 * K), TINTA, ancho_halo=0, ancla="lm")
+    _texto(d, (W / 2, 84 * K), "LAS  TIERRAS  VELADAS", _sc(90 * K), TINTA, ancho_halo=0, espacio=6 * K)
+    _texto(d, (W / 2, 152 * K), "Dark Craft · el continente · 24.000 × 24.000 bloques · un solo mapa, sin portales",
+           _it(36 * K), TINTA, ancho_halo=0)
     # la rosa de los vientos, en el mar del sureste
-    rx, ry = M + c.px(10350, 10500)[0], T + c.px(10350, 10500)[1]
+    rx, ry = M + c.px(10350, 10500, K)[0], T + c.px(10350, 10500, K)[1]
     for ang, largo in ((0, 105), (90, 62), (180, 62), (270, 62), (45, 36), (135, 36), (225, 36), (315, 36)):
         t = math.radians(ang - 90)
-        pts = [(rx + math.cos(t) * largo, ry + math.sin(t) * largo), (rx + math.cos(t + 1.57) * 10, ry + math.sin(t + 1.57) * 10),
-               (rx - math.cos(t) * 7, ry - math.sin(t) * 7), (rx + math.cos(t - 1.57) * 10, ry + math.sin(t - 1.57) * 10)]
+        largo *= K
+        pts = [(rx + math.cos(t) * largo, ry + math.sin(t) * largo),
+               (rx + math.cos(t + 1.57) * 10 * K, ry + math.sin(t + 1.57) * 10 * K),
+               (rx - math.cos(t) * 7 * K, ry - math.sin(t) * 7 * K),
+               (rx + math.cos(t - 1.57) * 10 * K, ry + math.sin(t - 1.57) * 10 * K)]
         d.polygon(pts, fill=TINTA + (235,))
         d.polygon([pts[0], pts[1], (rx, ry)], fill=(214, 200, 166, 235))
-    d.ellipse([rx - 40, ry - 40, rx + 40, ry + 40], outline=TINTA, width=3)
-    _texto(d, (rx, ry - 132), "N", _sc(50), TINTA, halo=(170, 192, 186), ancho_halo=3)
+    d.ellipse([rx - 40 * K, ry - 40 * K, rx + 40 * K, ry + 40 * K], outline=TINTA, width=3 * K)
+    _texto(d, (rx, ry - 132 * K), "N", _sc(50 * K), TINTA, halo=(170, 192, 186), ancho_halo=3 * K)
     # la escala
-    ex, ey = W - M - 640, T + n + 122
-    paso = 2000 / esc
+    ex, ey = W - M - 640 * K, T + nK + 122 * K
+    paso = 2000 / esc * K
     for k in range(3):
-        d.rectangle([ex + k * paso, ey, ex + (k + 1) * paso, ey + 16], fill=TINTA if k % 2 == 0 else tuple(int(v) for v in PAPEL),
-                    outline=TINTA, width=2)
+        d.rectangle([ex + k * paso, ey, ex + (k + 1) * paso, ey + 16 * K],
+                    fill=TINTA if k % 2 == 0 else tuple(int(v) for v in PAPEL), outline=TINTA, width=2 * K)
     for k in range(4):
-        _texto(d, (ex + k * paso, ey + 42), f"{k * 2}.000" if k else "0", _it(26), TINTA, ancho_halo=0)
-    _texto(d, (ex + 1.5 * paso, ey - 30), "bloques", _it(28), TINTA, ancho_halo=0)
+        _texto(d, (ex + k * paso, ey + 42 * K), f"{k * 2}.000" if k else "0", _it(26 * K), TINTA, ancho_halo=0)
+    _texto(d, (ex + 1.5 * paso, ey - 30 * K), "bloques", _it(28 * K), TINTA, ancho_halo=0)
     # la leyenda
-    lx, ly = M + 10, T + n + 84
+    lx, ly = M + 10 * K, T + nK + 84 * K
+    f28 = _it(28 * K)
     for k in range(3):
-        d.line([(lx + k * 20, ly), (lx + k * 20 + 11, ly)], fill=CAMINO, width=6)
-    _texto(d, (lx + 66, ly), "camino", _it(28), TINTA, ancho_halo=0, ancla="lm")
+        d.line([(lx + k * 20 * K, ly), (lx + (k * 20 + 11) * K, ly)], fill=CAMINO, width=6 * K)
+    _texto(d, (lx + 66 * K, ly), "camino", f28, TINTA, ancho_halo=0, ancla="lm")
     for k in range(4):
-        d.ellipse([lx + 210 + k * 13, ly - 3, lx + 216 + k * 13, ly + 3], fill=(112, 36, 30, 220))
-    _texto(d, (lx + 280, ly), "límite de región", _it(28), TINTA, ancho_halo=0, ancla="lm")
-    d.ellipse([lx + 510, ly - 15, lx + 540, ly + 15], fill=(240, 246, 246), outline=AGUA_TINTA, width=3)
+        d.ellipse([lx + (210 + k * 13) * K, ly - 3 * K, lx + (216 + k * 13) * K, ly + 3 * K], fill=(112, 36, 30, 220))
+    _texto(d, (lx + 280 * K, ly), "límite de región", f28, TINTA, ancho_halo=0, ancla="lm")
+    d.ellipse([lx + 510 * K, ly - 15 * K, lx + 540 * K, ly + 15 * K], fill=(240, 246, 246), outline=AGUA_TINTA, width=3 * K)
     for k in (-1, 0, 1):
-        d.line([(lx + 525 + k * 6, ly - 8), (lx + 525 + k * 6, ly + 8)], fill=AGUA_TINTA, width=2)
-    _texto(d, (lx + 554, ly), "cascada", _it(28), TINTA, ancho_halo=0, ancla="lm")
+        d.line([(lx + (525 + k * 6) * K, ly - 8 * K), (lx + (525 + k * 6) * K, ly + 8 * K)], fill=AGUA_TINTA, width=2 * K)
+    _texto(d, (lx + 554 * K, ly), "cascada", f28, TINTA, ancho_halo=0, ancla="lm")
     for k in range(4):
-        d.line([(lx + 720, ly - 12 + k * 8), (lx + 752, ly - 12 + k * 8)], fill=TINTA, width=3)
-    _texto(d, (lx + 766, ly), "subida a la meseta", _it(28), TINTA, ancho_halo=0, ancla="lm")
+        d.line([(lx + 720 * K, ly + (k * 8 - 12) * K), (lx + 752 * K, ly + (k * 8 - 12) * K)], fill=TINTA, width=3 * K)
+    _texto(d, (lx + 766 * K, ly), "subida a la meseta", f28, TINTA, ancho_halo=0, ancla="lm")
     for k in range(3):
-        d.line([(lx + k * 22, ly + 62), (lx + k * 22 + 13, ly + 62)], fill=MORADO, width=6)
-    _texto(d, (lx + 66, ly + 62), "región bajo tierra", _it(28), TINTA, ancho_halo=0, ancla="lm")
-    _texto(d, (lx + 330, ly + 62), "Alturas: el mar a 64 · los prados a 70-150 · la meseta a 350-480 · las cumbres a 1.880 · el árbol, 2.000",
-           _it(28), TINTA, ancho_halo=0, ancla="lm")
+        d.line([(lx + k * 22 * K, ly + 62 * K), (lx + (k * 22 + 13) * K, ly + 62 * K)], fill=MORADO, width=6 * K)
+    _texto(d, (lx + 66 * K, ly + 62 * K), "región bajo tierra", f28, TINTA, ancho_halo=0, ancla="lm")
+    _texto(d, (lx + 330 * K, ly + 62 * K),
+           "Alturas: el mar a 64 · los prados a 70-150 · la meseta a 350-480 · las cumbres a 1.880 · el árbol, 2.000",
+           f28, TINTA, ancho_halo=0, ancla="lm")
+    if K > 1:
+        # lo que solo sale en el grande: los pozos de las simas y la rejilla de las coordenadas
+        yl = ly + 124 * K
+        d.ellipse([lx + 2 * K, yl - 13 * K, lx + 28 * K, yl + 13 * K], fill=MORADO)
+        d.ellipse([lx + 7 * K, yl - 8 * K, lx + 23 * K, yl + 8 * K], fill=(14, 10, 18))
+        _texto(d, (lx + 66 * K, yl), "sima: pozo que baja a las cuevas", f28, TINTA, ancho_halo=0, ancla="lm")
+        if rejilla:
+            for k in range(4):
+                d.line([(lx + (520 + k * 14) * K, yl), (lx + (527 + k * 14) * K, yl)], fill=TINTA + (120,), width=2 * K)
+            _texto(d, (lx + 590 * K, yl), "rejilla cada 2.000 bloques (las coordenadas, en los bordes: x arriba y abajo, z a los lados)",
+                   f28, TINTA, ancho_halo=0, ancla="lm")
     if ancho_final and ancho_final != W:
         hoja = hoja.resize((ancho_final, int(H * ancho_final / W)), Image.LANCZOS)
     if salida.endswith(".jpg"):
-        hoja.save(salida, quality=90)
+        hoja.save(salida, quality=92)
     else:
         hoja.save(salida)
     return hoja
@@ -1076,9 +1122,11 @@ if __name__ == "__main__":
     ap.add_argument("--dibujo", default="/tmp/mapa.png")
     ap.add_argument("--n", type=int, default=2400, help="pixeles de lado de la rejilla (2400 = 10 bloques por pixel)")
     ap.add_argument("--ancho", type=int, default=0)
+    ap.add_argument("--escala", type=int, default=1, help="el dibujo K veces mas grande (los nombres y simbolos, nitidos)")
+    ap.add_argument("--rejilla", action="store_true", help="la rejilla de las coordenadas cada 2.000 bloques")
     a = ap.parse_args()
     c = Continente(a.n)
-    dibujar(c, a.dibujo, a.ancho or None)
+    dibujar(c, a.dibujo, a.ancho or None, a.escala, a.rejilla)
     ar = c.areas()
     print("regiones (km2):", {k: round(v, 1) for k, v in ar.items()}, "total", round(sum(ar.values()), 1))
     print("altura: min", int(c.altura.min()), "max", int(c.altura.max()))

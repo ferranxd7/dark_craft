@@ -494,7 +494,9 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   volcan, dunas, gargantas, tundra, agujas, cienaga, montanas, brezal), la costa (playa, acantilado o marisma), los lagos,
   los rios (meandros; el agua solo baja: el nivel es el minimo de lo que ha pasado; las cascadas salen solas), las subidas
   y las agujas. Las cimas se aplastan suave hacia 1.880 (`tanh`): el arbol (~2.020) por encima de todo. `python3 tools/mapa/continente.py --dibujo mapa.png`
-  dibuja el mapa en pergamino (sombreado, sombras, bosques, nombres con las fuentes IM Fell de `tools/mapa/fuentes`, OFL);
+  dibuja el mapa en pergamino (sombreado, sombras, bosques, nombres con las fuentes IM Fell de `tools/mapa/fuentes`, OFL); con `--escala 2 --rejilla`, el grande —5.240 x 5.872: los nombres y simbolos dibujados a ese tamano, la rejilla de
+  las coordenadas cada 2.000 y los pozos de las simas; unos 50 s y 4,7 GB de memoria; el fondo sigue siendo el del diseno, de 10
+  bloques por pixel—;
   `python3 tools/mapa/vista.py --salida vistas.jpg` dibuja vistas en perspectiva (voxel space: relieve, niebla, cielo y
   el arbol como dibujo a su distancia). El dibujo se le enseno al usuario el 28-11-2026 para que lo apruebe (`PLAN.md`);
   el dibujo y las vistas estan en `docs/mapa/` (para darle el enlace de descarga: se vuelven a sacar con los scripts).
