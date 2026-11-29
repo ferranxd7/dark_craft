@@ -510,7 +510,7 @@ public final class ClientCiTest {
             new VistaL("prados_hacia_el_sol", -6500, 6300, 30, -4000, 6300, -12f, 6000),
             new VistaL("prados_medianoche", Double.NaN, 0, 2, 0, 0, -8f, 18000),
             new VistaL("prados_luna_de_dia", -6500, 6300, 30, -9000, 7600, -30f, 18000),
-            new VistaL("hondaraiz_medianoche", 300, 9520, 25, 600, -1800, -10f, 18000),
+            new VistaL("hondaraiz_medianoche", 300, 9520, 130, 600, -1800, -6f, 18000),
     };
 
     /** Lleva al jugador (invisible y volando) a un sitio, mirando hacia (mx, mz) y bajando la vista {@code abajo}. */

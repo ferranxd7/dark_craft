@@ -479,16 +479,16 @@ vec3 velo_luna_de_dia(vec3 ray_dir, float L_cielo) {
     const float radio = 0.042; // unos 2,4 grados: grande, como en las fantasias
     float ang = fast_acos(clamp(c, -1.0, 1.0));
     float disco = 1.0 - smoothstep(radio * 0.93, radio, ang);
-    float halo = exp(-max(ang - radio, 0.0) * 40.0) * 0.22;
+    float halo = exp(-max(ang - radio, 0.0) * 40.0) * 0.28;
     // manchas: un ruido en el plano de la luna
     vec3 t = normalize(cross(vec3(0.0, 1.0, 0.0), d));
     vec3 b2 = cross(d, t);
     vec2 q = vec2(dot(ray_dir - d, t), dot(ray_dir - d, b2)) / radio;
-    float manchas = 0.75 + 0.25 * velo_ruido2(q * 3.0 + 7.0) - 0.15 * velo_ruido2(q * 7.0 + 2.0);
+    float manchas = 0.72 + 0.28 * velo_ruido2(q * 3.0 + 7.0) - 0.22 * velo_ruido2(q * 7.0 + 2.0);
     // un poco en sombra por un lado (fase)
     float fase = smoothstep(-1.1, 0.4, q.x);
     vec3 color = from_srgb(vec3(0.92, 0.90, 1.00));
-    return color * L_cielo * (disco * manchas * mix(0.35, 1.0, fase) * 1.1 + halo) * w;
+    return color * L_cielo * (disco * manchas * mix(0.35, 1.0, fase) * 1.5 + halo) * w;
 }
 
 // Cuanto se abren las nubes alrededor de la luna de dia (0 nada, 1 del todo): con las nubes de la tormenta casi siempre

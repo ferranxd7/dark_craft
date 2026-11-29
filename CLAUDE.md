@@ -688,7 +688,7 @@ codigo publico (esta en `velo/`) y con los avisos de lo cambiado (`velo/LEEME.md
   en `block.properties` (`python3 tools/luz_aurea/bloques_shader.py`, que se puede pasar las veces que haga falta: hojas y
   plantas que se mecen, luces de su color, vidrieras, la lamina de la cienaga como agua —familia 10031—). En la tormenta
   violeta, de dia: el cielo y las nubes moradas (`velo_nubes`; la luz del suelo casi sin morado: en deferred0 el color de la
-  region pesa mucho menos), algunas estrellas y la luna de dia. **Menos lluvia y tormentas** en todo el mapa
+  region pesa mucho menos), algunas estrellas y la luna de dia (las nubes se abren a su alrededor, `velo_claro_luna`: si no, la tapaban). **Menos lluvia y tormentas** en todo el mapa
   (`mapa/Tormentas.menosLluvia`: los ratos despejados duran el doble y los de lluvia la mitad).
 - **Probar**: `gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA -f plan=shader` (unos 20 minutos: solo Luz Áurea,
   capturas `cliente_luz<NN>_<sitio>`, cada una con los pesos de los estilos en `informe_cliente.txt`); el plan completo
