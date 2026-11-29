@@ -128,8 +128,8 @@ public final class ClientCiTest {
     }
 
     /**
-     * El plan de la prueba ({@code -Ddarkcraft.ciPlan}): "completo" (todo) o "shader" (solo Luz Áurea en unos sitios, para
-     * probar el shader deprisa: se lanza a mano, {@code gh workflow run build.yml -f plan=shader}).
+     * El plan de la prueba ({@code -Ddarkcraft.ciPlan}): "completo" (todo, tambien Luz Áurea) o "shader" (solo Luz Áurea en
+     * unos sitios, para probar el shader deprisa: se lanza a mano, {@code gh workflow run build.yml -f plan=shader}).
      */
     private static final String PLAN = System.getProperty("darkcraft.ciPlan", "completo");
 
@@ -150,6 +150,11 @@ public final class ClientCiTest {
         fin = simas9f(fin + 20);
         fin = tiempo9g(fin + 20);
         fin = cienaga9k(fin + 20);
+        if (Lejania.hayOculus()) {
+            fin = luzAurea(fin + 20);
+            atTicks(fin + 10, "Luz Aurea: sin shaders otra vez", m -> log("  luz aurea: " + Lejania.shaders(false)));
+            fin += 30;
+        }
         fin = lejania9d(fin + 20);
         atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
     }

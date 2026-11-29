@@ -12,9 +12,11 @@ personajes, las misiones, los jefes y enemigos, las voces, la musica, las cinema
 de estas notas). **Lo unico que se guarda son los bloques** (partes 8b a 8k, abajo) y lo hablado de ellos (`PLAN.md`); los
 bloques se siguen haciendo.
 - Lo que hay ahora en el mod: los bloques (`com.darkcraft.bloques`, `client/bloques`, `tools/bloques`) con su pestana del
-  creativo, y la "sala de maquinas" para jugarlo: Distant Horizons, Oculus y Embeddium dentro del jar
-  (`ci/dentro`), el shader Complementary Unbound que baja el instalador (`ci/instalador.py`), lo que se pone por defecto
-  la primera vez (`arranque/`, `client/Lejania.java`) y la CI con las pruebas solo de bloques.
+  creativo, el mapa (fase 2) y la "sala de maquinas" para jugarlo: Distant Horizons, **Velo** (el motor de shaders del mod:
+  Oculus cambiado, `velo/`) y Embeddium dentro del jar (`ci/dentro`), **Luz Áurea** (el shader del mod, de Photon,
+  `luz_aurea/`, dentro del jar y por defecto; desde la parte 9l), el shader Complementary Unbound que baja el instalador
+  (`ci/instalador.py`, para quien lo quiera), lo que se pone por defecto la primera vez (`arranque/`, `client/Lejania.java`)
+  y la CI.
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
   de 24.000 x 24.000 hecho a mano, un solo mapa: nada de ir de un mundo a otro; 20 regiones; el arbol aureo; solo terreno
@@ -648,6 +650,46 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   dibujos `vanilla_mapa_terreno.png` y `vanilla_mapa_trozo_N.png`; cliente, el muestrario de los bloques ahora en el mar al
   sur de Hondaraiz (-1500, 250, 11800) y despues `cliente_mapaNN_<sitio>` desde 23 miradores (vista a 12 chunks) y dos con
   el shader.
+
+## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
+
+El usuario pidio (29-11-2026, ver `PLAN.md`, "Antes de la fase 3") un motor de shaders propio (Oculus cambiado "muchisimo" y
+con otro nombre) y un shader propio con los cielos de Elden Ring en cada region. **Complementary no se puede cambiar** (su
+licencia): se parte de **Photon** (licencia en `luz_aurea/LICENSE`: versiones cambiadas si, pero **nunca en Modrinth ni
+CurseForge ni cobrando**; el fichero de licencia en todas las copias). Oculus es **LGPL-3.0**: Velo tiene que seguir con su
+codigo publico (esta en `velo/`) y con los avisos de lo cambiado (`velo/LEEME.md`). **Cada cambio se apunta** en
+`velo/LEEME.md` y `luz_aurea/LEEME.md`.
+- **Velo** (`velo/`: Oculus 1.20.1, commit b3b2781 de Asek3/Oculus; se compila en la CI con su gradle —se guarda en cache por
+  el hash de `velo/`— y va dentro del jar en lugar de Oculus: `ci/dentro/mods.json`, `local`, con Oculus 1.8.0 de respaldo
+  si no compila). **Por dentro sigue siendo `oculus`** (el id, los paquetes y `config/oculus.properties`: Distant Horizons y
+  Embeddium lo reconocen asi). Lo suyo (`net.irisshaders.iris.velo`): el nombre, textos y logo; la macro `VELO`; las
+  uniforms `velo_activo`, `velo_cielo_a/b` (los pesos de los ocho estilos de cielo) y `velo_datos_a..d` (`Velo.DATOS`: x el
+  fondo del valle, y el suelo, z si se esta en las Simas); y **la hora del cielo** (`Velo.HORA` y `Velo.anguloCielo`, en
+  `CelestialUniforms` y `ShadowRenderer`): el sol, la luna y las sombras que ven los shaders van hacia la hora de cada estilo
+  con su peso (la noche azul a 0,40, con la luna alta; el anochecer de Vael a 0,254, el sol recien puesto); el reloj del
+  mundo no cambia. Lo rellena Dark Craft por reflexion: `client/mapa/CieloVelo` (cada 10 ticks, el estilo de la region del
+  sitio —doble— y de ocho sitios a 100 bloques, mezclados despacio; `HORAS`; el valle y el suelo de `Terreno`).
+- **Luz Áurea** (`luz_aurea/shaders`, Photon del 8-11-2026, commit 2a3d502): `ci/dentro/meter.py` la mete en el jar
+  (`darkcraft/shaderpacks/luz_aurea.zip`) y `arranque/PorDefecto` la copia a `shaderpacks/Luz Áurea.zip` en cada arranque y la
+  pone la primera vez (`SHADERS_VERSION` 2). Lo de Dark Craft: `include/velo/cielos.glsl` (los ocho estilos: 0 tormenta
+  violeta con luz dorada —Prados, Hondaraiz, Aurelia, los Ecos y el resto—, 1 aureo —Corazon—, 2 carmesi —Paramo, con su
+  **remolino** de nubes, `velo_remolino`—, 3 noche azul —Cumbres, Escarcha, Dientes—, 4 anochecer violeta —Vael—, 5 humo rojo
+  y negro —Fragua, Yermo—, 6 verde turbio —Cienaga— y 7 el mar: el color del cielo de dia y de noche, `brillo_dia` /
+  `brillo_noche`, la luz del sol y de la luna, las estrellas y el tiempo de las nubes; enganchado en `sky/atmosphere.glsl`,
+  `lighting/colors/light_color.glsl`, `sky/sky.glsl`, `sky/stars.glsl` y `weather/core.glsl`); `include/velo/arbol.glsl` (**el
+  arbol aureo desde todo el mapa**: su silueta en el cielo mas alla de lo que se dibuja —`image/velo/arbol_lejos.png`, copia de
+  `textures/environment/arbol_lejos.png`: si cambia el arbol, copiarla—, el resplandor y los rayos de la copa en el cielo, y en
+  `program/c1_blend_layers.fsh` los rayos que pasan entre lo que lo tapa); el arbol **sin sombra** (familias 10110 y 10111 de
+  `block.properties`; si no, el Corazon quedaba a oscuras bajo la copa); **la niebla apoyada en el fondo del valle** (no en el
+  mar: `fog/overworld/constants.glsl`), la de los valles **solo por la manana** y la de la **cienaga baja y espesa**
+  (`weather/fog.glsl`); las nubes a su escala y **por encima de todo** (cumulos a 2.300: nunca se esta dentro); **tras un salto
+  de mas de 32 bloques las nubes tiran lo de antes** (`camera_teleported`, en `shaders.properties`); los bloques de Dark Craft
+  en `block.properties` (`python3 tools/luz_aurea/bloques_shader.py`, que se puede pasar las veces que haga falta: hojas y
+  plantas que se mecen, luces de su color, vidrieras, la lamina de la cienaga como agua —familia 10031—).
+- **Probar**: `gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA -f plan=shader` (unos 20 minutos: solo Luz Áurea,
+  capturas `cliente_luz<NN>_<sitio>`, cada una con los pesos de los estilos en `informe_cliente.txt`); el plan completo
+  tambien las saca. Con llvmpipe (la CI) el shader va a 2-3 fotogramas por segundo; **la memoria compartida de los compute
+  shaders no puede pasar de 32 KB** (con 36 KB Luz Áurea no cargaba).
 
 ## Compilar, probar y publicar
 
