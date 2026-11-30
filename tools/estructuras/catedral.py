@@ -55,6 +55,8 @@ BRAZO = 29                  # el crucero llega hasta aqui (la cara de fuera de s
 H_LATERAL = 13              # lo ultimo del muro de las naves laterales (la cornisa en 14)
 H_NAVE = 29                 # lo ultimo del muro del claristorio (la cornisa en 30)
 H_TORRE = 60                # lo ultimo del muro de la torre (la cornisa en 61)
+# parte 10f (30-11-2026, el formulario de 40 preguntas): la prision abandonada, "medio en ruinas" y "todo igual de roto"
+RUINAS = True
 
 
 def X(dx):
@@ -590,6 +592,159 @@ class Catedral:
                     self.en_muro(cp, cara, s * MURO_X[1], z, H_LATERAL + 1, delante=1)
                     self.en_muro(cp, cara, s * ARCADA[1], z, H_NAVE + 1, delante=1)
 
+    # ------------------------------------------------------------------------------------------- las ruinas (parte 10f)
+    def ruinas(self):
+        """La prision abandonada (30-11-2026, el formulario de 40 preguntas, 1 a 10: "medio en ruinas", "todo igual de
+        roto"): los tejados de la nave, del coro y de las naves laterales hundidos en parte (con la boveda de debajo y los
+        escombros en el suelo de dentro), la torre del campanario medio caida (la campana del este en el suelo del crucero),
+        brechas en los muros, bancos rotos, la muralla con tramos caidos y torres rotas, la fuente rota y seca, estatuas
+        caidas, casi todas las luces apagadas y raices que cuelgan de los bordes rotos."""
+        import ruinas as RU
+        o = self.o
+        ru = RU.Ruina(o, self.fam, 1010)
+        self.ru = ru
+        rng = np.random.default_rng(1011)
+        dentro = lambda x, z: F
+
+        def fuera(x, z, desde=None):
+            """Lo primero libre por encima del suelo de fuera (la loma, la isla o lo que haya construido)."""
+            if not (o.x0 <= x < o.x0 + o.sx and o.z0 <= z < o.z0 + o.sz):
+                return None
+            col = o.v[x - o.x0, :, z - o.z0]
+            y0 = (desde if desde is not None else o.y0 + o.sy - 1) - o.y0
+            for j in range(min(y0, o.sy - 1), -1, -1):
+                if col[j] > 1 and not ru.libre_para(x, o.y0 + j, z):
+                    return o.y0 + j + 1
+            return None
+
+        tejas = {"carcava": 5, "carcava_musgosa": 2, "carcava_sucia": 2, "tejado_pizarra": 3}
+        # 1) los tejados hundidos en parte (y la boveda): agujeros en la nave y el coro, entre los muros del claristorio
+        for i, (hx, hz, rx, rz) in enumerate(((0, 13, 6.5, 4.5), (-1, 34, 5.5, 5.5), (1, 49, 6.5, 3.8), (0, 80, 6.0, 4.2))):
+            cx, cz = X(hx), Z(hz)
+
+            def hueco(Xg, Yg, Zg, cx=cx, cz=cz, rx=rx, rz=rz, i=i):
+                d = ((Xg - cx) / rx) ** 2 + ((Zg - cz) / rz) ** 2 + 0.8 * (RU.ruido2(Xg, Zg, 2.3, 40 + i) - 0.5)
+                ax = np.abs(Xg - EJE)
+                return (d < 1) & (((ax <= NAVE_X) & (Yg >= Y(H_NAVE - 3))) | ((ax <= ARCADA[1]) & (Yg >= Y(H_NAVE + 1))))
+            ru.vaciar((int(cx - rx - 3), Y(H_NAVE - 3), int(cz - rz - 3), int(cx + rx + 3), Y(H_NAVE + 24), int(cz + rz + 3)), hueco)
+            ru.escombros(cx + 0.5, cz + 0.5, rx * 0.75, rz * 0.8, 2.7, dentro, tejas, vigas=1.5)
+        # los de las naves laterales (de una agua): tres agujeros
+        for i, (s_, hz, rz) in enumerate(((-1, 27, 3.5), (1, 15, 3.0), (1, 85, 3.2))):
+            xa, xb = sorted((X(s_ * (LATERAL[0] - 1)), X(s_ * (MURO_X[1] + 1))))
+            cz = Z(hz)
+
+            def hueco_l(Xg, Yg, Zg, cz=cz, rz=rz, i=i):
+                d = np.abs(Zg - cz) / rz + 0.7 * (RU.ruido2(Xg, Zg, 2.0, 60 + i) - 0.5)
+                return (d < 1) & (Yg >= Y(H_LATERAL + 1))
+            ru.vaciar((xa, Y(H_LATERAL + 1), int(cz - rz - 2), xb, Y(H_NAVE), int(cz + rz + 2)), hueco_l)
+            ru.escombros((xa + xb) / 2 + 0.5, cz + 0.5, 2.6, rz * 0.8, 1.8, dentro, tejas)
+        # 2) la torre del campanario medio caida: lo de encima de una superficie rota, alta al oeste (una esquina en pie) y
+        # baja al este; la campana del este, en el suelo del crucero (por el hueco del suelo del campanario)
+        za, zb = CRUCERO[0] - 2, CRUCERO[1] + 2
+
+        def techo(Xg, Zg):
+            w = np.clip(0.55 - (Xg - EJE) / 17.0 + 0.12 * (Zg - Z((za + zb) / 2)) / 8.0, 0, 1)
+            return Y(48) + 16 * w + 3.5 * (RU.ruido2(Xg, Zg, 2.2, 70) - 0.5)
+        ru.derrumbe((X(-ARCADA[1] - 3), Y(H_TORRE - 16), Z(za - 3), X(ARCADA[1] + 3), Y(H_TORRE + 30), Z(zb + 3)), techo)
+        ru.vaciar((X(1), Y(H_TORRE - 9), Z(59), X(6), Y(H_TORRE), Z(64)), lambda Xg, Yg, Zg: np.ones(Xg.shape, bool))
+        cmp_ = self.corte("campana", lambda: campana_talla())
+        T.colocar(o, cmp_.cortar(self.fam), (X(-1), Y(0), Z(63)), "north")
+        ru.escombros(X(0) + 0.5, Z(65) + 0.5, 4.5, 4.5, 2.2, dentro, {"carcava": 5, "carcava_lisa": 2, "carcava_sucia": 2},
+                     vigas=2)
+        # 3) brechas en los muros (de arriba abajo, en U): dos en las naves laterales y una en el claristorio
+        for i, (s_, x_in, x_out, hz, ancho, ybot) in enumerate(((-1, MURO_X[0], CONTRA[0] - 1, 19.5, 3.0, 3),
+                                                                (1, MURO_X[0], CONTRA[0] - 1, 40.5, 3.2, 4),
+                                                                (-1, ARCADA[0], LATERAL[0], 46.5, 2.6, 17))):
+            xa, xb = sorted((X(s_ * x_in), X(s_ * x_out)))
+            cz = Z(hz)
+
+            def brecha(Xg, Yg, Zg, cz=cz, ancho=ancho, ybot=ybot, i=i):
+                d = (Zg - cz) / ancho
+                fondo = Y(ybot) + 7 * d * d + 3 * (RU.ruido2(Zg, Yg, 2.0, 80 + i) - 0.5)
+                return (np.abs(d) < 1 + 0.35 * (RU.ruido2(Zg, Yg, 1.7, 90 + i) - 0.5)) & (Yg > fondo)
+            ru.vaciar((xa - 1, Y(ybot - 2), int(cz - ancho - 3), xb + 1, Y(H_NAVE + 6), int(cz + ancho + 3)), brecha)
+            if ybot < 10:
+                ru.escombros(X(s_ * (MURO_X[1] + 3)) + 0.5, cz + 0.5, 2.8, ancho + 1.2, 2.4, lambda x, z: fuera(x, z, Y(4)))
+                ru.escombros(X(s_ * (LATERAL[1] - 1)) + 0.5, cz + 0.5, 2.2, ancho + 0.8, 1.8, dentro)
+            else:
+                ru.escombros(X(s_ * ((LATERAL[0] + LATERAL[1]) // 2)) + 0.5, cz + 0.5, 2.8, ancho + 1, 2.2, dentro)
+        # 4) dentro: los bancos, la mitad fuera y otros rotos (tablones sueltos)
+        caja = (X(-BRAZO), Y(0), Z(0), X(BRAZO), Y(2), Z(CABECERA[1]))
+        bancos = [i for i, st in enumerate(o.paleta) if st.split("[")[0].startswith("darkcraft:banco")]
+        r = ru._sub(caja)
+        if bancos and r is not None:
+            v = o.v[r[3]]
+            for p in np.argwhere(np.isin(v, bancos)):
+                u = rng.random()
+                if u < 0.45:
+                    v[tuple(p)] = 1
+                elif u < 0.65:
+                    v[tuple(p)] = o.estado("madera_gris_losa", type="bottom", waterlogged="false")
+        # 5) la muralla: tramos caidos (cinco) y torres rotas (seis), y almenas sueltas
+        pts = sorted(self.muro_pts, key=lambda t: math.atan2(t[0] - CENTRO[0], t[1] - CENTRO[1]))
+        for k in range(5):
+            x, z, g, top = pts[int((k + 0.37) * len(pts) / 5) % len(pts)]
+            if abs(x - EJE) < 16 and z < CENTRO[1]:
+                continue        # (la puerta, no)
+
+            def tramo(Xg, Yg, Zg, x=x, z=z, g=g, top=top, k=k):
+                d = np.hypot(Xg - x, Zg - z) / (4.5 + 1.5 * (k % 2))
+                fondo = g + 1 + 4 * d * d + 3 * (RU.ruido3(Xg, Yg, Zg, 2.0, 100 + k) - 0.5)
+                return (d < 1) & (Yg > fondo)
+            ru.vaciar((x - 8, g - 1, z - 8, x + 8, top + 4, z + 8), tramo)
+            for (ex, ez) in ((x + (CENTRO[0] - x) * 0.04, z + (CENTRO[1] - z) * 0.04), (x - (CENTRO[0] - x) * 0.04, z - (CENTRO[1] - z) * 0.04)):
+                ru.escombros(ex + 0.5, ez + 0.5, 3.5, 3.5, 2.2, lambda xx, zz, g=g: fuera(xx, zz, g + 10))
+        torres = sorted(self.torres_m, key=lambda t: math.atan2(t[0] - CENTRO[0], t[1] - CENTRO[1]))
+        for k, (tx, tz, g, top) in enumerate(torres):
+            if k % 2 == 1 or (abs(tx - EJE) < 10 and tz < CENTRO[1]):
+                continue
+            ang = rng.random() * math.tau
+
+            def techo_t(Xg, Zg, tx=tx, tz=tz, top=top, ang=ang, k=k):
+                w = 0.5 + 0.5 * (((Xg - tx) * math.cos(ang) + (Zg - tz) * math.sin(ang)) / 4.0)
+                return top - 3 - 7 * np.clip(w, 0, 1) + 2.5 * (RU.ruido2(Xg, Zg, 1.6, 120 + k) - 0.5)
+            ru.derrumbe((tx - 4, g + 2, tz - 4, tx + 4, top + 4, tz + 4), techo_t)
+            ru.escombros(tx + 0.5, tz + 0.5, 2.2, 2.2, 1.6, lambda xx, zz, g=g: fuera(xx, zz, g + 4))
+        for (x, z, g, top) in self.muro_pts:
+            if (x + z) % 2 == 0 and rng.random() < 0.3:
+                for yy in (top + 2, top + 3):
+                    ru.vaciar((x, yy, z, x, yy, z), lambda Xg, Yg, Zg: np.ones(Xg.shape, bool))
+        # 6) la fuente rota y seca: sin agua (barro y hojarasca en el fondo), el chorro fuera, la cabeza de la estatua rota y
+        # unos bordes caidos
+        xc, ypie, zc = self.fuente_pos
+        for dx in range(-1, 2):
+            for dz in range(-1, 2):
+                if (dx, dz) != (0, 0):
+                    o.poner(xc + dx, ypie - 1, zc + dz, "barro")
+                    o.poner(xc + dx, ypie, zc + dz, "hojarasca_roble" if rng.random() < 0.5 else "minecraft:air")
+        ru.quitar_ranura((xc - 1, ypie, zc - 2, xc + 1, ypie + 4, zc + 1), 9)
+        ru.descabezar((xc, ypie + 3, zc - 1))
+        for (dx, dz) in ((2, -1), (2, 0), (-2, 1), (1, 2)):
+            ru.vaciar((xc + dx, ypie, zc + dz, xc + dx, ypie + 1, zc + dz), lambda Xg, Yg, Zg: np.ones(Xg.shape, bool))
+        ru.escombros(xc + 3.5, zc + 0.5, 1.6, 2.0, 1.2, lambda xx, zz: fuera(xx, zz, ypie + 3))
+        # 7) las estatuas caidas (cuatro): fuera de su pedestal y tumbadas a su lado, hacia fuera de la escalera, boca arriba
+        figuras = [self.corte("estatua_orante", lambda: estatua("orante")), self.corte("estatua_doliente", lambda: estatua("doliente"))]
+        self.caidas = [e[:5] for e in self.estatuas if e[5] in (1, 4, 7, 10)]
+        for (x, y, z, lado, tipo) in self.caidas:
+            ru.vaciar((x, y, z, x, y + 2, z), lambda Xg, Yg, Zg: np.ones(Xg.shape, bool))
+            L = T.Lienzo(3, 1, 1, fondo=0)
+            v = np.transpose(figuras[tipo].v, (1, 2, 0))[:, ::-1, :]
+            L.v = np.ascontiguousarray(v if lado > 0 else v[::-1, :, :])
+            xs = [x + lado * k for k in (1, 2, 3)]
+            ys = [fuera(xx, z, y + 2) for xx in xs]
+            if any(yy is None for yy in ys):
+                continue
+            T.colocar(o, L.cortar(self.fam), (min(xs), max(ys), z), "north")
+            ru.escombros(x + lado * 1.5 + 0.5, z + 0.5, 1.4, 1.2, 0.9, lambda xx, zz, y=y: fuera(xx, zz, y + 2))
+        # 8) casi todas las luces apagadas, los bordes rotos y las raices que cuelgan
+        quitadas, quedan = ru.apagar(0.18)
+        rotas = ru.bordes(0.6)
+        raices = ru.raices(0.12)
+        colgante = ru.hiedra_colgante(0.07)
+        print("hiedra que cuelga:", colgante)
+        print("ruinas: quitados", int(ru.vaciado.sum()), "escombros", ru.n_escombros, "bordes rotos", rotas,
+              "luces apagadas", quitadas, "encendidas", quedan, "raices", raices, "estatuas caidas", len(self.caidas))
+
     # ------------------------------------------------------------------------------------------- hiedra y musgo
     def hiedra(self):
         """La hiedra que sube por los muros desde el suelo (y algo que cuelga de las cornisas) y el musgo de lo de arriba de
@@ -613,11 +768,11 @@ class Catedral:
                 for cara, (dx, dz) in caras.items():
                     if not o.que(x + dx, y, z + dz).split("[")[0] in piedras:
                         continue
-                    p_mata = 0.12 + (0.22 if cara == "north" else 0)
+                    p_mata = (0.2 + (0.25 if cara == "north" else 0)) if RUINAS else (0.12 + (0.22 if cara == "north" else 0))
                     if rng.random() > p_mata:
                         continue
                     # una mata: sube hasta una altura al azar; se ensancha un poco
-                    alto = int(rng.integers(4, 30 if cara == "north" else 20))
+                    alto = int(rng.integers(4, (34 if cara == "north" else 26) if RUINAS else (30 if cara == "north" else 20)))
                     for k in range(alto):
                         yy = y + k
                         for dl in (-1, 0, 1):
@@ -740,6 +895,8 @@ class Catedral:
             r = rng.random()
             return "carcava_musgosa" if r < 0.18 else ("carcava_sucia" if r < 0.26 else "carcava")
         hueco = lambda x, z: abs(x - EJE) <= 2 and abs(z - zp) <= 4
+        self.muro_pts = []
+        self.torres_m = []
         for (anillo, fuera) in ((anillo1, True), (anillo2, False)):
             for i, kk in zip(*np.nonzero(anillo)):
                 x, z = ISLA_X0 + kk, ISLA_Z0 + i
@@ -747,6 +904,8 @@ class Catedral:
                     continue
                 g = suelo(x, z)
                 top = g + 8
+                if fuera:
+                    self.muro_pts.append((x, z, g, top))
                 for y in range(g - 2, top + 1):
                     o.poner(x, y, z, piedra(x, y, z))
                 for y in range(top + 1, top + 4):
@@ -947,6 +1106,8 @@ class Catedral:
         o = self.o
         g = min(suelo(x, z) for x in range(tx - 3, tx + 4) for z in range(tz - 3, tz + 4))
         top = g + alto
+        if hasattr(self, "torres_m"):
+            self.torres_m.append((tx, tz, g, top))
         for x in range(tx - 3, tx + 4):
             for z in range(tz - 3, tz + 4):
                 borde = abs(x - tx) == 3 or abs(z - tz) == 3
@@ -1222,6 +1383,9 @@ class Catedral:
         figuras = [self.corte("estatua_orante", lambda: estatua("orante")),
                    self.corte("estatua_doliente", lambda: estatua("doliente"))]
         k = 0
+        # parte 10f: algunas estatuas caidas (las quita `ruinas` despues y las tumba al lado de su pedestal, hacia fuera de la
+        # escalera; aqui se ponen todas igual que antes, para que las piezas de la familia no cambien de numero)
+        self.estatuas = []
 
         def estatua_en(dx, dy, dz, mira):
             nonlocal k
@@ -1232,6 +1396,7 @@ class Catedral:
                 self.m.bloque(x, yy, z, "carcava_lisa")
             self.m.bloque(x, F + dy, z, "carcava_cornisa", facing=mira)
             self.libre(dx, dy + 1, dz, figuras[k % 2], mira)
+            self.estatuas.append((x, F + dy + 1, z, 1 if dx > 0 else -1, k % 2, k))
             k += 1
         # arriba, a los lados de la entrada de la escalinata
         estatua_en(-3, 1, -10, "north")
@@ -1618,6 +1783,11 @@ def main():
     import puente as PU
     pu = PU.Puente(c)
     po = pu.hacer()
+    if RUINAS:
+        # (despues de las dos obras: las piezas nuevas van al final de la familia y las de antes no cambian de numero; si
+        # cambiaran, los bloques tallados de los mundos ya hechos se verian con otra pieza)
+        c.ruinas()
+        pu.ruinas()
     print("puente: bloques:", po.cuantos(), "estados:", len(po.paleta), "piezas:", len(c.fam.piezas),
           "%.1f s" % (time.time() - t))
     if "--vistas" in args:

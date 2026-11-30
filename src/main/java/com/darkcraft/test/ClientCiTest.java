@@ -676,6 +676,17 @@ public final class ClientCiTest {
             // Prados de lado
             new VistaP("hornacina_noche", -8250.5, 129.6, 7985, -8253, 130, 7991, 18000, false),
             new VistaP("escalera_prados", -8226, 114, 7642, -8250, 115, 7656, 6000, false),
+            // 30-11-2026 (parte 10f): las ruinas: el paso de tablones del vano caido, el medio vano caido, el tablero hundido
+            // con escombros, la campana caida en el crucero, la torre medio caida, las estatuas caidas, la nave sin tejado y la
+            // fuente seca
+            new VistaP("ruina_tablones", -8250, 130, 7818, -8250, 126.5, 7850, 6000, false),
+            new VistaP("ruina_medio_vano", -8200, 125, 7722, -8250, 112, 7748, 6000, false),
+            new VistaP("ruina_hundimiento", -8250, 130, 7968, -8250, 126, 7983, 6000, false),
+            new VistaP("ruina_campana", -8244, 177, 8271, -8250, 174, 8279, 6000, false),
+            new VistaP("ruina_torre", -8195, 222, 8245, -8250, 218, 8280, 6000, false),
+            new VistaP("ruina_estatuas", -8264, 166, 8158, -8250, 157, 8178, 6000, false),
+            new VistaP("ruina_nave", -8250, 176, 8219, -8250, 206, 8230, 6000, false),
+            new VistaP("ruina_fuente", -8257, 146.5, 8123, -8250, 143, 8132, 6000, false),
     };
 
     /**

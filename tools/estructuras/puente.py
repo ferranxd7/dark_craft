@@ -25,6 +25,9 @@ import talla as T
 from obra import Obra
 from talla import R, Lienzo, alto_arco, arco_apuntado, sdf
 
+# parte 10f (30-11-2026, el formulario de 40 preguntas): el puente abandonado, roto pero que se puede pasar
+RUINAS = True
+
 G = T.GUARDA
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -840,6 +843,129 @@ class Puente:
         self.velas(xi, SUELO + 2, z0, rng)
         self.b(xi, SUELO + 3, z0, "carcava_lisa_arco", facing=cara)
 
+    # ------------------------------------------------------------------------------------------- las ruinas (parte 10f)
+    def ruinas(self):
+        """El puente abandonado (30-11-2026, el formulario de 40 preguntas, 1 a 10): roto pero que se pasa en supervivencia
+        (saltos pequenos, tablones y vigas y escombros que hacen rampa), varios trozos caidos al mar, la torre de puerta y la
+        puerta de los Prados con lo de arriba roto, la escalera de los Prados rota en parte y casi todas las luces apagadas."""
+        import ruinas as RU
+        o = self.o
+        ru = RU.Ruina(o, self.fam, 2020)
+        self.ru = ru
+        rng = np.random.default_rng(2021)
+        uno = lambda Xg, Yg, Zg: np.ones(Xg.shape, bool)
+        tablero = lambda x, z: SUELO + 1
+
+        def fondo(x, z):
+            h, _ = self.suelo(x, z)
+            return h + 1
+
+        def encima(x, z, desde):
+            """Lo primero libre por encima de lo que haya en la columna (desde `desde` hacia abajo)."""
+            if not (o.x0 <= x < o.x0 + o.sx and o.z0 <= z < o.z0 + o.sz):
+                return None
+            for y in range(desde, o.y0, -1):
+                st = o.que(x, y, z)
+                if st not in ("#nada", "minecraft:air") and not ru.libre_para(x, y, z):
+                    return y + 1
+            return None
+        mar = {"carcava": 5, "carcava_musgosa": 4, "carcava_sucia": 2}
+        # 1) un vano entero caido al mar (el 13, del lado de tierra): las pilas rotas a los lados, los escombros en el agua y,
+        # por encima del hueco, un paso de tablones sobre dos vigas (con algun tablon que falta en medio: se pasa por los lados)
+        za, zb = self.pila(14)[1] - 1, self.pila(13)[0] + 1          # 7827 .. 7844
+        zc, medio = (za + zb) / 2, (zb - za) / 2
+
+        def vano(Xg, Yg, Zg):
+            t = np.abs(Zg - zc) / (medio + 0.6 * (RU.ruido2(Xg, Yg, 2.0, 7) - 0.5))
+            fondo_y = 70 + (SUELO + 1 - 70) * np.clip(t, 0, 1) ** 4 + 2.5 * (RU.ruido2(Zg, Xg, 2.4, 8) - 0.5)
+            return (t < 1) & (Yg > fondo_y) & (Yg >= MAR + 2)
+        ru.vaciar((EJE - 9, MAR + 2, za - 2, EJE + 9, SUELO + 8, zb + 2), vano)
+        ru.escombros(EJE + 0.5, zc + 0.5, 7.0, medio + 1.0, 10.0, fondo, mar, agua=MAR)
+        ru.escombros(EJE + 6.5, zc - 3.5, 3.0, 3.0, 5.0, fondo, mar, agua=MAR)
+        for z in range(za - 2, zb + 3):
+            for x in (EJE - 1, EJE + 1):
+                if o.get(x, SUELO - 1, z) in (0, 1):
+                    o.poner(x, SUELO - 1, z, "viga_gris", axis="z")
+            for x in range(EJE - 1, EJE + 2):
+                if o.get(x, SUELO, z) in (0, 1):
+                    if x == EJE and z in (int(zc) - 3, int(zc) + 2):
+                        continue
+                    o.poner(x, SUELO, z, "madera_gris_losa", type="top", waterlogged="false")
+        self.paso_tablones = (za, zb)
+        # 2) medio vano caido (el 18): la mitad del este, del agua al tablero; se pasa por la del oeste
+        za2, zb2 = self.pila(19)[1] + 2, self.pila(18)[0] - 2       # dentro del vano
+
+        def medio_vano(Xg, Yg, Zg):
+            borde = EJE + 0.5 + 1.2 * (RU.ruido2(Zg, Yg, 2.0, 9) - 0.5)
+            t = np.abs(Zg - (za2 + zb2) / 2) / ((zb2 - za2) / 2 + 1.0)
+            return (Xg > borde) & (t + 0.4 * (RU.ruido2(Yg, Zg, 2.2, 10) - 0.5) < 1) & (Yg >= MAR + 6)
+        ru.vaciar((EJE + 1, MAR + 6, za2 - 2, EJE + 9, SUELO + 8, zb2 + 2), medio_vano)
+        ru.escombros(EJE + 6.5, (za2 + zb2) / 2 + 0.5, 5.0, (zb2 - za2) / 2 + 1, 8.0, fondo, mar, agua=MAR)
+        # 3) un hundimiento del tablero lleno de escombros (vano 5): se baja y se sube por ellos
+        zc3 = (self.bahia(5) + self.bahia(5) + PERIODO - 1) / 2
+
+        def hoyo(Xg, Yg, Zg):
+            d = ((Xg - EJE) / 4.2) ** 2 + ((Zg - zc3) / 5.0) ** 2 + 0.6 * (RU.ruido2(Xg, Zg, 1.8, 11) - 0.5)
+            return (d < 1) & (Yg >= SUELO - 3 + 2 * d)
+        ru.vaciar((EJE - 6, SUELO - 4, int(zc3) - 7, EJE + 6, SUELO + 6, int(zc3) + 7), hoyo)
+        ru.rellenar(EJE + 0.5, zc3 + 0.5, 4.2, 5.0, lambda x, z: encima(x, z, SUELO), lambda x, z, zc3=zc3: SUELO + 1 - 1.4 * max(
+            0.0, 1 - ((z - zc3) / 5.0) ** 2), {"carcava": 4, "carcava_lisa": 2, "carcava_sucia": 2})
+        # 4) saltos pequenos: tajos de dos en el tablero, de lado a lado
+        for z0 in (8031, 7900, 7790, 7712):
+            def tajo(Xg, Yg, Zg, z0=z0):
+                n = RU.ruido2(Xg, Yg, 1.6, z0) - 0.5
+                dentro = (Zg >= z0 + np.where(np.abs(Xg - EJE) <= 2, 0, np.round(n))) & (Zg <= z0 + 1 + np.where(np.abs(Xg - EJE) <= 2, 0, np.round(-n)))
+                return dentro & (Yg >= SUELO - 3 + np.round(1.5 * (RU.ruido2(Xg, Zg, 1.3, z0 + 1)))) & (np.abs(Xg - EJE) <= 4)
+            ru.vaciar((EJE - 5, SUELO - 4, z0 - 2, EJE + 5, SUELO + 6, z0 + 3), tajo)
+        # 5) la torre de puerta y las torres de la puerta de los Prados: lo de arriba roto
+        for (x0, x1, z0, z1, k) in ((EJE - 7, EJE + 7, TORRE[0] - 1, TORRE[1] + 1, 0), (EJE + 3, EJE + 10, PUERTA[0] - 3, PUERTA[1] + 3, 1)):
+            r = ru._sub((x0, SUELO, z0, x1, o.y0 + o.sy - 1, z1))
+            if r is None:
+                continue
+            col = (o.v[r[3]] > 1).any(axis=(0, 2))
+            ys = np.nonzero(col)[0]
+            if not len(ys):
+                continue
+            ytop = SUELO + int(ys.max())
+            ang = 0.6 + 2.4 * k
+
+            def techo(Xg, Zg, ytop=ytop, x0=x0, x1=x1, z0=z0, z1=z1, ang=ang, k=k):
+                u = ((Xg - (x0 + x1) / 2) * math.cos(ang) + (Zg - (z0 + z1) / 2) * math.sin(ang)) / max(1.0, (x1 - x0) / 2)
+                return ytop - 2 - 5 * np.clip(0.5 + 0.5 * u, 0, 1) + 2.0 * (RU.ruido2(Xg, Zg, 1.5, 30 + k) - 0.5)
+            ru.derrumbe((x0, ytop - 10, z0, x1, ytop + 4, z1), techo)
+            ru.escombros((x0 + x1) / 2 + 0.5, z1 + 2.5 if k == 0 else (z0 + z1) / 2 + 0.5, 2.5, 2.0, 1.4,
+                         lambda x, z: encima(x, z, SUELO + 3))
+        # 6) la escalera de los Prados: el pretil caido a trozos y una esquina de tres escalones hundida (se pasa por el
+        # resto) con sus escombros
+        if getattr(self, "esc_tops", None):
+            zs = sorted(self.esc_tops)
+            for k, zz in enumerate(zs[4:-4:7]):
+                s_ = 1 if k % 2 == 0 else -1
+                for z in range(zz, zz + 3):
+                    top = self.esc_tops.get(z)
+                    if top is not None:
+                        ru.vaciar((EJE + s_ * 5, top + 1, z, EJE + s_ * 5, top + 2, z), uno)
+            zm = zs[len(zs) // 2]
+            for z in range(zm - 1, zm + 2):
+                top = self.esc_tops.get(z)
+                if top is not None:
+                    ru.vaciar((EJE - 5, top - 1, z, EJE - 3, top + 1, z), uno)
+            ru.escombros(EJE - 3.5, zm + 0.5, 1.8, 2.2, 1.6, lambda x, z: encima(x, z, SUELO))
+        # 7) el pretil caido en seis tramos mas (queda la cornisa)
+        for cara, z0, z1 in (("west", 8040, 8043), ("east", 8002, 8005), ("west", 7868, 7872), ("east", 7800, 7802),
+                             ("west", 7772, 7776), ("east", 7704, 7707)):
+            s_ = 1 if cara == "east" else -1
+            xa, xb = sorted((EJE + s_ * 3, EJE + s_ * 4))
+            ru.vaciar((xa, SUELO + 1, z0, xb, SUELO + 3, z1), uno)
+            ru.escombros(EJE + s_ * 7 + 0.5, (z0 + z1) / 2 + 0.5, 2.0, 2.5, 3.0, fondo, mar, agua=MAR)
+        # 8) casi todas las luces apagadas, los bordes rotos, las raices y la hiedra que cuelga de los bordes
+        quitadas, quedan = ru.apagar(0.18)
+        rotas = ru.bordes(0.6)
+        raices = ru.raices(0.15)
+        print("puente, hiedra que cuelga:", ru.hiedra_colgante(0.04))
+        print("puente, ruinas: quitados", int(ru.vaciado.sum()), "escombros", ru.n_escombros, "bordes rotos", rotas,
+              "luces apagadas", quitadas, "encendidas", quedan, "raices", raices)
+
     # ------------------------------------------------------------------------------------------- lo de debajo del suelo
     def enterrar(self):
         """Lo que queda por debajo del terreno (o en el agua) no se toca: el aire de ahi pasa a "#nada" (la tierra o el agua
@@ -897,7 +1023,7 @@ class Puente:
             for s, cara in ((1, "west"), (-1, "east")):
                 # las que cuelgan de los retallos
                 for (w, ytop) in ((PISO1[0], PISO1[2]), (PISO2[0], PISO2[2])):
-                    if rng.random() > 0.42:
+                    if rng.random() > (0.62 if RUINAS else 0.42):
                         continue
                     x = EJE + s * (w + 1)
                     zc = int(rng.integers(za, zb + 1))

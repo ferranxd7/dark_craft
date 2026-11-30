@@ -806,7 +806,26 @@ misma version con todo" (con lo de la build 53).
 - **Las olas** (`client/mapa/Olas`): en toda la costa, donde el mar toca tierra o piedra mas alta, rompe una ola cada
   pocos segundos (cada trozo con su fase): el borbollon de espuma (`rompiente`, particula nueva de `aire.py`), gotas,
   bruma contra los farallones y anillos en el agua.
-- **Las piezas**: ~2.300 en la familia (la catedral ~1.740, el puente ~550); cada una ~80 caras en el juego.
+- **Las ruinas (parte 10f, 30-11-2026; el formulario de 40 preguntas, 1 a 10)**: la prision, la muralla y el puente
+  abandonados, "medio en ruinas" y "todo igual de roto". `tools/estructuras/ruinas.py` (`Ruina`, sobre la obra ya hecha):
+  `vaciar` / `boquete` / `derrumbe` (mascaras ruidosas), `escombros` (lomas de sillares con losas y rampas encima hacia el
+  vecino mas alto: se sube andando; en el agua, anegadas), `rellenar` (un hoyo de escombros hasta una superficie), `apagar`
+  (casi todas las luces fuera), `bordes` (**piezas rotas**: los sillares al borde de lo quitado pasan a una talla desconchada
+  por la cara libre; seis dibujos por cara y piedra, que se repiten), `quitar_ranura` (la fuente sin el chorro),
+  `descabezar`, `raices` y `hiedra_colgante`. En `catedral.py` (`RUINAS`, `Catedral.ruinas`): cuatro agujeros en el tejado y
+  la boveda de la nave y el coro y tres en las naves laterales (escombros con pizarra y vigas debajo), la torre medio caida
+  (alta al oeste; la campana del este en el suelo del crucero), tres brechas en los muros, bancos fuera o rotos, cinco tramos
+  de muralla caidos y seis torres rotas, almenas sueltas, la fuente rota y seca (sin el chorro, la estatua sin cabeza),
+  cuatro estatuas caidas (tumbadas boca arriba), raices y hiedra que cuelga. En `puente.py` (`Puente.ruinas`): el vano 13
+  caido al mar con un paso de tablones (`madera_gris_losa` arriba) sobre dos vigas (`viga_gris`), la mitad del este del vano
+  18 caida, un hundimiento del tablero en el vano 5 lleno de escombros (se baja y se sube), cuatro tajos de dos (saltos), el
+  pretil caido en seis tramos mas, lo de arriba de la torre de puerta y de una torre de la puerta de los Prados roto, la
+  escalera de los Prados con el pretil a trozos y una esquina hundida, y las luces casi todas apagadas. **Las ruinas se hacen
+  despues de las dos obras** (`main`): asi las piezas nuevas (~100) van al final de la familia y las de antes no cambian de
+  numero (si cambiaran, las tallas de los mundos ya hechos se verian con otra pieza; se comprueba comparando las piezas).
+  Capturas `cliente_prision<NN>_ruina_*`. Para verlas en un mundo ya hecho hay que crear uno nuevo (las obras se ponen al
+  generar los chunks).
+- **Las piezas**: ~2.400 en la familia (la catedral ~1.740, el puente ~550, las ruinas ~100); cada una ~80 caras en el juego.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).
