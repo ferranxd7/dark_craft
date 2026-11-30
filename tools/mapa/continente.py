@@ -113,7 +113,7 @@ REGIONES = [
       luz="siempre anocheciendo, violeta", clima="calma, frío y luciérnagas", agua=0x2a2a4a,
       que="Un bosque donde nunca acaba de anochecer."),
     R("cienaga", "Ciénaga de Morvos", "Morvos Mire", [(7400, 6800, 1100), (9200, 4600, 400), (5600, 8600, 400)],
-      "cienaga", (56, 70), color=(108, 114, 78), bosque=0.06, arboles=(66, 76, 46), costa="marisma",
+      "cienaga", (56, 70), color=(108, 114, 78), bosque=0.025, arboles=(66, 76, 46), costa="marisma",
       luz="verdosa y clara", clima="bochorno, niebla baja y tormentas", agua=0x3a4a2a,
       que="Barro y charcos de agua quieta, juncos y algún ciprés suelto de raíces al aire."),
     R("brezales", "Brezales de los Túmulos", "Barrow Heaths", [(1800, 5400, 900), (3400, 7600, 400)],

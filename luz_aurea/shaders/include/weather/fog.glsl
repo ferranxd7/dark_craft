@@ -128,14 +128,15 @@ OverworldFogParameters get_fog_parameters(Weather weather) {
     params.mie_scattering_coeff = vec3(mie_albedo * mie);
     params.mie_extinction_coeff = vec3(mie);
 
-    // Luz Aurea: la tormenta de arena del Yermo de Ceniza (30-11-2026, "que no sea muy densa": una cuarta parte de la de
-    // Photon) y de ceniza parda (deja pasar algo mas el rojo: lo de detras, pardo)
+    // Luz Aurea: la tormenta de arena del Yermo de Ceniza (30-11-2026, "que no sea muy densa": algo menos de la quinta parte
+    // de la de Photon) y de ceniza gris parda, casi neutra (con la de Photon, que deja pasar mucho mas el rojo, y la luz roja
+    // del humo del Yermo, todo salia naranja: la build 50)
     {
         float velo_tormenta = velo_arena();
         if (velo_tormenta > 0.001) {
-            const float densidad = 0.05;
-            params.mie_scattering_coeff += velo_tormenta * densidad * 0.5;
-            params.mie_extinction_coeff += velo_tormenta * densidad * vec3(0.25, 0.29, 0.36);
+            const float densidad = 0.035;
+            params.mie_scattering_coeff += velo_tormenta * densidad * 0.42;
+            params.mie_extinction_coeff += velo_tormenta * densidad * vec3(0.30, 0.31, 0.33);
         }
     }
 

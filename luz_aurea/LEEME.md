@@ -97,6 +97,7 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   - **El cielo de los Prados y de la isla de Carcava, bastante mas oscuro** (solo ahi): lo pasa Dark Craft en `velo_datos_c.x`
     (`velo_oscuro_region`): el cielo un 40 % mas oscuro, las nubes un 38 % y la luz del sol y de la luna un 30 %.
   - **La tormenta de arena del Yermo de Ceniza** (no muy densa; entra poco a poco en unos 200 bloques y viene con rachas): lo
-    fuerte que es lo pasa Dark Craft en `velo_datos_c.y` (`velo_arena`); en `weather/fog.glsl` suma niebla de ceniza parda (la
-    cuarta parte de la tormenta de arena de Photon) y la niebla se apoya en el suelo bajo la camara (`velo_base_niebla`: el
-    polvo va a ras de las dunas, tambien en lo alto).
+    fuerte que es lo pasa Dark Craft en `velo_datos_c.y` (`velo_arena`); en `weather/fog.glsl` suma niebla de ceniza gris
+    parda, casi neutra (algo menos de la quinta parte de la tormenta de arena de Photon: con su color, mas la luz roja del
+    Yermo, salia todo naranja) y la niebla se apoya en el suelo bajo la camara (`velo_base_niebla`: el polvo va a ras de las
+    dunas, tambien en lo alto).

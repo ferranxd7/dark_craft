@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **30-11-2026, 17:10**.
+Última actualización: **30-11-2026, 18:10**.
 
 ---
 
@@ -42,31 +42,33 @@ Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado).
   que más pesa: Distant Horizons (distancia, calidad e hilos) y la distancia de vista y de simulación. Se pone una vez
   (o si cambia el ordenador); después se respeta lo que cambies. Publicándose en la build 49.
 
-**Ciénaga de Morvos**
-- ⬜ Charcos de agua de verdad, poco hondos y sueltos (pocos), en lugar de la lámina.
-- ⬜ Bastante más luz.
-- ⬜ Muy pocos árboles, sueltos.
-- ⬜ La niebla baja, menos espesa.
+**Ciénaga de Morvos** (hecho; probado en la build 50; publicándose)
+- 🔧 Charcos de agua de verdad, poco hondos y sueltos (pocos), en lugar de la lámina.
+- 🔧 Bastante más luz.
+- 🔧 Muy pocos árboles, sueltos.
+- 🔧 La niebla baja, menos espesa.
 
-**El mar**
-- ⬜ Niebla espesa siempre sobre el mar.
-- ⬜ Al fondo, niebla y el mar más oscuro, para que no se vea la línea del final.
+**El mar** (hecho; probado en la build 50; publicándose)
+- 🔧 Niebla espesa siempre sobre el mar.
+- 🔧 Al fondo, niebla y el mar más oscuro, para que no se vea la línea del final.
 
-**El cielo**
-- ⬜ Bastante más oscuro en los Prados de Velmora y en la isla de Cárcava (solo ahí).
+**El cielo** (hecho; probado en la build 50; publicándose)
+- 🔧 Bastante más oscuro en los Prados de Velmora y en la isla de Cárcava (solo ahí).
 
-**Árboles y tiempo**
-- ⬜ En las regiones con muchos árboles, bastantes menos (sin pasarse); en la nieve, el volcán y el desierto, igual.
-- ⬜ En la zona dorada, los mismos árboles pero un poco más altos.
-- ⬜ Una tormenta de arena suave en el desierto (el Yermo de Ceniza), que entra poco a poco en unos 200 bloques.
+**Árboles y tiempo** (hecho; probado en la build 50; publicándose)
+- 🔧 En las regiones con muchos árboles, bastantes menos (sin pasarse); en la nieve, el volcán y el desierto, igual.
+- 🔧 En la zona dorada, los mismos árboles pero un poco más altos.
+- 🔧 Una tormenta de arena suave en el desierto (el Yermo de Ceniza), que entra poco a poco en unos 200 bloques.
 
 **La isla de Cárcava y el puente**
-- ⬜ Quitar el terraplén de rampas del final del puente: una escalera de piedra ancha con rellanos.
-- ⬜ Quitar las farolas; en el puente, braseros de hierro sobre pedestales de piedra y velas en hornacinas de piedra.
-- ⬜ La fuente de la explanada: un pilón grande (3 x 3) con una estatua que echa agua.
+- 🔧 Quitar el terraplén de rampas del final del puente: una escalera de piedra ancha con rellanos.
+- 🔧 Quitar las farolas; en el puente, braseros de hierro sobre pedestales de piedra y velas en hornacinas de piedra.
+- 🔧 La fuente de la explanada: un pilón grande (3 x 3) con una estatua que echa agua.
 
 **Motor de dibujo propio**
-- ⬜ Embeddium propio del mod, con otro nombre y su logo, que también ponga solo los chunks de vista que van bien.
+- 🔧 Embeddium propio del mod, con otro nombre y su logo, que también ponga solo los chunks de vista que van bien.
+  Se llama **Saeta** (logo: un escudo de piedra con una saeta de oro); probado en la build 51 (el juego va bien con él);
+  publicándose. Los chunks que van bien con tu PC los pone el mod al arrancar (los ajustes automáticos).
 
 ---
 
@@ -155,3 +157,5 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 30-11-2026 | builds 44-48 (sin publicar) | La Prisión de Cárcava, su isla y el puente. |
 | 30-11-2026 | — | Esta hoja. Pedidos los cambios de arriba (20 preguntas). |
 | 30-11-2026 | build 49 | Parte 10b: el cierre de la ciénaga arreglado, el tope de 512 de la lejanía y los ajustes automáticos. |
+| 30-11-2026 | builds 50-52 (pruebas) | 10c (ciénaga, mar, cielo, árboles, arena), Saeta y la isla con la escalera, las luces y la fuente. |
+| 30-11-2026 | build 53 | Partes 10c y 10d: la ciénaga con charcos de agua de verdad y más clara, el mar que acaba en la niebla, el cielo de los Prados más oscuro, menos árboles, la tormenta de arena del Yermo y Saeta (el Embeddium propio). |

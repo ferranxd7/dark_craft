@@ -592,8 +592,8 @@ public final class Vegetacion {
             if (!charca && (!L.aire(x, y, z) || !L.aire(x, y + 1, z))) continue;
             arbol(L, r, c, x, y, z);
         }
-        // las setas gigantes de la cienaga (y alguna en Vael; en la cienaga, de 0,12 a 0,05 en la parte 10c: muy pocos arboles)
-        if ((idC.equals("cienaga") || idC.equals("vael")) && r.nextDouble() < 0.05) {
+        // las setas gigantes de la cienaga (y alguna en Vael; en la cienaga, de 0,12 a 0,02 en la parte 10c: muy pocos arboles)
+        if ((idC.equals("cienaga") || idC.equals("vael")) && r.nextDouble() < (idC.equals("cienaga") ? 0.02 : 0.05)) {
             int lx = 3 + r.nextInt(10), lz = 3 + r.nextInt(10);
             Terreno.Columna c = cols[lx + 16 * lz];
             if (sirve(c, 0.5)) seta(L, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 6 + r.nextInt(9));
