@@ -149,6 +149,10 @@ uniform vec4 entityColor;
 #endif
 
 #include "/include/fog/simple_fog.glsl"
+#if defined WORLD_OVERWORLD
+// Luz Aurea: la niebla del mar de lejos y el horizonte mas oscuro sobre el mar
+#include "/include/velo/cielos.glsl"
+#endif
 #include "/include/lighting/diffuse_lighting.glsl"
 #include "/include/lighting/shadows/pcss.glsl"
 #include "/include/lighting/specular_lighting.glsl"
@@ -299,4 +303,8 @@ void main() {
     fragment_color.rgb = fragment_color.rgb * fog.a + fog.rgb;
 
     fragment_color.a *= border_fog(scene_pos, world_dir);
+#if defined WORLD_OVERWORLD
+    // Luz Aurea: la niebla del mar de lejos (el agua de la lejania se pierde en lo de detras, ya con su niebla)
+    fragment_color.a *= velo_niebla_mar_lejos(scene_pos, world_pos.y);
+#endif
 }

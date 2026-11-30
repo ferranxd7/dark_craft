@@ -97,7 +97,7 @@ OverworldFogParameters get_fog_parameters(Weather weather) {
         + AIR_FOG_MIE_DENSITY_BLUE_HOUR * blue_hour;
 
     // Luz Aurea: la niebla de los valles es de la manana (por la tarde y de noche, poca) y la cienaga tiene la suya,
-    // baja y espesa, todo el dia
+    // baja, todo el dia (30-11-2026: "menos espesa", de 0,011 a 0,005)
     float velo_peso = velo_cuanto();
     // (en la tormenta violeta siempre es por la manana: ahi, la niebla de la manana mas floja)
     vec4 velo_a, velo_b;
@@ -107,7 +107,9 @@ OverworldFogParameters get_fog_parameters(Weather weather) {
             + AIR_FOG_MIE_DENSITY_NOON * (time_noon + 0.6 * time_sunset + time_midnight)
             + 0.15 * AIR_FOG_MIE_DENSITY_BLUE_HOUR * blue_hour,
         velo_peso);
-    mie += 0.011 * velo_niebla_cienaga();
+    mie += 0.005 * velo_niebla_cienaga();
+    // y la del mar (30-11-2026: "niebla espesa siempre sobre el mar"): baja, sobre el agua
+    mie += 0.004 * velo_mar();
 
     // Weather influence
     // (Luz Aurea: con el cielo cubierto de la tormenta violeta, la niebla de la humedad mucho mas floja: si no, todo blanco)
@@ -125,6 +127,17 @@ OverworldFogParameters get_fog_parameters(Weather weather) {
     mie_albedo *= 1.0 - 0.35 * velo_cubierto();
     params.mie_scattering_coeff = vec3(mie_albedo * mie);
     params.mie_extinction_coeff = vec3(mie);
+
+    // Luz Aurea: la tormenta de arena del Yermo de Ceniza (30-11-2026, "que no sea muy densa": una cuarta parte de la de
+    // Photon) y de ceniza parda (deja pasar algo mas el rojo: lo de detras, pardo)
+    {
+        float velo_tormenta = velo_arena();
+        if (velo_tormenta > 0.001) {
+            const float densidad = 0.05;
+            params.mie_scattering_coeff += velo_tormenta * densidad * 0.5;
+            params.mie_extinction_coeff += velo_tormenta * densidad * vec3(0.25, 0.29, 0.36);
+        }
+    }
 
 #ifdef DESERT_SANDSTORM
     const float desert_sandstorm_density = 0.2;

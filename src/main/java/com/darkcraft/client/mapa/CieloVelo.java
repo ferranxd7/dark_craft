@@ -18,7 +18,8 @@ import java.util.Map;
  * Lo que Dark Craft le cuenta a Velo (el motor de shaders del mod, parte 9l) para Luz Áurea, el shader del mod: los pesos de
  * los estilos de cielo alrededor de la camara (cada region el suyo, como en Elden Ring; se mezclan a unos 200 bloques y
  * cambian despacio) y unos datos del sitio (la altura del fondo del valle y la del suelo, para la niebla de los valles; si se
- * esta en las Simas). Los escribe en {@code net.irisshaders.iris.velo.Velo} por reflexion: sin Velo (con otro Oculus o sin
+ * esta en las Simas; lo oscuro del cielo de los Prados y de la isla de Carcava, en {@code velo_datos_c.x}; la tormenta de
+ * arena del Yermo, en {@code velo_datos_c.y}). Los escribe en {@code net.irisshaders.iris.velo.Velo} por reflexion: sin Velo (con otro Oculus o sin
  * shaders) no hace nada.
  *
  * <p>Los estilos (los mismos numeros en Luz Áurea, {@code include/velo/cielos.glsl}): 0 tormenta violeta con luz dorada
@@ -67,6 +68,8 @@ public final class CieloVelo {
     private static java.lang.reflect.Field activo;
     private static boolean buscado, empezado;
     private static final float[] objetivo = new float[8], ahora = new float[8];
+    /** Lo oscuro del cielo de los Prados y de la isla de Carcava (30-11-2026: "bastante mas oscuro, solo ahi"), de 0 a 1. */
+    private static float oscuro, oscuroObjetivo;
     private static float valle, suelo, valleObjetivo, sueloObjetivo;
     private static long ultimaMuestra = Long.MIN_VALUE;
 
@@ -124,6 +127,11 @@ public final class CieloVelo {
             // lo cubierto que esta el cielo (la tormenta violeta y el mar): se lo pasa ya hecho a Luz Aurea (velo_datos_b.w)
             // para que el shader no tenga que mezclar los ocho estilos en cada pixel de la niebla y de las nubes
             datos[7] = Math.min(1F, cielo[TORMENTA] + cielo[MAR]);
+            // el cielo mas oscuro de los Prados y de la isla de Carcava (velo_datos_c.x)
+            oscuro += (oscuroObjetivo - oscuro) * k;
+            datos[8] = oscuro;
+            // la tormenta de arena del Yermo (velo_datos_c.y)
+            datos[9] = TormentaArena.fuerza();
             Relampagos.tick(mc, nivel, cam, cielo[TORMENTA] + cielo[MAR], datos);
             activo.setBoolean(null, true);
         } catch (Throwable t) {
@@ -142,6 +150,7 @@ public final class CieloVelo {
         ultimaMuestra = t;
         java.util.Arrays.fill(objetivo, 0);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        float osc = 0;
         for (int i = -1; i < 8; i++) {
             double x = cam.x, z = cam.z;
             if (i >= 0) {
@@ -149,8 +158,12 @@ public final class CieloVelo {
                 z += Math.sin(i * Math.PI / 4) * 100;
             }
             p.set(x, Math.min(cam.y, 300), z);
-            objetivo[estilo(AireRegiones.regionEn(nivel, p))] += i < 0 ? 2 : 1;
+            String region = AireRegiones.regionEn(nivel, p);
+            int peso = i < 0 ? 2 : 1;
+            objetivo[estilo(region)] += peso;
+            osc += peso * Math.max("prados".equals(region) ? 1F : 0F, isla(x, z));
         }
+        oscuroObjetivo = osc / 10F;
         Terreno T = Terreno.get();
         double bajo = T.altura(cam.x, cam.z);
         sueloObjetivo = (float) bajo;
@@ -166,12 +179,24 @@ public final class CieloVelo {
         }
     }
 
+    /**
+     * Si (x, z) es de la isla de Carcava o de su puente (1 a menos de 450 bloques de la linea de la isla a la puerta de los
+     * Prados; a 650, nada): ahi el cielo es el oscuro de los Prados aunque el bioma sea el mar.
+     */
+    public static float isla(double x, double z) {
+        double dz = Math.max(7650, Math.min(8320, z)) - z, dx = x - (-8250);
+        double d = Math.sqrt(dx * dx + dz * dz);
+        return d <= 450 ? 1F : d >= 650 ? 0F : (float) ((650 - d) / 200);
+    }
+
     /** Para la prueba: los pesos de ahora y los datos. */
     public static String estado() {
         if (!velo()) return "sin Velo";
         StringBuilder sb = new StringBuilder("estilos");
         for (int i = 0; i < 8; i++) sb.append(String.format(java.util.Locale.ROOT, " %.2f", cielo[i]));
-        return sb.append(String.format(java.util.Locale.ROOT, "; valle %.0f, suelo %.0f, simas %.0f; ", datos[0], datos[1], datos[2]))
+        return sb.append(String.format(java.util.Locale.ROOT, "; valle %.0f, suelo %.0f, simas %.0f, oscuro %.2f; ", datos[0], datos[1],
+                        datos[2], datos[8]))
+                .append(String.format(java.util.Locale.ROOT, "arena %.2f; ", datos[9]))
                 .append(Relampagos.estado()).toString();
     }
 }

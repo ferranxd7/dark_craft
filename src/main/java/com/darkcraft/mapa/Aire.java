@@ -23,7 +23,7 @@ public final class Aire {
     private Aire() {}
 
     public static final String[] NOMBRES = {"hoja_aurea", "hoja_otono", "ceniza", "brasa", "espora", "luciernaga",
-            "luciernaga_violeta", "fatuo", "polvo_diamante", "copo", "bruma", "espuma", "anillo", "niebla_baja"};
+            "luciernaga_violeta", "fatuo", "polvo_diamante", "copo", "bruma", "espuma", "anillo", "niebla_baja", "arena"};
 
     private static final DeferredRegister<ParticleType<?>> PARTICULAS =
             DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, DarkCraftMod.MODID);

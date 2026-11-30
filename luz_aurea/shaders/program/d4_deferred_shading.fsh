@@ -159,6 +159,10 @@ const bool colortex11MipmapEnabled = true;
 #endif
 
 #include "/include/fog/simple_fog.glsl"
+#if defined WORLD_OVERWORLD
+// Luz Aurea: la niebla del mar de lejos y el horizonte mas oscuro sobre el mar
+#include "/include/velo/cielos.glsl"
+#endif
 #include "/include/lighting/diffuse_lighting.glsl"
 #include "/include/lighting/shadows/common.glsl"
 #include "/include/lighting/shadows/pcss.glsl"
@@ -290,6 +294,8 @@ void main() {
             clouds_and_aurora,
             clouds_apparent_distance
         );
+        // Luz Aurea: sobre el mar, el cielo mas oscuro junto al horizonte y por debajo (como la niebla del fondo del mar)
+        fragment_color *= velo_oscuro_horizonte(direction_world);
 #else
         fragment_color = draw_sky(direction_world);
 #endif
@@ -643,6 +649,11 @@ void main() {
 #endif
 
         float border_fog = border_fog(position_scene, direction_world);
+#if defined WORLD_OVERWORLD
+        // Luz Aurea: la niebla del mar de lejos (lo bajo se pierde de 1 a 2,5 km) y, sobre el mar, mas oscura hacia el fondo
+        border_fog *= velo_niebla_mar_lejos(position_scene, position_world.y);
+        border_fog_color *= velo_oscuro_horizonte(direction_world);
+#endif
         fragment_color = mix(border_fog_color, fragment_color, border_fog);
 #endif
 

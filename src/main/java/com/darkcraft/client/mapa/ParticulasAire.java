@@ -41,6 +41,62 @@ public final class ParticulasAire {
         e.registerSpriteSet(Aire.tipo("espuma"), s -> (t, l, x, y, z, dx, dy, dz) -> new Espuma(l, x, y, z, dx, dy, dz, s));
         e.registerSpriteSet(Aire.tipo("anillo"), s -> (t, l, x, y, z, dx, dy, dz) -> new Anillo(l, x, y, z, dx, s));
         e.registerSpriteSet(Aire.tipo("niebla_baja"), s -> (t, l, x, y, z, dx, dy, dz) -> new NieblaBaja(l, x, y, z, dx, dz, s));
+        e.registerSpriteSet(Aire.tipo("arena"), s -> (t, l, x, y, z, dx, dy, dz) -> new Arena(l, x, y, z, s));
+    }
+
+    /**
+     * La tormenta de arena del Yermo de Ceniza (30-11-2026, la pone {@link TormentaArena}): granos que vuelan deprisa con el
+     * viento a ras de suelo (rayitas) y, una de cada cinco, una racha de polvo grande y muy transparente que pasa mas despacio.
+     * Del color de la ceniza parda del Yermo.
+     */
+    static final class Arena extends TextureSheetParticle {
+        private final boolean racha;
+        private final float maxAlfa;
+        private final double rapidez;
+
+        Arena(ClientLevel l, double x, double y, double z, SpriteSet s) {
+            super(l, x, y, z);
+            racha = random.nextFloat() < 0.2F;
+            hasPhysics = false;
+            gravity = 0;
+            friction = 1;
+            if (racha) {
+                lifetime = 70 + random.nextInt(70);
+                quadSize = 1.4F + random.nextFloat() * 1.8F;
+                maxAlfa = 0.05F + random.nextFloat() * 0.06F;
+                rapidez = 0.16 + random.nextDouble() * 0.08;
+                setSprite(s.get(3, 3));
+            } else {
+                lifetime = 24 + random.nextInt(30);
+                quadSize = 0.07F + random.nextFloat() * 0.09F;
+                maxAlfa = 0.35F + random.nextFloat() * 0.35F;
+                rapidez = 0.38 + random.nextDouble() * 0.22;
+                setSprite(s.get(random.nextInt(3), 3));
+            }
+            float g = 0.88F + random.nextFloat() * 0.12F;
+            rCol = 0.70F * g;
+            gCol = 0.65F * g;
+            bCol = 0.57F * g;
+            xd = AireRegiones.vientoX() * rapidez;
+            zd = AireRegiones.vientoZ() * rapidez;
+            yd = (random.nextDouble() - 0.35) * 0.02;
+            alpha = 0;
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            // con el viento (las rachas suben y bajan un poco)
+            xd = xd * 0.9 + AireRegiones.vientoX() * rapidez * 0.1;
+            zd = zd * 0.9 + AireRegiones.vientoZ() * rapidez * 0.1;
+            yd = yd * 0.9 + (random.nextDouble() - 0.5) * (racha ? 0.004 : 0.01);
+            alpha = maxAlfa * Math.min(1, age / 6.0F) * Math.min(1, (lifetime - age) / 12.0F);
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
     }
 
     /**
@@ -130,7 +186,7 @@ public final class ParticulasAire {
             friction = 1;
             lifetime = 320 + random.nextInt(300);
             quadSize = 2.6F + random.nextFloat() * 2.4F;
-            maxAlfa = 0.07F + random.nextFloat() * 0.06F;
+            maxAlfa = 0.05F + random.nextFloat() * 0.05F;
             alpha = 0;
             xd = dx;
             yd = 0;

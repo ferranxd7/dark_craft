@@ -39,12 +39,26 @@ uniform vec4 velo_cielo_a;
 uniform vec4 velo_cielo_b;
 uniform vec4 velo_datos_a; // x: el fondo del valle, y: el suelo bajo la camara, z: en las Simas, w: el relampago
 uniform vec4 velo_datos_b; // xyz: hacia donde esta el relampago
+uniform vec4 velo_datos_c; // x: lo oscuro del cielo de los Prados y de la isla de Carcava (0-1), y: la tormenta de arena del Yermo
 #endif
 
-// La altura en la que se apoya la niebla: el fondo del valle de alrededor (Velo, velo_datos_a.x); sin Velo, el mar
+// La tormenta de arena del Yermo de Ceniza (30-11-2026: "no muy densa"; entra poco a poco en unos 200 bloques y viene con
+// rachas): lo fuerte que es alrededor de la camara, de 0 a 1 (lo pasa Dark Craft en velo_datos_c.y)
+float velo_arena() {
+#ifdef VELO
+    if (velo_activo != 0) return clamp01(velo_datos_c.y);
+#endif
+    return 0.0;
+}
+
+// La altura en la que se apoya la niebla: el fondo del valle de alrededor (Velo, velo_datos_a.x); sin Velo, el mar. Con la
+// tormenta de arena, el suelo bajo la camara (velo_datos_a.y): el polvo va a ras de las dunas, tambien en lo alto
 float velo_base_niebla() {
 #ifdef VELO
-    if (velo_activo != 0) return max(velo_datos_a.x, float(SEA_LEVEL));
+    if (velo_activo != 0) {
+        float base = max(velo_datos_a.x, float(SEA_LEVEL));
+        return mix(base, max(base, velo_datos_a.y - 6.0), velo_arena());
+    }
 #endif
     return float(SEA_LEVEL);
 }
@@ -60,6 +74,15 @@ void velo_pesos(out vec4 a, out vec4 b) {
 #endif
     a = vec4(0.0);
     b = vec4(0.0);
+}
+
+// Lo oscuro del cielo de los Prados de Velmora y de la isla de Carcava (30-11-2026, el formulario: "bastante mas oscuro,
+// solo en los Prados y en la isla"): lo pasa Dark Craft ya mezclado alrededor de la camara (velo_datos_c.x)
+float velo_oscuro_region() {
+#ifdef VELO
+    if (velo_activo != 0) return clamp01(velo_datos_c.x);
+#endif
+    return 0.0;
 }
 
 float velo_cuanto() {
@@ -252,22 +275,23 @@ Estilo velo_estilo(int i) {
         e.cubierto = 0.0;
         e.tiempo = vec3(0.95, 1.00, 0.55);
     } else if (i == 6) {
-        // verde turbio: la cienaga, cielo bajo y verdoso
-        e.cenit = vec3(0.36, 0.42, 0.30);
-        e.horizonte = vec3(0.62, 0.68, 0.50);
-        e.halo = vec3(0.90, 0.92, 0.62);
-        e.cenit_noche = vec3(0.05, 0.08, 0.05);
-        e.horizonte_noche = vec3(0.12, 0.17, 0.10);
-        e.sol = vec3(0.82, 0.95, 0.62);
-        e.luna = vec3(0.80, 1.00, 0.80);
-        e.brillo_sol = 0.62;
-        e.brillo_luna = 1.3;
+        // verde turbio: la cienaga, cielo bajo y verdoso (30-11-2026, el formulario de la cienaga: "bastante mas clara": el
+        // sol con toda su luz y menos verde, el cielo mas claro y la noche algo menos oscura)
+        e.cenit = vec3(0.46, 0.53, 0.42);
+        e.horizonte = vec3(0.72, 0.77, 0.62);
+        e.halo = vec3(0.94, 0.94, 0.72);
+        e.cenit_noche = vec3(0.07, 0.10, 0.08);
+        e.horizonte_noche = vec3(0.15, 0.20, 0.14);
+        e.sol = vec3(0.95, 1.00, 0.86);
+        e.luna = vec3(0.86, 1.00, 0.88);
+        e.brillo_sol = 1.0;
+        e.brillo_luna = 1.6;
         e.noche = 0.0;
         e.ocaso = 0.0;
         e.estrellas = 0.0;
-        e.fuerza = 0.9;
-        e.brillo_dia = 0.85;
-        e.brillo_noche = 1.4;
+        e.fuerza = 0.85;
+        e.brillo_dia = 1.0;
+        e.brillo_noche = 1.6;
         e.halo_fuerza = 0.35;
         e.nubes = 0.0;
         e.estrellas_dia = 0.0;
@@ -369,12 +393,12 @@ Estilo velo_estilo_actual() {
 // La luz del sol y de la luna de la region (multiplican la de Photon)
 vec3 velo_tinte_sol() {
     Estilo e = velo_estilo_actual();
-    return e.sol * e.brillo_sol;
+    return e.sol * e.brillo_sol * (1.0 - 0.3 * velo_oscuro_region());
 }
 
 vec3 velo_tinte_luna() {
     Estilo e = velo_estilo_actual();
-    return e.luna * e.brillo_luna;
+    return e.luna * e.brillo_luna * (1.0 - 0.3 * velo_oscuro_region());
 }
 
 // Cuanto se ven las estrellas aunque sea de dia (noche azul, Vael...)
@@ -423,8 +447,8 @@ vec3 velo_cielo(vec3 atmosfera, vec3 ray_dir, vec3 sun_dir) {
     // con el cielo cubierto, parejo (sin la franja clara del horizonte bajo las nubes)
     contraste = mix(contraste, 0.8, clamp01(e.cubierto));
 
-    // lo claro que es: el de Photon; de noche, algo mas (cada region mantiene su color)
-    float claro = L * mix(e.brillo_noche, e.brillo_dia, dia) * contraste;
+    // lo claro que es: el de Photon; de noche, algo mas (cada region mantiene su color); en los Prados y la isla, mas oscuro
+    float claro = L * mix(e.brillo_noche, e.brillo_dia, dia) * contraste * (1.0 - 0.4 * velo_oscuro_region());
 
     // siempre de noche: el dia se apaga hasta parecer de noche (con su azul)
     float noche_dia = e.noche * dia;
@@ -525,6 +549,8 @@ vec3 velo_nubes(vec3 nubes, float t, vec3 ray_dir, vec3 sun_dir, vec3 atmosfera)
     color = mix(color, frio, 0.7);
 #endif
     float oscuro = (e.nubes_oscuro / max(w, 1e-3)) * (1.0 + 0.35 * cerca_sol);
+    // en los Prados y la isla de Carcava, las nubes bastante mas oscuras (y con ellas la luz que dan al suelo)
+    oscuro *= 1.0 - 0.38 * velo_oscuro_region();
 #if defined PROGRAM_DEFERRED0
     oscuro *= 1.5; // con todo cubierto, casi toda la luz del suelo es la de las nubes: algo mas clara que como se ven
 #endif
@@ -586,7 +612,37 @@ float velo_claro_luna(vec3 ray_dir) {
     return w * 0.88 * (1.0 - smoothstep(1.5 + 1.3 * n, 4.0 + 2.2 * n, r));
 }
 
-// La niebla baja y espesa de la cienaga (todo el dia): lo que se suma a la densidad de la niebla de Mie
+// Cuanto mar hay alrededor de la camara (el peso del estilo 7)
+float velo_mar() {
+    vec4 a, b;
+    velo_pesos(a, b);
+    return b.w;
+}
+
+// El mar mas oscuro hacia el fondo (30-11-2026, el formulario del mar: "al fondo, niebla y el mar mas oscuro, para que no se
+// vea la linea del final"): lo que se oscurece el cielo junto al horizonte y por debajo, y con la misma cuenta la niebla del
+// fondo (la del borde de lo que se ve): asi el mar que se pierde en la niebla y el cielo de detras casan, sin raya
+float velo_oscuro_horizonte(vec3 dir) {
+    return 1.0 - 0.3 * velo_mar() * (1.0 - smoothstep(-0.01, 0.05, dir.y));
+}
+
+// La niebla del mar de lejos: lo bajo (el agua, el fondo del mar, las playas: hasta unos 10 bloques por encima del mar) se
+// pierde en la niebla de 1 a 2,5 km (lo que deja ver, de 1 a 0); asi el mar acaba en la niebla y no en una raya (el final de
+// la lejania o del mundo). Lo alto (las islas, los acantilados, el arbol) sale por encima. scene_pos: respecto de la camara;
+// y: la altura en el mundo
+float velo_niebla_mar_lejos(vec3 scene_pos, float y) {
+#ifdef VELO
+    if (velo_activo == 0) return 1.0;
+    float bajo = 1.0 - smoothstep(SEA_LEVEL + 1.0, SEA_LEVEL + 12.0, y);
+    if (bajo < 0.001) return 1.0;
+    float k = max0(length(scene_pos.xz) - 150.0) / 850.0;
+    return mix(1.0, exp2(-k * k), bajo);
+#else
+    return 1.0;
+#endif
+}
+
+// La niebla baja de la cienaga (todo el dia): lo que se suma a la densidad de la niebla de Mie
 float velo_niebla_cienaga() {
     vec4 a, b;
     velo_pesos(a, b);

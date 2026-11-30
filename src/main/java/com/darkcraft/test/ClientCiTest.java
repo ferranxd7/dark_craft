@@ -534,6 +534,10 @@ public final class ClientCiTest {
             new VistaL("prados_lluvia_relampago", -6500, 6300, 30, -4000, 6300, -12f, 6000),
             new VistaL("isla_prision", -8250, 8250, 30, -7820, 7920, -6f, 6000),
             new VistaL("mar_puente", -8060, 8105, 82, -7820, 7920, -4f, 18000),
+            // 30-11-2026: la tormenta de arena del Yermo y el mar que acaba en la niebla (desde la isla, hacia el sur: el final
+            // del mundo esta a 3,7 km)
+            new VistaL("yermo_arena", -9400, -7800, 2, -8400, -7800, 2f, 5000),
+            new VistaL("mar_horizonte", -8250, 8450, 70, -8250, 12000, 3f, 6000),
     };
 
     /** Lleva al jugador (invisible y volando) a un sitio, mirando hacia (mx, mz) y bajando la vista {@code abajo}. */
@@ -626,52 +630,52 @@ public final class ClientCiTest {
             new VistaK("hondaraiz_dentro", 250, 9450, 0.2, 400, 9650, -4f, 5000, false, false),
             new VistaK("vael_dentro", 3700, -1500, 0.2, 3900, -1300, -4f, 5000, false, false),
             new VistaK("cienaga_shader", 0, 0, 0.6, 0, 0, 10f, 5000, false, true),
+            // la tormenta de arena del Yermo de Ceniza (30-11-2026): sin shaders y con el shader
+            new VistaK("yermo_arena", -9400, -7800, 2, -8400, -7800, 2f, 5000, false, false),
+            new VistaK("yermo_arena_shader", -9400, -7800, 2, -8400, -7800, 2f, 5000, false, true),
     };
 
     private static double[] laguna;
 
     /**
-     * Una laguna de la cienaga (parte 9k) para mirarla: el sitio cerca de (x0, z0) con mas suelo encharcado y sin arboles
-     * alrededor (los claros de {@link com.darkcraft.mapa.Terreno#claro}), y hacia donde se ve mas lejos sin salir de ella.
-     * Devuelve {x, z, mx, mz} (desde donde y hacia donde mirar).
+     * Un sitio de la cienaga para mirar los charcos (parte 10c; en la 9k era una laguna de suelo encharcado): cerca de (x0, z0),
+     * el cuadro de 48 x 48 con mas charcos; la camara en su borde sur, mirando al norte a traves de ellos. Devuelve
+     * {x, z, mx, mz} (desde donde y hacia donde mirar).
      */
     static double[] laguna(double x0, double z0) {
         if (laguna != null) return laguna;
         com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
-        double mejor = -1, bx = x0, bz = z0;
-        for (int dx = -240; dx <= 240; dx += 12)
-            for (int dz = -240; dz <= 240; dz += 12) {
-                double x = x0 + dx, z = z0 + dz;
-                int bien = 0, mal = 0;
-                for (int a = 0; a < 25 && mal == 0; a++)
-                    for (double rr = a == 24 ? 0 : 7; rr <= (a == 24 ? 0 : 28) && mal == 0; rr += 7) {
-                        double px = x + Math.cos(a * Math.PI / 12) * rr, pz = z + Math.sin(a * Math.PI / 12) * rr;
-                        com.darkcraft.mapa.Terreno.Columna c = T.columna((int) Math.floor(px), (int) Math.floor(pz));
-                        if (!com.darkcraft.mapa.DatosContinente.REGIONES[c.region].id().equals("cienaga")
-                                || !com.darkcraft.mapa.Terreno.claro(px, pz, c.region)) mal++;
-                        else if (com.darkcraft.mapa.Terreno.encharcado(c.arriba)) bien++;
-                    }
-                double nota = mal > 0 ? -1 : bien - Math.hypot(dx, dz) * 0.01;
-                if (nota > mejor) { mejor = nota; bx = x; bz = z; }
+        int chunks = 30, lado = chunks * 16;
+        int cx0 = Math.floorDiv((int) x0 - lado / 2, 16), cz0 = Math.floorDiv((int) z0 - lado / 2, 16);
+        boolean[] hay = new boolean[lado * lado];
+        com.darkcraft.mapa.Terreno.Columna[] buf = new com.darkcraft.mapa.Terreno.Columna[256];
+        for (int cz = 0; cz < chunks; cz++)
+            for (int cx = 0; cx < chunks; cx++) {
+                java.util.Arrays.fill(buf, null);
+                T.chunk(cx0 + cx, cz0 + cz, buf);
+                for (int k = 0; k < 256; k++) hay[(cz * 16 + (k >> 4)) * lado + cx * 16 + (k & 15)] = buf[k].charco;
             }
-        // hacia donde: la direccion en la que la laguna llega mas lejos
-        double largo = -1, ang = 0;
-        for (int a = 0; a < 24; a++) {
-            double ca = Math.cos(a * Math.PI / 12), sa = Math.sin(a * Math.PI / 12);
-            double d = 0;
-            while (d < 90) {
-                double px = bx + ca * (d + 2), pz = bz + sa * (d + 2);
-                com.darkcraft.mapa.Terreno.Columna c = T.columna((int) Math.floor(px), (int) Math.floor(pz));
-                if (!com.darkcraft.mapa.Terreno.claro(px, pz, c.region)) break;
-                d += 2;
+        // lo que suma cada cuadro de 48 x 48 (con la tabla de sumas)
+        int[] S = new int[(lado + 1) * (lado + 1)];
+        for (int z = 0; z < lado; z++)
+            for (int x = 0; x < lado; x++)
+                S[(z + 1) * (lado + 1) + x + 1] = (hay[z * lado + x] ? 1 : 0) + S[z * (lado + 1) + x + 1] + S[(z + 1) * (lado + 1) + x]
+                        - S[z * (lado + 1) + x];
+        int w = 48, mejor = -1, bx = 0, bz = 0;
+        for (int z = 0; z + w <= lado; z += 4)
+            for (int x = 0; x + w <= lado; x += 4) {
+                int n = S[(z + w) * (lado + 1) + x + w] - S[z * (lado + 1) + x + w] - S[(z + w) * (lado + 1) + x] + S[z * (lado + 1) + x];
+                if (n > mejor) {
+                    mejor = n;
+                    bx = x;
+                    bz = z;
+                }
             }
-            if (d > largo) { largo = d; ang = a * Math.PI / 12; }
-        }
-        // la camara, un poco hacia atras de la laguna, mirando a lo largo de ella
-        double x = bx - Math.cos(ang) * 8, z = bz - Math.sin(ang) * 8;
-        laguna = new double[]{x, z, x + Math.cos(ang) * 200, z + Math.sin(ang) * 200};
-        log("  cienaga 9k: la laguna en " + (int) bx + "," + (int) bz + " (nota " + (int) mejor + ", se ve hasta " + (int) largo
-                + " bloques hacia " + (int) Math.toDegrees(ang) + " grados)");
+        double ox = cx0 * 16, oz = cz0 * 16;
+        double x = ox + bx + w / 2.0, z = oz + bz + w + 2;
+        laguna = new double[]{x, z, x, z - 200};
+        log("  cienaga 10c: los charcos en " + (int) (ox + bx) + "," + (int) (oz + bz) + " (" + mejor + " columnas de charco en "
+                + w + " x " + w + ")");
         return laguna;
     }
 
@@ -710,7 +714,8 @@ public final class ClientCiTest {
             }));
             int espera = v.shader() ? 700 : 450;
             atTicks(t + espera, "captura: " + v.nombre(), m -> {
-                log("  cienaga 9k: " + com.darkcraft.client.mapa.Charcos.estado() + "; " + memoria(m));
+                log("  cienaga 9k: " + com.darkcraft.client.mapa.Charcos.estado() + "; "
+                        + com.darkcraft.client.mapa.TormentaArena.estado() + "; " + memoria(m));
                 shot(m, String.format(java.util.Locale.ROOT, "cliente_cienaga%02d_%s", n, v.nombre()));
             });
             t += espera + 10;

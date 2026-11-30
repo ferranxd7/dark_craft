@@ -253,10 +253,14 @@ public final class Tiempo {
 
     // ------------------------------------------------------------------ la niebla y la luz de cada region
 
-    /** Lo espesa que es la niebla de cada region (1 la del juego; 0,45: hasta casi la mitad de lo que se ve). */
+    /** Lo espesa que es la niebla de cada region (1 la del juego; 0,5: hasta la mitad de lo que se ve; la cienaga, de 0,45 a
+     *  0,7 el 30-11-2026: "menos espesa"). */
     private static float nieblaDe(String r) {
         return switch (r) {
-            case "cienaga" -> 0.45F;
+            case "cienaga" -> 0.7F;
+            // el mar (30-11-2026: "niebla espesa siempre sobre el mar"; con la lejania de DH, NieblaDH la pasa a la suya: asi
+            // el mar acaba en la niebla y no en la raya del final)
+            case "mar" -> 0.6F;
             case "brezales" -> 0.62F;
             case "hondaraiz" -> 0.72F;
             case "vael" -> 0.8F;
@@ -271,7 +275,7 @@ public final class Tiempo {
             case "vael" -> new float[]{0.80F, 0.72F, 1.0F, 0};
             case "paramo" -> new float[]{1.06F, 0.84F, 0.78F, 0};
             case "fragua" -> new float[]{1.06F, 0.86F, 0.74F, 0};
-            case "cienaga" -> new float[]{0.92F, 1.0F, 0.84F, 0};
+            case "cienaga" -> new float[]{0.98F, 1.0F, 0.93F, 0};
             case "hondaraiz" -> new float[]{0.93F, 1.0F, 0.9F, 0};
             case "escarcha", "cumbres", "dientes" -> new float[]{0.92F, 0.98F, 1.08F, 0};
             case "corazon" -> new float[]{1.05F, 1.0F, 0.86F, 1};
@@ -302,9 +306,14 @@ public final class Tiempo {
         float lluvia = nivel.getRainLevel(1.0F);
         boolean tormenta = nivel.getThunderLevel(1.0F) > 0.5F;
         Tipo t = lluvia > 0 ? tipo(reg, h.value().getPrecipitationAt(p), tormenta) : null;
-        nieblaObjetivo = nieblaDe(reg) * (t == null ? 1 : Mth.lerp(lluvia, 1, t.niebla));
+        nieblaObjetivo = nieblaDe(reg) * (t == null ? 1 : Mth.lerp(lluvia, 1, t.niebla))
+                // la tormenta de arena del Yermo (30-11-2026): la niebla algo mas espesa ("que no sea muy densa")
+                * (1 - 0.35F * TormentaArena.fuerza());
         float[] l = luzDe(reg);
         System.arraycopy(l, 0, tinteObjetivo, 0, 4);
+        // los Prados y la isla de Carcava, con el cielo bastante mas oscuro (30-11-2026): sin shaders, la luz del cielo tambien
+        float osc = Math.max("prados".equals(reg) ? 1F : 0F, CieloVelo.isla(cam.x, cam.z));
+        for (int k = 0; k < 3; k++) tinteObjetivo[k] *= 1 - 0.2F * osc;
         if (!empezado) {
             niebla = nieblaObjetivo;
             System.arraycopy(tinteObjetivo, 0, tinte, 0, 4);

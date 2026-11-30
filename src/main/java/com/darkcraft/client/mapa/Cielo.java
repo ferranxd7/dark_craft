@@ -86,7 +86,7 @@ public final class Cielo {
         REGIONES.put("paramo", new Region(0, 1.0F, 0, 0.5F, 0.45F, 1.1F, 0xFF6848, 1.5F, 0xFF5A48));
         REGIONES.put("gargantas", new Region(0, 0, 0, 1.0F, 0.15F, 1.25F, 0xFFFFF8, 1.0F, 0xFFF4E8));
         REGIONES.put("vael", new Region(0, 0, 1.0F, 1.4F, 0.3F, 0.9F, 0xFFB0C8, 1.9F, 0xE8D8FF));
-        REGIONES.put("cienaga", new Region(0, 0, 0, 0.4F, 0.85F, 0.9F, 0xE8F0C8, 1.1F, 0xD8F0D0));
+        REGIONES.put("cienaga", new Region(0, 0, 0, 0.5F, 0.55F, 1.0F, 0xF4F8E0, 1.1F, 0xD8F0D0));
         REGIONES.put("brezales", new Region(0, 0, 0, 0.9F, 0.6F, 0.95F, 0xFFE8F0, 1.1F, 0xF0E8FF));
         REGIONES.put("mar", new Region(0, 0, 0, 1.0F, 0.4F, 1.0F, 0xFFF4E0, 1.1F, 0xF0F4FF));
     }

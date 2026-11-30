@@ -285,8 +285,8 @@ public final class Lejanos {
     }
 
     /** De cada 3 x 3 chunks de Hondaraiz, la parte que tiene su roble gigante (la misma tirada que en {@code Vegetacion}; en
-     *  la parte 9k, de 0,75 a 0,45: el bosque se veia demasiado espeso). */
-    public static final double GIGANTES = 0.45;
+     *  la parte 9k, de 0,75 a 0,45: el bosque se veia demasiado espeso; el 30-11-2026, a 0,36: "bastantes menos arboles"). */
+    public static final double GIGANTES = 0.36;
 
     private static boolean hierba(int m) {
         return m >= Terreno.HIERBA_PALIDA && m <= Terreno.HIERBA_SALINA || m == Terreno.MUSGO || m == Terreno.TIERRA_UMBRIA;
@@ -325,8 +325,8 @@ public final class Lejanos {
             case "sauceluto" -> u < 0.65 ? sauce(x, z, y, 7 + r.nextInt(6)) : redondo(H_ROBLE, T_ROBLE, x, z, y, normal, 1.0, 1.0);
             case "cefiro", "ferrogris" -> pino(c.yTop > 950 ? H_PINO_NEVADO : H_PINO, x, z, y, 10 + r.nextInt(12));
             case "cumbres", "escarcha", "dientes" -> pino(H_PINO_NEVADO, x, z, y, 9 + r.nextInt(10));
-            case "altiplano" -> u < 0.55 ? redondo(H_ALAMO, T_ALAMO, x, z, y, 12 + r.nextInt(8), 0.55, 1.6)
-                    : redondo(H_OTONO, T_ROBLE, x, z, y, alto, 1.0, 1.0);
+            case "altiplano" -> u < 0.55 ? redondo(H_ALAMO, T_ALAMO, x, z, y, 14 + r.nextInt(9), 0.55, 1.6)
+                    : redondo(H_OTONO, T_ROBLE, x, z, y, alto + 2, 1.0, 1.0);
             case "lithar" -> seco(T_PETRIFICADO, x, z, y, 3 + r.nextInt(7));
             case "fragua", "yermo" -> seco(T_MUERTO, x, z, y, 6 + r.nextInt(6));
             case "paramo" -> redondo(H_SANGRE, T_SANGRE, x, z, y, normal, 1.0, 1.0);
@@ -466,7 +466,7 @@ public final class Lejanos {
         Arbol s = setas.get(k);
         if (s != null) return s == NADA ? null : s;
         s = NADA;
-        double p = region.equals("cienaga") ? 0.12 : region.equals("vael") ? 0.05 : 0;
+        double p = region.equals("cienaga") || region.equals("vael") ? 0.05 : 0;
         if (p > 0 && Terreno.azar(cx, 51, cz, 17) < p) {
             int lx = 3 + (int) (Terreno.azar(cx, 52, cz, 17) * 10), lz = 3 + (int) (Terreno.azar(cx, 53, cz, 17) * 10);
             Terreno.Columna c = T.columna(cx * 16 + lx, cz * 16 + lz);
