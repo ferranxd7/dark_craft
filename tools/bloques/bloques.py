@@ -35,6 +35,7 @@ import regiones as Rg  # noqa: E402
 import especies as Es  # noqa: E402
 import adornos as Ad  # noqa: E402
 import gotico as Go  # noqa: E402
+import desierto as Ds  # noqa: E402
 import math  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -2466,6 +2467,14 @@ MATERIALES = [
     M("talla_carcava", "Talla de Cárcava", "Carcava Carving", None, formas="*", sonido="STONE", mapa="STONE", semilla=1807,
       variantes=1, ranuras={1: "carcava_lisa", 2: "carcava", 3: "carcava_musgo", 4: "tejado_pizarra", 5: "planchas_hierro",
                             6: "carcava_sucia", 7: "estatua_carcava", 8: "bronce", 9: "chorro_agua"}),
+    # ---- parte 10h (el Yermo de Arena; respuestas 18 a 20 del formulario de 40 preguntas: arena dorada, detallada y realista):
+    # pintadas con color continuo como la piedra de Carcava (`desierto.py`). La dorada, con las ondas del viento arriba (siguen de
+    # un bloque al otro: no se gira) y la arena lisa por los lados; la lisa, para las laderas de las dunas; y la arenisca dorada
+    M("arena_dorada", "Arena dorada", "Golden Sand", Ds.t_arena_dorada, formas="BL", sonido="SAND", mapa="SAND", semilla=1901,
+      dureza=0.6, herramienta="shovel", variantes=4, girar=False, caras=True, abajo="arena_dorada_lisa", etiquetas=("sand",)),
+    SUELO("arena_dorada_lisa", "Arena dorada lisa", "Smooth Golden Sand", Ds.t_arena_dorada_lisa, "SAND", "SAND", 1902,
+          etiquetas=("sand",)),
+    ROCA("arenisca_dorada", "Arenisca dorada", "Golden Sandstone", Ds.t_arenisca_dorada, "SAND", "STONE", 1903, dureza=1.2),
 ]
 for _m in MATERIALES:
     if _m["id"] in PIEDRAS_ARCO:
@@ -2482,6 +2491,8 @@ RAMPAS_DE = (
     "tierra_umbria",
     # las arenas y la nieve
     "arena_palida", "arena_gris", "arena_negra", "arena_blanca", "arena_roja", "nieve", "neviza",
+    # (parte 10h: las del Yermo de Arena)
+    "arena_dorada", "arena_dorada_lisa", "arenisca_dorada",
     # las rocas
     "roca_gris", "roca_oscura", "roca_caliza", "roca_pizarra", "roca_arenisca", "roca_toba", "roca_musgosa", "pedregal",
     "roca_marina", "estrato_rojo", "estrato_ocre", "estrato_crema", "escoria", "obsidiana", "roca_ferrosa", "roca_helada",

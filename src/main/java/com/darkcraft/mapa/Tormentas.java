@@ -15,7 +15,7 @@ import net.minecraftforge.event.TickEvent;
 import java.util.Set;
 
 /**
- * Las tormentas secas (parte 9g): en las Gargantas de Hiel y el Yermo de Ceniza no llueve nunca, pero cuando hay tormenta
+ * Las tormentas secas (parte 9g): en las Gargantas de Hiel y el Yermo de Arena (antes, de Ceniza) no llueve nunca, pero cuando hay tormenta
  * caen rayos (el juego solo los echa donde llueve) y se levanta el polvo (eso lo pinta el cliente: {@code Tiempo}). Rayos
  * "de vista": se ven y se oyen, pero no queman ni hacen dano (una tormenta no puede quemar nada ni matar a nadie de un golpe
  * que no se ve venir). Uno cada cuatro segundos, mas o menos, cerca de cada jugador que este en esas regiones. Y en todo el

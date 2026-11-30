@@ -120,6 +120,14 @@
     "darkcraft:lodo_encharcado",
     "darkcraft:barro_encharcado",
     "darkcraft:turba_encharcada",
-    "darkcraft:hierba_pantano_encharcada"
+    "darkcraft:hierba_pantano_encharcada",
+    "darkcraft:arena_dorada",
+    "darkcraft:arena_dorada_escalera",
+    "darkcraft:arena_dorada_losa",
+    "darkcraft:arena_dorada_rampa",
+    "darkcraft:arena_dorada_lisa",
+    "darkcraft:arena_dorada_lisa_escalera",
+    "darkcraft:arena_dorada_lisa_losa",
+    "darkcraft:arena_dorada_lisa_rampa"
   ]
 }

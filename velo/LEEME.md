@@ -33,3 +33,6 @@ ANTLR 4 y JCPP (anarres).
     `ShadowRenderer`): el sol, la luna y las sombras que ven los shaders pueden ir a otra hora que la del reloj del mundo
     (el anochecer eterno de Vael, la noche de las cumbres), mezclada con el peso de cada estilo de cielo. El reloj del
     mundo no cambia.
+- 30-11-2026, Dark Craft (parte 10h, el Yermo de Arena): **dos uniforms más**, `velo_datos_e` y `velo_datos_f`
+  (`Velo.DATOS` pasa de 16 a 24 números; `Velo.VERSION` 2): lo del desierto (cuánto Yermo hay alrededor, para su cielo
+  y su calima).

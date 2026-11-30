@@ -51,7 +51,8 @@ CLIMA = {
     "corazon":   dict(cielo=0xa8c0e0, niebla=0xffdf9e, agua_niebla=0x181c14, temp=0.8, lluvia=0.0, llueve=False),
     "lithar":    dict(cielo=0xb0c0d0, niebla=0xd8dce0, agua_niebla=0x141820, temp=0.4, lluvia=0.1),
     "fragua":    dict(cielo=0x6a4a44, niebla=0x8a5040, agua_niebla=0x140c0c, temp=1.2, lluvia=0.0, llueve=False),
-    "yermo":     dict(cielo=0x9a948c, niebla=0xa8a098, agua_niebla=0x121414, temp=1.0, lluvia=0.0, llueve=False),
+    # (parte 10h: el Yermo de Arena, con mucha luz: el cielo de un azul blanquecino y la niebla de la calima, dorada)
+    "yermo":     dict(cielo=0x9cb8d8, niebla=0xe6cc98, agua_niebla=0x14201c, temp=2.0, lluvia=0.0, llueve=False),
     "ferrogris": dict(cielo=0x8a96a4, niebla=0xa0a8b0, agua_niebla=0x10141a, temp=0.3, lluvia=0.5),
     "cumbres":   dict(cielo=0xb4cce8, niebla=0xe8f0f8, agua_niebla=0x182230, temp=-0.3, lluvia=0.8),
     "escarcha":  dict(cielo=0x90b8e8, niebla=0xc8dcf0, agua_niebla=0x162230, temp=-0.5, lluvia=0.5),

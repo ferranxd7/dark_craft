@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/arena_dorada_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/arena_dorada_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/arena_dorada"
+      },
+      {
+        "model": "darkcraft:block/arena_dorada_2"
+      },
+      {
+        "model": "darkcraft:block/arena_dorada_3"
+      },
+      {
+        "model": "darkcraft:block/arena_dorada_4"
+      }
+    ]
+  }
+}

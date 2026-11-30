@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/arena_dorada"
+      },
+      {
+        "model": "darkcraft:block/arena_dorada_2"
+      },
+      {
+        "model": "darkcraft:block/arena_dorada_3"
+      },
+      {
+        "model": "darkcraft:block/arena_dorada_4"
+      }
+    ]
+  }
+}

@@ -40,7 +40,8 @@ public final class AireRegiones {
         REGIONES.put("corazon", new Que[]{new Que("hoja_aurea", 4.0F, 0, true)});
         REGIONES.put("altiplano", new Que[]{new Que("hoja_otono", 1.4F, 0, true), new Que("hoja_aurea", 0.25F, 0, true)});
         REGIONES.put("fragua", new Que[]{new Que("ceniza", 3.0F, 0, true), new Que("brasa", 1.2F, 0, false)});
-        REGIONES.put("yermo", new Que[]{new Que("ceniza", 2.2F, 0, true)});
+        // (parte 10h: el Yermo de Arena; sin ceniza: algun grano de arena que vuela, de dia)
+        REGIONES.put("yermo", new Que[]{new Que("arena", 0.6F, 2, false)});
         REGIONES.put("paramo", new Que[]{new Que("espora", 2.4F, 0, false)});
         REGIONES.put("vael", new Que[]{new Que("luciernaga_violeta", 1.6F, 0, false)});
         REGIONES.put("cienaga", new Que[]{new Que("fatuo", 0.5F, 1, false), new Que("fatuo", 0.08F, 2, false),

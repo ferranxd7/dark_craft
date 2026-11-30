@@ -78,7 +78,9 @@ public final class Cielo {
         REGIONES.put("corazon", new Region(0, 0, 0, 0.8F, 0.2F, 1.3F, 0xFFD878, 1.2F, 0xFFE8B0));
         REGIONES.put("lithar", new Region(0, 0, 0, 1.1F, 0.3F, 0.9F, 0xFFFFFF, 1.0F, 0xF4F8FF));
         REGIONES.put("fragua", new Region(0, 0, 0, 0.2F, 0.85F, 0.9F, 0xFF7848, 1.3F, 0xFF9070));
-        REGIONES.put("yermo", new Region(0, 0, 0, 0.4F, 0.75F, 0.9F, 0xE8C8A0, 1.0F, 0xE0D0C0));
+        // (parte 10h: el Yermo de Arena, "con mucha luz sin pasarse": un sol grande y blanco dorado, la bruma de la calima
+        // abajo y, de noche, muchas estrellas)
+        REGIONES.put("yermo", new Region(0, 0, 0, 1.5F, 0.55F, 1.35F, 0xFFF2CC, 1.1F, 0xFFF4E4));
         REGIONES.put("ferrogris", new Region(0, 0, 0, 0.8F, 0.45F, 0.95F, 0xF0F0F0, 1.0F, 0xE8ECF0));
         REGIONES.put("cumbres", new Region(0.35F, 0, 0, 1.8F, 0.2F, 0.9F, 0xFFFFFF, 1.1F, 0xF4F8FF));
         REGIONES.put("escarcha", new Region(1.0F, 0, 0, 1.6F, 0.25F, 0.9F, 0xF8FCFF, 1.4F, 0xE0ECFF));

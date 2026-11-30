@@ -108,6 +108,9 @@ OverworldFogParameters get_fog_parameters(Weather weather) {
             + 0.15 * AIR_FOG_MIE_DENSITY_BLUE_HOUR * blue_hour,
         velo_peso);
     mie += 0.005 * velo_niebla_cienaga();
+    // la calima del Yermo de Arena (parte 10h: "el calor a lo lejos, que se note bien"): de dia, el aire caliente y con polvo
+    // hace que lo de lejos se pierda en una bruma clara y dorada (la de la luz del sol)
+    mie += 0.0032 * velo_desierto() * velo_dia_desierto();
     // y la del mar (30-11-2026: "niebla espesa siempre sobre el mar"): baja, sobre el agua
     mie += 0.004 * velo_mar();
 
@@ -135,8 +138,9 @@ OverworldFogParameters get_fog_parameters(Weather weather) {
         float velo_tormenta = velo_arena();
         if (velo_tormenta > 0.001) {
             const float densidad = 0.035;
-            params.mie_scattering_coeff += velo_tormenta * densidad * 0.42;
-            params.mie_extinction_coeff += velo_tormenta * densidad * vec3(0.30, 0.31, 0.33);
+            params.mie_scattering_coeff += velo_tormenta * densidad * 0.46;
+            // (parte 10h: la arena es dorada: deja pasar algo mas el rojo que el azul)
+            params.mie_extinction_coeff += velo_tormenta * densidad * vec3(0.27, 0.31, 0.38);
         }
     }
 

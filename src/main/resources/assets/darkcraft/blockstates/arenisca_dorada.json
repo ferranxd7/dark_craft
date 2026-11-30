@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/arenisca_dorada"
+      },
+      {
+        "model": "darkcraft:block/arenisca_dorada_2"
+      },
+      {
+        "model": "darkcraft:block/arenisca_dorada_3"
+      },
+      {
+        "model": "darkcraft:block/arenisca_dorada_4"
+      }
+    ]
+  }
+}

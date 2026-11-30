@@ -37,7 +37,14 @@ uniform sampler2D shadowtex0;
 #include "/include/utility/dithering.glsl"
 #include "/include/utility/text_rendering.glsl"
 
-#ifdef DISTANCE_VIEW
+// Luz Aurea (parte 10h): la calima del Yermo de Arena (el aire que tiembla con el calor)
+#if defined WORLD_OVERWORLD && defined VELO
+#define VELO_CALIMA
+uniform int velo_activo;
+uniform vec4 velo_datos_e; // x: lo del Yermo de Arena alrededor, y: lo de dia que es
+#endif
+
+#if defined DISTANCE_VIEW || defined VELO_CALIMA
 uniform sampler2D depthtex0;
 
 uniform mat4 gbufferModelView;
@@ -53,6 +60,38 @@ uniform float far;
 
 #include "/include/misc/lod_mod_support.glsl"
 #include "/include/utility/space_conversion.glsl"
+#endif
+
+#ifdef VELO_CALIMA
+// Luz Aurea (parte 10h, el Yermo de Arena: "el toque de calor a lo lejos, que se note bien"): de dia, lo de lejos tiembla con
+// el calor (mas cuanto mas lejos y cuanto mas cerca de la linea del horizonte, donde el aire caliente de las dunas se mira de
+// lado); el cielo justo encima del horizonte tambien (el espejismo). Se mueve el pixel que se lee, uno o dos.
+ivec2 velo_calima(ivec2 texel) {
+    if (velo_activo == 0) return texel;
+    float w = clamp01(velo_datos_e.x) * clamp01(velo_datos_e.y);
+    if (w < 0.01) return texel;
+    float depth = texelFetch(depthtex0, ivec2(uv * view_res * taau_render_scale), 0).x;
+    vec3 position_view = screen_to_view_space(gbufferProjectionInverse, vec3(uv, depth), true);
+    bool is_sky = depth == 1.0;
+#ifdef LOD_MOD_ACTIVE
+    float depth_lod = texelFetch(lod_depth_tex, texel, 0).x;
+    if (is_lod_terrain(depth, depth_lod)) {
+        position_view = screen_to_view_space(dhProjectionInverse, vec3(uv, depth_lod), true);
+    }
+    is_sky = is_sky && depth_lod == 1.0;
+#endif
+    vec3 dir = normalize(mat3(gbufferModelViewInverse) * position_view);
+    float dist = is_sky ? 3000.0 : length(position_view);
+    float horizonte = 1.0 - smoothstep(0.0, 0.12, abs(dir.y + 0.015));
+    float k = w * smoothstep(70.0, 450.0, dist) * (is_sky ? 0.7 * horizonte * horizonte : 0.45 + 0.55 * horizonte);
+    if (k < 0.02) return texel;
+    float t = frameTimeCounter;
+    vec2 f = gl_FragCoord.xy;
+    float dx = 2.2 * sin(f.y * 0.55 + t * 7.4 + 2.2 * sin(f.x * 0.019 + t * 1.3)) + 1.1 * sin(f.y * 1.37 - t * 10.8 + f.x * 0.004);
+    float dy = 1.2 * sin(f.x * 0.105 + t * 5.3 + 1.8 * sin(f.y * 0.047 - t * 0.9));
+    ivec2 o = ivec2(round(vec2(dx, dy) * k * max(1.0, view_res.y / 1080.0)));
+    return clamp(texel + o, ivec2(0), ivec2(view_res) - 1);
+}
 #endif
 
 const int debug_text_scale = 2;
@@ -274,12 +313,17 @@ void main() {
 #endif
 
     ivec2 texel = ivec2(gl_FragCoord.xy);
+#ifdef VELO_CALIMA
+    ivec2 velo_texel = velo_calima(texel);
+#else
+    ivec2 velo_texel = texel;
+#endif
 
     if (abs(MC_RENDER_QUALITY - 1.0) < 0.01) {
         fragment_color
-            = cas_filter(colortex0, texel, CAS_INTENSITY * 2.0 - 1.0);
+            = cas_filter(colortex0, velo_texel, CAS_INTENSITY * 2.0 - 1.0);
     } else {
-        fragment_color = catmull_rom_filter_fast_rgb(colortex0, uv, 0.6);
+        fragment_color = catmull_rom_filter_fast_rgb(colortex0, uv + vec2(velo_texel - texel) / view_res, 0.6);
         fragment_color = display_eotf(fragment_color);
     }
 

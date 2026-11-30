@@ -745,7 +745,8 @@ public final class Vegetacion {
                 else redondo(L, OTONO, r, x, y, z, alto + 2 + M, 1.0, 1.0);
             }
             case "lithar" -> petrificado(L, r, x, y, z, 6 + r.nextInt(10) + M);
-            case "fragua", "yermo" -> seco(L, MUERTO, r, x, y, z, 6 + r.nextInt(6) + M);
+            // (el Yermo de Arena, parte 10h: un desierto de verdad, sin arboles)
+            case "fragua" -> seco(L, MUERTO, r, x, y, z, 6 + r.nextInt(6) + M);
             case "paramo" -> redondo(L, SANGUINO, r, x, y, z, normal + M, 1.0, 1.0);
             case "vael" -> redondo(L, PENUMBRA, r, x, y, z, (grande ? alto : normal + 2) + M, 1.0, 1.1);
             case "cienaga" -> cipres(L, CIPRES, r, x, y, z, (grande ? 22 + r.nextInt(14) : 10 + r.nextInt(6)) + M);

@@ -15,7 +15,7 @@ public final class Velo {
 	private Velo() {}
 
 	/** La version de lo que se pasa (si cambia lo que significa cada numero, sube). */
-	public static final int VERSION = 1;
+	public static final int VERSION = 2;
 
 	/**
 	 * Los pesos de los estilos de cielo alrededor de la camara (de 0 a 1; suman 1), mezclados a unos 200 bloques y cambiando
@@ -25,10 +25,10 @@ public final class Velo {
 	public static final float[] CIELO = new float[8];
 
 	/**
-	 * Lo demas (16 numeros, de 4 en 4: {@code velo_datos_a} a {@code velo_datos_d}): lo que significa cada uno lo deciden
-	 * Dark Craft y su shader (ver {@code LEEME.md} de Luz Aurea).
+	 * Lo demas (24 numeros, de 4 en 4: {@code velo_datos_a} a {@code velo_datos_f}; hasta la version 1, 16): lo que significa
+	 * cada uno lo deciden Dark Craft y su shader (ver {@code LEEME.md} de Luz Aurea).
 	 */
-	public static final float[] DATOS = new float[16];
+	public static final float[] DATOS = new float[24];
 
 	/**
 	 * La hora del cielo de cada estilo (como {@code ClientLevel#getTimeOfDay}: 0 mediodia, 0,25 puesta del sol, 0,5

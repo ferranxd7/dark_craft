@@ -132,6 +132,12 @@ public final class CieloVelo {
             datos[8] = oscuro;
             // la tormenta de arena del Yermo (velo_datos_c.y)
             datos[9] = TormentaArena.fuerza();
+            // (parte 10h, con Velo 2: 24 datos) lo del Yermo de Arena alrededor, para su cielo con mucha luz y su calima
+            // (velo_datos_e.x), y lo de dia que es alli (velo_datos_e.y: la calima solo de dia)
+            if (datos.length >= 24) {
+                datos[16] = TormentaArena.region();
+                datos[17] = Math.max(0F, Math.min(1F, (float) Math.cos(nivel.getTimeOfDay(1F) * Math.PI * 2) * 2.2F + 0.4F));
+            }
             Relampagos.tick(mc, nivel, cam, cielo[TORMENTA] + cielo[MAR], datos);
             activo.setBoolean(null, true);
         } catch (Throwable t) {

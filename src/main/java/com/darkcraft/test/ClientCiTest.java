@@ -764,8 +764,18 @@ public final class ClientCiTest {
 
     // ------------------------------------------------------------------ los sitios nuevos (parte 10g en adelante)
 
-    /** Un sitio nuevo que mirar (la camara y hacia donde mira, en el mundo) y la hora. */
-    private record VistaS(String nombre, double x, double y, double z, double mx, double my, double mz, int hora) {}
+    /** Un sitio nuevo que mirar (la camara y hacia donde mira, en el mundo), la hora y la tormenta de arena (1 si, 0 no). */
+    private record VistaS(String nombre, double x, double y, double z, double mx, double my, double mz, int hora, float arena) {
+        VistaS(String nombre, double x, double y, double z, double mx, double my, double mz, int hora) {
+            this(nombre, x, y, z, mx, my, mz, hora, 0F);
+        }
+    }
+
+    /** Lo alto del suelo en (x, z) (con el agua) mas {@code alto}. */
+    private static double suelo(double x, double z, double alto) {
+        return com.darkcraft.mapa.Terreno.cima(com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(x), (int) Math.floor(z)))
+                + 1 + alto;
+    }
 
     /**
      * Los sitios: la Grieta de Nevermar (parte 10g) desde el final del camino (donde ira el puente), desde arriba, por dentro,
@@ -798,6 +808,13 @@ public final class ClientCiTest {
         double ly = com.darkcraft.mapa.Terreno.cima(T.columna((int) Math.floor(lx), (int) Math.floor(lz))) + 40;
         l.add(new VistaS("grieta_lejos", lx, ly, lz, p[0], p[2] - 40, p[1], 6000));
         l.add(new VistaS("grieta_hondo", d[0], d[2] - 380, d[1], d2[0], d2[2] - 700, d2[1], 6000));
+        // el Yermo de Arena (parte 10h): las dunas a mediodia, desde lo alto, con la tormenta de arena, al atardecer y de noche
+        l.add(new VistaS("yermo_dunas", -10500, suelo(-10500, -8000, 3), -8000, -9800, suelo(-9800, -8600, 0) + 10, -8600, 6000));
+        l.add(new VistaS("yermo_alto", -10000, suelo(-10000, -7600, 110), -7600, -10600, suelo(-10600, -8600, 0), -8600, 5000));
+        l.add(new VistaS("yermo_tormenta", -10500, suelo(-10500, -8000, 3), -8000, -9800, suelo(-9800, -8600, 0) + 10, -8600, 6000,
+                1F));
+        l.add(new VistaS("yermo_tarde", -10300, suelo(-10300, -8400, 12), -8400, -11000, suelo(-11000, -8400, 0) + 20, -8400, 11800));
+        l.add(new VistaS("yermo_noche", -10500, suelo(-10500, -8000, 3), -8000, -9800, suelo(-9800, -8600, 0) + 90, -8600, 18000));
         return l.toArray(new VistaS[0]);
     }
 
@@ -822,6 +839,7 @@ public final class ClientCiTest {
                 final VistaS v = vs[i];
                 final int n = i + 1;
                 atTicks(t, "Sitios: " + v.nombre(), m -> server(m, sp -> {
+                    com.darkcraft.client.mapa.TormentaArena.prueba = v.arena();
                     ServerLevel lvl = sp.serverLevel();
                     double dx = v.mx() - v.x(), dy = v.my() - v.y(), dz = v.mz() - v.z();
                     float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
@@ -835,13 +853,15 @@ public final class ClientCiTest {
                             + (int) v.mx() + "," + (int) v.my() + "," + (int) v.mz());
                 }));
                 atTicks(t + 800, "captura: " + v.nombre(), m -> {
-                    log("  sitios: " + (luz ? Lejania.resumenOculus() + "; " : "") + "fps " + fps + "; " + memoria(m));
+                    log("  sitios: " + (luz ? Lejania.resumenOculus() + "; " + com.darkcraft.client.mapa.CieloVelo.estado() + "; " : "")
+                            + com.darkcraft.client.mapa.TormentaArena.estado() + "; fps " + fps + "; " + memoria(m));
                     shot(m, String.format(java.util.Locale.ROOT, "cliente_sitio%02d_%s%s", n, v.nombre(), luz ? "_luz" : ""));
                 });
                 t += 810;
             }
         }
         atTicks(t, "Sitios: sin shaders otra vez", m -> {
+            com.darkcraft.client.mapa.TormentaArena.prueba = -1;
             if (Lejania.hayOculus()) log("  sitios: " + Lejania.shaders(false));
         });
         return t + 20;

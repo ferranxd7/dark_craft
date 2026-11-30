@@ -88,7 +88,8 @@ public final class Tiempo {
             default -> NIEVE;
         };
         return switch (region) {
-            case "yermo" -> POLVO;
+            // (parte 10h: en el Yermo de Arena, el polvo solo con la tormenta de arena, que va a ratos)
+            case "yermo" -> TormentaArena.rato() > 0.3F ? POLVO : null;
             case "gargantas" -> tormenta ? POLVO : null;
             case "fragua" -> CENIZA;
             default -> null;
@@ -265,6 +266,8 @@ public final class Tiempo {
             case "hondaraiz" -> 0.72F;
             case "vael" -> 0.8F;
             case "sauceluto" -> 0.85F;
+            // (parte 10h: la calima del Yermo de Arena, que se note: lo de lejos se pierde en una bruma dorada)
+            case "yermo" -> 0.78F;
             default -> 1F;
         };
     }
@@ -280,6 +283,8 @@ public final class Tiempo {
             case "escarcha", "cumbres", "dientes" -> new float[]{0.92F, 0.98F, 1.08F, 0};
             case "corazon" -> new float[]{1.05F, 1.0F, 0.86F, 1};
             case "altiplano" -> new float[]{1.04F, 0.99F, 0.9F, 0.25F};
+            // (parte 10h: el Yermo de Arena, con mucha luz y calida)
+            case "yermo" -> new float[]{1.12F, 1.05F, 0.9F, 0};
             default -> new float[]{1, 1, 1, 0};
         };
     }

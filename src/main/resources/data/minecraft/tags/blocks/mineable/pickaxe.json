@@ -426,6 +426,11 @@
     "darkcraft:carcava_musgo",
     "darkcraft:carcava_musgo_losa",
     "darkcraft:estatua_carcava",
-    "darkcraft:talla_carcava"
+    "darkcraft:talla_carcava",
+    "darkcraft:arenisca_dorada",
+    "darkcraft:arenisca_dorada_escalera",
+    "darkcraft:arenisca_dorada_losa",
+    "darkcraft:arenisca_dorada_muro",
+    "darkcraft:arenisca_dorada_rampa"
   ]
 }

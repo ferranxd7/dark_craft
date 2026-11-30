@@ -56,6 +56,12 @@ public final class CiTest {
                 DarkCraftMod.LOGGER.error("[CI] grieta 10g", t);
             }
             try {
+                yermo10h(lvl, log);
+            } catch (Throwable t) {
+                log.println("Yermo 10h: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] yermo 10h", t);
+            }
+            try {
                 lejania9d(log);
             } catch (Throwable t) {
                 log.println("Lejania 9d: ERROR " + t);
@@ -68,6 +74,42 @@ public final class CiTest {
         } finally {
             server.halt(false);
         }
+    }
+
+    /**
+     * El Yermo de Arena (parte 10h): en 5 x 5 chunks en medio del desierto, lo de arriba de cada columna (casi todo arena
+     * dorada), lo alto de las dunas (de lo mas bajo a lo mas alto) y que no haya arboles ni plantas (ni bloques de Minecraft).
+     */
+    private static void yermo10h(ServerLevel lvl, PrintWriter log) {
+        java.util.Map<String, Integer> arriba = new java.util.TreeMap<>();
+        int bajo = Integer.MAX_VALUE, alto = Integer.MIN_VALUE, arboles = 0, plantas = 0, raros = 0, total = 0;
+        int cx0 = -10000 >> 4, cz0 = -8200 >> 4;
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int cx = cx0 - 2; cx <= cx0 + 2; cx++)
+            for (int cz = cz0 - 2; cz <= cz0 + 2; cz++) {
+                net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(cx, cz);
+                for (int x = 0; x < 16; x++)
+                    for (int z = 0; z < 16; z++) {
+                        int y = ch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+                        q.set(cx * 16 + x, y, cz * 16 + z);
+                        net.minecraft.world.level.block.state.BlockState st = ch.getBlockState(q);
+                        String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+                        arriba.merge(id, 1, Integer::sum);
+                        total++;
+                        bajo = Math.min(bajo, y);
+                        alto = Math.max(alto, y);
+                        if (id.contains("tronco") || id.contains("rama") || id.contains("hojas")) arboles++;
+                        if (st.getBlock() instanceof com.darkcraft.bloques.Planta) plantas++;
+                        if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getNamespace().equals("darkcraft")) raros++;
+                    }
+            }
+        final int n = total;
+        StringBuilder sb = new StringBuilder("Yermo 10h: arriba (" + n + " columnas):");
+        arriba.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(6)
+                .forEach(e -> sb.append(' ').append(e.getKey()).append(' ').append(100 * e.getValue() / n).append('%'));
+        sb.append("; dunas de ").append(bajo).append(" a ").append(alto).append("; arboles ").append(arboles).append(", plantas ")
+                .append(plantas).append(", de Minecraft ").append(raros);
+        log.println(sb);
     }
 
     /**

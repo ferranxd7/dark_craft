@@ -29,7 +29,7 @@ public final class DatosContinente {
         new Region("corazon", "Corazón Áureo", "Golden Heart", new int[][]{{600, -1800, 650}}, "otero", 440, 560, 0.0F, "acantilado", 0x5a6a5a),
         new Region("lithar", "Bosque Petrificado de Lithar", "Lithar Petrified Wood", new int[][]{{-3900, -4400, 420}}, "meseta_alta", 410, 500, 0.48F, "acantilado", 0x4a5560),
         new Region("fragua", "Monte Fragua", "Mount Forge", new int[][]{{-6000, -7600, 900}}, "volcan", 200, 1400, 0.0F, "acantilado", 0x3a3030),
-        new Region("yermo", "Yermo de Ceniza", "Ashen Waste", new int[][]{{-9400, -7800, 600}, {-8600, -10000, 400}}, "dunas", 80, 200, 0.0F, "playa", 0x3a3e40),
+        new Region("yermo", "Yermo de Arena", "Sand Waste", new int[][]{{-9400, -7800, 600}, {-8600, -10000, 400}}, "dunas", 80, 200, 0.0F, "playa", 0x3a5a5c),
         new Region("ferrogris", "Montes de Ferrogrís", "Irongrey Mountains", new int[][]{{-1000, -6000, 700}, {-2400, -8000, 500}}, "montanas", 420, 1100, 0.12F, "acantilado", 0x3a4450),
         new Region("cumbres", "Cumbres de Nevermar", "Nevermar Peaks", new int[][]{{2600, -7400, 1400}, {5000, -6000, 700}, {400, -9600, 700}}, "montanas", 700, 2000, 0.05F, "acantilado", 0x506a80),
         new Region("escarcha", "Campos de Escarcha", "Rimefields", new int[][]{{7800, -8800, 900}, {5400, -10000, 400}, {9800, -7200, 300}}, "tundra", 220, 330, 0.1F, "acantilado", 0x4a6a80),

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "exterior",
+  "textures": {
+    "arriba": "darkcraft:block/arenisca_dorada",
+    "lado": "darkcraft:block/arenisca_dorada",
+    "diagonal": "darkcraft:block/arenisca_dorada",
+    "abajo": "darkcraft:block/arenisca_dorada",
+    "particle": "darkcraft:block/arenisca_dorada"
+  }
+}

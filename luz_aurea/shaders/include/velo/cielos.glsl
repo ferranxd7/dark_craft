@@ -21,7 +21,7 @@
   2 carmesi, rojo con nubes que giran, tambien de noche (el Paramo: la tercera)
   3 noche azul con estrellas, siempre (Cumbres, Escarcha y Dientes: la cuarta)
   4 anochecer violeta eterno (Vael)
-  5 humo rojo y negro (Fragua y el Yermo)
+  5 humo rojo y negro (Fragua; hasta la parte 10h, tambien el Yermo)
   6 verde turbio con niebla (la Cienaga)
   7 el mar
 
@@ -42,10 +42,27 @@ uniform vec4 velo_datos_b; // xyz: hacia donde esta el relampago
 uniform vec4 velo_datos_c; // x: lo oscuro del cielo de los Prados y de la isla de Carcava (0-1), y: la tormenta de arena del Yermo,
                            // z: el brillo de la estrella fugaz (0: ninguna), w: su color (0 dorada, 1 azul, 2 violeta)
 uniform vec4 velo_datos_d; // la estrella fugaz: xy la cabeza y zw la cola (acimut y altura, en radianes)
+uniform vec4 velo_datos_e; // (Velo 2, parte 10h) x: lo del Yermo de Arena alrededor (0-1), y: lo de dia que es (0-1)
 #endif
 
-// La tormenta de arena del Yermo de Ceniza (30-11-2026: "no muy densa"; entra poco a poco en unos 200 bloques y viene con
-// rachas): lo fuerte que es alrededor de la camara, de 0 a 1 (lo pasa Dark Craft en velo_datos_c.y)
+// El Yermo de Arena (parte 10h): cuanto hay alrededor de la camara (lo pasa Dark Craft en velo_datos_e.x; Velo 1 no lo tiene:
+// entonces, 0) y lo de dia que es (velo_datos_e.y)
+float velo_desierto() {
+#ifdef VELO
+    if (velo_activo != 0) return clamp01(velo_datos_e.x);
+#endif
+    return 0.0;
+}
+
+float velo_dia_desierto() {
+#ifdef VELO
+    if (velo_activo != 0) return clamp01(velo_datos_e.y);
+#endif
+    return 0.0;
+}
+
+// La tormenta de arena del Yermo de Arena (30-11-2026: "no muy densa"; entra poco a poco en unos 200 bloques y viene con
+// rachas; desde la parte 10h, solo a ratos): lo fuerte que es alrededor de la camara, de 0 a 1 (velo_datos_c.y)
 float velo_arena() {
 #ifdef VELO
     if (velo_activo != 0) return clamp01(velo_datos_c.y);
@@ -302,6 +319,33 @@ Estilo velo_estilo(int i) {
         e.nubes_oscuro = 1.0;
         e.cubierto = 0.0;
         e.tiempo = vec3(0.70, 0.95, 0.20);
+    } else if (i == 8) {
+        // el Yermo de Arena (parte 10h: "el cielo como ahora pero con mucha luz, sin pasarse", con su dia y su noche y la
+        // calima): el calor del de antes (el horizonte naranja dorado) pero claro, con el cenit de un azul blanquecino de
+        // desierto, un sol grande y blanco dorado que da mucha luz, y de noche muchas estrellas
+        e.cenit = vec3(0.42, 0.52, 0.68);
+        e.horizonte = vec3(0.98, 0.80, 0.52);
+        e.halo = vec3(1.00, 0.88, 0.62);
+        e.cenit_noche = vec3(0.05, 0.06, 0.13);
+        e.horizonte_noche = vec3(0.17, 0.13, 0.11);
+        e.sol = vec3(1.16, 1.04, 0.86);
+        e.luna = vec3(1.02, 0.97, 0.90);
+        e.brillo_sol = 1.3;
+        e.brillo_luna = 1.25;
+        e.noche = 0.0;
+        e.ocaso = 0.0;
+        e.estrellas = 0.0;
+        e.fuerza = 0.85;
+        e.brillo_dia = 1.25;
+        e.brillo_noche = 1.25;
+        e.halo_fuerza = 0.55;
+        e.nubes = 0.0;
+        e.estrellas_dia = 0.0;
+        e.luna_dia = 0.0;
+        e.nubes_color = vec3(0.5);
+        e.nubes_oscuro = 1.0;
+        e.cubierto = 0.0;
+        e.tiempo = vec3(1.00, 0.02, 0.45);
     } else {
         // el mar: la misma tormenta, cubierta y oscura (la isla de la prision y su puente quedan entre el mar y los Prados)
         e.cenit = vec3(0.30, 0.28, 0.44);
@@ -375,7 +419,10 @@ Estilo velo_estilo_actual() {
     if (a.z > 0.001) velo_sumar(t, velo_estilo(2), a.z);
     if (a.w > 0.001) velo_sumar(t, velo_estilo(3), a.w);
     if (b.x > 0.001) velo_sumar(t, velo_estilo(4), b.x);
-    if (b.y > 0.001) velo_sumar(t, velo_estilo(5), b.y);
+    // (parte 10h: lo del humo que es del Yermo de Arena va a su estilo, el 8)
+    float desierto = min(b.y, velo_desierto());
+    if (b.y - desierto > 0.001) velo_sumar(t, velo_estilo(5), b.y - desierto);
+    if (desierto > 0.001) velo_sumar(t, velo_estilo(8), desierto);
     if (b.z > 0.001) velo_sumar(t, velo_estilo(6), b.z);
     if (b.w > 0.001) velo_sumar(t, velo_estilo(7), b.w);
     float total = dot(a, vec4(1.0)) + dot(b, vec4(1.0));

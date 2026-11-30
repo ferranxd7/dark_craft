@@ -34,7 +34,8 @@ public final class Terreno {
             "darkcraft:lodo", "darkcraft:ceniza_volcanica", "darkcraft:neviza", "darkcraft:tierra_helada",
             "darkcraft:tierra_umbria", "darkcraft:nieve_capa", "darkcraft:ceniza_capa", "darkcraft:roca_cristal",
             "darkcraft:lodo_encharcado", "darkcraft:barro_encharcado", "darkcraft:turba_encharcada",
-            "darkcraft:hierba_pantano_encharcada", "darkcraft:carambanos",
+            "darkcraft:hierba_pantano_encharcada", "darkcraft:carambanos", "darkcraft:arena_dorada",
+            "darkcraft:arena_dorada_lisa", "darkcraft:arenisca_dorada",
     };
     public static final int AIRE = 0, AGUA = 1, LAVA = 2, ROCA_FONDO = 3, ROCA_OSCURA = 4, ROCA_GRIS = 5, ROCA_MUSGOSA = 6,
             ROCA_CALIZA = 7, ROCA_ARENISCA = 8, ROCA_PIZARRA = 9, ROCA_TOBA = 10, PEDREGAL = 11, ROCA_MARINA = 12,
@@ -47,7 +48,7 @@ public final class Terreno {
             HIERBA_SALINA = 48, TIERRA_ROJA = 49, ARCILLA_OCRE = 50, ARENA_BLANCA = 51, ARENA_ROJA = 52, LODO = 53,
             CENIZA_VOLCANICA = 54, NEVIZA = 55, TIERRA_HELADA = 56, TIERRA_UMBRIA = 57, NIEVE_CAPA = 58,
             CENIZA_CAPA = 59, ROCA_CRISTAL = 60, LODO_ENCHARCADO = 61, BARRO_ENCHARCADO = 62, TURBA_ENCHARCADA = 63,
-            HIERBA_PANTANO_ENCHARCADA = 64, CARAMBANO = 65;
+            HIERBA_PANTANO_ENCHARCADA = 64, CARAMBANO = 65, ARENA_DORADA = 66, ARENA_DORADA_LISA = 67, ARENISCA_DORADA = 68;
 
     /** Si el material es suelo encharcado (la cienaga, parte 9k: el suelo con una lamina de agua de un pixel encima). */
     public static boolean encharcado(int m) {
@@ -446,15 +447,13 @@ public final class Terreno {
         }
         k *= subidas(x, z);
         double s = Math.min(sBase, 1.8);
-        double d = rug * rDet.fbm(x, z, 56, 3) + cresta * s * (rCr.lomos(x, z, 150, 3) - 0.4)
-                + 0.7 * rMic.en(x / 9.0, z / 9.0);
+        // (parte 10h: en las dunas, lisas: casi sin el detalle de cerca)
+        double liso = 1 - 0.85 * wDunas;
+        double d = rug * liso * rDet.fbm(x, z, 56, 3) + cresta * liso * s * (rCr.lomos(x, z, 150, 3) - 0.4)
+                + 0.7 * liso * rMic.en(x / 9.0, z / 9.0);
         // las cimas mas altas (el diseno las aplasta hacia 1.880): picos encima, para que no queden planas
         if (hb > 1400) d += suave(1400, 1800, hb) * 60 * (rCr.lomos(x + 911, z - 377, 260, 2) - 0.45);
-        if (wDunas > 0) {
-            double u = (x * 0.8 + z * 0.6) / 70.0 + 1.5 * rDuna.en(x / 300.0, z / 300.0);
-            double duna = Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * u), 2);
-            d += wDunas * 7 * (duna - 0.4);
-        }
+        if (wDunas > 0) d += wDunas * duna(x, z);
         double h = hb + d * k;
         // la cienaga, un poco mas baja que en el diseno
         if (wCienaga > 0) h -= 0.7 * wCienaga;
@@ -624,6 +623,27 @@ public final class Terreno {
         return (k + g) * esc;
     }
 
+    /**
+     * Las dunas del Yermo de Arena (parte 10h: "dunas grandes"): transversales, a unos 170 bloques una de otra y de 14 a
+     * 28 de alto; el viento viene del oeste-suroeste, asi que suben suaves por ese lado y caen por el otro en la cara de
+     * avalancha (unos 30 grados); las crestas, sinuosas y mas altas en unos tramos que en otros; encima, dunas pequenas que
+     * cruzan. Devuelve lo que se suma a la altura (de media, cero).
+     */
+    public double duna(double x, double z) {
+        double ux = 0.94, uz = 0.34;                                   // hacia donde sopla (al este-nordeste)
+        // (la onda fija: si cambiara con el sitio, lejos del centro del mundo la fase correria muchisimo y saldrian dunas de 30)
+        double onda = 170;
+        // (lo que se tuercen las crestas, poco: con mas, el ruido manda sobre la onda y salen anillos)
+        double torcer = 0.30 * rDuna.fbm(x + 311, z - 207, 1100, 2) + 0.07 * rDuna.en(x / 190.0 + 9, z / 190.0);
+        double u = (x * ux + z * uz) / onda + torcer;
+        double t = u - Math.floor(u);
+        double f = t < 0.76 ? Math.pow(Math.sin(t / 0.76 * Math.PI / 2), 1.6) : Math.pow(Math.cos((t - 0.76) / 0.24 * Math.PI / 2), 1.7);
+        double alto = 14 + 14 * (0.5 + 0.5 * rDuna.fbm(x - 977, z + 431, 330, 2));
+        double chicas = 1.5 * Math.sin(2 * Math.PI * ((x * 0.17 + z * 0.985) / 58.0 + 0.5 * rDuna.en(x / 130.0, z / 130.0)))
+                * (0.4 + 0.6 * f);
+        return alto * (f - 0.42) + chicas;
+    }
+
     /** 1 lejos de las subidas a la meseta; menos encima (las rampas, lisas). */
     private double subidas(double x, double z) {
         double k = 1;
@@ -734,7 +754,8 @@ public final class Terreno {
         if (r == iCorazon) return new int[]{HIERBA_DORADA, HIERBA_DORADA, TIERRA, ROCA_CALIZA, ROCA_BLANCA, ARENA_PALIDA, GRAVA};
         if (r == iLithar) return new int[]{HIERBA_PALIDA, PEDREGAL, GRAVA, ROCA_BLANCA, ROCA_GRIS, ARENA_PALIDA, GRAVA};
         if (r == iFragua) return new int[]{CENIZA_VOLCANICA, ESCORIA, CENIZA_VOLCANICA, ESCORIA, ROCA_OSCURA, ARENA_NEGRA, ARENA_NEGRA};
-        if (r == iYermo) return new int[]{CENIZA, ARENA_NEGRA, CENIZA, ROCA_OSCURA, ESCORIA, ARENA_NEGRA, ARENA_NEGRA};
+        if (r == iYermo) return new int[]{ARENA_DORADA, ARENA_DORADA_LISA, ARENA_DORADA, ARENISCA_DORADA, ROCA_ARENISCA,
+                ARENA_DORADA, ARENA_DORADA};
         if (r == iFerrogris) return new int[]{HIERBA_MARCHITA, PEDREGAL, GRAVA, ROCA_FERROSA, ROCA_GRIS, ARENA_GRIS, GRAVA};
         if (r == iCumbres) return new int[]{HIERBA_TUNDRA, PEDREGAL, GRAVA, ROCA_GRIS, ROCA_HELADA, ARENA_GRIS, GRAVA};
         if (r == iEscarcha) return new int[]{HIERBA_NEVADA, HIERBA_TUNDRA, TIERRA_HELADA, ROCA_HELADA, ROCA_GRIS, ARENA_GRIS, GRAVA};
@@ -822,7 +843,12 @@ public final class Terreno {
             boolean orillaLago = c.nivelAgua0 > MAR && yTop <= c.nivelAgua0 + 1;
             boolean orillaRio = c.rioD < c.rioAncho / 2 + 3 + 3 * (par + 1) && yTop <= c.rioNivel + 2;
             c.orilla = playa || orillaLago || orillaRio;
-            if (pend > 1.25 || expuesto > 6) {
+            if (r == iYermo && (pend > 1.25 || expuesto > 6) && pend < 2.4 && expuesto < 16) {
+                // (parte 10h) en el Yermo de Arena, lo empinado de las dunas sigue siendo arena (lisa), no roca
+                arriba = ARENA_DORADA_LISA;
+                suelo = ARENA_DORADA_LISA;
+                hondo = 6;
+            } else if (pend > 1.25 || expuesto > 6) {
                 // roca: las paredes y lo empinado
                 arriba = roca;
                 suelo = roca;
@@ -866,9 +892,11 @@ public final class Terreno {
                     }
                 }
             } else if (r == iYermo && pend <= 1.25 && !playa) {
-                arriba = par2 > 0.45 ? ARENA_NEGRA : CENIZA;
-                suelo = CENIZA;
-                hondo = 6;
+                // el Yermo de Arena (parte 10h): arena dorada con las ondas del viento; en las laderas empinadas de las dunas
+                // (la cara de avalancha), la lisa
+                arriba = pend > 0.5 + 0.08 * par ? ARENA_DORADA_LISA : ARENA_DORADA;
+                suelo = ARENA_DORADA_LISA;
+                hondo = 9;
             } else if (r == iGargantas && pend <= 1.25 && expuesto <= 6 && !c.orilla) {
                 arriba = par2 > 0.3 ? HIERBA_MARCHITA : (par > 0.35 ? ARENA_ROJA : ARCILLA_OCRE);
                 if (alto > 250 && par2 > 0.1) arriba = HIERBA_DORADA;
@@ -883,7 +911,8 @@ public final class Terreno {
                 if (caminos.cerca(x, z, cc) && cc.d < 2.1 + 0.9 * rTer.en(x / 7.0, z / 7.0)) {
                     double g = azar(c.x, 8, c.z, 6);
                     arriba = pend > 0.7 ? (g < 0.6 ? PEDREGAL : GRAVA) : (g < 0.22 ? GRAVA : (r == iParamo ? TIERRA_ROJA : TIERRA));
-                    if (r == iYermo || r == iFragua) arriba = g < 0.5 ? GRAVA : ARENA_NEGRA;
+                    if (r == iFragua) arriba = g < 0.5 ? GRAVA : ARENA_NEGRA;
+                    else if (r == iYermo) arriba = g < 0.3 ? GRAVA : ARENA_DORADA_LISA;
                     suelo = TIERRA;
                     c.camino = true;
                 }

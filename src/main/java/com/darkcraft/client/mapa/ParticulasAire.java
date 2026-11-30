@@ -51,9 +51,9 @@ public final class ParticulasAire {
      * hacia el mar, crece, cae y se deshace; mas grande cuanto mas fuerte rompe (la fuerza va en lo que sube, {@code dy}).
      */
     /**
-     * La tormenta de arena del Yermo de Ceniza (30-11-2026, la pone {@link TormentaArena}): granos que vuelan deprisa con el
+     * La tormenta de arena del Yermo de Arena (30-11-2026, la pone {@link TormentaArena}): granos que vuelan deprisa con el
      * viento a ras de suelo (rayitas) y, una de cada cinco, una racha de polvo grande y muy transparente que pasa mas despacio.
-     * Del color de la ceniza parda del Yermo.
+     * Del color de la arena dorada (parte 10h; antes, el de la ceniza parda del Yermo de Ceniza).
      */
     static final class Arena extends TextureSheetParticle {
         private final boolean racha;
@@ -80,9 +80,9 @@ public final class ParticulasAire {
                 setSprite(s.get(random.nextInt(3), 3));
             }
             float g = 0.88F + random.nextFloat() * 0.12F;
-            rCol = 0.70F * g;
-            gCol = 0.65F * g;
-            bCol = 0.57F * g;
+            rCol = 0.86F * g;
+            gCol = 0.72F * g;
+            bCol = 0.50F * g;
             xd = AireRegiones.vientoX() * rapidez;
             zd = AireRegiones.vientoZ() * rapidez;
             yd = (random.nextDouble() - 0.35) * 0.02;

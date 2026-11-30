@@ -12,7 +12,7 @@ import org.joml.Vector4f;
 /**
  * Las uniforms propias de Velo (las lee cualquier shader que las declare; las demas packs no se enteran): {@code velo_activo}
  * (1 si Dark Craft esta pasando datos), {@code velo_cielo_a} y {@code velo_cielo_b} (los pesos de los ocho estilos de cielo,
- * {@link Velo#CIELO}) y {@code velo_datos_a} a {@code velo_datos_d} ({@link Velo#DATOS}).
+ * {@link Velo#CIELO}) y {@code velo_datos_a} a {@code velo_datos_f} ({@link Velo#DATOS}).
  */
 public final class VeloUniforms {
 	private VeloUniforms() {}
@@ -25,6 +25,9 @@ public final class VeloUniforms {
 		uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME, "velo_datos_b", () -> cuatro(Velo.DATOS, 4));
 		uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME, "velo_datos_c", () -> cuatro(Velo.DATOS, 8));
 		uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME, "velo_datos_d", () -> cuatro(Velo.DATOS, 12));
+		// (30-11-2026, parte 10h de Dark Craft: dos mas)
+		uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME, "velo_datos_e", () -> cuatro(Velo.DATOS, 16));
+		uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME, "velo_datos_f", () -> cuatro(Velo.DATOS, 20));
 	}
 
 	private static Vector4f cuatro(float[] a, int i) {
