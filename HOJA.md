@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **30-11-2026, 17:10**.
+Última actualización: **30-11-2026, 16:10**.
 
 ---
 
@@ -43,17 +43,17 @@ Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado).
   (o si cambia el ordenador); después se respeta lo que cambies. Publicándose en la build 49.
 
 **Ciénaga de Morvos**
-- ⬜ Charcos de agua de verdad, poco hondos y sueltos (pocos), en lugar de la lámina.
-- ⬜ Bastante más luz.
-- ⬜ Muy pocos árboles, sueltos.
-- ⬜ La niebla baja, menos espesa.
+- 🔧 Charcos de agua de verdad, poco hondos y sueltos (pocos), en lugar de la lámina.
+- 🔧 Bastante más luz.
+- 🔧 Muy pocos árboles, sueltos.
+- 🔧 La niebla baja, menos espesa.
 
 **El mar**
-- ⬜ Niebla espesa siempre sobre el mar.
-- ⬜ Al fondo, niebla y el mar más oscuro, para que no se vea la línea del final.
+- 🔧 Niebla espesa siempre sobre el mar.
+- 🔧 Al fondo, niebla y el mar más oscuro, para que no se vea la línea del final.
 
 **El cielo**
-- ⬜ Bastante más oscuro en los Prados de Velmora y en la isla de Cárcava (solo ahí).
+- 🔧 Bastante más oscuro en los Prados de Velmora y en la isla de Cárcava (solo ahí).
 
 **Árboles y tiempo**
 - ⬜ En las regiones con muchos árboles, bastantes menos (sin pasarse); en la nieve, el volcán y el desierto, igual.
