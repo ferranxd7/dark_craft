@@ -62,7 +62,7 @@ public final class ProbarTerreno {
             case "grieta" -> grieta(a[1], a.length > 2 ? Double.parseDouble(a[2]) : -1);
             case "grieta_eje" -> {
                 // el eje de la grieta cada 150 bloques (x, z y la altura de referencia), para el shader (velo/grieta.glsl)
-                com.darkcraft.mapa.Grieta G = com.darkcraft.mapa.Grieta.get();
+                com.darkcraft.mapa.Grieta G = com.darkcraft.mapa.Grieta.todas()[a.length > 1 ? Integer.parseInt(a[1]) : 0];
                 int n = (int) Math.ceil(G.largo() / 150.0) + 1;
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < n; i++) {

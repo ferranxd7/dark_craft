@@ -15,6 +15,7 @@
   "biome.darkcraft.hondaraiz": "Hondaraiz Forest",
   "biome.darkcraft.lithar": "Lithar Petrified Wood",
   "biome.darkcraft.mar": "Sea of Mist",
+  "biome.darkcraft.pantano_sangre": "Blood Mire",
   "biome.darkcraft.paramo": "Crimson Moor",
   "biome.darkcraft.prados": "Velmora Meadows",
   "biome.darkcraft.sauceluto": "Willowlute Banks",
@@ -933,6 +934,8 @@
   "block.darkcraft.viga_roble": "Old Oak Beam",
   "block.darkcraft.yelmo_suelo": "Fallen Helm",
   "block.darkcraft.yunque": "Anvil",
+  "death.attack.darkcraft.sangre": "%1$s drowned in blood",
+  "death.attack.darkcraft.sangre.player": "%1$s drowned in blood while fleeing %2$s",
   "generator.minecraft.normal": "The Veiled Lands",
   "itemGroup.darkcraft.bloques": "Dark Craft \u00b7 Blocks"
 }

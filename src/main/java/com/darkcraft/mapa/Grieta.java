@@ -20,12 +20,26 @@ import java.util.SplittableRandom;
 public final class Grieta {
     /** El suelo de lo mas hondo (el fondo del mundo esta en -64). */
     public static final int FONDO = -46;
-    /** La mitad del ancho de arriba. */
-    static final double MITAD = 50;
-    /** Lo mas lejos del eje que puede llegar la grieta (con el vientre de las paredes y lo que salen las capas). */
-    static final double ALCANCE = 132;
-    /** Lo que se cierra en cada punta. */
-    static final double PUNTA = 430;
+    /** Lo que se puede saltar desde y sin mirar (la pared se mueve como mucho un bloque de lado por cada bloque que baja). */
+    private static final double PENDIENTE = 1.15;
+
+    /**
+     * Lo de cada grieta: el eje (x, z, x, z...), la mitad del ancho de arriba, lo que se cierra en cada punta, lo que baja recta
+     * antes de torcerse, lo que se tuerce (de un lado al otro) y lo largo de la onda, las capas de roca (0: las de Nevermar,
+     * con hielo; 1: las del Paramo, rojas) y la semilla de sus ruidos.
+     */
+    public record Def(int[] eje, double mitad, double punta, double recta, double amp, double onda, int capas, long semilla) {}
+
+    /** La Grieta de Nevermar (parte 10g): donde ira el puente del castillo. */
+    public static final Def NEVERMAR = new Def(DatosContinente.GRIETA, 50, 430, 150, 33, 140, 0, 9400);
+    /** La Herida del Paramo Carmesi (parte 10j): "precipicios como el de la nieve, de decoracion"; mas estrecha y menos honda. */
+    public static final Def HERIDA = new Def(DatosContinente.GRIETA_PARAMO, 34, 320, 70, 20, 95, 1, 9600);
+
+    public final Def def;
+    /** Su numero en {@link #todas} (0 Nevermar, 1 la Herida). */
+    public final int indice;
+    /** La mitad del ancho de arriba y lo mas lejos del eje que puede llegar (con el vientre de las paredes y las capas). */
+    private final double mitadArriba, alcance;
 
     // el eje, suave, cada PASO bloques: el punto, la tangente, lo que lleva recorrido y lo de cada sitio (ver Sitio)
     static final double PASO = 4;
@@ -37,26 +51,31 @@ public final class Grieta {
     private static final int CASILLA = 64;
     private final int c0x, c0z, cnx, cnz;
     private final int[][] casillas;
-    private final Ruido rAncho = new Ruido(9401), rForma = new Ruido(9402), rPared = new Ruido(9403), rCapa = new Ruido(9404),
-            rHielo = new Ruido(9405);
+    private final Ruido rAncho, rForma, rPared, rCapa, rHielo;
 
     // las capas de roca de las paredes (de abajo arriba, por la altura "v": la y con la ondulacion de las capas)
     private static final int V0 = -400, V1 = 2500;
-    private static final short[] CAPA = new short[V1 - V0];       // la capa de cada v
-    private static int[] capaMat;
-    private static double[] capaSale;
+    private final short[] capaDe = new short[V1 - V0];       // la capa de cada v
+    private int[] capaMat;
+    private double[] capaSale;
 
-    private static volatile Grieta unica;
+    private static volatile Grieta[] todas;
 
-    public static Grieta get() {
-        Grieta g = unica;
+    /** Las grietas del mapa: Nevermar y la Herida. */
+    public static Grieta[] todas() {
+        Grieta[] g = todas;
         if (g == null) {
             synchronized (Grieta.class) {
-                g = unica;
-                if (g == null) unica = g = new Grieta(Mapa.get());
+                g = todas;
+                if (g == null) todas = g = new Grieta[]{new Grieta(Mapa.get(), NEVERMAR, 0), new Grieta(Mapa.get(), HERIDA, 1)};
             }
         }
         return g;
+    }
+
+    /** La Grieta de Nevermar. */
+    public static Grieta get() {
+        return todas()[0];
     }
 
     /** Lo de un sitio de la columna: a lo largo del eje (desde el oeste), de lado (+ al sur) y lo del eje en ese punto. */
@@ -67,8 +86,18 @@ public final class Grieta {
         double sale;
     }
 
-    Grieta(Mapa m) {
-        int[] c = DatosContinente.GRIETA;
+    Grieta(Mapa m, Def def, int indice) {
+        this.def = def;
+        this.indice = indice;
+        mitadArriba = def.mitad();
+        alcance = def.mitad() * 1.12 + 2 * def.amp() + 22;
+        long se = def.semilla();
+        rAncho = new Ruido(se + 1);
+        rForma = new Ruido(se + 2);
+        rPared = new Ruido(se + 3);
+        rCapa = new Ruido(se + 4);
+        rHielo = new Ruido(se + 5);
+        int[] c = def.eje();
         int n = c.length / 2;
         // Catmull-Rom (como suavizar() de continente.py), muy fino, y luego repartido cada PASO bloques
         java.util.List<double[]> fino = new java.util.ArrayList<>();
@@ -124,16 +153,17 @@ public final class Grieta {
         double[] bajo = new double[k];
         for (int i = 0; i < k; i++) {
             double s = es[i];
-            double ci = Terreno.suave(0, PUNTA, s) * Terreno.suave(largo, largo - PUNTA, s);
+            double ci = Terreno.suave(0, def.punta(), s) * Terreno.suave(largo, largo - def.punta(), s);
             cierre[i] = ci;
-            mitad[i] = (MITAD + 5.5 * rAncho.fbm(s, 0.5, 190, 2) + 2.2 * rAncho.en(s / 23.0, 7.7)) * Math.pow(ci, 0.65);
+            double k0 = def.mitad() / 50;
+            mitad[i] = (def.mitad() + k0 * (5.5 * rAncho.fbm(s, 0.5, 190, 2) + 2.2 * rAncho.en(s / 23.0, 7.7))) * Math.pow(ci, 0.65);
             asim[i] = 0.10 * rAncho.en(s / 310.0, 3.3);
-            amp[i] = (33 + 6 * rForma.en(s / 640.0, 0.5)) * ci;
-            onda[i] = 140 + 30 * rForma.en(s / 900.0, 3.1);
+            amp[i] = (def.amp() + 6 * (def.amp() / 33) * rForma.en(s / 640.0, 0.5)) * ci;
+            onda[i] = def.onda() + 30 * (def.onda() / 140) * rForma.en(s / 900.0, 3.1);
             fase[i] = 2.6 * rForma.en(s / 1150.0, 5.7);
-            // el borde mas bajo de los dos (el diseno a 60 del eje, a cada lado)
-            double nx = -tz[i], nz = tx[i];
-            bajo[i] = Math.min(m.altura(ex[i] + nx * 62, ez[i] + nz * 62), m.altura(ex[i] - nx * 62, ez[i] - nz * 62));
+            // el borde mas bajo de los dos (el diseno a algo mas de la mitad del ancho del eje, a cada lado)
+            double nx = -tz[i], nz = tx[i], fuera = def.mitad() + 12;
+            bajo[i] = Math.min(m.altura(ex[i] + nx * fuera, ez[i] + nz * fuera), m.altura(ex[i] - nx * fuera, ez[i] - nz * fuera));
         }
         // la referencia: el borde mas bajo, suavizado (unos 120 bloques a cada lado)
         int r = (int) Math.round(120 / PASO);
@@ -155,10 +185,10 @@ public final class Grieta {
             e = Math.min(e, ez[i]);
             f = Math.max(f, ez[i]);
         }
-        minX = a - ALCANCE;
-        maxX = b + ALCANCE;
-        minZ = e - ALCANCE;
-        maxZ = f + ALCANCE;
+        minX = a - alcance;
+        maxX = b + alcance;
+        minZ = e - alcance;
+        maxZ = f + alcance;
         c0x = (int) Math.floor(minX / CASILLA);
         c0z = (int) Math.floor(minZ / CASILLA);
         cnx = (int) Math.floor(maxX / CASILLA) - c0x + 1;
@@ -166,17 +196,17 @@ public final class Grieta {
         java.util.List<java.util.List<Integer>> l = new java.util.ArrayList<>();
         for (int i = 0; i < cnx * cnz; i++) l.add(new java.util.ArrayList<>());
         for (int i = 0; i + 1 < k; i++) {
-            int x0 = (int) Math.floor((Math.min(ex[i], ex[i + 1]) - ALCANCE) / CASILLA) - c0x;
-            int x1 = (int) Math.floor((Math.max(ex[i], ex[i + 1]) + ALCANCE) / CASILLA) - c0x;
-            int z0 = (int) Math.floor((Math.min(ez[i], ez[i + 1]) - ALCANCE) / CASILLA) - c0z;
-            int z1 = (int) Math.floor((Math.max(ez[i], ez[i + 1]) + ALCANCE) / CASILLA) - c0z;
+            int x0 = (int) Math.floor((Math.min(ex[i], ex[i + 1]) - alcance) / CASILLA) - c0x;
+            int x1 = (int) Math.floor((Math.max(ex[i], ex[i + 1]) + alcance) / CASILLA) - c0x;
+            int z0 = (int) Math.floor((Math.min(ez[i], ez[i + 1]) - alcance) / CASILLA) - c0z;
+            int z1 = (int) Math.floor((Math.max(ez[i], ez[i + 1]) + alcance) / CASILLA) - c0z;
             for (int zz = Math.max(0, z0); zz <= Math.min(cnz - 1, z1); zz++)
                 for (int xx = Math.max(0, x0); xx <= Math.min(cnx - 1, x1); xx++) l.get(zz * cnx + xx).add(i);
         }
         casillas = new int[cnx * cnz][];
         for (int i = 0; i < casillas.length; i++)
             casillas[i] = l.get(i).isEmpty() ? null : l.get(i).stream().mapToInt(Integer::intValue).toArray();
-        capas();
+        capas(def.capas(), def.semilla());
     }
 
     private static double[] pt(int[] c, int i) {
@@ -195,9 +225,8 @@ public final class Grieta {
 
     // ------------------------------------------------------------------ las capas de roca
 
-    private static synchronized void capas() {
-        if (capaMat != null) return;
-        SplittableRandom r = new SplittableRandom(0x6E1E7A);
+    private void capas(int tipo, long semilla) {
+        SplittableRandom r = new SplittableRandom(tipo == 0 ? 0x6E1E7A : 0x6E1E7A + semilla);
         java.util.List<Integer> mats = new java.util.ArrayList<>();
         java.util.List<Double> sale = new java.util.ArrayList<>();
         int v = V0;
@@ -205,35 +234,66 @@ public final class Grieta {
             double u = r.nextDouble();
             int m, alto;
             double s;
-            // de abajo arriba: abajo, mas roca oscura; arriba, roca helada y alguna veta de hielo
-            double arriba = Terreno.suave(500, 1100, v);
-            if (u < 0.34) {
-                m = Terreno.ROCA_GRIS;
-                alto = 5 + r.nextInt(10);
-                s = 1.2;
-            } else if (u < 0.54) {
-                m = Terreno.ROCA_PIZARRA;
-                alto = 2 + r.nextInt(6);
-                s = -2.2;
-            } else if (u < 0.70) {
-                m = v < 300 || r.nextDouble() > arriba ? Terreno.ROCA_OSCURA : Terreno.ROCA_HELADA;
-                alto = 3 + r.nextInt(8);
-                s = 0.2;
-            } else if (u < 0.80) {
-                m = Terreno.ROCA_BLANCA;
-                alto = 2 + r.nextInt(3);
-                s = 2.6;
-            } else if (u < 0.96 || v < 700) {
-                m = r.nextDouble() < arriba ? Terreno.ROCA_HELADA : Terreno.ROCA_GRIS;
-                alto = 4 + r.nextInt(9);
-                s = 0.8;
+            if (tipo == 1) {
+                // la Herida del Paramo: roca carmesi, estratos rojos y ocres (blandos: se meten), arenisca (dura: sale) y, abajo,
+                // mas roca oscura
+                double abajo = Terreno.suave(90, -20, v);
+                if (u < 0.30) {
+                    m = r.nextDouble() < abajo * 0.6 ? Terreno.ROCA_OSCURA : Terreno.ROCA_CARMESI;
+                    alto = 5 + r.nextInt(10);
+                    s = 1.2;
+                } else if (u < 0.48) {
+                    m = Terreno.ESTRATO_ROJO;
+                    alto = 2 + r.nextInt(6);
+                    s = -1.9;
+                } else if (u < 0.62) {
+                    m = Terreno.ROCA_OSCURA;
+                    alto = 3 + r.nextInt(8);
+                    s = 0.3;
+                } else if (u < 0.72) {
+                    m = Terreno.ROCA_ARENISCA;
+                    alto = 2 + r.nextInt(4);
+                    s = 2.3;
+                } else if (u < 0.86) {
+                    m = Terreno.ESTRATO_OCRE;
+                    alto = 2 + r.nextInt(5);
+                    s = -1.3;
+                } else {
+                    m = Terreno.ROCA_CARMESI;
+                    alto = 4 + r.nextInt(9);
+                    s = 0.8;
+                }
             } else {
-                m = Terreno.HIELO_GLACIAR;
-                alto = 1 + r.nextInt(3);
-                s = -1.4;
+                // de abajo arriba: abajo, mas roca oscura; arriba, roca helada y alguna veta de hielo
+                double arriba = Terreno.suave(500, 1100, v);
+                if (u < 0.34) {
+                    m = Terreno.ROCA_GRIS;
+                    alto = 5 + r.nextInt(10);
+                    s = 1.2;
+                } else if (u < 0.54) {
+                    m = Terreno.ROCA_PIZARRA;
+                    alto = 2 + r.nextInt(6);
+                    s = -2.2;
+                } else if (u < 0.70) {
+                    m = v < 300 || r.nextDouble() > arriba ? Terreno.ROCA_OSCURA : Terreno.ROCA_HELADA;
+                    alto = 3 + r.nextInt(8);
+                    s = 0.2;
+                } else if (u < 0.80) {
+                    m = Terreno.ROCA_BLANCA;
+                    alto = 2 + r.nextInt(3);
+                    s = 2.6;
+                } else if (u < 0.96 || v < 700) {
+                    m = r.nextDouble() < arriba ? Terreno.ROCA_HELADA : Terreno.ROCA_GRIS;
+                    alto = 4 + r.nextInt(9);
+                    s = 0.8;
+                } else {
+                    m = Terreno.HIELO_GLACIAR;
+                    alto = 1 + r.nextInt(3);
+                    s = -1.4;
+                }
             }
             int k = mats.size();
-            for (int q = 0; q < alto && v < V1; q++, v++) CAPA[v - V0] = (short) k;
+            for (int q = 0; q < alto && v < V1; q++, v++) capaDe[v - V0] = (short) k;
             mats.add(m);
             sale.add(s);
         }
@@ -244,12 +304,13 @@ public final class Grieta {
     /** La capa de roca en (s, y): las capas ondulan un poco a lo largo de la grieta. */
     private int capa(double s, int y) {
         int v = (int) Math.floor(y + 4 * Math.sin(s / 230.0) + 3 * rCapa.en(s / 170.0, 0.3)) - V0;
-        return CAPA[Math.max(0, Math.min(CAPA.length - 1, v))];
+        return capaDe[Math.max(0, Math.min(capaDe.length - 1, v))];
     }
 
     /** El material de la pared en (x, y, z), a s del oeste y con la referencia ref: su capa de roca; arriba, escarcha. */
     public int pared(double s, double ref, int x, int y, int z) {
         int m = capaMat[capa(s, y)];
+        if (def.capas() != 0) return m;
         double hondo = ref - y;
         if (hondo < 45 && m != Terreno.HIELO_GLACIAR && m != Terreno.ROCA_BLANCA
                 && rHielo.en(x / 9.0 + y / 23.0, z / 9.0 - y / 31.0) > 0.15 + hondo / 60.0) m = Terreno.ROCA_HELADA;
@@ -293,7 +354,7 @@ public final class Grieta {
                 dMejor = ((x - ax) * (-vz) + (z - az) * vx) / Math.sqrt(Math.max(l2, 1e-12));
             }
         }
-        if (iMejor < 0 || mejor > ALCANCE * ALCANCE) return false;
+        if (iMejor < 0 || mejor > alcance * alcance) return false;
         int i = iMejor;
         double u = uMejor;
         p.s = es[i] + (es[i + 1] - es[i]) * u;
@@ -312,18 +373,19 @@ public final class Grieta {
     }
 
     /**
-     * El centro de la grieta a la hondura h (bajo la referencia): los 150 de arriba, recta; mas abajo se tuerce de un lado al
-     * otro (las paredes hacen vientre: desde arriba no se ve el fondo).
+     * El centro de la grieta a la hondura h (bajo la referencia): lo de arriba ({@code recta}: 150 en Nevermar), recto; mas
+     * abajo se tuerce de un lado al otro (las paredes hacen vientre: desde arriba no se ve el fondo).
      */
-    private static double centro(Sitio p, double h) {
-        if (h <= 150) return 0;
-        double k = h - 150;
-        return p.amp * (Math.sin(k / p.onda + p.fase) - Math.sin(p.fase)) * Terreno.suave(150, 330, h);
+    private double centro(Sitio p, double h) {
+        double recta = def.recta();
+        if (h <= recta) return 0;
+        double k = h - recta;
+        return p.amp * (Math.sin(k / p.onda + p.fase) - Math.sin(p.fase)) * Terreno.suave(recta, recta + 180, h);
     }
 
-    /** La mitad del ancho a la hondura h (sin lo de las capas ni lo aspero): los 120 de arriba, entera; luego se estrecha. */
-    private static double ancho(Sitio p, double h) {
-        return p.mitad * (0.38 + 0.62 * Math.exp(-Math.max(0, h - 120) / 430.0));
+    /** La mitad del ancho a la hondura h (sin lo de las capas ni lo aspero): lo de arriba, entera; luego se estrecha. */
+    private double ancho(Sitio p, double h) {
+        return p.mitad * (0.38 + 0.62 * Math.exp(-Math.max(0, h - 0.8 * def.recta()) / 430.0));
     }
 
     /**
@@ -351,9 +413,6 @@ public final class Grieta {
     public static double hondura(Sitio p, int y) {
         return p.ref - y;
     }
-
-    /** Lo que se puede saltar desde y sin mirar (la pared se mueve como mucho un bloque de lado por cada bloque que baja). */
-    private static final double PENDIENTE = 1.15;
 
     /**
      * Mira la columna de arriba ({@code arriba}, la superficie de antes) abajo, cada {@code paso} bloques (de lejos de las

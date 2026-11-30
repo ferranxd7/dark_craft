@@ -19,7 +19,8 @@ import java.util.stream.Stream;
  * Los biomas de las Tierras Veladas (parte 9a): uno por region ({@code darkcraft:<region>}), el mar ({@code darkcraft:mar})
  * y los Dientes ({@code darkcraft:dientes}); cada uno con el color de su cielo, de su niebla y de su agua (que llega a
  * cualquier shader). Sale de {@link Terreno#bioma}: el mismo borde que la hierba de cada region. Desde la parte 9f, dentro
- * de las cuevas de las Simas, el suyo ({@code darkcraft:simas}: en 3D, solo en la cueva).
+ * de las cuevas de las Simas, el suyo ({@code darkcraft:simas}: en 3D, solo en la cueva); desde la 10j, el pantano de sangre
+ * del Paramo ({@code darkcraft:pantano_sangre}: el agua roja).
  */
 public final class FuenteRegiones extends BiomeSource {
     public static final Codec<FuenteRegiones> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -38,6 +39,7 @@ public final class FuenteRegiones extends BiomeSource {
         if (i == Terreno.BIOMA_MAR) return "mar";
         if (i == Terreno.BIOMA_DIENTES) return "dientes";
         if (i == Terreno.BIOMA_SIMAS) return "simas";
+        if (i == Terreno.BIOMA_SANGRE) return "pantano_sangre";
         return DatosContinente.REGIONES[i].id();
     }
 

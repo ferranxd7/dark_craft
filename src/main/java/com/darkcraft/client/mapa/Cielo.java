@@ -136,6 +136,7 @@ public final class Cielo {
             }
             p.set(x, cam.y, z);
             String id = nivel.getBiome(p).unwrapKey().map(k -> k.location().getPath()).orElse("");
+            if (id.equals("pantano_sangre")) id = "paramo";
             vector(REGIONES.getOrDefault(id, NORMAL), v);
             float w = i < 0 ? 2 : 1;
             for (int k = 0; k < P; k++) objetivo[k] += v[k] * w;

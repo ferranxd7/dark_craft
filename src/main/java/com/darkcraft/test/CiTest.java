@@ -62,6 +62,12 @@ public final class CiTest {
                 DarkCraftMod.LOGGER.error("[CI] yermo 10h", t);
             }
             try {
+                paramo10j(lvl, log);
+            } catch (Throwable t) {
+                log.println("Paramo 10j: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] paramo 10j", t);
+            }
+            try {
                 lejania9d(log);
             } catch (Throwable t) {
                 log.println("Lejania 9d: ERROR " + t);
@@ -74,6 +80,113 @@ public final class CiTest {
         } finally {
             server.halt(false);
         }
+    }
+
+    /**
+     * El Paramo Carmesi (parte 10j): la Herida (en tres sitios de su eje, el mundo igual que el terreno, sin agua), el pantano de
+     * sangre (5 x 5 chunks en medio: el agua a su nivel, el bioma, que no se salga —agua junto a aire a su altura— y que el
+     * dano exista) y los canones y los montes cortados (en una franja de 6.000 bloques: lo empinado y lo hondo que se ve, y lo
+     * mas empinado que queda junto al camino).
+     */
+    private static void paramo10j(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.Grieta H = com.darkcraft.mapa.Grieta.todas()[1];
+        com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
+        StringBuilder sb = new StringBuilder("Paramo 10j: la Herida, largo " + Math.round(H.largo()) + ";");
+        int distintos = 0, agua = 0, raros = 0;
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (double f : new double[]{0.3, 0.5, 0.7}) {
+            double[] e = H.eje(H.largo() * f);
+            int x = (int) Math.floor(e[0]), z = (int) Math.floor(e[1]);
+            long t0 = System.nanoTime();
+            net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(x >> 4, z >> 4);
+            long ms = (System.nanoTime() - t0) / 1_000_000;
+            com.darkcraft.mapa.Terreno.Columna c = T.columna(x, z);
+            int aire = 0;
+            for (int y = (int) e[2] + 40; y >= -64; y--) {
+                q.set(x, y, z);
+                net.minecraft.world.level.block.state.BlockState st = ch.getBlockState(q);
+                if (st.is(net.minecraft.world.level.block.Blocks.WATER)) agua++;
+                else if (!st.isAir() && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getNamespace()
+                        .equals("darkcraft")) raros++;
+                if (st.isAir()) aire++;
+                boolean aireT = T.en(c, y) == com.darkcraft.mapa.Terreno.AIRE;
+                if (aireT != st.isAir()) distintos++;
+            }
+            sb.append(" en ").append(x).append(",").append(z).append(" (borde ").append(Math.round(e[2])).append("): hueco ")
+                    .append(aire).append(", suelo ").append(c.yTop).append(", chunk en ").append(ms).append(" ms;");
+        }
+        sb.append(" distinto del terreno ").append(distintos).append(", agua ").append(agua).append(", de Minecraft ").append(raros);
+        log.println(sb);
+        // el pantano de sangre
+        int nivel = T.nivelSangre();
+        int ax = (int) com.darkcraft.mapa.Terreno.SANGRE_X, az = (int) com.darkcraft.mapa.Terreno.SANGRE_Z;
+        int columnas = 0, conAgua = 0, otraAltura = 0, fugas = 0, bioma = 0, hondo = 0;
+        for (int cx = (ax >> 4) - 2; cx <= (ax >> 4) + 2; cx++)
+            for (int cz = (az >> 4) - 2; cz <= (az >> 4) + 2; cz++) {
+                net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(cx, cz);
+                for (int x = 0; x < 16; x++)
+                    for (int z = 0; z < 16; z++) {
+                        int wx = cx * 16 + x, wz = cz * 16 + z;
+                        columnas++;
+                        int top = ch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, x, z);
+                        q.set(wx, top, wz);
+                        if (com.darkcraft.mapa.PantanoSangre.enSangre(lvl, q)) bioma++;
+                        q.set(wx, nivel, wz);
+                        if (!ch.getBlockState(q).is(net.minecraft.world.level.block.Blocks.WATER)) {
+                            // agua por encima del nivel: mal
+                            for (int y = nivel + 1; y <= nivel + 6; y++) {
+                                q.set(wx, y, wz);
+                                if (ch.getBlockState(q).is(net.minecraft.world.level.block.Blocks.WATER)) otraAltura++;
+                            }
+                            continue;
+                        }
+                        conAgua++;
+                        int prof = 0;
+                        for (int y = nivel; y > nivel - 8; y--) {
+                            q.set(wx, y, wz);
+                            if (!ch.getBlockState(q).is(net.minecraft.world.level.block.Blocks.WATER)) break;
+                            prof++;
+                        }
+                        if (prof >= 3) hondo++;
+                        // que no se salga: los de al lado, a esa altura, no pueden ser aire
+                        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                            q.set(wx + d[0], nivel, wz + d[1]);
+                            if (lvl.getBlockState(q).isAir()) fugas++;
+                        }
+                    }
+            }
+        boolean dano;
+        try {
+            dano = com.darkcraft.mapa.PantanoSangre.dano(lvl) != null;
+        } catch (Throwable t) {
+            dano = false;
+        }
+        log.println("Paramo 10j: el pantano de sangre (agua a " + nivel + "): " + columnas + " columnas, con agua " + conAgua
+                + " (de 3 o mas de hondo " + hondo + "), agua a otra altura " + otraAltura + ", fugas " + fugas + ", con su bioma "
+                + bioma + ", el dano " + (dano ? "si" : "NO"));
+        // los canones y los montes cortados: una franja de oeste a este por el medio del paramo, cada 4 bloques
+        int muestras = 0, empinado = 0, hondoCanon = 0, paredes = 0;
+        double maxCamino = 0;
+        for (int x = 3500; x <= 9500; x += 4) {
+            com.darkcraft.mapa.Terreno.Columna c = T.columna(x, 1700), d = T.columna(x + 4, 1700);
+            muestras++;
+            if (Math.abs(d.yTop - c.yTop) >= 4) empinado++;
+            if (c.canon > 0.6) hondoCanon++;
+            if (c.paredParamo) paredes++;
+        }
+        // los caminos que cruzan el Paramo: lo mas empinado de un bloque al de al lado en el camino (cada 3 bloques, en lo del
+        // Paramo entre x 3000 y 10000 y z -1500 y 4500)
+        int enCamino = 0;
+        for (int x = 3000; x <= 10000; x += 3)
+            for (int z = -1500; z <= 4500; z += 3) {
+                if (T.distanciaCamino(x, z) > 2) continue;
+                com.darkcraft.mapa.Terreno.Columna c = T.columna(x, z);
+                if (!com.darkcraft.mapa.DatosContinente.REGIONES[c.region].id().equals("paramo")) continue;
+                enCamino++;
+                maxCamino = Math.max(maxCamino, Math.max(Math.abs(T.columna(x + 1, z).yTop - c.yTop), Math.abs(T.columna(x, z + 1).yTop - c.yTop)));
+            }
+        log.println("Paramo 10j: canones y montes, " + muestras + " muestras: empinado " + empinado + ", fondo de canon " + hondoCanon
+                + ", pared " + paredes + "; en el camino (" + enCamino + " sitios), el escalon mas alto " + Math.round(maxCamino));
     }
 
     /**

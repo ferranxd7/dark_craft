@@ -44,8 +44,53 @@ const vec3 velo_grieta_eje[VELO_GRIETA_N] = vec3[](
     vec3(3699.8, -9330.0, 1160.5)
 );
 
-// Lo que hay de bruma en un punto del mundo que se ve a dist bloques (0 nada, 1 del todo)
-float velo_grieta(vec3 pos_world, float dist) {
+// La Herida del Paramo Carmesi (30-11-2026, parte 10j): otra grieta, de decoracion, mas estrecha (unos 70) y menos honda
+// (hasta unos 220 bajo su borde: la bruma de 70 a 240). Su eje, como el de la de Nevermar (ProbarTerreno grieta_eje 1).
+const int VELO_HERIDA_N = 17;
+const vec3 velo_herida_eje[VELO_HERIDA_N] = vec3[](
+    vec3(4300.0, 1900.0, 174.6),
+    vec3(4414.9, 1800.5, 174.7),
+    vec3(4526.8, 1703.6, 173.5),
+    vec3(4643.0, 1605.7, 174.5),
+    vec3(4758.7, 1513.4, 180.0),
+    vec3(4882.3, 1424.9, 184.4),
+    vec3(5005.6, 1343.0, 184.4),
+    vec3(5131.9, 1258.4, 184.4),
+    vec3(5251.9, 1171.8, 182.6),
+    vec3(5373.5, 1080.7, 183.9),
+    vec3(5490.5, 990.1, 184.2),
+    vec3(5608.7, 894.5, 182.5),
+    vec3(5721.2, 798.4, 178.9),
+    vec3(5834.1, 696.6, 173.3),
+    vec3(5942.9, 596.2, 170.8),
+    vec3(6054.0, 492.5, 169.5),
+    vec3(6100.0, 450.0, 169.8)
+);
+
+float velo_herida(vec3 pos_world, float dist) {
+    if (pos_world.x < 4180.0 || pos_world.x > 6220.0 || pos_world.z < 330.0 || pos_world.z > 2020.0
+        || pos_world.y > 200.0) return 0.0;
+    float mejor = 1e9;
+    float ref = 0.0;
+    for (int i = 0; i < VELO_HERIDA_N - 1; i++) {
+        vec2 a = velo_herida_eje[i].xy;
+        vec2 v = velo_herida_eje[i + 1].xy - a;
+        vec2 p = pos_world.xz - a;
+        float t = clamp(dot(p, v) / dot(v, v), 0.0, 1.0);
+        float d = length(p - v * t);
+        if (d < mejor) {
+            mejor = d;
+            ref = mix(velo_herida_eje[i].z, velo_herida_eje[i + 1].z, t);
+        }
+    }
+    float dentro = 1.0 - smoothstep(70.0, 95.0, mejor);
+    float hondo = smoothstep(ref - 70.0, ref - 240.0, pos_world.y);
+    float lejos = smoothstep(25.0, 110.0, dist);
+    return dentro * hondo * lejos;
+}
+
+// La de Nevermar
+float velo_grieta_nevermar(vec3 pos_world, float dist) {
     if (pos_world.x < 860.0 || pos_world.x > 3840.0 || pos_world.z < -9610.0 || pos_world.z > -9170.0
         || pos_world.y > 1300.0) return 0.0;
     float mejor = 1e9;
@@ -65,6 +110,11 @@ float velo_grieta(vec3 pos_world, float dist) {
     float hondo = smoothstep(ref - 150.0, ref - 600.0, pos_world.y);
     float lejos = smoothstep(30.0, 140.0, dist);
     return dentro * hondo * lejos;
+}
+
+// Lo que hay de bruma en un punto del mundo que se ve a dist bloques (0 nada, 1 del todo): la de las dos grietas
+float velo_grieta(vec3 pos_world, float dist) {
+    return max(velo_grieta_nevermar(pos_world, dist), velo_herida(pos_world, dist));
 }
 
 #endif

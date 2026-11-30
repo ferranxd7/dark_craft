@@ -835,7 +835,81 @@ public final class ClientCiTest {
         l.add(new VistaS("yermo_oasis", ox + 95, suelo(ox + 95, oz + 70, 30), oz + 70, ox, suelo(ox, oz, 0), oz, 6000));
         l.add(new VistaS("yermo_oasis_orilla", ox + 50, suelo(ox + 50, oz + 12, 1.7), oz + 12, ox - 20, suelo(ox, oz, 0) + 9, oz - 6, 6000));
         l.add(new VistaS("yermo_oasis_tarde", ox - 60, suelo(ox - 60, oz - 40, 6), oz - 40, ox + 30, suelo(ox, oz, 0) + 12, oz + 20, 11900));
+        // el Paramo Carmesi (parte 10j): un canon grande por dentro, el paramo roto desde lo alto de un monte cortado, la Herida y
+        // el pantano de sangre
+        com.darkcraft.mapa.Terreno.Columna fondo = null;
+        double fx = 0, fz = 0;
+        for (int dx = -500; dx <= 500 && fondo == null; dx += 20)
+            for (int dz = -500; dz <= 500; dz += 20) {
+                com.darkcraft.mapa.Terreno.Columna c = T.columna(8250 + dx, 500 + dz);
+                if (c.canon > 0.95 && c.agua <= c.yTop + 1) {
+                    fondo = c;
+                    fx = 8250 + dx;
+                    fz = 500 + dz;
+                    break;
+                }
+            }
+        if (fondo != null) {
+            double[] m = vistaLarga(T, fx, fz, 4, 320);
+            l.add(new VistaS("paramo_canon", fx, suelo(fx, fz, 3), fz, m[0], m[1] + 6, m[2], 6000));
+        }
+        double mx = 8000, mz = 1000, my = -1;
+        for (int dx = -600; dx <= 600; dx += 24)
+            for (int dz = -600; dz <= 600; dz += 24) {
+                double y = suelo(8000 + dx, 1000 + dz, 0);
+                if (y > my) {
+                    my = y;
+                    mx = 8000 + dx;
+                    mz = 1000 + dz;
+                }
+            }
+        double[] mm = vistaLarga(T, mx, mz, 6, 600);
+        l.add(new VistaS("paramo_monte", mx, my + 6, mz, mm[0], mm[1] - 30, mm[2], 5000));
+        com.darkcraft.mapa.Grieta H = com.darkcraft.mapa.Grieta.todas()[1];
+        double[] h1 = H.eje(H.largo() * 0.45), hb2 = H.eje(H.largo() * 0.45 + 8), h3 = H.eje(H.largo() * 0.45 + 180);
+        double hx = hb2[0] - h1[0], hz = hb2[1] - h1[1], hl = Math.hypot(hx, hz);
+        double hnx = -hz / hl, hnz = hx / hl;
+        double bx = h1[0] + hnx * 48, bz = h1[1] + hnz * 48;
+        l.add(new VistaS("paramo_herida", bx, suelo(bx, bz, 4), bz, h3[0], h3[2] - 90, h3[1], 6000));
+        l.add(new VistaS("paramo_herida_arriba", h1[0] + hnx * 12, h1[2] + 55, h1[1] + hnz * 12, h3[0], h3[2] - 150, h3[1], 6000));
+        double sx = com.darkcraft.mapa.Terreno.SANGRE_X, sz = com.darkcraft.mapa.Terreno.SANGRE_Z;
+        double ox2 = sx, oz2 = sz;
+        for (double r = 0; r < 700; r += 4) {
+            double xx = sx - r * 0.906, zz = sz - r * 0.423;
+            if (T.sangre(xx, zz) > 1.06) {
+                ox2 = xx;
+                oz2 = zz;
+                break;
+            }
+        }
+        l.add(new VistaS("paramo_sangre", ox2, suelo(ox2, oz2, 2.5), oz2, sx, T.nivelSangre() + 3, sz, 6000));
+        l.add(new VistaS("paramo_sangre_alto", sx - 260, T.nivelSangre() + 110, sz + 200, sx, T.nivelSangre(), sz, 6000));
+        l.add(new VistaS("paramo_sangre_tarde", ox2, suelo(ox2, oz2, 2.5), oz2, sx, T.nivelSangre() + 3, sz, 11800));
         return l.toArray(new VistaS[0]);
+    }
+
+    /**
+     * Desde (x, z) a {@code alto} del suelo, el sitio a donde se ve mas lejos sin que lo tape el terreno (en 24 direcciones,
+     * hasta {@code r} bloques): x, y (el suelo de alli) y z.
+     */
+    private static double[] vistaLarga(com.darkcraft.mapa.Terreno T, double x, double z, double alto, int r) {
+        double y0 = suelo(x, z, alto);
+        double mejor = -1;
+        double[] res = {x + r, y0, z};
+        for (int k = 0; k < 24; k++) {
+            double a = k * Math.PI * 2 / 24, dx = Math.cos(a), dz = Math.sin(a);
+            int libre = 0;
+            for (int d = 8; d <= r; d += 8) {
+                if (suelo(x + dx * d, z + dz * d, 0) > y0 + d * 0.05) break;
+                libre = d;
+            }
+            if (libre > mejor) {
+                mejor = libre;
+                res = new double[]{x + dx * Math.max(libre, 40), suelo(x + dx * Math.max(libre, 40), z + dz * Math.max(libre, 40), 0),
+                        z + dz * Math.max(libre, 40)};
+            }
+        }
+        return res;
     }
 
     /** Los sitios nuevos, sin shaders (pasada 0) y con Luz Aurea (pasada 1, si esta Oculus): las pasadas de desde a hasta - 1. */

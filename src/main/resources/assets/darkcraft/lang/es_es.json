@@ -15,6 +15,7 @@
   "biome.darkcraft.hondaraiz": "Bosque de Hondara\u00edz",
   "biome.darkcraft.lithar": "Bosque Petrificado de Lithar",
   "biome.darkcraft.mar": "Mar de la Bruma",
+  "biome.darkcraft.pantano_sangre": "Pantano de Sangre",
   "biome.darkcraft.paramo": "P\u00e1ramo Carmes\u00ed",
   "biome.darkcraft.prados": "Prados de Velmora",
   "biome.darkcraft.sauceluto": "Riberas de Sauceluto",
@@ -933,6 +934,8 @@
   "block.darkcraft.viga_roble": "Viga de roble viejo",
   "block.darkcraft.yelmo_suelo": "Yelmo ca\u00eddo",
   "block.darkcraft.yunque": "Yunque",
+  "death.attack.darkcraft.sangre": "%1$s se ha ahogado en sangre",
+  "death.attack.darkcraft.sangre.player": "%1$s se ha ahogado en sangre huyendo de %2$s",
   "generator.minecraft.normal": "Tierras Veladas",
   "itemGroup.darkcraft.bloques": "Dark Craft \u00b7 Bloques"
 }

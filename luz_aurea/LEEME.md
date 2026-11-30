@@ -119,3 +119,6 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   (`velo_datos_e.x`, Velo 2) va a él. **La calima**: de día, en el desierto, la niebla del aire más espesa (lo de lejos se
   pierde en una bruma dorada: `include/weather/fog.glsl`) y lo de lejos tiembla con el calor (`program/final.fsh`: el
   píxel que se lee se mueve uno o dos, más lejos y cerca del horizonte). La tormenta de arena, dorada.
+- 1-12-2026 (parte 10j, el Páramo Carmesí): **la Herida**, la grieta de decoración del Páramo (`include/velo/grieta.glsl`):
+  como la de Nevermar, lo hondo (de 70 a 240 bloques por debajo de su borde) se pierde en la bruma; su eje, también escrito
+  en el fichero (`ProbarTerreno grieta_eje 1`). `velo_grieta` es ahora la de las dos.

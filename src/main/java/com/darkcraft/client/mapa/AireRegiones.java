@@ -109,8 +109,9 @@ public final class AireRegiones {
 
     /** El id de la region del bioma (los de las Tierras Veladas son {@code darkcraft:<region>}). */
     private static String region(Holder<Biome> b) {
-        return b.unwrapKey().map(k -> k.location().getNamespace().equals(DarkCraftMod.MODID) ? k.location().getPath() : null)
-                .orElse(null);
+        // (parte 10j) el pantano de sangre es del Paramo Carmesi
+        return b.unwrapKey().map(k -> k.location().getNamespace().equals(DarkCraftMod.MODID)
+                ? ("pantano_sangre".equals(k.location().getPath()) ? "paramo" : k.location().getPath()) : null).orElse(null);
     }
 
     /** El id de la region del sitio (su bioma), o null si no es de las Tierras Veladas. */

@@ -57,9 +57,9 @@ public final class Terreno {
 
     // ------------------------------------------------------------------ las regiones
     public static final int REGIONES = DatosContinente.REGIONES.length;
-    /** Los biomas: uno por region y estos dos. */
+    /** Los biomas: uno por region y estos: el mar, los Dientes, las cuevas de las Simas y el pantano de sangre (parte 10j). */
     public static final int BIOMA_MAR = REGIONES, BIOMA_DIENTES = REGIONES + 1, BIOMA_SIMAS = REGIONES + 2,
-            BIOMAS = REGIONES + 3;
+            BIOMA_SANGRE = REGIONES + 3, BIOMAS = REGIONES + 4;
 
     static final int COLINAS = 0, BREZAL = 1, VALLE = 2, LAGO = 3, MESETA = 4, MESETA_ALTA = 5, OTERO = 6, VOLCAN = 7,
             DUNAS = 8, GARGANTAS = 9, TUNDRA = 10, AGUJAS = 11, CIENAGA = 12, MONTANAS = 13;
@@ -71,6 +71,8 @@ public final class Terreno {
 
     private final Mapa m;
     private final Lineas rios, lavas, caminos;
+    /** Los caminos con un margen ancho (parte 10j: el Paramo deja el terreno del diseno a 110 de ellos). */
+    private final Lineas caminosLejos;
     private final int[] relieve = new int[REGIONES];
     private final double[] sx, sz, sr;      // las semillas, todas seguidas
     private final int[] sReg;
@@ -93,6 +95,23 @@ public final class Terreno {
     public static final int OASIS_X = -9900, OASIS_Z = -7900;
     private final int nivelOasis;
     private final Ruido rOasis = new Ruido(9131);
+    /**
+     * El pantano de sangre del Paramo Carmesi (parte 10j; respuestas 31 a 33 del formulario de 40 preguntas: "aguas de sangre,
+     * solo en los pantanos de sangre", "uno grande", "que haga dano, un poco"): una elipse girada con el borde desigual
+     * ({@code DatosContinente.SANGRE}); el agua, roja por el color del agua de su bioma ({@code darkcraft:pantano_sangre}), a 4
+     * bloques por debajo del diseno en el centro; de 1 a 3 de hondo, con islotes de barro y una orilla de lodo; alrededor, el
+     * terreno baja hasta ella. El dano lo hace {@code bloques/Sangre}.
+     */
+    public static final double SANGRE_X = DatosContinente.SANGRE[0], SANGRE_Z = DatosContinente.SANGRE[1];
+    private static final double SANGRE_A = DatosContinente.SANGRE[2], SANGRE_B = DatosContinente.SANGRE[3],
+            SANGRE_COS = Math.cos(Math.toRadians(DatosContinente.SANGRE[4])), SANGRE_SIN = Math.sin(Math.toRadians(DatosContinente.SANGRE[4]));
+    /** Hasta donde llega su bioma (en lo de {@link #sangre}: 1 es el borde del agua). */
+    public static final double BIOMA_SANGRE_HASTA = 1.3;
+    private final int nivelSangre;
+    private final Ruido rSangre = new Ruido(9511);
+    // el Paramo Carmesi (parte 10j): el sitio torcido, las lomas, los montes cortados y los canones
+    private final Ruido rPaTuerce = new Ruido(9501), rPaLomas = new Ruido(9502), rPaMonte = new Ruido(9503),
+            rPaCanon = new Ruido(9504), rPaVaria = new Ruido(9505);
 
     private static volatile Terreno unico;
 
@@ -112,6 +131,7 @@ public final class Terreno {
         rios = new Lineas(m.rios, 140);
         lavas = new Lineas(m.lavas, 40);
         caminos = new Lineas(caminos(), 12);
+        caminosLejos = new Lineas(caminos(), 120);
         int ns = 0;
         for (DatosContinente.Region r : DatosContinente.REGIONES) ns += r.semillas().length;
         sx = new double[ns];
@@ -161,6 +181,7 @@ public final class Terreno {
                 if (dx * dx + dz * dz <= 240 * 240) minimo = Math.min(minimo, m.altura(s[0] + dx, s[1] + dz));
         nivelCrater = (int) Math.round(minimo + 4);
         nivelOasis = (int) Math.round(m.altura(OASIS_X, OASIS_Z)) - 3;
+        nivelSangre = (int) Math.round(m.altura(SANGRE_X, SANGRE_Z)) - 4;
     }
 
     /** Los caminos del diseno, suaves (Catmull-Rom) y con algo de vaiven: lineas de 4 de ancho. */
@@ -334,6 +355,7 @@ public final class Terreno {
         int b = m.banderas(x, z);
         if ((b & Mapa.DIENTES) != 0) return BIOMA_DIENTES;
         if (m.costa(x, z) < -40) return BIOMA_MAR;
+        if (sangre(x, z) < BIOMA_SANGRE_HASTA) return BIOMA_SANGRE;
         return region(x, z, null, true);
     }
 
@@ -351,7 +373,7 @@ public final class Terreno {
         /** La lava llega hasta lava - 1. */
         public int lava = MIN_Y;
         public int arriba, suelo, hondo, roca, rocaHasta, nucleo, yOscura, fondoHasta;
-        /** 0: la roca de la region; 1: los estratos de las gargantas; 2: los del cantil de la meseta. */
+        /** 0: la roca de la region; 1: los estratos de las gargantas; 2: los del cantil de la meseta; 3: los del Paramo. */
         public int estratos;
         public double estratoDesvio;
         /** Lo que hay encima del suelo (una capa de nieve o de ceniza) y cuantas capas. */
@@ -363,6 +385,17 @@ public final class Terreno {
         public boolean charco;
         /** El oasis del Yermo de Arena (parte 10i): 0 nada, 1 la orilla y la hierba de alrededor, 2 el agua. */
         public int oasis;
+        /**
+         * El Paramo Carmesi (parte 10j): lo que la columna esta en el fondo de un canon (0 fuera, 1 en el suelo) y si esta en
+         * una pared (de un canon o de un monte cortado: lleva los estratos).
+         */
+        public double canon;
+        public boolean paredParamo;
+        /** El pantano de sangre (parte 10j): lo lejos del borde del agua (0 en medio, 1 en el borde) y si es su agua. */
+        public double sangreQ = 99;
+        public boolean sangre;
+        /** La grieta de la columna (su numero en {@link Grieta#todas}; -1 si ninguna). */
+        public int gI = -1;
         /**
          * La cueva de las Simas (parte 9f): hueca de {@code cuevaSuelo} + 1 a {@code cuevaTecho} - 1, con agua hasta
          * {@code cuevaAgua} - 1 ({@link Simas#SIN}: no hay); {@code pozo}: una de las simas (la superficie es su fondo).
@@ -489,6 +522,29 @@ public final class Terreno {
         // la 10c tambien los hoyos secos (el diseno por encima del mar y el detalle por debajo): al lado de un charco, el agua se
         // saldria por ellos
         if (wCienaga > 0 && lago == 0 && w0 <= MAR && h < MAR + 0.3) h += (MAR + 0.3 - h) * wCienaga * suave(14, 40, c.costa);
+        // el Paramo Carmesi (parte 10j): muy roto, con canones, montanitas y montes cortados
+        c.canon = 0;
+        c.paredParamo = false;
+        double wParamo = c.pesos[iParamo];
+        c.sangreQ = sangre(x, z);
+        c.sangre = false;
+        if (wParamo > 0.3) h = paramo(x, z, h, hb, wParamo, k, c);
+        // el pantano de sangre: alrededor, el terreno baja hasta la orilla; dentro, el fondo con islotes
+        if (c.sangreQ < 1.9) {
+            double qs = c.sangreQ;
+            double orilla = nivelSangre + 1.3 + 0.9 * rSangre.en(x / 23.0, z / 23.0) + 2.5 * suave(1.0, 1.6, qs);
+            h += (orilla - h) * suave(1.9, 1.1, qs);
+            if (qs < 1) {
+                double isla = rSangre.fbm(x + 512, z - 311, 64, 3) + 0.24 * rSangre.en(x / 240.0 + 9, z / 240.0)
+                        + 0.25 * suave(0.78, 1.0, qs);
+                if (isla > 0.3) h = nivelSangre + 1.1 + 1.2 * suave(0.3, 0.6, isla);
+                else {
+                    h = nivelSangre + 0.5 - (1 + 2 * Math.pow(1 - qs, 0.6)) * suave(0.3, 0.12, isla)
+                            - 0.6 * rSangre.en(x / 9.0, z / 9.0);
+                    if (h < nivelSangre + 0.5) c.sangre = true;
+                }
+            }
+        }
         // las terrazas: las gargantas enteras (paredes de escalones) y los cantiles de la meseta
         if (wGarg > 0.02) {
             double esc = 22;
@@ -542,6 +598,7 @@ public final class Terreno {
         int agua = MIN_Y;
         if (c.yTop + 1 < w0) agua = w0;
         if (c.oasis == 2) agua = Math.max(agua, nivelOasis + 1);
+        if (c.sangre) agua = Math.max(agua, nivelSangre + 1);
         if (c.cauce && c.yTop + 1 < Math.round(c.rioNivel)) agua = Math.max(agua, (int) Math.round(c.rioNivel));
         if (c.lava > MIN_Y) {
             if (c.lava <= c.yTop + 1) c.lava = MIN_Y;
@@ -591,11 +648,14 @@ public final class Terreno {
         c.paredMin = Integer.MAX_VALUE;
         c.paredMax = Integer.MIN_VALUE;
         c.grietaBaja = false;
+        c.gI = -1;
         Grieta.Sitio gs = SITIO.get();
-        if (grieta.cerca(x, z, gs)) {
+        for (Grieta grieta : grietas) {
+            if (!grieta.cerca(x, z, gs)) continue;
             int[] pr = PARED.get();
             int[] t = grieta.tramos(gs, c.yTop, c.pasoGrieta >= 8 ? 2 : 1, c.pasoGrieta <= 1, pr);
             if (t != null || pr[0] <= pr[1]) {
+                c.gI = grieta.indice;
                 c.grieta = t;
                 c.paredMin = pr[0];
                 c.paredMax = pr[1];
@@ -610,14 +670,18 @@ public final class Terreno {
                     c.lava = MIN_Y;
                     c.cauce = false;
                     c.charco = false;
+                    c.sangre = false;
                     c.grietaBaja = true;
                 }
+                break;
             }
         }
     }
 
-    private final Grieta grieta = Grieta.get();
-    private static final ThreadLocal<Grieta.Sitio> SITIO = ThreadLocal.withInitial(Grieta.Sitio::new);
+    /** Las grietas: la de Nevermar (0) y la Herida del Paramo (1). */
+    private final Grieta[] grietas = Grieta.todas();
+    private static final ThreadLocal<Grieta.Sitio> SITIO = ThreadLocal.withInitial(Grieta.Sitio::new),
+            SITIO_P = ThreadLocal.withInitial(Grieta.Sitio::new);
     private static final ThreadLocal<int[]> PARED = ThreadLocal.withInitial(() -> new int[2]);
 
     /** Si y es hueco de la grieta en la columna (los tramos, de arriba abajo). */
@@ -635,6 +699,12 @@ public final class Terreno {
     static int repisa(Columna c, int y) {
         double h = c.gRef - y;
         double a = azar(c.x, y, c.z, 41);
+        if (c.gI == 1) {
+            // la Herida del Paramo: tierra y arena rojas y piedras; abajo, grava y roca oscura
+            if (h < 60) return a < 0.4 ? TIERRA_ROJA : (a < 0.7 ? ARENA_ROJA : PEDREGAL);
+            if (h < 160) return a < 0.35 ? ARENA_ROJA : (a < 0.7 ? GRAVA : PEDREGAL);
+            return a < 0.5 ? GRAVA : (a < 0.8 ? PEDREGAL : ROCA_OSCURA);
+        }
         if (h < 150) return a < 0.85 ? NIEVE : ROCA_HELADA;
         if (h < 260) return a < 0.45 ? NIEVE : (a < 0.8 ? ROCA_HELADA : GRAVA);
         if (h < 520) return a < 0.5 ? ROCA_HELADA : (a < 0.8 ? GRAVA : PEDREGAL);
@@ -682,6 +752,108 @@ public final class Terreno {
     }
 
     /** Escalones: de cada {@code esc} bloques, la parte {@code llano} casi llana y el resto, pared. */
+    /** Lo lejos que esta (x, z) del medio del pantano de sangre: 1 en el borde del agua (con su borde desigual). */
+    public double sangre(double x, double z) {
+        double dx = x - SANGRE_X, dz = z - SANGRE_Z;
+        double u = (dx * SANGRE_COS + dz * SANGRE_SIN) / SANGRE_A, v = (-dx * SANGRE_SIN + dz * SANGRE_COS) / SANGRE_B;
+        double r = Math.sqrt(u * u + v * v);
+        if (r > 2.6) return r;
+        double a = Math.atan2(v, u);
+        double borde = 1 + 0.16 * Math.sin(3 * a + 1.1) + 0.09 * Math.sin(5 * a + 2.3) + 0.1 * rSangre.fbm(x, z, 170, 2);
+        return r / borde;
+    }
+
+    /** Lo lejos que esta (x, z) del camino mas cercano (si hay uno a menos de 120; si no, Double.MAX_VALUE). */
+    public double distanciaCamino(double x, double z) {
+        Lineas.Cerca cc = new Lineas.Cerca();
+        return caminosLejos.cerca(x, z, cc) ? cc.d : Double.MAX_VALUE;
+    }
+
+    /** El nivel del agua del pantano de sangre (el agua llega hasta ahi: un bloque de agua en esa y). */
+    public int nivelSangre() {
+        return nivelSangre;
+    }
+
+    /**
+     * El Paramo Carmesi (parte 10j; respuestas 27 a 33 del formulario de 40 preguntas: "muy roto, con canones", "algunas
+     * montanitas, tambien montanas que se cortan"). Sobre la altura h (hb, la del diseno; w, el peso de la region; k, el
+     * detalle, menos cerca del agua): lomas redondeadas de 380 bloques (montanitas de -12 a +18); montes cortados (donde un ruido
+     * pasa de 0,2 la tierra sube de 40 a 80 bloques con un borde de cantil, abombada encima); y una red de canones (donde otro
+     * ruido pasa por cero: de unos 40 a 110 de ancho y de 30 a 60 de hondo, con el suelo llano a la altura del diseno menos lo
+     * hondo, asi cortan los montes) y barrancos mas pequenos que bajan a ellos. Las paredes, en escalones (cantiles de 7 a 10)
+     * con los estratos. Nada cerca del rio, de los caminos, de la costa, del borde de la region, del pantano de sangre ni de la
+     * grieta (ahi el terreno sigue como en el diseno).
+     */
+    double paramo(double x, double z, double h, double hb, double w, double k, Columna c) {
+        double f = suave(0.3, 0.85, w) * k;
+        if (f <= 0) return h;
+        // (los rios se miran hasta 140 de su orilla y los caminos lejanos hasta 120: lo de suave() llega a 1 antes)
+        if (c.rioD < Double.MAX_VALUE) f *= suave(c.rioAncho / 2 + 25, c.rioAncho / 2 + 135, c.rioD);
+        f *= suave(120, 420, c.costa);
+        if (f <= 0) return h;
+        Lineas.Cerca cc = new Lineas.Cerca();
+        if (caminosLejos.cerca(x, z, cc)) f *= suave(10, 110, cc.d);
+        if (f <= 0) return h;
+        // el pantano de sangre y la Herida, con el terreno del diseno alrededor
+        f *= suave(1.35, 2.1, c.sangreQ);
+        Grieta.Sitio gp = SITIO_P.get();
+        if (grietas[1].cerca(x, z, gp)) f *= suave(gp.mitad + 15, gp.mitad + 95, Math.abs(gp.d));
+        if (f <= 0) return h;
+        // el sitio torcido: asi los canones serpentean
+        double wx = x + 150 * rPaTuerce.fbm(x + 913, z - 271, 600, 2), wz = z + 150 * rPaTuerce.fbm(x - 517, z + 833, 600, 2);
+        // las montanitas
+        double lomas = 26 * rPaLomas.fbm(wx, wz, 430, 3);
+        // los montes cortados: la distancia (con signo, + dentro) al borde de donde un ruido pasa de 0,24; el borde, un cantil de
+        // unos 14 bloques con un talud al pie; encima, abombado
+        double m = rPaMonte.fbm(wx - 3001, wz + 1777, 900, 2);
+        double gm = Math.hypot(rPaMonte.fbm(wx - 2999, wz + 1777, 900, 2) - m, rPaMonte.fbm(wx - 3001, wz + 1779, 900, 2) - m) / 2;
+        double dm = (m - 0.24) / Math.max(gm, 1e-5) + 5 * rTer.en(x / 23.0 + 50, z / 23.0) + 2.5 * rMic.en(x / 7.0, z / 7.0 + 30);
+        double altoMonte = 40 + 40 * (0.5 + 0.5 * rPaVaria.en(x / 1300.0, z / 1300.0));
+        double monte = altoMonte * (0.85 * suave(-4, 10, dm) + 0.15 * suave(-28, -4, dm)) + Math.min(30, 0.09 * Math.max(0, dm));
+        double paredMonte = suave(-6, -2, dm) * suave(13, 8, dm);
+        double arriba = h + f * (lomas + monte);
+        // los canones: la distancia a la linea donde otro ruido pasa por cero; el suelo llano (de 30 a 90 de ancho), las paredes
+        // (de 12 a 26) y lo hondo (de 30 a 60); en unas zonas no hay (asi acaban en un circo, no son una red sin fin)
+        double n = rPaCanon.fbm(wx, wz, 1250, 2);
+        double gn = Math.hypot(rPaCanon.fbm(wx + 2, wz, 1250, 2) - n, rPaCanon.fbm(wx, wz + 2, 1250, 2) - n) / 2;
+        double dc = Math.abs(n) / Math.max(gn, 1e-5);
+        double mitadSuelo = 15 + 30 * (0.5 + 0.5 * rPaVaria.en(x / 900.0 + 3, z / 900.0));
+        double paredAncho = 12 + 14 * (0.5 + 0.5 * rPaVaria.en(x / 600.0 - 13, z / 600.0 + 5));
+        double hay = suave(-0.25, 0.2, rPaVaria.en(x / 1700.0 - 5, z / 1700.0 + 9));
+        double hondo = (30 + 30 * (0.5 + 0.5 * rPaVaria.en(x / 1500.0 + 7, z / 1500.0))) * hay;
+        double prof = hondo > 0.5 ? 1 - suave(mitadSuelo, mitadSuelo + paredAncho, dc) : 0;
+        double suelo = hb + 0.3 * f * lomas - hondo;
+        double nuevo = arriba;
+        if (prof > 0 && suelo < nuevo) nuevo += (suelo - nuevo) * prof * f;
+        double paredCanon = prof > 0 ? suave(mitadSuelo - 2, mitadSuelo + 3, dc) * suave(mitadSuelo + paredAncho + 3,
+                mitadSuelo + paredAncho - 2, dc) * suave(4, 14, hondo) : 0;
+        // los canones grandes (dos o tres que cruzan la region): de 70 a 120 de suelo, paredes de 30 a 45 y de 70 a 100 de hondo
+        // (sin bajar de 72)
+        double ng = rPaCanon.fbm(wx * 0.9 + 7777, wz * 0.9 - 5555, 3200, 2);
+        double gg = Math.hypot(rPaCanon.fbm((wx + 2) * 0.9 + 7777, wz * 0.9 - 5555, 3200, 2) - ng,
+                rPaCanon.fbm(wx * 0.9 + 7777, (wz + 2) * 0.9 - 5555, 3200, 2) - ng) / 2;
+        double dg = Math.abs(ng) / Math.max(gg, 1e-5);
+        double mitadG = 35 + 25 * (0.5 + 0.5 * rPaVaria.en(x / 1200.0 - 21, z / 1200.0));
+        double paredG = 30 + 15 * (0.5 + 0.5 * rPaVaria.en(x / 800.0, z / 800.0 - 17));
+        double profG = 1 - suave(mitadG, mitadG + paredG, dg);
+        if (profG > 0) {
+            double sueloG = Math.max(72, hb + 0.3 * f * lomas - (70 + 30 * (0.5 + 0.5 * rPaVaria.en(x / 2000.0 + 3, z / 2000.0 - 3))));
+            if (sueloG < nuevo) nuevo += (sueloG - nuevo) * profG * f;
+            prof = Math.max(prof, profG);
+            paredCanon = Math.max(paredCanon, suave(mitadG - 2, mitadG + 4, dg) * suave(mitadG + paredG + 4, mitadG + paredG - 2, dg));
+        }
+        // las paredes en escalones: de los canones (entre el suelo y el borde) y de los montes cortados
+        double pared = Math.max(paredCanon, paredMonte) * f;
+        if (pared > 0.01) {
+            double esc = 8 + 2.5 * rPaVaria.en(x / 300.0 + 11, z / 300.0);
+            double t = terraza(nuevo + 3 * rTer.en(x / 40.0, z / 40.0), esc, 0.6);
+            nuevo += (t - nuevo) * Math.min(1, pared * 1.6);
+            if (pared > 0.25) c.paredParamo = true;
+        }
+        c.canon = prof * f * Math.max(suave(4, 14, hondo), profG);
+        return nuevo;
+    }
+
     static double terraza(double v, double esc, double llano) {
         double k = Math.floor(v / esc), f = v / esc - k;
         double g = f < llano ? f * (0.22 / llano) : 0.22 + (f - llano) / (1 - llano) * 0.78;
@@ -836,12 +1008,15 @@ public final class Terreno {
             ESTRATO_CREMA, ESTRATO_ROJO, ESTRATO_OCRE};
     private static final int[] ESTRATOS_MESETA = {ROCA_CALIZA, ESTRATO_CREMA, ROCA_CALIZA, ROCA_ARENISCA, ESTRATO_CREMA,
             ESTRATO_OCRE, ROCA_CALIZA, ROCA_ARENISCA};
+    /** Los del Paramo Carmesi (parte 10j): las paredes de los canones y de los montes cortados, de roca carmesi y roja. */
+    private static final int[] ESTRATOS_PARAMO = {ROCA_CARMESI, ESTRATO_ROJO, ROCA_CARMESI, ESTRATO_OCRE, ROCA_CARMESI,
+            ESTRATO_ROJO, ROCA_ARENISCA, ESTRATO_ROJO, ROCA_CARMESI, ROCA_OSCURA};
 
     /** El estrato que toca a la altura y (bandas horizontales de 4 a 9 bloques). */
     public int estrato(Columna c, int y) {
         double v = y + c.estratoDesvio;
         int banda = (int) Math.floor(v / 6.5);
-        int[] t = c.estratos == 1 ? ESTRATOS_GARGANTAS : ESTRATOS_MESETA;
+        int[] t = c.estratos == 1 ? ESTRATOS_GARGANTAS : c.estratos == 3 ? ESTRATOS_PARAMO : ESTRATOS_MESETA;
         return t[Math.floorMod(banda * 5 + (banda >> 3), t.length)];
     }
 
@@ -851,7 +1026,8 @@ public final class Terreno {
         c.pendiente = pend;
         int r = region(x, z, null, true);
         c.region = r;
-        c.bioma = (c.banderas & Mapa.DIENTES) != 0 ? BIOMA_DIENTES : (c.costa < -40 ? BIOMA_MAR : r);
+        c.bioma = (c.banderas & Mapa.DIENTES) != 0 ? BIOMA_DIENTES : (c.costa < -40 ? BIOMA_MAR
+                : (c.sangreQ < BIOMA_SANGRE_HASTA ? BIOMA_SANGRE : r));
         int[] p = paleta(r);
         int yTop = c.yTop;
         double alto = c.alto;
@@ -891,6 +1067,7 @@ public final class Terreno {
             else if (c.cauce) arriba = par > 0.3 ? p[5] : (r == iCienaga ? LODO : GRAVA);
             else arriba = prof < 3 ? (par > 0 ? p[5] : p[6]) : p[6];
             if (r == iCienaga && !mar) arriba = par > 0.2 ? BARRO : LODO;
+            if (c.sangre) arriba = par > 0.25 ? BARRO : (par > -0.25 ? LODO : TIERRA_ROJA);
             suelo = arriba == GRAVA || arriba == ARENA_GRIS ? arriba : (arriba == LODO ? BARRO : arriba);
             hondo = 3 + (int) (2 * azar(c.x, 3, c.z, 2));
             if (frio && c.agua > MAR + 40 || Mapa.lago(c.banderas) > 0
@@ -965,6 +1142,10 @@ public final class Terreno {
             } else if (r == iGargantas && pend <= 1.25 && expuesto <= 6 && !c.orilla) {
                 arriba = par2 > 0.3 ? HIERBA_MARCHITA : (par > 0.35 ? ARENA_ROJA : ARCILLA_OCRE);
                 if (alto > 250 && par2 > 0.1) arriba = HIERBA_DORADA;
+            } else if (r == iParamo && c.canon > 0.55 && pend <= 1.25 && !c.orilla) {
+                // (parte 10j) el suelo de los canones del Paramo: tierra y arena rojas y grava, con alguna mata de hierba
+                arriba = par2 > 0.45 ? HIERBA_ROJA : (par > 0.2 ? ARENA_ROJA : (par > -0.3 ? TIERRA_ROJA : GRAVA));
+                suelo = arriba == GRAVA ? GRAVA : TIERRA_ROJA;
             } else if (r == iParamo && arriba == HIERBA_ROJA && par > 0.55) {
                 arriba = TIERRA_ROJA;
             } else if (r == iCienaga && arriba == HIERBA_PANTANO && par2 < -0.4) {
@@ -995,6 +1176,7 @@ public final class Terreno {
             }
             // los estratos: las paredes de las gargantas y los cantiles de la meseta
             if (r == iGargantas && (pend > 0.9 || expuesto > 4)) c.estratos = 1;
+            else if (r == iParamo && (pend > 0.9 || expuesto > 4)) c.estratos = 3;
             else if ((r == iAltiplano || r == iLithar || r == iCorazon || (c.banderas & Mapa.CANTIL) != 0)
                     && alto > 120 && (pend > 0.9 || expuesto > 4) && (c.banderas & Mapa.CANTIL) != 0) c.estratos = 2;
             if (c.estratos != 0 && (arriba == roca || arriba == PEDREGAL)) arriba = estrato(c, yTop);
@@ -1046,10 +1228,25 @@ public final class Terreno {
             }
             hondo = 3;
         }
+        // el pantano de sangre (parte 10j): la orilla y los islotes de barro y lodo (con juncos: es orilla) y, mas afuera, hierba
+        // roja con barro
+        if (!bajoAgua && c.sangreQ < 1.3) {
+            double borde = c.sangreQ + 0.06 * par;
+            if (borde < 1.1) {
+                arriba = c.sangreQ < 0.97 && par2 > 0.45 ? HIERBA_ROJA : (par2 > 0.2 ? BARRO : LODO);
+                suelo = BARRO;
+                hondo = 3;
+                c.orilla = arriba != HIERBA_ROJA;
+                c.encima = AIRE;
+            } else if (azar(c.x, 11, c.z, 9) < (1.3 - borde) / 0.2) {
+                arriba = par > 0.1 ? BARRO : TIERRA_ROJA;
+                suelo = TIERRA_ROJA;
+            }
+        }
         // la Grieta de Nevermar (parte 10g): lo que ha caido dentro, una repisa (nieve, escarcha o piedras) sobre la roca
         if (c.grietaBaja) {
             arriba = repisa(c, yTop);
-            suelo = arriba == NIEVE ? NIEVE : roca;
+            suelo = arriba == NIEVE ? NIEVE : (c.gI == 1 ? ROCA_CARMESI : roca);
             hondo = 1;
             c.encima = AIRE;
             c.capas = 0;
@@ -1063,7 +1260,7 @@ public final class Terreno {
         c.roca = roca;
         int bajo = yTop - c.hondo;
         int hastaRoca = bajo - Math.max(grosor, expuesto + 4);
-        if (c.estratos != 0) hastaRoca = Math.min(hastaRoca, c.estratos == 1 ? 60 : 80);
+        if (c.estratos != 0) hastaRoca = Math.min(hastaRoca, c.estratos == 2 ? 80 : 60);
         c.rocaHasta = Math.max(hastaRoca, c.yOscura);
     }
 
@@ -1078,7 +1275,7 @@ public final class Terreno {
         // la Grieta de Nevermar (parte 10g): el hueco (con carambanos colgando de lo que sale), las repisas y las capas de roca
         if (c.grieta != null || c.paredMin <= c.paredMax) {
             if (huecoGrieta(c, y)) {
-                if (y + 1 <= c.yTop && !huecoGrieta(c, y + 1) && c.gRef - y < 650 && azar(c.x, y, c.z, 42) < 0.075)
+                if (c.gI == 0 && y + 1 <= c.yTop && !huecoGrieta(c, y + 1) && c.gRef - y < 650 && azar(c.x, y, c.z, 42) < 0.075)
                     return CARAMBANO;
                 return AIRE;
             }
@@ -1087,7 +1284,7 @@ public final class Terreno {
                 // las repisas de verdad (con tres de hueco encima; la mitad): nieve arriba, piedras abajo; lo demas, la pared
                 if (huecoGrieta(c, y + 1) && huecoGrieta(c, y + 3) && huecoGrieta(c, y + 2) && azar(c.x, y, c.z, 43) < 0.55)
                     return repisa(c, y);
-                if (c.grietaBaja || y < c.gSup - 3) return grieta.pared(c.gS, c.gRef, c.x, y, c.z);
+                if (c.grietaBaja || y < c.gSup - 3) return grietas[c.gI].pared(c.gS, c.gRef, c.x, y, c.z);
             }
         }
         if (c.cuevaSuelo != Simas.SIN && y > c.cuevaSuelo - 3 && y < c.cuevaTecho + 3) {

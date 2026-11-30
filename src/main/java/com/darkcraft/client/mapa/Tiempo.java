@@ -112,6 +112,8 @@ public final class Tiempo {
         if (r == null) {
             r = h.unwrapKey().map(k -> k.location().getNamespace().equals(DarkCraftMod.MODID) ? k.location().getPath() : "")
                     .orElse("");
+            // (parte 10j) el pantano de sangre es del Paramo Carmesi
+            if ("pantano_sangre".equals(r)) r = "paramo";
             REGION.put(b, r);
         }
         return r;

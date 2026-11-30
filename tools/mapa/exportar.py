@@ -67,6 +67,10 @@ MAR = dict(id="mar", nombre="Mar de la Bruma", en="Sea of Mist", agua=0x2f4a5e,
            cielo=0x8aa8c8, niebla=0xb0c0c8, agua_niebla=0x0a141c, temp=0.6, lluvia=0.6)
 DIENTES = dict(id="dientes", nombre="Los Dientes del Mundo", en="The Teeth of the World", agua=0x506a80,
                cielo=0xa8b8c8, niebla=0xd0d8e0, agua_niebla=0x182230, temp=-0.8, lluvia=0.7)
+# el pantano de sangre del Paramo Carmesi (parte 10j): el agua roja de sangre (con cualquier shader: el color del agua del
+# bioma) y la niebla de debajo del agua, roja oscura
+SANGRE_B = dict(id="pantano_sangre", nombre="Pantano de Sangre", en="Blood Mire", agua=0x7a0c0c,
+                cielo=0x92504a, niebla=0xa8503e, agua_niebla=0x3a0606, temp=0.9, lluvia=0.6)
 # las cuevas de las Simas de Umbria (bioma en 3D: solo dentro de las cuevas): niebla oscura azulada
 SIMAS_B = dict(id="simas", nombre="Simas de Umbría", en="Umbria Chasms", agua=0x1a2a3a,
                cielo=0x101828, niebla=0x141a2c, agua_niebla=0x060a12, temp=0.5, lluvia=0.0, llueve=False)
@@ -163,6 +167,7 @@ def escribir_java(c):
     rio = C.suavizar(C.SIMAS["rio"], pasos=10)
     simas_rio = ", ".join("%d, %d" % (int(round(x)), int(round(z))) for x, z in rio)
     grieta = ", ".join("%d, %d" % p for p in C.GRIETA["eje"])
+    grieta_paramo = ", ".join("%d, %d" % p for p in C.GRIETA_PARAMO["eje"])
     cas = []
     for nombre, (x, z), caida in c.cascadas:
         cas.append('        new Cascada(%s, %d, %d, %d)' % (_js(nombre), int(x), int(z), int(caida)))
@@ -221,6 +226,14 @@ public final class DatosContinente {{
     public static final int[] GRIETA = {{{grieta}}};
     public static final int GRIETA_PUENTE_X = {C.GRIETA["puente"][0]}, GRIETA_PUENTE_Z = {C.GRIETA["puente"][1]};
 
+    /** La Herida del Paramo Carmesi (parte 10j): otra grieta, de decoracion (el eje, como el de la Grieta de Nevermar). */
+    public static final String GRIETA_PARAMO_NOMBRE = {_js(C.GRIETA_PARAMO["nombre"])}, GRIETA_PARAMO_EN = {_js(C.GRIETA_PARAMO["en"])};
+    public static final int[] GRIETA_PARAMO = {{{grieta_paramo}}};
+
+    /** El pantano de sangre del Paramo Carmesi (parte 10j): el centro (x, z), los radios (a lo largo y de lado) y el giro en grados. */
+    public static final String SANGRE_NOMBRE = {_js(C.PANTANO_SANGRE["nombre"])}, SANGRE_EN = {_js(C.PANTANO_SANGRE["en"])};
+    public static final int[] SANGRE = {{{C.PANTANO_SANGRE["centro"][0]}, {C.PANTANO_SANGRE["centro"][1]}, {C.PANTANO_SANGRE["radios"][0]}, {C.PANTANO_SANGRE["radios"][1]}, {C.PANTANO_SANGRE["giro"]}}};
+
     /** Donde el agua de un rio baja de golpe (la caida en bloques). */
     public record Cascada(String rio, int x, int z, int caida) {{}}
 
@@ -239,7 +252,7 @@ public final class DatosContinente {{
 # bioma se saca de su linea para que nieve justo donde el suelo es de nieve y llueva por debajo (si no, en el altiplano, a
 # 400, nevaba y se helaban los rios). None: siempre nieva (Escarcha) o nunca (lo que no llueve).
 LINEA_NIEVE = {"cumbres": 980, "dientes": 980, "ferrogris": 960, "escarcha": None, "lithar": 1250, "altiplano": 1250,
-               "gargantas": 1250, "paramo": 1250}
+               "gargantas": 1250, "paramo": 1250, "pantano_sangre": 1250}
 
 
 def _temperatura(id_, clima):
@@ -279,7 +292,7 @@ def escribir_datos():
         es["biome.darkcraft." + r["id"]] = r["nombre"]
         en["biome.darkcraft." + r["id"]] = r["en"]
         biomas.append(r["id"])
-    for b in (MAR, DIENTES, SIMAS_B):
+    for b in (MAR, DIENTES, SIMAS_B, SANGRE_B):
         _j(os.path.join(DATA, "darkcraft", "worldgen", "biome", b["id"] + ".json"), _bioma(b, b["agua"], b["id"]))
         es["biome.darkcraft." + b["id"]] = b["nombre"]
         en["biome.darkcraft." + b["id"]] = b["en"]
@@ -314,6 +327,11 @@ def escribir_datos():
        {"replace": True, "values": ["minecraft:normal"]})
     es["generator.minecraft.normal"] = "Tierras Veladas"
     en["generator.minecraft.normal"] = "The Veiled Lands"
+    # el dano del agua del pantano de sangre (parte 10j: mapa/PantanoSangre)
+    es["death.attack.darkcraft.sangre"] = "%1$s se ha ahogado en sangre"
+    en["death.attack.darkcraft.sangre"] = "%1$s drowned in blood"
+    es["death.attack.darkcraft.sangre.player"] = "%1$s se ha ahogado en sangre huyendo de %2$s"
+    en["death.attack.darkcraft.sangre.player"] = "%1$s drowned in blood while fleeing %2$s"
     _lang("es_es", es)
     _lang("en_us", en)
     return biomas
@@ -326,7 +344,7 @@ def _lang(nombre, d):
     if os.path.exists(ruta):
         with open(ruta, encoding="utf-8") as f:
             viejo = json.load(f)
-    viejo = {k: v for k, v in viejo.items() if not k.startswith("biome.darkcraft.") and not k.startswith("generator.")}
+    viejo = {k: v for k, v in viejo.items() if not k.startswith(("biome.darkcraft.", "generator.", "death.attack.darkcraft."))}
     viejo.update(d)
     # como los escribe bloques.py (con \u para las tildes): asi no cambia todo el fichero cada vez que pasa uno u otro
     with open(ruta, "w", encoding="utf-8") as f:

@@ -79,6 +79,14 @@ public final class DatosContinente {
     public static final int[] GRIETA = {1000, -9300, 1450, -9385, 1950, -9440, 2500, -9462, 3050, -9425, 3450, -9370, 3700, -9330};
     public static final int GRIETA_PUENTE_X = 3075, GRIETA_PUENTE_Z = -9405;
 
+    /** La Herida del Paramo Carmesi (parte 10j): otra grieta, de decoracion (el eje, como el de la Grieta de Nevermar). */
+    public static final String GRIETA_PARAMO_NOMBRE = "La Herida", GRIETA_PARAMO_EN = "The Wound";
+    public static final int[] GRIETA_PARAMO = {4300, 1900, 4750, 1520, 5200, 1210, 5650, 860, 6100, 450};
+
+    /** El pantano de sangre del Paramo Carmesi (parte 10j): el centro (x, z), los radios (a lo largo y de lado) y el giro en grados. */
+    public static final String SANGRE_NOMBRE = "Pantano de Sangre", SANGRE_EN = "Blood Mire";
+    public static final int[] SANGRE = {9350, 850, 340, 220, 25};
+
     /** Donde el agua de un rio baja de golpe (la caida en bloques). */
     public record Cascada(String rio, int x, int z, int caida) {}
 

@@ -190,6 +190,13 @@ GRIETA = dict(nombre="Grieta de Nevermar", en="Nevermar Rift",
               eje=[(1000, -9300), (1450, -9385), (1950, -9440), (2500, -9462), (3050, -9425), (3450, -9370),
                    (3700, -9330)],
               puente=(3075, -9405))
+# la Herida del Paramo Carmesi (parte 10j: "precipicios como el de la nieve, pero de decoracion"): otra grieta, mas estrecha
+# (unos 70) y menos honda, en lo alto del oeste del paramo, de suroeste a nordeste... (la talla mapa/Grieta, como la de Nevermar)
+GRIETA_PARAMO = dict(nombre="La Herida", en="The Wound",
+                     eje=[(4300, 1900), (4750, 1520), (5200, 1210), (5650, 860), (6100, 450)])
+# el pantano de sangre del Paramo (parte 10j: "aguas de sangre con pantanos de sangre"; "uno grande"): una elipse girada con
+# el borde desigual (centro, radios y giro en grados); el agua, a 4 bloques por debajo del diseno en el centro
+PANTANO_SANGRE = dict(nombre="Pantano de Sangre", en="Blood Mire", centro=(9350, 850), radios=(340, 220), giro=25)
 # la lava del volcan (desde el crater)
 LAVA = [[(-6000, -7600), (-6900, -6900), (-7700, -6200), (-8400, -5900)],
         [(-6000, -7600), (-5400, -6800), (-5100, -5900)]]
@@ -968,6 +975,29 @@ def dibujar(c, salida, ancho_final=None, escala=1, rejilla=False):
         an = 100 * min(1.0, t / 0.16, (1 - t) / 0.16) ** 0.7
         w = max(1.0 * SK, an / esc * SK * 1.5)
         dib.line([P(*q[i]), P(*q[i + 1])], fill=(18, 20, 28, 255), width=int(w))
+    # el pantano de sangre (parte 10j): una mancha roja oscura con el borde desigual
+    cx_, cz_ = PANTANO_SANGRE["centro"]
+    ra_, rb_ = PANTANO_SANGRE["radios"]
+    g_ = math.radians(PANTANO_SANGRE["giro"])
+    borde_ = []
+    for k in range(96):
+        a = 2 * math.pi * k / 96
+        rr = 1 + 0.16 * math.sin(3 * a + 1.1) + 0.09 * math.sin(5 * a + 2.3)
+        u, v = ra_ * rr * math.cos(a), rb_ * rr * math.sin(a)
+        borde_.append(P(cx_ + u * math.cos(g_) - v * math.sin(g_), cz_ + u * math.sin(g_) + v * math.cos(g_)))
+    dib.polygon(borde_, fill=(120, 16, 14, 235), outline=(60, 8, 8, 255))
+    # la Herida del Paramo (parte 10j): igual, con el borde rojo
+    q = suavizar(GRIETA_PARAMO["eje"], pasos=24)
+    for i in range(len(q) - 1):
+        t = (i + 0.5) / (len(q) - 1)
+        an = 70 * min(1.0, t / 0.14, (1 - t) / 0.14) ** 0.7
+        w = max(1.2 * SK, an / esc * SK * 1.5)
+        dib.line([P(*q[i]), P(*q[i + 1])], fill=(176, 60, 46, 255), width=int(w + 3.0 * SK))
+    for i in range(len(q) - 1):
+        t = (i + 0.5) / (len(q) - 1)
+        an = 70 * min(1.0, t / 0.14, (1 - t) / 0.14) ** 0.7
+        w = max(1.0 * SK, an / esc * SK * 1.5)
+        dib.line([P(*q[i]), P(*q[i + 1])], fill=(22, 12, 12, 255), width=int(w))
     # las cascadas (las que caen de verdad: mas de 30 bloques)
     for (nombre, (x, z), caida) in c.cascadas:
         if caida < 30:
@@ -1020,6 +1050,8 @@ def dibujar(c, salida, ancho_final=None, escala=1, rejilla=False):
     _texto(dib, (X0 + 4 * SK, Y0 + 36 * SK), "Prisión de Cárcava", _it(31 * SK), TINTA, ancho_halo=int(3 * SK))
     _texto(dib, (X0 + 4 * SK, Y0 + 66 * SK), "(aquí empiezas)", _it(27 * SK), TINTA, ancho_halo=int(3 * SK))
     _texto(dib, P(2350, -9700), GRIETA["nombre"], _it(30 * SK), TINTA, halo=(236, 240, 246), ancho_halo=int(3 * SK))
+    _texto(dib, P(5000, 1700), GRIETA_PARAMO["nombre"], _it(30 * SK), TINTA, ancho_halo=int(3 * SK))
+    _texto(dib, P(9350, 1330), PANTANO_SANGRE["nombre"], _it(28 * SK), TINTA, ancho_halo=int(3 * SK))
     _texto(dib, P(-7300, 3650), "Simas de Umbría", _it(32 * SK), MORADO, ancho_halo=int(3 * SK))
     _texto(dib, P(-7300, 4000), "(bajo tierra)", _it(26 * SK), MORADO, ancho_halo=int(3 * SK))
     SUB = {"Subida de los Ecos": (-5600, 1250), "Escalera de Vael": (3700, 450), "Paso de Ferrogrís": (-650, -6250)}
