@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **30-11-2026, 18:10**.
+Última actualización: **30-11-2026, 18:15**.
 
 ---
 
@@ -35,12 +35,12 @@ de empezar** con los cambios nuevos.
 Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado).
 
 **Arreglos**
-- 🔧 El juego se cerraba en la Ciénaga de Morvos al correr por los charcos (fallo del color del agua de los charcos).
-  Arreglado; publicándose en la build 49.
-- 🔧 La lejanía de Distant Horizons con un tope de 512 chunks (se mira en cada arranque). Publicándose en la build 49.
-- 🔧 El mod mira el ordenador (la memoria que le das en TLauncher, la del ordenador y los procesadores) y pone solo lo
+- ✅ El juego se cerraba en la Ciénaga de Morvos al correr por los charcos (fallo del color del agua de los charcos).
+  Arreglado y publicado (build 49).
+- ✅ La lejanía de Distant Horizons con un tope de 512 chunks (se mira en cada arranque). Publicado (build 49).
+- ✅ El mod mira el ordenador (la memoria que le das en TLauncher, la del ordenador y los procesadores) y pone solo lo
   que más pesa: Distant Horizons (distancia, calidad e hilos) y la distancia de vista y de simulación. Se pone una vez
-  (o si cambia el ordenador); después se respeta lo que cambies. Publicándose en la build 49.
+  (o si cambia el ordenador); después se respeta lo que cambies. Publicado (build 49).
 
 **Ciénaga de Morvos** (hecho; probado en la build 50; publicándose)
 - 🔧 Charcos de agua de verdad, poco hondos y sueltos (pocos), en lugar de la lámina.
@@ -153,9 +153,9 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 29-11-2026 | build 28 | Bosques más claros en Hondaraiz y Vael; la ciénaga encharcada, con lagunas (9k). |
 | 29-11-2026 | build 31 | Velo (el motor de shaders) y Luz Áurea (el shader), con el cielo de cada región (9l). |
 | 29-11-2026 | build 35 | La tormenta violeta siempre de día. |
-| 30-11-2026 | **build 43** | El cielo cubierto de la tormenta violeta y las rampas de tierra (9m y 10a). **La última publicada.** |
+| 30-11-2026 | **build 43** | El cielo cubierto de la tormenta violeta y las rampas de tierra (9m y 10a). Publicada. |
 | 30-11-2026 | builds 44-48 (sin publicar) | La Prisión de Cárcava, su isla y el puente. |
 | 30-11-2026 | — | Esta hoja. Pedidos los cambios de arriba (20 preguntas). |
-| 30-11-2026 | build 49 | Parte 10b: el cierre de la ciénaga arreglado, el tope de 512 de la lejanía y los ajustes automáticos. |
+| 30-11-2026 | **build 49** | Parte 10b: el cierre de la ciénaga arreglado, el tope de 512 de la lejanía y los ajustes automáticos. **Publicada.** |
 | 30-11-2026 | builds 50-52 (pruebas) | 10c (ciénaga, mar, cielo, árboles, arena), Saeta y la isla con la escalera, las luces y la fuente. |
 | 30-11-2026 | build 53 | Partes 10c y 10d: la ciénaga con charcos de agua de verdad y más clara, el mar que acaba en la niebla, el cielo de los Prados más oscuro, menos árboles, la tormenta de arena del Yermo y Saeta (el Embeddium propio). |
