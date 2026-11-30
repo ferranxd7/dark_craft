@@ -6,6 +6,8 @@ los cantos gastados con su luz y su sombra, las juntas hundidas, los chorretones
 Variantes que casan: lo que cruza el borde del bloque (la piedra de cada hilada que pasa de un bloque al otro, las juntas, los
 chorretones) sale de la semilla comun (`b`) y lo de dentro de la de cada variante (`s`).
 """
+import math
+
 import numpy as np
 
 from pintor import N, ruido
@@ -295,3 +297,85 @@ def t_estatua_carcava(s, b):
     rgb = lisa(s, b, tono=PIEDRA * 1.06, marcas=0.2, liquen=0.5)
     ry = _rayas(b + 401, N, cuantas=8)
     return np.clip(rgb * (1 - 0.25 * ry[..., None]) + PATINA * 0.25 * ry[..., None], 0, 255)
+
+
+# ------------------------------------------------------------------------------------------------ la hiedra
+HIEDRA_OSCURA = np.array([22.0, 36.0, 18.0])
+HIEDRA = np.array([44.0, 70.0, 30.0])
+HIEDRA_CLARA = np.array([92.0, 122.0, 52.0])
+HIEDRA_VENA = np.array([120.0, 140.0, 86.0])
+TALLO = np.array([58.0, 48.0, 34.0])
+
+
+def hiedra(s, b, n=N, cuantas=215, huecos=0.18):
+    """Hiedra (la de los muros de la Prision de Carcava): un manto de hojas de hiedra (de tres a cinco lobulos, oscuras y
+    brillantes, con su nervio claro) que se tapan unas a otras, con los tallos en los huecos; con transparencia. Las hojas
+    de cerca del borde salen de la semilla comun (asi casan los bloques de al lado), las de dentro de la de la variante."""
+    rgba = np.zeros((n, n, 4))
+    Y, X = np.mgrid[0:n, 0:n].astype(float)
+    # los tallos: unas lineas que suben serpenteando (comunes: siguen de un bloque al de encima)
+    rt = np.random.default_rng(b + 5)
+    for k in range(5):
+        x0 = rt.uniform(0, n)
+        fase = rt.uniform(0, 6.28)
+        amp = rt.uniform(4, 12)
+        xs = (x0 + amp * np.sin(2 * np.pi * np.arange(n) / n + fase)) % n
+        for y in range(n):
+            for w in range(2):
+                xx = int(xs[y] + w) % n
+                rgba[y, xx, :3] = TALLO * (0.8 + 0.25 * w)
+                rgba[y, xx, 3] = 1
+    rc = np.random.default_rng(b + 7)
+    rv = np.random.default_rng(s + 7)
+    hojas = []
+    for i in range(cuantas):
+        r_ = rc if i % 3 == 0 else rv
+        cx, cy = r_.uniform(0, n), r_.uniform(0, n)
+        d_borde = min(cx, n - cx, cy, n - cy)
+        if r_ is rv and d_borde < 10:
+            continue
+        if r_ is rc and d_borde >= 10:
+            continue
+        hojas.append((cy, cx, r_.uniform(6.0, 11.0), r_.uniform(0, 6.28), int(r_.integers(3, 6)), r_.uniform(0.75, 1.15)))
+    hojas.sort(key=lambda h: h[0])   # las de abajo encima (se ven mejor)
+    for cy, cx, tam, giro, lob, tono in hojas:
+        for oy in (-n, 0, n):
+            for ox in (-n, 0, n):
+                yc, xc = cy + oy, cx + ox
+                if xc < -tam * 1.4 or xc > n + tam * 1.4 or yc < -tam * 1.4 or yc > n + tam * 1.4:
+                    continue
+                y0, y1 = int(max(0, yc - tam * 1.5)), int(min(n, yc + tam * 1.5 + 1))
+                x0, x1 = int(max(0, xc - tam * 1.5)), int(min(n, xc + tam * 1.5 + 1))
+                if y0 >= y1 or x0 >= x1:
+                    continue
+                dy = Y[y0:y1, x0:x1] - yc
+                dx = X[y0:y1, x0:x1] - xc
+                ca, sa = math.cos(giro), math.sin(giro)
+                u = dx * ca + dy * sa
+                v = -dx * sa + dy * ca
+                ang = np.arctan2(u, -v)
+                rr = np.sqrt(u * u + v * v)
+                # el contorno lobulado: lob lobulos (el de arriba mas largo), la base acorazonada
+                borde = tam * (0.62 + 0.38 * np.abs(np.cos(ang * lob / 2.0)) ** 0.6) * (1 + 0.25 * np.cos(ang))
+                dentro = rr < borde
+                if not dentro.any():
+                    continue
+                # el color: oscuro en el borde, mas claro arriba a la izquierda (la luz), el nervio
+                luz = np.clip(0.55 + 0.35 * (-dx - dy) / (tam * 1.4), 0, 1) * tono
+                col = HIEDRA_OSCURA[None, None, :] * (1 - luz[..., None]) + HIEDRA_CLARA[None, None, :] * luz[..., None]
+                bordecito = rr > borde - 1.2
+                col = np.where(bordecito[..., None], col * 0.7, col)
+                nervio = (np.abs(u) < 0.7) & (v < 0) & (rr < borde * 0.85)
+                col = np.where(nervio[..., None], HIEDRA_VENA * tono * 0.9, col)
+                # el brillo (la hoja es lustrosa)
+                brillo = (rr < borde * 0.5) & ((dx + dy) < -tam * 0.15) & ((dx + dy) > -tam * 0.35)
+                col = np.where(brillo[..., None], col * 1.25 + 12, col)
+                sub = rgba[y0:y1, x0:x1]
+                sub[dentro, :3] = col[dentro]
+                sub[dentro, 3] = 1
+    # algun hueco: se ve el muro
+    return np.dstack([np.clip(rgba[..., :3], 0, 255), rgba[..., 3] * 255])
+
+
+def t_hiedra(s, b):
+    return hiedra(s, b)

@@ -467,6 +467,7 @@ public final class CatalogoBloques {
             new Material("carcava_sucia", "BELM", SoundType.STONE, MapColor.COLOR_GRAY, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
             new Material("carcava_musgo", "BL", SoundType.MOSS, MapColor.COLOR_GREEN, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
             new Material("estatua_carcava", "B", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
-            new Material("talla_carcava", "*", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "1101", null)
+            new Material("hiedra", "Y", SoundType.VINE, MapColor.PLANT, 0.2F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
+            new Material("talla_carcava", "*", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "1132", null)
     };
 }

@@ -2457,6 +2457,7 @@ MATERIALES = [
       sonido="MOSS", mapa="COLOR_GREEN", semilla=1805),
     M("estatua_carcava", "Piedra de las estatuas de Cárcava", "Carcava Statue Stone", Go.t_estatua_carcava, formas="B",
       sonido="STONE", mapa="STONE", semilla=1806),
+    LIANA("hiedra", "Hiedra", "Ivy", Go.t_hiedra, "PLANT", 1808),
     # la piedra tallada pixel a pixel de la Prision de Carcava (forma *: sus piezas las escribe tools/estructuras/catedral.py;
     # las ranuras de textura, las de `talla.FAMILIAS`)
     M("talla_carcava", "Talla de Cárcava", "Carcava Carving", None, formas="*", sonido="STONE", mapa="STONE", semilla=1807,

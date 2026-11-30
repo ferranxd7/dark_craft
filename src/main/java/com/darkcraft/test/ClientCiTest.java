@@ -607,11 +607,11 @@ public final class ClientCiTest {
 
     private static final VistaP[] VISTAS_P = {
             new VistaP("mar_norte", -8250, 168, 8065, -8250, 200, 8250, 6000, false),
-            new VistaP("pie_escalinata", -8250, 150.2, 8160, -8250, 200, 8215, 6000, false),
+            new VistaP("pie_escalinata", -8250, 145.2, 8128, -8250, 196, 8215, 6000, false),
             new VistaP("tres_cuartos", -8315, 185, 8160, -8250, 195, 8240, 6000, false),
             new VistaP("lado_este", -8170, 190, 8265, -8250, 190, 8265, 6000, false),
             new VistaP("portada", -8250, 175, 8196, -8250, 196, 8215, 6000, false),
-            new VistaP("estatua", -8248, 165.5, 8187, -8253, 166, 8191, 6000, false),
+            new VistaP("estatua", -8248, 170.5, 8186, -8253, 170.5, 8190, 6000, false),
             new VistaP("nave_dentro", -8250, 176, 8219, -8250, 188, 8290, 6000, false),
             new VistaP("detras", -8175, 205, 8385, -8250, 195, 8290, 6000, false),
             new VistaP("tres_cuartos_lluvia", -8315, 185, 8160, -8250, 195, 8240, 6000, true),
