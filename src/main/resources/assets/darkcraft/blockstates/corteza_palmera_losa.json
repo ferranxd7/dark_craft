@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/corteza_palmera_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/corteza_palmera_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/corteza_palmera"
+      },
+      {
+        "model": "darkcraft:block/corteza_palmera_2"
+      },
+      {
+        "model": "darkcraft:block/corteza_palmera_3"
+      }
+    ]
+  }
+}

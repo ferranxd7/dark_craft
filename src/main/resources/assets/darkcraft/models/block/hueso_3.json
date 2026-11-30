@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "darkcraft:block/hueso_tapa",
+    "side": "darkcraft:block/hueso_gigante_3"
+  }
+}

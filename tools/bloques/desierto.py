@@ -139,3 +139,230 @@ def arenisca(s, b, n=N):
 
 def t_arenisca_dorada(s, b):
     return arenisca(s, b)
+
+
+# ------------------------------------------------------------------ parte 10i: los huesos gigantes y el oasis
+
+HUESO = np.array([226.0, 214.0, 186.0])
+HUESO_SOMBRA = np.array([168.0, 150.0, 118.0])
+MANCHA = np.array([168.0, 132.0, 84.0])
+
+
+def _suave1(v, r):
+    """Media movil con vuelta (1D)."""
+    k = np.ones(2 * r + 1) / (2 * r + 1)
+    return np.convolve(np.concatenate([v[-r:], v, v[:r]]), k, mode="valid")
+
+
+def hueso_lado(s, b, n=N):
+    """La superficie de un hueso gigante, a lo largo (como un tronco: la veta de arriba abajo): marfil gastado por el sol y la
+    arena, con fibras finas a lo largo, poros, alguna grieta larga y manchas pardas de tierra."""
+    rng = np.random.default_rng(s)
+    ys, xs = np.mgrid[0:n, 0:n] + 0.5
+    perfil = _suave1(rng.random(n), 1) - 0.5
+    perfil2 = _suave1(rng.random(n), 4) - 0.5
+    desplaza = (ruido(b + 3, base=2, octavas=2) - 0.5)[:, 0] * 5
+    ix = (xs.astype(int) + desplaza[:, None].astype(int)) % n
+    fibras = perfil[ix] * 0.07 + perfil2[ix] * 0.10
+    tono = (ruido(s + 4, base=4, octavas=3) - 0.5) * 0.08
+    grano = (rng.random((n, n)) - 0.5) * 0.05
+    rgb = HUESO * (1 + fibras + tono + grano)[..., None]
+    # manchas pardas (tierra y oxido): solo por dentro (en los bordes no hay: asi las variantes casan entre si)
+    i = np.arange(n)
+    dd = np.minimum(i, n - 1 - i).astype(float)
+    w = np.clip((dd - 6) / 22, 0, 1)
+    m = np.clip((ruido(s + 5, base=4, octavas=3) - 0.62) * 4, 0, 1) * 0.5 * np.minimum(w[:, None], w[None, :])
+    rgb = rgb * (1 - m[..., None]) + MANCHA * m[..., None]
+    # poros
+    poros = rng.random((n, n)) < 0.006
+    rgb = np.where(poros[..., None], rgb * 0.62, rgb)
+    # una o dos grietas largas a lo largo (no cruzan el borde de arriba ni de abajo), con su labio de luz
+    for _ in range(int(rng.integers(1, 3))):
+        x = rng.uniform(10, n - 10)
+        y0 = rng.uniform(4, n * 0.5)
+        y1 = min(n - 4, y0 + rng.uniform(n * 0.3, n * 0.55))
+        y = y0
+        while y < y1:
+            xi, yi = int(x) % n, int(y)
+            rgb[yi, xi] = HUESO_SOMBRA * 0.6
+            rgb[yi, (xi + 1) % n] = np.minimum(255, rgb[yi, (xi + 1) % n] * 1.08)
+            x += rng.normal(0, 0.45)
+            y += 1
+    return np.clip(rgb, 0, 255)
+
+
+def hueso_tapa(s, b, n=N):
+    """Lo de dentro de un hueso (las puntas): hueso esponjoso, huecos redondos con su sombra (parejo: en un hueso de varios
+    bloques de grueso, todas las caras casan)."""
+    rng = np.random.default_rng(s)
+    ys, xs = np.mgrid[0:n, 0:n] + 0.5
+    rgb = HUESO * (0.96 + (ruido(s + 6, base=8, octavas=3) - 0.5) * 0.10)[..., None]
+    for _ in range(170):
+        cx, cy, r = rng.uniform(0, n), rng.uniform(0, n), rng.uniform(1.5, 4.5) * n / 128
+        dx = np.minimum(np.abs(xs - cx), n - np.abs(xs - cx))
+        dy = np.minimum(np.abs(ys - cy), n - np.abs(ys - cy))
+        d = np.hypot(dx, dy)
+        hueco = d < r
+        borde = (d >= r) & (d < r + 1.2) & (ys < cy)
+        rgb = np.where(hueco[..., None], HUESO_SOMBRA * rng.uniform(0.55, 0.8), rgb)
+        rgb = np.where(borde[..., None], np.minimum(255, rgb * 1.06), rgb)
+    return np.clip(rgb, 0, 255)
+
+
+def t_hueso_gigante(s, b):
+    return hueso_lado(s, b)
+
+
+def t_hueso_tapa(s, b=None):
+    return hueso_tapa(s, s if b is None else b)
+
+
+PALMERA = np.array([122.0, 98.0, 72.0])
+PALMERA_CLARA = np.array([168.0, 142.0, 104.0])
+PALMERA_OSCURA = np.array([62.0, 48.0, 36.0])
+FIBRA = np.array([140.0, 118.0, 86.0])
+
+
+def palmera_lado(s, b, n=N):
+    """El tronco de una palmera datilera: las bases de las hojas viejas que quedan pegadas al tronco, en filas que se cruzan
+    en rombos (seis filas por bloque: siguen de un bloque al de arriba), cada una con su canto claro arriba, su sombra
+    debajo y fibras entre ellas."""
+    rng = np.random.default_rng(s)
+    ys, xs = np.mgrid[0:n, 0:n] + 0.5
+    filas, por_fila = 6, 3
+    alto = n / filas
+    ancho = n / por_fila
+    fila = np.floor(ys / alto)
+    off = (fila % 2) * ancho / 2
+    u = ((xs + off) % ancho) / ancho - 0.5          # -0.5..0.5 dentro de cada base
+    v = (ys % alto) / alto                           # 0 arriba .. 1 abajo
+    # cada base: una cuna (mas ancha arriba) que acaba en punta abajo
+    # cada base con su tono y su tamano (de la semilla comun: siguen de un bloque al otro)
+    col = np.floor((xs + off) / ancho) % por_fila
+    rb = np.random.default_rng(b + 9)
+    tonos = rb.uniform(-0.18, 0.12, (filas, por_fila))
+    anchos = rb.uniform(0.36, 0.5, (filas, por_fila))
+    fi = fila.astype(int) % filas
+    co = col.astype(int)
+    medio = anchos[fi, co] - 0.36 * v
+    dentro = np.abs(u) < medio
+    luz = np.where(dentro, tonos[fi, co] + 0.15 - 0.55 * v + 0.25 * (np.abs(u) < medio - 0.06) * (v < 0.25), -0.35)
+    sombra = (~dentro) & (v > 0.55)
+    fib = (np.sin(xs * 2.1 + ys * 0.35 + 3 * ruido(b + 7, base=8, octavas=2)) * 0.5 + 0.5) * 0.18
+    rgb = np.where(dentro[..., None], PALMERA * (1 + luz)[..., None], FIBRA * (0.75 + fib)[..., None])
+    rgb = np.where(sombra[..., None], rgb * 0.62, rgb)
+    rgb = rgb * (1 + (rng.random((n, n)) - 0.5) * 0.08)[..., None] * (1 + (ruido(s + 8, base=4, octavas=2) - 0.5) * 0.12)[..., None]
+    return np.clip(rgb, 0, 255)
+
+
+def palmera_tapa(s, b, n=N):
+    """La testa de la palmera: fibras apretadas (sin anillos: no es madera), algo mas clara en medio."""
+    rng = np.random.default_rng(s)
+    ys, xs = np.mgrid[0:n, 0:n] + 0.5
+    d = np.hypot(xs - n / 2, ys - n / 2) / (n / 2)
+    puntos = rng.random((n, n))
+    rgb = PALMERA_CLARA * (1.05 - 0.25 * d)[..., None] * (1 + (puntos - 0.5) * 0.18)[..., None]
+    rgb = np.where((puntos < 0.08)[..., None], rgb * 0.75, rgb)
+    rgb = np.where((d > 0.92)[..., None], PALMERA_OSCURA, rgb)
+    return np.clip(rgb, 0, 255)
+
+
+def t_corteza_palmera(s, b):
+    return palmera_lado(s, b)
+
+
+def t_palmera_tapa(s, b=None):
+    return palmera_tapa(s, s if b is None else b)
+
+
+HOJA_PALMERA = np.array([112.0, 140.0, 92.0])       # verde grisaceo (la datilera)
+HOJA_PALMERA_CLARA = np.array([168.0, 188.0, 126.0])
+HOJA_PALMERA_OSCURA = np.array([52.0, 72.0, 46.0])
+RAQUIS = np.array([196.0, 186.0, 120.0])
+
+
+def hojas_palmera(s, b, n=N):
+    """Las hojas de la palmera (las frondas): con huecos. Tres o cuatro frondas que cruzan el bloque (y siguen en el de al
+    lado: se pintan con vuelta), cada una con su nervio amarillento y sus foliolos largos y estrechos en V, claros por un
+    lado y oscuros por el otro."""
+    rng = np.random.default_rng(b + 11)
+    img = np.zeros((n, n, 4))
+
+    def punto(x, y, c):
+        xi, yi = int(x) % n, int(y) % n
+        img[yi, xi, :3] = c
+        img[yi, xi, 3] = 255
+
+    for k in range(4):
+        ang = rng.uniform(0, math.pi)
+        ux, uy = math.cos(ang), math.sin(ang)
+        x0, y0 = rng.uniform(0, n), rng.uniform(0, n)
+        largo = n * 1.4
+        # los foliolos, cada 4 pixeles a lo largo, a los dos lados (en V hacia delante)
+        t = 0.0
+        while t < largo:
+            px, py = x0 + ux * t, y0 + uy * t
+            for lado in (-1, 1):
+                a = ang + lado * rng.uniform(0.55, 0.85)
+                lx, ly = math.cos(a), math.sin(a)
+                L = rng.uniform(12, 22) * n / 128
+                tono = rng.uniform(-0.12, 0.10)
+                for j in range(int(L)):
+                    f = j / L
+                    c = (HOJA_PALMERA_CLARA if lado > 0 else HOJA_PALMERA) * (1 + tono - 0.25 * f)
+                    punto(px + lx * j, py + ly * j, c)
+                    if f < 0.6:
+                        punto(px + lx * j - ly, py + ly * j + lx, (HOJA_PALMERA_OSCURA if lado > 0 else HOJA_PALMERA) * (1 + tono))
+            t += 4 * n / 128
+        # el nervio, encima
+        t = 0.0
+        while t < largo:
+            punto(x0 + ux * t, y0 + uy * t, RAQUIS)
+            punto(x0 + ux * t + uy, y0 + uy * t - ux, RAQUIS * 0.8)
+            t += 0.5
+    return img
+
+
+def t_hojas_palmera(s, b):
+    return hojas_palmera(s, b)
+
+
+DATIL = np.array([176.0, 92.0, 36.0])
+DATIL_CLARO = np.array([222.0, 150.0, 60.0])
+TALLO = np.array([214.0, 176.0, 84.0])
+
+
+def datiles(s, punta=False, n=N):
+    """Los racimos de datiles que cuelgan de la copa: los tallos amarillos (el de en medio se repite de arriba abajo) y, en la
+    punta, el racimo de datiles ovalados, naranjas y pardos."""
+    rng = np.random.default_rng(s)
+    img = np.zeros((n, n, 4))
+    ys, xs = np.mgrid[0:n, 0:n] + 0.5
+    tallos = 9
+    for k in range(tallos):
+        x0 = (k + rng.uniform(0.2, 0.8)) * n / tallos
+        curva = rng.uniform(-6, 6) * n / 128
+        fin = n if not punta else rng.uniform(0.35, 0.75) * n
+        for y in range(int(fin)):
+            x = x0 + curva * (y / n) ** 2
+            img[y, int(x) % n, :3] = TALLO * (1 - 0.2 * y / n)
+            img[y, int(x) % n, 3] = 255
+        if punta:
+            # los datiles a lo largo del tallo, en la mitad de abajo
+            for _ in range(int(rng.integers(5, 9))):
+                y = rng.uniform(0.25, 1.0) * fin
+                x = x0 + curva * (y / n) ** 2 + rng.uniform(-3, 3) * n / 128
+                rx, ry = rng.uniform(2.2, 3.2) * n / 128, rng.uniform(3.4, 4.6) * n / 128
+                d = ((xs - x) / rx) ** 2 + ((ys - y) / ry) ** 2
+                dentro = d < 1
+                tono = rng.uniform(0.85, 1.1)
+                luz = np.clip(1.15 - 0.5 * ((xs - x + rx * 0.4) / rx) ** 2 - 0.4 * ((ys - y + ry * 0.4) / ry) ** 2, 0.55, 1.25)
+                c = DATIL[None, None, :] * (tono * luz)[..., None]
+                c = np.where((luz > 1.12)[..., None], DATIL_CLARO, c)
+                img[..., :3] = np.where(dentro[..., None], c, img[..., :3])
+                img[..., 3] = np.where(dentro, 255, img[..., 3])
+    return np.clip(img, 0, 255)
+
+
+def t_datiles(s, b):
+    return {"": datiles(s), "punta": datiles(s + 1, punta=True)}

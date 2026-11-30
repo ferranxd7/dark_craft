@@ -84,6 +84,15 @@ public final class Terreno {
     /** La lava del crater: su centro, radio y nivel. */
     private final double craterX, craterZ;
     private final int nivelCrater;
+    /**
+     * El oasis del Yermo de Arena (parte 10i; respuestas 25 y 26 del formulario de 40 preguntas: "una charca enorme estilo
+     * pantano pero no muy grande", de unos 80 x 80, "con algunas palmeras" altas e inclinadas): la charca (de 1 a 3 de hondo,
+     * con el borde desigual), la orilla de barro con juncos, un anillo de hierba y las palmeras; alrededor, un llano entre las
+     * dunas. El nivel del agua, el del diseno en el centro menos 3.
+     */
+    public static final int OASIS_X = -9900, OASIS_Z = -7900;
+    private final int nivelOasis;
+    private final Ruido rOasis = new Ruido(9131);
 
     private static volatile Terreno unico;
 
@@ -151,6 +160,7 @@ public final class Terreno {
             for (int dx = -240; dx <= 240; dx += 8)
                 if (dx * dx + dz * dz <= 240 * 240) minimo = Math.min(minimo, m.altura(s[0] + dx, s[1] + dz));
         nivelCrater = (int) Math.round(minimo + 4);
+        nivelOasis = (int) Math.round(m.altura(OASIS_X, OASIS_Z)) - 3;
     }
 
     /** Los caminos del diseno, suaves (Catmull-Rom) y con algo de vaiven: lineas de 4 de ancho. */
@@ -351,6 +361,8 @@ public final class Terreno {
         public boolean orilla, cauce, camino;
         /** Si es uno de los charcos de la cienaga (parte 10c). */
         public boolean charco;
+        /** El oasis del Yermo de Arena (parte 10i): 0 nada, 1 la orilla y la hierba de alrededor, 2 el agua. */
+        public int oasis;
         /**
          * La cueva de las Simas (parte 9f): hueca de {@code cuevaSuelo} + 1 a {@code cuevaTecho} - 1, con agua hasta
          * {@code cuevaAgua} - 1 ({@link Simas#SIN}: no hay); {@code pozo}: una de las simas (la superficie es su fondo).
@@ -457,6 +469,21 @@ public final class Terreno {
         double h = hb + d * k;
         // la cienaga, un poco mas baja que en el diseno
         if (wCienaga > 0) h -= 0.7 * wCienaga;
+        // el oasis del Yermo de Arena (parte 10i): un llano entre las dunas con la charca en medio
+        c.oasis = 0;
+        double dOasis = Math.hypot(x - OASIS_X, z - OASIS_Z);
+        double bordeOasis = 0;
+        if (dOasis < 160) {
+            bordeOasis = bordeOasis(x, z);
+            double llano = suave(bordeOasis + 22, bordeOasis + 78, dOasis);
+            double hLlano = nivelOasis + 1 + 1.4 * suave(bordeOasis, bordeOasis + 34, dOasis);
+            h = hLlano + (h - hLlano) * llano;
+            if (dOasis < bordeOasis) {
+                h = nivelOasis + 0.5 - (1 + 2.2 * Math.pow(1 - dOasis / bordeOasis, 0.7))
+                        - 0.6 * rOasis.en(x / 9.0, z / 9.0);
+                c.oasis = 2;
+            } else if (dOasis < bordeOasis + 30) c.oasis = 1;
+        }
         // y sin agua quieta tierra adentro (parte 9k): lo que quedaba por debajo del mar (las charcas) sube hasta su nivel, llano;
         // el mar de la costa (la marisma), los lagos y el rio siguen con su agua; encima van los charcos (parte 10c, abajo). Desde
         // la 10c tambien los hoyos secos (el diseno por encima del mar y el detalle por debajo): al lado de un charco, el agua se
@@ -514,6 +541,7 @@ public final class Terreno {
         // el agua de esta columna
         int agua = MIN_Y;
         if (c.yTop + 1 < w0) agua = w0;
+        if (c.oasis == 2) agua = Math.max(agua, nivelOasis + 1);
         if (c.cauce && c.yTop + 1 < Math.round(c.rioNivel)) agua = Math.max(agua, (int) Math.round(c.rioNivel));
         if (c.lava > MIN_Y) {
             if (c.lava <= c.yTop + 1) c.lava = MIN_Y;
@@ -615,6 +643,43 @@ public final class Terreno {
 
     private final Simas simas = Simas.get();
     private static final ThreadLocal<Simas.Hueco> HUECO = ThreadLocal.withInitial(Simas.Hueco::new);
+
+    /** El borde de la charca del oasis en la direccion de (x, z): de 33 a 47 (con lobulos). */
+    double bordeOasis(double x, double z) {
+        double a = Math.atan2(z - OASIS_Z, x - OASIS_X);
+        return 40 + 4.5 * Math.sin(3 * a + 0.7) + 3.0 * Math.sin(5 * a + 2.1) + 2.5 * rOasis.en(Math.cos(a) * 1.7, Math.sin(a) * 1.7);
+    }
+
+    /** El nivel del agua del oasis (el agua llega hasta ahi: un bloque de agua en esa y). */
+    public int nivelOasis() {
+        return nivelOasis;
+    }
+
+    /**
+     * Las palmeras del oasis (parte 10i): x, z, alto, lo que se inclinan (de lo alto) y hacia donde (radianes): unas doce en
+     * el anillo de hierba de la orilla, inclinadas hacia el agua. Cada una, en el chunk de su pie, entre 5 y 10 de su borde
+     * (asi la copa, que llega a 15 del pie, cabe en lo que puede pintar la vegetacion).
+     */
+    public double[][] palmeras() {
+        java.util.SplittableRandom r = new java.util.SplittableRandom(0x0A515L);
+        java.util.List<double[]> l = new java.util.ArrayList<>();
+        int n = 12;
+        for (int intento = 0; intento < 600 && l.size() < n; intento++) {
+            double a = r.nextDouble() * 2 * Math.PI;
+            double d = bordeOasis(OASIS_X + Math.cos(a) * 40, OASIS_Z + Math.sin(a) * 40) + 3 + r.nextDouble() * 13;
+            int x = (int) Math.round(OASIS_X + Math.cos(a) * d), z = (int) Math.round(OASIS_Z + Math.sin(a) * d);
+            // (el pie, entre 4 y 11 del borde de su chunk; y a 9 o mas de las otras)
+            if (Math.floorMod(x, 16) < 4 || Math.floorMod(x, 16) > 11 || Math.floorMod(z, 16) < 4 || Math.floorMod(z, 16) > 11) continue;
+            boolean junto = false;
+            for (double[] q : l) junto |= Math.hypot(q[0] - x, q[1] - z) < 9;
+            if (junto) continue;
+            double alto = 16 + r.nextInt(9) + Lejanos.MAS_ALTO;
+            double hacia = Math.atan2(OASIS_Z - z, OASIS_X - x) + (r.nextDouble() - 0.5) * 0.9;
+            double inclina = (0.14 + 0.2 * r.nextDouble()) * alto;
+            l.add(new double[]{x, z, alto, Math.min(7.5, inclina), hacia, r.nextLong()});
+        }
+        return l.toArray(new double[0][]);
+    }
 
     /** Escalones: de cada {@code esc} bloques, la parte {@code llano} casi llana y el resto, pared. */
     static double terraza(double v, double esc, double llano) {
@@ -958,6 +1023,28 @@ public final class Terreno {
                     c.capas = 1 + (int) (f * 2.5 * azar(c.x, 6, c.z, 4));
                 }
             }
+        }
+        // el oasis del Yermo de Arena (parte 10i): el fondo de barro y lodo ("estilo pantano"), la orilla de barro (con juncos:
+        // es orilla), un anillo de hierba verde y de pantano y, mas afuera, la hierba que se pierde en la arena
+        if (c.oasis == 2) {
+            arriba = par > 0.15 ? BARRO : LODO;
+            suelo = BARRO;
+            hondo = 3;
+        } else if (c.oasis == 1) {
+            double d = Math.hypot(x - OASIS_X, z - OASIS_Z) - bordeOasis(x, z);
+            double borde = d + 4 * par;
+            if (borde < 3.5) {
+                arriba = par2 > 0.2 ? BARRO : LODO;
+                suelo = BARRO;
+                c.orilla = true;
+            } else if (borde < 17) {
+                arriba = par2 > 0.35 ? HIERBA_PANTANO : HIERBA_VERDE;
+                suelo = TIERRA;
+            } else if (borde < 28 && azar(c.x, 10, c.z, 8) < (28 - borde) / 11.0) {
+                arriba = par2 > 0.1 ? HIERBA_VERDE : HIERBA_PALIDA;
+                suelo = TIERRA;
+            }
+            hondo = 3;
         }
         // la Grieta de Nevermar (parte 10g): lo que ha caido dentro, una repisa (nieve, escarcha o piedras) sobre la roca
         if (c.grietaBaja) {

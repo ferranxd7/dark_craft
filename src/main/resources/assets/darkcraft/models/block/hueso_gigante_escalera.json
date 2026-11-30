@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "darkcraft:block/hueso_gigante",
+    "top": "darkcraft:block/hueso_gigante",
+    "side": "darkcraft:block/hueso_gigante"
+  }
+}

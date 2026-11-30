@@ -55,7 +55,7 @@ publica por partes, sin vistas antes, **empezando por lo rápido** (la lluvia, l
   huesos gigantes.
 - 🔧 El cielo como ahora pero con mucha más luz (sin pasarse), con su día y su noche, la calima que se note bien y la
   tormenta de arena solo a ratos.
-- ⬜ Una charca como de pantano de unos 80 x 80, con palmeras altas e inclinadas (un oasis).
+- 🔧 Una charca como de pantano de unos 80 x 80, con palmeras altas e inclinadas (un oasis).
 
 **El Páramo Carmesí**
 - ⬜ El terreno muy roto, con cañones, montañas cortadas y precipicios (de decoración).

@@ -60,6 +60,9 @@
     "darkcraft:tronco_anciano",
     "darkcraft:rama_anciano",
     "darkcraft:ramita_anciano",
-    "darkcraft:rama_gruesa_anciano"
+    "darkcraft:rama_gruesa_anciano",
+    "darkcraft:hueso",
+    "darkcraft:corteza_palmera",
+    "darkcraft:tronco_palmera"
   ]
 }

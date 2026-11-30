@@ -110,6 +110,49 @@ public final class CiTest {
         sb.append("; dunas de ").append(bajo).append(" a ").append(alto).append("; arboles ").append(arboles).append(", plantas ")
                 .append(plantas).append(", de Minecraft ").append(raros);
         log.println(sb);
+        // los huesos gigantes (parte 10i): los bloques de hueso de los chunks de cada esqueleto (el centro y los de alrededor)
+        StringBuilder sh = new StringBuilder("Yermo 10i: huesos");
+        net.minecraft.world.level.block.Block hueso = com.darkcraft.bloques.Bloques.de("hueso");
+        for (double[] h : com.darkcraft.mapa.Huesos.get().sitios()) {
+            int nh = 0;
+            int hx = (int) Math.floor(h[0]) >> 4, hz = (int) Math.floor(h[1]) >> 4;
+            for (int cx = hx - 1; cx <= hx + 1; cx++)
+                for (int cz = hz - 1; cz <= hz + 1; cz++) {
+                    net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(cx, cz);
+                    for (int x = 0; x < 16; x++)
+                        for (int z = 0; z < 16; z++)
+                            for (int y = (int) h[2] - 70; y <= (int) h[2] + 2; y++) {
+                                q.set(cx * 16 + x, y, cz * 16 + z);
+                                if (ch.getBlockState(q).is(hueso)) nh++;
+                            }
+                }
+            sh.append(' ').append((int) h[0]).append(',').append((int) h[1]).append('=').append(nh);
+        }
+        // el oasis: el agua y las palmeras
+        int agua = 0, troncos = 0, hojas = 0, datiles = 0;
+        int ox = com.darkcraft.mapa.Terreno.OASIS_X >> 4, oz = com.darkcraft.mapa.Terreno.OASIS_Z >> 4;
+        net.minecraft.world.level.block.Block tp = com.darkcraft.bloques.Bloques.de("tronco_palmera"),
+                hp = com.darkcraft.bloques.Bloques.de("hojas_palmera"), dt = com.darkcraft.bloques.Bloques.de("datiles");
+        int nivel = com.darkcraft.mapa.Terreno.get().nivelOasis();
+        for (int cx = ox - 4; cx <= ox + 4; cx++)
+            for (int cz = oz - 4; cz <= oz + 4; cz++) {
+                net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(cx, cz);
+                for (int x = 0; x < 16; x++)
+                    for (int z = 0; z < 16; z++) {
+                        q.set(cx * 16 + x, nivel, cz * 16 + z);
+                        if (ch.getBlockState(q).is(net.minecraft.world.level.block.Blocks.WATER)) agua++;
+                        for (int y = nivel - 2; y <= nivel + 45; y++) {
+                            q.set(cx * 16 + x, y, cz * 16 + z);
+                            net.minecraft.world.level.block.state.BlockState st = ch.getBlockState(q);
+                            if (st.is(tp)) troncos++;
+                            else if (st.is(hp)) hojas++;
+                            else if (st.is(dt)) datiles++;
+                        }
+                    }
+            }
+        sh.append("; oasis (nivel ").append(nivel).append("): agua ").append(agua).append(", palmeras: tronco ").append(troncos)
+                .append(", hojas ").append(hojas).append(", datiles ").append(datiles);
+        log.println(sh);
     }
 
     /**

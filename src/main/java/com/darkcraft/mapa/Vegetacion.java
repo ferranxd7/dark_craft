@@ -523,7 +523,9 @@ public final class Vegetacion {
             case "corazon": return new String[]{"hierba_alta_dorada", "flores_oro", "flores_oro"};
             case "lithar": return new String[]{"hierba_alta_palida", "matorral_seco"};
             case "fragua": return new String[]{"flores_ceniza"};
-            case "yermo": return new String[]{"matorral_seco", "flores_ceniza"};
+            // (parte 10i: en el Yermo de Arena solo hay hierba en el oasis: lo de un oasis)
+            case "yermo": return new String[]{"hierba_alta_verde", "hierba_alta_verde", "helecho", "flores_prado", "juncos",
+                    "hierba_alta_palida"};
             case "ferrogris": return new String[]{"hierba_alta_marchita", "arbusto_tundra", "matorral_seco"};
             case "cumbres": return new String[]{"arbusto_tundra", "hierba_alta_marchita"};
             case "escarcha": return new String[]{"arbusto_tundra", "flores_azules"};
@@ -552,6 +554,7 @@ public final class Vegetacion {
             case "hondaraiz", "vael", "sauceluto", "aurelia": return 0.22;
             case "ecos", "cefiro", "cienaga", "gargantas", "ferrogris": return 0.12;
             case "lithar", "escarcha", "cumbres": return 0.06;
+            case "yermo": return 0.34;
             default: return 0.02;
         }
     }
@@ -608,6 +611,8 @@ public final class Vegetacion {
                         || prof > 4) continue;
                 String id = DatosContinente.REGIONES[c.region].id();
                 double p = id.equals("sauceluto") || id.equals("aurelia") || id.equals("hondaraiz") ? 0.05 : 0.0;
+                // (el oasis del Yermo de Arena, parte 10i: "estilo pantano", con nenufares y lenteja de agua)
+                if (c.oasis == 2) p = prof <= 2 ? 0.14 : 0.06;
                 // la cienaga (parte 9k): en los lagos y en el rio, cerca de la orilla (no en el mar de la marisma); en los charcos
                 // (parte 10c), solo alguna lenteja de agua: el agua limpia refleja el cielo
                 if (id.equals("cienaga"))
@@ -637,6 +642,15 @@ public final class Vegetacion {
         }
         // 3) las cuevas de las Simas (parte 9f)
         simas(L, r, cols, cx, cz);
+        // 4) las palmeras del oasis del Yermo de Arena (parte 10i): las del pie en este chunk
+        if (Math.abs(cx * 16 + 8 - Terreno.OASIS_X) < 120 && Math.abs(cz * 16 + 8 - Terreno.OASIS_Z) < 120)
+            for (double[] pa : T.palmeras()) {
+                int x = (int) pa[0], z = (int) pa[1];
+                if (Math.floorDiv(x, 16) != cx || Math.floorDiv(z, 16) != cz) continue;
+                Terreno.Columna c = cols[(x & 15) + 16 * (z & 15)];
+                if (c.agua > c.yTop + 1) continue;
+                palmera(L, new SplittableRandom((long) pa[5]), x, c.yTop + 1, z, (int) pa[2], pa[3], pa[4]);
+            }
         L.unir();
     }
 
@@ -689,6 +703,54 @@ public final class Vegetacion {
     }
 
     private static final Ruido CLAROS = new Ruido(9201), PARCHES = new Ruido(9202);
+
+    /**
+     * Una palmera datilera (parte 10i, el oasis del Yermo de Arena: "altas e inclinadas"): el tronco que se curva hacia un lado
+     * (cada vez mas arriba: lo que se inclina, en lo alto, y hacia donde), la copa de frondas largas que salen hacia arriba y
+     * caen en arco, y debajo de la copa unos racimos de datiles.
+     */
+    static void palmera(Lienzo L, SplittableRandom r, int x, int y, int z, int alto, double inclina, double hacia) {
+        BlockState tronco = b("tronco_palmera"), hojas = b("hojas_palmera"), datiles = b("datiles");
+        double ox = Math.cos(hacia), oz = Math.sin(hacia);
+        int px = x, pz = z;
+        for (int i = 0; i < alto; i++) {
+            double t = (double) i / alto, d = inclina * Math.pow(t, 1.7);
+            int nx = x + (int) Math.round(ox * d), nz = z + (int) Math.round(oz * d);
+            // donde el tronco se mueve de lado, un bloque mas debajo (que no quede suelto en diagonal)
+            if (i > 0 && (nx != px || nz != pz)) L.pon(nx, y + i - 1, nz, tronco, 2);
+            L.pon(nx, y + i, nz, tronco, 2);
+            px = nx;
+            pz = nz;
+        }
+        int cy = y + alto;
+        L.pon(px, cy, pz, hojas, 1);
+        int frondas = 10 + r.nextInt(4);
+        for (int k = 0; k < frondas; k++) {
+            double a = 2 * Math.PI * (k + 0.35 * r.nextDouble()) / frondas;
+            double vy = 0.55 + 0.6 * r.nextDouble();
+            double largo = 5.5 + r.nextDouble() * 3.0;
+            double fx = px + 0.5, fy = cy + 0.5, fz = pz + 0.5;
+            int lx = Integer.MIN_VALUE, ly = 0, lz = 0;
+            for (double j = 0; j < largo; j += 0.5) {
+                fx += Math.cos(a) * 0.5;
+                fz += Math.sin(a) * 0.5;
+                fy += vy * 0.5;
+                vy -= 0.13;
+                int bx = (int) Math.floor(fx), by = (int) Math.floor(fy), bz = (int) Math.floor(fz);
+                if (bx == lx && by == ly && bz == lz) continue;
+                L.pon(bx, by, bz, hojas, 1);
+                lx = bx;
+                ly = by;
+                lz = bz;
+            }
+        }
+        // los racimos de datiles, colgando debajo de la copa
+        int racimos = 2 + r.nextInt(3);
+        for (int k = 0; k < racimos; k++) {
+            double a = r.nextDouble() * Math.PI * 2;
+            L.pon(px + (int) Math.round(Math.cos(a)), cy - 1, pz + (int) Math.round(Math.sin(a)), datiles, 0);
+        }
+    }
 
     /** Si en la columna puede crecer algo: suelo de tierra o hierba, sin agua, sin nieve encima y no muy empinado. */
     private static boolean sirve(Terreno.Columna c, double pendiente) {

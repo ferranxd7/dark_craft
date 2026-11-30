@@ -471,6 +471,12 @@ public final class CatalogoBloques {
             new Material("talla_carcava", "*", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "2405", null),
             new Material("arena_dorada", "BEL/", SoundType.SAND, MapColor.SAND, 0.6F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
             new Material("arena_dorada_lisa", "BEL/", SoundType.SAND, MapColor.SAND, 0.6F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
-            new Material("arenisca_dorada", "BELM/", SoundType.STONE, MapColor.SAND, 1.2F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null)
+            new Material("arenisca_dorada", "BELM/", SoundType.STONE, MapColor.SAND, 1.2F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
+            new Material("hueso_gigante", "BELM", SoundType.BONE_BLOCK, MapColor.SAND, 2.0F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
+            new Material("hueso", "C", SoundType.BONE_BLOCK, MapColor.SAND, 2.0F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
+            new Material("corteza_palmera", "BELM", SoundType.WOOD, MapColor.COLOR_BROWN, 2.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
+            new Material("tronco_palmera", "C", SoundType.WOOD, MapColor.COLOR_BROWN, 2.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
+            new Material("hojas_palmera", "O", SoundType.AZALEA_LEAVES, MapColor.PLANT, 0.2F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
+            new Material("datiles", "G", SoundType.HANGING_ROOTS, MapColor.COLOR_ORANGE, 0.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null)
     };
 }

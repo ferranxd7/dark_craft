@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/corteza_palmera"
+      },
+      {
+        "model": "darkcraft:block/corteza_palmera_2"
+      },
+      {
+        "model": "darkcraft:block/corteza_palmera_3"
+      }
+    ]
+  }
+}

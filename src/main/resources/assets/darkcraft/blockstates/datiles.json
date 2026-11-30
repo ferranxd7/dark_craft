@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "punta=false": {
+      "model": "darkcraft:block/datiles"
+    },
+    "punta=true": {
+      "model": "darkcraft:block/datiles_punta"
+    }
+  }
+}

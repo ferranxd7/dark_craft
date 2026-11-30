@@ -431,6 +431,11 @@
     "darkcraft:arenisca_dorada_escalera",
     "darkcraft:arenisca_dorada_losa",
     "darkcraft:arenisca_dorada_muro",
-    "darkcraft:arenisca_dorada_rampa"
+    "darkcraft:arenisca_dorada_rampa",
+    "darkcraft:hueso_gigante",
+    "darkcraft:hueso_gigante_escalera",
+    "darkcraft:hueso_gigante_losa",
+    "darkcraft:hueso_gigante_muro",
+    "darkcraft:hueso"
   ]
 }

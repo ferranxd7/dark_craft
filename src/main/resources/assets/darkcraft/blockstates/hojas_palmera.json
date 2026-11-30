@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hojas_palmera"
+      },
+      {
+        "model": "darkcraft:block/hojas_palmera_2"
+      },
+      {
+        "model": "darkcraft:block/hojas_palmera_3"
+      }
+    ]
+  }
+}

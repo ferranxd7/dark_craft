@@ -236,6 +236,11 @@
     "darkcraft:escudo_roto",
     "darkcraft:lanza_clavada",
     "darkcraft:cama_roble",
-    "darkcraft:cama_negra"
+    "darkcraft:cama_negra",
+    "darkcraft:corteza_palmera",
+    "darkcraft:corteza_palmera_escalera",
+    "darkcraft:corteza_palmera_losa",
+    "darkcraft:corteza_palmera_muro",
+    "darkcraft:tronco_palmera"
   ]
 }

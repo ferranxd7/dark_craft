@@ -712,6 +712,46 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   `cliente_cielo<NN>_*_fugaz`). **Los arboles, 3 bloques mas altos** (`Lejanos.MAS_ALTO`, en `Vegetacion.arbol`, los gigantes
   y la lejania; las tiradas son las mismas: salen donde antes).
 
+- **La Grieta de Nevermar (parte 10g, 30-11-2026; el formulario de 40 preguntas, 14 a 17: "una grieta con dos paredes", "unos
+  100" de ancho, "que no se vea el fondo")**: en las Cumbres, de (1000, -9300) a (3700, -9330) (`GRIETA` en `continente.py`,
+  que solo la dibuja; `exportar.py` la pasa a `DatosContinente.GRIETA`), unos 2.700 de largo. La talla `mapa/Grieta` (solo
+  Java): el eje suave cada 4 bloques; para cada columna, a lo largo (`s`) y de lado (`d`); la referencia (el borde mas bajo,
+  suavizado); el ancho (100 arriba, los 120 de arriba enteros y luego se estrecha hasta un 38 %), el centro que se tuerce a
+  un lado y al otro al bajar (desde 150 de hondo: asi la luz no llega abajo y desde arriba no se ve el fondo: ninguna
+  columna ve el suelo), las capas de roca de las paredes (gris, pizarra, oscura, cuarcita blanca y, arriba, roca helada y
+  vetas de hielo; las duras salen y las blandas se meten), lo aspero, las puntas que se cierran y el suelo a -46. 3D: en la
+  columna, los tramos de hueco (`Columna.grieta`), lo que esta junto a una pared (`paredMin`/`paredMax`: las capas) y, si la
+  superficie cae dentro, baja (`grietaBaja`). `Terreno.en`: el hueco, carambanos (material `CARAMBANO`) debajo de lo que
+  sale, repisas con nieve arriba y piedras abajo y las capas. `GeneradorContinente.uniforme` no da por igual lo que toca.
+  La lejania la pinta bloque a bloque (sin lo aspero de lejos). Nada de vegetacion dentro ni en el borde. El camino 3 sigue por
+  el valle hasta el borde sur (3070, -9345): alli ira el puente del castillo (`GRIETA_PUENTE_X/Z`). En Luz Áurea, la bruma
+  honda (`include/velo/grieta.glsl`: el eje va escrito alli, de `ProbarTerreno grieta_eje`). Probar: `ProbarTerreno grieta
+  carpeta [s]` (cortes de lado, desde arriba y lo que tarda) y `ProbarTerreno volumen salida.bin x0 z0 x1 z1 y0 y1` (los
+  bloques de un trozo, con los huesos; para verlo con `tools/estructuras/vista.py`). Servidor: `Grieta 10g: ...` (el mundo
+  igual que el terreno, sin agua).
+- **El Yermo de Arena (parte 10h, 30-11-2026; 18 a 26: se llamaba Yermo de Ceniza)**: arena dorada pintada con color continuo
+  (`tools/bloques/desierto.py`: `arena_dorada` con las ondas del viento arriba —siguen de un bloque al otro: no se gira— y la
+  lisa por los lados; `arena_dorada_lisa` para lo empinado; `arenisca_dorada` debajo), dunas grandes (`Terreno.duna`:
+  transversales, a 170, de 14 a 28 de alto, la cara de avalancha al este-nordeste; la onda fija: si cambia con el sitio, lejos
+  del centro la fase corre y salen dunas de 30; en las dunas, casi sin el detalle de cerca), sin arboles ni plantas (solo en el
+  oasis), lo empinado de arena y no de roca. El cielo: sin shaders (`Cielo`, `Tiempo`: luz calida y la calima de lejos, 0,78),
+  el bioma (cielo azul blanquecino y niebla dorada) y en Luz Áurea **el estilo 8** (el del desierto: lo del humo, el 5, que es
+  del Yermo va a el; lo pasa Dark Craft en `velo_datos_e.x`, Velo 2; con su dia y su noche) y **la calima** (de dia: la niebla
+  del aire mas espesa y lo de lejos que tiembla, en `program/final.fsh`). **La tormenta de arena, solo a ratos**
+  (`TormentaArena.rato`: cada 20 minutos del juego, tres de cada cuatro veces, de 3 a 6 minutos; sale de la hora del mundo;
+  `prueba` la fuerza) y dorada. Velo 2 (`velo/`): `velo_datos_e` y `velo_datos_f` (24 datos).
+- **Los huesos gigantes y el oasis (parte 10i)**: `mapa/Huesos` (solo Java): seis esqueletos (`SITIOS`) de 130 a 180 bloques,
+  tumbados boca abajo: la columna en alto sobre el pecho, las costillas en arco hasta la arena (se pasa por debajo), el craneo
+  hueco con las cuencas, la mandibula y dos cuernos, la cola enterrada; capsulas en el mundo (siguen las dunas). Los pinta
+  `GeneradorContinente.huesos` (solo por encima de la arena; bloque `hueso`, con eje) y la lejania (`Huesos.tramos`). El oasis
+  (`Terreno.OASIS_X/Z`, en (-9900, -7900)): un llano entre las dunas, la charca de unos 80 de 1 a 3 de hondo con el borde
+  desigual (`bordeOasis`) a su nivel (`nivelOasis`: el diseno menos 3), fondo de barro y lodo, orilla de barro con juncos y un
+  anillo de hierba; nenufares y lenteja de agua; doce palmeras datileras (`Terreno.palmeras`: su pie entre 4 y 11 del borde de
+  su chunk, inclinadas hacia el agua; `Vegetacion.palmera`: el tronco curvo, las frondas en arco y racimos de datiles; en la
+  lejania, `Lejanos.palmeras`). Bloques nuevos: `hueso` y `hueso_gigante`, `corteza_palmera`, `tronco_palmera`,
+  `hojas_palmera` y `datiles`. Servidor: `Yermo 10h: ...` y `Yermo 10i: ...`; cliente, el plan `sitios` (capturas
+  `cliente_sitio<NN>_<sitio>[_luz]`: la grieta y el desierto, sin shaders y con Luz Áurea; tambien va en el completo).
+
 ## Fase 3: las obras (empezando por la Prision de Carcava)
 
 Ver `PLAN.md`, "El cielo cubierto y la Prision de Carcava" (las 55 respuestas). Se hizo en la rama `catedral` (respuesta 27:

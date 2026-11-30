@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hueso_gigante"
+      },
+      {
+        "model": "darkcraft:block/hueso_gigante_2"
+      },
+      {
+        "model": "darkcraft:block/hueso_gigante_3"
+      }
+    ]
+  }
+}

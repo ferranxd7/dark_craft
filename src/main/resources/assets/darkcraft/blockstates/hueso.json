@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "axis=y": [
+      {
+        "model": "darkcraft:block/hueso"
+      },
+      {
+        "model": "darkcraft:block/hueso",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hueso",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hueso",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hueso_2"
+      },
+      {
+        "model": "darkcraft:block/hueso_2",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hueso_2",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hueso_2",
+        "y": 270
+      },
+      {
+        "model": "darkcraft:block/hueso_3"
+      },
+      {
+        "model": "darkcraft:block/hueso_3",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hueso_3",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/hueso_3",
+        "y": 270
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "darkcraft:block/hueso_tumbado",
+        "x": 90
+      },
+      {
+        "model": "darkcraft:block/hueso_2_tumbado",
+        "x": 90
+      },
+      {
+        "model": "darkcraft:block/hueso_3_tumbado",
+        "x": 90
+      }
+    ],
+    "axis=x": [
+      {
+        "model": "darkcraft:block/hueso_tumbado",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hueso_2_tumbado",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/hueso_3_tumbado",
+        "x": 90,
+        "y": 90
+      }
+    ]
+  }
+}

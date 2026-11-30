@@ -370,6 +370,13 @@ public final class ProbarTerreno {
         }
     }
 
+    private static com.darkcraft.mapa.Huesos huesos;
+
+    static com.darkcraft.mapa.Huesos huesos() {
+        if (huesos == null) huesos = new com.darkcraft.mapa.Huesos(T);
+        return huesos;
+    }
+
     /** Los bloques de un trozo (x0..x1, y0..y1, z0..z1): un byte por bloque (el material de Terreno), x, luego y, luego z. */
     static void volumen(String salida, int x0, int z0, int x1, int z1, int y0, int y1) throws Exception {
         int sx = x1 - x0 + 1, sy = y1 - y0 + 1, sz = z1 - z0 + 1;
@@ -387,6 +394,14 @@ public final class ProbarTerreno {
                         v[((c.x - x0) * sy + (y - y0)) * sz + (c.z - z0)] = (byte) m;
                     }
                 }
+                // los huesos gigantes (parte 10i): el material 120 + eje
+                int[] suelo = new int[256];
+                for (int k = 0; k < 256; k++) suelo[k] = cols[k].yTop;
+                final int fcx = cx, fcz = cz;
+                huesos().pintar(cx, cz, suelo, (x, y, z, eje) -> {
+                    if (x < x0 || x > x1 || z < z0 || z > z1 || y < y0 || y > y1) return;
+                    v[((x - x0) * sy + (y - y0)) * sz + (z - z0)] = (byte) (120 + eje);
+                });
             }
         try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(salida)))) {
             o.writeInt(x0);

@@ -815,6 +815,14 @@ public final class ClientCiTest {
                 1F));
         l.add(new VistaS("yermo_tarde", -10300, suelo(-10300, -8400, 12), -8400, -11000, suelo(-11000, -8400, 0) + 20, -8400, 11800));
         l.add(new VistaS("yermo_noche", -10500, suelo(-10500, -8000, 3), -8000, -9800, suelo(-9800, -8600, 0) + 90, -8600, 18000));
+        // los huesos gigantes y el oasis (parte 10i)
+        double[] h2 = com.darkcraft.mapa.Huesos.get().sitios().get(1);
+        l.add(new VistaS("yermo_huesos", h2[0] + 70, suelo(h2[0] + 70, h2[1] + 55, 9), h2[1] + 55, h2[0], h2[2] - 12, h2[1], 6000));
+        l.add(new VistaS("yermo_costillas", h2[0] + 4, suelo(h2[0] + 4, h2[1] + 3, 2), h2[1] + 3, h2[0] + 30, h2[2] - 6, h2[1] - 18, 5000));
+        int ox = com.darkcraft.mapa.Terreno.OASIS_X, oz = com.darkcraft.mapa.Terreno.OASIS_Z;
+        l.add(new VistaS("yermo_oasis", ox + 95, suelo(ox + 95, oz + 70, 30), oz + 70, ox, suelo(ox, oz, 0), oz, 6000));
+        l.add(new VistaS("yermo_oasis_orilla", ox + 50, suelo(ox + 50, oz + 12, 1.7), oz + 12, ox - 20, suelo(ox, oz, 0) + 9, oz - 6, 6000));
+        l.add(new VistaS("yermo_oasis_tarde", ox - 60, suelo(ox - 60, oz - 40, 6), oz - 40, ox + 30, suelo(ox, oz, 0) + 12, oz + 20, 11900));
         return l.toArray(new VistaS[0]);
     }
 

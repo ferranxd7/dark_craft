@@ -26,6 +26,8 @@ public final class Lejanos {
             "darkcraft:tronco_penumbra", "darkcraft:tronco_petrificado", "darkcraft:corteza_anciano",
             "darkcraft:corteza_aureo", "darkcraft:hojas_aureo_copa", "darkcraft:hojas_aureo",
             "darkcraft:sombrero_seta", "darkcraft:pie_seta",
+            // (parte 10i: los huesos gigantes y las palmeras del oasis del Yermo de Arena)
+            "darkcraft:hueso", "darkcraft:hojas_palmera", "darkcraft:tronco_palmera",
     };
     public static final int BASE = Terreno.MATERIALES.length;
     /**
@@ -39,7 +41,8 @@ public final class Lejanos {
             H_PENUMBRA = BASE + 9, H_ANCIANO = BASE + 10, T_ROBLE = BASE + 11, T_CENIZA = BASE + 12, T_MUERTO = BASE + 13,
             T_PANTANO = BASE + 14, T_SANGRE = BASE + 15, T_PINO = BASE + 16, T_SAUCE = BASE + 17, T_ALAMO = BASE + 18,
             T_PENUMBRA = BASE + 19, T_PETRIFICADO = BASE + 20, C_ANCIANO = BASE + 21, A_CORTEZA = BASE + 22,
-            A_COPA = BASE + 23, A_LUZ = BASE + 24, SETA = BASE + 25, PIE_SETA = BASE + 26;
+            A_COPA = BASE + 23, A_LUZ = BASE + 24, SETA = BASE + 25, PIE_SETA = BASE + 26, HUESO = BASE + 27,
+            H_PALMERA = BASE + 28, T_PALMERA = BASE + 29;
     /** Todos: los del terreno y los de arriba, por su numero. */
     public static final String[] MATERIALES;
 
@@ -250,6 +253,7 @@ public final class Lejanos {
 
     private final Terreno T;
     private final ArbolAureo A;
+    private Huesos huesos;
     private final Ruido claros = new Ruido(9201);       // los mismos claros que Vegetacion
     /** Los gigantes de Hondaraiz y las setas de cada chunk (null = ninguno): se calculan una vez. */
     private final ConcurrentHashMap<Long, Arbol> gigantes = new ConcurrentHashMap<>(), setas = new ConcurrentHashMap<>();
@@ -266,6 +270,40 @@ public final class Lejanos {
             }
         }
         return l;
+    }
+
+    private volatile double[][] palmeras;
+
+    /** Las palmeras del oasis del Yermo de Arena (parte 10i) en la lejania: el tronco y la copa, un disco. */
+    private void palmeras(double px, double pz, int w, Tramos t) {
+        if (Math.abs(px - Terreno.OASIS_X) > 110 || Math.abs(pz - Terreno.OASIS_Z) > 110) return;
+        double[][] ps = palmeras;
+        if (ps == null) {
+            double[][] l = T.palmeras();
+            ps = new double[l.length][];
+            for (int i = 0; i < l.length; i++) {
+                Terreno.Columna c = T.columna((int) l[i][0], (int) l[i][1]);
+                ps[i] = new double[]{l[i][0], l[i][1], c.yTop + 1, l[i][2], l[i][3], l[i][4]};
+            }
+            palmeras = ps;
+        }
+        double medio = Math.max(0.6, w * 0.5);
+        for (double[] p : ps) {
+            double tx = p[0] + 0.5 + Math.cos(p[5]) * p[4], tz = p[1] + 0.5 + Math.sin(p[5]) * p[4];
+            int y0 = (int) p[2], cy = y0 + (int) p[3];
+            double dc = Math.hypot(px - tx, pz - tz);
+            if (dc < 5.5 + medio) t.poner(cy - (dc < 2.5 ? 1 : 2), cy + (dc < 3 ? 1 : 0), H_PALMERA, false);
+            // el tronco (recto de lejos, del pie a la copa)
+            double mx = p[0] + 0.5 + Math.cos(p[5]) * p[4] * 0.35, mz = p[1] + 0.5 + Math.sin(p[5]) * p[4] * 0.35;
+            if (Math.hypot(px - mx, pz - mz) < 0.8 + medio) t.poner(y0, cy - 1, T_PALMERA, true);
+        }
+    }
+
+    /** Los huesos gigantes (con el terreno de esta lejania: en la prueba fuera del juego, el suyo). */
+    private Huesos huesos() {
+        Huesos h = huesos;
+        if (h == null) huesos = h = T == Terreno.get() ? Huesos.get() : new Huesos(T);
+        return h;
     }
 
     public Lejanos(Terreno t, ArbolAureo a) {
@@ -332,6 +370,11 @@ public final class Lejanos {
                 if (detalle <= 2) setas(c, px, pz, t);
                 // el arbol aureo
                 if (A.cerca(px, pz)) A.tramos(px, pz, t);
+                // los huesos gigantes del Yermo de Arena (parte 10i)
+                Huesos H = huesos();
+                if (H.cerca(px, pz)) H.tramos(px, pz, HUESO, t);
+                // las palmeras del oasis (parte 10i)
+                palmeras(px, pz, w, t);
                 // las obras hechas a mano (fase 3)
                 obras(px, pz, t);
                 salida.columna(i, j, t, c.bioma);

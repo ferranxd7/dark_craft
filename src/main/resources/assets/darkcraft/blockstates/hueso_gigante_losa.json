@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/hueso_gigante_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/hueso_gigante_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/hueso_gigante"
+      },
+      {
+        "model": "darkcraft:block/hueso_gigante_2"
+      },
+      {
+        "model": "darkcraft:block/hueso_gigante_3"
+      }
+    ]
+  }
+}

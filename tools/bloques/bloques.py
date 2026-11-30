@@ -2475,7 +2475,22 @@ MATERIALES = [
     SUELO("arena_dorada_lisa", "Arena dorada lisa", "Smooth Golden Sand", Ds.t_arena_dorada_lisa, "SAND", "SAND", 1902,
           etiquetas=("sand",)),
     ROCA("arenisca_dorada", "Arenisca dorada", "Golden Sandstone", Ds.t_arenisca_dorada, "SAND", "STONE", 1903, dureza=1.2),
+    # ---- parte 10i (los huesos gigantes del Yermo y el oasis; respuestas 20, 25 y 26): el hueso (con eje: la veta a lo largo; el
+    # bloque de hueso, por todas las caras) y la palmera datilera (tronco, hojas y racimos de datiles)
+    M("hueso_gigante", "Bloque de hueso", "Giant Bone Block", Ds.t_hueso_gigante, formas="BELM", sonido="BONE_BLOCK",
+      mapa="SAND", semilla=1911, dureza=2.0, variantes=3),
+    TRONCO("hueso", "Hueso gigante", "Giant Bone", "hueso_gigante", None, None, "SAND", 1912, tapa=Ds.t_hueso_tapa,
+           sonido="BONE_BLOCK", herramienta="pickaxe"),
+    CORTEZA("corteza_palmera", "Corteza de palmera", "Palm Bark", None, None, "COLOR_BROWN", 1913),
+    TRONCO("tronco_palmera", "Tronco de palmera", "Palm Trunk", "corteza_palmera", None, None, "COLOR_BROWN", 1914,
+           tapa=Ds.t_palmera_tapa),
+    HOJAS("hojas_palmera", "Hojas de palmera", "Palm Fronds", Ds.t_hojas_palmera, "PLANT", 1915),
+    M("datiles", "Racimo de dátiles", "Date Cluster", Ds.t_datiles, formas="G", sonido="HANGING_ROOTS", mapa="COLOR_ORANGE",
+      semilla=1916, dureza=0.0, herramienta="hoe", variantes=1),
 ]
+# (la corteza de la palmera, pintada a mano: no la de las especies de la parte 8e)
+POR_ID_10I = {m["id"]: m for m in MATERIALES}
+POR_ID_10I["corteza_palmera"]["receta"] = Ds.t_corteza_palmera
 for _m in MATERIALES:
     if _m["id"] in PIEDRAS_ARCO:
         _m["formas"] += "^="

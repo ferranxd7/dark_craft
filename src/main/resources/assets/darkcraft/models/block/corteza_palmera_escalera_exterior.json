@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "darkcraft:block/corteza_palmera",
+    "top": "darkcraft:block/corteza_palmera",
+    "side": "darkcraft:block/corteza_palmera"
+  }
+}
