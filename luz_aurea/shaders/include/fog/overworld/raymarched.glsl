@@ -198,13 +198,18 @@ mat2x3 raymarch_air_fog(
 
     scattering += 2.0 * light_sky * vec2(isotropic_phase) * ambient_color;
 
+    // Luz Aurea: con el cielo cubierto el sol no llega directo a la niebla (las nubes lo tapan): mucha menos luz del sol y
+    // repartida (sin el brillo hacia el sol)
+    float velo_tapado = 1.0 - 0.75 * velo_cubierto();
+    anisotropy = 1.0 - 0.8 * velo_cubierto();
+
     for (int i = 0; i < 4; ++i) {
         float mie_phase = 0.7 * henyey_greenstein_phase(LoV, 0.5 * anisotropy)
             + 0.3 * henyey_greenstein_phase(LoV, -0.2 * anisotropy);
 
         scattering += scatter_amount
             * (light_sun * vec2(isotropic_phase, mie_phase)) * light_color
-            * (1.0 - 0.9 * rainStrength);
+            * (1.0 - 0.9 * rainStrength) * velo_tapado;
 
         scatter_amount *= 0.5;
         anisotropy *= 0.7;
@@ -212,6 +217,8 @@ mat2x3 raymarch_air_fog(
     //*/
 
     scattering *= clamp01(1.0 - blindness - darknessFactor);
+    // Luz Aurea: bajo el cielo cubierto, la bruma de lejos mas oscura (gris como el horizonte, no blanca)
+    scattering *= 1.0 - 0.45 * velo_cubierto();
 
     // Artifically brighten fog in the early morning and evening (looks nice)
     float evening_glow

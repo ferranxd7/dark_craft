@@ -79,4 +79,9 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   (`velo_relampago`: lo decide Dark Craft y lo pasa Velo en `velo_datos_a.w` y `velo_datos_b.xyz`).
   Ajustado en las pruebas: la primera salio casi de noche (y llvmpipe se caia con las nubes tan espesas); el cielo de detras de
   las nubes, cerca del horizonte, mas oscuro y parejo; la niebla de la humedad mucho mas floja y mas gris bajo el cielo
-  cubierto (`weather/fog.glsl`); sin arcoiris bajo el cielo cubierto (`weather/rainbow.glsl`).
+  cubierto (`weather/fog.glsl`); sin arcoiris bajo el cielo cubierto (`weather/rainbow.glsl`); el sol ya no ilumina la niebla
+  de lleno ni hace brillar la de su lado (`fog/overworld/analytic.glsl` y `raymarched.glsl`: con el cielo cubierto, la cuarta
+  parte de su luz y repartida: la niebla de lejos y del mar salia casi blanca) y la luz del suelo un poco mas clara (`deferred0`).
+  La bruma de lejos, ademas, algo mas oscura con el cielo cubierto (gris como el horizonte, no blanca).
+  Lo cubierto que esta (`velo_cubierto`) lo pasa Dark Craft ya mezclado (`velo_datos_b.w`): calcularlo en cada pixel de la
+  niebla y las nubes (la mezcla de los ocho estilos) hacia caer a llvmpipe en la prueba.
