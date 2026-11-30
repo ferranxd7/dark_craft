@@ -270,7 +270,7 @@ Las respuestas (en blanco = lo decido yo):
 - **El orden**: 51. Despues de la isla, **los Prados de Velmora**. 52. Luego, **la region que diga el usuario cada vez**. 53.
   **Un formulario corto antes de cada region**. 54. **Por partes**, cada una publicada.
 
-### Hecho de la isla (30-11-2026, rama `catedral`, sin publicar: esperando que el usuario apruebe las vistas)
+### Hecho de la isla (30-11-2026, rama `catedral`; publicado el mismo dia, build 54)
 
 - **Publicado antes** (build 43): el cielo cubierto de la tormenta violeta (1-9) y las rampas (46-50).
 - **La catedral-prision** (15-28, 30-33): la catedral a escala real, vieja pero entera, tallada voxel a voxel; dentro, las
@@ -282,7 +282,10 @@ Las respuestas (en blanco = lo decido yo):
 - **El puente** (40-45): el acueducto de tres pisos (~410 de largo, al nivel de la puerta de la muralla, 7 de ancho), la
   torre de puerta en medio con los restos de una batalla y la puerta de los Prados sobre un terraplen con rampas.
 - Vistas mandadas: las de la build 46 (la catedral) y la 47 (el puente); la 48 lleva el campanario, el camino y la
-  explanada. Lo siguiente, cuando lo apruebe: publicarlo y el formulario corto de los Prados de Velmora (51-53).
+  explanada. Despues, con las 20 preguntas de abajo, la escalera de piedra con rellanos en lugar del terraplen, los braseros
+  y las hornacinas con velas en lugar de las farolas y la fuente grande (build 52). **Aprobado el 30-11-2026 a las 19:35**
+  ("si quiero todo junto en la misma version con todo"): publicado junto con todo (build 54). Lo siguiente: el formulario
+  corto de los Prados de Velmora (51-53).
 
 ## Despues de las vistas de la isla (30-11-2026, 20 preguntas)
 
@@ -303,5 +306,6 @@ Prados y de la isla mas oscuro y quitar las farolas. Las respuestas:
   **una tormenta de arena no muy densa en el desierto** que cambie en 200 bloques como las demas regiones; y **una hoja**
   (`HOJA.md`, en GitHub) con todo lo hecho, que se actualiza antes de cada cambio.
 - Hecho: el cierre y los ajustes (parte 10b, build 49); la cienaga, el mar, el cielo, los arboles y la arena (parte 10c); la
-  isla y el puente (rama `catedral`: la escalera de piedra con rellanos, los braseros sobre pedestales y las hornacinas con
-  velas, sin farolas, y la fuente con su estatua); el Embeddium propio, **Saeta** (parte 10d, carpeta `saeta/`).
+  isla y el puente (la escalera de piedra con rellanos, los braseros sobre pedestales y las hornacinas con velas, sin
+  farolas, y la fuente con su estatua; publicado con todo en la build 54); el Embeddium propio, **Saeta** (parte 10d, carpeta
+  `saeta/`). Las partes 10c y 10d, publicadas en la build 53.

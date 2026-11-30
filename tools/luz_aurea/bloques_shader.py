@@ -120,7 +120,7 @@ def escribir():
     texto = open(FICHERO, encoding="utf-8").read()
     # fuera lo de antes
     texto = re.sub(r"[ \t]+darkcraft:[a-z0-9_]+", "", texto)
-    texto = re.sub(r"\n# Luz Aurea \(Dark Craft\): [^\n]*\nblock\.10(031|110|111) =[^\n]*\n", "\n", texto)
+    texto = re.sub(r"\n# Luz Aurea \(Dark Craft\): [^\n]*\nblock\.10(031|110|111) =[^\n]*\n", "", texto)
     fam = familias()
     lineas = texto.split("\n")
     puestos = 0
@@ -140,6 +140,8 @@ def escribir():
     nueva = "".join(f"\n# Luz Aurea (Dark Craft): {que}\nblock.{n} = " + " ".join(fam.get(n, [])) + "\n"
                     for n, que in NUEVAS.items())
     texto = texto.replace("block.10001 = water\n", "block.10001 = water\n" + nueva, 1)
+    # sin lineas en blanco de mas (antes cada pasada dejaba tres mas)
+    texto = re.sub(r"\n{3,}", "\n\n", texto)
     puestos += sum(len(fam.get(n, [])) for n in NUEVAS)
     open(FICHERO, "w", encoding="utf-8").write(texto)
     print(f"block.properties: {puestos} bloques de Dark Craft en {len(fam)} familias")

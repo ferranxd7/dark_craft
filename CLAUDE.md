@@ -12,8 +12,9 @@ personajes, las misiones, los jefes y enemigos, las voces, la musica, las cinema
 de estas notas). **Lo unico que se guarda son los bloques** (partes 8b a 8k, abajo) y lo hablado de ellos (`PLAN.md`); los
 bloques se siguen haciendo.
 - Lo que hay ahora en el mod: los bloques (`com.darkcraft.bloques`, `client/bloques`, `tools/bloques`) con su pestana del
-  creativo, el mapa (fase 2) y la "sala de maquinas" para jugarlo: Distant Horizons, **Velo** (el motor de shaders del mod:
-  Oculus cambiado, `velo/`) y Embeddium dentro del jar (`ci/dentro`), **Luz Áurea** (el shader del mod, de Photon,
+  creativo, el mapa (fase 2), la primera obra (la Prision de Carcava con su isla y su puente, fase 3; publicada el
+  30-11-2026) y la "sala de maquinas" para jugarlo: Distant Horizons, **Velo** (el motor de shaders del mod: Oculus cambiado,
+  `velo/`) y **Saeta** (el motor de dibujo del mod: Embeddium cambiado, `saeta/`) dentro del jar (`ci/dentro`), **Luz Áurea** (el shader del mod, de Photon,
   `luz_aurea/`, dentro del jar y por defecto; desde la parte 9l), el shader Complementary Unbound que baja el instalador
   (`ci/instalador.py`, para quien lo quiera), lo que se pone por defecto la primera vez (`arranque/`, `client/Lejania.java`)
   y la CI.
@@ -701,8 +702,9 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
 
 ## Fase 3: las obras (empezando por la Prision de Carcava)
 
-Ver `PLAN.md`, "El cielo cubierto y la Prision de Carcava" (las 55 respuestas). **En desarrollo en la rama `catedral`: no se
-publica hasta que el usuario apruebe las vistas** (respuesta 27: "primero las vistas").
+Ver `PLAN.md`, "El cielo cubierto y la Prision de Carcava" (las 55 respuestas). Se hizo en la rama `catedral` (respuesta 27:
+"primero las vistas") y **se publico el 30-11-2026 (build 54)**, cuando el usuario dijo que si y la quiso "todo junto en la
+misma version con todo" (con lo de la build 53).
 - **La piedra de Carcava** (`tools/bloques/gotico.py`, "lo mas realista posible"): pintada con color continuo, sin rampa ni
   tramado (cada sillar con su tono y su matiz, cantos gastados con su luz y su sombra, desconchones, juntas hundidas,
   chorretones comunes que siguen de un bloque al de debajo, liquenes, musgo): `carcava` (los muros), `carcava_lisa` (la
@@ -796,7 +798,7 @@ publica hasta que el usuario apruebe las vistas** (respuesta 27: "primero las vi
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).
-- Pruebas: el plan `prision` (`gh workflow run build.yml -R ferranxd7/dark_craft --ref catedral -f plan=prision`, unos 20
+- Pruebas: el plan `prision` (`gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA -f plan=prision`, unos 20
   minutos; tambien va en el completo): capturas `cliente_prision<NN>_<sitio>` con Luz Áurea y la linea de lo que hay en unos
   sitios de la obra (para ver que el generador la ha puesto).
 
@@ -862,6 +864,17 @@ minimo). Siempre, el **tope de 512 chunks** de la lejania (en cada arranque). Y 
 cienaga (parte 10b): el tinte de la lamina del suelo encharcado se registra como `ColorResolver`
 (`RegisterColorHandlersEvent.ColorResolvers`, en `ClienteBloques`): sin eso, las particulas del suelo al correr cerraban el
 juego (`blocktintcache is null`). La prueba del cliente crea una al empezar ("Particula del suelo encharcado: ok").
+
+## Saeta (parte 10d, 30-11-2026): el motor de dibujo del mod
+
+El usuario pidio "un Embeddium propio" con otro nombre y su logo. **Saeta** es Embeddium 0.3.31 (1.20.1, Forge; commit
+`dee0ebd` de embeddedt/embeddium) cambiado, en `saeta/`. Es **LGPL-3.0**: el codigo sigue publico y **cada cambio se apunta**
+en `saeta/LEEME.md`. **Por dentro sigue siendo `embeddium`** (el id y los paquetes: Velo, Distant Horizons y los demas lo
+reconocen). Se compila en la CI con su gradle (8.10, Java 17; se guarda en cache por el hash de `saeta/`) y va dentro del jar
+en lugar de Embeddium (`ci/dentro/mods.json`, `local`, con Embeddium de Modrinth de respaldo si no compila); el jar es
+`saeta-mc1.20.1-0.3.31-saeta.N.jar` (`saeta_version` en `saeta/gradle.properties`). El logo (un escudo de piedra con una
+saeta de oro) lo dibuja `python3 tools/saeta/logo.py`. Los chunks de vista que van bien con cada ordenador los pone Dark
+Craft al arrancar (`arranque/Ajustes`, parte 10b).
 
 ## Compilar, probar y publicar
 
