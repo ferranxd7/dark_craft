@@ -1,0 +1,154 @@
+# Hoja de Dark Craft
+
+Todo lo que lleva hecho Dark Craft y cada cambio que se hace, con su fecha. Se actualiza cada vez que cambia algo, **antes
+de empezar** con los cambios nuevos.
+
+- **Ver esta hoja:** https://github.com/ferranxd7/dark_craft/blob/main/HOJA.md
+- **Descargarla:** https://raw.githubusercontent.com/ferranxd7/dark_craft/main/HOJA.md
+- **Instalar el mod** (la última versión publicada): `instalar_mods.bat` de
+  https://github.com/ferranxd7/dark_craft/releases/latest
+- **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
+
+Última actualización: **30-11-2026, 16:10**.
+
+---
+
+## Cómo va (por fases)
+
+| Fase | Qué es | Peso | Hecho |
+|---|---|---|---|
+| 1 | Los bloques | 8 % | **100 %** |
+| 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
+| 3 | Las obras (estructuras) | 20 % | ~12 % (la isla de Cárcava y su puente, sin publicar) |
+| 4 | El caballero y la interfaz | 8 % | 0 % |
+| 5 | Enemigos y combate | 12 % | 0 % |
+| 6 | Jefes | 12 % | 0 % |
+| 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
+| 8 | El sonido | 4 % | 0 % |
+| 9 | Amigos y final | 3 % | 0 % |
+| | **Total** | 100 % | **~35 %** |
+
+---
+
+## Cambios en marcha (pedidos el 30-11-2026)
+
+Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado).
+
+**Arreglos**
+- ⬜ El juego se cerraba en la Ciénaga de Morvos al correr por los charcos (fallo del color del agua de los charcos).
+- ⬜ La lejanía de Distant Horizons con un tope de 512 chunks.
+- ⬜ El mod mira el ordenador (memoria, tarjeta, procesador) y pone solo los ajustes para que vaya bien: Distant
+  Horizons (calidad, distancia, hilos), la distancia de vista y el perfil del shader.
+
+**Ciénaga de Morvos**
+- ⬜ Charcos de agua de verdad, poco hondos y sueltos (pocos), en lugar de la lámina.
+- ⬜ Bastante más luz.
+- ⬜ Muy pocos árboles, sueltos.
+- ⬜ La niebla baja, menos espesa.
+
+**El mar**
+- ⬜ Niebla espesa siempre sobre el mar.
+- ⬜ Al fondo, niebla y el mar más oscuro, para que no se vea la línea del final.
+
+**El cielo**
+- ⬜ Bastante más oscuro en los Prados de Velmora y en la isla de Cárcava (solo ahí).
+
+**Árboles y tiempo**
+- ⬜ En las regiones con muchos árboles, bastantes menos (sin pasarse); en la nieve, el volcán y el desierto, igual.
+- ⬜ En la zona dorada, los mismos árboles pero un poco más altos.
+- ⬜ Una tormenta de arena suave en el desierto (el Yermo de Ceniza), que entra poco a poco en unos 200 bloques.
+
+**La isla de Cárcava y el puente**
+- ⬜ Quitar el terraplén de rampas del final del puente: una escalera de piedra ancha con rellanos.
+- ⬜ Quitar las farolas; en el puente, braseros de hierro sobre pedestales de piedra y velas en hornacinas de piedra.
+- ⬜ La fuente de la explanada: un pilón grande (3 x 3) con una estatua que echa agua.
+
+**Motor de dibujo propio**
+- ⬜ Embeddium propio del mod, con otro nombre y su logo, que también ponga solo los chunks de vista que van bien.
+
+---
+
+## Lo hecho
+
+### Fase 1: los bloques (28-11-2026) ✅
+**451 materiales y 887 bloques**, todos del mod (ninguno de Minecraft), con texturas de **128 x 128** pintadas por
+programa, nombres en español con tildes y en inglés, todas las formas de cada material (bloque, escalera, losa, muro,
+valla, puerta...) y su pestaña en el creativo («Dark Craft · Bloques»).
+- **Piedra**: sillares (granito, caliza, basalto, musgoso, agrietado, escarchado, con verdín, arenisca roja), mármoles,
+  ladrillos, adoquín, enlosado, piedra tallada, mampostería, columnas estriadas.
+- **Madera, entramados y tejados**: siete maderas con puertas, trampillas, vallas y cancelas; vigas; entramados; enlucido;
+  tejados de pizarra, escamas, barro, tejamanil, cobre, paja y oro.
+- **El terreno de cada región**: tierras, barro, turba, ceniza, arenas, nieve, hielo, hierbas de cada región, rocas,
+  estratos, obsidiana, lava enfriada, menas y muchas plantas (que se mecen con el viento y se tumban al pisarlas).
+- **Árboles**: las piezas de doce especies (cortezas, troncos, ramas de tres gruesos, hojas, racimos, lo que cuelga,
+  lianas, hojarasca) y setas gigantes.
+- **Metal y vidrio**: planchas, rejas, cadenas, vidrios viejos y vidrieras de colores.
+- **Luces y fuego propio**: fuego de siete colores con sus partículas, braseros, velas, candelabros, arañas, faroles,
+  antorchas.
+- **Muebles y decoración**: mesas, sillas, bancos, estanterías, barriles, camas, sarcófago, estandartes, tapices,
+  alfombras, estatuas, gárgolas, ataúdes, 44 adornos (tronos, altares, armaduras, yunque, caldero...).
+- **Lo vivo y lo que se rompe**: raíces que se mueven, carne viva, paredes con ojos, piedra que sangra, cristales,
+  jarrones y urnas que se rompen.
+- **Contenedores**: arcones con su pantalla propia.
+- **El agua** se ve con las texturas del mod (más oscura, con el color de cada región).
+
+### Fase 2: el mapa, las Tierras Veladas (28 y 29-11-2026) ✅
+Un continente de **24.000 x 24.000** hecho a mano, un solo mapa, con **20 regiones**: Prados de Velmora (donde se
+empieza), Bosque de Hondaraiz, Valle de los Ecos, Lago de Aurelia, Riberas de Sauceluto, Agujas de Céfiro, Altiplano
+de Orvanne, Corazón Áureo, Bosque Petrificado de Lithar, Monte Fragua, Yermo de Ceniza, Montes de Ferrogris, Cumbres
+de Nevermar, Campos de Escarcha, Páramo Carmesí, Gargantas de Hiel, Penumbra de Vael, Ciénaga de Morvos, Brezales de
+los Túmulos y las Simas de Umbría (bajo tierra).
+- **El terreno** (9a): ríos con cascadas, lagos, costas (playas, acantilados, marismas), montañas hasta ~1.880, nieve
+  por encima de la línea de cada región, sin estructuras ni cuevas de Minecraft.
+- **La vegetación** (9b): los árboles de cada región hechos con las piezas de la fase 1, robles gigantes de 60-100 en
+  Hondaraiz, plantas y flores.
+- **El árbol áureo** (9c): en el centro, de unos 2.000 de alto, se ve desde todo el mapa.
+- **La lejanía** (9d): Distant Horizons con un generador propio (se ve lejísimos, también el árbol).
+- **Los cielos de cada región** (9e): sol, luna, estrellas, auroras, el remolino rojo del Páramo, el anochecer de
+  Vael, partículas en el aire de cada región.
+- **Las Simas de Umbría** (9f): cuevas enormes bajo tierra con un río y un cielo falso que reluce.
+- **El tiempo de cada región** (9g): lluvia, llovizna, lluvia roja, nieve, ventisca, polvo y ceniza; rayos secos.
+- **Las cascadas** con bruma y espuma (9h); **plantas al viento y que se tumban al pisarlas** (9i, 9j).
+- **Bosques más claros y la ciénaga con suelo encharcado** (9k).
+- **Velo y Luz Áurea** (9l): el motor de shaders propio (Oculus cambiado) y el shader propio (de Photon), encendido
+  por defecto, con el cielo de cada región como en Elden Ring y el árbol áureo desde todo el mapa.
+- **El día sin noche** en la tormenta violeta y el mar (9l).
+- **El cielo cubierto** (9m, build 43): la tormenta violeta oscura y cubierta del todo, la luna y algunas estrellas
+  entre las nubes, relámpagos cuando llueve y más lluvia.
+- **Las rampas de tierra** (10a, build 43): bloques inclinados a 45 grados de las hierbas, tierras, arenas, nieve y
+  rocas de cada región, con esquinas.
+
+### Fase 3: las obras (desde el 29-11-2026) 🔧
+**La Prisión de Cárcava** (en el islote del suroeste, -8250, 8250), sin publicar hasta que la apruebes (builds 46 a
+48 para probar):
+- **La catedral-prisión** a escala real (unos 100 de largo, campanario de ~70), vieja pero entera, tallada vóxel a
+  vóxel: portadas con arquivoltas, rosetón de piedra, torrecillas con pináculos, arbotantes, ventanas con tracería,
+  tejados de pizarra, hiedra y musgo.
+- **Dentro**: bóvedas, altar mayor, bancos, capillas, antorchas, braseros y arañas; **la cripta es la prisión**, con 8
+  celdas y una capilla.
+- **El campanario**: escalera de caracol del crucero al campanario (dos campanas de bronce) y a la azotea de la
+  torre, con puertas a los tejados.
+- **La isla**: una loma de 24 con la escalinata de 3 de ancho, descansillos y estatuas; la explanada a su pie; la
+  muralla con 14 torres y la puerta; el camino por el acantilado hasta un embarcadero; cipreses y hierba seca; olas
+  que rompen con espuma en toda la costa.
+- **El puente**: un acueducto de ~410 de largo y tres pisos de arcos apuntados hasta los Prados, con una torre de
+  puerta en medio y los restos de una batalla, y la puerta de los Prados al final.
+
+---
+
+## Registro de cambios
+
+| Fecha | Versión | Qué |
+|---|---|---|
+| 28-11-2026 | — | Se empieza de cero: solo se guardan los bloques. Formulario de 56 preguntas. Repositorio nuevo. |
+| 28-11-2026 | build 1 | Primera versión: solo los bloques. |
+| 28-11-2026 | builds 3-7 | Texturas a 128 x 128; los 327 bloques nuevos (terreno de cada región, árboles nuevos, construcción y decoración). |
+| 28-11-2026 | — | Fase 2: el dibujo del mapa para aprobarlo. |
+| 28-11-2026 | build 15 | El mapa en el juego: terreno, vegetación, árbol áureo, lejanía, cielos y Simas (9a-9f). |
+| 28-11-2026 | build 20 | El tiempo de cada región, las cascadas y las plantas al viento y pisadas (9g-9j). |
+| 29-11-2026 | build 28 | Bosques más claros en Hondaraiz y Vael; la ciénaga encharcada, con lagunas (9k). |
+| 29-11-2026 | build 31 | Velo (el motor de shaders) y Luz Áurea (el shader), con el cielo de cada región (9l). |
+| 29-11-2026 | build 35 | La tormenta violeta siempre de día. |
+| 30-11-2026 | **build 43** | El cielo cubierto de la tormenta violeta y las rampas de tierra (9m y 10a). **La última publicada.** |
+| 30-11-2026 | builds 44-48 (sin publicar) | La Prisión de Cárcava, su isla y el puente. |
+| 30-11-2026 | — | Esta hoja. Pedidos los cambios de arriba (20 preguntas). |
