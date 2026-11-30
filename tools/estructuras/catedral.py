@@ -15,6 +15,7 @@ Ejes: x de oeste a este, z de norte a sur (la fachada mira al norte, -z), y haci
 import math
 import os
 import sys
+import zlib
 
 import numpy as np
 
@@ -122,10 +123,19 @@ class Catedral:
     def lleno(self, dx0, dy0, dz0, dx1, dy1, dz1, b):
         self.m.caja(X(dx0), Y(dy0), Z(dz0), X(dx1), Y(dy1), Z(dz1), b)
 
+    # cuanto musgo le crece encima a cada pieza (lo que mira hacia arriba: alfeizares, cornisas, taludes...)
+    MUSGO = {"v3": 0.5, "contrafuerte": 0.6, "cornisa": 0.45, "imposta": 0.55, "hastial": 0.35, "pin_contra": 0.3,
+             "torrecilla": 0.4, "torre_esquina": 0.45, "torre_esquina_b": 0.45, "torre_esquina_t": 0.4, "corona": 0.35,
+             "portada": 0.5, "portada_l": 0.5, "roseton": 0.4, "hornacina": 0.5, "floron": 0.3}
+
     def corte(self, clave, hacer):
-        """Un lienzo hecho una vez (las piezas que se repiten)."""
+        """Un lienzo hecho una vez (las piezas que se repiten), con su musgo."""
         if clave not in self._cortes:
-            self._cortes[clave] = hacer()
+            L = hacer()
+            nombre = clave[0] if isinstance(clave, tuple) else clave
+            if nombre in self.MUSGO:
+                E.musgo_encima(L, prob=self.MUSGO[nombre], semilla=zlib.crc32(str(clave).encode()) % 1000, de=(E.LISA,))
+            self._cortes[clave] = L
         return self._cortes[clave]
 
     def en_muro(self, lienzo, cara, fuera, desde, dy0, delante=1):
@@ -162,6 +172,7 @@ class Catedral:
         self.torre()
         self.remates()
         self.tejados()
+        self.bovedas()
         self.escalinata()
         n = self.m.volcar()
         self.hiedra()
@@ -673,6 +684,34 @@ class Catedral:
                 # este: lo bajo fuera (x grande): el lienzo girado al oeste? lo bajo esta en x = 0 del lienzo
                 self.libre(ARCADA[1] + 1, H_LATERAL + 1, z, tl, "south")
                 self.libre(-ARCADA[1] - w, H_LATERAL + 1, z, tl, "north")
+
+    # ------------------------------------------------------------------------------------------- dentro
+    def bovedas(self):
+        """Las bovedas de la nave, del coro y de los brazos del crucero: un canon apuntado de 13 de luz y 10 de flecha que
+        arranca por encima de las ventanas altas (en dy 28), con un arco fajon en cada pilar y el espinazo; y los
+        baquetones que suben por los pilares hasta el arranque."""
+        y0 = H_NAVE - 1
+        lisa = self.corte("boveda", lambda: E.boveda(2 * NAVE_X + 1, 10))
+        fajon_s = self.corte("boveda_fajon_s", lambda: E.boveda(2 * NAVE_X + 1, 10, nervio="sur"))
+        fajon_n = self.corte("boveda_fajon_n", lambda: E.boveda(2 * NAVE_X + 1, 10, nervio="norte"))
+        pilares = set()
+        for (a, b), tramos in ((NAVE, NAVE_TRAMOS), (CORO, CORO_TRAMOS)):
+            for t in range(tramos + 1):
+                pilares.add(a + TRAMO * t - 1)
+        for (a, b) in (NAVE, CORO):
+            for z in range(a, b + 1):
+                # el fajon va entre los dos bloques de cada pilar: media en cada uno
+                self.libre(-NAVE_X, y0, z, fajon_s if z in pilares else fajon_n if z - 1 in pilares else lisa)
+        # los brazos del crucero (de este a oeste: girada; un fajon cada 7)
+        for x in list(range(-BRAZO + 2, -NAVE_X - 1)) + list(range(NAVE_X + 2, BRAZO - 1)):
+            self.libre(x, y0, CRUCERO[0], lisa, "east")
+        # los baquetones: en cada pilar, por las dos caras de la nave
+        bq = self.corte("baqueton", lambda: E.baqueton(H_NAVE - 1))
+        for z in sorted(pilares):
+            if not (NAVE[0] <= z <= CORO[1]) or CRUCERO[0] - 2 <= z <= CRUCERO[1] + 2:
+                continue
+            self.libre(-NAVE_X, 0, z, bq, "east")
+            self.libre(NAVE_X, 0, z, bq, "west")
 
     # ------------------------------------------------------------------------------------------- la escalinata
     def escalinata(self):

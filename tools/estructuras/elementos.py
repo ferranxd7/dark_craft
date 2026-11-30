@@ -30,14 +30,16 @@ def musgo_encima(L, prob=0.55, semilla=1, material=MUSGO, de=(LISA, SILLAR)):
     todos)."""
     v = L.v
     arriba = np.zeros_like(v, bool)
-    arriba[:, :-1, :] = v[:, 1:, :] == 0
+    arriba[:, :-1, :] = (v[:, 1:, :] == 0) | (v[:, 1:, :] == G)
     piedra = np.isin(v, de)
     rng = np.random.default_rng(semilla)
-    # manchas: un ruido grueso
-    gx, gy, gz = (max(2, s // 8) for s in v.shape)
-    g = rng.random((gx, gy, gz))
+    # manchas: un ruido de 16 x 16 x 16 que se repite en cada celda (asi las celdas iguales siguen siendo iguales: no hay
+    # mas piezas por el musgo)
     from scipy import ndimage
-    campo = ndimage.zoom(g, (v.shape[0] / gx, v.shape[1] / gy, v.shape[2] / gz), order=1)[:v.shape[0], :v.shape[1], :v.shape[2]]
+    g = rng.random((4, 4, 4))
+    celda = ndimage.zoom(np.tile(g, (3, 3, 3)), 4, order=1)[16:32, 16:32, 16:32]
+    reps = [int(np.ceil(s / 16)) for s in v.shape]
+    campo = np.tile(celda, reps)[:v.shape[0], :v.shape[1], :v.shape[2]]
     m = arriba & piedra & (campo < prob)
     v[m] = material
     return L
@@ -428,4 +430,47 @@ def hastial(ancho, pendiente=2.0, grosor=2, albardilla=True, crochets=True, fren
                     for pz in (z0 - 1,):
                         m = ((X - px) ** 2 + (Y - py) ** 2 + ((Z - pz) / 1.5) ** 2) <= 2.4 ** 2
                         L.v[m] = LISA
+    return L
+
+
+# ------------------------------------------------------------------------------------------------ bovedas
+def boveda(ancho, alto, grosor=1.0, nervio=None, espinazo=True):
+    """La seccion de una boveda de canon apuntado (se repite a lo largo, z) de `ancho` bloques de luz y `alto` de flecha: la
+    plementeria de sillares de `grosor` bloques por encima del intrados y, si `nervio`, el arco fajon (un nervio de piedra
+    labrada de 6 voxeles de ancho, en medio de la celda, que baja 4 por debajo del intrados con su bocel); el espinazo (el
+    nervio de la clave, a lo largo). Lienzo de ancho x (alto + 1) x 1; por encima, GUARDA."""
+    W, H = ancho, int(math.ceil(alto)) + 1
+    L = Lienzo(W, H, 1, fondo=G)
+    X, Y, Z = L.rejilla()
+    w = W * R
+    h = alto * R
+    r = (h * h + (w / 2) ** 2) / w      # el radio del arco apuntado de esa luz y esa flecha
+    cx = X - w / 2
+    # el intrados: la altura de la boveda en cada x (cada mitad, un arco con el centro al otro lado)
+    ii = np.sqrt(np.maximum(0.0, r * r - (np.abs(cx) + (r - w / 2)) ** 2))
+    espesor = grosor * R
+    L.v[(Y >= ii) & (Y < ii + espesor + 2)] = SILLAR
+    if nervio:
+        # el arco fajon: en medio de la celda ("centro") o la mitad que cae en esta celda de uno que va entre dos ("sur":
+        # el borde de mas z; "norte": el de menos)
+        zc = {"centro": 8.0, "sur": 16.0, "norte": 0.0}[nervio]
+        banda = np.abs(Z - zc) < 3.5
+        rodillo = (Y >= ii - 4) & (Y < ii + 1) & banda
+        L.v[rodillo] = LISA
+        L.v[(Y >= ii - 5) & (Y < ii - 3) & (np.abs(Z - zc) < 1.6)] = LISA
+    if espinazo:
+        L.v[(np.abs(cx) < 3.5) & (Y >= h - 3) & (Y < h + 2)] = LISA
+    return L
+
+
+def baqueton(alto, radio=5.0):
+    """Un baqueton (la columnilla que sube por el pilar hasta donde arranca la boveda): medio cilindro pegado a la cara del
+    muro (el muro al sur del lienzo, la columnilla en la celda de delante), con su basa abajo y su capitel arriba. Lienzo de 1
+    x alto x 1 (la celda de delante del muro); lo demas, GUARDA."""
+    L = Lienzo(1, alto, 1, fondo=G)
+    X, Y, Z = L.rejilla()
+    d = np.sqrt((X - 8) ** 2 + (Z - 16) ** 2)
+    L.v[d < radio] = LISA
+    L.v[(d < radio + 2) & (Y < 6)] = LISA            # la basa
+    L.v[(d < radio + 2.5 + (Y - (alto * R - 8)) * 0.5) & (Y >= alto * R - 8)] = LISA   # el capitel
     return L

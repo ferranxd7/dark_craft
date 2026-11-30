@@ -653,6 +653,53 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   sur de Hondaraiz (-1500, 250, 11800) y despues `cliente_mapaNN_<sitio>` desde 23 miradores (vista a 12 chunks) y dos con
   el shader.
 
+## Fase 3: las obras (empezando por la Prision de Carcava)
+
+Ver `PLAN.md`, "El cielo cubierto y la Prision de Carcava" (las 55 respuestas). **En desarrollo en la rama `catedral`: no se
+publica hasta que el usuario apruebe las vistas** (respuesta 27: "primero las vistas").
+- **La piedra de Carcava** (`tools/bloques/gotico.py`, "lo mas realista posible"): pintada con color continuo, sin rampa ni
+  tramado (cada sillar con su tono y su matiz, cantos gastados con su luz y su sombra, desconchones, juntas hundidas,
+  chorretones comunes que siguen de un bloque al de debajo, liquenes, musgo): `carcava` (los muros), `carcava_lisa` (la
+  labrada: la de las tallas), `carcava_musgosa`, `carcava_sucia`, `carcava_musgo` (cubierta de musgo), `estatua_carcava` y
+  la `hiedra` (forma Y: un manto de hojas de hiedra con sus tallos). `carcava` y `carcava_lisa` con arco, cornisa y rampa.
+- **Las tallas** (piedra tallada voxel a voxel, 16 por bloque: "de pixel en pixel"): la forma `*` de `bloques.py` (un
+  material por familia: `talla_carcava`, con sus ranuras de textura en `ranuras`), el bloque `bloques/Talla` (propiedad
+  `pieza`, de 0 a las que haya: `opciones` en el catalogo; su forma, de los voxeles a la mitad de resolucion), sus voxeles
+  `bloques/Voxeles` (`darkcraft/tallas/<familia>.bin`: "DCT1" y cada pieza en tramos) y su modelo en el cliente
+  `client/bloques/ModeloTalla` (el cargador `darkcraft:talla`: mallado voraz de las caras libres de cada material, con las uv
+  de un bloque normal: casan con los bloques enteros de al lado; las caras del borde se quitan si el vecino tapa). **Cada
+  pieza ya va girada** (cada giro que se usa es otra pieza: sale mas barato que una propiedad `facing`, que haria cuatro
+  modelos de todas). La catedral usa unas 1.100 piezas (~110.000 caras, unos 20 MB en el juego): vigilar cuantas se anaden.
+- **Las obras, sin el juego** (`tools/estructuras`): `obra.py` (una caja del mundo con su paleta; `guardar` escribe
+  `darkcraft/estructuras/<nombre>.bin`: "DCE1", la caja, la paleta —0 "#nada": se deja lo que haya; 1 aire— y los tramos de
+  cada columna), `talla.py` (el `Lienzo` de alta resolucion mirando al norte —x este, y arriba, z hacia dentro—, `cortar`,
+  `girar`, `MundoVox`: donde se juntan las piezas —lo GUARDA de una deja lo que habia— y `volcar` pasa cada celda a su
+  bloque o a su talla; las ayudas del plano: `sdf`, `arco_apuntado`, `lobulado`...), `elementos.py` (lo gotico: `ventana`
+  —el hueco apuntado con su moldura por la distancia con signo al hueco, la traceria de luces y oculo lobulado y el
+  guardapolvo—, `roseton`, `pinaculo`, `contrafuerte`, `cornisa_parapeto`, `imposta`, `zocalo`, `tejado`, `tejado_una_agua`,
+  `hastial`, `musgo_encima`), `catedral.py` (la prision: medidas desde el eje `EJE`, la cara de la fachada `ZF` y el suelo
+  `F`; `--guardar` escribe la obra y las piezas; despues, `bloques.py` para los modelos de las piezas) e `islas.txt` (la cima
+  de cada columna del islote, de `ProbarTerreno`: la loma casa con el terreno de verdad). **Una ventana de un ancho tiene las
+  mismas piezas a cualquier altura** (las filas del medio se repiten): usar pocos disenos.
+- **Verlas sin el juego**: `tools/estructuras/vista.py` + `vista.c` (un dibujante en C: z-buffer, texturas, sombras del sol
+  con un mapa de sombras, oclusion de pantalla, niebla; `gcc -O2`, lo compila solo en `/tmp/vista_dc`): `Vista(obra,
+  {familia: Familia}).dibujar(png, cam=, mira=)`; `catedral.py --vistas carpeta` saca cinco. Unos 10 s por vista.
+- **En el juego**: `mapa/Estructuras` lee las obras (`NOMBRES`) y las pone en `GeneradorContinente.llenar` encima del
+  terreno y del arbol aureo (directo en las secciones; si toca el chunk, las alturas otra vez); `Vegetacion.decorar` no pone
+  nada en los chunks de las obras ni alrededor. **Falta**: la lejania (DH) de las obras, en `Lejanos`.
+- **La Prision de Carcava** (`catedral.py`): en el islote de la prision (-8250, 8250), una loma natural de 24 sobre la isla
+  (con rampas de hierba y peñascos) y encima la catedral (unos 100 de largo, 59 de ancho en el crucero): la fachada al norte
+  con la portada central y dos de los lados (arquivoltas y gablete), una galeria de cinco estatuas, el roseton de 11 sin
+  vidrio, el hastial con arquillos y su floron, torrecillas ochavadas con corona de pinaculos (sin agujas); la nave de ocho
+  tramos con naves laterales, contrafuertes con pinaculos, arbotantes en uno de cada dos, ventanas de dos luces con oculo,
+  cornisas con parapeto calado y tejados de pizarra de 2:1; el crucero con sus testeros y la torre del campanario de 17 x 17
+  (hueca, una linterna) con pinaculos hasta ~70; el coro de tres tramos y el testero con tres ventanas altas. La escalinata
+  de 3 de ancho baja por el norte siguiendo la ladera (tramos de 3 escalones y descansillos, con estatuas talladas a los
+  dos lados de cada uno). Hiedra (mas en el lado del norte), cipreses en la isla y hierba seca.
+- Pruebas: el plan `prision` (`gh workflow run build.yml -R ferranxd7/dark_craft --ref catedral -f plan=prision`, unos 20
+  minutos; tambien va en el completo): capturas `cliente_prision<NN>_<sitio>` con Luz Áurea y la linea de lo que hay en unos
+  sitios de la obra (para ver que el generador la ha puesto).
+
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
 El usuario pidio (29-11-2026, ver `PLAN.md`, "Antes de la fase 3") un motor de shaders propio (Oculus cambiado "muchisimo" y
