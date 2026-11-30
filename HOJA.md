@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **30-11-2026, 16:10**.
+Última actualización: **30-11-2026, 16:45**.
 
 ---
 
@@ -56,9 +56,9 @@ Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado).
 - 🔧 Bastante más oscuro en los Prados de Velmora y en la isla de Cárcava (solo ahí).
 
 **Árboles y tiempo**
-- ⬜ En las regiones con muchos árboles, bastantes menos (sin pasarse); en la nieve, el volcán y el desierto, igual.
-- ⬜ En la zona dorada, los mismos árboles pero un poco más altos.
-- ⬜ Una tormenta de arena suave en el desierto (el Yermo de Ceniza), que entra poco a poco en unos 200 bloques.
+- 🔧 En las regiones con muchos árboles, bastantes menos (sin pasarse); en la nieve, el volcán y el desierto, igual.
+- 🔧 En la zona dorada, los mismos árboles pero un poco más altos.
+- 🔧 Una tormenta de arena suave en el desierto (el Yermo de Ceniza), que entra poco a poco en unos 200 bloques.
 
 **La isla de Cárcava y el puente**
 - ⬜ Quitar el terraplén de rampas del final del puente: una escalera de piedra ancha con rellanos.
