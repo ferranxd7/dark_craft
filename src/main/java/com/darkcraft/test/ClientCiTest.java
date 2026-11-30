@@ -133,6 +133,13 @@ public final class ClientCiTest {
      * unos sitios, para probar el shader deprisa: se lanza a mano, {@code gh workflow run build.yml -f plan=shader}).
      */
     private static final String PLAN = System.getProperty("darkcraft.ciPlan", "completo");
+    /**
+     * Si las partes de antes (el mapa, el tiempo, la cienaga) sacan sus capturas con el shader. En el plan completo, no: cada vez
+     * que se enciende el shader el juego por software (llvmpipe) compila todos sus programas otra vez y, a la quinta o sexta, se
+     * caia (SIGSEGV en libgallium; builds 56 y 59). Ahi el shader se enciende una sola vez, al final (Luz Aurea, la prision y
+     * los sitios con Luz Aurea).
+     */
+    private static final boolean SHADER_SUELTO = !PLAN.equals("completo");
 
     /** Lo que se hace, en orden: el muestrario de los bloques y cerrar. */
     private static void plan() {
@@ -153,7 +160,7 @@ public final class ClientCiTest {
         }
         if (PLAN.equals("sitios")) {
             log("Plan: los sitios nuevos (parte 10g en adelante)");
-            int fin = sitios10(20);
+            int fin = sitios10(20, 0, 2);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -164,12 +171,13 @@ public final class ClientCiTest {
         fin = simas9f(fin + 20);
         fin = tiempo9g(fin + 20);
         fin = cienaga9k(fin + 20);
+        // los sitios sin shaders y, despues, todo lo del shader seguido (se enciende una vez)
+        fin = sitios10(fin + 20, 0, 1);
         if (Lejania.hayOculus()) {
             fin = luzAurea(fin + 20);
             fin = prision(fin + 20);
+            fin = sitios10(fin + 20, 1, 2);
             atTicks(fin + 10, "Luz Aurea: sin shaders otra vez", m -> log("  luz aurea: " + Lejania.shaders(false)));
-            fin += 30;
-            fin = sitios10(fin);
             fin += 30;
         }
         fin = lejania9d(fin + 20);
@@ -349,7 +357,7 @@ public final class ClientCiTest {
             t += 710;
         }
         // con el shader (Complementary, el que pone el instalador): el principio y el cantil
-        if (Lejania.hayOculus()) {
+        if (Lejania.hayOculus() && SHADER_SUELTO) {
             atTicks(t, "Mapa 9a: con shaders", m -> log("  mapa 9a: " + Lejania.shaders(true)));
             t += 20;
             for (int i : new int[]{0, 3}) {
@@ -478,7 +486,7 @@ public final class ClientCiTest {
             final TiempoDe v = TIEMPOS[i];
             final int n = i + 1;
             if (v.shader()) {
-                if (!Lejania.hayOculus()) continue;
+                if (!Lejania.hayOculus() || !SHADER_SUELTO) continue;
                 atTicks(t, "Tiempo 9g: con shaders", m -> log("  tiempo 9g: " + Lejania.shaders(true)));
                 t += 20;
             }
@@ -830,11 +838,11 @@ public final class ClientCiTest {
         return l.toArray(new VistaS[0]);
     }
 
-    /** Los sitios nuevos, sin shaders y con Luz Aurea (si esta Oculus). */
-    private static int sitios10(int t0) {
+    /** Los sitios nuevos, sin shaders (pasada 0) y con Luz Aurea (pasada 1, si esta Oculus): las pasadas de desde a hasta - 1. */
+    private static int sitios10(int t0, int desde, int hasta) {
         int t = t0;
         VistaS[] vs = vistasSitios();
-        for (int pasada = 0; pasada < (Lejania.hayOculus() ? 2 : 1); pasada++) {
+        for (int pasada = desde; pasada < Math.min(hasta, Lejania.hayOculus() ? 2 : 1); pasada++) {
             final boolean luz = pasada == 1;
             atTicks(t, "Sitios: " + (luz ? "con Luz Aurea" : "sin shaders"), m -> {
                 m.options.renderDistance().set(12);
@@ -958,7 +966,7 @@ public final class ClientCiTest {
             final VistaK v = VISTAS_K[i];
             final int n = i + 1;
             if (v.shader()) {
-                if (!Lejania.hayOculus()) continue;
+                if (!Lejania.hayOculus() || !SHADER_SUELTO) continue;
                 atTicks(t, "Cienaga 9k: con shaders", m -> log("  cienaga 9k: " + Lejania.shaders(true)));
                 t += 20;
             }

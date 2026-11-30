@@ -193,6 +193,9 @@ public final class Lejania {
     /** Enciende o apaga los shaders (y se guarda, como el boton de Oculus). */
     public static String shaders(boolean si) {
         try {
+            // (si ya estan como se piden, no se recarga nada: cada recarga compila otra vez todos los programas del pack)
+            if (si && shadersEncendidos() && shadersEnUso()) return "shaders ya encendidos";
+            if (!si && !shadersEncendidos() && !shadersEnUso()) return "shaders ya apagados";
             invocar(irisConfig(), "setShadersEnabledAndApply", 1, si);
             return "shaders " + (si ? "encendidos" : "apagados");
         } catch (Throwable t) {
