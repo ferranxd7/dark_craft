@@ -21,7 +21,8 @@ import java.util.regex.Pattern;
  * falta o ha cambiado; antes, Complementary Unbound, que baja el instalador).
  *
  * <p>Se hace una sola vez por instalacion (lo apunta en {@code config/darkcraft-arranque.properties}): si luego el
- * jugador cambia la lejania o los shaders, se respeta. Lo llama {@link Arranque} antes de que arranque el juego (Oculus
+ * jugador cambia la lejania o los shaders, se respeta. Ademas, los ajustes segun el ordenador ({@link Ajustes}: una vez, o
+ * si cambia el ordenador) y el tope de la lejania (512 chunks, en cada arranque). Lo llama {@link Arranque} antes de que arranque el juego (Oculus
  * lee su configuracion al crear las opciones, antes de construir los mods). Solo Java: aqui todavia no se puede tocar
  * ninguna clase de Minecraft.</p>
  */
@@ -112,13 +113,19 @@ public final class PorDefecto {
                 }
             }
             if (version(marca.getProperty("shaders")) < SHADERS_VERSION) {
-                String r = shaders(juego, config);
-                hecho.add(r);
-                if (r.startsWith("shaders:")) {
-                    marca.setProperty("shaders", String.valueOf(SHADERS_VERSION));
-                    cambia = true;
+                try {
+                    String r = shaders(juego, config);
+                    hecho.add(r);
+                    if (r.startsWith("shaders:")) {
+                        marca.setProperty("shaders", String.valueOf(SHADERS_VERSION));
+                        cambia = true;
+                    }
+                } catch (Throwable t) {
+                    hecho.add("shaders: fallo: " + t);
                 }
             }
+            // los ajustes segun el ordenador (una vez, o si cambia) y el tope de la lejania (siempre)
+            if (Ajustes.aplicar(juego, marca, hecho)) cambia = true;
             if (cambia) try (OutputStream out = Files.newOutputStream(fm)) {
                 marca.store(out, "Dark Craft: lo que ya se ha puesto por defecto una vez (borra una linea para repetirlo)");
             }

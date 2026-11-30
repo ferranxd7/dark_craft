@@ -58,7 +58,7 @@ public final class Arranque implements IMixinConfigPlugin {
         }
         try {
             for (String s : PorDefecto.aplicar(FMLPaths.GAMEDIR.get()))
-                LOG.info("Por defecto (primera vez): {}", s);
+                LOG.info("Por defecto: {}", s);
         } catch (Throwable t) {
             LOG.warn("No se han podido poner la lejania y los shaders por defecto", t);
         }

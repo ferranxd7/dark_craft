@@ -60,10 +60,27 @@ public final class ClienteBloques {
         return r << 16 | g << 8 | bl;
     }
 
+    /**
+     * El tinte de la lamina tambien se pide fuera del dibujo del terreno (las particulas del suelo al correr por encima): el
+     * juego solo guarda tintes de los {@code ColorResolver} registrados y, sin registrar el nuestro, se cerraba
+     * (NullPointerException en {@code ClientLevel.getBlockTint} al correr por la cienaga; informe del 29-11-2026).
+     */
+    @SubscribeEvent
+    public static void alRegistrarTintes(RegisterColorHandlersEvent.ColorResolvers e) {
+        e.register(LAMINA);
+    }
+
     @SubscribeEvent
     public static void alColorearBloques(RegisterColorHandlersEvent.Block e) {
-        e.register((st, nivel, pos, tinte) -> tinte != 0 ? -1
-                : nivel != null && pos != null ? nivel.getBlockTint(pos, LAMINA) : AGUA_OBJETO, encharcados());
+        e.register((st, nivel, pos, tinte) -> {
+            if (tinte != 0) return -1;
+            if (nivel == null || pos == null) return AGUA_OBJETO;
+            try {
+                return nivel.getBlockTint(pos, LAMINA);
+            } catch (RuntimeException ex) {
+                return AGUA_OBJETO;     // por si acaso: nunca cerrar el juego por un color
+            }
+        }, encharcados());
     }
 
     @SubscribeEvent
