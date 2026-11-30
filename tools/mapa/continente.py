@@ -177,9 +177,18 @@ CAMINOS = [
     [(-8000, 8050), (-7000, 7300), (-5600, 6000), (-4700, 4300), (-4500, 2700), (-4300, 1700), (-3300, 500),
      (-2100, -500), (-600, -1200), (300, -1500)],
     [(-4700, 4300), (-2600, 4100), (-200, 3700), (2000, 4300), (4200, 3500), (6300, 2400), (8400, 1600)],
-    [(300, -1500), (-1200, -2400), (-1300, -3600), (-700, -4750), (-600, -5700), (200, -6800), (1800, -7600)],
+    # (parte 10g: sigue por el valle de las Cumbres hasta el borde de la Grieta de Nevermar, donde ira el puente del castillo)
+    [(300, -1500), (-1200, -2400), (-1300, -3600), (-700, -4750), (-600, -5700), (200, -6800), (1800, -7600),
+     (2350, -7950), (2700, -8350), (2880, -8800), (3000, -9120), (3070, -9345)],
     [(-4500, 2700), (-6200, 2900), (-8000, 2300), (-9200, 1000)],
 ]
+# la Grieta de Nevermar (parte 10g): una grieta de unos 100 de ancho que cruza las Cumbres de oeste a este, con dos paredes
+# frente a frente y sin fondo que se vea (baja casi hasta el fondo del mundo); el camino del valle llega a su borde: alli ira el
+# puente del castillo. El eje (x, z): la talla el juego (mapa/Grieta.java); aqui solo se dibuja.
+GRIETA = dict(nombre="Grieta de Nevermar", en="Nevermar Rift",
+              eje=[(1000, -9300), (1450, -9385), (1950, -9440), (2500, -9462), (3050, -9425), (3450, -9370),
+                   (3700, -9330)],
+              puente=(3075, -9405))
 # la lava del volcan (desde el crater)
 LAVA = [[(-6000, -7600), (-6900, -6900), (-7700, -6200), (-8400, -5900)],
         [(-6000, -7600), (-5400, -6800), (-5100, -5900)]]
@@ -943,6 +952,21 @@ def dibujar(c, salida, ancho_final=None, escala=1, rejilla=False):
             r = max(radio / esc * SK, 6 * SK)
             dib.ellipse([X0 - r - 2.4 * SK, Y0 - r - 2.4 * SK, X0 + r + 2.4 * SK, Y0 + r + 2.4 * SK], fill=MORADO + (235,))
             dib.ellipse([X0 - r, Y0 - r, X0 + r, Y0 + r], fill=(14, 10, 18, 255))
+    # la Grieta de Nevermar: una raya negra que se estrecha en las puntas, con el borde claro (la nieve)
+    q = suavizar(GRIETA["eje"], pasos=24)
+    largo = sum(math.hypot(q[i + 1][0] - q[i][0], q[i + 1][1] - q[i][1]) for i in range(len(q) - 1))
+    acum = 0.0
+    for i in range(len(q) - 1):
+        t = (acum + 0.5 * math.hypot(q[i + 1][0] - q[i][0], q[i + 1][1] - q[i][1])) / largo
+        acum += math.hypot(q[i + 1][0] - q[i][0], q[i + 1][1] - q[i][1])
+        an = 100 * min(1.0, t / 0.16, (1 - t) / 0.16) ** 0.7
+        w = max(1.5 * SK, an / esc * SK * 1.5)
+        dib.line([P(*q[i]), P(*q[i + 1])], fill=(236, 240, 246, 255), width=int(w + 3.2 * SK))
+    for i in range(len(q) - 1):
+        t = (i + 0.5) / (len(q) - 1)
+        an = 100 * min(1.0, t / 0.16, (1 - t) / 0.16) ** 0.7
+        w = max(1.0 * SK, an / esc * SK * 1.5)
+        dib.line([P(*q[i]), P(*q[i + 1])], fill=(18, 20, 28, 255), width=int(w))
     # las cascadas (las que caen de verdad: mas de 30 bloques)
     for (nombre, (x, z), caida) in c.cascadas:
         if caida < 30:
@@ -994,6 +1018,7 @@ def dibujar(c, salida, ancho_final=None, escala=1, rejilla=False):
     X0, Y0 = P(*PRISION)
     _texto(dib, (X0 + 4 * SK, Y0 + 36 * SK), "Prisión de Cárcava", _it(31 * SK), TINTA, ancho_halo=int(3 * SK))
     _texto(dib, (X0 + 4 * SK, Y0 + 66 * SK), "(aquí empiezas)", _it(27 * SK), TINTA, ancho_halo=int(3 * SK))
+    _texto(dib, P(2350, -9700), GRIETA["nombre"], _it(30 * SK), TINTA, halo=(236, 240, 246), ancho_halo=int(3 * SK))
     _texto(dib, P(-7300, 3650), "Simas de Umbría", _it(32 * SK), MORADO, ancho_halo=int(3 * SK))
     _texto(dib, P(-7300, 4000), "(bajo tierra)", _it(26 * SK), MORADO, ancho_halo=int(3 * SK))
     SUB = {"Subida de los Ecos": (-5600, 1250), "Escalera de Vael": (3700, 450), "Paso de Ferrogrís": (-650, -6250)}

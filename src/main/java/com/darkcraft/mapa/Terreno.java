@@ -34,7 +34,7 @@ public final class Terreno {
             "darkcraft:lodo", "darkcraft:ceniza_volcanica", "darkcraft:neviza", "darkcraft:tierra_helada",
             "darkcraft:tierra_umbria", "darkcraft:nieve_capa", "darkcraft:ceniza_capa", "darkcraft:roca_cristal",
             "darkcraft:lodo_encharcado", "darkcraft:barro_encharcado", "darkcraft:turba_encharcada",
-            "darkcraft:hierba_pantano_encharcada",
+            "darkcraft:hierba_pantano_encharcada", "darkcraft:carambanos",
     };
     public static final int AIRE = 0, AGUA = 1, LAVA = 2, ROCA_FONDO = 3, ROCA_OSCURA = 4, ROCA_GRIS = 5, ROCA_MUSGOSA = 6,
             ROCA_CALIZA = 7, ROCA_ARENISCA = 8, ROCA_PIZARRA = 9, ROCA_TOBA = 10, PEDREGAL = 11, ROCA_MARINA = 12,
@@ -47,7 +47,7 @@ public final class Terreno {
             HIERBA_SALINA = 48, TIERRA_ROJA = 49, ARCILLA_OCRE = 50, ARENA_BLANCA = 51, ARENA_ROJA = 52, LODO = 53,
             CENIZA_VOLCANICA = 54, NEVIZA = 55, TIERRA_HELADA = 56, TIERRA_UMBRIA = 57, NIEVE_CAPA = 58,
             CENIZA_CAPA = 59, ROCA_CRISTAL = 60, LODO_ENCHARCADO = 61, BARRO_ENCHARCADO = 62, TURBA_ENCHARCADA = 63,
-            HIERBA_PANTANO_ENCHARCADA = 64;
+            HIERBA_PANTANO_ENCHARCADA = 64, CARAMBANO = 65;
 
     /** Si el material es suelo encharcado (la cienaga, parte 9k: el suelo con una lamina de agua de un pixel encima). */
     public static boolean encharcado(int m) {
@@ -356,6 +356,18 @@ public final class Terreno {
          */
         public int cuevaSuelo = Simas.SIN, cuevaTecho = Simas.SIN, cuevaAgua = Simas.SIN;
         public boolean pozo;
+        /**
+         * La Grieta de Nevermar (parte 10g): los tramos de hueco (pares: abajo y arriba de cada uno, de arriba abajo; null si
+         * no hay), lo que esta junto a una pared (de {@code paredMin} a {@code paredMax}: las capas de roca; vacio si
+         * paredMin > paredMax), si la superficie ha bajado (la columna cae dentro), la superficie de antes y el sitio (a lo
+         * largo, de lado y la referencia).
+         */
+        public int[] grieta;
+        public int paredMin = Integer.MAX_VALUE, paredMax = Integer.MIN_VALUE, gSup;
+        public boolean grietaBaja;
+        public double gS, gD, gRef;
+        /** Cada cuantos bloques es la columna (la lejania: de lejos, la grieta sin lo aspero de las paredes). */
+        int pasoGrieta = 1;
         /** El agua que habria sin los rios (el mar o el nivel del lago; MIN_Y si ninguna) y la distancia a la costa (+ en tierra). */
         public int nivelAgua0 = MIN_Y;
         public double costa;
@@ -547,6 +559,59 @@ public final class Terreno {
                 c.cuevaAgua = hu.agua;
             }
         }
+        // la Grieta de Nevermar (parte 10g): los tramos de hueco y, si la superficie cae dentro, baja hasta lo primero macizo
+        c.grieta = null;
+        c.paredMin = Integer.MAX_VALUE;
+        c.paredMax = Integer.MIN_VALUE;
+        c.grietaBaja = false;
+        Grieta.Sitio gs = SITIO.get();
+        if (grieta.cerca(x, z, gs)) {
+            int[] pr = PARED.get();
+            int[] t = grieta.tramos(gs, c.yTop, c.pasoGrieta >= 8 ? 2 : 1, c.pasoGrieta <= 1, pr);
+            if (t != null || pr[0] <= pr[1]) {
+                c.grieta = t;
+                c.paredMin = pr[0];
+                c.paredMax = pr[1];
+                c.gSup = c.yTop;
+                c.gS = gs.s;
+                c.gD = gs.d;
+                c.gRef = gs.ref;
+                if (t != null && t[0] <= c.yTop && t[1] >= c.yTop) {
+                    c.yTop = t[0] - 1;
+                    c.alto = c.yTop + 1;
+                    c.agua = MIN_Y;
+                    c.lava = MIN_Y;
+                    c.cauce = false;
+                    c.charco = false;
+                    c.grietaBaja = true;
+                }
+            }
+        }
+    }
+
+    private final Grieta grieta = Grieta.get();
+    private static final ThreadLocal<Grieta.Sitio> SITIO = ThreadLocal.withInitial(Grieta.Sitio::new);
+    private static final ThreadLocal<int[]> PARED = ThreadLocal.withInitial(() -> new int[2]);
+
+    /** Si y es hueco de la grieta en la columna (los tramos, de arriba abajo). */
+    static boolean huecoGrieta(Columna c, int y) {
+        int[] t = c.grieta;
+        if (t == null) return false;
+        for (int i = 0; i < t.length; i += 2) {
+            if (y > t[i + 1]) return false;
+            if (y >= t[i]) return true;
+        }
+        return false;
+    }
+
+    /** Lo de encima de una repisa de la grieta (o de su suelo): nieve arriba; mas abajo, escarcha y piedras; abajo del todo, roca. */
+    static int repisa(Columna c, int y) {
+        double h = c.gRef - y;
+        double a = azar(c.x, y, c.z, 41);
+        if (h < 150) return a < 0.85 ? NIEVE : ROCA_HELADA;
+        if (h < 260) return a < 0.45 ? NIEVE : (a < 0.8 ? ROCA_HELADA : GRAVA);
+        if (h < 520) return a < 0.5 ? ROCA_HELADA : (a < 0.8 ? GRAVA : PEDREGAL);
+        return a < 0.45 ? GRAVA : (a < 0.75 ? PEDREGAL : ROCA_OSCURA);
     }
 
     private final Simas simas = Simas.get();
@@ -627,6 +692,7 @@ public final class Terreno {
                 Columna c;
                 if (a >= 1 && a <= n && b >= 1 && b <= n) c = out[(b - 1) + n * (a - 1)] = new Columna();
                 else c = new Columna();
+                c.pasoGrieta = paso;
                 alturaDe(x0 + (b - 1) * paso, z0 + (a - 1) * paso, Math.sqrt(gx * gx + gz * gz), c);
                 g[a * n1 + b] = c;
             }
@@ -864,6 +930,17 @@ public final class Terreno {
                 }
             }
         }
+        // la Grieta de Nevermar (parte 10g): lo que ha caido dentro, una repisa (nieve, escarcha o piedras) sobre la roca
+        if (c.grietaBaja) {
+            arriba = repisa(c, yTop);
+            suelo = arriba == NIEVE ? NIEVE : roca;
+            hondo = 1;
+            c.encima = AIRE;
+            c.capas = 0;
+            c.estratos = 0;
+            c.camino = false;
+            c.orilla = false;
+        }
         c.arriba = arriba;
         c.suelo = suelo;
         c.hondo = Math.max(1, hondo);
@@ -881,6 +958,21 @@ public final class Terreno {
             if (y < c.agua) return c.helada && y == c.agua - 1 ? HIELO : AGUA;
             if (y == c.yTop + 1 && c.encima != AIRE && c.agua <= y) return c.encima;
             return AIRE;
+        }
+        // la Grieta de Nevermar (parte 10g): el hueco (con carambanos colgando de lo que sale), las repisas y las capas de roca
+        if (c.grieta != null || c.paredMin <= c.paredMax) {
+            if (huecoGrieta(c, y)) {
+                if (y + 1 <= c.yTop && !huecoGrieta(c, y + 1) && c.gRef - y < 650 && azar(c.x, y, c.z, 42) < 0.075)
+                    return CARAMBANO;
+                return AIRE;
+            }
+            if (y == c.yTop) return c.arriba;
+            if (y >= c.paredMin && y <= c.paredMax) {
+                // las repisas de verdad (con tres de hueco encima; la mitad): nieve arriba, piedras abajo; lo demas, la pared
+                if (huecoGrieta(c, y + 1) && huecoGrieta(c, y + 3) && huecoGrieta(c, y + 2) && azar(c.x, y, c.z, 43) < 0.55)
+                    return repisa(c, y);
+                if (c.grietaBaja || y < c.gSup - 3) return grieta.pared(c.gS, c.gRef, c.x, y, c.z);
+            }
         }
         if (c.cuevaSuelo != Simas.SIN && y > c.cuevaSuelo - 3 && y < c.cuevaTecho + 3) {
             if (y > c.cuevaSuelo && y < c.cuevaTecho) return y < c.cuevaAgua ? AGUA : AIRE;

@@ -344,6 +344,9 @@ public final class Lejanos {
         int min = Terreno.MIN_Y;
         // por debajo de Y0 solo hay el fondo, la roca oscura y el nucleo: de una vez
         int y0 = Math.min(c.rocaHasta, c.yTop - Math.max(1, c.hondo));
+        // la Grieta de Nevermar (parte 10g): sus huecos y sus paredes, bloque a bloque
+        if (c.paredMin <= c.paredMax) y0 = Math.min(y0, c.paredMin - 2);
+        if (c.grieta != null) y0 = Math.min(y0, c.grieta[c.grieta.length - 2] - 2);
         if (y0 >= min) {
             int f = Math.min(c.fondoHasta, y0);
             t.apilar(min, f, Terreno.ROCA_FONDO);
@@ -354,7 +357,7 @@ public final class Lejanos {
         int cima = Terreno.cima(c);
         for (int y = y0 + 1; y <= cima; y++) {
             int m = T.en(c, y);
-            if (m == Terreno.AIRE) continue;
+            if (m == Terreno.AIRE || m == Terreno.CARAMBANO) continue;
             if (m == Terreno.NIEVE_CAPA) m = Terreno.NIEVE;
             else if (m == Terreno.CENIZA_CAPA) m = Terreno.CENIZA;
             t.apilar(y, y, m);
@@ -368,7 +371,7 @@ public final class Lejanos {
     /** Si en la columna puede crecer un arbol (lo mismo que en {@code Vegetacion}). */
     static boolean sirve(Terreno.Columna c, double pendiente) {
         int m = c.arriba;
-        return c.agua <= c.yTop + 1 && c.lava <= c.yTop + 1 && c.encima == Terreno.AIRE && c.pendiente < pendiente
+        return !c.grietaBaja && c.grieta == null && c.agua <= c.yTop + 1 && c.lava <= c.yTop + 1 && c.encima == Terreno.AIRE && c.pendiente < pendiente
                 && (hierba(m) || m == Terreno.TIERRA || m == Terreno.PEDREGAL || m == Terreno.CENIZA
                 || m == Terreno.CENIZA_VOLCANICA || m == Terreno.NIEVE || m == Terreno.NEVIZA || m == Terreno.BARRO
                 || m == Terreno.LODO || m == Terreno.TURBA || m == Terreno.GRAVA || m == Terreno.ARCILLA_OCRE
