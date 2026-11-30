@@ -700,6 +700,18 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   sur de Hondaraiz (-1500, 250, 11800) y despues `cliente_mapaNN_<sitio>` desde 23 miradores (vista a 12 chunks) y dos con
   el shader.
 
+- **La lluvia mas fina, las estrellas fugaces y los arboles mas altos (parte 10e, 30-11-2026; el formulario de 40 preguntas,
+  ver `PLAN.md`, "Lo que pidio despues de la build 54")**. **La lluvia**: "menos gotas, mas fina" (llueve el mismo rato): las
+  texturas de `tools/mapa/tiempo.py` (lluvia, llovizna y lluvia roja) con la mitad de gotas, todas de un pixel; las ondas de la
+  lluvia en el agua (`Charcos`), la mitad; en Luz Áurea, `RAIN_OPACITY` 0,20. **Las estrellas fugaces** (`client/mapa/
+  EstrellasFugaces`): muy de vez en cuando (una cada 1 a 3 minutos) en los Prados, la nieve (Cumbres, Escarcha, Dientes) y
+  Vael, del color de cada sitio (doradas, azules, violetas); un arco de 25 a 45 grados hacia abajo en ~1 s; se lo pasa a Velo
+  en cada fotograma (`CieloVelo.fugaz`: `velo_datos_c.zw` y `velo_datos_d`, acimut y altura de la cabeza y de la cola) y Luz
+  Áurea las pinta (`velo_meteoro`; en los Prados, a traves de las nubes); sin shaders, `Cielo` (una tira y el resplandor de la
+  cabeza). `EstrellasFugaces.prueba` deja una quieta delante de la camara (capturas `cliente_luz<NN>_*_fugaz` y
+  `cliente_cielo<NN>_*_fugaz`). **Los arboles, 3 bloques mas altos** (`Lejanos.MAS_ALTO`, en `Vegetacion.arbol`, los gigantes
+  y la lejania; las tiradas son las mismas: salen donde antes).
+
 ## Fase 3: las obras (empezando por la Prision de Carcava)
 
 Ver `PLAN.md`, "El cielo cubierto y la Prision de Carcava" (las 55 respuestas). Se hizo en la rama `catedral` (respuesta 27:

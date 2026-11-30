@@ -104,3 +104,9 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
 - **30-11-2026**: `block.properties` al dia con los bloques nuevos: la hiedra de la Prision de Carcava (con lo que cuelga, la
   luz que pasa a traves, familia 10014) y las escaleras y rampas de arena (con el brillo de la arena, 10007). Y
   `tools/luz_aurea/bloques_shader.py` ya no deja lineas en blanco de mas cada vez que se pasa.
+- **30-11-2026 (parte 10e)**: **las estrellas fugaces** (`velo_meteoro` en `include/velo/cielos.glsl`: una estela que engorda y
+  brilla hacia la cabeza y el resplandor de la cabeza, a la escala del cielo de esa direccion; las suma `include/sky/sky.glsl`
+  detras de las nubes y, con el cielo cubierto de los Prados, tambien a traves de ellas): las decide Dark Craft y las pasa Velo
+  (`velo_datos_c.zw` y `velo_datos_d`, que ahora se declara aqui). Y **menos lluvia**: `RAIN_OPACITY` de 0,25 a 0,20
+  (`settings.glsl`; las texturas de la lluvia del mod, ademas, con la mitad de gotas).
+

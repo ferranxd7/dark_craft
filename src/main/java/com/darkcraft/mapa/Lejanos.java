@@ -28,6 +28,12 @@ public final class Lejanos {
             "darkcraft:sombrero_seta", "darkcraft:pie_seta",
     };
     public static final int BASE = Terreno.MATERIALES.length;
+    /**
+     * Lo que se suma a la altura de todos los arboles (parte 10e, 30-11-2026: "los arboles de todo el mapa, unos 3 bloques
+     * mas de altitud"; tambien los gigantes de Hondaraiz). Lo usan {@code Vegetacion} (los de verdad) y la lejania.
+     */
+    public static final int MAS_ALTO = 3;
+
     public static final int H_ROBLE = BASE, H_OTONO = BASE + 1, H_CENIZA = BASE + 2, H_PANTANO = BASE + 3,
             H_SANGRE = BASE + 4, H_PINO = BASE + 5, H_PINO_NEVADO = BASE + 6, H_SAUCE = BASE + 7, H_ALAMO = BASE + 8,
             H_PENUMBRA = BASE + 9, H_ANCIANO = BASE + 10, T_ROBLE = BASE + 11, T_CENIZA = BASE + 12, T_MUERTO = BASE + 13,
@@ -398,25 +404,26 @@ public final class Lejanos {
         double u = r.nextDouble();
         boolean grande = u < 0.12;
         int normal = 8 + r.nextInt(8), alto = grande ? 20 + r.nextInt(16) : normal;
+        final int M = MAS_ALTO;
         return switch (id) {
-            case "prados" -> u < 0.7 ? redondo(H_ROBLE, T_ROBLE, x, z, y, alto, 1.0, 1.0)
-                    : redondo(H_CENIZA, T_CENIZA, x, z, y, alto, 1.0, 1.0);
-            case "hondaraiz" -> u < 0.25 ? redondo(H_ANCIANO, C_ANCIANO, x, z, y, grande ? alto + 6 : alto + 2, 1.0, 1.1)
-                    : redondo(H_ROBLE, T_ROBLE, x, z, y, grande ? alto + 6 : alto + 2, 1.0, 1.1);
-            case "ecos", "brezales", "gargantas" -> u < 0.5 ? seco(T_MUERTO, x, z, y, normal)
-                    : redondo(H_ROBLE, T_ROBLE, x, z, y, normal, 0.9, 1.0);
-            case "aurelia" -> c.orilla || u < 0.25 ? sauce(x, z, y, 7 + r.nextInt(5))
-                    : redondo(H_CENIZA, T_CENIZA, x, z, y, alto, 1.0, 1.0);
-            case "sauceluto" -> u < 0.65 ? sauce(x, z, y, 7 + r.nextInt(6)) : redondo(H_ROBLE, T_ROBLE, x, z, y, normal, 1.0, 1.0);
-            case "cefiro", "ferrogris" -> pino(c.yTop > 950 ? H_PINO_NEVADO : H_PINO, x, z, y, 10 + r.nextInt(12));
-            case "cumbres", "escarcha", "dientes" -> pino(H_PINO_NEVADO, x, z, y, 9 + r.nextInt(10));
-            case "altiplano" -> u < 0.55 ? redondo(H_ALAMO, T_ALAMO, x, z, y, 14 + r.nextInt(9), 0.55, 1.6)
-                    : redondo(H_OTONO, T_ROBLE, x, z, y, alto + 2, 1.0, 1.0);
-            case "lithar" -> seco(T_PETRIFICADO, x, z, y, 3 + r.nextInt(7));
-            case "fragua", "yermo" -> seco(T_MUERTO, x, z, y, 6 + r.nextInt(6));
-            case "paramo" -> redondo(H_SANGRE, T_SANGRE, x, z, y, normal, 1.0, 1.0);
-            case "vael" -> redondo(H_PENUMBRA, T_PENUMBRA, x, z, y, grande ? alto : normal + 2, 1.0, 1.1);
-            case "cienaga" -> cipres(x, z, y, grande ? 22 + r.nextInt(14) : 10 + r.nextInt(6));
+            case "prados" -> u < 0.7 ? redondo(H_ROBLE, T_ROBLE, x, z, y, alto + M, 1.0, 1.0)
+                    : redondo(H_CENIZA, T_CENIZA, x, z, y, alto + M, 1.0, 1.0);
+            case "hondaraiz" -> u < 0.25 ? redondo(H_ANCIANO, C_ANCIANO, x, z, y, (grande ? alto + 6 : alto + 2) + M, 1.0, 1.1)
+                    : redondo(H_ROBLE, T_ROBLE, x, z, y, (grande ? alto + 6 : alto + 2) + M, 1.0, 1.1);
+            case "ecos", "brezales", "gargantas" -> u < 0.5 ? seco(T_MUERTO, x, z, y, normal + M)
+                    : redondo(H_ROBLE, T_ROBLE, x, z, y, normal + M, 0.9, 1.0);
+            case "aurelia" -> c.orilla || u < 0.25 ? sauce(x, z, y, 7 + r.nextInt(5) + M)
+                    : redondo(H_CENIZA, T_CENIZA, x, z, y, alto + M, 1.0, 1.0);
+            case "sauceluto" -> u < 0.65 ? sauce(x, z, y, 7 + r.nextInt(6) + M) : redondo(H_ROBLE, T_ROBLE, x, z, y, normal + M, 1.0, 1.0);
+            case "cefiro", "ferrogris" -> pino(c.yTop > 950 ? H_PINO_NEVADO : H_PINO, x, z, y, 10 + r.nextInt(12) + M);
+            case "cumbres", "escarcha", "dientes" -> pino(H_PINO_NEVADO, x, z, y, 9 + r.nextInt(10) + M);
+            case "altiplano" -> u < 0.55 ? redondo(H_ALAMO, T_ALAMO, x, z, y, 14 + r.nextInt(9) + M, 0.55, 1.6)
+                    : redondo(H_OTONO, T_ROBLE, x, z, y, alto + 2 + M, 1.0, 1.0);
+            case "lithar" -> seco(T_PETRIFICADO, x, z, y, 3 + r.nextInt(7) + M);
+            case "fragua", "yermo" -> seco(T_MUERTO, x, z, y, 6 + r.nextInt(6) + M);
+            case "paramo" -> redondo(H_SANGRE, T_SANGRE, x, z, y, normal + M, 1.0, 1.0);
+            case "vael" -> redondo(H_PENUMBRA, T_PENUMBRA, x, z, y, (grande ? alto : normal + 2) + M, 1.0, 1.1);
+            case "cienaga" -> cipres(x, z, y, (grande ? 22 + r.nextInt(14) : 10 + r.nextInt(6)) + M);
             default -> null;
         };
     }
@@ -507,7 +514,7 @@ public final class Lejanos {
                 int lx = 6 + r.nextInt(4), lz = 6 + r.nextInt(4);
                 Terreno.Columna c = T.columna(cx * 16 + lx, cz * 16 + lz);
                 if (sirve(c, 0.5)) {
-                    int alto = 60 + r.nextInt(36);
+                    int alto = 60 + r.nextInt(36) + MAS_ALTO;
                     double radio = Math.min(14, alto * 0.18);
                     int y = c.yTop + 1;
                     g = new Arbol(cx * 16 + lx, cz * 16 + lz, y, alto, REDONDO, H_ANCIANO, C_ANCIANO, false,

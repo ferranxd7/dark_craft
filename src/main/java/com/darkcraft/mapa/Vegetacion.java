@@ -575,7 +575,7 @@ public final class Vegetacion {
         if (idC.equals("hondaraiz") && Math.floorMod(cx, 3) == 1 && Math.floorMod(cz, 3) == 1 && r.nextDouble() < Lejanos.GIGANTES) {
             int lx = 6 + r.nextInt(4), lz = 6 + r.nextInt(4);
             Terreno.Columna c = cols[lx + 16 * lz];
-            if (sirve(c, 0.5)) gigante(L, ANCIANO, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 60 + r.nextInt(36));
+            if (sirve(c, 0.5)) gigante(L, ANCIANO, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 60 + r.nextInt(36) + Lejanos.MAS_ALTO);
         }
         double bosque = centro.bosque * (0.35 + 0.65 * Terreno.suave(-0.35, 0.25, claros.fbm(cx * 16, cz * 16, 260, 2)));
         // (parte 10c: hacia abajo con una tirada de 0 a 1, asi salen de media bosque * 7, como en la lejania: con pocos
@@ -710,39 +710,44 @@ public final class Vegetacion {
         return m >= Terreno.HIERBA_PALIDA && m <= Terreno.HIERBA_SALINA || m == Terreno.MUSGO || m == Terreno.TIERRA_UMBRIA;
     }
 
-    /** El arbol que toca en esa columna (por su region) y de que tamano. */
+    /**
+     * El arbol que toca en esa columna (por su region) y de que tamano. Todos llevan {@link Lejanos#MAS_ALTO} bloques mas
+     * (parte 10e: "los arboles de todo el mapa, unos 3 bloques mas"); las tiradas son las mismas, asi que salen en el mismo
+     * sitio que antes, solo mas altos.
+     */
     private static void arbol(Lienzo L, SplittableRandom r, Terreno.Columna c, int x, int y, int z) {
         String id = DatosContinente.REGIONES[c.region].id();
         double u = r.nextDouble();
         boolean grande = u < 0.12;
         int normal = 8 + r.nextInt(8), alto = grande ? 20 + r.nextInt(16) : normal;
+        final int M = Lejanos.MAS_ALTO;
         switch (id) {
-            case "prados" -> redondo(L, u < 0.7 ? ROBLE : FRESNO, r, x, y, z, alto, 1.0, 1.0);
-            case "hondaraiz" -> redondo(L, u < 0.25 ? ANCIANO : ROBLE, r, x, y, z, grande ? alto + 6 : alto + 2, 1.0, 1.1);
+            case "prados" -> redondo(L, u < 0.7 ? ROBLE : FRESNO, r, x, y, z, alto + M, 1.0, 1.0);
+            case "hondaraiz" -> redondo(L, u < 0.25 ? ANCIANO : ROBLE, r, x, y, z, (grande ? alto + 6 : alto + 2) + M, 1.0, 1.1);
             case "ecos", "brezales", "gargantas" -> {
-                if (u < 0.5) seco(L, MUERTO, r, x, y, z, normal);
-                else redondo(L, ROBLE, r, x, y, z, normal, 0.9, 1.0);
+                if (u < 0.5) seco(L, MUERTO, r, x, y, z, normal + M);
+                else redondo(L, ROBLE, r, x, y, z, normal + M, 0.9, 1.0);
             }
             case "aurelia" -> {
-                if (c.orilla || u < 0.25) sauce(L, SAUCE, r, x, y, z, 7 + r.nextInt(5));
-                else redondo(L, FRESNO, r, x, y, z, alto, 1.0, 1.0);
+                if (c.orilla || u < 0.25) sauce(L, SAUCE, r, x, y, z, 7 + r.nextInt(5) + M);
+                else redondo(L, FRESNO, r, x, y, z, alto + M, 1.0, 1.0);
             }
             case "sauceluto" -> {
-                if (u < 0.65) sauce(L, SAUCE, r, x, y, z, 7 + r.nextInt(6));
-                else redondo(L, ROBLE, r, x, y, z, normal, 1.0, 1.0);
+                if (u < 0.65) sauce(L, SAUCE, r, x, y, z, 7 + r.nextInt(6) + M);
+                else redondo(L, ROBLE, r, x, y, z, normal + M, 1.0, 1.0);
             }
-            case "cefiro", "ferrogris" -> pino(L, c.yTop > 950 ? PINO_NEVADO : PINO, r, x, y, z, 10 + r.nextInt(12));
-            case "cumbres", "escarcha", "dientes" -> pino(L, PINO_NEVADO, r, x, y, z, 9 + r.nextInt(10));
+            case "cefiro", "ferrogris" -> pino(L, c.yTop > 950 ? PINO_NEVADO : PINO, r, x, y, z, 10 + r.nextInt(12) + M);
+            case "cumbres", "escarcha", "dientes" -> pino(L, PINO_NEVADO, r, x, y, z, 9 + r.nextInt(10) + M);
             case "altiplano" -> {
                 // (30-11-2026: los mismos arboles, "un poquito mas altos": los alamos de 14 a 22 y los de otono 2 mas)
-                if (u < 0.55) redondo(L, ALAMO, r, x, y, z, 14 + r.nextInt(9), 0.55, 1.6);
-                else redondo(L, OTONO, r, x, y, z, alto + 2, 1.0, 1.0);
+                if (u < 0.55) redondo(L, ALAMO, r, x, y, z, 14 + r.nextInt(9) + M, 0.55, 1.6);
+                else redondo(L, OTONO, r, x, y, z, alto + 2 + M, 1.0, 1.0);
             }
-            case "lithar" -> petrificado(L, r, x, y, z, 6 + r.nextInt(10));
-            case "fragua", "yermo" -> seco(L, MUERTO, r, x, y, z, 6 + r.nextInt(6));
-            case "paramo" -> redondo(L, SANGUINO, r, x, y, z, normal, 1.0, 1.0);
-            case "vael" -> redondo(L, PENUMBRA, r, x, y, z, grande ? alto : normal + 2, 1.0, 1.1);
-            case "cienaga" -> cipres(L, CIPRES, r, x, y, z, grande ? 22 + r.nextInt(14) : 10 + r.nextInt(6));
+            case "lithar" -> petrificado(L, r, x, y, z, 6 + r.nextInt(10) + M);
+            case "fragua", "yermo" -> seco(L, MUERTO, r, x, y, z, 6 + r.nextInt(6) + M);
+            case "paramo" -> redondo(L, SANGUINO, r, x, y, z, normal + M, 1.0, 1.0);
+            case "vael" -> redondo(L, PENUMBRA, r, x, y, z, (grande ? alto : normal + 2) + M, 1.0, 1.1);
+            case "cienaga" -> cipres(L, CIPRES, r, x, y, z, (grande ? 22 + r.nextInt(14) : 10 + r.nextInt(6)) + M);
             default -> {
             }
         }

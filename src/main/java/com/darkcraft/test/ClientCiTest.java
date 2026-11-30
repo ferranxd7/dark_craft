@@ -387,6 +387,10 @@ public final class ClientCiTest {
             new CieloDe("vael_mediodia", 3800, -1400, 24, 4800, -1400, -18f, 6000),
             new CieloDe("aurelia_luna", -7200, 60, 22, -5000, 60, -14f, 14200),
             new CieloDe("fragua_cielo", -6000, -7000, 30, -6000, -7600, -12f, 7000),
+            // las estrellas fugaces (parte 10e): una quieta delante de la camara en los Prados de noche, en la nieve y en Vael
+            new CieloDe("prados_fugaz", Double.NaN, 0, 2, 0, 0, -30f, 18000),
+            new CieloDe("escarcha_fugaz", 7700, -8120, 20, 7700, -9200, -32f, 18000),
+            new CieloDe("vael_fugaz", 3800, -1400, 24, 4800, -1400, -24f, 6000),
     };
 
     /**
@@ -399,7 +403,8 @@ public final class ClientCiTest {
         for (int i = 0; i < CIELOS.length; i++) {
             final CieloDe v = CIELOS[i];
             final int n = i + 1;
-            atTicks(t, "Cielos 9e: " + v.nombre(), m -> server(m, sp -> {
+            final boolean fugaz = v.nombre().contains("fugaz");
+            atTicks(t, "Cielos 9e: " + v.nombre(), m -> { com.darkcraft.client.mapa.EstrellasFugaces.prueba = fugaz ? 0.62F : -1F; server(m, sp -> {
                 ServerLevel lvl = sp.serverLevel();
                 double x = v.x(), z = v.z(), y;
                 float yaw;
@@ -421,14 +426,17 @@ public final class ClientCiTest {
                 lvl.setDayTime(v.hora());
                 sp.teleportTo(lvl, x, y, z, yaw, v.abajo());
                 log("  cielos 9e: " + v.nombre() + " en " + (int) x + "," + (int) y + "," + (int) z + " a las " + v.hora());
-            }));
+            }); });
             atTicks(t + 400, "captura: el cielo, " + v.nombre(), m -> {
-                log("  cielos 9e: " + memoria(m));
+                log("  cielos 9e: " + memoria(m) + (fugaz ? "; " + com.darkcraft.client.mapa.EstrellasFugaces.estado() : ""));
                 shot(m, String.format(java.util.Locale.ROOT, "cliente_cielo%02d_%s", n, v.nombre()));
             });
             t += 410;
         }
-        atTicks(t, "Cielos 9e: de dia otra vez", m -> server(m, sp -> sp.serverLevel().setDayTime(4500)));
+        atTicks(t, "Cielos 9e: de dia otra vez", m -> {
+            com.darkcraft.client.mapa.EstrellasFugaces.prueba = -1F;
+            server(m, sp -> sp.serverLevel().setDayTime(4500));
+        });
         return t + 10;
     }
 
@@ -546,6 +554,11 @@ public final class ClientCiTest {
             // del mundo esta a 3,7 km)
             new VistaL("yermo_arena", -9400, -7800, 2, -8400, -7800, 2f, 5000),
             new VistaL("mar_horizonte", -8250, 8450, 70, -8250, 12000, 3f, 6000),
+            // 30-11-2026 (parte 10e): las estrellas fugaces, una quieta delante de la camara (en los Prados, a traves de las
+            // nubes del cielo cubierto)
+            new VistaL("prados_fugaz", -6500, 6300, 30, -4000, 6300, -28f, 6000),
+            new VistaL("escarcha_fugaz", 7700, -8120, 20, 7700, -9200, -30f, 18000),
+            new VistaL("vael_fugaz", 3800, -1400, 24, 4800, -1400, -22f, 6000),
     };
 
     /** Lleva al jugador (invisible y volando) a un sitio, mirando hacia (mx, mz) y bajando la vista {@code abajo}. */
@@ -601,9 +614,11 @@ public final class ClientCiTest {
             final VistaL v = VISTAS_L[i];
             final int n = i + 1;
             final boolean lluvia = v.nombre().contains("lluvia");
+            final boolean fugaz = v.nombre().contains("fugaz");
             atTicks(t, "Luz Aurea: " + v.nombre(), m -> {
-                // con lluvia, un relampago quieto para la captura
+                // con lluvia, un relampago quieto para la captura; las fugaces, una estrella fugaz quieta
                 com.darkcraft.client.mapa.Relampagos.prueba = lluvia ? 1F : -1F;
+                com.darkcraft.client.mapa.EstrellasFugaces.prueba = fugaz ? 0.62F : -1F;
                 server(m, sp -> {
                     if (lluvia) sp.serverLevel().setWeatherParameters(0, 24000, true, false);
                     else sp.serverLevel().setWeatherParameters(24000, 0, false, false);
@@ -619,7 +634,8 @@ public final class ClientCiTest {
             });
             t += 610;
         }
-        return t;
+        atTicks(t, "Luz Aurea: sin estrella fugaz de prueba", m -> com.darkcraft.client.mapa.EstrellasFugaces.prueba = -1F);
+        return t + 1;
     }
 
     // ------------------------------------------------------------------ la Prision de Carcava (fase 3)

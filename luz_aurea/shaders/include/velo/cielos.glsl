@@ -39,7 +39,9 @@ uniform vec4 velo_cielo_a;
 uniform vec4 velo_cielo_b;
 uniform vec4 velo_datos_a; // x: el fondo del valle, y: el suelo bajo la camara, z: en las Simas, w: el relampago
 uniform vec4 velo_datos_b; // xyz: hacia donde esta el relampago
-uniform vec4 velo_datos_c; // x: lo oscuro del cielo de los Prados y de la isla de Carcava (0-1), y: la tormenta de arena del Yermo
+uniform vec4 velo_datos_c; // x: lo oscuro del cielo de los Prados y de la isla de Carcava (0-1), y: la tormenta de arena del Yermo,
+                           // z: el brillo de la estrella fugaz (0: ninguna), w: su color (0 dorada, 1 azul, 2 violeta)
+uniform vec4 velo_datos_d; // la estrella fugaz: xy la cabeza y zw la cola (acimut y altura, en radianes)
 #endif
 
 // La tormenta de arena del Yermo de Ceniza (30-11-2026: "no muy densa"; entra poco a poco en unos 200 bloques y viene con
@@ -610,6 +612,56 @@ float velo_claro_luna(vec3 ray_dir) {
     vec2 q = vec2(dot(ray_dir - d, t), dot(ray_dir - d, b2));
     float n = 0.6 * velo_ruido2(q * 38.0 + 3.0) + 0.4 * velo_ruido2(q * 105.0 + 9.0);
     return w * 0.88 * (1.0 - smoothstep(1.5 + 1.3 * n, 4.0 + 2.2 * n, r));
+}
+
+// Las estrellas fugaces (parte 10e: muy de vez en cuando en los Prados, la nieve y Vael, del color de cada sitio): las decide
+// Dark Craft y las pasa por Velo. Una estela que engorda y brilla hacia la cabeza y el resplandor de la cabeza, a la escala del
+// cielo de esa direccion (L_cielo: de dia tambien se ven); sky.glsl la suma detras de las nubes y, con el cielo cubierto de los
+// Prados, tambien a traves de ellas
+vec3 velo_dir_ang(float az, float el) {
+    float c = cos(el);
+    return vec3(c * cos(az), sin(el), c * sin(az));
+}
+
+vec3 velo_meteoro(vec3 ray_dir, float L_cielo) {
+#ifdef VELO
+    if (velo_activo == 0 || velo_datos_c.z < 0.002) return vec3(0.0);
+    vec3 h = velo_dir_ang(velo_datos_d.x, velo_datos_d.y);
+    vec3 t = velo_dir_ang(velo_datos_d.z, velo_datos_d.w);
+    // lejos de la cabeza (mas que el arco y un poco), nada
+    float ch = dot(ray_dir, h);
+    float ct = dot(t, h);
+    if (ch < ct - 0.01) return vec3(0.0);
+    float ah = fast_acos(clamp(ch, -1.0, 1.0));
+    // la cabeza: un punto blanco y su resplandor
+    float cabeza = exp(-sqr(ah / 0.0035)) * 1.6 + exp(-ah / 0.012) * 0.2;
+    // la estela: lo cerca que pasa el rayo del arco de la cola a la cabeza y por donde del arco cae
+    float estela = 0.0;
+    vec3 n = cross(t, h);
+    float ln = length(n);
+    if (ln > 1e-5) {
+        n /= ln;
+        float arco = atan(ln, ct);
+        vec3 w = cross(n, t);
+        float dn = dot(ray_dir, n);
+        vec3 r = ray_dir - dn * n;
+        float s = atan(dot(r, w), dot(r, t)) / max(arco, 1e-4);
+        if (s > 0.0 && s < 1.0) {
+            float d = abs(dn);
+            float ancho = mix(0.0012, 0.0035, s); // de un pixel a tres y pico (a 1080p)
+            estela = pow(s, 1.6) * exp(-sqr(d / ancho));
+        }
+    }
+    float k = velo_datos_c.z * (estela + cabeza);
+    if (k < 1e-4) return vec3(0.0);
+    vec3 color = velo_datos_c.w < 0.5 ? vec3(1.00, 0.84, 0.48)
+        : velo_datos_c.w < 1.5 ? vec3(0.64, 0.82, 1.00)
+        : vec3(0.86, 0.60, 1.00);
+    color = from_srgb(mix(color, vec3(1.0), clamp01(cabeza * 0.45)));
+    return color * k * (2.0 + 3.0 * L_cielo);
+#else
+    return vec3(0.0);
+#endif
 }
 
 // Cuanto mar hay alrededor de la camara (el peso del estilo 7)
