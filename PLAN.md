@@ -224,6 +224,12 @@ noche ahi. 10. **Menos lluvia y tormentas**.
 **Hecho y publicado** (build 35, 29-11-2026): siempre de manana en la tormenta violeta y en el mar, el cielo y las nubes
 moradas y claras de dia, algunas estrellas y la luna de dia (las nubes se abrian a su alrededor) y menos lluvia.
 
+**Hecho y publicado** (parte 9m y 10a, 30-11-2026): el cielo de la tormenta violeta (y del mar) **bastante mas oscuro y
+cubierto del todo**: nubes grises oscuras con algo de morado, el sol tapado (solo se nota su luz), la luz del suelo mas
+apagada y fria, la luna y algunas estrellas a traves de las nubes, **relampagos** dentro de las nubes cuando llueve (con su
+trueno lejano), **mas lluvia** en todo el mapa, sin arcoiris y la bruma de lejos gris (no blanca). Y las **rampas** de 45
+grados (con esquinas) y las escaleras de tierra de 48 materiales.
+
 ## El cielo cubierto y la Prision de Carcava (29-11-2026 por la noche, 55 preguntas)
 
 Lo que pidio: acabar el cielo de la fase 2 ("el cielo morado ahora esta perfecto, pero quiero que sea todo bastante mas
