@@ -56,7 +56,8 @@ public final class Charcos {
     private static void lluvia(ClientLevel nivel, Vec3 cam, RandomSource r, BlockPos.MutableBlockPos p, float cuantas) {
         float lluvia = nivel.getRainLevel(1.0F);
         if (lluvia < 0.05F) return;
-        int n = Math.round(40 * lluvia * cuantas);
+        // la mitad desde la parte 10e: la lluvia lleva la mitad de gotas
+        int n = Math.round(20 * lluvia * cuantas);
         for (int i = 0; i < n; i++) {
             double x = cam.x + (r.nextDouble() - 0.5) * 32, z = cam.z + (r.nextDouble() - 0.5) * 32;
             int ix = (int) Math.floor(x), iz = (int) Math.floor(z);

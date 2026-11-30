@@ -277,6 +277,8 @@ public final class Cielo {
         // 3) las estrellas y las auroras (giran con el cielo las estrellas; las auroras, quietas)
         if (estrellas * nEstrellas > 0.005F) estrellas(bb, pose, tiempo, Math.min(1, estrellas * nEstrellas * 1.6F), nEstrellas);
         if (aurora > 0.02F && estrellas > 0.03F) aurora(bb, m, nivel.getGameTime() + parcial, aurora * Mth.clamp(estrellas * 2.2F, 0, 1));
+        // las estrellas fugaces (parte 10e: los Prados, la nieve y Vael; de dia se ven poco)
+        EstrellasFugaces.dibujar(bb, m, Math.max(Math.min(1, estrellas * 1.6F), 0.3F) * (1 - 0.6F * lluvia));
 
         // 4) el sol (con su resplandor) y la luna
         float claro = 1 - lluvia;

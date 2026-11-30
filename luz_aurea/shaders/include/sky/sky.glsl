@@ -198,10 +198,13 @@ vec3 draw_sky(
     // Luz Aurea: en la tormenta violeta, siempre de manana, algunas estrellas y la luna aunque sea de dia; con el cielo
     // cubierto se ven a traves de las nubes (se suman despues de ellas)
     vec3 velo_encima = vec3(0.0);
+    vec3 velo_fugaz = vec3(0.0);
 #if defined PROGRAM_DEFERRED4
     {
         float velo_l = dot(atmosphere, luminance_weights_rec2020);
         velo_encima += velo_luna_de_dia(ray_dir, velo_l) * (1.0 - rainStrength);
+        // Luz Aurea: la estrella fugaz (parte 10e)
+        velo_fugaz = velo_meteoro(ray_dir, velo_l) * (1.0 - 0.5 * rainStrength);
 #ifdef STARS
         float velo_ed = velo_estrellas_dia();
         if (velo_ed > 0.01) {
@@ -232,6 +235,8 @@ vec3 draw_sky(
     sky += clouds_and_aurora.rgb; // Scattering
 #if defined PROGRAM_DEFERRED4
     sky += velo_encima * ((1.0 - clouds_and_aurora.a) * 0.42 * velo_cubierto());
+    // Luz Aurea: la estrella fugaz, detras de las nubes y, con el cielo cubierto (los Prados), a traves de ellas
+    sky += velo_fugaz * (clouds_and_aurora.a + (1.0 - clouds_and_aurora.a) * 0.8 * velo_cubierto());
 #endif
 
     // Rainbow

@@ -121,10 +121,12 @@ def ceniza(semilla):
     return L.imagen()
 
 
+# 30-11-2026 (parte 10e, el formulario de 40 preguntas: "menos gotas, mas fina"): la lluvia, la llovizna y la lluvia roja con
+# la mitad de gotas, todas de un pixel de ancho (antes una de cada cuatro era de dos) y algo mas claras y cortas
 TEXTURAS = {
-    "lluvia": lambda: lluvia(11, (178, 198, 218), 95, (40, 92), 0.85),
-    "llovizna": lambda: lluvia(12, (190, 200, 210), 170, (9, 24), 0.55, anchos=(1,)),
-    "lluvia_roja": lambda: lluvia(13, (184, 40, 36), 95, (40, 92), 0.92),
+    "lluvia": lambda: lluvia(11, (178, 198, 218), 48, (34, 80), 0.72, anchos=(1,)),
+    "llovizna": lambda: lluvia(12, (190, 200, 210), 95, (8, 20), 0.45, anchos=(1,)),
+    "lluvia_roja": lambda: lluvia(13, (184, 40, 36), 48, (34, 80), 0.8, anchos=(1,)),
     "nieve": lambda: nieve(14, 125, (1.2, 3.0), 0.95),
     "ventisca": lambda: nieve(15, 230, (0.8, 2.0), 0.9, trazos=40),
     "polvo": lambda: polvo(16),

@@ -189,6 +189,21 @@ public final class CieloVelo {
         return d <= 450 ? 1F : d >= 650 ? 0F : (float) ((650 - d) / 200);
     }
 
+    /**
+     * Las estrellas fugaces ({@link EstrellasFugaces}, en cada fotograma, para que se muevan suaves): el brillo en
+     * {@code velo_datos_c.z} (0: ninguna), el color en {@code velo_datos_c.w} (0 dorada, 1 azul, 2 violeta) y la cabeza y la
+     * cola en {@code velo_datos_d} (acimut y altura de cada una, en radianes; x al este, z al sur).
+     */
+    static void fugaz(float brillo, int color, org.joml.Vector3f cabeza, org.joml.Vector3f cola) {
+        if (datos == null || !velo()) return;
+        datos[10] = brillo;
+        datos[11] = Math.max(0, color);
+        datos[12] = (float) Math.atan2(cabeza.z, cabeza.x);
+        datos[13] = (float) Math.asin(Math.max(-1F, Math.min(1F, cabeza.y)));
+        datos[14] = (float) Math.atan2(cola.z, cola.x);
+        datos[15] = (float) Math.asin(Math.max(-1F, Math.min(1F, cola.y)));
+    }
+
     /** Para la prueba: los pesos de ahora y los datos. */
     public static String estado() {
         if (!velo()) return "sin Velo";
@@ -197,6 +212,6 @@ public final class CieloVelo {
         return sb.append(String.format(java.util.Locale.ROOT, "; valle %.0f, suelo %.0f, simas %.0f, oscuro %.2f; ", datos[0], datos[1],
                         datos[2], datos[8]))
                 .append(String.format(java.util.Locale.ROOT, "arena %.2f; ", datos[9]))
-                .append(Relampagos.estado()).toString();
+                .append(Relampagos.estado()).append("; ").append(EstrellasFugaces.estado()).toString();
     }
 }
