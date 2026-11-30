@@ -5,7 +5,8 @@ lados, en medio otra arcada de la misma luz y arriba una galeria de arquillos; c
 debajo, con su retallo moldurado. Encima, el tablero de 7 de ancho al nivel de la puerta de la muralla (se pisa a 128), con
 la cornisa y el parapeto calado de la catedral. En medio, una torre de puerta y alrededor los restos de una batalla
 (barricadas quemadas, armas clavadas, escudos rotos, huesos, sangre, el parapeto roto). En tierra, la puerta de los Prados
-(dos torres) y un terraplen de tierra con rampas de hierba de los Prados por el que baja el camino hasta el suelo.
+(dos torres) y una escalera de piedra ancha con rellanos que baja hasta el suelo (30-11-2026: antes un terraplen de tierra con
+rampas). Las luces (30-11-2026, sin farolas): braseros de hierro sobre pedestales de piedra y velas en hornacinas de piedra.
 
 Lo hace `catedral.py` despues de la catedral (comparten la familia de tallas `talla_carcava`: las mismas piezas valen para
 las dos obras); la obra es `puente_carcava`. Las alturas del terreno salen de `puente_fondo.txt` (el suelo de cada columna
@@ -281,7 +282,7 @@ class Puente:
         self.tablero()
         self.torre()
         self.puerta()
-        self.terraplen()
+        self.escalera()
         self.batalla()
         self.luces()
         n = self.m.volcar()
@@ -598,92 +599,114 @@ class Puente:
         for s in (1, -1):
             self.b(EJE + s * 7, 139, zb + 1, "estandarte_roto", facing="south")
 
-    # ------------------------------------------------------------------------------------------- el terraplen
-    def terraplen(self):
-        """El terraplen de tierra de la puerta de los Prados: un rectangulo llano a la altura del tablero alrededor de la puerta
-        (y 10 bloques mas hacia el norte) y desde sus bordes taludes a 45 grados hacia los cuatro lados (cada talud mira a un
-        solo lado: rampas rectas y, en las esquinas, las de esquina; las pone `plantas`). El camino de adoquines sigue llano
-        hasta el borde del norte y baja por el talud con una escalera de adoquin. Abraza la puerta y el final de la arcada
-        (solo llena lo vacio: no tapa la piedra)."""
-        za, zb = PUERTA
-        zn = za - 11                       # el borde del norte de lo llano
-        mx = 11                            # lo llano llega hasta dx = +-11
-        self.alto_t = {}
-        self.camino = {}
-
-        def top_de(x, z):
-            dx = abs(x - EJE)
-            fuera = max(0, dx - mx, zn - z, z - (zb + 1))
-            return SUELO - fuera
-
-        def ancho_obra(z, y):
-            """Lo que ocupa la obra a lo ancho a esa altura (el terraplen no entra ahi)."""
-            if za <= z <= zb:
-                return 10
-            if z == zb + 1:
-                return 5
-            if z > zb + 1:
-                if y <= PISO1[2] + 1:
-                    return PISO1[0]
-                if y <= PISO2[2] + 1:
-                    return PISO2[0]
-                if y <= PISO3[2]:
-                    return PISO3[0]
-                return PISO3[0] + 1
-            return -1
-
-        def vacio(x, y, z):
-            return (x, y, z) not in self.m.celdas and self.o.get(x, y, z) in (0, 1)
-        for x in range(EJE - 46, EJE + 47):
-            dx = x - EJE
-            for z in range(zn - 30, Z_NORTE + 40):
-                top = top_de(x, z)
+    # ------------------------------------------------------------------------------------------- la escalera de los Prados
+    def escalera(self):
+        """La escalera de la puerta de los Prados (30-11-2026, el formulario: "una escalera de piedra ancha con rellanos"; antes
+        un terraplen de tierra con rampas): de la portada del norte de la puerta (a la altura del tablero) baja hacia el norte
+        hasta el suelo de los Prados. Nueve de ancho, tramos de seis escalones de piedra de Carcava y rellanos de tres (el de
+        arriba, delante de la portada, de cuatro; el de abajo, en el suelo, de cuatro); maciza desde el suelo, con un pretil
+        de un bloque a cada lado (con su albardilla en talud en los tramos) y un zocalo; en cada rellano, dos braseros de
+        hierro sobre pedestales. Lo que tiene encima, aire."""
+        za, _ = PUERTA
+        o = self.o
+        self.esc_tops = {}
+        z = za - 2
+        top = SUELO
+        tramos = []                      # (z, top, tipo): "rellano" o "escalon"
+        for _ in range(4):
+            tramos.append((z, top, "rellano"))
+            z -= 1
+        while True:
+            for k in range(6):
+                if top <= self.suelo_esc(z):
+                    break
+                tramos.append((z, top, "escalon"))
+                top -= 1
+                z -= 1
+            g = self.suelo_esc(z)
+            if top <= g + 1:
+                break
+            for _ in range(3):
+                tramos.append((z, top, "rellano"))
+                z -= 1
+        # el de abajo: en el suelo, de cuatro
+        for _ in range(4):
+            tramos.append((z, max(top, self.suelo_esc(z)), "abajo"))
+            z -= 1
+        self.esc_z = (tramos[-1][0], tramos[0][0])
+        ancho = 4
+        for (z, top, tipo) in tramos:
+            self.esc_tops[z] = top
+            for dx in range(-ancho - 1, ancho + 2):
+                x = EJE + dx
                 g, agua = self.suelo(x, z)
-                if agua or top <= g:
-                    continue
-                if abs(dx) <= ancho_obra(z, top):
-                    continue
-                for y in range(g, top):
-                    if abs(dx) > ancho_obra(z, y) and vacio(x, y, z):
-                        self.b(x, y, z, "tierra")
-                if not vacio(x, top, z):
-                    continue
-                camino = abs(dx) <= 3 and z <= za - 2
-                if camino:
-                    self.camino[z] = top
-                    if z < zn:
-                        self.b(x, top, z, "adoquin_escalera", facing="south", half="bottom", shape="straight",
-                               waterlogged="false")
-                        self.b(x, top - 1, z, "adoquin")
+                pretil = abs(dx) == ancho + 1
+                # lo macizo, desde el suelo (un poco por debajo: que no quede hueco); por fuera, abajo, una banda de piedra
+                # labrada (el zocalo)
+                for y in range(g - 2, top):
+                    if pretil and y <= g + 1:
+                        self.b(x, y, z, "carcava_lisa")
                     else:
-                        self.b(x, top, z, "adoquin")
+                        self.b(x, y, z, self.piedra(x, y, z) if (pretil or y < top - 1) else "carcava")
+                if pretil:
+                    # el pretil: la piedra hasta el escalon y encima la albardilla (en talud en los tramos)
+                    self.b(x, top, z, self.piedra(x, top, z))
+                    if tipo == "escalon":
+                        self.b(x, top + 1, z, "carcava_lisa_escalera", facing="south", half="bottom", shape="straight",
+                               waterlogged="false")
+                        arriba = top + 2
+                    else:
+                        self.b(x, top + 1, z, "carcava_lisa")
+                        self.b(x, top + 2, z, "carcava_lisa_losa", type="bottom", waterlogged="false")
+                        arriba = top + 3
+                    for y in range(arriba, top + 6):
+                        self.b(x, y, z, "minecraft:air")
+                    continue
+                if tipo == "escalon":
+                    self.b(x, top, z, "carcava_escalera", facing="south", half="bottom", shape="straight",
+                           waterlogged="false")
                 else:
-                    self.alto_t[(x, z)] = top
-                    n = math.sin(x * 0.21 + z * 0.07) * math.cos(z * 0.17 - x * 0.05) + 0.4 * math.sin((x - z) * 0.31)
                     r = self.rng.random()
-                    mat = "roca_gris" if r < 0.03 else ("roca_musgosa" if r < 0.05 else
-                                                         ("hierba_palida" if n > 0.55 else "hierba_verde"))
-                    self.b(x, top, z, mat)
-                if z not in (za - 1, zb + 1):
-                    for y in range(top + 1, top + 5):
-                        if vacio(x, y, z):
-                            self.b(x, y, z, "minecraft:air")
+                    self.b(x, top, z, "carcava_lisa" if (dx in (-ancho, ancho) or r < 0.1) else "enlosado")
+                for y in range(top + 1, top + 6):
+                    self.b(x, y, z, "minecraft:air")
         # el umbral de fuera de la portada del norte
         for x in range(EJE - 2, EJE + 3):
             self.b(x, SUELO, za - 1, "enlosado")
-        # un pretil bajo de adoquin a los lados de la escalera y farolas arriba y abajo
-        zs = sorted(z for z in self.camino if z < zn)
-        for z in zs:
+        # los braseros: en cada rellano (la fila de en medio), a los dos lados, sobre un pedestal
+        grupos, antes = [], None
+        for (z, top, tipo) in tramos:
+            if tipo == "escalon":
+                antes = None
+                continue
+            if antes != tipo:
+                grupos.append([])
+                antes = tipo
+            grupos[-1].append((z, top))
+        for g_ in grupos:
+            zm, top = g_[len(g_) // 2]
             for s_ in (1, -1):
-                x = EJE + s_ * 4
-                y = self.camino[z] + 1
-                if vacio(x, y, z):
-                    self.b(x, y, z, "adoquin_muro", north="low" if z != zs[0] else "none", south="low",
-                           east="none", west="none", up="true", waterlogged="false")
-        for s_ in (1, -1):
-            self.b(EJE + s_ * 4, SUELO + 1, zn, "farola")
-            if zs:
-                self.b(EJE + s_ * 4, self.camino[zs[0]] + 1, zs[0] - 1, "farola")
+                self.brasero_en(EJE + s_ * ancho, top + 1, zm)
+                # el contrafuerte de fuera, bajo el brasero: del suelo hasta el rellano, rematado en talud
+                x = EJE + s_ * (ancho + 2)
+                g, agua = self.suelo(x, zm)
+                if agua or top <= g + 2:
+                    continue
+                for y in range(g - 1, top):
+                    self.b(x, y, zm, "carcava_lisa" if y <= g + 1 else self.piedra(x, y, zm))
+                self.b(x, top, zm, "carcava_lisa_escalera", facing="west" if s_ > 0 else "east", half="bottom",
+                       shape="straight", waterlogged="false")
+        print("puente: escalera de", len(tramos), "filas, de", SUELO, "a", tramos[-1][1])
+
+    def suelo_esc(self, z):
+        """Lo mas alto del suelo en lo ancho de la escalera (para no meter escalones por debajo)."""
+        return max(self.suelo(EJE + dx, z)[0] for dx in range(-5, 6))
+
+    def brasero_en(self, x, y, z):
+        """Un brasero de hierro sobre su pedestal de piedra labrada (30-11-2026: "braseros de hierro sobre pedestales de
+        piedra"): el pedestal en (x, y, z) y el brasero encima."""
+        self.b(x, y, z, "carcava_lisa")
+        self.b(x, y + 1, z, "brasero")
 
     # ------------------------------------------------------------------------------------------- la batalla
     def batalla(self):
@@ -763,19 +786,59 @@ class Puente:
 
     # ------------------------------------------------------------------------------------------- las luces
     def luces(self):
-        """Farolas cada dos vanos (a un lado y al otro), faroles colgados en los pasos de las puertas."""
-        for j in range(0, VANOS, 2):
+        """Las luces del puente (30-11-2026, el formulario: sin farolas; "braseros de hierro sobre pedestales de piedra" y
+        "velas en hornacinas de piedra", en el puente): por el tablero, cada dos vanos, un brasero sobre su pedestal a un lado
+        y, un vano despues, una hornacina con velas en el pretil del otro (un pilar de piedra que sale del pretil, con el
+        hueco apuntado hacia el paso); y hornacinas con velas en los muros de los pasos de la torre y de la puerta."""
+        rng = np.random.default_rng(91)
+        for j in range(0, VANOS):
             z = self.pila(j)[0] + 2
-            if TORRE[0] - 12 <= z <= TORRE[1] + 12:
+            if TORRE[0] - 12 <= z <= TORRE[1] + 12 or z > Z_ISLA - 6 or z < Z_NORTE + 4:
                 continue
             s = 1 if (j // 2) % 2 == 0 else -1
-            x = EJE + s * 2
-            if self.o.que(x, SUELO + 1, z) == "minecraft:air":
-                self.b(x, SUELO + 1, z, "farola")
-        for z in range(TORRE[0] + 3, TORRE[1] - 1, 3):
-            self.b(EJE, 135, z, "farol", hanging="true", waterlogged="false")
-        for z in range(PUERTA[0] + 2, PUERTA[1] - 1, 3):
-            self.b(EJE, 135, z, "farol", hanging="true", waterlogged="false")
+            if j % 2 == 0:
+                self.brasero_en(EJE + s * 2, SUELO + 1, z)
+            elif all((("east" if -s > 0 else "west"), zz) not in self.rotos for zz in (z - 1, z, z + 1)):
+                self.hornacina_pretil(-s, z, rng)
+        # las hornacinas de los pasos: en los muros de dentro, a la altura del pecho
+        for (za, zb) in (TORRE, PUERTA):
+            for z in (za + 3, zb - 3) if (za, zb) == TORRE else (za + 3, zb - 2):
+                for s in (1, -1):
+                    if (za, zb) == TORRE and s < 0 and z == zb - 2:
+                        continue
+                    self.hornacina_muro(EJE + s * 4, s, z, rng)
+
+    def velas(self, x, y, z, rng):
+        n = int(rng.integers(2, 5))
+        self.b(x, y, z, "vela_blanca" if rng.random() < 0.75 else "vela_roja", velas=str(n), waterlogged="false")
+
+    def hornacina_muro(self, x, s, z, rng):
+        """Una hornacina en un muro grueso (la celda x es la cara de dentro, s hacia fuera): el hueco a la altura del pecho
+        con sus velas y encima la cabeza apuntada (el arco de piedra labrada)."""
+        cara = "west" if s > 0 else "east"          # hacia el paso
+        self.b(x, SUELO + 2, z, "minecraft:air")
+        self.velas(x, SUELO + 2, z, rng)
+        self.b(x, SUELO + 1, z, "carcava_lisa")
+        self.b(x, SUELO + 3, z, "carcava_lisa_arco", facing=cara)
+
+    def hornacina_pretil(self, s, z0, rng):
+        """Una hornacina en el pretil del tablero (lado s): un templete pequeno de piedra labrada en la linea del pretil (dos
+        pilarcillos a los lados y el fondo, que sale un bloque por fuera sobre una mensula), con el hueco hacia el paso a la
+        altura del pecho, sus velas y la cabeza apuntada; arriba, su albardilla de losas."""
+        xi, xo = EJE + s * 3, EJE + s * 4
+        cara = "west" if s > 0 else "east"
+        # la mensula (una escalera del reves) bajo el fondo, que sale
+        self.b(xo, SUELO - 1, z0, "carcava_lisa_escalera", facing=cara, half="top", shape="straight", waterlogged="false")
+        for y in range(SUELO + 1, SUELO + 4):
+            for z in (z0 - 1, z0 + 1):
+                self.b(xi, y, z, "carcava_lisa")
+            self.b(xo, y, z0, "carcava_lisa")
+        for (x, z) in ((xi, z0 - 1), (xi, z0), (xi, z0 + 1), (xo, z0)):
+            self.b(x, SUELO + 4, z, "carcava_lisa_losa", type="bottom", waterlogged="false")
+        self.b(xi, SUELO + 1, z0, "carcava_lisa")
+        self.b(xi, SUELO + 2, z0, "minecraft:air")
+        self.velas(xi, SUELO + 2, z0, rng)
+        self.b(xi, SUELO + 3, z0, "carcava_lisa_arco", facing=cara)
 
     # ------------------------------------------------------------------------------------------- lo de debajo del suelo
     def enterrar(self):
@@ -855,58 +918,29 @@ class Puente:
         print("puente: hiedra", n)
 
     def plantas(self):
-        """Hierba alta, flores y trebol en el terraplen (no en las rampas) y las rampas de hierba en sus escalones."""
+        """Hierba alta, flores y trebol en el suelo natural de alrededor de la puerta y de la escalera (en los chunks de las
+        obras no pone nada la vegetacion del mapa)."""
         o = self.o
         rng = np.random.default_rng(79)
-        alto = self.alto_t
-        dirs = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
-        derecha = {"north": "east", "east": "south", "south": "west", "west": "north"}
-        # el suelo de alrededor tambien cuenta (para la rampa del ultimo escalon)
-        todo = dict(alto)
-        for (x, z), y in list(alto.items()):
-            for dx, dz in dirs.values():
-                q = (x + dx, z + dz)
-                if q not in todo:
-                    g, agua = self.suelo(*q)
-                    if not agua:
-                        todo[q] = g
-        rampas = 0
-        for (x, z), y in todo.items():
-            s = o.que(x, y, z)
-            natural = (x, z) not in alto
-            mat = s.split(":")[-1].split("[")[0] if not natural else "hierba_verde"
-            if not natural and mat not in ("hierba_verde", "hierba_palida", "roca_gris", "roca_musgosa"):
-                continue
-            if natural and o.get(x, y + 1, z) not in (0, 1):
-                continue
-            arriba = [d for d, (dx, dz) in dirs.items() if todo.get((x + dx, z + dz), -999) == y + 1]
-            if any(todo.get((x + dx, z + dz), -999) > y + 1 for dx, dz in dirs.values()):
-                continue
-            forma, mira = None, None
-            if len(arriba) == 1:
-                forma, mira = "straight", arriba[0]
-            elif len(arriba) == 2 and (derecha[arriba[0]] == arriba[1] or derecha[arriba[1]] == arriba[0]):
-                a, b = arriba
-                mira = a if derecha[a] == b else b
-                forma = "inner_right"
-            elif not arriba:
-                for (a, b) in (("north", "east"), ("east", "south"), ("south", "west"), ("west", "north")):
-                    da, db = dirs[a], dirs[b]
-                    if todo.get((x + da[0] + db[0], z + da[1] + db[1]), -999) == y + 1:
-                        forma, mira = "outer_right", a
-                        break
-            if forma:
-                o.poner(x, y + 1, z, mat + "_rampa", facing=mira, half="bottom", shape=forma, waterlogged="false")
-                rampas += 1
-            elif not natural and mat.startswith("hierba"):
+        za, zb = PUERTA
+        z_lo, z_hi = self.esc_z[0] - 10, zb + 8
+        n = 0
+        for x in range(EJE - 22, EJE + 23):
+            for z in range(z_lo, z_hi + 1):
+                g, agua = self.suelo(x, z)
+                if agua or o.get(x, g, z) not in (0,) or o.get(x, g + 1, z) not in (0, 1):
+                    continue
                 r = rng.random()
-                if r < 0.22:
-                    o.poner(x, y + 1, z, "hierba_alta_verde", pisada="false")
-                elif r < 0.27:
-                    o.poner(x, y + 1, z, "flores_prado")
-                elif r < 0.31:
-                    o.poner(x, y + 1, z, "trebol")
-        print("puente: rampas", rampas)
+                if r < 0.2:
+                    o.poner(x, g + 1, z, "hierba_alta_verde", pisada="false")
+                elif r < 0.25:
+                    o.poner(x, g + 1, z, "flores_prado")
+                elif r < 0.28:
+                    o.poner(x, g + 1, z, "trebol")
+                else:
+                    continue
+                n += 1
+        print("puente: plantas", n)
 
 
 def terreno_vista(p):

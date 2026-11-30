@@ -27,8 +27,10 @@ R = 16
 FAMILIAS = {
     "talla_carcava": {
         "texturas": {1: "carcava_lisa", 2: "carcava", 3: "carcava_musgo", 4: "tejado_pizarra", 5: "planchas_hierro",
-                     6: "carcava_sucia", 7: "estatua_carcava", 8: "bronce"},
+                     6: "carcava_sucia", 7: "estatua_carcava", 8: "bronce", 9: "chorro_agua"},
         "llenos": {1: "carcava_lisa", 2: "carcava", 3: "carcava_musgosa", 4: "tejado_pizarra", 6: "carcava_sucia"},
+        # en la lejania, las ranuras cuya textura no es la de un bloque (el chorro de la fuente)
+        "lejos": {9: "carcava_lisa"},
         "particula": "carcava_lisa",
     },
 }
@@ -71,7 +73,7 @@ class Familia:
         # el bloque entero de cada ranura (para la lejania: de que esta hecha cada pieza)
         with open(os.path.join(SALIDA, self.id + ".ranuras"), "w") as fh:
             for k, t in sorted(self.f["texturas"].items()):
-                fh.write(f"{k} {t}\n")
+                fh.write(f"{k} {self.f.get('lejos', {}).get(k, t)}\n")
         return ruta
 
 

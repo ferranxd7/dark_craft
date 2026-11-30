@@ -6890,6 +6890,24 @@
     },
     "pieza=2296": {
       "model": "darkcraft:block/talla/talla_carcava_2296"
+    },
+    "pieza=2297": {
+      "model": "darkcraft:block/talla/talla_carcava_2297"
+    },
+    "pieza=2298": {
+      "model": "darkcraft:block/talla/talla_carcava_2298"
+    },
+    "pieza=2299": {
+      "model": "darkcraft:block/talla/talla_carcava_2299"
+    },
+    "pieza=2300": {
+      "model": "darkcraft:block/talla/talla_carcava_2300"
+    },
+    "pieza=2301": {
+      "model": "darkcraft:block/talla/talla_carcava_2301"
+    },
+    "pieza=2302": {
+      "model": "darkcraft:block/talla/talla_carcava_2302"
     }
   }
 }

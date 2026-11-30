@@ -302,5 +302,6 @@ Prados y de la isla mas oscuro y quitar las farolas. Las respuestas:
   bastantes sin pasarse** (en la nieve, el volcan y el desierto no), en la zona dorada **los mismos pero un poco mas altos**;
   **una tormenta de arena no muy densa en el desierto** que cambie en 200 bloques como las demas regiones; y **una hoja**
   (`HOJA.md`, en GitHub) con todo lo hecho, que se actualiza antes de cada cambio.
-- Hecho: el cierre y los ajustes (parte 10b, build 49); la cienaga, el mar, el cielo, los arboles y la arena (parte 10c). Por
-  hacer: la isla y el puente (rama `catedral`) y el Embeddium propio.
+- Hecho: el cierre y los ajustes (parte 10b, build 49); la cienaga, el mar, el cielo, los arboles y la arena (parte 10c); la
+  isla y el puente (rama `catedral`: la escalera de piedra con rellanos, los braseros sobre pedestales y las hornacinas con
+  velas, sin farolas, y la fuente con su estatua); el Embeddium propio, **Saeta** (parte 10d, carpeta `saeta/`).

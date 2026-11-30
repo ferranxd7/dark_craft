@@ -793,8 +793,11 @@ class Catedral:
     def explanada(self):
         """La explanada al pie de la escalinata (respuesta 39: "bajan a una explanada, y de ahi al puente"): un llano enlosado
         de 21 x 13 a la altura del pie (se pisa a 143), con su bordillo de piedra labrada, un pretil bajo alrededor (abierto al
-        sur, a la escalinata, y al norte, al camino de la puerta, que baja con dos escalones), bancos a los lados, una fuente
-        en medio, una cruz de piedra y cuatro farolas."""
+        sur, a la escalinata, y al norte, al camino de la puerta, que baja con dos escalones), bancos a los lados, una cruz de
+        piedra y en medio la fuente (30-11-2026, el formulario: "una estatua que echa agua al pilon", de 3 x 3 y mas grande):
+        un pilon de 3 x 3 de agua con su borde de piedra labrada y su albardilla, y en medio, sobre un pedestal, la estatua
+        tallada de una figura con un cantaro de bronce del que cae el chorro al pilon. Sin farolas (las luces, solo en el
+        puente)."""
         o = self.o
         ypie = Y(self.pie[0]) - 1          # el enlosado (se pisa encima)
         z1 = Z(self.pie[1]) - 1            # lo ultimo antes del pie de la escalinata
@@ -833,15 +836,36 @@ class Catedral:
                 o.poner(x, y, z, "carcava_escalera", facing="south", half="bottom", shape="straight", waterlogged="false")
                 for yy in range(y + 1, y + 4):
                     o.poner(x, yy, z, "minecraft:air")
-        # la fuente, la cruz, los bancos y las farolas
+        # la fuente, la cruz y los bancos
         zc = (z0 + z1) // 2
-        o.poner(EJE, ypie + 1, zc, "fuente")
-        o.poner(EJE + 6, ypie + 1, zc - 3, "cruz_piedra", facing="north")
-        for z in (zc - 3, zc + 1):
+        self.fuente(EJE, ypie, zc)
+        o.poner(EJE + 7, ypie + 1, zc - 4, "cruz_piedra", facing="north")
+        for z in (zc - 3, zc + 2):
             o.poner(x0 + 1, ypie + 1, z, "banco_roble", facing="east")
             o.poner(x1 - 1, ypie + 1, z, "banco_roble", facing="west")
-        for (x, z) in ((x0 + 1, z0 + 1), (x1 - 1, z0 + 1), (x0 + 1, z1 - 1), (x1 - 1, z1 - 1)):
-            o.poner(x, ypie + 1, z, "farola")
+
+    def fuente(self, xc, ypie, zc):
+        """La fuente de la explanada (30-11-2026): un pilon de 3 x 3 hundido en el enlosado (el agua, de un bloque de hondo, a
+        ras del suelo) con su borde de piedra labrada y un bordillo bajo de losas (5 x 5 en total), y en medio un pedestal con
+        la estatua del cantaro (`estatua_aguadora`), mirando al norte: el chorro cae al agua delante de ella."""
+        o = self.o
+        self.fuente_pos = (xc, ypie, zc)
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                x, z = xc + dx, zc + dz
+                o.poner(x, ypie - 1, z, "carcava_lisa")
+                if max(abs(dx), abs(dz)) == 2:
+                    o.poner(x, ypie, z, "carcava_lisa")
+                    o.poner(x, ypie + 1, z, "carcava_lisa_losa", type="bottom", waterlogged="false")
+                elif dx == 0 and dz == 0:
+                    o.poner(x, ypie, z, "carcava_lisa")
+                else:
+                    o.poner(x, ypie, z, "minecraft:water")
+                    o.poner(x, ypie + 1, z, "minecraft:air")
+        # la estatua (con su plinto y el chorro): la celda de delante, la del chorro, al norte del pedestal; el chorro llega al
+        # agua (a ras del enlosado)
+        self.m.pieza(self.corte("estatua_aguadora", estatua_aguadora), (xc, ypie + 1, zc - 1), "north")
+        print("fuente en", xc, ypie, zc)
 
     def senda(self):
         """El camino por el farallon hasta el mar (respuesta 16): por una poterna en la muralla del este se sale a lo alto del
@@ -916,7 +940,7 @@ class Catedral:
         o.poner(xs_prev, MAR + 2, zf + 5, "barril_viejo", axis="y")
         o.poner(xs_prev + 1, MAR + 2, zf + 5, "barril_viejo", axis="x")
         o.poner(xs_prev, MAR + 2, zf + 4, "caja_vieja")
-        o.poner(xs_prev - 1, MAR + 2, zf, "farola")
+        # (sin farola: las luces, solo en el puente)
         print("senda: escalones", k, "embarcadero en", xs_prev, zf)
 
     def _torre_muralla(self, tx, tz, suelo, piedra, alto=15):
@@ -1377,6 +1401,67 @@ def estatua(tipo="orante"):
     return L
 
 
+def estatua_aguadora():
+    """La estatua de la fuente de la explanada (30-11-2026: "una estatua que echa agua al pilon"): una figura con habito y
+    capucha como las de la escalinata, sobre un plinto redondo, que sostiene con los dos brazos un cantaro de bronce
+    inclinado delante del pecho; del cuello del cantaro cae el chorro (tallado con la textura del agua que corre: la ranura
+    CHORRO) hasta el pilon. Lienzo de 1 x 4 x 2 mirando al norte: la celda de atras (k = 1) es la de la figura y la de
+    delante (k = 0) la del cantaro y el chorro; la fila de abajo, la del plinto (sobre el pedestal, en medio del pilon)."""
+    L = T.Lienzo(1, 4, 2, fondo=0)
+    Xg, Yg, Zg = L.rejilla()
+    v = L.v
+    cx, cz, y0 = 8.0, 24.0, 11.0
+    x, y, z = Xg - cx, Yg - y0, Zg - cz
+    # el plinto: redondo, con una moldura
+    r_pl = np.where(Yg < 3, 6.8, np.where(Yg < 9, 6.0, 6.6))
+    plinto = (Yg < y0) & (x ** 2 + z ** 2 <= r_pl ** 2)
+    v[plinto] = E.LISA
+    ang = np.arctan2(x, z)
+    pliegues = 0.55 * np.sin(ang * 9 + y * 0.05) + 0.25 * np.sin(ang * 17)
+    t = np.clip(y / 26.0, 0, 1)
+    rx = 6.0 - 1.3 * t + pliegues * (1 - t * 0.6)
+    rz = 5.0 - 1.1 * t + pliegues * 0.6 * (1 - t * 0.6)
+    habito = (y >= 0) & (y < 26) & ((x / rx) ** 2 + (z / rz) ** 2 <= 1)
+    t2 = np.clip((y - 26) / 10.0, 0, 1)
+    rx2 = 4.8 + 1.3 * np.sin(t2 * math.pi * 0.85)
+    rz2 = 3.9 + 0.3 * t2
+    torso = (y >= 26) & (y < 37) & ((x / rx2) ** 2 + (z / rz2) ** 2 <= 1)
+    hy, hz = 40.5, -0.8
+    cabeza = (x ** 2 + ((y - hy) / 1.15) ** 2 + (z - hz) ** 2) <= 3.0 ** 2
+    capucha = ((x ** 2 + ((y - hy - 0.5) / 1.1) ** 2 + (z - hz + 0.4) ** 2) <= 3.9 ** 2) & ~(
+        (z - hz < -1.6) & (np.abs(x) < 2.6) & (y - hy < 2.4) & (y - hy > -3.2))
+    cuello = (y >= 36) & (y < 39) & (x ** 2 + z ** 2 <= 2.5 ** 2)
+    figura = habito | torso | cabeza | capucha | cuello
+    # el cantaro: un huevo inclinado hacia delante y abajo (el cuello apunta al pilon), delante del pecho
+    bx, by, bz = 0.0, 29.0, -8.5            # el centro del cuerpo del cantaro (respecto de la figura)
+    a = math.radians(52)                    # lo inclinado: el eje va hacia delante (-z) y abajo
+    ex, ey = -math.cos(a), -math.sin(a)     # el eje en el plano z-y: (dz, dy)
+    pz_, py_ = z - bz, y - by
+    largo = pz_ * ex + py_ * ey             # a lo largo del eje (+ hacia el cuello)
+    lado = np.sqrt(x ** 2 + (pz_ * (-ey) + py_ * ex) ** 2)
+    cuerpo = (largo / 5.2) ** 2 + (lado / 3.6) ** 2 <= 1
+    gollete = (largo >= 3.5) & (largo < 8.0) & (lado <= 1.5 + 0.35 * np.clip(largo - 6.8, 0, 2))
+    asa = (np.abs(x) - 3.4) ** 2 + (largo + 0.5) ** 2 <= 1.3 ** 2
+    cantaro = cuerpo | gollete | (asa & (lado < 4.8))
+    # los brazos (las mangas) de los hombros al cantaro
+    brazos = np.zeros_like(cantaro)
+    for s_ in (-1, 1):
+        for k in range(12):
+            f = k / 11.0
+            px, py, pz = s_ * (4.6 - 1.4 * f), 34.0 - 4.5 * f, -1.0 - 6.0 * f
+            brazos |= ((x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2) <= (2.1 - 0.4 * f) ** 2
+    v[figura | brazos] = E.ESTATUA
+    v[cantaro] = E.BRONCE
+    # la boca del cantaro y el chorro: de la boca hasta abajo del todo (cae al agua del pilon, en la celda de debajo)
+    boca_z = bz + 8.0 * ex + cz
+    boca_y = by + 8.0 * ey + y0
+    ch = (np.abs(Xg - cx) < 1.3) & (np.abs(Zg - boca_z) < 1.3 + np.clip((boca_y - Yg) / 30.0, 0, 0.6)) & (Yg < boca_y)
+    v[ch & (v == 0)] = E.CHORRO
+    # el musgo de lo que mira hacia arriba (la figura y el plinto), poco
+    E.musgo_encima(L, prob=0.25, semilla=13, de=(E.ESTATUA, E.LISA))
+    return L
+
+
 def corona(ancho=3):
     """La corona de una torrecilla (sin aguja: respuesta 20): un parapeto ochavado calado, un pinaculo corto en medio y
     cuatro pinaculillos en los cantos."""
@@ -1542,7 +1627,7 @@ def main():
         v = Vista(o, {"talla_carcava": c.fam})
         solo = args[args.index("--solo") + 1].split(",") if "--solo" in args else None
         q = []
-        DEL_PUENTE = {"8", "9", "10", "11", "12"}
+        DEL_PUENTE = {"8", "9", "10", "11", "12", "19", "20"}
         if not solo or any(n not in DEL_PUENTE for n in solo):
             caja = (X(-180), F - 60, Z(-200), X(180), F + 80, Z(CABECERA[1] + 100))
             q += v.quads(caja)
@@ -1569,6 +1654,11 @@ def main():
             "15_azotea": ((X(-5), Y(63), Z(70)), (X(0), Y(55), Z(20))),
             "16_senda": ((-8045, 76, 8212), (-8092, 98, 8258)),
             "17_explanada": ((X(-14), Y(-26), Z(-96)), (X(0), Y(-30), Z(-80))),
+            # 30-11-2026: la fuente nueva, el tablero con un brasero y una hornacina y la escalera de los Prados de lado
+            "18_fuente": ((c.fuente_pos[0] - 6, c.fuente_pos[1] + 4.0, c.fuente_pos[2] - 7),
+                          (c.fuente_pos[0], c.fuente_pos[1] + 2.0, c.fuente_pos[2])),
+            "19_tablero": ((-8249, 129.6, 7978), (-8251.5, 129.6, 7993)),
+            "20_escalera": ((-8226, 114, 7642), (-8250, 115, 7656)),
         }
         for nombre, (cam, mira) in vistas.items():
             if solo and nombre.split("_")[0] not in solo:

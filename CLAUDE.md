@@ -754,8 +754,13 @@ publica hasta que el usuario apruebe las vistas** (respuesta 27: "primero las vi
   campanario, puertas a los caballetes de los tejados de la nave y del coro. El **camino por el farallon** del este: una
   poterna en la muralla y una sola cuesta de escalones pegada a la pared (tallada donde la roca sobresale, sobre su muro
   donde se mete, con pretil) hasta un **embarcadero** con su noray. La caja de la obra baja hasta y = 58 (por el camino).
-  Al pie de la escalinata, la **explanada** (respuesta 39): un llano enlosado de 21 x 13 con pretil, bancos, una fuente,
-  una cruz de piedra y farolas; al norte, dos escalones al camino de la puerta.
+  Al pie de la escalinata, la **explanada** (respuesta 39): un llano enlosado de 21 x 13 con pretil, bancos, una cruz de
+  piedra y en medio **la fuente** (30-11-2026: "una estatua que echa agua al pilon", 3 x 3): un pilon de 3 x 3 hundido en el
+  enlosado (el agua a ras del suelo, de un bloque de hondo) con su borde y un bordillo de losas (5 x 5) y en medio, sobre un
+  pedestal, la estatua tallada de una figura con un cantaro de bronce del que cae el chorro (`estatua_aguadora`: el chorro
+  va tallado con la **ranura 9** de la familia, `chorro_agua`, la textura animada del agua que corre de `agua.chorro`; en la
+  lejania esa ranura cuenta como piedra labrada: `FAMILIAS[...]["lejos"]`); al norte, dos escalones al camino de la
+  puerta. **Sin farolas** (30-11-2026: las luces, solo en el puente).
 - **El puente** (`puente.py`, obra `puente_carcava`, la hace `catedral.py` despues de la catedral con la **misma
   familia** de tallas: los dos pisos de arcos son las mismas piezas —por eso el musgo de sus lienzos lleva la misma
   semilla—): del islote a los Prados por el eje (x = -8250, de z 8096 a 7685) a la altura de la puerta de la muralla (se
@@ -764,14 +769,21 @@ publica hasta que el usuario apruebe las vistas** (respuesta 27: "primero las vi
   1 (11 de ancho) con tajamares a los dos lados en las pilas que estan en el agua (`tajamar`: cuerpo y sombrerete; por
   debajo del agua, bloques enteros: una talla en el agua dejaria un hueco sin agua), el 2 (9) y la galeria de arquillos
   de 4 cada 6 (7); entre piso y piso, el retallo con su moldura (`retallo`, tres musgos). Encima el tablero de 7 con la
-  cornisa y el parapeto calado de la catedral (roto en tres sitios), farolas cada dos vanos y en medio la **torre de
+  cornisa y el parapeto calado de la catedral (roto en tres sitios), las luces (30-11-2026, sin farolas: cada dos vanos
+  un **brasero de hierro sobre un pedestal** de piedra labrada a un lado y, un vano despues, una **hornacina con velas** en
+  el pretil del otro —un templete pequeno con el hueco a la altura del pecho y la cabeza apuntada, el arco de piedra
+  labrada, que sale un bloque por fuera sobre una mensula—; y hornacinas con velas en los muros de los pasos de la torre y
+  de la puerta) y en medio la **torre de
   puerta** (11 x 12 sobre la pila 9, en el sitio de dos arquillos: mensulas, la portada de la catedral a cada lado, el
   rastrillo levantado, dos pisos con saeteras, una escala, matacanes, almenas y braseros) con los **restos de una
   batalla** alrededor (barricadas quemadas, armas clavadas, escudos, yelmos, huesos, sangre y trozos del parapeto). En
-  tierra, la **puerta de los Prados** (dos torres y el adarve, la misma portada al sur y al norte) sobre un **terraplen**:
-  un rectangulo llano a 127 y taludes a 45 grados hacia los cuatro lados (cada uno mira a un solo lado: con dos a la vez
-  salian dientes de sierra), de hierba verde y palida de los Prados con alguna roca, con sus rampas, y la escalera de
-  adoquin con pretil y farolas que baja al norte. El estribo de la isla, macizo desde la roca. Lo que queda por debajo del
+  tierra, la **puerta de los Prados** (dos torres y el adarve, la misma portada al sur y al norte) y, desde su portada del
+  norte, **una escalera de piedra ancha con rellanos** que baja a los Prados (30-11-2026, el formulario; antes un terraplen
+  de tierra con rampas: "muchas rampas"): 9 de ancho, tramos de seis escalones de piedra de Carcava y rellanos de tres (el
+  de arriba y el de abajo, de cuatro), maciza desde el suelo, con un pretil de un bloque a cada lado (albardilla en talud en
+  los tramos y de losas en los rellanos), un zocalo de piedra labrada y, en cada rellano, dos braseros sobre pedestales y
+  por fuera dos contrafuertes rematados en talud (`escalera`, 38 filas de 127 a 106). Alrededor, hierba y flores en el
+  suelo natural (`plantas`). El estribo de la isla, macizo desde la roca. Lo que queda por debajo del
   terreno o en el agua se deja (`enterrar`). Las alturas del terreno, de `puente_fondo.txt` (como `islas.txt`, de una
   prueba de `Terreno`: el suelo de cada columna, tambien bajo el agua, y una "a" si hay agua encima).
 - **Las olas** (`client/mapa/Olas`): en toda la costa, donde el mar toca tierra o piedra mas alta, rompe una ola cada

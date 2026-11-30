@@ -111,6 +111,33 @@ def fluye(semilla, fotogramas=32, n=2 * N):
     return tira
 
 
+def chorro(semilla, fotogramas=16, n=128):
+    """El chorro de agua de la fuente de la explanada de la isla de Carcava (30-11-2026: "una estatua que echa agua al
+    pilon"): la ranura 9 de la familia de tallas `talla_carcava` (el chorro va tallado en la estatua). Opaca y con su color
+    (las tallas no se tinen): agua gris azulada con vetas claras y espuma blanca que bajan un numero entero de vueltas en la
+    animacion (se repite sin salto)."""
+    vetas = ruido_estirado(semilla, 16, 2, octavas=3, n=n)
+    espuma_r = ruido_estirado(semilla + 1, 24, 2, octavas=2, n=n)
+    fino = ruido(semilla + 2, base=16, octavas=2, n=n)
+    oscuro = np.array([62, 88, 104], float)
+    claro = np.array([170, 198, 212], float)
+    blanco = np.array([236, 244, 248], float)
+    tira = np.zeros((fotogramas * n, n, 4))
+    for t in range(fotogramas):
+        d = int(round(t * 2 * n / fotogramas)) % n
+        V = np.roll(vetas, d, axis=0)
+        E = np.roll(espuma_r, d, axis=0)
+        v = np.clip(0.45 + 0.55 * (V - 0.5) * 1.6 + 0.08 * (fino - 0.5) + P.bayer((n, n)) * 0.05, 0, 1)
+        col = oscuro + (claro - oscuro) * v[..., None]
+        espuma = np.clip((E - 0.68) / 0.2, 0, 1)[..., None]
+        col = col * (1 - espuma) + blanco * espuma
+        img = np.zeros((n, n, 4))
+        img[..., :3] = np.round(np.clip(col, 0, 255) / 6) * 6
+        img[..., 3] = 255
+        tira[t * n:(t + 1) * n] = img
+    return tira
+
+
 def encima(semilla, n=N):
     """water_overlay (la cara del agua vista a traves de otras cosas): gris con algo de onda."""
     v = 0.5 + 0.12 * (ruido(semilla, base=4, octavas=3, n=n) - 0.5)

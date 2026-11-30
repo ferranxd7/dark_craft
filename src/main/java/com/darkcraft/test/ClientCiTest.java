@@ -656,6 +656,10 @@ public final class ClientCiTest {
             new VistaP("tres_cuartos_lluvia", -8315, 185, 8160, -8250, 195, 8240, 6000, true),
             // 30-11-2026: el mar que acaba en la niebla, desde lo alto de la isla hacia el sur (el final del mundo, a 3,7 km)
             new VistaP("mar_sur", -8250, 140, 8440, -8250, 120, 11000, 6000, false),
+            // 30-11-2026: una hornacina con velas y un brasero en el tablero (de noche, para ver la luz) y la escalera de los
+            // Prados de lado
+            new VistaP("hornacina_noche", -8250.5, 129.6, 7985, -8253, 130, 7991, 18000, false),
+            new VistaP("escalera_prados", -8226, 114, 7642, -8250, 115, 7656, 6000, false),
     };
 
     /**

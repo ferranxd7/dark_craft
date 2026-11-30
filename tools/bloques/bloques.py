@@ -1027,6 +1027,9 @@ def sueltas():
     # la lamina de agua del suelo encharcado (parte 9k): la comparten todos
     out["lamina_agua"] = Ag.lamina(955)
     ANIM["lamina_agua"] = 3
+    # el chorro de la fuente de la isla de Carcava (30-11-2026): la ranura 9 de las tallas de Carcava
+    out["chorro_agua"] = Ag.chorro(957)
+    ANIM["chorro_agua"] = 2
     return out
 
 
@@ -2462,7 +2465,7 @@ MATERIALES = [
     # las ranuras de textura, las de `talla.FAMILIAS`)
     M("talla_carcava", "Talla de Cárcava", "Carcava Carving", None, formas="*", sonido="STONE", mapa="STONE", semilla=1807,
       variantes=1, ranuras={1: "carcava_lisa", 2: "carcava", 3: "carcava_musgo", 4: "tejado_pizarra", 5: "planchas_hierro",
-                            6: "carcava_sucia", 7: "estatua_carcava", 8: "bronce"}),
+                            6: "carcava_sucia", 7: "estatua_carcava", 8: "bronce", 9: "chorro_agua"}),
 ]
 for _m in MATERIALES:
     if _m["id"] in PIEDRAS_ARCO:
