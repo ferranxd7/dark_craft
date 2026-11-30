@@ -36,6 +36,7 @@ P = F - 1                   # el enlosado
 ISLA_X0, ISLA_Z0 = -8430, 8070   # la esquina de `islas.txt` (una cima por bloque, 361 x 361)
 
 # la planta (dz): la fachada, ocho tramos de nave, el crucero, tres tramos de coro y la cabecera
+MAR = 63                    # el nivel del mar
 TRAMO = 7
 NAVE_TRAMOS = 8
 NAVE = (3, 3 + TRAMO * NAVE_TRAMOS - 1)          # 3..58
@@ -70,7 +71,7 @@ def Y(dy):
 
 class Catedral:
     def __init__(self):
-        self.o = Obra("prision_carcava", -8430, 100, 8070, 361, 180, 361)
+        self.o = Obra("prision_carcava", -8430, 58, 8070, 361, 222, 361)
         self.fam = T.Familia("talla_carcava")
         self.m = T.MundoVox(self.o, self.fam)
         self.rng = np.random.default_rng(1234)
@@ -175,8 +176,10 @@ class Catedral:
         self.bovedas()
         self.cripta()
         self.mobiliario()
+        self.campanario()
         self.escalinata()
         self.muralla()
+        self.senda()
         n = self.m.volcar()
         self.hiedra()
         self.cipreses()
@@ -786,6 +789,82 @@ class Catedral:
                 for y in range(gg + 1, gg + 3):
                     o.poner(x, y, z, "minecraft:air")
 
+    def senda(self):
+        """El camino por el farallon hasta el mar (respuesta 16): por una poterna en la muralla del este se sale a lo alto del
+        acantilado y se baja en una sola cuesta de escalones a lo largo de la pared, de 2 de ancho y siempre pegada a la roca
+        (donde la roca sobresale se talla y donde se mete se levanta sobre su muro), con un pretil por fuera, hasta un
+        embarcadero de piedra a ras del agua con su noray, una cadena y unos barriles."""
+        o = self.o
+        z0 = 8222
+        # la poterna en la muralla (z0 - 1 y z0) y el rellano hasta el borde del acantilado
+        h0, _ = self.cima(-8103, z0)
+        g0 = h0 + 1
+        for z in (z0 - 1, z0):
+            for x in range(-8106, -8094):
+                h, _ = self.cima(x, z)
+                for y in range(h - 1, g0 - 1):
+                    o.poner(x, y, z, "carcava")
+                o.poner(x, g0 - 1, z, "enlosado")
+                for y in range(g0, g0 + 3):
+                    o.poner(x, y, z, "minecraft:air")
+        # la cuesta: un escalon por bloque hacia el sur; el carril se va hacia fuera siguiendo la pared
+        xs_prev = None
+        k = 0
+        y_ini = g0 - 1
+        while True:
+            z = z0 + 1 + k
+            y = y_ini - 1 - k
+            if y < MAR + 2:
+                break
+            # donde la roca cae por debajo del escalon
+            xk = None
+            for x in range(-8100, -8080):
+                h, agua = self.cima(x, z)
+                if agua or h < y:
+                    xk = x
+                    break
+            if xk is None:
+                break
+            if xs_prev is not None:
+                xk = max(xs_prev, min(xk, xs_prev + 1))
+            xs_prev = xk
+            for x in (xk - 1, xk):
+                h, agua = self.cima(x, z)
+                base = 63 if agua else h
+                for yy in range(base - 1, y):
+                    o.poner(x, yy, z, self.piedra(x, yy, z))
+                o.poner(x, y, z, "carcava_escalera", facing="north", half="bottom", shape="straight", waterlogged="false")
+                for yy in range(y + 1, y + 5):
+                    o.poner(x, yy, z, "minecraft:air")
+            # el pretil de fuera
+            x = xk + 1
+            h, agua = self.cima(x, z)
+            if h < y + 1:
+                base = 63 if agua else h
+                for yy in range(base - 1, y + 1):
+                    o.poner(x, yy, z, self.piedra(x, yy, z))
+                o.poner(x, y + 1, z, "carcava_muro", north="low", south="low", east="none", west="none", up="true",
+                        waterlogged="false")
+            k += 1
+        self.senda_fin = (xs_prev, z0 + k)
+        # el embarcadero: una plataforma a ras del agua delante del ultimo escalon
+        zf = z0 + k
+        for z in range(zf, zf + 7):
+            for x in range(xs_prev - 1, xs_prev + 6):
+                h, agua = self.cima(x, z)
+                for yy in range(min(h, 60), MAR + 2):
+                    o.poner(x, yy, z, self.piedra(x, yy, z) if yy < MAR + 1 else "enlosado")
+                for yy in range(MAR + 2, MAR + 5):
+                    o.poner(x, yy, z, "minecraft:air")
+        o.poner(xs_prev + 5, MAR + 2, zf + 3, "carcava_muro", up="true", north="none", south="none", east="none",
+                west="none", waterlogged="false")
+        o.poner(xs_prev + 5, MAR + 3, zf + 3, "cadena_hierro", axis="y")
+        o.poner(xs_prev, MAR + 2, zf + 5, "barril_viejo", axis="y")
+        o.poner(xs_prev + 1, MAR + 2, zf + 5, "barril_viejo", axis="x")
+        o.poner(xs_prev, MAR + 2, zf + 4, "caja_vieja")
+        o.poner(xs_prev - 1, MAR + 2, zf, "farola")
+        print("senda: escalones", k, "embarcadero en", xs_prev, zf)
+
     def _torre_muralla(self, tx, tz, suelo, piedra, alto=15):
         o = self.o
         g = min(suelo(x, z) for x in range(tx - 3, tx + 4) for z in range(tz - 3, tz + 4))
@@ -998,6 +1077,54 @@ class Catedral:
         self.b(-13, y0 + 3, dz, "antorcha_pared", facing="east")
 
     # ------------------------------------------------------------------------------------------- la escalinata
+    def campanario(self):
+        """La escalera de caracol (respuesta 25: "de caracol al campanario y a los tejados") en el rincon del sureste del
+        crucero: un machon redondo en medio y los peldanos de losas de piedra labrada alrededor (ocho por vuelta, de medio
+        bloque: cuatro de alto por vuelta), sin barandilla, por dentro de la linterna hasta el suelo del campanario y hasta una
+        azotea nueva en lo alto de la torre (dentro de la cornisa y el parapeto de antes). En el campanario, dos campanas de
+        bronce colgadas de un yugo de vigas; y una puerta al caballete del tejado de la nave y otra al del coro."""
+        cx, cz = 4, 68
+        arriba = H_TORRE + 1               # se pisa la azotea a esta altura
+        # la azotea (con el agujero de la escalera)
+        self.lleno(-6, H_TORRE, CRUCERO[0], 6, H_TORRE, CRUCERO[1], "carcava")
+        # lo de la escalera: vacio de abajo arriba
+        for dx in range(cx - 2, cx + 3):
+            for dz in range(cz - 2, cz + 3):
+                if (dx, dz) != (cx, cz):
+                    self.aire(dx, 0, dz, dx, arriba + 2, dz)
+        # el machon: una columna redonda (una pieza que se repite)
+        fuste = self.corte("machon", lambda: machon())
+        for dy in range(0, arriba + 1):
+            self.libre(cx, dy, cz, fuste)
+        # los peldanos: ocho sectores por vuelta, cada uno medio bloque mas alto
+        celdas = {}
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                if dx == 0 and dz == 0:
+                    continue
+                ang = (math.degrees(math.atan2(dz, dx)) + 22.5) % 360.0
+                celdas.setdefault(int(ang // 45), []).append((dx, dz))
+        k = 0
+        while True:
+            k += 1
+            hs = k * 0.5
+            if hs > arriba:
+                break
+            for (dx, dz) in celdas[(k - 1) % 8]:
+                if hs == int(hs):
+                    self.b(cx + dx, int(hs) - 1, cz + dz, "carcava_lisa_losa", type="top")
+                else:
+                    self.b(cx + dx, int(hs), cz + dz, "carcava_lisa_losa", type="bottom")
+        # las campanas y su yugo
+        for dx in range(-6, 7):
+            self.b(dx, H_TORRE - 2, 62, "viga_negra", axis="x")
+        cmp_ = self.corte("campana", lambda: campana_talla())
+        for x0 in (-4, 2):
+            self.libre(x0, H_TORRE - 7, 61, cmp_)
+        # las puertas a los caballetes (norte: la nave; sur: el coro)
+        for dz in (CRUCERO[0] - 2, CRUCERO[0] - 1, CRUCERO[1] + 1, CRUCERO[1] + 2):
+            self.aire(0, H_TORRE - 13, dz, 0, H_TORRE - 12, dz)
+
     def escalinata(self):
         """La terraza de delante de la fachada y la escalinata recta de 3 de ancho que baja de la loma a la explanada: cinco
         tramos de cinco escalones con cuatro descansillos de 3, pretiles bajos y estatuas en pedestales a los lados de cada
@@ -1072,6 +1199,47 @@ class Catedral:
 
 
 # ---------------------------------------------------------------------------------------------------- piezas propias
+def machon():
+    """El machon de la escalera de caracol: una columna redonda de piedra labrada (una celda; se repite)."""
+    L = T.Lienzo(1, 1, 1, fondo=T.GUARDA)
+    X_, Y_, Z_ = L.rejilla()
+    d = np.hypot(X_ - 8, Z_ - 8)
+    L.v[:] = 0
+    L.v[d < 6.5] = E.LISA
+    return L
+
+
+def campana_talla():
+    """Una campana grande de bronce (3 x 5 x 3 celdas): el perfil de una campana de verdad —el labio que se abre con el
+    medio bocel, la cintura, el hombro redondo— hueca por dentro, con dos baquetones, la corona con su asa y el badajo de
+    hierro colgando dentro."""
+    L = T.Lienzo(3, 5, 3, fondo=T.GUARDA)
+    X_, Y_, Z_ = L.rejilla()
+    v = L.v
+    v[:] = 0
+    cx = cz = 24.0
+    rr = np.hypot(X_ - cx, Z_ - cz)
+    y0, alto = 6.0, 58.0
+    t = (Y_ - y0) / alto
+    tt = np.clip(t, 0, 1)
+    r_ext = 11.5 + 11.0 * (1 - tt) ** 2.6 + 1.6 * np.exp(-((tt - 0.035) / 0.03) ** 2)
+    hombro = np.clip((tt - 0.84) / 0.16, 0, 1)
+    r_ext = r_ext * np.sqrt(np.maximum(0.0, 1 - hombro ** 2))
+    grueso = 2.4 + 3.2 * (1 - tt) ** 4
+    r_int = r_ext - grueso
+    cuerpo = (t >= 0) & (t <= 1) & (rr < r_ext) & ((rr >= r_int) | (tt > 0.9))
+    bandas = (t >= 0) & ((np.abs(tt - 0.16) < 0.012) | (np.abs(tt - 0.74) < 0.012)) & (rr < r_ext + 0.9) & (rr >= r_int)
+    v[cuerpo | bandas] = E.BRONCE
+    # el badajo: la varilla y la bola
+    var = (rr < 1.3) & (tt > 0.14) & (tt <= 0.92) & (t <= 1)
+    bola = np.hypot(rr, Y_ - (y0 + alto * 0.13)) < 3.6
+    v[var | bola] = E.HIERRO
+    # la corona: un asa en arco encima del hombro
+    asa = (np.abs(Z_ - cz) < 2.2) & (np.abs(np.hypot(X_ - cx, Y_ - (y0 + alto)) - 5.5) < 1.8) & (Y_ >= y0 + alto - 1)
+    v[asa] = E.HIERRO
+    return L
+
+
 def torrecilla(ancho, alto, bandas=()):
     """Una torrecilla (o contrafuerte de esquina) de `ancho` bloques: ochavada (los cantos cortados a 45 grados, las caras
     rectas en el borde de las celdas: asi las del medio son bloques enteros), con un bocel en cada canto, impostas cada 8
@@ -1320,10 +1488,11 @@ def main():
         v = Vista(o, {"talla_carcava": c.fam})
         solo = args[args.index("--solo") + 1].split(",") if "--solo" in args else None
         q = []
-        if not solo or any(int(n) <= 7 for n in solo):
+        DEL_PUENTE = {"8", "9", "10", "11", "12"}
+        if not solo or any(n not in DEL_PUENTE for n in solo):
             caja = (X(-180), F - 60, Z(-200), X(180), F + 80, Z(CABECERA[1] + 100))
             q += v.quads(caja)
-        if not solo or any(int(n) >= 8 for n in solo):
+        if not solo or any(n in DEL_PUENTE for n in solo):
             q += Vista(po, {"talla_carcava": c.fam}).quads()
             if "--terreno" in args:
                 q += Vista(PU.terreno_vista(pu), {}).quads()
@@ -1341,6 +1510,10 @@ def main():
             "10_torre": ((-8251, 129.6, 7890), (-8250, 133, 7920)),
             "11_puerta_prados": ((-8215, 132, 7600), (-8250, 125, 7680)),
             "12_arcos": ((-8262, 66, 7850), (-8250, 90, 7880)),
+            "13_caracol": ((X(-3), Y(1.6), Z(61)), (X(4), Y(16), Z(68))),
+            "14_campanas": ((X(-4.5), Y(48.6), Z(69.5)), (X(0), Y(54), Z(62))),
+            "15_azotea": ((X(-5), Y(63), Z(70)), (X(0), Y(55), Z(20))),
+            "16_senda": ((-8045, 76, 8212), (-8092, 98, 8258)),
         }
         for nombre, (cam, mira) in vistas.items():
             if solo and nombre.split("_")[0] not in solo:

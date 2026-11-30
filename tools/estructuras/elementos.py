@@ -3,7 +3,7 @@ bloque) mirando al norte: ventanas con su moldura y su traceria, el roseton, pin
 parapeto, tejados empinados, portadas... Cada funcion devuelve el lienzo; `talla.Lienzo.cortar` lo pasa a bloques.
 
 Los materiales del lienzo (las ranuras de `talla.FAMILIAS["talla_carcava"]`): LISA la piedra labrada, SILLAR la de los muros,
-MUSGO piedra con musgo, PIZARRA, HIERRO, SUCIA, ESTATUA; 0 aire y GUARDA "no tocar" (lo que ya haya en el mundo).
+MUSGO piedra con musgo, PIZARRA, HIERRO, SUCIA, ESTATUA, BRONCE (las campanas); 0 aire y GUARDA "no tocar" (lo que ya haya en el mundo).
 """
 import math
 
@@ -12,7 +12,7 @@ import numpy as np
 import talla as T
 from talla import R, Lienzo, alto_arco, arco_apuntado, circulo, lobulado, plano, sdf
 
-LISA, SILLAR, MUSGO, PIZARRA, HIERRO, SUCIA, ESTATUA = 1, 2, 3, 4, 5, 6, 7
+LISA, SILLAR, MUSGO, PIZARRA, HIERRO, SUCIA, ESTATUA, BRONCE = 1, 2, 3, 4, 5, 6, 7, 8
 G = T.GUARDA
 
 

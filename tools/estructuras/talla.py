@@ -27,7 +27,7 @@ R = 16
 FAMILIAS = {
     "talla_carcava": {
         "texturas": {1: "carcava_lisa", 2: "carcava", 3: "carcava_musgo", 4: "tejado_pizarra", 5: "planchas_hierro",
-                     6: "carcava_sucia", 7: "estatua_carcava"},
+                     6: "carcava_sucia", 7: "estatua_carcava", 8: "bronce"},
         "llenos": {1: "carcava_lisa", 2: "carcava", 3: "carcava_musgosa", 4: "tejado_pizarra", 6: "carcava_sucia"},
         "particula": "carcava_lisa",
     },

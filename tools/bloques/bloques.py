@@ -2462,7 +2462,7 @@ MATERIALES = [
     # las ranuras de textura, las de `talla.FAMILIAS`)
     M("talla_carcava", "Talla de Cárcava", "Carcava Carving", None, formas="*", sonido="STONE", mapa="STONE", semilla=1807,
       variantes=1, ranuras={1: "carcava_lisa", 2: "carcava", 3: "carcava_musgo", 4: "tejado_pizarra", 5: "planchas_hierro",
-                            6: "carcava_sucia", 7: "estatua_carcava"}),
+                            6: "carcava_sucia", 7: "estatua_carcava", 8: "bronce"}),
 ]
 for _m in MATERIALES:
     if _m["id"] in PIEDRAS_ARCO:

@@ -10,6 +10,7 @@
     "5": "darkcraft:block/planchas_hierro",
     "6": "darkcraft:block/carcava_sucia",
     "7": "darkcraft:block/estatua_carcava",
+    "8": "darkcraft:block/bronce",
     "particle": "darkcraft:block/carcava_lisa"
   }
 }
