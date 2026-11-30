@@ -797,17 +797,21 @@ public final class ClientCiTest {
         double[] p = G.eje(sPuente), p2 = G.eje(sPuente + 8);
         double tx = p2[0] - p[0], tz = p2[1] - p[1], tl = Math.hypot(tx, tz);
         double nx = -tz / tl, nz = tx / tl;      // al sur
-        double bx = p[0] + nx * 58, bz = p[1] + nz * 58;
-        double by = com.darkcraft.mapa.Terreno.cima(T.columna((int) Math.floor(bx), (int) Math.floor(bz))) + 12;
-        l.add(new VistaS("grieta_borde", bx, by, bz, p[0] - nx * 45, p[2] - 110, p[1] - nz * 45, 6000));
+        // donde ira el puente: por encima de la grieta, junto al borde sur, mirando a lo largo de ella hacia el oeste y abajo
+        // (desde el suelo del borde, las laderas del monte tapaban la grieta)
+        double[] q = G.eje(Math.max(0, sPuente - 300));
+        l.add(new VistaS("grieta_borde", p[0] + nx * 22, p[2] + 45, p[1] + nz * 22, q[0], q[2] - 160, q[1], 6000));
         double[] a = G.eje(G.largo() * 0.5), a2 = G.eje(G.largo() * 0.5 + 300);
         l.add(new VistaS("grieta_arriba", a[0], a[2] + 140, a[1], a2[0], a2[2] - 300, a2[1], 6000));
         double[] d = G.eje(G.largo() * 0.71), d2 = G.eje(G.largo() * 0.71 + 200);
         l.add(new VistaS("grieta_dentro", d[0], d[2] - 110, d[1], d2[0], d2[2] - 320, d2[1], 6000));
-        double lx = p[0] - 60, lz = p[1] + 720;
-        double ly = com.darkcraft.mapa.Terreno.cima(T.columna((int) Math.floor(lx), (int) Math.floor(lz))) + 40;
-        l.add(new VistaS("grieta_lejos", lx, ly, lz, p[0], p[2] - 40, p[1], 6000));
-        l.add(new VistaS("grieta_hondo", d[0], d[2] - 380, d[1], d2[0], d2[2] - 700, d2[1], 6000));
+        // desde lo alto, al lado (con la vista a 12 chunks, mas lejos no se dibuja): la grieta como una raja en las cumbres
+        double[] w = G.eje(G.largo() * 0.3), w2 = G.eje(G.largo() * 0.3 + 140);
+        double lx = w[0] + nx * 150, lz = w[1] + nz * 150;
+        double ly = Math.max(w[2] + 150, suelo(lx, lz, 40));
+        l.add(new VistaS("grieta_lejos", lx, ly, lz, w2[0], w2[2] - 40, w2[1], 6000));
+        // hondo: donde aun llega algo de luz, mirando hacia lo oscuro (mas abajo, a 380, ya no se ve nada)
+        l.add(new VistaS("grieta_hondo", d[0], d[2] - 165, d[1], d2[0], d2[2] - 430, d2[1], 6000));
         // el Yermo de Arena (parte 10h): las dunas a mediodia, desde lo alto, con la tormenta de arena, al atardecer y de noche
         l.add(new VistaS("yermo_dunas", -10500, suelo(-10500, -8000, 3), -8000, -9800, suelo(-9800, -8600, 0) + 10, -8600, 6000));
         l.add(new VistaS("yermo_alto", -10000, suelo(-10000, -7600, 110), -7600, -10600, suelo(-10600, -8600, 0), -8600, 5000));

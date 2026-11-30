@@ -282,21 +282,23 @@ public final class Cielo {
         // las estrellas fugaces (parte 10e: los Prados, la nieve y Vael; de dia se ven poco)
         EstrellasFugaces.dibujar(bb, m, Math.max(Math.min(1, estrellas * 1.6F), 0.3F) * (1 - 0.6F * lluvia));
 
-        // 4) el sol (con su resplandor) y la luna
+        // 4) el sol (con su resplandor) y la luna; por debajo del horizonte no se pintan (parte 10g: mirando hacia abajo en la
+        // Grieta de Nevermar, por donde no llega a dibujarse el fondo, se veia el sol de la noche)
         float claro = 1 - lluvia;
+        float solArriba = Mth.clamp((solY + 0.07F) / 0.09F, 0, 1), lunaArriba = Mth.clamp((0.07F - solY) / 0.09F, 0, 1);
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(-90.0F));
         pose.mulPose(Axis.XP.rotationDegrees(tiempo * 360.0F));
         Matrix4f ms2 = pose.last().pose();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, RESPLANDOR);
-        RenderSystem.setShaderColor(ahora[6], ahora[7] * 0.95F, ahora[8] * 0.85F, 0.28F * claro);
+        RenderSystem.setShaderColor(ahora[6], ahora[7] * 0.95F, ahora[8] * 0.85F, 0.28F * claro * solArriba);
         cuadroArriba(bb, ms2, 100, 95 * ahora[5]);
         RenderSystem.setShaderTexture(0, SOL);
-        RenderSystem.setShaderColor(ahora[6], ahora[7], ahora[8], claro);
+        RenderSystem.setShaderColor(ahora[6], ahora[7], ahora[8], claro * solArriba);
         cuadroArriba(bb, ms2, 100, 34 * ahora[5]);
         RenderSystem.setShaderTexture(0, LUNA);
-        RenderSystem.setShaderColor(ahora[10], ahora[11], ahora[12], claro);
+        RenderSystem.setShaderColor(ahora[10], ahora[11], ahora[12], claro * lunaArriba);
         int fase = nivel.getMoonPhase(), u = fase % 4, v = fase / 4 % 2;
         float tam = 22 * ahora[9];
         bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
