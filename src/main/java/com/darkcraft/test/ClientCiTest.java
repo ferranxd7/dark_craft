@@ -619,8 +619,14 @@ public final class ClientCiTest {
             new VistaP("detras", -8175, 205, 8385, -8250, 195, 8290, 6000, false),
             new VistaP("puerta", -8243, 133, 8082, -8250, 137, 8104, 6000, false),
             new VistaP("muralla", -8140, 152, 8150, -8240, 138, 8108, 6000, false),
-            new VistaP("isla_alto", -8310, 260, 7990, -8250, 160, 8250, 6000, false),
-            new VistaP("olas", -8275, 69, 8062, -8248, 74, 8092, 6000, false),
+            new VistaP("desde_puente", -8251, 130, 8020, -8250, 152, 8110, 6000, false),
+            new VistaP("olas", -8262, 66, 8072, -8250, 67, 8090, 6000, false),
+            new VistaP("puente", -8150, 92, 7835, -8250, 104, 7960, 6000, false),
+            new VistaP("puente_lejos", -8040, 128, 7690, -8250, 112, 7950, 6000, false),
+            new VistaP("puente_torre", -8251, 129.6, 7888, -8250, 133, 7920, 6000, false),
+            new VistaP("puente_batalla", -8248, 131, 7950, -8251, 128, 7930, 6000, false),
+            new VistaP("puerta_prados", -8212, 133, 7598, -8250, 126, 7676, 6000, false),
+            new VistaP("puente_arcos", -8263, 67, 7848, -8250, 92, 7880, 6000, false),
             new VistaP("tres_cuartos_lluvia", -8315, 185, 8160, -8250, 195, 8240, 6000, true),
     };
 
@@ -667,7 +673,7 @@ public final class ClientCiTest {
                 atTicks(t + 300, "Prision: lo que hay", m -> server(m, sp -> {
                     ServerLevel lvl = sp.serverLevel();
                     int[][] sitios = {{-8250, 172, 8220}, {-8250, 190, 8215}, {-8250, 172, 8200}, {-8265, 180, 8240},
-                            {-8250, 230, 8280}, {-8250, 160, 8190}};
+                            {-8250, 230, 8280}, {-8250, 160, 8190}, {-8250, 127, 8040}, {-8250, 70, 8061}};
                     StringBuilder sb = new StringBuilder("  prision: lo que hay:");
                     for (int[] p : sitios)
                         sb.append(' ').append(p[0]).append(',').append(p[1]).append(',').append(p[2]).append('=')

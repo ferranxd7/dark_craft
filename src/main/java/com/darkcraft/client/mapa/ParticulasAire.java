@@ -2,6 +2,7 @@ package com.darkcraft.client.mapa;
 
 import com.darkcraft.DarkCraftMod;
 import com.darkcraft.mapa.Aire;
+import com.darkcraft.mapa.Terreno;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
@@ -41,6 +42,62 @@ public final class ParticulasAire {
         e.registerSpriteSet(Aire.tipo("espuma"), s -> (t, l, x, y, z, dx, dy, dz) -> new Espuma(l, x, y, z, dx, dy, dz, s));
         e.registerSpriteSet(Aire.tipo("anillo"), s -> (t, l, x, y, z, dx, dy, dz) -> new Anillo(l, x, y, z, dx, s));
         e.registerSpriteSet(Aire.tipo("niebla_baja"), s -> (t, l, x, y, z, dx, dy, dz) -> new NieblaBaja(l, x, y, z, dx, dz, s));
+        e.registerSpriteSet(Aire.tipo("rompiente"), s -> (t, l, x, y, z, dx, dy, dz) -> new Rompiente(l, x, y, z, dx, dy, dz, s));
+    }
+
+    /**
+     * La espuma de una ola que rompe contra la costa (fase 3, {@link Olas}): un borbollon de espuma que salta hacia arriba y
+     * hacia el mar, crece, cae y se deshace; mas grande cuanto mas fuerte rompe (la fuerza va en lo que sube, {@code dy}).
+     */
+    static final class Rompiente extends TextureSheetParticle {
+        private final float tam0, tam1, maxAlfa;
+
+        Rompiente(ClientLevel l, double x, double y, double z, double dx, double dy, double dz, SpriteSet s) {
+            super(l, x, y, z);
+            hasPhysics = false;
+            gravity = 0.32F;
+            friction = 0.93F;
+            lifetime = 16 + random.nextInt(14);
+            float f = (float) Mth.clamp(dy / 0.3, 0.3, 1.6);
+            tam0 = (0.30F + random.nextFloat() * 0.25F) * (0.7F + 0.5F * f);
+            tam1 = tam0 * (1.5F + random.nextFloat() * 0.5F);
+            quadSize = tam0;
+            maxAlfa = 0.75F + random.nextFloat() * 0.2F;
+            alpha = maxAlfa;
+            xd = dx + (random.nextDouble() - 0.5) * 0.05;
+            yd = dy;
+            zd = dz + (random.nextDouble() - 0.5) * 0.05;
+            roll = random.nextFloat() * Mth.TWO_PI;
+            oRoll = roll;
+            pickSprite(s);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            float t = (float) age / lifetime;
+            quadSize = Mth.lerp((float) Math.sqrt(t), tam0, tam1);
+            alpha = maxAlfa * (1 - t * t);
+            if (y < Terreno.MAR + 0.6 && yd < 0) {
+                // al caer al mar se queda flotando y se deshace
+                yd = 0;
+                y = Terreno.MAR + 0.6;
+                xd *= 0.5;
+                zd *= 0.5;
+            }
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
+
+        @Override
+        protected int getLightColor(float parcial) {
+            int l = super.getLightColor(parcial);
+            int cielo = Math.min(240, ((l >> 16) & 0xFF) + 24), bloque = Math.min(240, (l & 0xFF) + 8);
+            return cielo << 16 | bloque;
+        }
     }
 
     /**

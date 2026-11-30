@@ -66,7 +66,13 @@ public final class Olas {
                 int alto = ny - y;
                 float fuerza = (float) ((ola - 0.72) / 0.28) * Math.min(1F, 0.35F + alto / 10F);
                 double px = x + 0.5 - d[0] * 0.45, py = y + 0.05, pz = z + 0.5 - d[1] * 0.45;
-                // la espuma que salta contra la tierra (hacia arriba y hacia el mar)
+                // el borbollon de espuma (mas alto contra un farallon)
+                int bor = (int) ((1 + 2 * fuerza) * cuantas + r.nextFloat());
+                for (int k = 0; k < bor; k++)
+                    nivel.addParticle(Aire.tipo("rompiente"), px + (r.nextDouble() - 0.5) * 1.2, py + 0.2 + r.nextDouble() * 0.3,
+                            pz + (r.nextDouble() - 0.5) * 1.2, d[0] * (0.02 + 0.05 * r.nextFloat()),
+                            0.10 + (0.10 + Math.min(0.25, alto * 0.02)) * fuerza * (0.5 + r.nextFloat()), d[1] * (0.02 + 0.05 * r.nextFloat()));
+                // las gotas que salta contra la tierra (hacia arriba y hacia el mar)
                 int gotas = (int) ((2 + 5 * fuerza) * cuantas + r.nextFloat());
                 for (int k = 0; k < gotas; k++)
                     nivel.addParticle(Aire.tipo("espuma"), px + (r.nextDouble() - 0.5) * 0.9, py + r.nextDouble() * 0.3,

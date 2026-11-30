@@ -1308,13 +1308,25 @@ def main():
     T.colocar.familias = {"talla_carcava": c.fam}
     o = c.hacer()
     print("bloques:", o.cuantos(), "estados:", len(o.paleta), "piezas:", len(c.fam.piezas), "%.1f s" % (time.time() - t))
+    import puente as PU
+    pu = PU.Puente(c)
+    po = pu.hacer()
+    print("puente: bloques:", po.cuantos(), "estados:", len(po.paleta), "piezas:", len(c.fam.piezas),
+          "%.1f s" % (time.time() - t))
     if "--vistas" in args:
         from vista import Vista
         d = args[args.index("--vistas") + 1]
         os.makedirs(d, exist_ok=True)
         v = Vista(o, {"talla_carcava": c.fam})
-        caja = (X(-180), F - 60, Z(-200), X(180), F + 80, Z(CABECERA[1] + 100))
-        q = v.quads(caja)
+        solo = args[args.index("--solo") + 1].split(",") if "--solo" in args else None
+        q = []
+        if not solo or any(int(n) <= 7 for n in solo):
+            caja = (X(-180), F - 60, Z(-200), X(180), F + 80, Z(CABECERA[1] + 100))
+            q += v.quads(caja)
+        if not solo or any(int(n) >= 8 for n in solo):
+            q += Vista(po, {"talla_carcava": c.fam}).quads()
+            if "--terreno" in args:
+                q += Vista(PU.terreno_vista(pu), {}).quads()
         print("caras:", len(q), "%.1f s" % (time.time() - t))
         vistas = {
             "1_frente": ((X(-40), Y(10), Z(-95)), (X(0), Y(28), Z(20))),
@@ -1324,13 +1336,21 @@ def main():
             "5_detras": ((X(60), Y(40), Z(150)), (X(0), Y(20), Z(60))),
             "6_isla": ((X(-60), Y(70), Z(-260)), (X(0), Y(-10), Z(40))),
             "7_puerta": ((X(-25), Y(-35), Z(-150)), (X(0), Y(-30), Z(-115))),
+            "8_puente": ((-8150, 90, 7830), (-8250, 100, 7960)),
+            "9_puente_lejos": ((-8050, 120, 7700), (-8250, 110, 7950)),
+            "10_torre": ((-8251, 129.6, 7890), (-8250, 133, 7920)),
+            "11_puerta_prados": ((-8215, 132, 7600), (-8250, 125, 7680)),
+            "12_arcos": ((-8262, 66, 7850), (-8250, 90, 7880)),
         }
         for nombre, (cam, mira) in vistas.items():
+            if solo and nombre.split("_")[0] not in solo:
+                continue
             v.dibujar(os.path.join(d, nombre + ".png"), cam=cam, mira=mira, quads=q, fov=60, ancho=1280, alto=720,
                       sol=(-0.45, 0.62, -0.62), niebla=420)
             print(nombre, "%.1f s" % (time.time() - t))
     if "--guardar" in args:
         print(o.guardar())
+        print(po.guardar())
         print(c.fam.guardar())
 
 
