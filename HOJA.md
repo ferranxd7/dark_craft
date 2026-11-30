@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **30-11-2026, 16:10**.
+Última actualización: **30-11-2026, 17:10**.
 
 ---
 
@@ -35,10 +35,12 @@ de empezar** con los cambios nuevos.
 Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado).
 
 **Arreglos**
-- ⬜ El juego se cerraba en la Ciénaga de Morvos al correr por los charcos (fallo del color del agua de los charcos).
-- ⬜ La lejanía de Distant Horizons con un tope de 512 chunks.
-- ⬜ El mod mira el ordenador (memoria, tarjeta, procesador) y pone solo los ajustes para que vaya bien: Distant
-  Horizons (calidad, distancia, hilos), la distancia de vista y el perfil del shader.
+- 🔧 El juego se cerraba en la Ciénaga de Morvos al correr por los charcos (fallo del color del agua de los charcos).
+  Arreglado; publicándose en la build 49.
+- 🔧 La lejanía de Distant Horizons con un tope de 512 chunks (se mira en cada arranque). Publicándose en la build 49.
+- 🔧 El mod mira el ordenador (la memoria que le das en TLauncher, la del ordenador y los procesadores) y pone solo lo
+  que más pesa: Distant Horizons (distancia, calidad e hilos) y la distancia de vista y de simulación. Se pone una vez
+  (o si cambia el ordenador); después se respeta lo que cambies. Publicándose en la build 49.
 
 **Ciénaga de Morvos**
 - ⬜ Charcos de agua de verdad, poco hondos y sueltos (pocos), en lugar de la lámina.
@@ -152,3 +154,4 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 30-11-2026 | **build 43** | El cielo cubierto de la tormenta violeta y las rampas de tierra (9m y 10a). **La última publicada.** |
 | 30-11-2026 | builds 44-48 (sin publicar) | La Prisión de Cárcava, su isla y el puente. |
 | 30-11-2026 | — | Esta hoja. Pedidos los cambios de arriba (20 preguntas). |
+| 30-11-2026 | build 49 | Parte 10b: el cierre de la ciénaga arreglado, el tope de 512 de la lejanía y los ajustes automáticos. |
