@@ -21,8 +21,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * El agua de la cienaga y la lluvia en el agua (parte 9k), en el cliente: las ondas que hace la lluvia al caer en el agua y en
- * el suelo encharcado; las gotas y las ondas de lo que anda por el suelo encharcado (el chapoteo lo pone su sonido de pasos);
+ * El agua de la cienaga y la lluvia en el agua (parte 9k), en el cliente: las ondas que hace la lluvia al caer en el agua (en
+ * los charcos de agua de verdad de la parte 10c) y en el suelo encharcado (ya no lo pone el terreno, pero el bloque sigue);
+ * las gotas y las ondas de lo que anda por el suelo encharcado (el chapoteo lo pone su sonido de pasos);
  * y, sin shaders, la niebla a ras de suelo de la cienaga (con shaders la pinta el shader). Segun lo que el jugador tenga
  * puesto en "Particulas".
  */
@@ -30,8 +31,9 @@ import net.minecraftforge.fml.common.Mod;
 public final class Charcos {
     private Charcos() {}
 
-    /** Las nieblas que puede haber a la vez con todas las particulas (con menos, menos). */
-    private static final int NIEBLAS = 150;
+    /** Las nieblas que puede haber a la vez con todas las particulas (con menos, menos; de 150 a 90 el 30-11-2026: "menos
+     *  espesa"). */
+    private static final int NIEBLAS = 90;
     private static int anillos, salpicaduras;
 
     @SubscribeEvent

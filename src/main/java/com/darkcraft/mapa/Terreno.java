@@ -77,7 +77,7 @@ public final class Terreno {
     private final Ruido rDet = new Ruido(9101), rCr = new Ruido(9102), rMic = new Ruido(9103), rBx = new Ruido(9104),
             rBz = new Ruido(9105), rPar = new Ruido(9106), rPar2 = new Ruido(9107), rDuna = new Ruido(9108),
             rCapa = new Ruido(9109), rNieve = new Ruido(9110), rTer = new Ruido(9111), rRoca = new Ruido(9112),
-            rCueva = new Ruido(9113);
+            rCueva = new Ruido(9113), rCharco = new Ruido(9114);
     private final int iPrados, iHondaraiz, iEcos, iAurelia, iSauceluto, iCefiro, iAltiplano, iCorazon, iLithar, iFragua,
             iYermo, iFerrogris, iCumbres, iEscarcha, iParamo, iGargantas, iVael, iCienaga, iBrezales;
     /** La lava del crater: su centro, radio y nivel. */
@@ -216,14 +216,58 @@ public final class Terreno {
 
     /**
      * Los claros pequenos de los bosques espesos (Hondaraiz y Vael, parte 9k): manchas de 20 a 40 bloques sin arboles, con
-     * hierba y flores; en la cienaga, lagunas de suelo encharcado sin cipreses. Los mira la vegetacion y la lejania (los mismos claros de cerca y de lejos).
+     * hierba y flores. Los mira la vegetacion y la lejania (los mismos claros de cerca y de lejos). La cienaga ya no tiene
+     * sus lagunas sin arboles (parte 10c: los cipreses son muy pocos y sueltos).
      */
     public static boolean claro(double x, double z, int region) {
         String id = DatosContinente.REGIONES[region].id();
-        // la cienaga: lagunas mas grandes (de 40 a 90 bloques), para que se vea el suelo encharcado y el cielo
-        if (id.equals("cienaga")) return CLARITOS.fbm(x + 1300, z - 900, 110, 2) > 0.15;
         if (!id.equals("hondaraiz") && !id.equals("vael")) return false;
         return CLARITOS.fbm(x, z, 72, 2) > 0.34;
+    }
+
+    /** Los charcos de la cienaga (parte 10c): como mucho uno (de uno o dos lobulos) en cada casilla de este lado. */
+    private static final int CASILLA_CHARCO = 24;
+
+    /**
+     * Los charcos de agua de verdad de la cienaga (parte 10c: "sueltos, poco hondos", pocos): en cada casilla de 24 x 24, con
+     * una probabilidad que cambia despacio (zonas con muchos y zonas sin ninguno), un charco en cualquier sitio de la casilla:
+     * una elipse girada de 2 a 8 bloques de radio (casi todos pequenos), a veces con un segundo lobulo, y el borde desigual.
+     * Devuelve la distancia al centro medida con su forma: menos de 1 dentro (menos de 0,45, lo hondo: 2 bloques; si no, 1),
+     * de 1 a 1,45 la orilla mojada; 9 si no hay ninguno cerca.
+     */
+    public double charco(double x, double z) {
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        int i0 = Math.floorDiv(bx, CASILLA_CHARCO), j0 = Math.floorDiv(bz, CASILLA_CHARCO);
+        double px = bx + 0.5, pz = bz + 0.5, mejor = 9;
+        for (int j = j0 - 1; j <= j0 + 1; j++)
+            for (int i = i0 - 1; i <= i0 + 1; i++) {
+                double t = azar(i, 54, j, 17);
+                double rx = 2.5 + 6.0 * t * t * t, rz = rx * (0.5 + 0.5 * azar(i, 55, j, 17));
+                double ccx = (i + 0.1 + 0.8 * azar(i, 52, j, 17)) * CASILLA_CHARCO;
+                double ccz = (j + 0.1 + 0.8 * azar(i, 53, j, 17)) * CASILLA_CHARCO;
+                double ext = 2.3 * rx + 0.8;
+                if (Math.abs(px - ccx) > ext || Math.abs(pz - ccz) > ext) continue;
+                // si la casilla tiene charco (lo de antes no gasta ruido: casi todas quedan fuera)
+                double h = azar(i, 51, j, 17);
+                if (h >= 0.95 || h >= 0.2 + 0.75 * suave(-0.3, 0.45, rCharco.en(i / 5.0 + 17, j / 5.0 - 9))) continue;
+                double ang = Math.PI * azar(i, 56, j, 17);
+                double d = elipse(px - ccx, pz - ccz, rx, rz, ang);
+                // el segundo lobulo (charcos en forma de rinon o de ocho)
+                if (azar(i, 57, j, 17) < 0.45) {
+                    double a2 = 2 * Math.PI * azar(i, 58, j, 17), k = 0.5 + 0.3 * azar(i, 59, j, 17);
+                    d = Math.min(d, elipse(px - ccx - Math.cos(a2) * rx * 0.85, pz - ccz - Math.sin(a2) * rx * 0.85, rx * k, rz * k,
+                            ang + 0.8));
+                }
+                d *= 1 + 0.3 * rCharco.fbm(px, pz, 4.5, 2);
+                if (d < mejor) mejor = d;
+            }
+        return mejor;
+    }
+
+    private static double elipse(double dx, double dz, double rx, double rz, double ang) {
+        double ca = Math.cos(ang), sa = Math.sin(ang);
+        double u = (dx * ca + dz * sa) / rx, v = (-dx * sa + dz * ca) / rz;
+        return Math.sqrt(u * u + v * v);
     }
 
     /** Un numero de 0 a 1 que solo depende de la posicion (para lo que va bloque a bloque). */
@@ -304,6 +348,8 @@ public final class Terreno {
         /** Cosas para despues (la vegetacion): cuanto bosque, si es orilla, la distancia al agua. */
         public double bosque;
         public boolean orilla, cauce, camino;
+        /** Si es uno de los charcos de la cienaga (parte 10c). */
+        public boolean charco;
         /**
          * La cueva de las Simas (parte 9f): hueca de {@code cuevaSuelo} + 1 a {@code cuevaTecho} - 1, con agua hasta
          * {@code cuevaAgua} - 1 ({@link Simas#SIN}: no hay); {@code pozo}: una de las simas (la superficie es su fondo).
@@ -400,10 +446,11 @@ public final class Terreno {
         double h = hb + d * k;
         // la cienaga, un poco mas baja que en el diseno
         if (wCienaga > 0) h -= 0.7 * wCienaga;
-        // y sin agua quieta tierra adentro (parte 9k): lo que quedaba por debajo del mar (las charcas) sube hasta su nivel, llano
-        // (materiales() le pone el suelo encharcado: una lamina de agua de un pixel encima, que parece agua y se anda); el mar
-        // de la costa (la marisma), los lagos y el rio siguen con su agua
-        if (wCienaga > 0 && lago == 0 && w0 == MAR && h < MAR + 0.3) h += (MAR + 0.3 - h) * wCienaga * suave(14, 40, c.costa);
+        // y sin agua quieta tierra adentro (parte 9k): lo que quedaba por debajo del mar (las charcas) sube hasta su nivel, llano;
+        // el mar de la costa (la marisma), los lagos y el rio siguen con su agua; encima van los charcos (parte 10c, abajo). Desde
+        // la 10c tambien los hoyos secos (el diseno por encima del mar y el detalle por debajo): al lado de un charco, el agua se
+        // saldria por ellos
+        if (wCienaga > 0 && lago == 0 && w0 <= MAR && h < MAR + 0.3) h += (MAR + 0.3 - h) * wCienaga * suave(14, 40, c.costa);
         // las terrazas: las gargantas enteras (paredes de escalones) y los cantiles de la meseta
         if (wGarg > 0.02) {
             double esc = 22;
@@ -462,6 +509,23 @@ public final class Terreno {
             agua = MIN_Y;
         }
         c.agua = agua;
+        // los charcos de la cienaga (parte 10c): agua de verdad, de 1 o 2 de hondo, en lo bajo y llano (el suelo a la altura del
+        // mar: dos tercios de la cienaga); el agua llega justo al nivel del mar, a ras del suelo de al lado, asi nunca queda mas
+        // alta que el y no se sale (en lo mas alto no hay: ahi el agua quedaba hundida un bloque); lejos de la costa, del rio, de
+        // los lagos y de los caminos. c.alto no cambia: la orilla sigue llana (sin piedras)
+        c.charco = false;
+        if (wCienaga > 0.7 && lago == 0 && agua == MIN_Y && c.lava == MIN_Y && !c.cauce
+                && c.yTop == MAR - 1 && c.costa > 45 && c.rioD > c.rioAncho / 2 + 6) {
+            double ch = charco(x, z);
+            if (ch < 1) {
+                Lineas.Cerca cc = new Lineas.Cerca();
+                if (!caminos.cerca(x, z, cc) || cc.d > 4.5) {
+                    c.yTop = MAR - 1 - (ch < 0.45 ? 2 : 1);
+                    c.agua = MAR;
+                    c.charco = true;
+                }
+            }
+        }
         // las Simas de Umbria (parte 9f): la cueva de debajo y, en las simas, la superficie baja hasta su fondo
         if (simas.cerca(x, z)) {
             Simas.Hueco hu = HUECO.get();
@@ -758,16 +822,15 @@ public final class Terreno {
                     c.camino = true;
                 }
             }
-            // la cienaga (parte 9k): casi todo el suelo bajo y llano, encharcado (una lamina de agua de un pixel encima: parece
-            // agua y se anda como suelo; tambien la marisma de la costa); quedan secos los montecillos, las orillas del rio y
-            // de los lagos y los caminos
-            if (r == iCienaga && !c.camino && !orillaRio && !orillaLago && pend < 0.5 && expuesto <= 2
+            // la cienaga (parte 10c): ya no hay suelo encharcado (la lamina de agua de la parte 9k); alrededor de los charcos, la
+            // orilla mojada de barro y lodo (con juncos y eneas: es orilla)
+            if (r == iCienaga && !c.camino && pend < 0.5 && expuesto <= 2
                     && (arriba == HIERBA_PANTANO || arriba == LODO || arriba == BARRO || arriba == TURBA)) {
-                double seco = rPar2.fbm(x + 517, z - 233, 30, 2) + 0.16 * (alto - (MAR + 1));
-                if (yTop <= MAR - 1 || seco < 0.3) {
-                    arriba = par > 0.3 ? HIERBA_PANTANO_ENCHARCADA : par < -0.35 ? TURBA_ENCHARCADA
-                            : par2 > 0.05 ? BARRO_ENCHARCADO : LODO_ENCHARCADO;
+                double ch = charco(x, z);
+                if (ch < 1.45 && (ch < 1.2 || azar(c.x, 9, c.z, 7) < 0.55)) {
+                    arriba = par > 0.1 ? BARRO : LODO;
                     suelo = BARRO;
+                    c.orilla = true;
                 }
             }
             // los estratos: las paredes de las gargantas y los cantiles de la meseta

@@ -40,7 +40,8 @@ ALTO_MIN, ALTO = -64, 2096      # el mundo: de -64 a 2.031
 # PLAN.md, "Los cielos de cada region"): cielo, niebla, niebla bajo el agua, temperatura (por debajo de 0,15 nieva),
 # cuanto llueve y si llueve (o nieva) alguna vez.
 CLIMA = {
-    "prados":    dict(cielo=0x8fb4e0, niebla=0xe6d4ae, agua_niebla=0x0e1a22, temp=0.7, lluvia=0.5),
+    # (30-11-2026: el cielo de los Prados "bastante mas oscuro"; el de la cienaga, "bastante mas claro")
+    "prados":    dict(cielo=0x6a86a8, niebla=0xb4aa94, agua_niebla=0x0e1a22, temp=0.7, lluvia=0.5),
     "hondaraiz": dict(cielo=0x7fa0b4, niebla=0x9cb496, agua_niebla=0x0b1612, temp=0.6, lluvia=0.9),
     "ecos":      dict(cielo=0xa6b0b8, niebla=0xc8c8c0, agua_niebla=0x10161c, temp=0.6, lluvia=0.4),
     "aurelia":   dict(cielo=0x7fb0e8, niebla=0xb8d0e8, agua_niebla=0x0c1c2a, temp=0.7, lluvia=0.6),
@@ -57,7 +58,7 @@ CLIMA = {
     "paramo":    dict(cielo=0x9a5a50, niebla=0xb06850, agua_niebla=0x1c0c0a, temp=0.9, lluvia=0.6),
     "gargantas": dict(cielo=0x8cb4e0, niebla=0xe0c090, agua_niebla=0x161c12, temp=1.1, lluvia=0.1, llueve=False),
     "vael":      dict(cielo=0x5a4a8a, niebla=0x6a5a90, agua_niebla=0x0c0c1c, temp=0.5, lluvia=0.4),
-    "cienaga":   dict(cielo=0x8a9478, niebla=0x9aa080, agua_niebla=0x101808, temp=0.9, lluvia=0.95),
+    "cienaga":   dict(cielo=0x9eac8e, niebla=0xb2ba9a, agua_niebla=0x101808, temp=0.9, lluvia=0.95),
     "brezales":  dict(cielo=0x9a90a8, niebla=0xb8a8b8, agua_niebla=0x12121a, temp=0.5, lluvia=0.7),
 }
 # los dos biomas que no son regiones: el mar y los Dientes del Mundo

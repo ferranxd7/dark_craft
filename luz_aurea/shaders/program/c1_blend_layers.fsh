@@ -131,6 +131,10 @@ uniform float time_midnight;
 #define TEMPORAL_REPROJECTION
 
 #include "/include/fog/simple_fog.glsl"
+#if defined WORLD_OVERWORLD
+// Luz Aurea: la niebla del mar de lejos y el horizonte mas oscuro sobre el mar
+#include "/include/velo/cielos.glsl"
+#endif
 #include "/include/misc/lightning_flash.glsl"
 #include "/include/misc/lod_mod_support.glsl"
 #include "/include/misc/material_masks.glsl"
@@ -480,6 +484,10 @@ void main() {
         original_color,
         fragment_color,
         border_fog(front_position_scene, direction_world)
+#if defined WORLD_OVERWORLD
+            // Luz Aurea: la niebla del mar de lejos (el agua se pierde en lo de detras, ya con su niebla)
+            * velo_niebla_mar_lejos(front_position_scene, front_position_world.y)
+#endif
     );
 #endif
 

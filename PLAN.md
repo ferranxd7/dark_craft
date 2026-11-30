@@ -269,3 +269,24 @@ Las respuestas (en blanco = lo decido yo):
   arenas, la nieve y las rocas**. 50. **Solo a mano** (iglesia, puente, pueblos).
 - **El orden**: 51. Despues de la isla, **los Prados de Velmora**. 52. Luego, **la region que diga el usuario cada vez**. 53.
   **Un formulario corto antes de cada region**. 54. **Por partes**, cada una publicada.
+
+## Despues de las vistas de la isla (30-11-2026, 20 preguntas)
+
+El usuario: la Cienaga de Morvos va con mucho lag y le echa del juego (se cerraba al correr por los charcos), los charcos no le
+gustan ("muy cutres"), quiere la luz de la cienaga mas alta y muy pocos arboles; niebla en el mar y al fondo, para que no se
+vea la raya del final; quitar las rampas del final del puente, la fuente de la iglesia mas grande (3 x 3), el cielo de los
+Prados y de la isla mas oscuro y quitar las farolas. Las respuestas:
+- El fallo: se cierra el juego entero; le da 10 GB o mas; juega con Luz Áurea; la lejania: **tope de 512 chunks**.
+- Charcos: **sueltos, de agua de verdad, poco hondos**; cuantos: **2** (de 5). Luz de la cienaga: **bastante mas clara**.
+  Arboles de la cienaga: **muy pocos, sueltos**. Su niebla: **menos espesa**.
+- El mar: **niebla espesa, siempre**; al fondo: **niebla y el mar mas oscuro hacia el fondo**.
+- El final del puente: **una escalera de piedra ancha con rellanos**. Las luces: **braseros de hierro sobre pedestales de
+  piedra** y **velas en hornacinas de piedra**, en **el puente**. La fuente: **una estatua que echa agua al pilon** (3 x 3).
+- El cielo oscuro: **bastante**, **solo en los Prados y la isla**.
+- Ademas: que el mod mire el ordenador y ponga los ajustes (la memoria, Distant Horizons "medium"...); un **Embeddium propio**
+  con otro nombre y su logo, del mod, que tambien ponga los chunks que van bien; en las regiones con muchos arboles **quitar
+  bastantes sin pasarse** (en la nieve, el volcan y el desierto no), en la zona dorada **los mismos pero un poco mas altos**;
+  **una tormenta de arena no muy densa en el desierto** que cambie en 200 bloques como las demas regiones; y **una hoja**
+  (`HOJA.md`, en GitHub) con todo lo hecho, que se actualiza antes de cada cambio.
+- Hecho: el cierre y los ajustes (parte 10b, build 49); la cienaga, el mar, el cielo, los arboles y la arena (parte 10c). Por
+  hacer: la isla y el puente (rama `catedral`) y el Embeddium propio.
