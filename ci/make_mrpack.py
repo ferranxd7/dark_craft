@@ -18,7 +18,7 @@ index = {
     "game": "minecraft",
     "versionId": "1.0.0",
     "name": "Dark Craft",
-    "summary": "Dark Craft: una aventura de fantasia oscura (empezada de cero). Lleva dentro Distant Horizons, Oculus y Embeddium; "
+    "summary": "Dark Craft: una aventura de fantasia oscura (empezada de cero). Lleva dentro Distant Horizons, Velo y Saeta; "
                "shaders: Complementary Unbound (EminGT).",
     "files": files,
     "dependencies": {"minecraft": "1.20.1", "forge": forge},

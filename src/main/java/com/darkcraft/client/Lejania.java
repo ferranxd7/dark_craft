@@ -214,6 +214,6 @@ public final class Lejania {
     public static String resumenOculus() {
         if (!hayOculus()) return "Oculus no esta";
         return "Oculus " + version("oculus") + ": pack " + pack() + ", encendidos " + shadersEncendidos() + ", en uso " + shadersEnUso()
-                + "; Embeddium " + version("embeddium");
+                + "; Saeta (Embeddium) " + version("embeddium");
     }
 }
