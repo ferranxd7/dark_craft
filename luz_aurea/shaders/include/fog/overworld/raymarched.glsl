@@ -217,6 +217,8 @@ mat2x3 raymarch_air_fog(
     //*/
 
     scattering *= clamp01(1.0 - blindness - darknessFactor);
+    // Luz Aurea: bajo el cielo cubierto, la bruma de lejos mas oscura (gris como el horizonte, no blanca)
+    scattering *= 1.0 - 0.45 * velo_cubierto();
 
     // Artifically brighten fog in the early morning and evening (looks nice)
     float evening_glow
