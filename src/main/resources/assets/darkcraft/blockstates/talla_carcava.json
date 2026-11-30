@@ -5081,6 +5081,39 @@
     },
     "pieza=1693": {
       "model": "darkcraft:block/talla/talla_carcava_1693"
+    },
+    "pieza=1694": {
+      "model": "darkcraft:block/talla/talla_carcava_1694"
+    },
+    "pieza=1695": {
+      "model": "darkcraft:block/talla/talla_carcava_1695"
+    },
+    "pieza=1696": {
+      "model": "darkcraft:block/talla/talla_carcava_1696"
+    },
+    "pieza=1697": {
+      "model": "darkcraft:block/talla/talla_carcava_1697"
+    },
+    "pieza=1698": {
+      "model": "darkcraft:block/talla/talla_carcava_1698"
+    },
+    "pieza=1699": {
+      "model": "darkcraft:block/talla/talla_carcava_1699"
+    },
+    "pieza=1700": {
+      "model": "darkcraft:block/talla/talla_carcava_1700"
+    },
+    "pieza=1701": {
+      "model": "darkcraft:block/talla/talla_carcava_1701"
+    },
+    "pieza=1702": {
+      "model": "darkcraft:block/talla/talla_carcava_1702"
+    },
+    "pieza=1703": {
+      "model": "darkcraft:block/talla/talla_carcava_1703"
+    },
+    "pieza=1704": {
+      "model": "darkcraft:block/talla/talla_carcava_1704"
     }
   }
 }

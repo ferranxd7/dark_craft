@@ -176,6 +176,7 @@ class Catedral:
         self.cripta()
         self.mobiliario()
         self.escalinata()
+        self.muralla()
         n = self.m.volcar()
         self.hiedra()
         self.cipreses()
@@ -691,6 +692,124 @@ class Catedral:
                 self.libre(ARCADA[1] + 1, H_LATERAL + 1, z, tl, "south")
                 self.libre(-ARCADA[1] - w, H_LATERAL + 1, z, tl, "north")
 
+    # ------------------------------------------------------------------------------------------- la muralla
+    def muralla(self):
+        """La muralla del islote (respuesta 13: "una muralla con una puerta"): sigue el borde del farallon unos pasos hacia
+        dentro, de dos de grueso y 8 de alto sobre el suelo de cada sitio, con el adarve por dentro y el parapeto almenado por
+        fuera; torres cuadradas cada 25 grados (huecas, con su almenado) y, al norte, la puerta: dos torres y la misma portada
+        que la de la catedral; de la puerta al pie de la escalinata, un camino enlosado."""
+        from scipy import ndimage
+        o = self.o
+        h, agua = self.h, self.agua
+        llano = (h >= 118) & ~agua
+        dentro = ndimage.binary_erosion(llano, iterations=5)
+        anillo1 = dentro & ~ndimage.binary_erosion(dentro)                         # la cara de fuera
+        dentro2 = ndimage.binary_erosion(dentro)
+        anillo2 = dentro2 & ~ndimage.binary_erosion(dentro2)                       # la de dentro (el adarve)
+        cx, cz = CENTRO
+        # la puerta: el punto del anillo mas al norte en el eje
+        zs = [ISLA_Z0 + i for i in range(anillo1.shape[0]) if anillo1[i, EJE - ISLA_X0]]
+        zp = min(zs)
+        self.puerta = (EJE, zp)
+        rng = np.random.default_rng(31)
+        torres = []
+        n_torres = 14
+        for k in range(n_torres):
+            ang = math.pi + 2 * math.pi * (k + 0.5) / n_torres       # (la puerta, al norte, entre dos)
+            # el punto del anillo de fuera en esa direccion
+            mejor, md = None, 1e9
+            for d in range(60, 200):
+                x = int(round(cx + d * math.sin(ang)))
+                z = int(round(cz + d * math.cos(ang)))
+                i, kk = z - ISLA_Z0, x - ISLA_X0
+                if 0 <= i < anillo1.shape[0] and 0 <= kk < anillo1.shape[1] and anillo1[i, kk]:
+                    mejor = (x, z)
+                    break
+            if mejor:
+                torres.append(mejor)
+
+        def suelo(x, z):
+            a = self.alto_loma.get((x, z))
+            return a if a is not None else self.cima(x, z)[0]
+
+        def piedra(x, y, z):
+            r = rng.random()
+            return "carcava_musgosa" if r < 0.18 else ("carcava_sucia" if r < 0.26 else "carcava")
+        hueco = lambda x, z: abs(x - EJE) <= 2 and abs(z - zp) <= 4
+        for (anillo, fuera) in ((anillo1, True), (anillo2, False)):
+            for i, kk in zip(*np.nonzero(anillo)):
+                x, z = ISLA_X0 + kk, ISLA_Z0 + i
+                if hueco(x, z):
+                    continue
+                g = suelo(x, z)
+                top = g + 8
+                for y in range(g - 2, top + 1):
+                    o.poner(x, y, z, piedra(x, y, z))
+                for y in range(top + 1, top + 4):
+                    o.poner(x, y, z, "minecraft:air")
+                if fuera:
+                    o.poner(x, top + 1, z, "carcava")
+                    if (x + z) % 2 == 0:
+                        o.poner(x, top + 2, z, "carcava")
+                        o.poner(x, top + 3, z, "carcava_losa", type="bottom", waterlogged="false")
+                else:
+                    o.poner(x, top, z, "enlosado")
+        # las torres: cuadradas de 7, huecas, de 15 de alto con almenas
+        for (tx, tz) in torres:
+            if abs(tx - EJE) < 14 and tz < cz:
+                continue      # (las de la puerta van aparte)
+            self._torre_muralla(tx, tz, suelo, piedra)
+        # la puerta: dos torres y la portada de la catedral en medio (la misma: las mismas piezas)
+        for dx in (-6, 6):
+            self._torre_muralla(EJE + dx, zp + 1, suelo, piedra, alto=17)
+        g = suelo(EJE, zp)
+        for x in range(EJE - 3, EJE + 4):
+            for z in range(zp - 1, zp + 3):
+                for y in range(g - 2, g + 13):
+                    o.poner(x, y, z, piedra(x, y, z))
+        pc = self.corte("portada", lambda: portada(5, 9))
+        W, H, D = (q // T.R for q in pc.v.shape)
+        self.m.pieza(pc, (EJE - 3, g - 1, zp - 2), "north")
+        # el paso de la puerta: vacio y enlosado
+        for x in range(EJE - 2, EJE + 3):
+            for z in range(zp - 2, zp + 4):
+                o.poner(x, g - 1, z, "enlosado")
+                for y in range(g, g + 8):
+                    if z > zp - 1:
+                        o.poner(x, y, z, "minecraft:air")
+        # el camino enlosado de la puerta al pie de la escalinata (sigue el suelo)
+        ypie, zpie = self.pie
+        for z in range(zp + 3, Z(zpie) - 3):
+            for x in range(EJE - 2, EJE + 3):
+                gg = suelo(x, z)
+                o.poner(x, gg, z, "enlosado" if abs(x - EJE) < 2 else "adoquin")
+                for y in range(gg + 1, gg + 3):
+                    o.poner(x, y, z, "minecraft:air")
+
+    def _torre_muralla(self, tx, tz, suelo, piedra, alto=15):
+        o = self.o
+        g = min(suelo(x, z) for x in range(tx - 3, tx + 4) for z in range(tz - 3, tz + 4))
+        top = g + alto
+        for x in range(tx - 3, tx + 4):
+            for z in range(tz - 3, tz + 4):
+                borde = abs(x - tx) == 3 or abs(z - tz) == 3
+                for y in range(g - 3, top + 1):
+                    if borde or y < g or y == top:
+                        o.poner(x, y, z, piedra(x, y, z))
+                    else:
+                        o.poner(x, y, z, "minecraft:air")
+                if borde:
+                    if (x + z) % 2 == 0:
+                        o.poner(x, top + 1, z, "carcava")
+                        o.poner(x, top + 2, z, "carcava_losa", type="bottom", waterlogged="false")
+                else:
+                    o.poner(x, top + 1, z, "minecraft:air")
+        # saeteras: rendijas en cada cara a media altura
+        for y in (g + 5, g + 10):
+            for (dx, dz) in ((3, 0), (-3, 0), (0, 3), (0, -3)):
+                o.poner(tx + dx, y, tz + dz, "minecraft:air")
+                o.poner(tx + dx, y + 1, tz + dz, "minecraft:air")
+
     # ------------------------------------------------------------------------------------------- dentro
     def bovedas(self):
         """Las bovedas de la nave, del coro y de los brazos del crucero: un canon apuntado de 13 de luz y 10 de flecha que
@@ -1194,7 +1313,7 @@ def main():
         d = args[args.index("--vistas") + 1]
         os.makedirs(d, exist_ok=True)
         v = Vista(o, {"talla_carcava": c.fam})
-        caja = (X(-BRAZO - 60), F - 60, Z(-80), X(BRAZO + 60), F + 80, Z(CABECERA[1] + 60))
+        caja = (X(-180), F - 60, Z(-200), X(180), F + 80, Z(CABECERA[1] + 100))
         q = v.quads(caja)
         print("caras:", len(q), "%.1f s" % (time.time() - t))
         vistas = {
@@ -1203,6 +1322,8 @@ def main():
             "3_tres_cuartos": ((X(-70), Y(6), Z(-55)), (X(0), Y(30), Z(30))),
             "4_escalinata": ((X(-5), Y(-26), Z(-88)), (X(0), Y(6), Z(0))),
             "5_detras": ((X(60), Y(40), Z(150)), (X(0), Y(20), Z(60))),
+            "6_isla": ((X(-60), Y(70), Z(-260)), (X(0), Y(-10), Z(40))),
+            "7_puerta": ((X(-25), Y(-35), Z(-150)), (X(0), Y(-30), Z(-115))),
         }
         for nombre, (cam, mira) in vistas.items():
             v.dibujar(os.path.join(d, nombre + ".png"), cam=cam, mira=mira, quads=q, fov=60, ancho=1280, alto=720,
