@@ -797,9 +797,9 @@ public final class ClientCiTest {
         double[] p = G.eje(sPuente), p2 = G.eje(sPuente + 8);
         double tx = p2[0] - p[0], tz = p2[1] - p[1], tl = Math.hypot(tx, tz);
         double nx = -tz / tl, nz = tx / tl;      // al sur
-        double bx = p[0] + nx * 62, bz = p[1] + nz * 62;
-        double by = com.darkcraft.mapa.Terreno.cima(T.columna((int) Math.floor(bx), (int) Math.floor(bz))) + 2.6;
-        l.add(new VistaS("grieta_borde", bx, by, bz, p[0] - nx * 30, p[2] - 260, p[1] - nz * 30, 6000));
+        double bx = p[0] + nx * 58, bz = p[1] + nz * 58;
+        double by = com.darkcraft.mapa.Terreno.cima(T.columna((int) Math.floor(bx), (int) Math.floor(bz))) + 12;
+        l.add(new VistaS("grieta_borde", bx, by, bz, p[0] - nx * 45, p[2] - 110, p[1] - nz * 45, 6000));
         double[] a = G.eje(G.largo() * 0.5), a2 = G.eje(G.largo() * 0.5 + 300);
         l.add(new VistaS("grieta_arriba", a[0], a[2] + 140, a[1], a2[0], a2[2] - 300, a2[1], 6000));
         double[] d = G.eje(G.largo() * 0.71), d2 = G.eje(G.largo() * 0.71 + 200);
@@ -829,6 +829,9 @@ public final class ClientCiTest {
                 m.options.hideGui = true;
                 if (Lejania.hayOculus()) log("  sitios: " + Lejania.shaders(luz));
                 server(m, sp -> {
+                    // en creativo (sin el muestrario, el plan "sitios" empezaba en supervivencia: el jugador se caia en la grieta)
+                    sp.setGameMode(GameType.CREATIVE);
+                    sp.setInvulnerable(true);
                     ServerLevel lvl = sp.serverLevel();
                     lvl.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
                     lvl.setWeatherParameters(24000, 0, false, false);
