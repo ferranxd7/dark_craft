@@ -137,6 +137,7 @@ public final class ClientCiTest {
     private static void plan() {
         steps.clear();
         next = 0;
+        particulaCharco();
         if (PLAN.equals("shader")) {
             log("Plan: solo el shader");
             int fin = luzAurea(20);
@@ -157,6 +158,23 @@ public final class ClientCiTest {
         }
         fin = lejania9d(fin + 20);
         atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+    }
+
+    /**
+     * Las particulas del suelo encharcado (las que salen al correr por encima): pedian el color de la lamina con un tinte que
+     * el juego no conocia y el juego se cerraba (informe del usuario del 29-11-2026). Aqui se crea una a mano.
+     */
+    private static void particulaCharco() {
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            var st = com.darkcraft.bloques.Bloques.de("hierba_pantano_encharcada").defaultBlockState();
+            var pos = mc.player.position();
+            mc.particleEngine.createParticle(new net.minecraft.core.particles.BlockParticleOption(
+                    net.minecraft.core.particles.ParticleTypes.BLOCK, st), pos.x, pos.y, pos.z, 0, 0, 0);
+            log("Particula del suelo encharcado: ok");
+        } catch (Throwable t) {
+            log("Particula del suelo encharcado: FALLO " + t);
+        }
     }
 
     /** Las versiones de Distant Horizons, Oculus y Embeddium (van dentro del jar) y, para la prueba, sin shaders ni lejania. */
