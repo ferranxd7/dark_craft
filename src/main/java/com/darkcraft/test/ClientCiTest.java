@@ -626,10 +626,10 @@ public final class ClientCiTest {
             new VistaP("explanada", -8264, 147, 8119, -8250, 143, 8135, 6000, false),
             new VistaP("olas", -8262, 66, 8072, -8250, 67, 8090, 6000, false),
             new VistaP("puente", -8150, 92, 7835, -8250, 104, 7960, 6000, false),
-            new VistaP("puente_lejos", -8040, 128, 7690, -8250, 112, 7950, 6000, false),
+            new VistaP("puente_lejos", -8060, 140, 7860, -8250, 120, 8000, 6000, false),
             new VistaP("puente_torre", -8251, 129.6, 7888, -8250, 133, 7920, 6000, false),
             new VistaP("puente_batalla", -8248, 131, 7950, -8251, 128, 7930, 6000, false),
-            new VistaP("puerta_prados", -8212, 133, 7598, -8250, 126, 7676, 6000, false),
+            new VistaP("puerta_prados", -8224, 121, 7628, -8250, 134, 7676, 6000, false),
             new VistaP("puente_arcos", -8263, 67, 7848, -8250, 92, 7880, 6000, false),
             new VistaP("tres_cuartos_lluvia", -8315, 185, 8160, -8250, 195, 8240, 6000, true),
     };
