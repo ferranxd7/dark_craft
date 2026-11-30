@@ -466,7 +466,7 @@ public final class Lejanos {
         Arbol s = setas.get(k);
         if (s != null) return s == NADA ? null : s;
         s = NADA;
-        double p = region.equals("cienaga") || region.equals("vael") ? 0.05 : 0;
+        double p = region.equals("cienaga") ? 0.02 : region.equals("vael") ? 0.05 : 0;
         if (p > 0 && Terreno.azar(cx, 51, cz, 17) < p) {
             int lx = 3 + (int) (Terreno.azar(cx, 52, cz, 17) * 10), lz = 3 + (int) (Terreno.azar(cx, 53, cz, 17) * 10);
             Terreno.Columna c = T.columna(cx * 16 + lx, cz * 16 + lz);

@@ -26,14 +26,16 @@ public final class Ajustes {
     /** La lejania mas grande que se deja (respuesta 5 del 30-11-2026). */
     public static final int TOPE_LEJANIA = 512;
     /** Version de los ajustes automaticos (si sube, se vuelven a poner una vez). */
-    static final int VERSION = 1;
+    static final int VERSION = 2;
 
     /** Lo que se pone en cada nivel de ordenador. */
     record Nivel(String nombre, int lejania, String calidad, int hilos, int vista, int simulacion) {}
 
     /** El nivel del ordenador: por la memoria del juego (GB) y los procesadores logicos. */
     static Nivel nivel(double gbJuego, int cpus) {
-        if (gbJuego < 5.5 || cpus <= 4) return new Nivel("bajo", 128, "LOW", Math.max(1, cpus / 4), 8, 6);
+        // (la lejania con dos hilos como minimo, como la de Distant Horizons por defecto: con uno no da abasto con los chunks
+        // que llegan al moverse deprisa y los va guardando hasta quedarse sin memoria —la prueba de la build 50—)
+        if (gbJuego < 5.5 || cpus <= 4) return new Nivel("bajo", 128, "LOW", Math.max(2, cpus / 4), 8, 6);
         if (gbJuego < 7.5 || cpus <= 6) return new Nivel("medio", 256, "MEDIUM", Math.max(2, cpus / 3), 12, 8);
         if (gbJuego < 11.5 || cpus <= 10) return new Nivel("alto", 384, "MEDIUM", Math.max(3, Math.min(5, cpus / 2)), 14, 10);
         return new Nivel("muy alto", 512, "MEDIUM", Math.min(6, cpus / 2), 16, 10);

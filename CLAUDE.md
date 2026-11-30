@@ -596,7 +596,9 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   no soltaba los chunks de los miradores de antes); el recorrido va ahora a 12 de vista, cada captura dice la memoria y los
   chunks cargados, y `lanzar.sh` apunta cada 90 s lo que ocupa el monton (`memoria.txt`). En la build 17 (con el recorrido del tiempo, 9g)
   el cliente se quedo otra vez sin memoria (4,9 millones de secciones de chunk vivas: ~37.000 chunks de 131 secciones, y
-  ~900 MB de `long[]`): el cliente de la prueba va ahora con 8 GB (`-Xmx8G`; el ordenador de la CI tiene 16).
+  ~900 MB de `long[]`): el cliente de la prueba va ahora con 8 GB (`-Xmx8G`; el ordenador de la CI tiene 16); desde la parte 10c, con 9 GB (en la build 50
+  se quedo sin memoria en las de Luz Áurea: la lejania con un solo hilo —el nivel `bajo` de los ajustes— guardaba los
+  chunks que no daba abasto a procesar).
 - **Las Simas de Umbria (parte 9f)**: la region de abajo (`SIMAS` en `continente.py`: el contorno, los `pozos` —las simas:
   x, z, radio— y el `rio` de abajo con sus niveles; `exportar.py` lo pasa a `DatosContinente.SIMAS_*` y escribe el bioma
   `darkcraft:simas`). `mapa/Simas` (solo Java) da para cada columna el hueco de la cueva (`hueco(x, z, superficie, h)`:
@@ -665,8 +667,9 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   cienaga), de 1 o 2 de hondo, el agua a ras del suelo de al lado (nunca mas alta: no se sale; la prueba `Cienaga 10c` cuenta
   las fugas) y lejos de la costa (45), del rio, de los lagos y de los caminos; `c.charco`. Alrededor, la orilla mojada de barro
   y lodo con juncos y eneas (es `orilla`). Los hoyos secos por debajo del mar tambien suben (si no, el agua se saldria por
-  ellos). Unos 4 % de charcos ("pocos", el 2 de 5). **Muy pocos cipreses** (`bosque` 0,06; sin las lagunas sin arboles de la
-  9k; setas gigantes de 0,12 a 0,05 por chunk), la luz **bastante mas clara** (Luz Áurea, estilo 6; sin shaders, el tinte
+  ellos). Unos 4 % de charcos ("pocos", el 2 de 5). **Muy pocos cipreses** (`bosque` 0,025 —con 0,06, en la build 50, todavia
+  parecia un bosque: los cipreses son grandes—; sin las lagunas sin arboles de la 9k; setas gigantes de 0,12 a 0,02 por
+  chunk), la luz **bastante mas clara** (Luz Áurea, estilo 6; sin shaders, el tinte
   y la niebla de `Tiempo`, el cielo de `Cielo` y el color del bioma) y la niebla baja **menos espesa**. Los arboles: en las
   regiones con muchos, **bastantes menos** (`bosque`: Prados 0,14, Hondaraiz 0,30, Aurelia 0,11, Sauceluto 0,32, Cefiro 0,11,
   Lithar 0,48, Paramo 0,10, Vael 0,28; los gigantes de Hondaraiz, 0,36), en la nieve, el volcan y el desierto igual, y en el
@@ -752,7 +755,8 @@ arranque el juego, desde el plugin de Mixin `Arranque`): mira la memoria que le 
 ordenador y los procesadores y pone un nivel (`bajo`, `medio`, `alto`, `muy alto`) con la distancia de Distant Horizons, su
 calidad y sus hilos (`config/DistantHorizons.toml`) y la distancia de vista y de simulacion (`options.txt`). Se pone una vez
 (la firma `VERSION|memoria|ordenador|procesadores` en `config/darkcraft-arranque.properties`) o si cambia el ordenador; despues
-se respeta lo que cambie el usuario. Siempre, el **tope de 512 chunks** de la lejania (en cada arranque). Y el cierre de la
+se respeta lo que cambie el usuario (con `VERSION` nueva se vuelve a poner una vez: la 2, la lejania con dos hilos como
+minimo). Siempre, el **tope de 512 chunks** de la lejania (en cada arranque). Y el cierre de la
 cienaga (parte 10b): el tinte de la lamina del suelo encharcado se registra como `ColorResolver`
 (`RegisterColorHandlersEvent.ColorResolvers`, en `ClienteBloques`): sin eso, las particulas del suelo al correr cerraban el
 juego (`blocktintcache is null`). La prueba del cliente crea una al empezar ("Particula del suelo encharcado: ok").
