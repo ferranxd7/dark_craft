@@ -109,4 +109,13 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   detras de las nubes y, con el cielo cubierto de los Prados, tambien a traves de ellas): las decide Dark Craft y las pasa Velo
   (`velo_datos_c.zw` y `velo_datos_d`, que ahora se declara aqui). Y **menos lluvia**: `RAIN_OPACITY` de 0,25 a 0,20
   (`settings.glsl`; las texturas de la lluvia del mod, ademas, con la mitad de gotas).
-
+- 30-11-2026 (parte 10g): **la Grieta de Nevermar** (`include/velo/grieta.glsl`, en `program/d4_deferred_shading.fsh`): lo
+  que queda hondo dentro de la grieta de las Cumbres (de 150 a 600 bloques por debajo de su borde) se pierde en una bruma
+  oscura y azulada, menos lo de cerca de la cámara; el eje de la grieta va escrito en el fichero (sale de
+  `ProbarTerreno grieta_eje`).
+- 30-11-2026 (parte 10h, el Yermo de Arena): **un estilo de cielo nuevo, el 8** (`include/velo/cielos.glsl`): el del
+  desierto, "como el de antes pero con mucha luz, sin pasarse" (el horizonte naranja dorado, el cenit de un azul
+  blanquecino, un sol grande que da mucha luz; con su día y su noche); lo que era del humo (el 5) y es del Yermo
+  (`velo_datos_e.x`, Velo 2) va a él. **La calima**: de día, en el desierto, la niebla del aire más espesa (lo de lejos se
+  pierde en una bruma dorada: `include/weather/fog.glsl`) y lo de lejos tiembla con el calor (`program/final.fsh`: el
+  píxel que se lee se mueve uno o dos, más lejos y cerca del horizonte). La tormenta de arena, dorada.

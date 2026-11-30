@@ -51,9 +51,9 @@ publica por partes, sin vistas antes, **empezando por lo rápido** (la lluvia, l
   ancho con dos paredes frente a frente, sin que se vea el fondo.
 
 **El desierto (el Yermo de Ceniza, que pasa a llamarse Yermo de Arena)**
-- ⬜ Un desierto de verdad: sin árboles ni tierra rara ni cactus, con arena dorada detallada y realista, dunas grandes y
+- 🔧 Un desierto de verdad: sin árboles ni tierra rara ni cactus, con arena dorada detallada y realista, dunas grandes y
   huesos gigantes.
-- ⬜ El cielo como ahora pero con mucha más luz (sin pasarse), con su día y su noche, la calima que se note bien y la
+- 🔧 El cielo como ahora pero con mucha más luz (sin pasarse), con su día y su noche, la calima que se note bien y la
   tormenta de arena solo a ratos.
 - ⬜ Una charca como de pantano de unos 80 x 80, con palmeras altas e inclinadas (un oasis).
 
