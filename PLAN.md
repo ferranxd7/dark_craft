@@ -309,3 +309,19 @@ Prados y de la isla mas oscuro y quitar las farolas. Las respuestas:
   isla y el puente (la escalera de piedra con rellanos, los braseros sobre pedestales y las hornacinas con velas, sin
   farolas, y la fuente con su estatua; publicado con todo en la build 54); el Embeddium propio, **Saeta** (parte 10d, carpeta
   `saeta/`). Las partes 10c y 10d, publicadas en la build 53.
+
+## Lo que pidio despues de la build 54 (30-11-2026, 22:15; formulario de 40 preguntas)
+
+El usuario, tal cual lo dijo (resumido): el puente **como si estuviera abandonado, mas al estilo de Elden Ring** ("esta todo
+guapo y eso pero la isla debe ser mas uniforme"), **roto pero que se pueda pasar en survival**; la isla, **el muro y la
+iglesia, todo reventado**, "dando una buena atmosfera". **Estrellas fugaces** de vez en cuando en el cielo de los Prados, en la
+zona de la nieve y en la Penumbra de Vael. En la nieve, **un acantilado en linea** para hacer mas adelante **el puente del
+futuro castillo**. **El desierto, desierto de verdad**: nada de esos arboles, esa arena ni esa tierra rara, **arena detallada
+y realista**, nada de cactus; **el cielo como ahora pero con mucha luz sin pasarse** y **el calor a lo lejos**; y **una charca
+grande estilo pantano pero no muy grande, con algunas palmeras**. El **Paramo Carmesi irregular**: montanitas, **montanas que
+se cortan, precipicios** como el de la nieve pero de decoracion; **quitar los arboles** y poner **los de Elden Ring, como en
+Caelid**, con rocas, **montones de piedras con detalle pixel a pixel**, y **aguas de sangre con pantanos de sangre**. En la zona
+dorada, **arboles aureos pequenos en 3D** alrededor del grande y unos cuantos por el mapa, **como los de Elden Ring, con su
+toque de transparencia**. **Todos los arboles del mapa, unos 3 bloques mas altos.** Y **que llueva menos** ("que caiga pero
+menos"). Las respuestas, cuando lleguen.
+

@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **30-11-2026, 21:19**.
+Última actualización: **30-11-2026, 22:17**.
 
 ---
 
@@ -30,7 +30,45 @@ de empezar** con los cambios nuevos.
 
 ---
 
-## Cambios en marcha (pedidos el 30-11-2026)
+## Cambios en marcha (pedidos el 30-11-2026 a las 22:15)
+
+Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado). Antes de empezar, un formulario de 40 preguntas.
+
+**La isla de Cárcava y el puente**
+- ⬜ El puente abandonado, al estilo de Elden Ring: roto, pero que se pueda pasar en supervivencia.
+- ⬜ La isla más uniforme, y la muralla y la iglesia reventadas, con buena atmósfera.
+
+**El cielo**
+- ⬜ Estrellas fugaces de vez en cuando en los Prados de Velmora, en la nieve y en la Penumbra de Vael.
+
+**La nieve**
+- ⬜ Un acantilado en línea, para hacer más adelante el puente del futuro castillo.
+
+**El desierto (Yermo de Ceniza)**
+- ⬜ Un desierto de verdad: sin árboles ni tierra rara ni cactus, con arena detallada y realista.
+- ⬜ El cielo como ahora pero con mucha más luz (sin pasarse) y la calima del calor a lo lejos.
+- ⬜ Una charca como de pantano, no muy grande, con algunas palmeras (un oasis).
+
+**El Páramo Carmesí**
+- ⬜ El terreno irregular: montañitas, montañas cortadas y precipicios (de decoración).
+- ⬜ Fuera los árboles de ahora: árboles como los de Caelid de Elden Ring, con rocas y montones de piedras tallados de
+  píxel en píxel.
+- ⬜ Aguas de sangre y pantanos de sangre.
+
+**Los árboles**
+- ⬜ Árboles áureos pequeños en 3D, como los de Elden Ring y con su toque de transparencia, alrededor del grande y
+  algunos por el mapa.
+- ⬜ Todos los árboles del mapa, unos 3 bloques más altos.
+
+**La lluvia**
+- ⬜ Que caiga menos agua cuando llueve, en todo el mapa.
+
+**Lo siguiente de la fase 3**
+- ⬜ Los Prados de Velmora (sus obras): el formulario corto está mandado.
+
+---
+
+## Cambios hechos (pedidos el 30-11-2026 por la tarde)
 
 Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado).
 
@@ -161,3 +199,4 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 30-11-2026 | **build 53** | Partes 10c y 10d: la ciénaga con charcos de agua de verdad y más clara, el mar que acaba en la niebla, el cielo de los Prados más oscuro, menos árboles, la tormenta de arena del Yermo y Saeta (el Embeddium propio). |
 | 30-11-2026 | — | Dices que sí a la isla: se publica junto con todo en la versión siguiente. |
 | 30-11-2026 | **build 54** | La Prisión de Cárcava, su isla y el puente (fase 3) junto con todo lo de la build 53; en Luz Áurea, la hiedra. **La última publicada.** |
+| 30-11-2026 | — | Pedidos los cambios de arriba (la isla y el puente abandonados, estrellas fugaces, el acantilado de la nieve, el desierto, el Páramo como Caelid, árboles áureos pequeños, árboles más altos y menos lluvia). Formulario de 40 preguntas. |
