@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **30-11-2026, 16:45**.
+Última actualización: **30-11-2026, 17:20**.
 
 ---
 
@@ -42,28 +42,28 @@ Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado).
   que más pesa: Distant Horizons (distancia, calidad e hilos) y la distancia de vista y de simulación. Se pone una vez
   (o si cambia el ordenador); después se respeta lo que cambies. Publicándose en la build 49.
 
-**Ciénaga de Morvos**
+**Ciénaga de Morvos** (hecho; probándose en la build 50 antes de publicarlo)
 - 🔧 Charcos de agua de verdad, poco hondos y sueltos (pocos), en lugar de la lámina.
 - 🔧 Bastante más luz.
 - 🔧 Muy pocos árboles, sueltos.
 - 🔧 La niebla baja, menos espesa.
 
-**El mar**
+**El mar** (hecho; probándose en la build 50)
 - 🔧 Niebla espesa siempre sobre el mar.
 - 🔧 Al fondo, niebla y el mar más oscuro, para que no se vea la línea del final.
 
-**El cielo**
+**El cielo** (hecho; probándose en la build 50)
 - 🔧 Bastante más oscuro en los Prados de Velmora y en la isla de Cárcava (solo ahí).
 
-**Árboles y tiempo**
+**Árboles y tiempo** (hecho; probándose en la build 50)
 - 🔧 En las regiones con muchos árboles, bastantes menos (sin pasarse); en la nieve, el volcán y el desierto, igual.
 - 🔧 En la zona dorada, los mismos árboles pero un poco más altos.
 - 🔧 Una tormenta de arena suave en el desierto (el Yermo de Ceniza), que entra poco a poco en unos 200 bloques.
 
 **La isla de Cárcava y el puente**
-- ⬜ Quitar el terraplén de rampas del final del puente: una escalera de piedra ancha con rellanos.
-- ⬜ Quitar las farolas; en el puente, braseros de hierro sobre pedestales de piedra y velas en hornacinas de piedra.
-- ⬜ La fuente de la explanada: un pilón grande (3 x 3) con una estatua que echa agua.
+- 🔧 Quitar el terraplén de rampas del final del puente: una escalera de piedra ancha con rellanos.
+- 🔧 Quitar las farolas; en el puente, braseros de hierro sobre pedestales de piedra y velas en hornacinas de piedra.
+- 🔧 La fuente de la explanada: un pilón grande (3 x 3) con una estatua que echa agua.
 
 **Motor de dibujo propio**
 - ⬜ Embeddium propio del mod, con otro nombre y su logo, que también ponga solo los chunks de vista que van bien.
