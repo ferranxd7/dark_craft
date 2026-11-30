@@ -5,6 +5,7 @@ import com.darkcraft.client.Lejania;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -144,6 +145,12 @@ public final class ClientCiTest {
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
+        if (PLAN.equals("prision")) {
+            log("Plan: la Prision de Carcava");
+            int fin = prision(20);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
         int fin = bloques8b(20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -153,6 +160,7 @@ public final class ClientCiTest {
         fin = cienaga9k(fin + 20);
         if (Lejania.hayOculus()) {
             fin = luzAurea(fin + 20);
+            fin = prision(fin + 20);
             atTicks(fin + 10, "Luz Aurea: sin shaders otra vez", m -> log("  luz aurea: " + Lejania.shaders(false)));
             fin += 30;
         }
@@ -612,6 +620,111 @@ public final class ClientCiTest {
             t += 610;
         }
         return t;
+    }
+
+    // ------------------------------------------------------------------ la Prision de Carcava (fase 3)
+
+    /** Un sitio desde el que mirar la prision: la camara y hacia donde mira (en el mundo), la hora y si llueve. */
+    private record VistaP(String nombre, double x, double y, double z, double mx, double my, double mz, int hora, boolean lluvia) {}
+
+    private static final VistaP[] VISTAS_P = {
+            new VistaP("mar_norte", -8250, 168, 8065, -8250, 200, 8250, 6000, false),
+            new VistaP("pie_escalinata", -8250, 145.2, 8128, -8250, 196, 8215, 6000, false),
+            new VistaP("tres_cuartos", -8315, 185, 8160, -8250, 195, 8240, 6000, false),
+            new VistaP("lado_este", -8170, 190, 8265, -8250, 190, 8265, 6000, false),
+            new VistaP("portada", -8250, 175, 8196, -8250, 196, 8215, 6000, false),
+            new VistaP("estatua", -8248, 170.5, 8186, -8253, 170.5, 8190, 6000, false),
+            new VistaP("nave_dentro", -8250, 176, 8219, -8250, 188, 8290, 6000, false),
+            new VistaP("coro", -8250, 177, 8287, -8250, 175, 8307, 6000, false),
+            new VistaP("cripta", -8250, 165.5, 8221.5, -8250, 165, 8262, 6000, false),
+            new VistaP("celda", -8256.5, 165.6, 8227, -8247, 165.2, 8227, 6000, false),
+            new VistaP("detras", -8175, 205, 8385, -8250, 195, 8290, 6000, false),
+            new VistaP("puerta", -8243, 133, 8082, -8250, 137, 8104, 6000, false),
+            new VistaP("muralla", -8140, 152, 8150, -8240, 138, 8108, 6000, false),
+            new VistaP("desde_puente", -8251, 130, 8020, -8250, 152, 8110, 6000, false),
+            new VistaP("caracol", -8253, 174.6, 8276, -8246, 189, 8283, 6000, false),
+            new VistaP("campanas", -8254.5, 221.6, 8284.5, -8250, 227, 8277, 6000, false),
+            new VistaP("senda", -8045, 76, 8212, -8092, 98, 8258, 6000, false),
+            new VistaP("explanada", -8264, 147, 8119, -8250, 143, 8135, 6000, false),
+            new VistaP("olas", -8262, 66, 8072, -8250, 67, 8090, 6000, false),
+            new VistaP("puente", -8150, 92, 7835, -8250, 104, 7960, 6000, false),
+            new VistaP("puente_lejos", -8060, 140, 7860, -8250, 120, 8000, 6000, false),
+            new VistaP("puente_torre", -8251, 129.6, 7888, -8250, 133, 7920, 6000, false),
+            new VistaP("puente_batalla", -8248, 131, 7950, -8251, 128, 7930, 6000, false),
+            new VistaP("puerta_prados", -8224, 121, 7628, -8250, 134, 7676, 6000, false),
+            new VistaP("puente_arcos", -8263, 67, 7848, -8250, 92, 7880, 6000, false),
+            new VistaP("tres_cuartos_lluvia", -8315, 185, 8160, -8250, 195, 8240, 6000, true),
+            // 30-11-2026: el mar que acaba en la niebla, desde lo alto de la isla hacia el sur (el final del mundo, a 3,7 km)
+            new VistaP("mar_sur", -8250, 140, 8440, -8250, 120, 11000, 6000, false),
+            // 30-11-2026: una hornacina con velas y un brasero en el tablero (de noche, para ver la luz) y la escalera de los
+            // Prados de lado
+            new VistaP("hornacina_noche", -8250.5, 129.6, 7985, -8253, 130, 7991, 18000, false),
+            new VistaP("escalera_prados", -8226, 114, 7642, -8250, 115, 7656, 6000, false),
+    };
+
+    /**
+     * La Prision de Carcava (fase 3, la obra de {@code tools/estructuras/catedral.py} que pone el generador): con el shader,
+     * desde unos sitios, capturas {@code cliente_prision<NN>_<nombre>}; antes, lo que hay en unos sitios de la obra (para ver
+     * que el generador la ha puesto).
+     */
+    private static int prision(int t0) {
+        int t = t0;
+        atTicks(t, "Prision: el shader encendido", m -> {
+            m.options.renderDistance().set(12);
+            m.options.hideGui = true;
+            if (Lejania.hayOculus()) log("  prision: " + Lejania.shaders(true));
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                lvl.setWeatherParameters(24000, 0, false, false);
+            });
+        });
+        t += 40;
+        for (int i = 0; i < VISTAS_P.length; i++) {
+            final VistaP v = VISTAS_P[i];
+            final int n = i + 1;
+            atTicks(t, "Prision: " + v.nombre(), m -> {
+                com.darkcraft.client.mapa.Relampagos.prueba = v.lluvia() ? 1F : -1F;
+                server(m, sp -> {
+                    ServerLevel lvl = sp.serverLevel();
+                    if (v.lluvia()) lvl.setWeatherParameters(0, 24000, true, false);
+                    else lvl.setWeatherParameters(24000, 0, false, false);
+                    double dx = v.mx() - v.x(), dy = v.my() - v.y(), dz = v.mz() - v.z();
+                    float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+                    float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+                    sp.setInvisible(true);
+                    sp.getAbilities().flying = true;
+                    sp.onUpdateAbilities();
+                    lvl.setDayTime(v.hora());
+                    sp.teleportTo(lvl, v.x(), v.y(), v.z(), yaw, pitch);
+                    log("  prision: " + v.nombre() + " en " + (int) v.x() + "," + (int) v.y() + "," + (int) v.z());
+                });
+            });
+            if (i == 0) {
+                // lo que ha puesto el generador en unos sitios de la obra (cuando ya esta generado)
+                atTicks(t + 300, "Prision: lo que hay", m -> server(m, sp -> {
+                    ServerLevel lvl = sp.serverLevel();
+                    int[][] sitios = {{-8250, 172, 8220}, {-8250, 190, 8215}, {-8250, 172, 8200}, {-8265, 180, 8240},
+                            {-8250, 230, 8280}, {-8250, 160, 8190}, {-8250, 127, 8040}, {-8250, 70, 8061}};
+                    StringBuilder sb = new StringBuilder("  prision: lo que hay:");
+                    for (int[] p : sitios)
+                        sb.append(' ').append(p[0]).append(',').append(p[1]).append(',').append(p[2]).append('=')
+                                .append(BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(new BlockPos(p[0], p[1], p[2])).getBlock()).getPath());
+                    log(sb.toString());
+                }));
+            }
+            atTicks(t + 700, "captura: Prision, " + v.nombre(), m -> {
+                log("  prision: " + (Lejania.hayOculus() ? Lejania.resumenOculus() + "; " : "") + "fps " + fps + "; " + memoria(m)
+                        + "; olas rotas " + com.darkcraft.client.mapa.Olas.rotas());
+                shot(m, String.format(java.util.Locale.ROOT, "cliente_prision%02d_%s", n, v.nombre()));
+            });
+            t += 710;
+        }
+        atTicks(t, "Prision: sin lluvia otra vez", m -> {
+            com.darkcraft.client.mapa.Relampagos.prueba = -1F;
+            server(m, sp -> sp.serverLevel().setWeatherParameters(24000, 0, false, false));
+        });
+        return t + 10;
     }
 
     // ------------------------------------------------------------------ la cienaga y los bosques (fase 2, parte 9k)

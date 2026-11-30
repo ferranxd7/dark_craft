@@ -37,9 +37,92 @@ public final class Lejanos {
     /** Todos: los del terreno y los de arriba, por su numero. */
     public static final String[] MATERIALES;
 
+    /** Las obras hechas a mano (fase 3) en la lejania: de cada una, el material de la lejania de cada estado de su paleta
+     *  (-1: se deja lo que haya; {@link Terreno#AIRE}: aire). */
+    private static final int[][] OBRA_MAT;
+
     static {
-        MATERIALES = Arrays.copyOf(Terreno.MATERIALES, BASE + EXTRA.length);
-        System.arraycopy(EXTRA, 0, MATERIALES, BASE, EXTRA.length);
+        java.util.List<String> todos = new java.util.ArrayList<>(Arrays.asList(Terreno.MATERIALES));
+        todos.addAll(Arrays.asList(EXTRA));
+        java.util.Map<String, Integer> numero = new java.util.HashMap<>();
+        for (int i = 0; i < todos.size(); i++) numero.putIfAbsent(todos.get(i), i);
+        java.util.List<ObrasDatos.Obra> obras = ObrasDatos.todas();
+        OBRA_MAT = new int[obras.size()][];
+        for (int k = 0; k < obras.size(); k++) {
+            String[] pal = obras.get(k).paleta;
+            int[] m = new int[pal.length];
+            for (int i = 0; i < pal.length; i++) {
+                String n = lejano(pal[i]);
+                if (n == null) m[i] = -1;
+                else if (n.equals("minecraft:air")) m[i] = Terreno.AIRE;
+                else {
+                    Integer j = numero.get(n);
+                    if (j == null) {
+                        j = todos.size();
+                        todos.add(n);
+                        numero.put(n, j);
+                    }
+                    m[i] = j;
+                }
+            }
+            OBRA_MAT[k] = m;
+        }
+        MATERIALES = todos.toArray(new String[0]);
+    }
+
+    /**
+     * Lo que es en la lejania un estado de una obra: lo "#nada", nada (null); las tallas, el bloque entero de lo que mas hay
+     * en la pieza (si esta medio llena; si no, aire); las escaleras, losas, muros, rampas, cornisas y arcos, su material; las
+     * plantas, la hiedra, las luces, las cadenas, las rejas y lo pequeno, aire; los racimos, sus hojas; lo demas, ese bloque.
+     */
+    static String lejano(String estado) {
+        if (estado.equals("#nada")) return null;
+        int c = estado.indexOf('[');
+        String b = c < 0 ? estado : estado.substring(0, c);
+        if (b.equals("minecraft:air")) return b;
+        int dp = b.indexOf(':');
+        String ns = b.substring(0, dp + 1), id = b.substring(dp + 1);
+        if (id.startsWith("talla_")) {
+            int p = estado.indexOf("pieza=");
+            if (p < 0) return "minecraft:air";
+            int e = p + 6;
+            while (e < estado.length() && Character.isDigit(estado.charAt(e))) e++;
+            int pieza = Integer.parseInt(estado.substring(p + 6, e));
+            byte[][] piezas = com.darkcraft.bloques.Voxeles.de(id);
+            if (pieza >= piezas.length) return "minecraft:air";
+            int m = com.darkcraft.bloques.Voxeles.mayoria(piezas[pieza], 0.45);
+            String r = m > 0 ? com.darkcraft.bloques.Voxeles.ranuras(id)[m] : null;
+            return r != null ? ns + r : "minecraft:air";
+        }
+        for (String pre : new String[]{"hierba_alta", "espigas", "cardo", "hiedra", "liana", "antorcha", "vela", "cadena",
+                "telarana", "alfombra", "barrotes", "reja", "puerta", "candelabro", "aplique", "arana", "jaula", "brasero",
+                "calavera", "monton_huesos", "estatua_", "tapiz", "estandarte", "banco", "altar", "jergon", "flores", "helecho"})
+            if (id.startsWith(pre)) return "minecraft:air";
+        for (String suf : new String[]{"_escalera", "_losa", "_muro", "_rampa", "_cornisa", "_arco"})
+            if (id.endsWith(suf)) return ns + id.substring(0, id.length() - suf.length());
+        if (id.startsWith("racimo_")) return ns + "hojas_" + id.substring(7);
+        return b;
+    }
+
+    private static final ThreadLocal<int[]> TRAMOS_OBRA = ThreadLocal.withInitial(() -> new int[2 * 4096]);
+
+    /** Lo de las obras en la columna (x, z): encima de lo que haya (lo "#nada" deja lo de antes). */
+    static void obras(double px, double pz, Tramos t) {
+        int x = (int) Math.floor(px), z = (int) Math.floor(pz);
+        java.util.List<ObrasDatos.Obra> obras = ObrasDatos.todas();
+        for (int k = 0; k < obras.size(); k++) {
+            ObrasDatos.Obra o = obras.get(k);
+            if (!o.dentro(x, z)) continue;
+            int[] tr = TRAMOS_OBRA.get();
+            int n = o.tramos(x, z, tr);
+            int y = o.y0;
+            int[] mm = OBRA_MAT[k];
+            for (int i = 0; i < n; i++) {
+                int largo = tr[2 * i], m = mm[tr[2 * i + 1]];
+                if (m >= 0) t.poner(y, y + largo - 1, m, true);
+                y += largo;
+            }
+        }
     }
 
     /** Columnas por lado de una seccion de la lejania (las de Distant Horizons). */
@@ -243,6 +326,8 @@ public final class Lejanos {
                 if (detalle <= 2) setas(c, px, pz, t);
                 // el arbol aureo
                 if (A.cerca(px, pz)) A.tramos(px, pz, t);
+                // las obras hechas a mano (fase 3)
+                obras(px, pz, t);
                 salida.columna(i, j, t, c.bioma);
             }
     }

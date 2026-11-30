@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "darkcraft:block/carcava_sucia",
+    "top": "darkcraft:block/carcava_sucia",
+    "side": "darkcraft:block/carcava_sucia"
+  }
+}

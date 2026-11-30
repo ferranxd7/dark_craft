@@ -1,0 +1,17 @@
+{
+  "loader": "darkcraft:talla",
+  "familia": "talla_carcava",
+  "pieza": 1753,
+  "textures": {
+    "1": "darkcraft:block/carcava_lisa",
+    "2": "darkcraft:block/carcava",
+    "3": "darkcraft:block/carcava_musgo",
+    "4": "darkcraft:block/tejado_pizarra",
+    "5": "darkcraft:block/planchas_hierro",
+    "6": "darkcraft:block/carcava_sucia",
+    "7": "darkcraft:block/estatua_carcava",
+    "8": "darkcraft:block/bronce",
+    "9": "darkcraft:block/chorro_agua",
+    "particle": "darkcraft:block/carcava_lisa"
+  }
+}

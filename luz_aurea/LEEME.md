@@ -101,3 +101,6 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
     parda, casi neutra (algo menos de la quinta parte de la tormenta de arena de Photon: con su color, mas la luz roja del
     Yermo, salia todo naranja) y la niebla se apoya en el suelo bajo la camara (`velo_base_niebla`: el polvo va a ras de las
     dunas, tambien en lo alto).
+- **30-11-2026**: `block.properties` al dia con los bloques nuevos: la hiedra de la Prision de Carcava (con lo que cuelga, la
+  luz que pasa a traves, familia 10014) y las escaleras y rampas de arena (con el brillo de la arena, 10007). Y
+  `tools/luz_aurea/bloques_shader.py` ya no deja lineas en blanco de mas cada vez que se pasa.

@@ -16,6 +16,7 @@ Las particulas las registra `mapa/Aire.java` y las mueve `client/mapa/Particulas
 - copo: copos de nieve con viento (Cumbres de Nevermar y los Dientes)
 - bruma: la bruma que levantan las cascadas (parte 9h): una nube blanda que crece y se deshace
 - espuma: las gotas que salpican al pie de las cascadas (parte 9h)
+- rompiente: la espuma de las olas que rompen en la costa (fase 3)
 - anillo: las ondas que hacen la lluvia y los pasos en el agua y en el suelo encharcado (parte 9k; 32 x 32, tumbado)
 - niebla_baja: la niebla a ras de suelo de la cienaga sin shaders (parte 9k; 64 x 64, blanda)
 - arena: la tormenta de arena del Yermo de Ceniza (30-11-2026): granos que vuelan con el viento (tres rayitas) y rachas de
@@ -154,6 +155,30 @@ def gota(rampa, k):
     return img
 
 
+def salpicon(semilla, rampa, k, lado=32):
+    """La espuma de una ola que rompe (fase 3, las olas de la costa): un borbollon de espuma (unos borrones blandos que se
+    juntan, con el centro mas blanco y la sombra abajo) y gotas sueltas alrededor (tres formas)."""
+    r = np.random.default_rng(semilla + k)
+    yy, xx = np.mgrid[0:lado, 0:lado] + 0.5
+    v = np.zeros((lado, lado))
+    for _ in range(7):
+        cx, cy = r.uniform(lado * 0.3, lado * 0.7), r.uniform(lado * 0.35, lado * 0.72)
+        rr = r.uniform(lado * 0.08, lado * 0.16)
+        v = np.maximum(v, np.clip(1 - np.hypot(xx - cx, yy - cy) / rr, 0, 1) ** 0.6)
+    gotas = np.zeros((lado, lado))
+    for _ in range(14):
+        a = r.uniform(0, 2 * np.pi)
+        d = r.uniform(lado * 0.25, lado * 0.46)
+        cx, cy = lado / 2 + np.cos(a) * d, lado / 2 + np.sin(a) * d * 0.8 - lado * 0.06
+        gotas = np.maximum(gotas, np.clip(1 - np.hypot(xx - cx, yy - cy) / r.uniform(0.8, 1.6), 0, 1))
+    luz = np.clip(0.62 + 0.38 * (1 - (yy / lado)) + 0.2 * v, 0, 1)
+    alfa = np.clip(np.maximum(v * 1.5, gotas * 1.2), 0, 1)
+    img = np.zeros((lado, lado, 4))
+    img[..., :3] = rampa.pintar(luz, 0.0)
+    img[..., 3] = np.clip(255 * alfa, 0, 255)
+    return img
+
+
 def anillo(k, lado=32):
     """Una onda en el agua (parte 9k): un aro fino y blando (k = 1: dos aros, el de dentro mas flojo). Blanco: el color lo
     pone la particula."""
@@ -242,6 +267,7 @@ def escribir():
         "bruma": [bruma(9131, RAMPAS["nieve"], k) for k in range(3)],
         "espuma": [gota(RAMPAS["nieve"], k) for k in range(2)],
         "anillo": [anillo(k) for k in range(2)],
+        "rompiente": [salpicon(9151, RAMPAS["nieve"], k) for k in range(3)],
         "niebla_baja": [niebla_baja(9141, k) for k in range(3)],
         "arena": [arena(9161, k) for k in range(4)],
     }

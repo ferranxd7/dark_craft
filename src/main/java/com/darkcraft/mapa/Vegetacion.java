@@ -559,6 +559,8 @@ public final class Vegetacion {
     /** El chunk (cx, cz): sus arboles y sus plantas. */
     public static void decorar(WorldGenLevel nivel, ChunkAccess chunk) {
         int cx = chunk.getPos().x, cz = chunk.getPos().z;
+        // las obras hechas a mano (fase 3) ponen su propia vegetacion: en ellas y alrededor (las copas), nada
+        if (Estructuras.ocupa(cx * 16 + 8, cz * 16 + 8, 24)) return;
         Terreno T = Terreno.get();
         Terreno.Columna[] cols = new Terreno.Columna[256];
         T.chunk(cx, cz, cols);

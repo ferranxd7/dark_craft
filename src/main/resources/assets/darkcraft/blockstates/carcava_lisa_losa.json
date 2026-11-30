@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/carcava_lisa_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/carcava_lisa_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/carcava_lisa"
+      },
+      {
+        "model": "darkcraft:block/carcava_lisa_2"
+      },
+      {
+        "model": "darkcraft:block/carcava_lisa_3"
+      }
+    ]
+  }
+}

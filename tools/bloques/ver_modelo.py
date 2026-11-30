@@ -41,6 +41,16 @@ def _ref(r):
 
 _modelos = {}
 _texturas = {}
+_crudos = {}
+_estados = {}
+
+
+def _crudo(ref):
+    """El JSON del modelo tal cual (sin los padres)."""
+    if ref not in _crudos:
+        ns, ruta = _ref(ref)
+        _crudos[ref] = json.loads(_leer(ns, f"models/{ruta}.json"))
+    return _crudos[ref]
 
 
 def modelo(ref):
@@ -82,7 +92,9 @@ def textura(ref, texs):
 def estado(ref_bloque, props):
     """Los modelos (ref, x, y, uvlock) de un bloque con esas propiedades."""
     ns, nombre = _ref(ref_bloque)
-    bs = json.loads(_leer(ns, f"blockstates/{nombre}.json"))
+    if ref_bloque not in _estados:
+        _estados[ref_bloque] = json.loads(_leer(ns, f"blockstates/{nombre}.json"))
+    bs = _estados[ref_bloque]
     out = []
 
     def toma(v):
@@ -148,23 +160,35 @@ def _rot(p, eje, ang, centro):
     return (x + centro[0], y + centro[1], z + centro[2])
 
 
+_NORMALES = {"up": (0, 1, 0), "down": (0, -1, 0), "north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0)}
+
+
 class Escena:
     def __init__(self):
         self.quads = []   # (puntos 3D en bloques, uvs, textura, luz)
+        self.ocultas = set()   # (las obras: las caras del cubo que tapa el vecino, en el mundo: no se dibujan)
 
     def poner(self, pos, bloque, props=None):
         for (ref, rx, ry, uvlock) in estado(bloque, props or {}):
             self.modelo(pos, ref, rx, ry)
 
     def modelo(self, pos, ref, rx=0, ry=0):
-        ns, ruta = _ref(ref)
-        crudo = json.loads(_leer(ns, f"models/{ruta}.json"))
+        crudo = _crudo(ref)
         if crudo.get("loader") == "darkcraft:rampa":
             return self._rampa(pos, crudo.get("forma", "recta"), modelo(ref)[1], rx, ry)
         elementos, texs = modelo(ref)
         for el in elementos:
             a, b = el["from"], el["to"]
+            entero = a == [0, 0, 0] and b == [16, 16, 16]
             for cara, f in el.get("faces", {}).items():
+                if self.ocultas and entero:
+                    # hacia donde queda la cara en el mundo (con el giro del estado)
+                    n = _NORMALES[cara]
+                    q = _rot((8 + n[0] * 8, 8 + n[1] * 8, 8 + n[2] * 8), "x", -rx, (8, 8, 8))
+                    q = _rot(q, "y", -ry, (8, 8, 8))
+                    d = (round((q[0] - 8) / 8), round((q[1] - 8) / 8), round((q[2] - 8) / 8))
+                    if any(_NORMALES[o] == d for o in self.ocultas):
+                        continue
                 pts = _CARAS[cara](a, b)
                 uv = f.get("uv", _uv_defecto(cara, a, b))
                 esquinas_uv = [(uv[0], uv[1]), (uv[2], uv[1]), (uv[2], uv[3]), (uv[0], uv[3])]
@@ -277,6 +301,56 @@ class Escena:
             S = [(u0 + escala * a[0], v0 + escala * a[1], a[2]) for a in P]
             for tri in ((0, 1, 2), (0, 2, 3)):
                 self._tri(img, zb, [S[i] for i in tri], [uvs[i] for i in tri], tex, luz)
+        Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).save(salida)
+
+    def dibujar_perspectiva(self, salida, cam, mira, fov=60.0, ancho=1280, alto=720, cielo=((84, 78, 104), (150, 144, 162)),
+                            niebla=(150, 144, 162), lejos=260.0, sol=(-0.45, 0.75, -0.5)):
+        """En perspectiva: la camara en `cam` mirando hacia `mira` (en bloques), con un cielo en degradado (arriba, abajo), la
+        niebla segun la distancia (`lejos`: donde ya es casi todo niebla) y la luz de cada cara (la del juego por un sol)."""
+        C = np.array(cam, float)
+        f = np.array(mira, float) - C
+        f /= np.linalg.norm(f)
+        r = np.cross(f, (0, 1, 0))
+        r /= np.linalg.norm(r)
+        u = np.cross(r, f)
+        F = (alto / 2) / math.tan(math.radians(fov) / 2)
+        img = np.zeros((alto, ancho, 3))
+        t = np.linspace(0, 1, alto)[:, None]
+        img[:] = ((np.array(cielo[0]) * (1 - t) + np.array(cielo[1]) * t) / 255.0)[:, None, :]
+        zb = np.full((alto, ancho), -1e9)
+        nb = np.array(niebla) / 255.0
+        L = np.array(sol, float)
+        L /= np.linalg.norm(L)
+        for pts, uvs, tex, luz in self.quads:
+            P = np.array(pts) - C
+            z = P @ f
+            if (z < 0.2).any():
+                continue
+            x = P @ r
+            y = P @ u
+            sx = ancho / 2 + x / z * F
+            sy = alto / 2 - y / z * F
+            if sx.max() < 0 or sx.min() > ancho or sy.max() < 0 or sy.min() > alto:
+                continue
+            # la luz por el sol (la normal de la cara) ademas de la del juego
+            a, b, c = np.array(pts[0]), np.array(pts[1]), np.array(pts[2])
+            nn = np.cross(b - a, c - a)
+            ln = np.linalg.norm(nn)
+            luz2 = luz
+            if ln > 1e-9:
+                nn /= ln
+                # la cara mira hacia la camara (si no, la normal va al reves)
+                if np.dot(nn, C - a) < 0:
+                    nn = -nn
+                luz2 = luz * (0.72 + 0.38 * max(0.0, float(np.dot(nn, L))))
+            S = [(sx[i], sy[i], -z[i]) for i in range(len(pts))]
+            for tri in ((0, 1, 2), (0, 2, 3)):
+                self._tri(img, zb, [S[i] for i in tri], [uvs[i] for i in tri], tex, luz2)
+        # la niebla, por la distancia de cada pixel (lo que no se ha pintado es cielo)
+        d = -zb
+        pintado = zb > -1e8
+        k = np.clip(1 - np.exp(-np.maximum(d, 0) / lejos * 2.3), 0, 1) * pintado
+        img = img * (1 - k[..., None]) + nb * k[..., None]
         Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).save(salida)
 
     @staticmethod

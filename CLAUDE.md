@@ -12,8 +12,9 @@ personajes, las misiones, los jefes y enemigos, las voces, la musica, las cinema
 de estas notas). **Lo unico que se guarda son los bloques** (partes 8b a 8k, abajo) y lo hablado de ellos (`PLAN.md`); los
 bloques se siguen haciendo.
 - Lo que hay ahora en el mod: los bloques (`com.darkcraft.bloques`, `client/bloques`, `tools/bloques`) con su pestana del
-  creativo, el mapa (fase 2) y la "sala de maquinas" para jugarlo: Distant Horizons, **Velo** (el motor de shaders del mod:
-  Oculus cambiado, `velo/`) y Embeddium dentro del jar (`ci/dentro`), **Luz Áurea** (el shader del mod, de Photon,
+  creativo, el mapa (fase 2), la primera obra (la Prision de Carcava con su isla y su puente, fase 3; publicada el
+  30-11-2026) y la "sala de maquinas" para jugarlo: Distant Horizons, **Velo** (el motor de shaders del mod: Oculus cambiado,
+  `velo/`) y **Saeta** (el motor de dibujo del mod: Embeddium cambiado, `saeta/`) dentro del jar (`ci/dentro`), **Luz Áurea** (el shader del mod, de Photon,
   `luz_aurea/`, dentro del jar y por defecto; desde la parte 9l), el shader Complementary Unbound que baja el instalador
   (`ci/instalador.py`, para quien lo quiera), lo que se pone por defecto la primera vez (`arranque/`, `client/Lejania.java`)
   y la CI.
@@ -688,15 +689,118 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   `cliente_prision<NN>_mar_sur`. Para ver los charcos desde arriba sin el juego hay herramientas de un rato en `/tmp` (no se
   guardan): con `Terreno.chunk` y `Columna.charco`.
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
-  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas}.java
-  tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta|region ...`
-  (desde la raiz);
+  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos}.java
+  src/main/java/com/darkcraft/bloques/Voxeles.java tools/mapa/java/ProbarTerreno.java` y `java -cp
+  /tmp/pt:src/main/resources ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta|region ...` (desde la raiz; con
+  los recursos en el classpath para las obras);
   las alturas se ven en perspectiva con `python3 tools/mapa/vista_juego.py`.
 - Pruebas: servidor, `Mapa 9a: ...` (el generador, la aparicion, el borde, lo que tarda un chunk de cada region, que no
   haya ningun bloque de Minecraft salvo aire, agua y lava, lo de arriba de cada sitio comparado con el generador) y los
   dibujos `vanilla_mapa_terreno.png` y `vanilla_mapa_trozo_N.png`; cliente, el muestrario de los bloques ahora en el mar al
   sur de Hondaraiz (-1500, 250, 11800) y despues `cliente_mapaNN_<sitio>` desde 23 miradores (vista a 12 chunks) y dos con
   el shader.
+
+## Fase 3: las obras (empezando por la Prision de Carcava)
+
+Ver `PLAN.md`, "El cielo cubierto y la Prision de Carcava" (las 55 respuestas). Se hizo en la rama `catedral` (respuesta 27:
+"primero las vistas") y **se publico el 30-11-2026 (build 54)**, cuando el usuario dijo que si y la quiso "todo junto en la
+misma version con todo" (con lo de la build 53).
+- **La piedra de Carcava** (`tools/bloques/gotico.py`, "lo mas realista posible"): pintada con color continuo, sin rampa ni
+  tramado (cada sillar con su tono y su matiz, cantos gastados con su luz y su sombra, desconchones, juntas hundidas,
+  chorretones comunes que siguen de un bloque al de debajo, liquenes, musgo): `carcava` (los muros), `carcava_lisa` (la
+  labrada: la de las tallas), `carcava_musgosa`, `carcava_sucia`, `carcava_musgo` (cubierta de musgo), `estatua_carcava` y
+  la `hiedra` (forma Y: un manto de hojas de hiedra con sus tallos). `carcava` y `carcava_lisa` con arco, cornisa y rampa.
+- **Las tallas** (piedra tallada voxel a voxel, 16 por bloque: "de pixel en pixel"): la forma `*` de `bloques.py` (un
+  material por familia: `talla_carcava`, con sus ranuras de textura en `ranuras`), el bloque `bloques/Talla` (propiedad
+  `pieza`, de 0 a las que haya: `opciones` en el catalogo; su forma, de los voxeles a la mitad de resolucion), sus voxeles
+  `bloques/Voxeles` (`darkcraft/tallas/<familia>.bin`: "DCT1" y cada pieza en tramos) y su modelo en el cliente
+  `client/bloques/ModeloTalla` (el cargador `darkcraft:talla`: mallado voraz de las caras libres de cada material, con las uv
+  de un bloque normal: casan con los bloques enteros de al lado; las caras del borde se quitan si el vecino tapa). **Cada
+  pieza ya va girada** (cada giro que se usa es otra pieza: sale mas barato que una propiedad `facing`, que haria cuatro
+  modelos de todas). La catedral usa unas 1.100 piezas (~110.000 caras, unos 20 MB en el juego): vigilar cuantas se anaden.
+- **Las obras, sin el juego** (`tools/estructuras`): `obra.py` (una caja del mundo con su paleta; `guardar` escribe
+  `darkcraft/estructuras/<nombre>.bin`: "DCE1", la caja, la paleta —0 "#nada": se deja lo que haya; 1 aire— y los tramos de
+  cada columna), `talla.py` (el `Lienzo` de alta resolucion mirando al norte —x este, y arriba, z hacia dentro—, `cortar`,
+  `girar`, `MundoVox`: donde se juntan las piezas —lo GUARDA de una deja lo que habia— y `volcar` pasa cada celda a su
+  bloque o a su talla; las ayudas del plano: `sdf`, `arco_apuntado`, `lobulado`...), `elementos.py` (lo gotico: `ventana`
+  —el hueco apuntado con su moldura por la distancia con signo al hueco, la traceria de luces y oculo lobulado y el
+  guardapolvo—, `roseton`, `pinaculo`, `contrafuerte`, `cornisa_parapeto`, `imposta`, `zocalo`, `tejado`, `tejado_una_agua`,
+  `hastial`, `musgo_encima`), `catedral.py` (la prision: medidas desde el eje `EJE`, la cara de la fachada `ZF` y el suelo
+  `F`; `--guardar` escribe la obra y las piezas; despues, `bloques.py` para los modelos de las piezas) e `islas.txt` (la cima
+  de cada columna del islote, de `ProbarTerreno`: la loma casa con el terreno de verdad). **Una ventana de un ancho tiene las
+  mismas piezas a cualquier altura** (las filas del medio se repiten): usar pocos disenos.
+- **Verlas sin el juego**: `tools/estructuras/vista.py` + `vista.c` (un dibujante en C: z-buffer, texturas, sombras del sol
+  con un mapa de sombras, oclusion de pantalla, niebla; `gcc -O2`, lo compila solo en `/tmp/vista_dc`): `Vista(obra,
+  {familia: Familia}).dibujar(png, cam=, mira=)`; `catedral.py --vistas carpeta` saca cinco. Unos 10 s por vista.
+- **En el juego**: `mapa/ObrasDatos` lee las obras (`NOMBRES`; sin nada del juego) y `mapa/Estructuras` las pone en
+  `GeneradorContinente.llenar` encima del terreno y del arbol aureo (directo en las secciones; si toca el chunk, las alturas
+  otra vez); `Vegetacion.decorar` no pone nada en los chunks de las obras ni alrededor. **En la lejania** (DH): `Lejanos.obras`
+  pone cada columna de la obra encima del terreno; lo de cada estado de la paleta sale de `Lejanos.lejano` (las tallas, el
+  bloque entero de lo que mas hay en la pieza si esta medio llena —`Voxeles.mayoria` y `<familia>.ranuras`, que escribe
+  `talla.py`—; escaleras, losas, muros... su material; plantas, luces, rejas y lo pequeno, aire). `Voxeles` no tiene nada del
+  juego (la forma de cada pieza esta en `Talla`).
+- **La Prision de Carcava** (`catedral.py`): en el islote de la prision (-8250, 8250), una loma natural de 24 sobre la isla
+  (con rampas de hierba y peñascos) y encima la catedral (unos 100 de largo, 59 de ancho en el crucero): la fachada al norte
+  con la portada central y dos de los lados (arquivoltas y gablete), una galeria de cinco estatuas, el roseton de 11 sin
+  vidrio, el hastial con arquillos y su floron, torrecillas ochavadas con corona de pinaculos (sin agujas); la nave de ocho
+  tramos con naves laterales, contrafuertes con pinaculos, arbotantes en uno de cada dos, ventanas de dos luces con oculo,
+  cornisas con parapeto calado y tejados de pizarra de 2:1; el crucero con sus testeros y la torre del campanario de 17 x 17
+  (hueca, una linterna) con pinaculos hasta ~70; el coro de tres tramos y el testero con tres ventanas altas. La escalinata
+  de 3 de ancho baja por el norte siguiendo la ladera (tramos de 3 escalones y descansillos, con estatuas talladas a los
+  dos lados de cada uno). Hiedra (mas en el lado del norte), cipreses en la isla y hierba seca. Dentro: bovedas de canon
+  apuntado con arcos fajones y baquetones en los pilares, el altar mayor en su tarima, bancos, la alfombra raida, antorchas,
+  braseros, aranas colgadas, las capillas de los brazos del crucero y lo de una prision (jaulas colgadas, cadenas, huesos);
+  debajo de la nave, **la cripta, que es la prision**: una galeria abovedada con ocho celdas de rejas (jergon, cadenas,
+  huesos), una capilla al fondo y una escalera que sube a la nave lateral del oeste. La **muralla** del islote (sigue el
+  borde del farallon: adarve, almenas, 14 torres) con la puerta al norte (la misma portada) y el camino a la escalinata. La
+  **escalera de caracol** en el rincon del sureste del crucero (un machon redondo y peldanos de losas, ocho por vuelta,
+  sin barandilla) sube por la linterna hasta el campanario —dos **campanas de bronce** talladas (`campana_talla`, la
+  ranura 8 de la familia, `bronce`) colgadas de un yugo de vigas— y hasta una azotea en lo alto de la torre; desde el
+  campanario, puertas a los caballetes de los tejados de la nave y del coro. El **camino por el farallon** del este: una
+  poterna en la muralla y una sola cuesta de escalones pegada a la pared (tallada donde la roca sobresale, sobre su muro
+  donde se mete, con pretil) hasta un **embarcadero** con su noray. La caja de la obra baja hasta y = 58 (por el camino).
+  Al pie de la escalinata, la **explanada** (respuesta 39): un llano enlosado de 21 x 13 con pretil, bancos, una cruz de
+  piedra y en medio **la fuente** (30-11-2026: "una estatua que echa agua al pilon", 3 x 3): un pilon de 3 x 3 hundido en el
+  enlosado (el agua a ras del suelo, de un bloque de hondo) con su borde y un bordillo de losas (5 x 5) y en medio, sobre un
+  pedestal, la estatua tallada de una figura con un cantaro de bronce del que cae el chorro (`estatua_aguadora`: el chorro
+  va tallado con la **ranura 9** de la familia, `chorro_agua`, la textura animada del agua que corre de `agua.chorro`; en la
+  lejania esa ranura cuenta como piedra labrada: `FAMILIAS[...]["lejos"]`); al norte, dos escalones al camino de la
+  puerta. **Sin farolas** (30-11-2026: las luces, solo en el puente).
+- **El puente** (`puente.py`, obra `puente_carcava`, la hace `catedral.py` despues de la catedral con la **misma
+  familia** de tallas: los dos pisos de arcos son las mismas piezas —por eso el musgo de sus lienzos lleva la misma
+  semilla—): del islote a los Prados por el eje (x = -8250, de z 8096 a 7685) a la altura de la puerta de la muralla (se
+  pisa a 128). Un acueducto de 22 vanos de 18 (pilas de 4, arcos apuntados de 14 de luz: `arco_vano`, con dos roscas, las
+  dovelas con sus juntas, el trasdos y el guardapolvo; las jambas, `solo_jamba`, se repiten hacia abajo) en tres pisos: el
+  1 (11 de ancho) con tajamares a los dos lados en las pilas que estan en el agua (`tajamar`: cuerpo y sombrerete; por
+  debajo del agua, bloques enteros: una talla en el agua dejaria un hueco sin agua), el 2 (9) y la galeria de arquillos
+  de 4 cada 6 (7); entre piso y piso, el retallo con su moldura (`retallo`, tres musgos). Encima el tablero de 7 con la
+  cornisa y el parapeto calado de la catedral (roto en tres sitios), las luces (30-11-2026, sin farolas: cada dos vanos
+  un **brasero de hierro sobre un pedestal** de piedra labrada a un lado y, un vano despues, una **hornacina con velas** en
+  el pretil del otro —un templete pequeno con el hueco a la altura del pecho y la cabeza apuntada, el arco de piedra
+  labrada, que sale un bloque por fuera sobre una mensula—; y hornacinas con velas en los muros de los pasos de la torre y
+  de la puerta) y en medio la **torre de
+  puerta** (11 x 12 sobre la pila 9, en el sitio de dos arquillos: mensulas, la portada de la catedral a cada lado, el
+  rastrillo levantado, dos pisos con saeteras, una escala, matacanes, almenas y braseros) con los **restos de una
+  batalla** alrededor (barricadas quemadas, armas clavadas, escudos, yelmos, huesos, sangre y trozos del parapeto). En
+  tierra, la **puerta de los Prados** (dos torres y el adarve, la misma portada al sur y al norte) y, desde su portada del
+  norte, **una escalera de piedra ancha con rellanos** que baja a los Prados (30-11-2026, el formulario; antes un terraplen
+  de tierra con rampas: "muchas rampas"): 9 de ancho, tramos de seis escalones de piedra de Carcava y rellanos de tres (el
+  de arriba y el de abajo, de cuatro), maciza desde el suelo, con un pretil de un bloque a cada lado (albardilla en talud en
+  los tramos y de losas en los rellanos), un zocalo de piedra labrada y, en cada rellano, dos braseros sobre pedestales y
+  por fuera dos contrafuertes rematados en talud (`escalera`, 38 filas de 127 a 106). Alrededor, hierba y flores en el
+  suelo natural (`plantas`). El estribo de la isla, macizo desde la roca. Lo que queda por debajo del
+  terreno o en el agua se deja (`enterrar`). Las alturas del terreno, de `puente_fondo.txt` (como `islas.txt`, de una
+  prueba de `Terreno`: el suelo de cada columna, tambien bajo el agua, y una "a" si hay agua encima).
+- **Las olas** (`client/mapa/Olas`): en toda la costa, donde el mar toca tierra o piedra mas alta, rompe una ola cada
+  pocos segundos (cada trozo con su fase): el borbollon de espuma (`rompiente`, particula nueva de `aire.py`), gotas,
+  bruma contra los farallones y anillos en el agua.
+- **Las piezas**: ~2.300 en la familia (la catedral ~1.740, el puente ~550); cada una ~80 caras en el juego.
+- Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
+  las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
+  terreno alrededor del puente).
+- Pruebas: el plan `prision` (`gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA -f plan=prision`, unos 20
+  minutos; tambien va en el completo): capturas `cliente_prision<NN>_<sitio>` con Luz Áurea y la linea de lo que hay en unos
+  sitios de la obra (para ver que el generador la ha puesto).
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
@@ -760,6 +864,17 @@ minimo). Siempre, el **tope de 512 chunks** de la lejania (en cada arranque). Y 
 cienaga (parte 10b): el tinte de la lamina del suelo encharcado se registra como `ColorResolver`
 (`RegisterColorHandlersEvent.ColorResolvers`, en `ClienteBloques`): sin eso, las particulas del suelo al correr cerraban el
 juego (`blocktintcache is null`). La prueba del cliente crea una al empezar ("Particula del suelo encharcado: ok").
+
+## Saeta (parte 10d, 30-11-2026): el motor de dibujo del mod
+
+El usuario pidio "un Embeddium propio" con otro nombre y su logo. **Saeta** es Embeddium 0.3.31 (1.20.1, Forge; commit
+`dee0ebd` de embeddedt/embeddium) cambiado, en `saeta/`. Es **LGPL-3.0**: el codigo sigue publico y **cada cambio se apunta**
+en `saeta/LEEME.md`. **Por dentro sigue siendo `embeddium`** (el id y los paquetes: Velo, Distant Horizons y los demas lo
+reconocen). Se compila en la CI con su gradle (8.10, Java 17; se guarda en cache por el hash de `saeta/`) y va dentro del jar
+en lugar de Embeddium (`ci/dentro/mods.json`, `local`, con Embeddium de Modrinth de respaldo si no compila); el jar es
+`saeta-mc1.20.1-0.3.31-saeta.N.jar` (`saeta_version` en `saeta/gradle.properties`). El logo (un escudo de piedra con una
+saeta de oro) lo dibuja `python3 tools/saeta/logo.py`. Los chunks de vista que van bien con cada ordenador los pone Dark
+Craft al arrancar (`arranque/Ajustes`, parte 10b).
 
 ## Compilar, probar y publicar
 

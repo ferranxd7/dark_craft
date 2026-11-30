@@ -119,6 +119,11 @@
     "darkcraft:suelo_ajedrez_losa",
     "darkcraft:tejado_cobre_losa",
     "darkcraft:tejado_paja_losa",
-    "darkcraft:tejado_oro_losa"
+    "darkcraft:tejado_oro_losa",
+    "darkcraft:carcava_losa",
+    "darkcraft:carcava_lisa_losa",
+    "darkcraft:carcava_musgosa_losa",
+    "darkcraft:carcava_sucia_losa",
+    "darkcraft:carcava_musgo_losa"
   ]
 }
