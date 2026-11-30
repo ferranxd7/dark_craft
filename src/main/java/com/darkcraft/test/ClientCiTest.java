@@ -620,6 +620,7 @@ public final class ClientCiTest {
             new VistaP("puerta", -8243, 133, 8082, -8250, 137, 8104, 6000, false),
             new VistaP("muralla", -8140, 152, 8150, -8240, 138, 8108, 6000, false),
             new VistaP("isla_alto", -8310, 260, 7990, -8250, 160, 8250, 6000, false),
+            new VistaP("olas", -8275, 69, 8062, -8248, 74, 8092, 6000, false),
             new VistaP("tres_cuartos_lluvia", -8315, 185, 8160, -8250, 195, 8240, 6000, true),
     };
 
@@ -675,7 +676,8 @@ public final class ClientCiTest {
                 }));
             }
             atTicks(t + 700, "captura: Prision, " + v.nombre(), m -> {
-                log("  prision: " + (Lejania.hayOculus() ? Lejania.resumenOculus() + "; " : "") + "fps " + fps + "; " + memoria(m));
+                log("  prision: " + (Lejania.hayOculus() ? Lejania.resumenOculus() + "; " : "") + "fps " + fps + "; " + memoria(m)
+                        + "; olas rotas " + com.darkcraft.client.mapa.Olas.rotas());
                 shot(m, String.format(java.util.Locale.ROOT, "cliente_prision%02d_%s", n, v.nombre()));
             });
             t += 710;
