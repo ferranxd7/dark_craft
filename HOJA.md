@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **30-11-2026, 17:20**.
+Última actualización: **30-11-2026, 17:45**.
 
 ---
 
@@ -66,7 +66,8 @@ Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado).
 - 🔧 La fuente de la explanada: un pilón grande (3 x 3) con una estatua que echa agua.
 
 **Motor de dibujo propio**
-- ⬜ Embeddium propio del mod, con otro nombre y su logo, que también ponga solo los chunks de vista que van bien.
+- 🔧 Embeddium propio del mod, con otro nombre y su logo, que también ponga solo los chunks de vista que van bien.
+  Se llama **Saeta** (logo: un escudo de piedra con una saeta de oro); probándose en la build 51.
 
 ---
 
