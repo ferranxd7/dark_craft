@@ -613,6 +613,9 @@ public final class ClientCiTest {
             new VistaP("portada", -8250, 175, 8196, -8250, 196, 8215, 6000, false),
             new VistaP("estatua", -8248, 170.5, 8186, -8253, 170.5, 8190, 6000, false),
             new VistaP("nave_dentro", -8250, 176, 8219, -8250, 188, 8290, 6000, false),
+            new VistaP("coro", -8250, 177, 8287, -8250, 175, 8307, 6000, false),
+            new VistaP("cripta", -8250, 165.5, 8221.5, -8250, 165, 8262, 6000, false),
+            new VistaP("celda", -8256.5, 165.6, 8227, -8247, 165.2, 8227, 6000, false),
             new VistaP("detras", -8175, 205, 8385, -8250, 195, 8290, 6000, false),
             new VistaP("tres_cuartos_lluvia", -8315, 185, 8160, -8250, 195, 8240, 6000, true),
     };

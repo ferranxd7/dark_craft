@@ -1,10 +1,5 @@
 package com.darkcraft.bloques;
 
-import com.darkcraft.DarkCraftMod;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
-
 import java.io.DataInputStream;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -16,7 +11,8 @@ import java.util.zip.GZIPInputStream;
  * ({@code talla_carcava}...) tiene sus piezas en {@code darkcraft/tallas/<familia>.bin} (las escribe
  * {@code tools/estructuras/talla.py}): "DCT1", cuantas piezas y cada una como tramos (largo en 2 bytes y material en 1) de
  * sus 4096 voxeles (indice = (x * 16 + y) * 16 + z; 0 vacio, 1.. la ranura de textura). Lo leen el servidor (la forma de
- * cada pieza) y el cliente (su modelo, {@code client/bloques/ModeloTalla}).
+ * cada pieza, {@link Talla}), el cliente (su modelo, {@code client/bloques/ModeloTalla}) y la lejania (de que esta hecha
+ * cada pieza: {@code mapa/Lejanos}). Sin nada del juego (se prueba fuera de el).
  */
 public final class Voxeles {
     private Voxeles() {}
@@ -32,7 +28,7 @@ public final class Voxeles {
         String ruta = "/darkcraft/tallas/" + familia + ".bin";
         try (InputStream in = Voxeles.class.getResourceAsStream(ruta)) {
             if (in == null) {
-                DarkCraftMod.LOGGER.warn("[tallas] no esta {}", ruta);
+                System.err.println("[tallas] no esta " + ruta);
                 return new byte[0][];
             }
             DataInputStream d = new DataInputStream(new GZIPInputStream(in, 1 << 16));
@@ -54,7 +50,7 @@ public final class Voxeles {
             }
             return out;
         } catch (Exception e) {
-            DarkCraftMod.LOGGER.error("[tallas] no se puede leer {}", ruta, e);
+            System.err.println("[tallas] no se puede leer " + ruta + ": " + e);
             return new byte[0][];
         }
     }
@@ -64,56 +60,40 @@ public final class Voxeles {
         return v[(x * 16 + y) * 16 + z] & 0xFF;
     }
 
-    /**
-     * La forma de una pieza: los voxeles llenos juntados en cajas (a lo largo de z, luego de x y luego de y), a la mitad de
-     * resolucion (cajas de 2 voxeles: basta para chocar y apuntar, y son muchas menos).
-     */
-    public static VoxelShape forma(byte[] v) {
-        final int n = 8;
-        boolean[] lleno = new boolean[n * n * n];
-        for (int x = 0; x < n; x++)
-            for (int y = 0; y < n; y++)
-                for (int z = 0; z < n; z++) {
-                    int c = 0;
-                    for (int dx = 0; dx < 2; dx++)
-                        for (int dy = 0; dy < 2; dy++)
-                            for (int dz = 0; dz < 2; dz++) if (en(v, 2 * x + dx, 2 * y + dy, 2 * z + dz) != 0) c++;
-                    lleno[(x * n + y) * n + z] = c >= 4;
+    /** El material que mas hay en una pieza y si esta llena al menos en {@code parte} (de 0 a 1); 0 si no llega. */
+    public static int mayoria(byte[] v, double parte) {
+        int[] c = new int[256];
+        int llenos = 0;
+        for (byte b : v) {
+            int m = b & 0xFF;
+            if (m != 0) {
+                c[m]++;
+                llenos++;
+            }
+        }
+        if (llenos < parte * 4096) return 0;
+        int mejor = 0;
+        for (int m = 1; m < 256; m++) if (c[m] > c[mejor]) mejor = m;
+        return mejor;
+    }
+
+    private static final Map<String, String[]> RANURAS = new HashMap<>();
+
+    /** El bloque entero de cada ranura de textura de una familia ({@code darkcraft/tallas/<familia>.ranuras}: "1 carcava_lisa"
+     *  en cada linea): para la lejania. */
+    public static synchronized String[] ranuras(String familia) {
+        return RANURAS.computeIfAbsent(familia, f -> {
+            String[] out = new String[256];
+            try (InputStream in = Voxeles.class.getResourceAsStream("/darkcraft/tallas/" + f + ".ranuras")) {
+                if (in == null) return out;
+                for (String linea : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
+                    String[] p = linea.trim().split("\\s+");
+                    if (p.length == 2) out[Integer.parseInt(p[0])] = p[1];
                 }
-        boolean[] usado = new boolean[n * n * n];
-        VoxelShape forma = Shapes.empty();
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-                for (int z = 0; z < n; z++) {
-                    int i = (x * n + y) * n + z;
-                    if (!lleno[i] || usado[i]) continue;
-                    int z1 = z;
-                    while (z1 + 1 < n && lleno[(x * n + y) * n + z1 + 1] && !usado[(x * n + y) * n + z1 + 1]) z1++;
-                    int x1 = x;
-                    seguir:
-                    while (x1 + 1 < n) {
-                        for (int zz = z; zz <= z1; zz++) {
-                            int j = ((x1 + 1) * n + y) * n + zz;
-                            if (!lleno[j] || usado[j]) break seguir;
-                        }
-                        x1++;
-                    }
-                    int y1 = y;
-                    subir:
-                    while (y1 + 1 < n) {
-                        for (int xx = x; xx <= x1; xx++)
-                            for (int zz = z; zz <= z1; zz++) {
-                                int j = (xx * n + y1 + 1) * n + zz;
-                                if (!lleno[j] || usado[j]) break subir;
-                            }
-                        y1++;
-                    }
-                    for (int xx = x; xx <= x1; xx++)
-                        for (int yy = y; yy <= y1; yy++)
-                            for (int zz = z; zz <= z1; zz++) usado[(xx * n + yy) * n + zz] = true;
-                    forma = Shapes.joinUnoptimized(forma, Shapes.box(x / 8.0, y / 8.0, z / 8.0, (x1 + 1) / 8.0, (y1 + 1) / 8.0,
-                            (z1 + 1) / 8.0), BooleanOp.OR);
-                }
-        return forma.optimize();
+            } catch (Exception e) {
+                System.err.println("[tallas] no se pueden leer las ranuras de " + f + ": " + e);
+            }
+            return out;
+        });
     }
 }

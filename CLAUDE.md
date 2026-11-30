@@ -643,9 +643,10 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   una laguna que busca `ClientCiTest.laguna` cerca de (7380, 6780): de cerca, desde arriba, con lluvia, al amanecer, de
   noche y con el shader; y Hondaraiz y Vael por dentro). `ProbarTerreno region <id> <paso>` dice lo que hay arriba en una region (agua, encharcado, materiales).
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
-  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas}.java
-  tools/mapa/java/ProbarTerreno.java` y `java -cp /tmp/pt ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta|region ...`
-  (desde la raiz);
+  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos}.java
+  src/main/java/com/darkcraft/bloques/Voxeles.java tools/mapa/java/ProbarTerreno.java` y `java -cp
+  /tmp/pt:src/main/resources ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta|region ...` (desde la raiz; con
+  los recursos en el classpath para las obras);
   las alturas se ven en perspectiva con `python3 tools/mapa/vista_juego.py`.
 - Pruebas: servidor, `Mapa 9a: ...` (el generador, la aparicion, el borde, lo que tarda un chunk de cada region, que no
   haya ningun bloque de Minecraft salvo aire, agua y lava, lo de arriba de cada sitio comparado con el generador) y los
@@ -684,9 +685,13 @@ publica hasta que el usuario apruebe las vistas** (respuesta 27: "primero las vi
 - **Verlas sin el juego**: `tools/estructuras/vista.py` + `vista.c` (un dibujante en C: z-buffer, texturas, sombras del sol
   con un mapa de sombras, oclusion de pantalla, niebla; `gcc -O2`, lo compila solo en `/tmp/vista_dc`): `Vista(obra,
   {familia: Familia}).dibujar(png, cam=, mira=)`; `catedral.py --vistas carpeta` saca cinco. Unos 10 s por vista.
-- **En el juego**: `mapa/Estructuras` lee las obras (`NOMBRES`) y las pone en `GeneradorContinente.llenar` encima del
-  terreno y del arbol aureo (directo en las secciones; si toca el chunk, las alturas otra vez); `Vegetacion.decorar` no pone
-  nada en los chunks de las obras ni alrededor. **Falta**: la lejania (DH) de las obras, en `Lejanos`.
+- **En el juego**: `mapa/ObrasDatos` lee las obras (`NOMBRES`; sin nada del juego) y `mapa/Estructuras` las pone en
+  `GeneradorContinente.llenar` encima del terreno y del arbol aureo (directo en las secciones; si toca el chunk, las alturas
+  otra vez); `Vegetacion.decorar` no pone nada en los chunks de las obras ni alrededor. **En la lejania** (DH): `Lejanos.obras`
+  pone cada columna de la obra encima del terreno; lo de cada estado de la paleta sale de `Lejanos.lejano` (las tallas, el
+  bloque entero de lo que mas hay en la pieza si esta medio llena —`Voxeles.mayoria` y `<familia>.ranuras`, que escribe
+  `talla.py`—; escaleras, losas, muros... su material; plantas, luces, rejas y lo pequeno, aire). `Voxeles` no tiene nada del
+  juego (la forma de cada pieza esta en `Talla`).
 - **La Prision de Carcava** (`catedral.py`): en el islote de la prision (-8250, 8250), una loma natural de 24 sobre la isla
   (con rampas de hierba y peñascos) y encima la catedral (unos 100 de largo, 59 de ancho en el crucero): la fachada al norte
   con la portada central y dos de los lados (arquivoltas y gablete), una galeria de cinco estatuas, el roseton de 11 sin
@@ -695,7 +700,11 @@ publica hasta que el usuario apruebe las vistas** (respuesta 27: "primero las vi
   cornisas con parapeto calado y tejados de pizarra de 2:1; el crucero con sus testeros y la torre del campanario de 17 x 17
   (hueca, una linterna) con pinaculos hasta ~70; el coro de tres tramos y el testero con tres ventanas altas. La escalinata
   de 3 de ancho baja por el norte siguiendo la ladera (tramos de 3 escalones y descansillos, con estatuas talladas a los
-  dos lados de cada uno). Hiedra (mas en el lado del norte), cipreses en la isla y hierba seca.
+  dos lados de cada uno). Hiedra (mas en el lado del norte), cipreses en la isla y hierba seca. Dentro: bovedas de canon
+  apuntado con arcos fajones y baquetones en los pilares, el altar mayor en su tarima, bancos, la alfombra raida, antorchas,
+  braseros, aranas colgadas, las capillas de los brazos del crucero y lo de una prision (jaulas colgadas, cadenas, huesos);
+  debajo de la nave, **la cripta, que es la prision**: una galeria abovedada con ocho celdas de rejas (jergon, cadenas,
+  huesos), una capilla al fondo y una escalera que sube a la nave lateral del oeste.
 - Pruebas: el plan `prision` (`gh workflow run build.yml -R ferranxd7/dark_craft --ref catedral -f plan=prision`, unos 20
   minutos; tambien va en el completo): capturas `cliente_prision<NN>_<sitio>` con Luz Áurea y la linea de lo que hay en unos
   sitios de la obra (para ver que el generador la ha puesto).

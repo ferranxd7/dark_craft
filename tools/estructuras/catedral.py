@@ -173,6 +173,8 @@ class Catedral:
         self.remates()
         self.tejados()
         self.bovedas()
+        self.cripta()
+        self.mobiliario()
         self.escalinata()
         n = self.m.volcar()
         self.hiedra()
@@ -599,6 +601,10 @@ class Catedral:
                 y = F
                 if o.get(x, y, z) != 1:      # tiene que ser aire junto al muro
                     continue
+                # (solo por fuera)
+                ddx, ddz = x - EJE, z - ZF
+                if (abs(ddx) <= MURO_X[1] and 0 <= ddz <= CABECERA[1]) or (abs(ddx) <= BRAZO and CRUCERO[0] - 2 <= ddz <= CRUCERO[1] + 2):
+                    continue
                 for cara, (dx, dz) in caras.items():
                     if not o.que(x + dx, y, z + dz).split("[")[0] in piedras:
                         continue
@@ -712,6 +718,165 @@ class Catedral:
                 continue
             self.libre(-NAVE_X, 0, z, bq, "east")
             self.libre(NAVE_X, 0, z, bq, "west")
+
+    def b(self, dx, dy, dz, bloque, **props):
+        """Un bloque en medidas de la catedral."""
+        self.m.bloque(X(dx), Y(dy), Z(dz), bloque, **props)
+
+    def mobiliario(self):
+        """Lo de dentro de la iglesia: el altar mayor en su tarima, la alfombra raida del pasillo, bancos (algunos que
+        faltan), antorchas en los pilares, braseros en el crucero, aranas colgadas de cadenas, las capillas de los brazos del
+        crucero y lo de una prision: jaulas colgadas, cadenas, huesos, calaveras y telaranas."""
+        rng = np.random.default_rng(55)
+        # la tarima del altar mayor (dos escalones) y el altar, con candelabros y velas
+        z_alt = CORO[1] - 1
+        for dz in range(CORO[1] - 6, CORO[1] + 1):
+            for dx in range(-NAVE_X, NAVE_X + 1):
+                if dz == CORO[1] - 6:
+                    self.b(dx, 0, dz, "carcava_lisa_escalera", facing="south", half="bottom", shape="straight", waterlogged="false")
+                else:
+                    self.b(dx, 0, dz, "carcava_lisa")
+        self.b(0, 1, z_alt, "altar_piedra", facing="north")
+        for dx in (-2, 2):
+            self.b(dx, 1, z_alt, "candelabro", facing="north")
+        for dx in (-5, 5):
+            self.b(dx, 1, z_alt - 1, "brasero")
+        # la alfombra del pasillo
+        for dz in range(NAVE[0], CORO[1] - 6):
+            if CRUCERO[0] <= dz <= CRUCERO[1] and rng.random() < 0.15:
+                continue
+            if rng.random() < 0.93:
+                self.b(0, 0, dz, "alfombra_raida")
+        # bancos a los dos lados del pasillo (mirando al altar), algunos que faltan
+        for dz in range(NAVE[0] + 5, NAVE[1] - 3, 2):
+            for dx in list(range(-NAVE_X + 1, -1)) + list(range(2, NAVE_X)):
+                if rng.random() < 0.82:
+                    self.b(dx, 0, dz, "banco_roble", facing="south")
+        # antorchas en los pilares (por la cara de la nave), en el bloque de al lado del baqueton
+        for (a, b_), tramos in ((NAVE, NAVE_TRAMOS), (CORO, CORO_TRAMOS)):
+            for t in range(1, tramos):
+                z = a + TRAMO * t
+                self.b(-NAVE_X, 5, z, "antorcha_pared", facing="east")
+                self.b(NAVE_X, 5, z, "antorcha_pared", facing="west")
+                # y por la cara de las naves laterales
+                self.b(-LATERAL[1], 4, z, "antorcha_pared", facing="east")
+                self.b(LATERAL[1], 4, z, "antorcha_pared", facing="west")
+        # braseros en las esquinas del crucero y una arana grande colgada de la torre
+        for dx in (-5, 5):
+            for dz in (CRUCERO[0] + 1, CRUCERO[1] - 1):
+                self.b(dx, 0, dz, "brasero")
+        zc = (CRUCERO[0] + CRUCERO[1]) // 2
+        for dy in range(18, H_TORRE - 14):
+            self.b(0, dy, zc, "cadena_hierro", axis="y")
+        self.b(0, 17, zc, "arana")
+        # aranas en la nave, colgadas de la clave de la boveda
+        for dz in (NAVE[0] + 17, NAVE[0] + 38, CORO[0] + 10):
+            for dy in range(20, H_NAVE + 9):
+                self.b(0, dy, dz, "cadena_hierro", axis="y")
+            self.b(0, 19, dz, "arana")
+        # las capillas de los brazos del crucero: un altar con velas contra el testero, un tapiz encima
+        for s_, mira in ((-1, "east"), (1, "west")):
+            x = s_ * (BRAZO - 2)
+            self.b(x, 0, zc, "altar_piedra", facing=mira)
+            for dz in (-2, 2):
+                self.b(x, 0, zc + dz, "vela_blanca", velas="3")
+            self.b(x, 4, zc, "tapiz_rojo" if s_ < 0 else "tapiz_negro", facing=mira)
+            for dz in (-4, 4):
+                self.b(x, 0, zc + dz, "candelabro", facing=mira)
+        # la prision: jaulas colgadas en las naves laterales, cadenas, huesos, calaveras, telaranas
+        for s_ in (-1, 1):
+            for dz in (NAVE[0] + 10, NAVE[0] + 31, CORO[0] + 4):
+                x = s_ * 12
+                for dy in range(8, H_LATERAL):
+                    self.b(x, dy, dz, "cadena_hierro", axis="y")
+                self.b(x, 7, dz, "jaula")
+            for dz in range(NAVE[0] + 2, CORO[1], 9):
+                x = s_ * LATERAL[1]
+                if rng.random() < 0.6:
+                    self.b(x, 0, dz + 2, "monton_huesos")
+                if rng.random() < 0.5:
+                    self.b(x, 0, dz + 4, "calavera", facing="east" if s_ > 0 else "west")
+        for dz in range(NAVE[0], CORO[1], 5):
+            for s_ in (-1, 1):
+                if rng.random() < 0.4:
+                    self.b(s_ * LATERAL[1], H_LATERAL - 1, dz, "telarana")
+                if rng.random() < 0.3:
+                    self.b(s_ * NAVE_X, 0, dz, "telarana")
+
+    def cripta(self):
+        """La cripta, que es la prision: debajo de la nave, una galeria de 5 de ancho con su boveda, ocho celdas (cuatro a cada
+        lado, con rejas y una puerta de reja), una capilla pequena al fondo y la escalera que sube a la nave lateral del
+        oeste. Antorchas entre las celdas y braseros."""
+        y0 = -10                       # el suelo de la cripta (lo que se pisa, y0 + 1)
+        za, zb = NAVE[0] + 6, NAVE[0] + 44
+        # el hueco: de -8 a 8 y de za a zb, de y0 + 1 a -3; el suelo
+        self.lleno(-9, y0 - 2, za - 1, 9, -2, zb + 1, "carcava")
+        self.aire(-8, y0 + 1, za, 8, -3, zb)
+        self.lleno(-8, y0, za, 8, y0, zb, "enlosado")
+        # la galeria: boveda de canon apuntado de 5 (de -3 a -2... encima de la galeria y de las celdas, techo de sillares)
+        bv = self.corte("boveda_cripta", lambda: E.boveda(5, 3))
+        for z in range(za, zb + 1):
+            self.libre(-2, -6, z, bv)
+        # las celdas: cuatro a cada lado, de 4 de ancho y 5 de fondo, con muros de 1 entre ellas
+        celdas = [(za + 1 + 5 * k, za + 4 + 5 * k) for k in range(4)]
+        for s_ in (-1, 1):
+            for (c0, c1) in celdas:
+                # los muros entre celdas
+                self.muro(s_ * 3, y0 + 1, c0 - 1, s_ * 8, -3, c0 - 1)
+                self.muro(s_ * 3, y0 + 1, c1 + 1, s_ * 8, -3, c1 + 1)
+                # el frente: rejas y la puerta en medio
+                x = s_ * 3
+                for dz in range(c0, c1 + 1):
+                    for dy in range(y0 + 1, -3):
+                        self.b(x, dy, dz, "barrotes", north="true" if dz > c0 else "false", south="true" if dz < c1 else "false",
+                               east="false", west="false", waterlogged="false")
+                dz_p = c0 + 1
+                mira = "east" if s_ < 0 else "west"
+                self.b(x, y0 + 1, dz_p, "puerta_reja", facing=mira, half="lower", hinge="left", open="false")
+                self.b(x, y0 + 2, dz_p, "puerta_reja", facing=mira, half="upper", hinge="left", open="false")
+                # lo de dentro: un jergon, cadenas en el muro del fondo, huesos o una calavera
+                xf = s_ * 7
+                self.b(xf, y0 + 1, c0, "jergon", facing="north")
+                self.b(s_ * 8, y0 + 3, c0 + 2, "cadena_hierro", axis="y")
+                self.b(s_ * 8, y0 + 2, c0 + 2, "cadena_hierro", axis="y")
+                self.b(s_ * 6, y0 + 1, c1, "monton_huesos" if (c0 + s_) % 2 else "calavera", **({} if (c0 + s_) % 2 else {"facing": "north"}))
+                # una antorcha en el muro entre celdas, mirando a la galeria
+                self.b(s_ * 2, y0 + 3, c0 - 1, "antorcha_pared", facing="east" if s_ < 0 else "west") if False else None
+            # antorchas en la galeria: en los muros de entre celdas, por la cara de la galeria (x = +-3 es la reja: en los
+            # pilares de entre celdas, que salen a la galeria)
+            for (c0, c1) in celdas:
+                self.b(s_ * 3, y0 + 1, c0 - 1, "carcava")
+                self.b(s_ * 3, y0 + 2, c0 - 1, "carcava")
+                self.b(s_ * 2, y0 + 3, c0 - 1, "antorcha_pared", facing="east" if s_ < 0 else "west")
+        # la capilla del fondo: altar, velas, bancos
+        zc0 = celdas[-1][1] + 2
+        self.aire(-6, y0 + 1, zc0, 6, -3, zb)
+        self.b(0, y0 + 1, zb, "altar_piedra", facing="north")
+        for dx in (-2, 2):
+            self.b(dx, y0 + 1, zb, "vela_roja", velas="4")
+            self.b(dx * 2, y0 + 1, zb - 1, "brasero")
+        for dz in range(zc0 + 1, zb - 2, 2):
+            for dx in (-3, -2, 2, 3):
+                self.b(dx, y0 + 1, dz, "banco_negra", facing="south")
+        self.b(0, y0 + 3, zb, "cruz_piedra", facing="north") if False else None
+        # la escalera: un pasillo al norte de las celdas y, al oeste, una escalera recta de 2 de ancho que sube hasta el
+        # suelo de la nave lateral del oeste (sale por un hueco del enlosado)
+        dz = za - 3
+        self.aire(-3, y0 + 1, dz, 2, -3, dz + 1)
+        self.aire(-2, y0 + 1, dz, 2, -3, za - 1)
+        self.lleno(-3, y0, dz, 2, y0, za - 1, "enlosado")
+        for k in range(9):
+            xx, y = -4 - k, y0 + 1 + k
+            for z in (dz, dz + 1):
+                self.b(xx, y, z, "carcava_escalera", facing="west", half="bottom", shape="straight", waterlogged="false")
+                self.b(xx, y - 1, z, "carcava")
+                for dy in range(1, 4):
+                    self.b(xx, y + dy, z, "minecraft:air")
+        # el pretil alrededor del hueco de arriba (en la nave lateral) y una antorcha
+        for xx in range(-12, -8):
+            self.b(xx, 0, dz - 1, "carcava_muro", east="low" if xx < -9 else "none", west="low" if xx > -12 else "none",
+                   north="none", south="none", up="true", waterlogged="false")
+        self.b(-13, y0 + 3, dz, "antorcha_pared", facing="east")
 
     # ------------------------------------------------------------------------------------------- la escalinata
     def escalinata(self):

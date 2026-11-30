@@ -68,6 +68,10 @@ class Familia:
         ruta = os.path.join(SALIDA, self.id + ".bin")
         with open(ruta, "wb") as fh:
             fh.write(gzip.compress(b"".join(partes), 9))
+        # el bloque entero de cada ranura (para la lejania: de que esta hecha cada pieza)
+        with open(os.path.join(SALIDA, self.id + ".ranuras"), "w") as fh:
+            for k, t in sorted(self.f["texturas"].items()):
+                fh.write(f"{k} {t}\n")
         return ruta
 
 
