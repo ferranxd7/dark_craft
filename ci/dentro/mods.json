@@ -1,5 +1,5 @@
 {
-  "_": "Lo que va dentro del jar de Dark Craft (parte 6) y el shader que baja el instalador. Version fijada: si no esta en Modrinth se usa la mas nueva con el mismo principio (y se avisa). Velo (parte 9l) no se baja: se compila de velo/ (\"local\": la carpeta de su jar).",
+  "_": "Lo que va dentro del jar de Dark Craft (parte 6) y el shader que baja el instalador. Version fijada: si no esta en Modrinth se usa la mas nueva con el mismo principio (y se avisa). Velo (parte 9l) y Saeta (parte 10d) no se bajan: se compilan de velo/ y de saeta/ (\"local\": la carpeta de su jar).",
   "mods": [
     {
       "proyecto": "distanthorizons",
@@ -28,15 +28,19 @@
       }
     },
     {
-      "proyecto": "embeddium",
-      "version": "0.3.31+mc1.20.1",
-      "prefijo": "0.3.",
+      "proyecto": "saeta",
+      "local": "saeta/build/libs",
       "modid": "embeddium",
-      "nombre": "Embeddium",
-      "autores": "embeddedt (a partir de Rubidium y de Sodium, de CaffeineMC / JellySquid)",
+      "nombre": "Saeta",
+      "autores": "Dark Craft, a partir de Embeddium (embeddedt), de Rubidium y de Sodium (CaffeineMC / JellySquid)",
       "licencia": "LGPL-3.0-only",
-      "fuente": "https://github.com/embeddedt/embeddium (rama 20.1/forge)",
-      "pagina": "https://modrinth.com/mod/embeddium"
+      "fuente": "https://github.com/ferranxd7/dark_craft (carpeta saeta/: el codigo entero, con lo cambiado en saeta/LEEME.md)",
+      "pagina": "https://github.com/ferranxd7/dark_craft",
+      "respaldo": {
+        "proyecto": "embeddium",
+        "version": "0.3.31+mc1.20.1",
+        "prefijo": "0.3."
+      }
     }
   ],
   "shader": {

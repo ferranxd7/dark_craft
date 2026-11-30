@@ -52,7 +52,22 @@ jobs:
           cd velo && chmod +x gradlew && ./gradlew build --no-daemon --stacktrace 2>&1 | tee ../out/velo_build.log
           ls -la build/libs
 
-      - name: Distant Horizons, Velo y Embeddium dentro del jar (y los shaders)
+      - uses: actions/cache@v4
+        id: cache-saeta
+        with:
+          path: saeta/build/libs
+          key: saeta-${{ hashFiles('saeta/**') }}
+
+      - name: Saeta, el motor de dibujo de Dark Craft (Embeddium cambiado; se compila solo si cambia saeta/)
+        if: steps.cache-saeta.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p out
+          cd saeta && chmod +x gradlew && ./gradlew build --no-daemon --stacktrace 2>&1 | tee ../out/saeta_build.log
+          ls -la build/libs
+
+      - name: Distant Horizons, Velo y Saeta dentro del jar (y los shaders)
         run: |
           set -o pipefail
           mkdir -p out

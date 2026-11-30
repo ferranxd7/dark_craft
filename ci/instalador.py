@@ -45,7 +45,7 @@ for m in mods:
     lineas.append(f"echo [{n}/{total}] {nombre}")
     lineas.append(PS.format(url=m["downloads"][0], dest="%MODS%\\" + nombre))
 n += 1
-lineas.append(f"echo [{n}/{total}] darkcraft-0.1.0.jar (lleva dentro Distant Horizons, Oculus y Embeddium)")
+lineas.append(f"echo [{n}/{total}] darkcraft-0.1.0.jar (lleva dentro Distant Horizons, Velo y Saeta)")
 lineas.append(PS.format(url=DARKCRAFT, dest="%MODS%\\darkcraft-0.1.0.jar"))
 if shader:
     n += 1
