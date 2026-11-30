@@ -323,5 +323,28 @@ se cortan, precipicios** como el de la nieve pero de decoracion; **quitar los ar
 Caelid**, con rocas, **montones de piedras con detalle pixel a pixel**, y **aguas de sangre con pantanos de sangre**. En la zona
 dorada, **arboles aureos pequenos en 3D** alrededor del grande y unos cuantos por el mapa, **como los de Elden Ring, con su
 toque de transparencia**. **Todos los arboles del mapa, unos 3 bloques mas altos.** Y **que llueva menos** ("que caiga pero
-menos"). Las respuestas, cuando lleguen.
+menos").
+
+Las respuestas (30-11-2026, 22:28):
+- **La isla y el puente**: 1. **Medio en ruinas** (techos hundidos, muros caidos, brechas). 2. "Mas uniforme" = **todo igual de
+  roto**. 3. Los tejados de la iglesia **hundidos en parte**. 4. La torre del campanario **medio caida**. 5. Por dentro,
+  **escombros y bancos rotos** (el altar y trozos de boveda en pie). 6. La muralla: **tramos caidos y torres rotas**. 7. El
+  puente se pasa en supervivencia por **saltos pequenos** (huecos de 1 o 2), **tablones y vigas** y **escombros que hacen
+  rampa**. 8. **Varios** trozos del puente caidos al mar. 9. Las luces **casi todas apagadas**. 10. Ademas: **la fuente rota y
+  seca**, **la escalera y la puerta de los Prados rotas**, **estatuas caidas** y **mas hiedra y raices**.
+- **Estrellas fugaces**: 11. **Muy de vez en cuando**. 12. **Del color de cada sitio** (doradas en los Prados, azules en la nieve,
+  violetas en Vael). 13. En los Prados (cielo cubierto y siempre por la manana con Luz Aurea): **a traves de las nubes**.
+- **El acantilado de la nieve**: 14. En las **Cumbres de Nevermar**. 15. **Una grieta con dos paredes** frente a frente (el
+  puente la cruzara). 16. **Unos 100** de ancho. 17. **Que no se vea el fondo**.
+- **El desierto**: 18. La arena **dorada**. 19. Dunas **grandes**. 20. Ademas, **huesos gigantes**. 21. Se llamara **Yermo de
+  Arena**. 22. La tormenta de arena **solo a ratos**. 23. **Con su dia y su noche**. 24. La calima, **que se note bien**. 25. La
+  charca, de **unos 80 x 80**. 26. Palmeras **altas e inclinadas** (datileras).
+- **El Paramo Carmesi**: 27. **Muy roto, con canones**. 28. Los arboles, **mezcla** de retorcidos y secos con hojas rojas (como
+  Caelid) y podridos con hongos rojos. 29. **Pocos**. 30. Los montones de piedras tallados, **muchos y variados**. 31. El agua
+  de sangre, **solo en los pantanos** (los rios, normales). 32. **Hacen un poco de dano**. 33. **Un pantano grande**.
+- **Los arboles aureos pequenos**: 34. **De 60 a 80 bloques**. 35. **Unos pocos alrededor del grande y uno en cada region**. 36.
+  **Dan luz de noche**, **hojas de oro que caen** y **raices grandes al pie**.
+- 37. **Todos** los arboles, 3 bloques mas altos (tambien los gigantes). 38. La lluvia: **menos gotas, mas fina** (llueve el
+  mismo rato).
+- 39. **Lo rapido primero** (lluvia, estrellas, arboles mas altos). 40. **Sin vistas: publicado por partes**.
 

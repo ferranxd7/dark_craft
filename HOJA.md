@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **30-11-2026, 22:17**.
+Última actualización: **30-11-2026, 22:29**.
 
 ---
 
@@ -32,36 +32,44 @@ de empezar** con los cambios nuevos.
 
 ## Cambios en marcha (pedidos el 30-11-2026 a las 22:15)
 
-Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado). Antes de empezar, un formulario de 40 preguntas.
+Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado). Formulario de 40 preguntas contestado a las 22:28; se
+publica por partes, sin vistas antes, **empezando por lo rápido** (la lluvia, las estrellas fugaces y los árboles más altos).
 
 **La isla de Cárcava y el puente**
-- ⬜ El puente abandonado, al estilo de Elden Ring: roto, pero que se pueda pasar en supervivencia.
-- ⬜ La isla más uniforme, y la muralla y la iglesia reventadas, con buena atmósfera.
+- ⬜ El puente abandonado, al estilo de Elden Ring: roto, pero que se pueda pasar en supervivencia (saltos pequeños,
+  tablones y vigas y escombros que hacen rampa); varios trozos caídos al mar.
+- ⬜ La isla más uniforme (todo igual de roto): medio en ruinas, los tejados hundidos en parte, la torre medio caída,
+  dentro escombros y bancos rotos, la muralla con tramos caídos y torres rotas, las luces casi todas apagadas, la fuente
+  rota y seca, la escalera y la puerta de los Prados rotas, estatuas caídas y más hiedra y raíces.
 
 **El cielo**
-- ⬜ Estrellas fugaces de vez en cuando en los Prados de Velmora, en la nieve y en la Penumbra de Vael.
+- 🔧 Estrellas fugaces muy de vez en cuando en los Prados de Velmora (a través de las nubes), en la nieve y en la
+  Penumbra de Vael, del color de cada sitio (doradas, azules y violetas).
 
 **La nieve**
-- ⬜ Un acantilado en línea, para hacer más adelante el puente del futuro castillo.
+- ⬜ Un acantilado en línea en las Cumbres de Nevermar, para el puente del futuro castillo: una grieta de unos 100 de
+  ancho con dos paredes frente a frente, sin que se vea el fondo.
 
-**El desierto (Yermo de Ceniza)**
-- ⬜ Un desierto de verdad: sin árboles ni tierra rara ni cactus, con arena detallada y realista.
-- ⬜ El cielo como ahora pero con mucha más luz (sin pasarse) y la calima del calor a lo lejos.
-- ⬜ Una charca como de pantano, no muy grande, con algunas palmeras (un oasis).
+**El desierto (el Yermo de Ceniza, que pasa a llamarse Yermo de Arena)**
+- ⬜ Un desierto de verdad: sin árboles ni tierra rara ni cactus, con arena dorada detallada y realista, dunas grandes y
+  huesos gigantes.
+- ⬜ El cielo como ahora pero con mucha más luz (sin pasarse), con su día y su noche, la calima que se note bien y la
+  tormenta de arena solo a ratos.
+- ⬜ Una charca como de pantano de unos 80 x 80, con palmeras altas e inclinadas (un oasis).
 
 **El Páramo Carmesí**
-- ⬜ El terreno irregular: montañitas, montañas cortadas y precipicios (de decoración).
-- ⬜ Fuera los árboles de ahora: árboles como los de Caelid de Elden Ring, con rocas y montones de piedras tallados de
-  píxel en píxel.
-- ⬜ Aguas de sangre y pantanos de sangre.
+- ⬜ El terreno muy roto, con cañones, montañas cortadas y precipicios (de decoración).
+- ⬜ Fuera los árboles de ahora: pocos árboles como los de Caelid de Elden Ring (retorcidos y secos con hojas rojas y
+  podridos con hongos rojos) y muchos montones de piedras, variados, tallados de píxel en píxel.
+- ⬜ Un pantano grande de sangre, que hace un poco de daño (los ríos, con agua normal).
 
 **Los árboles**
-- ⬜ Árboles áureos pequeños en 3D, como los de Elden Ring y con su toque de transparencia, alrededor del grande y
-  algunos por el mapa.
-- ⬜ Todos los árboles del mapa, unos 3 bloques más altos.
+- ⬜ Árboles áureos pequeños en 3D (de 60 a 80), como los de Elden Ring y con su toque de transparencia: unos pocos
+  alrededor del grande y uno en cada región; dan luz de noche, sueltan hojas de oro y tienen raíces grandes.
+- 🔧 Todos los árboles del mapa, unos 3 bloques más altos (también los gigantes).
 
 **La lluvia**
-- ⬜ Que caiga menos agua cuando llueve, en todo el mapa.
+- 🔧 Que caiga menos agua cuando llueve, en todo el mapa: menos gotas y más finas (llueve el mismo rato).
 
 **Lo siguiente de la fase 3**
 - ⬜ Los Prados de Velmora (sus obras): el formulario corto está mandado.
@@ -200,3 +208,4 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 30-11-2026 | — | Dices que sí a la isla: se publica junto con todo en la versión siguiente. |
 | 30-11-2026 | **build 54** | La Prisión de Cárcava, su isla y el puente (fase 3) junto con todo lo de la build 53; en Luz Áurea, la hiedra. **La última publicada.** |
 | 30-11-2026 | — | Pedidos los cambios de arriba (la isla y el puente abandonados, estrellas fugaces, el acantilado de la nieve, el desierto, el Páramo como Caelid, árboles áureos pequeños, árboles más altos y menos lluvia). Formulario de 40 preguntas. |
+| 30-11-2026 | — | Contestado el formulario de 40 preguntas. Se empieza por lo rápido: la lluvia, las estrellas fugaces y los árboles más altos. |
