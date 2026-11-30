@@ -263,3 +263,17 @@ Las respuestas (en blanco = lo decido yo):
   arenas, la nieve y las rocas**. 50. **Solo a mano** (iglesia, puente, pueblos).
 - **El orden**: 51. Despues de la isla, **los Prados de Velmora**. 52. Luego, **la region que diga el usuario cada vez**. 53.
   **Un formulario corto antes de cada region**. 54. **Por partes**, cada una publicada.
+
+### Hecho de la isla (30-11-2026, rama `catedral`, sin publicar: esperando que el usuario apruebe las vistas)
+
+- **Publicado antes** (build 43): el cielo cubierto de la tormenta violeta (1-9) y las rampas (46-50).
+- **La catedral-prision** (15-28, 30-33): la catedral a escala real, vieja pero entera, tallada voxel a voxel; dentro, las
+  bovedas, el altar, las capillas, la luz de antorchas y braseros; la cripta con las 8 celdas y la capilla; la escalera de
+  caracol del crucero al campanario (dos campanas de bronce) y a la azotea de la torre, con puertas a los tejados.
+- **La isla** (10-14): la muralla con su puerta, hierba seca y cipreses, las olas que rompen con espuma en toda la costa y
+  el camino por el acantilado del este hasta un embarcadero.
+- **La loma** (35-39): 24 sobre la isla, la escalinata de 3 con descansillos y estatuas y la explanada de su pie.
+- **El puente** (40-45): el acueducto de tres pisos (~410 de largo, al nivel de la puerta de la muralla, 7 de ancho), la
+  torre de puerta en medio con los restos de una batalla y la puerta de los Prados sobre un terraplen con rampas.
+- Vistas mandadas: las de la build 46 (la catedral) y la 47 (el puente); la 48 lleva el campanario, el camino y la
+  explanada. Lo siguiente, cuando lo apruebe: publicarlo y el formulario corto de los Prados de Velmora (51-53).
