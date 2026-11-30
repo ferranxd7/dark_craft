@@ -556,7 +556,7 @@ public final class ClientCiTest {
             new VistaL("mar_horizonte", -8250, 8450, 70, -8250, 12000, 3f, 6000),
             // 30-11-2026 (parte 10e): las estrellas fugaces, una quieta delante de la camara (en los Prados, a traves de las
             // nubes del cielo cubierto)
-            new VistaL("prados_fugaz", -6500, 6300, 30, -4000, 6300, -28f, 6000),
+            new VistaL("prados_fugaz", -6500, 6300, 60, -4000, 6300, -28f, 6000),
             new VistaL("escarcha_fugaz", 7700, -8120, 20, 7700, -9200, -30f, 18000),
             new VistaL("vael_fugaz", 3800, -1400, 24, 4800, -1400, -22f, 6000),
     };
