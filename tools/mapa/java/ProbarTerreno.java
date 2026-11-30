@@ -113,6 +113,7 @@ public final class ProbarTerreno {
         int lado = DatosContinente.LADO / 2;
         long total = 0, rio = 0, lago = 0, mar = 0, charco = 0;
         java.util.Map<String, Integer> mats = new java.util.TreeMap<>();
+        java.util.Map<Integer, Integer> alturas = new java.util.TreeMap<>();
         for (int z = -lado; z < lado; z += paso)
             for (int x = -lado; x < lado; x += paso) {
                 Terreno.Columna c = T.columna(x, z);
@@ -126,12 +127,17 @@ public final class ProbarTerreno {
                 }
                 if (Terreno.encharcado(c.arriba)) charco++;
                 mats.merge(Terreno.MATERIALES[c.arriba], 1, Integer::sum);
+                alturas.merge(Math.min(c.yTop, Terreno.MAR + 12), 1, Integer::sum);
             }
         System.out.printf("%s: %d columnas | rio %.1f%% | lago %.1f%% | mar %.1f%% | encharcado %.1f%%%n", id, total,
                 100.0 * rio / total, 100.0 * lago / total, 100.0 * mar / total, 100.0 * charco / total);
         final long tot = Math.max(1, total);
         mats.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(12)
                 .forEach(e -> System.out.printf("  %-40s %5.1f%%%n", e.getKey(), 100.0 * e.getValue() / tot));
+        // la altura de lo seco (lo de arriba del todo: esa o mas)
+        System.out.print("  seco por alturas (yTop):");
+        alturas.forEach((y, n) -> System.out.printf(" %d:%.1f%%", y, 100.0 * n / tot));
+        System.out.println();
     }
 
     static void tiempo() {

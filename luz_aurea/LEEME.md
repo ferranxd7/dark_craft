@@ -85,3 +85,18 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   La bruma de lejos, ademas, algo mas oscura con el cielo cubierto (gris como el horizonte, no blanca).
   Lo cubierto que esta (`velo_cubierto`) lo pasa Dark Craft ya mezclado (`velo_datos_b.w`): calcularlo en cada pixel de la
   niebla y las nubes (la mezcla de los ocho estilos) hacia caer a llvmpipe en la prueba.
+- **La cienaga, el mar, el cielo de los Prados y la tormenta de arena** (30-11-2026, el formulario de 20 preguntas):
+  - La cienaga (estilo 6, `include/velo/cielos.glsl`) **bastante mas clara**: el sol con toda su luz (`brillo_sol` de 0,62 a 1)
+    y menos verde, el cielo y la noche mas claros; su niebla baja **menos espesa** (`weather/fog.glsl`, de 0,011 a 0,005).
+  - **Niebla espesa siempre sobre el mar** (`weather/fog.glsl`: `velo_mar`, el peso del estilo 7, suma niebla baja) y **el mar
+    que acaba en la niebla**: lo bajo (el agua, el fondo del mar, las playas) se pierde en la niebla de 1 a 2,5 km
+    (`velo_niebla_mar_lejos`, en la niebla del borde de `program/d4_deferred_shading.fsh`, `program/c1_blend_layers.fsh` y
+    `program/dh_water.fsh`), asi no se ve la raya del final de la lejania o del mundo; y sobre el mar, **mas oscuro hacia el
+    fondo**: el cielo junto al horizonte y por debajo y la niebla del borde con la misma cuenta (`velo_oscuro_horizonte`, en
+    `d4_deferred_shading.fsh`), para que el mar perdido en la niebla y el cielo de detras casen.
+  - **El cielo de los Prados y de la isla de Carcava, bastante mas oscuro** (solo ahi): lo pasa Dark Craft en `velo_datos_c.x`
+    (`velo_oscuro_region`): el cielo un 40 % mas oscuro, las nubes un 38 % y la luz del sol y de la luna un 30 %.
+  - **La tormenta de arena del Yermo de Ceniza** (no muy densa; entra poco a poco en unos 200 bloques y viene con rachas): lo
+    fuerte que es lo pasa Dark Craft en `velo_datos_c.y` (`velo_arena`); en `weather/fog.glsl` suma niebla de ceniza parda (la
+    cuarta parte de la tormenta de arena de Photon) y la niebla se apoya en el suelo bajo la camara (`velo_base_niebla`: el
+    polvo va a ras de las dunas, tambien en lo alto).

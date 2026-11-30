@@ -19,6 +19,8 @@ Las particulas las registra `mapa/Aire.java` y las mueve `client/mapa/Particulas
 - rompiente: la espuma de las olas que rompen en la costa (fase 3)
 - anillo: las ondas que hacen la lluvia y los pasos en el agua y en el suelo encharcado (parte 9k; 32 x 32, tumbado)
 - niebla_baja: la niebla a ras de suelo de la cienaga sin shaders (parte 9k; 64 x 64, blanda)
+- arena: la tormenta de arena del Yermo de Ceniza (30-11-2026): granos que vuelan con el viento (tres rayitas) y rachas de
+  polvo grandes y blandas (la cuarta, 64 x 32)
 """
 import json
 import os
@@ -211,6 +213,41 @@ def niebla_baja(semilla, k, lado=64):
     return img
 
 
+def arena(semilla, k):
+    """La tormenta de arena (30-11-2026): k = 0, 1, 2, un grano que vuela (una rayita blanda tumbada, con algun grano mas
+    suelto detras); k = 3, una racha de polvo (un borron largo y blando, 64 x 32). Gris claro: la particula le pone el color
+    de la ceniza y la luz."""
+    r = np.random.default_rng(semilla + k)
+    if k < 3:
+        lado = n
+        yy, xx = np.mgrid[0:lado, 0:lado] + 0.5
+        largo, grueso = r.uniform(4.5, 6.5), r.uniform(0.7, 1.1)
+        u = (xx - lado / 2) / largo
+        v = (yy - lado / 2 - r.uniform(-1, 1)) / grueso
+        a = np.clip(1 - u * u - v * v, 0, 1) ** 0.8 * np.clip(0.55 + 0.45 * (u + 1), 0, 1)
+        for _ in range(3):
+            cx, cy = lado / 2 - r.uniform(2, 7), lado / 2 + r.uniform(-2.5, 2.5)
+            a = np.maximum(a, 0.7 * np.clip(1 - np.hypot(xx - cx, yy - cy) / r.uniform(0.7, 1.2), 0, 1))
+        img = np.zeros((lado, lado, 4))
+        img[..., :3] = 232
+        img[..., 3] = np.clip(255 * a, 0, 255)
+        return img
+    an, al = 64, 32
+    yy, xx = np.mgrid[0:al, 0:an] + 0.5
+    v = np.zeros((al, an))
+    for _ in range(14):
+        cx, cy = r.uniform(an * 0.15, an * 0.85), r.uniform(al * 0.3, al * 0.7)
+        rx, ry = r.uniform(an * 0.08, an * 0.18), r.uniform(al * 0.1, al * 0.2)
+        v += r.uniform(0.5, 1.0) * np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) / 2)
+    v = v / v.max()
+    borde = np.clip(1 - np.hypot((xx - an / 2) / (an * 0.5), (yy - al / 2) / (al * 0.5)), 0, 1)
+    v = np.clip(v * borde * 1.6, 0, 1) ** 1.2
+    img = np.zeros((al, an, 4))
+    img[..., :3] = 225
+    img[..., 3] = np.clip(255 * v, 0, 255)
+    return img
+
+
 def escribir():
     tdir = os.path.join(ASSETS, "textures", "particle")
     pdir = os.path.join(ASSETS, "particles")
@@ -232,6 +269,7 @@ def escribir():
         "anillo": [anillo(k) for k in range(2)],
         "rompiente": [salpicon(9151, RAMPAS["nieve"], k) for k in range(3)],
         "niebla_baja": [niebla_baja(9141, k) for k in range(3)],
+        "arena": [arena(9161, k) for k in range(4)],
     }
     for nombre, imgs in dibujos.items():
         texturas = []

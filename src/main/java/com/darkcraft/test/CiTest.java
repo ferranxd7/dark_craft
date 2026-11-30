@@ -46,8 +46,8 @@ public final class CiTest {
             try {
                 cienaga9k(lvl, log);
             } catch (Throwable t) {
-                log.println("Cienaga 9k: ERROR " + t);
-                DarkCraftMod.LOGGER.error("[CI] cienaga 9k", t);
+                log.println("Cienaga 10c: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] cienaga 10c", t);
             }
             try {
                 lejania9d(log);
@@ -193,29 +193,47 @@ public final class CiTest {
     }
 
     /**
-     * La cienaga sin agua quieta y los bosques mas claros (parte 9k): en 6 x 6 chunks de la cienaga, cuanto suelo es
-     * encharcado (con su lamina de agua) y que no quede agua quieta tierra adentro (el rio y la marisma de la costa si); el
-     * bloque (entero, que no frena, con su sonido de chapoteo); y cuanto tronco sale del suelo por chunk en Hondaraiz y en
-     * Vael (la mitad de arboles que antes).
+     * La cienaga con charcos de agua de verdad (parte 10c; antes, 9k, el suelo encharcado con su lamina): en 10 x 10 chunks de
+     * la cienaga, cuantos charcos hay (y que en el mundo esten: agua a la altura del mar), que no se salgan (cada columna de
+     * al lado de un charco tiene, a la altura del agua, agua o un bloque entero), que no quede suelo encharcado ni agua quieta
+     * tierra adentro fuera de los charcos (el rio y la marisma de la costa si) y cuantos troncos hay por chunk (muy pocos); y
+     * el bloque encharcado, que sigue en el mod (entero, que no frena, con su sonido de chapoteo). Despues, los troncos por
+     * chunk de los bosques (bastantes menos que antes).
      */
     private static void cienaga9k(ServerLevel lvl, PrintWriter log) {
         com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
-        int total = 0, charco = 0, agua = 0, quieta = 0, plantas = 0;
+        int total = 0, charco = 0, enMundo = 0, encharcado = 0, agua = 0, quieta = 0, plantas = 0, fugas = 0, troncosC = 0;
+        int nivel = com.darkcraft.mapa.Terreno.MAR - 1;
         com.darkcraft.mapa.Terreno.Columna[] buf = new com.darkcraft.mapa.Terreno.Columna[256];
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
-        for (int cx = (7300 >> 4); cx < (7300 >> 4) + 6; cx++)
-            for (int cz = (6700 >> 4); cz < (6700 >> 4) + 6; cz++) {
+        int cx0 = 7200 >> 4, cz0 = 6600 >> 4, lado = 10;
+        for (int cx = cx0; cx < cx0 + lado; cx++)
+            for (int cz = cz0; cz < cz0 + lado; cz++) {
                 net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(cx, cz);
                 T.chunk(cx, cz, buf);
                 for (int k = 0; k < 256; k++) {
                     com.darkcraft.mapa.Terreno.Columna c = buf[k];
+                    int x = cx * 16 + (k & 15), z = cz * 16 + (k >> 4);
                     if (!com.darkcraft.mapa.DatosContinente.REGIONES[c.region].id().equals("cienaga")) continue;
                     total++;
-                    q.set(cx * 16 + (k & 15), c.yTop, cz * 16 + (k >> 4));
-                    if (ch.getBlockState(q).getBlock() instanceof com.darkcraft.bloques.Encharcado) charco++;
+                    q.set(x, c.yTop, z);
+                    if (ch.getBlockState(q).getBlock() instanceof com.darkcraft.bloques.Encharcado) encharcado++;
                     q.setY(c.yTop + 1);
                     net.minecraft.world.level.block.state.BlockState encima = ch.getBlockState(q);
-                    if (encima.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                    if (encima.is(net.minecraft.tags.BlockTags.LOGS) && !(encima.getBlock() instanceof com.darkcraft.bloques.Rama))
+                        troncosC++;
+                    if (c.charco) {
+                        charco++;
+                        q.setY(nivel);
+                        if (lvl.getFluidState(q).is(net.minecraft.tags.FluidTags.WATER)) enMundo++;
+                        // las cuatro de al lado, a la altura del agua: agua o un bloque entero (si no, el agua se saldria)
+                        int[][] lados = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                        for (int[] d : lados) {
+                            q.set(x + d[0], nivel, z + d[1]);
+                            net.minecraft.world.level.block.state.BlockState v = lvl.getBlockState(q);
+                            if (!v.getFluidState().is(net.minecraft.tags.FluidTags.WATER) && !v.isCollisionShapeFullBlock(lvl, q)) fugas++;
+                        }
+                    } else if (encima.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
                         agua++;
                         if (!c.cauce && c.nivelAgua0 == com.darkcraft.mapa.Terreno.MAR && c.costa > 40) quieta++;
                     } else if (encima.getBlock() instanceof com.darkcraft.bloques.Planta) plantas++;
@@ -224,13 +242,18 @@ public final class CiTest {
         net.minecraft.world.level.block.state.BlockState st = com.darkcraft.bloques.Bloques.de("lodo_encharcado").defaultBlockState();
         boolean lleno = st.isCollisionShapeFullBlock(lvl, net.minecraft.core.BlockPos.ZERO);
         String paso = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getKey(st.getSoundType().getStepSound()).getPath();
-        log.println("Cienaga 9k: " + total + " columnas de la cienaga en 6 x 6 chunks; encharcadas " + (100 * charco / Math.max(1, total))
-                + "%, con agua " + agua + " (quieta tierra adentro: " + quieta + ", tiene que ser 0), con plantas " + plantas
-                + "; el bloque: entero " + (lleno ? "si" : "NO") + ", frena " + (st.getBlock().getSpeedFactor() < 1 ? "SI" : "no")
-                + ", pasos '" + paso + "'");
+        log.println("Cienaga 10c: " + total + " columnas de la cienaga en " + lado + " x " + lado + " chunks; charcos "
+                + String.format(java.util.Locale.ROOT, "%.1f", 100.0 * charco / Math.max(1, total)) + "% (" + charco
+                + " columnas, con agua en el mundo " + enMundo + "; fugas " + fugas + ", tiene que ser 0); suelo encharcado "
+                + encharcado + " (tiene que ser 0); otra agua " + agua + " (quieta tierra adentro: " + quieta
+                + ", tiene que ser 0); con plantas " + plantas + "; troncos por chunk "
+                + String.format(java.util.Locale.ROOT, "%.2f", troncosC / (double) (lado * lado))
+                + " (muy pocos); el bloque encharcado: entero " + (lleno ? "si" : "NO") + ", frena "
+                + (st.getBlock().getSpeedFactor() < 1 ? "SI" : "no") + ", pasos '" + paso + "'");
         // los arboles: los troncos que salen del suelo (un tronco con algo que no es tronco debajo), por chunk
-        StringBuilder sb = new StringBuilder("Bosques 9k (columnas de tronco a ras de suelo por chunk, en 6 x 6 chunks):");
-        Object[][] bosques = {{"hondaraiz", 200, 9400}, {"vael", 3700, -1500}};
+        StringBuilder sb = new StringBuilder("Bosques 10c (columnas de tronco a ras de suelo por chunk, en 6 x 6 chunks):");
+        Object[][] bosques = {{"hondaraiz", 200, 9400}, {"vael", 3700, -1500}, {"prados", -4200, 5000}, {"sauceluto", -8900, -4600},
+                {"altiplano", -1400, -2600}};
         for (Object[] b : bosques) {
             int x0 = (Integer) b[1], z0 = (Integer) b[2], troncos = 0, chunks = 0;
             for (int cx = (x0 >> 4); cx < (x0 >> 4) + 6; cx++)

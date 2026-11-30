@@ -578,20 +578,22 @@ public final class Vegetacion {
             if (sirve(c, 0.5)) gigante(L, ANCIANO, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 60 + r.nextInt(36));
         }
         double bosque = centro.bosque * (0.35 + 0.65 * Terreno.suave(-0.35, 0.25, claros.fbm(cx * 16, cz * 16, 260, 2)));
-        int tiradas = (int) Math.round(bosque * 7 + r.nextDouble() * 0.6);
+        // (parte 10c: hacia abajo con una tirada de 0 a 1, asi salen de media bosque * 7, como en la lejania: con pocos
+        // arboles, el redondeo de antes ponia casi uno en cada chunk)
+        int tiradas = (int) Math.floor(bosque * 7 + r.nextDouble());
         for (int i = 0; i < tiradas; i++) {
             int lx = 1 + r.nextInt(14), lz = 1 + r.nextInt(14);
             Terreno.Columna c = cols[lx + 16 * lz];
             boolean charca = charca(c);
             if (!sirve(c, 0.7) && !charca) continue;
             int x = cx * 16 + lx, z = cz * 16 + lz, y = c.yTop + 1;
-            // los claros pequenos de Hondaraiz y Vael y las lagunas de la cienaga (parte 9k): sin arboles
+            // los claros pequenos de Hondaraiz y Vael (parte 9k): sin arboles
             if (Terreno.claro(x, z, c.region)) continue;
             if (!charca && (!L.aire(x, y, z) || !L.aire(x, y + 1, z))) continue;
             arbol(L, r, c, x, y, z);
         }
-        // las setas gigantes de la cienaga (y alguna en Vael)
-        if ((idC.equals("cienaga") || idC.equals("vael")) && r.nextDouble() < (idC.equals("cienaga") ? 0.12 : 0.05)) {
+        // las setas gigantes de la cienaga (y alguna en Vael; en la cienaga, de 0,12 a 0,05 en la parte 10c: muy pocos arboles)
+        if ((idC.equals("cienaga") || idC.equals("vael")) && r.nextDouble() < 0.05) {
             int lx = 3 + r.nextInt(10), lz = 3 + r.nextInt(10);
             Terreno.Columna c = cols[lx + 16 * lz];
             if (sirve(c, 0.5)) seta(L, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 6 + r.nextInt(9));
@@ -606,11 +608,13 @@ public final class Vegetacion {
                         || prof > 4) continue;
                 String id = DatosContinente.REGIONES[c.region].id();
                 double p = id.equals("sauceluto") || id.equals("aurelia") || id.equals("hondaraiz") ? 0.05 : 0.0;
-                // la cienaga (parte 9k): solo en los lagos y en el rio, cerca de la orilla (no en el mar de la marisma)
-                if (id.equals("cienaga")) p = c.cauce ? (prof <= 2 ? 0.12 : 0) : (c.nivelAgua0 > Terreno.MAR ? 0.16 : 0);
+                // la cienaga (parte 9k): en los lagos y en el rio, cerca de la orilla (no en el mar de la marisma); en los charcos
+                // (parte 10c), solo alguna lenteja de agua: el agua limpia refleja el cielo
+                if (id.equals("cienaga"))
+                    p = c.charco ? 0.03 : c.cauce ? (prof <= 2 ? 0.12 : 0) : (c.nivelAgua0 > Terreno.MAR ? 0.16 : 0);
                 if (p > 0 && r.nextDouble() < p && L.aire(x, c.agua, z)) {
                     double u = r.nextDouble();
-                    String f = id.equals("cienaga") && u < 0.55 ? "lenteja_agua" : (u < 0.85 ? "nenufares" : "nenufares_flor");
+                    String f = id.equals("cienaga") && (u < 0.55 || c.charco) ? "lenteja_agua" : (u < 0.85 ? "nenufares" : "nenufares_flor");
                     L.pon(x, c.agua, z, b(f), 0);
                 }
                 continue;
@@ -621,6 +625,8 @@ public final class Vegetacion {
             // los claros con flores son los de Hondaraiz y Vael (las lagunas de la cienaga llevan lo de siempre)
             boolean claro = !agua && Terreno.claro(x, z, c.region) && !DatosContinente.REGIONES[c.region].id().equals("cienaga");
             double p = agua ? 0.07 : claro ? 0.42 : plantasDensidad(c.region) * (0.6 + 0.8 * Terreno.suave(-0.5, 0.5, PARCHES.fbm(x, z, 40, 2)));
+            // la orilla mojada de los charcos de la cienaga (parte 10c): juncos y eneas
+            if (c.orilla && DatosContinente.REGIONES[c.region].id().equals("cienaga")) p = 0.28;
             if (r.nextDouble() >= p) continue;
             int y = c.yTop + 1;
             if (!L.aire(x, y, z)) continue;
@@ -728,8 +734,9 @@ public final class Vegetacion {
             case "cefiro", "ferrogris" -> pino(L, c.yTop > 950 ? PINO_NEVADO : PINO, r, x, y, z, 10 + r.nextInt(12));
             case "cumbres", "escarcha", "dientes" -> pino(L, PINO_NEVADO, r, x, y, z, 9 + r.nextInt(10));
             case "altiplano" -> {
-                if (u < 0.55) redondo(L, ALAMO, r, x, y, z, 12 + r.nextInt(8), 0.55, 1.6);
-                else redondo(L, OTONO, r, x, y, z, alto, 1.0, 1.0);
+                // (30-11-2026: los mismos arboles, "un poquito mas altos": los alamos de 14 a 22 y los de otono 2 mas)
+                if (u < 0.55) redondo(L, ALAMO, r, x, y, z, 14 + r.nextInt(9), 0.55, 1.6);
+                else redondo(L, OTONO, r, x, y, z, alto + 2, 1.0, 1.0);
             }
             case "lithar" -> petrificado(L, r, x, y, z, 6 + r.nextInt(10));
             case "fragua", "yermo" -> seco(L, MUERTO, r, x, y, z, 6 + r.nextInt(6));

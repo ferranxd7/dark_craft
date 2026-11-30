@@ -637,7 +637,8 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   (3 ticks por fotograma). Y se tumban al pasar: `Planta` tiene la propiedad `pisada` (un ser vivo que entra la tumba y
   suena el paso de su sonido, flojo; al rato, si ya no hay nadie, se levanta: `tick`), con el modelo `<id>_pisada`
   (`cruz_pisada`: los dos planos tumbados 45 grados desde la base) girado al azar. Prueba: servidor, `Plantas 9j: ...`.
-- **Los bosques mas claros y la cienaga sin agua quieta (parte 9k; ver `PLAN.md`, "Antes de la fase 3")**: Hondaraiz y Vael
+- **Los bosques mas claros y la cienaga sin agua quieta (parte 9k; ver `PLAN.md`, "Antes de la fase 3"; desde la 10c, sin
+  suelo encharcado ni lagunas: charcos de agua de verdad, ver abajo)**: Hondaraiz y Vael
   con la mitad de arboles (`bosque` 0,46 y 0,43 en `continente.py`), menos robles gigantes (`Lejanos.GIGANTES`, 0,45 de cada
   3 x 3 chunks; la misma tirada en `Vegetacion`) y claros pequenos con hierba y flores (`Terreno.claro`: los mismos de cerca y
   en la lejania; en la cienaga, lagunas de 40 a 90 bloques sin cipreses: con ellas se ve el suelo encharcado y el cielo —la
@@ -656,6 +657,33 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   se apagan al acercarse). Pruebas: servidor, `Cienaga 9k: ...` y `Bosques 9k: ...`; cliente, `cliente_cienaga<NN>_...` (en
   una laguna que busca `ClientCiTest.laguna` cerca de (7380, 6780): de cerca, desde arriba, con lluvia, al amanecer, de
   noche y con el shader; y Hondaraiz y Vael por dentro). `ProbarTerreno region <id> <paso>` dice lo que hay arriba en una region (agua, encharcado, materiales).
+- **La cienaga, el mar, el cielo, los arboles y la tormenta de arena (parte 10c, 30-11-2026; el formulario de 20 preguntas,
+  ver `PLAN.md`)**. La cienaga: **sin suelo encharcado** (el bloque y su lamina siguen en el mod, pero el terreno ya no los
+  pone) y con **charcos de agua de verdad** (`Terreno.charco`: como mucho uno por casilla de 24 x 24, en cualquier sitio de
+  ella, con una probabilidad que cambia despacio; elipses giradas de 2,5 a 8 de radio —casi todos pequenos—, a veces con un
+  segundo lobulo, y el borde desigual): solo en lo bajo y llano (el suelo a la altura del mar, `yTop` 63: dos tercios de la
+  cienaga), de 1 o 2 de hondo, el agua a ras del suelo de al lado (nunca mas alta: no se sale; la prueba `Cienaga 10c` cuenta
+  las fugas) y lejos de la costa (45), del rio, de los lagos y de los caminos; `c.charco`. Alrededor, la orilla mojada de barro
+  y lodo con juncos y eneas (es `orilla`). Los hoyos secos por debajo del mar tambien suben (si no, el agua se saldria por
+  ellos). Unos 4 % de charcos ("pocos", el 2 de 5). **Muy pocos cipreses** (`bosque` 0,06; sin las lagunas sin arboles de la
+  9k; setas gigantes de 0,12 a 0,05 por chunk), la luz **bastante mas clara** (Luz Áurea, estilo 6; sin shaders, el tinte
+  y la niebla de `Tiempo`, el cielo de `Cielo` y el color del bioma) y la niebla baja **menos espesa**. Los arboles: en las
+  regiones con muchos, **bastantes menos** (`bosque`: Prados 0,14, Hondaraiz 0,30, Aurelia 0,11, Sauceluto 0,32, Cefiro 0,11,
+  Lithar 0,48, Paramo 0,10, Vael 0,28; los gigantes de Hondaraiz, 0,36), en la nieve, el volcan y el desierto igual, y en el
+  Altiplano los mismos pero **un poco mas altos** (alamos de 14 a 22, los de otono 2 mas); y las tiradas de arboles de cada
+  chunk, `floor(bosque * 7 + azar)` (de media, lo mismo que en la lejania: con pocos arboles el redondeo de antes ponia casi
+  uno por chunk). **El mar**: niebla espesa siempre sobre el (Luz Áurea; sin shaders, `Tiempo` "mar" 0,6) y al fondo **el mar
+  se pierde en la niebla, mas oscuro**, sin la raya del final (ver Velo y Luz Áurea). **El cielo de los Prados y de la isla de
+  Carcava, bastante mas oscuro** (solo ahi: `CieloVelo.isla` y la region; `velo_datos_c.x`; sin shaders, el tinte de la luz y
+  el color del cielo del bioma). **La tormenta de arena del Yermo de Ceniza** (`client/mapa/TormentaArena`: lo fuerte que es
+  sale de lo del Yermo en el sitio de la camara y en ocho a 100 bloques, asi entra en unos 200 bloques, y cambia despacio con
+  rachas; granos y rachas de polvo, la particula `arena` de `aire.py`, a ras de suelo y solo donde el sitio es del Yermo; en
+  Luz Áurea por `velo_datos_c.y`; sin shaders, la niebla algo mas espesa). Pruebas: servidor, `Cienaga 10c: ...` (los
+  charcos, las fugas —0—, nada de suelo encharcado ni de agua quieta fuera de los charcos, los troncos por chunk) y `Bosques
+  10c: ...`; cliente, `cliente_cienaga<NN>_...` (en el cuadro de 48 x 48 con mas charcos que busca `ClientCiTest.laguna` cerca
+  de (7380, 6780); y `yermo_arena`, con y sin el shader), `cliente_luz<NN>_yermo_arena` y `_mar_horizonte` y
+  `cliente_prision<NN>_mar_sur`. Para ver los charcos desde arriba sin el juego hay herramientas de un rato en `/tmp` (no se
+  guardan): con `Terreno.chunk` y `Columna.charco`.
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
   src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos}.java
   src/main/java/com/darkcraft/bloques/Voxeles.java tools/mapa/java/ProbarTerreno.java` y `java -cp
@@ -806,6 +834,18 @@ codigo publico (esta en `velo/`) y con los avisos de lo cambiado (`velo/LEEME.md
   capturas `cliente_luz<NN>_<sitio>`, cada una con los pesos de los estilos en `informe_cliente.txt`); el plan completo
   tambien las saca. Con llvmpipe (la CI) el shader va a 2-3 fotogramas por segundo; **la memoria compartida de los compute
   shaders no puede pasar de 32 KB** (con 36 KB Luz Áurea no cargaba).
+
+## Los ajustes segun el ordenador (parte 10b, 30-11-2026)
+
+El usuario: "que el mod detecte el pc y ponga los ajustes". `arranque/Ajustes` (lo llama `PorDefecto.aplicar` antes de que
+arranque el juego, desde el plugin de Mixin `Arranque`): mira la memoria que le da TLauncher al juego (`-Xmx`), la del
+ordenador y los procesadores y pone un nivel (`bajo`, `medio`, `alto`, `muy alto`) con la distancia de Distant Horizons, su
+calidad y sus hilos (`config/DistantHorizons.toml`) y la distancia de vista y de simulacion (`options.txt`). Se pone una vez
+(la firma `VERSION|memoria|ordenador|procesadores` en `config/darkcraft-arranque.properties`) o si cambia el ordenador; despues
+se respeta lo que cambie el usuario. Siempre, el **tope de 512 chunks** de la lejania (en cada arranque). Y el cierre de la
+cienaga (parte 10b): el tinte de la lamina del suelo encharcado se registra como `ColorResolver`
+(`RegisterColorHandlersEvent.ColorResolvers`, en `ClienteBloques`): sin eso, las particulas del suelo al correr cerraban el
+juego (`blocktintcache is null`). La prueba del cliente crea una al empezar ("Particula del suelo encharcado: ok").
 
 ## Compilar, probar y publicar
 
