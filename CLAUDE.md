@@ -704,7 +704,41 @@ publica hasta que el usuario apruebe las vistas** (respuesta 27: "primero las vi
   apuntado con arcos fajones y baquetones en los pilares, el altar mayor en su tarima, bancos, la alfombra raida, antorchas,
   braseros, aranas colgadas, las capillas de los brazos del crucero y lo de una prision (jaulas colgadas, cadenas, huesos);
   debajo de la nave, **la cripta, que es la prision**: una galeria abovedada con ocho celdas de rejas (jergon, cadenas,
-  huesos), una capilla al fondo y una escalera que sube a la nave lateral del oeste.
+  huesos), una capilla al fondo y una escalera que sube a la nave lateral del oeste. La **muralla** del islote (sigue el
+  borde del farallon: adarve, almenas, 14 torres) con la puerta al norte (la misma portada) y el camino a la escalinata. La
+  **escalera de caracol** en el rincon del sureste del crucero (un machon redondo y peldanos de losas, ocho por vuelta,
+  sin barandilla) sube por la linterna hasta el campanario —dos **campanas de bronce** talladas (`campana_talla`, la
+  ranura 8 de la familia, `bronce`) colgadas de un yugo de vigas— y hasta una azotea en lo alto de la torre; desde el
+  campanario, puertas a los caballetes de los tejados de la nave y del coro. El **camino por el farallon** del este: una
+  poterna en la muralla y una sola cuesta de escalones pegada a la pared (tallada donde la roca sobresale, sobre su muro
+  donde se mete, con pretil) hasta un **embarcadero** con su noray. La caja de la obra baja hasta y = 58 (por el camino).
+  Al pie de la escalinata, la **explanada** (respuesta 39): un llano enlosado de 21 x 13 con pretil, bancos, una fuente,
+  una cruz de piedra y farolas; al norte, dos escalones al camino de la puerta.
+- **El puente** (`puente.py`, obra `puente_carcava`, la hace `catedral.py` despues de la catedral con la **misma
+  familia** de tallas: los dos pisos de arcos son las mismas piezas —por eso el musgo de sus lienzos lleva la misma
+  semilla—): del islote a los Prados por el eje (x = -8250, de z 8096 a 7685) a la altura de la puerta de la muralla (se
+  pisa a 128). Un acueducto de 22 vanos de 18 (pilas de 4, arcos apuntados de 14 de luz: `arco_vano`, con dos roscas, las
+  dovelas con sus juntas, el trasdos y el guardapolvo; las jambas, `solo_jamba`, se repiten hacia abajo) en tres pisos: el
+  1 (11 de ancho) con tajamares a los dos lados en las pilas que estan en el agua (`tajamar`: cuerpo y sombrerete; por
+  debajo del agua, bloques enteros: una talla en el agua dejaria un hueco sin agua), el 2 (9) y la galeria de arquillos
+  de 4 cada 6 (7); entre piso y piso, el retallo con su moldura (`retallo`, tres musgos). Encima el tablero de 7 con la
+  cornisa y el parapeto calado de la catedral (roto en tres sitios), farolas cada dos vanos y en medio la **torre de
+  puerta** (11 x 12 sobre la pila 9, en el sitio de dos arquillos: mensulas, la portada de la catedral a cada lado, el
+  rastrillo levantado, dos pisos con saeteras, una escala, matacanes, almenas y braseros) con los **restos de una
+  batalla** alrededor (barricadas quemadas, armas clavadas, escudos, yelmos, huesos, sangre y trozos del parapeto). En
+  tierra, la **puerta de los Prados** (dos torres y el adarve, la misma portada al sur y al norte) sobre un **terraplen**:
+  un rectangulo llano a 127 y taludes a 45 grados hacia los cuatro lados (cada uno mira a un solo lado: con dos a la vez
+  salian dientes de sierra), de hierba verde y palida de los Prados con alguna roca, con sus rampas, y la escalera de
+  adoquin con pretil y farolas que baja al norte. El estribo de la isla, macizo desde la roca. Lo que queda por debajo del
+  terreno o en el agua se deja (`enterrar`). Las alturas del terreno, de `puente_fondo.txt` (como `islas.txt`, de una
+  prueba de `Terreno`: el suelo de cada columna, tambien bajo el agua, y una "a" si hay agua encima).
+- **Las olas** (`client/mapa/Olas`): en toda la costa, donde el mar toca tierra o piedra mas alta, rompe una ola cada
+  pocos segundos (cada trozo con su fase): el borbollon de espuma (`rompiente`, particula nueva de `aire.py`), gotas,
+  bruma contra los farallones y anillos en el agua.
+- **Las piezas**: ~2.300 en la familia (la catedral ~1.740, el puente ~550); cada una ~80 caras en el juego.
+- Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
+  las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
+  terreno alrededor del puente).
 - Pruebas: el plan `prision` (`gh workflow run build.yml -R ferranxd7/dark_craft --ref catedral -f plan=prision`, unos 20
   minutos; tambien va en el completo): capturas `cliente_prision<NN>_<sitio>` con Luz Áurea y la linea de lo que hay en unos
   sitios de la obra (para ver que el generador la ha puesto).

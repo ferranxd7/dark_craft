@@ -179,6 +179,7 @@ class Catedral:
         self.campanario()
         self.escalinata()
         self.muralla()
+        self.explanada()
         self.senda()
         n = self.m.volcar()
         self.hiedra()
@@ -788,6 +789,59 @@ class Catedral:
                 o.poner(x, gg, z, "enlosado" if abs(x - EJE) < 2 else "adoquin")
                 for y in range(gg + 1, gg + 3):
                     o.poner(x, y, z, "minecraft:air")
+
+    def explanada(self):
+        """La explanada al pie de la escalinata (respuesta 39: "bajan a una explanada, y de ahi al puente"): un llano enlosado
+        de 21 x 13 a la altura del pie (se pisa a 143), con su bordillo de piedra labrada, un pretil bajo alrededor (abierto al
+        sur, a la escalinata, y al norte, al camino de la puerta, que baja con dos escalones), bancos a los lados, una fuente
+        en medio, una cruz de piedra y cuatro farolas."""
+        o = self.o
+        ypie = Y(self.pie[0]) - 1          # el enlosado (se pisa encima)
+        z1 = Z(self.pie[1]) - 1            # lo ultimo antes del pie de la escalinata
+        z0 = z1 - 12
+        x0, x1 = EJE - 10, EJE + 10
+
+        def suelo(x, z):
+            a = self.alto_loma.get((x, z))
+            return a if a is not None else self.cima(x, z)[0]
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                g = suelo(x, z)
+                for y in range(min(g, ypie) - 1, ypie):
+                    o.poner(x, y, z, "tierra" if y < ypie - 1 else "carcava")
+                borde = x in (x0, x1) or z in (z0, z1)
+                o.poner(x, ypie, z, "carcava_lisa" if borde else ("adoquin" if (x + z) % 7 == 0 else "enlosado"))
+                for y in range(ypie + 1, max(g, ypie) + 3):
+                    o.poner(x, y, z, "minecraft:air")
+        # el pretil (no por el sur ni por el paso del norte)
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if not (x in (x0, x1) or z == z0):
+                    continue
+                if z == z0 and abs(x - EJE) <= 2:
+                    continue
+                o.poner(x, ypie + 1, z, "carcava_muro", up="true", north="low" if x in (x0, x1) else "none",
+                        south="low" if x in (x0, x1) and z < z1 else "none", east="low" if z == z0 and x < x1 else "none",
+                        west="low" if z == z0 and x > x0 else "none", waterlogged="false")
+        # los escalones del paso del norte, hasta el camino
+        for k, y in enumerate((ypie, ypie - 1)):
+            z = z0 - 1 - k
+            for x in range(EJE - 2, EJE + 3):
+                g = suelo(x, z)
+                for yy in range(min(g, y) - 1, y):
+                    o.poner(x, yy, z, "carcava")
+                o.poner(x, y, z, "carcava_escalera", facing="south", half="bottom", shape="straight", waterlogged="false")
+                for yy in range(y + 1, y + 4):
+                    o.poner(x, yy, z, "minecraft:air")
+        # la fuente, la cruz, los bancos y las farolas
+        zc = (z0 + z1) // 2
+        o.poner(EJE, ypie + 1, zc, "fuente")
+        o.poner(EJE + 6, ypie + 1, zc - 3, "cruz_piedra", facing="north")
+        for z in (zc - 3, zc + 1):
+            o.poner(x0 + 1, ypie + 1, z, "banco_roble", facing="east")
+            o.poner(x1 - 1, ypie + 1, z, "banco_roble", facing="west")
+        for (x, z) in ((x0 + 1, z0 + 1), (x1 - 1, z0 + 1), (x0 + 1, z1 - 1), (x1 - 1, z1 - 1)):
+            o.poner(x, ypie + 1, z, "farola")
 
     def senda(self):
         """El camino por el farallon hasta el mar (respuesta 16): por una poterna en la muralla del este se sale a lo alto del
@@ -1514,6 +1568,7 @@ def main():
             "14_campanas": ((X(-4.5), Y(48.6), Z(69.5)), (X(0), Y(54), Z(62))),
             "15_azotea": ((X(-5), Y(63), Z(70)), (X(0), Y(55), Z(20))),
             "16_senda": ((-8045, 76, 8212), (-8092, 98, 8258)),
+            "17_explanada": ((X(-14), Y(-26), Z(-96)), (X(0), Y(-30), Z(-80))),
         }
         for nombre, (cam, mira) in vistas.items():
             if solo and nombre.split("_")[0] not in solo:

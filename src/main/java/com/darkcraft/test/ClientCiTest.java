@@ -623,6 +623,7 @@ public final class ClientCiTest {
             new VistaP("caracol", -8253, 174.6, 8276, -8246, 189, 8283, 6000, false),
             new VistaP("campanas", -8254.5, 221.6, 8284.5, -8250, 227, 8277, 6000, false),
             new VistaP("senda", -8045, 76, 8212, -8092, 98, 8258, 6000, false),
+            new VistaP("explanada", -8264, 147, 8119, -8250, 143, 8135, 6000, false),
             new VistaP("olas", -8262, 66, 8072, -8250, 67, 8090, 6000, false),
             new VistaP("puente", -8150, 92, 7835, -8250, 104, 7960, 6000, false),
             new VistaP("puente_lejos", -8040, 128, 7690, -8250, 112, 7950, 6000, false),
