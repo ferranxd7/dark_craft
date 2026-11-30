@@ -50,6 +50,12 @@ public final class CiTest {
                 DarkCraftMod.LOGGER.error("[CI] cienaga 10c", t);
             }
             try {
+                grieta10g(lvl, log);
+            } catch (Throwable t) {
+                log.println("Grieta 10g: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] grieta 10g", t);
+            }
+            try {
                 lejania9d(log);
             } catch (Throwable t) {
                 log.println("Lejania 9d: ERROR " + t);
@@ -62,6 +68,45 @@ public final class CiTest {
         } finally {
             server.halt(false);
         }
+    }
+
+    /**
+     * La Grieta de Nevermar (parte 10g): en la columna del eje donde llega el camino (y en otras dos), el hueco del mundo de
+     * verdad comparado con lo que dice el terreno, el suelo, que no haya agua ni nada de Minecraft y lo que tarda un chunk.
+     */
+    private static void grieta10g(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.Grieta G = com.darkcraft.mapa.Grieta.get();
+        com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
+        StringBuilder sb = new StringBuilder("Grieta 10g: largo " + Math.round(G.largo()) + ";");
+        int distintos = 0, agua = 0, raros = 0;
+        for (double f : new double[]{0.25, 0.5, 0.71}) {
+            double[] e = G.eje(G.largo() * f);
+            int x = (int) Math.floor(e[0]), z = (int) Math.floor(e[1]);
+            long t0 = System.nanoTime();
+            net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(x >> 4, z >> 4);
+            long ms = (System.nanoTime() - t0) / 1_000_000;
+            com.darkcraft.mapa.Terreno.Columna c = T.columna(x, z);
+            net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+            int aire = 0, suelo = Integer.MIN_VALUE;
+            for (int y = (int) e[2] + 40; y >= -64; y--) {
+                q.set(x, y, z);
+                net.minecraft.world.level.block.state.BlockState st = ch.getBlockState(q);
+                boolean esAire = st.isAir() || st.getBlock() == com.darkcraft.bloques.Bloques.de("carambanos");
+                if (st.is(net.minecraft.world.level.block.Blocks.WATER)) agua++;
+                else if (!st.isAir() && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getNamespace()
+                        .equals("darkcraft")) raros++;
+                if (esAire) aire++;
+                else if (suelo == Integer.MIN_VALUE && y < c.gRef - 100) suelo = y;
+                int m = T.en(c, y);
+                boolean aireT = m == com.darkcraft.mapa.Terreno.AIRE || m == com.darkcraft.mapa.Terreno.CARAMBANO;
+                if (aireT != esAire) distintos++;
+            }
+            sb.append(" en ").append(x).append(",").append(z).append(" (borde ").append(Math.round(e[2])).append("): hueco ")
+                    .append(aire).append(", lo primero macizo de abajo ").append(suelo == Integer.MIN_VALUE ? "-" : String.valueOf(suelo))
+                    .append(", chunk en ").append(ms).append(" ms;");
+        }
+        sb.append(" distinto del terreno ").append(distintos).append(", agua ").append(agua).append(", de Minecraft ").append(raros);
+        log.println(sb);
     }
 
     /**

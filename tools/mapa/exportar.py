@@ -161,6 +161,7 @@ def escribir_java(c):
     simas_pozos = ", ".join("{%d, %d, %d}" % p for p in C.SIMAS["pozos"])
     rio = C.suavizar(C.SIMAS["rio"], pasos=10)
     simas_rio = ", ".join("%d, %d" % (int(round(x)), int(round(z))) for x, z in rio)
+    grieta = ", ".join("%d, %d" % p for p in C.GRIETA["eje"])
     cas = []
     for nombre, (x, z), caida in c.cascadas:
         cas.append('        new Cascada(%s, %d, %d, %d)' % (_js(nombre), int(x), int(z), int(caida)))
@@ -213,6 +214,11 @@ public final class DatosContinente {{
     public static final int[][] SIMAS_POZOS = {{{simas_pozos}}};
     public static final int[] SIMAS_RIO = {{{simas_rio}}};
     public static final int SIMAS_RIO_ARRIBA = {C.SIMAS["rio_niveles"][0]}, SIMAS_RIO_ABAJO = {C.SIMAS["rio_niveles"][1]};
+
+    /** La Grieta de Nevermar (parte 10g): el eje (x, z, x, z...; lo suaviza y lo talla {{@code Grieta}}) y el sitio del puente. */
+    public static final String GRIETA_NOMBRE = {_js(C.GRIETA["nombre"])}, GRIETA_EN = {_js(C.GRIETA["en"])};
+    public static final int[] GRIETA = {{{grieta}}};
+    public static final int GRIETA_PUENTE_X = {C.GRIETA["puente"][0]}, GRIETA_PUENTE_Z = {C.GRIETA["puente"][1]};
 
     /** Donde el agua de un rio baja de golpe (la caida en bloques). */
     public record Cascada(String rio, int x, int z, int caida) {{}}

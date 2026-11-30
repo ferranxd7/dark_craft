@@ -619,7 +619,7 @@ public final class Vegetacion {
                 }
                 continue;
             }
-            if (c.encima != Terreno.AIRE) continue;
+            if (c.encima != Terreno.AIRE || c.grietaBaja) continue;
             boolean agua = Terreno.encharcado(c.arriba);
             if (!agua && !hierba(c.arriba)) continue;
             // los claros con flores son los de Hondaraiz y Vael (las lagunas de la cienaga llevan lo de siempre)
@@ -692,7 +692,8 @@ public final class Vegetacion {
 
     /** Si en la columna puede crecer algo: suelo de tierra o hierba, sin agua, sin nieve encima y no muy empinado. */
     private static boolean sirve(Terreno.Columna c, double pendiente) {
-        return c.agua <= c.yTop + 1 && c.lava <= c.yTop + 1 && c.encima == Terreno.AIRE && c.pendiente < pendiente
+        // (la Grieta de Nevermar, parte 10g: nada dentro ni en el borde)
+        return !c.grietaBaja && c.grieta == null && c.agua <= c.yTop + 1 && c.lava <= c.yTop + 1 && c.encima == Terreno.AIRE && c.pendiente < pendiente
                 && (hierba(c.arriba) || c.arriba == Terreno.TIERRA || c.arriba == Terreno.PEDREGAL || c.arriba == Terreno.CENIZA
                 || c.arriba == Terreno.CENIZA_VOLCANICA || c.arriba == Terreno.NIEVE || c.arriba == Terreno.NEVIZA
                 || c.arriba == Terreno.BARRO || c.arriba == Terreno.LODO || c.arriba == Terreno.TURBA || c.arriba == Terreno.GRAVA

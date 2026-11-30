@@ -224,6 +224,9 @@ public final class GeneradorContinente extends ChunkGenerator {
         for (Terreno.Columna c : cols) {
             // una cueva de las Simas que pase por la seccion: no es toda igual
             if (c.cuevaSuelo != Simas.SIN && c.cuevaSuelo - 3 < y1 && c.cuevaTecho + 3 > y0) return -1;
+            // la Grieta de Nevermar (parte 10g): sus huecos y sus paredes (las capas de roca)
+            if (c.paredMin <= c.paredMax && c.paredMin - 2 < y1 && c.paredMax + 2 > y0) return -1;
+            if (c.grieta != null && c.grieta[c.grieta.length - 2] - 2 < y1 && c.grieta[1] + 2 > y0) return -1;
             int tope = Math.min(c.rocaHasta, c.yTop - c.hondo);
             int m;
             if (y0 > c.fondoHasta && y0 >= c.yOscura && y1 <= tope) m = c.nucleo;

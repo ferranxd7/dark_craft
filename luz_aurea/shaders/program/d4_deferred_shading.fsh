@@ -162,6 +162,7 @@ const bool colortex11MipmapEnabled = true;
 #if defined WORLD_OVERWORLD
 // Luz Aurea: la niebla del mar de lejos y el horizonte mas oscuro sobre el mar
 #include "/include/velo/cielos.glsl"
+#include "/include/velo/grieta.glsl"
 #endif
 #include "/include/lighting/diffuse_lighting.glsl"
 #include "/include/lighting/shadows/common.glsl"
@@ -655,6 +656,15 @@ void main() {
         border_fog_color *= velo_oscuro_horizonte(direction_world);
 #endif
         fragment_color = mix(border_fog_color, fragment_color, border_fog);
+#endif
+
+#if defined WORLD_OVERWORLD
+        // Luz Aurea: la bruma honda de la Grieta de Nevermar (no se ve el fondo)
+        float velo_g = velo_grieta(position_world, view_distance);
+        if (velo_g > 0.0) {
+            vec3 velo_g_color = 0.22 * texture(colortex4, project_sky(normalize(vec3(direction_world.x, 0.03, direction_world.z)))).rgb;
+            fragment_color = mix(fragment_color, velo_g_color, velo_g);
+        }
 #endif
 
         vec4 fog = common_fog(view_distance, false);

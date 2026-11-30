@@ -36,9 +36,9 @@ Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado). Formulario
 publica por partes, sin vistas antes, **empezando por lo rápido** (la lluvia, las estrellas fugaces y los árboles más altos).
 
 **La isla de Cárcava y el puente**
-- ⬜ El puente abandonado, al estilo de Elden Ring: roto, pero que se pueda pasar en supervivencia (saltos pequeños,
+- 🔧 El puente abandonado, al estilo de Elden Ring: roto, pero que se pueda pasar en supervivencia (saltos pequeños,
   tablones y vigas y escombros que hacen rampa); varios trozos caídos al mar.
-- ⬜ La isla más uniforme (todo igual de roto): medio en ruinas, los tejados hundidos en parte, la torre medio caída,
+- 🔧 La isla más uniforme (todo igual de roto): medio en ruinas, los tejados hundidos en parte, la torre medio caída,
   dentro escombros y bancos rotos, la muralla con tramos caídos y torres rotas, las luces casi todas apagadas, la fuente
   rota y seca, la escalera y la puerta de los Prados rotas, estatuas caídas y más hiedra y raíces.
 
@@ -47,7 +47,7 @@ publica por partes, sin vistas antes, **empezando por lo rápido** (la lluvia, l
   Penumbra de Vael, del color de cada sitio (doradas, azules y violetas).
 
 **La nieve**
-- ⬜ Un acantilado en línea en las Cumbres de Nevermar, para el puente del futuro castillo: una grieta de unos 100 de
+- 🔧 Un acantilado en línea en las Cumbres de Nevermar, para el puente del futuro castillo: una grieta de unos 100 de
   ancho con dos paredes frente a frente, sin que se vea el fondo.
 
 **El desierto (el Yermo de Ceniza, que pasa a llamarse Yermo de Arena)**

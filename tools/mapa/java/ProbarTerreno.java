@@ -26,6 +26,9 @@ import java.util.Locale;
  *   java -cp /tmp/pt ProbarTerreno corte salida.png x z detalle secciones y0 y1  un corte de la lejania (de oeste a este por el
  *                                                                            centro de las secciones), de y0 a y1
  *   java -cp /tmp/pt ProbarTerreno silueta salida.png ancho                  el arbol aureo de lado (la silueta del cielo)
+ *   java -cp /tmp/pt ProbarTerreno grieta carpeta [s]                       la Grieta de Nevermar (parte 10g): cortes de lado
+ *                                                                            (cada 300 bloques, o solo en s), desde arriba y
+ *                                                                            lo que tarda un chunk
  *   java -cp /tmp/pt ProbarTerreno lejos salida.bin x z detalle secciones    la lejania de DH (Lejanos): alturas y colores
  *                                                                            de lo de arriba de cada columna (vista_juego.py)
  * </pre>
@@ -56,6 +59,20 @@ public final class ProbarTerreno {
             case "lejos" -> lejos(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]),
                     Integer.parseInt(a[5]));
             case "region" -> region(a[1], Integer.parseInt(a[2]));
+            case "grieta" -> grieta(a[1], a.length > 2 ? Double.parseDouble(a[2]) : -1);
+            case "grieta_eje" -> {
+                // el eje de la grieta cada 150 bloques (x, z y la altura de referencia), para el shader (velo/grieta.glsl)
+                com.darkcraft.mapa.Grieta G = com.darkcraft.mapa.Grieta.get();
+                int n = (int) Math.ceil(G.largo() / 150.0) + 1;
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < n; i++) {
+                    double[] e = G.eje(Math.min(G.largo(), i * 150.0));
+                    sb.append(String.format("    vec3(%.1f, %.1f, %.1f)%s%n", e[0], e[1], e[2], i + 1 < n ? "," : ""));
+                }
+                System.out.print("const int VELO_GRIETA_N = " + n + ";\n" + sb);
+            }
+            case "volumen" -> volumen(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]),
+                    Integer.parseInt(a[5]), Integer.parseInt(a[6]), Integer.parseInt(a[7]));
             default -> System.out.println("?");
         }
         System.out.println(a[0] + ": " + (System.currentTimeMillis() - t0) + " ms");
@@ -255,5 +272,134 @@ public final class ProbarTerreno {
         ImageIO.write(im, "png", new File(salida));
         System.out.printf("silueta: %d x %d (%.2f bloques por pixel, de %.0f a %.0f de alto)%n", w, h, s.bloquesPorPixel() * 2,
                 s.y0(), s.y0() + h * s.bloquesPorPixel() * 2);
+    }
+
+    /** La Grieta de Nevermar (parte 10g): cortes de lado a lado (cada 300 bloques del eje), la vista de arriba y el tiempo. */
+    static void grieta(String carpeta, double solo) throws Exception {
+        new File(carpeta).mkdirs();
+        com.darkcraft.mapa.Grieta G = com.darkcraft.mapa.Grieta.get();
+        double largo = G.largo();
+        System.out.printf("largo %.0f%n", largo);
+        // los cortes: de lado (perpendicular al eje), de -150 a 150, de y -64 a la cima; 1 pixel por bloque
+        java.util.List<Double> ss = new java.util.ArrayList<>();
+        if (solo >= 0) ss.add(solo);
+        else for (double q = 150; q < largo; q += 300) ss.add(q);
+        for (double s0 : ss) {
+            double[] e0 = G.eje(s0 - 4), e1 = G.eje(s0 + 4), e = G.eje(s0);
+            double tx = e1[0] - e0[0], tz = e1[1] - e0[1], l = Math.hypot(tx, tz);
+            double nx = -tz / l, nz = tx / l;
+            int W = 301, ya = -64, yb = (int) e[2] + 420;
+            java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(W, yb - ya + 1, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            int huecos = 0, carambanos = 0, venFondo = 0;
+            for (int i = 0; i < W; i++) {
+                int x = (int) Math.round(e[0] + nx * (i - 150)), z = (int) Math.round(e[1] + nz * (i - 150));
+                Terreno.Columna c = T.columna(x, z);
+                if (c.grietaBaja && c.yTop < 0) venFondo++;
+                for (int y = ya; y <= yb; y++) {
+                    int m = T.en(c, y);
+                    int col;
+                    if (m == Terreno.AIRE) col = y < c.yTop ? 0x101018 : 0x9ec3e6;
+                    else col = D.color(m);
+                    if (m == Terreno.AIRE && y < c.yTop) huecos++;
+                    if (m == Terreno.CARAMBANO) {
+                        carambanos++;
+                        col = 0xc8f0ff;
+                    }
+                    im.setRGB(i, yb - y, col);
+                }
+            }
+            String n = String.format("%s/corte_%04d.png", carpeta, (int) s0);
+            ImageIO.write(im, "png", new File(n));
+            System.out.printf("corte s=%.0f en (%.0f, %.0f) ref %.0f: %s (huecos bajo techo %d, carambanos %d, ven el fondo %d)%n",
+                    s0, e[0], e[1], e[2], n, huecos, carambanos, venFondo);
+        }
+        if (solo >= 0) return;
+        // desde arriba: la altura de cada columna (cada 2 bloques) con sombra
+        double[] a = G.eje(0), b = G.eje(largo);
+        int x0 = (int) Math.min(a[0], b[0]) - 200, x1 = (int) Math.max(a[0], b[0]) + 200;
+        int z0 = -9700, z1 = -9050, paso = 2;
+        int w = (x1 - x0) / paso, h = (z1 - z0) / paso;
+        int[] alt = new int[w * h], mat = new int[w * h];
+        long t0 = System.nanoTime();
+        Terreno.Columna[] cols = new Terreno.Columna[16 * 16];
+        for (int cz = Math.floorDiv(z0, 16); cz <= Math.floorDiv(z1, 16); cz++)
+            for (int cx = Math.floorDiv(x0, 16); cx <= Math.floorDiv(x1, 16); cx++) {
+                if (Math.floorMod(cx, 2) != 0 && Math.floorMod(cz, 2) != 0) continue;
+                java.util.Arrays.fill(cols, null);
+                T.chunk(cx, cz, cols);
+                for (int k = 0; k < 256; k++) {
+                    Terreno.Columna c = cols[k];
+                    int i = (c.x - x0) / paso, j = (c.z - z0) / paso;
+                    if (Math.floorMod(c.x, paso) != 0 || Math.floorMod(c.z, paso) != 0 || i < 0 || j < 0 || i >= w || j >= h) continue;
+                    alt[j * w + i] = c.yTop;
+                    mat[j * w + i] = c.arriba;
+                }
+            }
+        System.out.printf("desde arriba: %.1f s%n", (System.nanoTime() - t0) / 1e9);
+        java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        for (int j = 0; j < h; j++)
+            for (int i = 0; i < w; i++) {
+                int y = alt[j * w + i];
+                if (y == 0 && mat[j * w + i] == 0) continue;
+                int yl = i > 0 ? alt[j * w + i - 1] : y, yu = j > 0 ? alt[(j - 1) * w + i] : y;
+                double sh = Math.max(0.25, Math.min(1.4, 1 + 0.08 * ((y - yl) + (y - yu))));
+                int col = D.color(mat[j * w + i]);
+                if (y < 600) sh *= Math.max(0.05, (y + 64) / 664.0);
+                int r = (int) Math.min(255, ((col >> 16) & 255) * sh), g = (int) Math.min(255, ((col >> 8) & 255) * sh),
+                        bb = (int) Math.min(255, (col & 255) * sh);
+                im.setRGB(i, j, r << 16 | g << 8 | bb);
+            }
+        ImageIO.write(im, "png", new File(carpeta + "/arriba.png"));
+        // lo que tarda un chunk dentro de la grieta (y uno de la lejania)
+        double[] e = G.eje(largo / 2);
+        int cx = Math.floorDiv((int) e[0], 16), cz = Math.floorDiv((int) e[1], 16);
+        long t1 = System.nanoTime();
+        int veces = 20;
+        for (int k = 0; k < veces; k++) {
+            java.util.Arrays.fill(cols, null);
+            T.chunk(cx + k, cz, cols);
+            for (Terreno.Columna c : cols) for (int y = -64; y <= Terreno.cima(c); y++) T.en(c, y);
+        }
+        System.out.printf("un chunk de la grieta (con todos sus bloques): %.1f ms%n", (System.nanoTime() - t1) / 1e6 / veces);
+        Lejanos L = new Lejanos(T, new ArbolAureo(T.mapa()));
+        for (int det = 0; det <= 3; det++) {
+            long t2 = System.nanoTime();
+            int dd = det;
+            L.seccion((int) e[0] - 32 * (1 << det), (int) e[1] - 32 * (1 << det), det, (i, j, t, bioma) -> {});
+            System.out.printf("una seccion de la lejania (detalle %d): %.0f ms%n", dd, (System.nanoTime() - t2) / 1e6);
+        }
+    }
+
+    /** Los bloques de un trozo (x0..x1, y0..y1, z0..z1): un byte por bloque (el material de Terreno), x, luego y, luego z. */
+    static void volumen(String salida, int x0, int z0, int x1, int z1, int y0, int y1) throws Exception {
+        int sx = x1 - x0 + 1, sy = y1 - y0 + 1, sz = z1 - z0 + 1;
+        byte[] v = new byte[sx * sy * sz];
+        Terreno.Columna[] cols = new Terreno.Columna[256];
+        for (int cz = Math.floorDiv(z0, 16); cz <= Math.floorDiv(z1, 16); cz++)
+            for (int cx = Math.floorDiv(x0, 16); cx <= Math.floorDiv(x1, 16); cx++) {
+                java.util.Arrays.fill(cols, null);
+                T.chunk(cx, cz, cols);
+                for (Terreno.Columna c : cols) {
+                    if (c.x < x0 || c.x > x1 || c.z < z0 || c.z > z1) continue;
+                    for (int y = y0; y <= y1; y++) {
+                        int m = T.en(c, y);
+                        if (m == Terreno.AIRE) continue;
+                        v[((c.x - x0) * sy + (y - y0)) * sz + (c.z - z0)] = (byte) m;
+                    }
+                }
+            }
+        try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(salida)))) {
+            o.writeInt(x0);
+            o.writeInt(y0);
+            o.writeInt(z0);
+            o.writeInt(sx);
+            o.writeInt(sy);
+            o.writeInt(sz);
+            o.write(v);
+        }
+        StringBuilder sb = new StringBuilder();
+        for (String m : Terreno.MATERIALES) sb.append(m).append('\n');
+        java.nio.file.Files.writeString(java.nio.file.Path.of(salida + ".txt"), sb.toString());
+        System.out.println("volumen " + sx + " x " + sy + " x " + sz);
     }
 }

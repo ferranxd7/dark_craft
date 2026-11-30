@@ -151,6 +151,12 @@ public final class ClientCiTest {
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
+        if (PLAN.equals("sitios")) {
+            log("Plan: los sitios nuevos (parte 10g en adelante)");
+            int fin = sitios10(20);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
         int fin = bloques8b(20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -162,6 +168,8 @@ public final class ClientCiTest {
             fin = luzAurea(fin + 20);
             fin = prision(fin + 20);
             atTicks(fin + 10, "Luz Aurea: sin shaders otra vez", m -> log("  luz aurea: " + Lejania.shaders(false)));
+            fin += 30;
+            fin = sitios10(fin);
             fin += 30;
         }
         fin = lejania9d(fin + 20);
@@ -752,6 +760,91 @@ public final class ClientCiTest {
             server(m, sp -> sp.serverLevel().setWeatherParameters(24000, 0, false, false));
         });
         return t + 10;
+    }
+
+    // ------------------------------------------------------------------ los sitios nuevos (parte 10g en adelante)
+
+    /** Un sitio nuevo que mirar (la camara y hacia donde mira, en el mundo) y la hora. */
+    private record VistaS(String nombre, double x, double y, double z, double mx, double my, double mz, int hora) {}
+
+    /**
+     * Los sitios: la Grieta de Nevermar (parte 10g) desde el final del camino (donde ira el puente), desde arriba, por dentro,
+     * de lejos y desde lo hondo. Las alturas salen del terreno (el eje y el borde de la grieta).
+     */
+    private static VistaS[] vistasSitios() {
+        com.darkcraft.mapa.Grieta G = com.darkcraft.mapa.Grieta.get();
+        com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
+        java.util.List<VistaS> l = new java.util.ArrayList<>();
+        // el final del camino: el borde sur, junto al eje donde x = el del puente
+        double sPuente = 0;
+        for (double q = 0, mejor = 1e9; q < G.largo(); q += 4) {
+            double dd = Math.abs(G.eje(q)[0] - com.darkcraft.mapa.DatosContinente.GRIETA_PUENTE_X);
+            if (dd < mejor) {
+                mejor = dd;
+                sPuente = q;
+            }
+        }
+        double[] p = G.eje(sPuente), p2 = G.eje(sPuente + 8);
+        double tx = p2[0] - p[0], tz = p2[1] - p[1], tl = Math.hypot(tx, tz);
+        double nx = -tz / tl, nz = tx / tl;      // al sur
+        double bx = p[0] + nx * 62, bz = p[1] + nz * 62;
+        double by = com.darkcraft.mapa.Terreno.cima(T.columna((int) Math.floor(bx), (int) Math.floor(bz))) + 2.6;
+        l.add(new VistaS("grieta_borde", bx, by, bz, p[0] - nx * 30, p[2] - 260, p[1] - nz * 30, 6000));
+        double[] a = G.eje(G.largo() * 0.5), a2 = G.eje(G.largo() * 0.5 + 300);
+        l.add(new VistaS("grieta_arriba", a[0], a[2] + 140, a[1], a2[0], a2[2] - 300, a2[1], 6000));
+        double[] d = G.eje(G.largo() * 0.71), d2 = G.eje(G.largo() * 0.71 + 200);
+        l.add(new VistaS("grieta_dentro", d[0], d[2] - 110, d[1], d2[0], d2[2] - 320, d2[1], 6000));
+        double lx = p[0] - 60, lz = p[1] + 720;
+        double ly = com.darkcraft.mapa.Terreno.cima(T.columna((int) Math.floor(lx), (int) Math.floor(lz))) + 40;
+        l.add(new VistaS("grieta_lejos", lx, ly, lz, p[0], p[2] - 40, p[1], 6000));
+        l.add(new VistaS("grieta_hondo", d[0], d[2] - 380, d[1], d2[0], d2[2] - 700, d2[1], 6000));
+        return l.toArray(new VistaS[0]);
+    }
+
+    /** Los sitios nuevos, sin shaders y con Luz Aurea (si esta Oculus). */
+    private static int sitios10(int t0) {
+        int t = t0;
+        VistaS[] vs = vistasSitios();
+        for (int pasada = 0; pasada < (Lejania.hayOculus() ? 2 : 1); pasada++) {
+            final boolean luz = pasada == 1;
+            atTicks(t, "Sitios: " + (luz ? "con Luz Aurea" : "sin shaders"), m -> {
+                m.options.renderDistance().set(12);
+                m.options.hideGui = true;
+                if (Lejania.hayOculus()) log("  sitios: " + Lejania.shaders(luz));
+                server(m, sp -> {
+                    ServerLevel lvl = sp.serverLevel();
+                    lvl.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, lvl.getServer());
+                    lvl.setWeatherParameters(24000, 0, false, false);
+                });
+            });
+            t += 40;
+            for (int i = 0; i < vs.length; i++) {
+                final VistaS v = vs[i];
+                final int n = i + 1;
+                atTicks(t, "Sitios: " + v.nombre(), m -> server(m, sp -> {
+                    ServerLevel lvl = sp.serverLevel();
+                    double dx = v.mx() - v.x(), dy = v.my() - v.y(), dz = v.mz() - v.z();
+                    float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+                    float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+                    sp.setInvisible(true);
+                    sp.getAbilities().flying = true;
+                    sp.onUpdateAbilities();
+                    lvl.setDayTime(v.hora());
+                    sp.teleportTo(lvl, v.x(), v.y(), v.z(), yaw, pitch);
+                    log("  sitios: " + v.nombre() + " en " + (int) v.x() + "," + (int) v.y() + "," + (int) v.z() + " mirando a "
+                            + (int) v.mx() + "," + (int) v.my() + "," + (int) v.mz());
+                }));
+                atTicks(t + 800, "captura: " + v.nombre(), m -> {
+                    log("  sitios: " + (luz ? Lejania.resumenOculus() + "; " : "") + "fps " + fps + "; " + memoria(m));
+                    shot(m, String.format(java.util.Locale.ROOT, "cliente_sitio%02d_%s%s", n, v.nombre(), luz ? "_luz" : ""));
+                });
+                t += 810;
+            }
+        }
+        atTicks(t, "Sitios: sin shaders otra vez", m -> {
+            if (Lejania.hayOculus()) log("  sitios: " + Lejania.shaders(false));
+        });
+        return t + 20;
     }
 
     // ------------------------------------------------------------------ la cienaga y los bosques (fase 2, parte 9k)
