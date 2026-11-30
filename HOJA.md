@@ -36,18 +36,18 @@ Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado). Formulario
 publica por partes, sin vistas antes, **empezando por lo rápido** (la lluvia, las estrellas fugaces y los árboles más altos).
 
 **La isla de Cárcava y el puente**
-- ⬜ El puente abandonado, al estilo de Elden Ring: roto, pero que se pueda pasar en supervivencia (saltos pequeños,
+- ✅ El puente abandonado, al estilo de Elden Ring: roto, pero que se pueda pasar en supervivencia (saltos pequeños,
   tablones y vigas y escombros que hacen rampa); varios trozos caídos al mar.
-- ⬜ La isla más uniforme (todo igual de roto): medio en ruinas, los tejados hundidos en parte, la torre medio caída,
+- ✅ La isla más uniforme (todo igual de roto): medio en ruinas, los tejados hundidos en parte, la torre medio caída,
   dentro escombros y bancos rotos, la muralla con tramos caídos y torres rotas, las luces casi todas apagadas, la fuente
   rota y seca, la escalera y la puerta de los Prados rotas, estatuas caídas y más hiedra y raíces.
 
 **El cielo**
-- 🔧 Estrellas fugaces muy de vez en cuando en los Prados de Velmora (a través de las nubes), en la nieve y en la
+- ✅ Estrellas fugaces muy de vez en cuando en los Prados de Velmora (a través de las nubes), en la nieve y en la
   Penumbra de Vael, del color de cada sitio (doradas, azules y violetas).
 
 **La nieve**
-- ⬜ Un acantilado en línea en las Cumbres de Nevermar, para el puente del futuro castillo: una grieta de unos 100 de
+- 🔧 Un acantilado en línea en las Cumbres de Nevermar, para el puente del futuro castillo: una grieta de unos 100 de
   ancho con dos paredes frente a frente, sin que se vea el fondo.
 
 **El desierto (el Yermo de Ceniza, que pasa a llamarse Yermo de Arena)**
@@ -66,10 +66,10 @@ publica por partes, sin vistas antes, **empezando por lo rápido** (la lluvia, l
 **Los árboles**
 - ⬜ Árboles áureos pequeños en 3D (de 60 a 80), como los de Elden Ring y con su toque de transparencia: unos pocos
   alrededor del grande y uno en cada región; dan luz de noche, sueltan hojas de oro y tienen raíces grandes.
-- 🔧 Todos los árboles del mapa, unos 3 bloques más altos (también los gigantes).
+- ✅ Todos los árboles del mapa, unos 3 bloques más altos (también los gigantes).
 
 **La lluvia**
-- 🔧 Que caiga menos agua cuando llueve, en todo el mapa: menos gotas y más finas (llueve el mismo rato).
+- ✅ Que caiga menos agua cuando llueve, en todo el mapa: menos gotas y más finas (llueve el mismo rato).
 
 **Lo siguiente de la fase 3**
 - ⬜ Los Prados de Velmora (sus obras): el formulario corto está mandado.
@@ -206,6 +206,8 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 30-11-2026 | builds 50-52 (pruebas) | 10c (ciénaga, mar, cielo, árboles, arena), Saeta y la isla con la escalera, las luces y la fuente. |
 | 30-11-2026 | **build 53** | Partes 10c y 10d: la ciénaga con charcos de agua de verdad y más clara, el mar que acaba en la niebla, el cielo de los Prados más oscuro, menos árboles, la tormenta de arena del Yermo y Saeta (el Embeddium propio). |
 | 30-11-2026 | — | Dices que sí a la isla: se publica junto con todo en la versión siguiente. |
-| 30-11-2026 | **build 54** | La Prisión de Cárcava, su isla y el puente (fase 3) junto con todo lo de la build 53; en Luz Áurea, la hiedra. **La última publicada.** |
+| 30-11-2026 | **build 54** | La Prisión de Cárcava, su isla y el puente (fase 3) junto con todo lo de la build 53; en Luz Áurea, la hiedra. |
 | 30-11-2026 | — | Pedidos los cambios de arriba (la isla y el puente abandonados, estrellas fugaces, el acantilado de la nieve, el desierto, el Páramo como Caelid, árboles áureos pequeños, árboles más altos y menos lluvia). Formulario de 40 preguntas. |
 | 30-11-2026 | — | Contestado el formulario de 40 preguntas. Se empieza por lo rápido: la lluvia, las estrellas fugaces y los árboles más altos. |
+| 30-11-2026 | **build 56** | Parte 10e: la lluvia con la mitad de gotas y más fina, las estrellas fugaces (Prados, nieve y Vael) y todos los árboles 3 bloques más altos. |
+| 01-12-2026 | **build 59** | Parte 10f: la Prisión de Cárcava, la muralla y el puente en ruinas, al estilo de Elden Ring (se pasa en supervivencia). **La última publicada.** |
