@@ -36,7 +36,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **443 materiales, 784 bloques** (con el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo y el suelo encharcado de la cienaga), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **443 materiales, 859 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo y el suelo encharcado de la cienaga), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -484,6 +484,20 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   pies): camas de roble y de madera negra y el sarcofago (con su figura yacente). El objeto es el modelo de las dos mitades.
 - Pruebas: cliente, en el muestrario los adornos de pared en un muro, los que cuelgan de una viga, los demas dos veces y lo
   de dos bloques de frente y de lado; capturas de cerca de lo nuevo y, de noche, la hoguera, la piedra runica y la farola.
+
+### Parte 10a (fase 3): las rampas
+
+Respuestas 46-50 del formulario de la prision (ver `PLAN.md`): "las dos cosas" (cuñas de verdad y escaleras y losas de
+tierra), solo de 45 grados, con esquinas de dentro y de fuera, de las hierbas de cada region, las tierras, las arenas, la
+nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las pone el generador).
+- **Forma `/`** (`_rampa`; `RAMPAS_DE` en `bloques.py`: 48 materiales, que ademas tienen escalera): `bloques/Rampa` (una
+  `StairBlock`: los estados y como se juntan son los de la escalera del juego —`facing`, `half`, `shape`—) con su forma de 8
+  capas de 2 pixeles (`Rampa.forma`) y el modelo hecho en el cliente: `client/bloques/ModeloRampa` (el cargador
+  `darkcraft:rampa`): la cara de arriba inclinada (un cuadrado, o dos triangulos en las esquinas), la base y los lados en
+  cuadrado o triangulo, girados como el estado de la escalera (`estado_rampa`: lo alto al este sin girar) y con las uv de
+  donde queda cada punto (como `uvlock`). Las de hierba llevan en los lados en triangulo `<id>_rampa` (`rampa_lado`: el
+  fleco de la hierba bajado columna a columna para que siga la cuesta) y sus escaleras, `escaleras_caras`.
+- `ver_modelo.py` las dibuja (`_rampa`, la misma geometria) y `validar.py` las mira.
 
 ## Fase 2: el mapa (las Tierras Veladas)
 
