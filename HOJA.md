@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **30-11-2026, 19:20**.
+Última actualización: **30-11-2026, 19:36**.
 
 ---
 
@@ -19,7 +19,7 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~14 % (la isla de Cárcava y su puente, sin publicar) |
+| 3 | Las obras (estructuras) | 20 % | ~14 % (la isla de Cárcava y su puente, publicándose) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
@@ -60,7 +60,8 @@ Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado).
 - ✅ En la zona dorada, los mismos árboles pero un poco más altos.
 - ✅ Una tormenta de arena suave en el desierto (el Yermo de Ceniza), que entra poco a poco en unos 200 bloques.
 
-**La isla de Cárcava y el puente** (hecho en la rama de la isla y probado en la build 52; sin publicar: falta tu sí)
+**La isla de Cárcava y el puente** (probado en la build 52; dijiste que sí el 30-11 a las 19:35: se publica ahora en
+la misma versión que todo lo demás —la catedral-prisión, la isla, el puente y lo de la build 53—)
 - 🔧 Quitar el terraplén de rampas del final del puente: una escalera de piedra ancha con rellanos.
 - 🔧 Quitar las farolas; en el puente, braseros de hierro sobre pedestales de piedra y velas en hornacinas de piedra.
 - 🔧 La fuente de la explanada: un pilón grande (3 x 3) con una estatua que echa agua.
@@ -123,8 +124,8 @@ los Túmulos y las Simas de Umbría (bajo tierra).
   rocas de cada región, con esquinas.
 
 ### Fase 3: las obras (desde el 29-11-2026) 🔧
-**La Prisión de Cárcava** (en el islote del suroeste, -8250, 8250), sin publicar hasta que la apruebes (builds 46 a
-48 para probar):
+**La Prisión de Cárcava** (en el islote del suroeste, -8250, 8250), publicándose (30-11-2026; probada en las builds
+44 a 48 y 52):
 - **La catedral-prisión** a escala real (unos 100 de largo, campanario de ~70), vieja pero entera, tallada vóxel a
   vóxel: portadas con arquivoltas, rosetón de piedra, torrecillas con pináculos, arbotantes, ventanas con tracería,
   tejados de pizarra, hiedra y musgo.
@@ -159,3 +160,4 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 30-11-2026 | **build 49** | Parte 10b: el cierre de la ciénaga arreglado, el tope de 512 de la lejanía y los ajustes automáticos. Publicada. |
 | 30-11-2026 | builds 50-52 (pruebas) | 10c (ciénaga, mar, cielo, árboles, arena), Saeta y la isla con la escalera, las luces y la fuente. |
 | 30-11-2026 | **build 53** | Partes 10c y 10d: la ciénaga con charcos de agua de verdad y más clara, el mar que acaba en la niebla, el cielo de los Prados más oscuro, menos árboles, la tormenta de arena del Yermo y Saeta (el Embeddium propio). **La última publicada.** |
+| 30-11-2026 | — | Dices que sí a la isla: se publica junto con todo en la versión siguiente. |
