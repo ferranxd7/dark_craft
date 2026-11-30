@@ -40,6 +40,29 @@ public final class ObrasDatos {
             this.paleta = paleta;
             this.datos = datos;
             this.columna = columna;
+            // los chunks donde la obra pone algo (para no quitar la vegetacion de toda su caja)
+            for (int i = 0; i < sx; i++)
+                for (int k = 0; k < sz; k++) {
+                    int p = columna[i * sz + k];
+                    int n = datos.getShort(p) & 0xFFFF;
+                    for (int t = 0; t < n; t++) {
+                        if ((datos.getShort(p + 2 + 4 * t + 2) & 0xFFFF) != 0) {
+                            chunks.add(clave((x0 + i) >> 4, (z0 + k) >> 4));
+                            break;
+                        }
+                    }
+                }
+        }
+
+        private final java.util.Set<Long> chunks = new java.util.HashSet<>();
+
+        private static long clave(int cx, int cz) {
+            return ((long) cx << 32) ^ (cz & 0xFFFFFFFFL);
+        }
+
+        /** Si la obra pone algo en el chunk (cx, cz). */
+        public boolean ponEn(int cx, int cz) {
+            return chunks.contains(clave(cx, cz));
         }
 
         public boolean dentro(int x, int z) {
@@ -125,10 +148,17 @@ public final class ObrasDatos {
         return new String(b, StandardCharsets.UTF_8);
     }
 
-    /** Si (x, z) esta en alguna obra (con un margen): ahi la vegetacion no pone nada. */
+    /**
+     * Si (x, z) esta en alguna obra (con un margen): ahi la vegetacion no pone nada. Cuenta solo los chunks donde la obra pone
+     * algo (no toda su caja: la del puente es larga y casi toda "#nada").
+     */
     public static boolean ocupa(int x, int z, int margen) {
-        for (Obra o : todas())
-            if (x >= o.x0 - margen && x < o.x0 + o.sx + margen && z >= o.z0 - margen && z < o.z0 + o.sz + margen) return true;
+        for (Obra o : todas()) {
+            if (x < o.x0 - margen || x >= o.x0 + o.sx + margen || z < o.z0 - margen || z >= o.z0 + o.sz + margen) continue;
+            for (int cx = (x - margen) >> 4; cx <= (x + margen) >> 4; cx++)
+                for (int cz = (z - margen) >> 4; cz <= (z + margen) >> 4; cz++)
+                    if (o.ponEn(cx, cz)) return true;
+        }
         return false;
     }
 }
