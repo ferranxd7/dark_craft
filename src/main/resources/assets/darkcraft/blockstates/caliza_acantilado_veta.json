@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/caliza_acantilado_veta"
+      },
+      {
+        "model": "darkcraft:block/caliza_acantilado_veta_2"
+      },
+      {
+        "model": "darkcraft:block/caliza_acantilado_veta_3"
+      },
+      {
+        "model": "darkcraft:block/caliza_acantilado_veta_4"
+      }
+    ]
+  }
+}

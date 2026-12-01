@@ -35,6 +35,7 @@ import regiones as Rg  # noqa: E402
 import especies as Es  # noqa: E402
 import adornos as Ad  # noqa: E402
 import gotico as Go  # noqa: E402
+import acantilado as Ac  # noqa: E402
 import desierto as Ds  # noqa: E402
 import math  # noqa: E402
 
@@ -2515,6 +2516,18 @@ MATERIALES = [
     M("hojas_aureo_velo", "Hojas áureas de luz", "Luminous Aureate Leaves",
       t_hojas_velo("o_aureo", tam=(2.8, 4.2), chispas=("vena_aurea", 60)), formas="W", sonido="AZALEA_LEAVES", mapa="GOLD",
       semilla=1941, dureza=0.2, herramienta="hoe", variantes=1, luz=9),
+    # ---- parte 10o (la Ciudad Portuaria; respuestas 24 y 29 del formulario de 50: "los acantilados, de unos 200", "los colores
+    # como la imagen", piedra clara): la caliza clara de los acantilados, rota en facetas (pintada con color continuo,
+    # `acantilado.py`), la de las vetas de pedernal (las capas finas), la verde (matas de musgo por las grietas) y la gris (por
+    # donde baja el agua)
+    ROCA("caliza_acantilado", "Caliza del acantilado", "Cliff Limestone", Ac.t_caliza_acantilado, "TERRACOTTA_WHITE", "STONE",
+         1951),
+    ROCA("caliza_acantilado_veta", "Caliza con pedernal", "Flint-Banded Limestone", Ac.t_caliza_acantilado_veta,
+         "TERRACOTTA_WHITE", "STONE", 1952),
+    ROCA("caliza_acantilado_verde", "Caliza con musgo", "Mossy Cliff Limestone", Ac.t_caliza_acantilado_verde, "COLOR_GREEN",
+         "STONE", 1953),
+    ROCA("caliza_acantilado_gris", "Caliza gris del acantilado", "Weathered Cliff Limestone", Ac.t_caliza_acantilado_gris,
+         "STONE", "STONE", 1954),
 ]
 # (la corteza de la palmera, pintada a mano: no la de las especies de la parte 8e)
 POR_ID_10I = {m["id"]: m for m in MATERIALES}
@@ -2541,7 +2554,9 @@ RAMPAS_DE = (
     "roca_marina", "estrato_rojo", "estrato_ocre", "estrato_crema", "escoria", "obsidiana", "roca_ferrosa", "roca_helada",
     "roca_blanca", "roca_carmesi", "roca_umbria", "roca_liquen", "hielo_glaciar",
     # (fase 3: la piedra de Carcava, para los taludes y las albardillas)
-    "carcava", "carcava_lisa", "carcava_musgosa")
+    "carcava", "carcava_lisa", "carcava_musgosa",
+    # (parte 10o: la caliza de los acantilados de la Ciudad Portuaria)
+    "caliza_acantilado", "caliza_acantilado_veta", "caliza_acantilado_verde", "caliza_acantilado_gris")
 for _m in MATERIALES:
     if _m["id"] in RAMPAS_DE:
         if "E" not in _m["formas"]:

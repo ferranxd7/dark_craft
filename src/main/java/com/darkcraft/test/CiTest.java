@@ -726,8 +726,9 @@ public final class CiTest {
                 int esperado = c.puerto == com.darkcraft.mapa.Puerto.P_TIRA ? com.darkcraft.mapa.Puerto.TIRA
                         : com.darkcraft.mapa.Puerto.GRADAS[c.grada - 1];
                 lvl.getChunk(x >> 4, z >> 4);
-                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                // (encima puede haber una planta: el suelo es lo primero macizo de arriba abajo)
+                // (el suelo: lo primero macizo bajando desde 12 por encima de donde tiene que estar; encima puede haber una
+                // planta, y muy arriba, la rama de un arbol de lo alto del acantilado)
+                int y = esperado + 12;
                 while (y > esperado - 6 && !lvl.getBlockState(q.set(x, y - 1, z)).isCollisionShapeFullBlock(lvl, q)) y--;
                 boolean bien = y == esperado;
                 if (c.puerto == com.darkcraft.mapa.Puerto.P_TIRA) {
@@ -803,11 +804,17 @@ public final class CiTest {
         } else {
             int caeRio = 0;
             for (int k = 0; k < rio[7]; k++) {
-                int x = rio[0], z = rio[1] + k;
-                lvl.getChunk(x >> 4, z >> 4);
-                net.minecraft.world.level.block.state.BlockState v = lvl.getBlockState(q.set(x, (rio[4] + com.darkcraft.mapa.Terreno.MAR) / 2, z));
-                if (v.hasProperty(net.minecraft.world.level.block.LiquidBlock.LEVEL) && v.getValue(net.minecraft.world.level.block.LiquidBlock.LEVEL) == 8)
-                    caeRio++;
+                // (el borde de la cascada no es del todo recto: la columna del agua, en una de las cuatro de mas al este)
+                for (int a = 0; a < 4; a++) {
+                    int x = rio[0] - a, z = rio[1] + k;
+                    lvl.getChunk(x >> 4, z >> 4);
+                    net.minecraft.world.level.block.state.BlockState v = lvl.getBlockState(q.set(x, (rio[4] + com.darkcraft.mapa.Terreno.MAR) / 2, z));
+                    if (v.hasProperty(net.minecraft.world.level.block.LiquidBlock.LEVEL)
+                            && v.getValue(net.minecraft.world.level.block.LiquidBlock.LEVEL) == 8) {
+                        caeRio++;
+                        break;
+                    }
+                }
             }
             int zm = rio[1] + rio[7] / 2;
             lvl.getChunk((rio[0] - 8) >> 4, zm >> 4);

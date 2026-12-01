@@ -39,6 +39,10 @@ public final class Terreno {
             // (parte 10n) el agua que cae de las cascadas de la Cienaga de Morvos: el agua del juego que cae (nivel 8; lo pone
             // GeneradorContinente)
             "minecraft:water",
+            // (parte 10o) la caliza de los acantilados de la Ciudad Portuaria: la clara, la de las vetas de pedernal, la verde y
+            // la gris (por donde baja el agua)
+            "darkcraft:caliza_acantilado", "darkcraft:caliza_acantilado_veta", "darkcraft:caliza_acantilado_verde",
+            "darkcraft:caliza_acantilado_gris",
     };
     public static final int AIRE = 0, AGUA = 1, LAVA = 2, ROCA_FONDO = 3, ROCA_OSCURA = 4, ROCA_GRIS = 5, ROCA_MUSGOSA = 6,
             ROCA_CALIZA = 7, ROCA_ARENISCA = 8, ROCA_PIZARRA = 9, ROCA_TOBA = 10, PEDREGAL = 11, ROCA_MARINA = 12,
@@ -51,7 +55,8 @@ public final class Terreno {
             HIERBA_SALINA = 48, TIERRA_ROJA = 49, ARCILLA_OCRE = 50, ARENA_BLANCA = 51, ARENA_ROJA = 52, LODO = 53,
             CENIZA_VOLCANICA = 54, NEVIZA = 55, TIERRA_HELADA = 56, TIERRA_UMBRIA = 57, NIEVE_CAPA = 58,
             CENIZA_CAPA = 59, ROCA_CRISTAL = 60, LODO_ENCHARCADO = 61, BARRO_ENCHARCADO = 62, TURBA_ENCHARCADA = 63,
-            HIERBA_PANTANO_ENCHARCADA = 64, CARAMBANO = 65, ARENA_DORADA = 66, ARENA_DORADA_LISA = 67, ARENISCA_DORADA = 68, AGUA_CAE = 69;
+            HIERBA_PANTANO_ENCHARCADA = 64, CARAMBANO = 65, ARENA_DORADA = 66, ARENA_DORADA_LISA = 67, ARENISCA_DORADA = 68, AGUA_CAE = 69,
+            CALIZA_ACANTILADO = 70, CALIZA_VETA = 71, CALIZA_VERDE = 72, CALIZA_GRIS = 73;
 
     /** Si el material es suelo encharcado (la cienaga, parte 9k: el suelo con una lamina de agua de un pixel encima). */
     public static boolean encharcado(int m) {
@@ -66,7 +71,7 @@ public final class Terreno {
      */
     public static final int BIOMA_MAR = REGIONES, BIOMA_DIENTES = REGIONES + 1, BIOMA_SIMAS = REGIONES + 2,
             BIOMA_SANGRE = REGIONES + 3, BIOMA_CASCADA = REGIONES + 4, BIOMA_BAHIA = REGIONES + 5, BIOMA_ALTAMAR = REGIONES + 6,
-            BIOMAS = REGIONES + 7;
+            BIOMA_CASCADA_PUERTO = REGIONES + 7, BIOMAS = REGIONES + 8;
     /** (parte 10o) Hasta donde llega la bahia de la Ciudad Portuaria (el agua turquesa) desde la costa; mas afuera, su mar. */
     public static final double BAHIA_HASTA = -230;
 
@@ -459,6 +464,8 @@ public final class Terreno {
          */
         public int puerto, grada = -1;
         public double puertoD = Double.NaN;
+        /** La z del punto del frente mas cercano (NaN si no se ha mirado): dice el tramo de la costa (parte 10o). */
+        public double puertoZf = Double.NaN;
         /**
          * La cueva de las Simas (parte 9f): hueca de {@code cuevaSuelo} + 1 a {@code cuevaTecho} - 1, con agua hasta
          * {@code cuevaAgua} - 1 ({@link Simas#SIN}: no hay); {@code pozo}: una de las simas (la superficie es su fondo).
@@ -629,6 +636,7 @@ public final class Terreno {
         c.puerto = Puerto.NADA;
         c.grada = -1;
         c.puertoD = Double.NaN;
+        c.puertoZf = Double.NaN;
         Puerto.Sitio ps = null;
         if (c.pesos[iPuerto] > 0.004 && Puerto.cerca(x, z)) {
             ps = SITIO_PUERTO.get();
@@ -637,6 +645,7 @@ public final class Terreno {
             c.puerto = ps.que;
             c.grada = ps.grada;
             c.puertoD = ps.d;
+            c.puertoZf = ps.zf;
             if (ps.repisa) c.repisa = true;
             if (ps.mar && w0 < MAR) {
                 w0 = MAR;
@@ -1189,16 +1198,13 @@ public final class Terreno {
         if (r == iEscarcha) return new int[]{HIERBA_NEVADA, HIERBA_TUNDRA, TIERRA_HELADA, ROCA_HELADA, ROCA_GRIS, ARENA_GRIS, GRAVA};
         if (r == iParamo) return new int[]{HIERBA_ROJA, TIERRA_ROJA, TIERRA_ROJA, ROCA_CARMESI, ROCA_ARENISCA, ARENA_ROJA, TIERRA_ROJA};
         // (parte 10o) la Ciudad Portuaria: campos verdes y roca caliza clara
-        if (r == iPuerto) return new int[]{HIERBA_VERDE, HIERBA_PALIDA, TIERRA, ROCA_CALIZA, ROCA_BLANCA, ARENA_PALIDA, GRAVA};
+        if (r == iPuerto) return new int[]{HIERBA_VERDE, HIERBA_PALIDA, TIERRA, CALIZA_ACANTILADO, CALIZA_GRIS, ARENA_PALIDA, GRAVA};
         if (r == iVael) return new int[]{HIERBA_PENUMBRA, MUSGO, TIERRA_UMBRIA, ROCA_UMBRIA, ROCA_MUSGOSA, ARENA_GRIS, BARRO};
         if (r == iCienaga) return new int[]{HIERBA_PANTANO, LODO, BARRO, ROCA_MUSGOSA, ROCA_TOBA, BARRO, LODO};
         if (r == iBrezales) return new int[]{HIERBA_BREZAL, TURBA, TIERRA, ROCA_LIQUEN, ROCA_GRIS, ARENA_GRIS, TURBA};
         return new int[]{HIERBA_VERDE, HIERBA_PALIDA, TIERRA, ROCA_GRIS, ROCA_MUSGOSA, ARENA_PALIDA, GRAVA};
     }
 
-    /** Los de los acantilados de la Ciudad Portuaria (parte 10o; eran los de las Gargantas de Hiel): caliza clara y crema. */
-    private static final int[] ESTRATOS_PUERTO = {ROCA_CALIZA, ESTRATO_CREMA, ROCA_CALIZA, ROCA_BLANCA, ROCA_CALIZA,
-            ROCA_GRIS, ESTRATO_CREMA, ROCA_CALIZA, ROCA_LIQUEN};
     private static final int[] ESTRATOS_MESETA = {ROCA_CALIZA, ESTRATO_CREMA, ROCA_CALIZA, ROCA_ARENISCA, ESTRATO_CREMA,
             ESTRATO_OCRE, ROCA_CALIZA, ROCA_ARENISCA};
     /** Los del Paramo Carmesi (parte 10j): las paredes de los canones y de los montes cortados, de roca carmesi y roja. */
@@ -1214,11 +1220,37 @@ public final class Terreno {
 
     /** El estrato que toca a la altura y (bandas horizontales de 4 a 9 bloques). */
     public int estrato(Columna c, int y) {
+        // (parte 10o) los acantilados de la Ciudad Portuaria: la caliza clara con capas finas de pedernal, chorreras grises y
+        // manchas de musgo
+        if (c.estratos == 1) return acantilado(c, y);
         double v = y + c.estratoDesvio;
         int banda = (int) Math.floor(v / 6.5);
-        int[] t = c.estratos == 1 ? ESTRATOS_PUERTO : c.estratos == 3 ? ESTRATOS_PARAMO
+        int[] t = c.estratos == 3 ? ESTRATOS_PARAMO
                 : c.estratos == 4 ? ESTRATOS_CIENAGA : ESTRATOS_MESETA;
         return t[Math.floorMod(banda * 5 + (banda >> 3), t.length)];
+    }
+
+    private final Ruido rAcant = new Ruido(9115);
+
+    /**
+     * La roca de los acantilados de la Ciudad Portuaria a la altura y (parte 10o): la caliza clara; filas finas de pedernal
+     * cada 9 a 16 bloques, a trozos (de lejos, las lineas del acantilado); franjas grises por donde baja el agua (chorreras de
+     * unos 3 a 6 de ancho y muy altas); y manchas de musgo de varios bloques (muchas en el acantilado verde del puerto, al sur
+     * del rio, como en la imagen). Todo con ruido a lo largo de la pared (la costa va de norte a sur: {@code z + 0,4 x}) y en
+     * alto: las manchas siguen de una columna a la de al lado.
+     */
+    int acantilado(Columna c, int y) {
+        double a = c.z + 0.4 * c.x;
+        double v = y + c.estratoDesvio * 1.6;
+        double paso = 12.5 + 3.5 * rAcant.en(c.x / 300.0, c.z / 300.0);
+        if (Math.floorMod((int) Math.floor(v), (int) Math.round(paso)) == 0
+                && rAcant.en(a / 70.0 + 11.3, v / 50.0) > -0.3) return CALIZA_VETA;
+        double ch = rAcant.en(a / 13.0 + 5.7, y / 160.0) + 0.3 * rAcant.en(a / 5.0 + 1.9, y / 25.0);
+        if (ch > 0.8) return CALIZA_GRIS;
+        double verde = Double.isNaN(c.puertoZf) ? 0 : suave(-3925, -3885, c.puertoZf) * suave(-3300, -3360, c.puertoZf);
+        double mv = rAcant.en(a / 24.0 + 21.1, y / 34.0) + 0.35 * rAcant.en(a / 7.0 + 3.3, y / 9.0 + 7.7);
+        if (mv > 0.74 - 0.6 * verde) return CALIZA_VERDE;
+        return CALIZA_ACANTILADO;
     }
 
     /** Decide lo que hay en la columna (ya con su altura): la pendiente final y la cima mas baja de las de al lado. */
@@ -1375,16 +1407,16 @@ public final class Terreno {
             // la cascada del rio y el fondo de su garganta, de piedras, grava y musgo (la tira y las gradas, de hierba: llanas)
             if (c.puerto != Puerto.NADA) {
                 if (c.repisa) {
-                    arriba = par > 0.15 ? HIERBA_VERDE : (par > -0.3 ? MUSGO : ROCA_LIQUEN);
-                    suelo = ROCA_CALIZA;
+                    arriba = par > 0.15 ? HIERBA_VERDE : (par > -0.3 ? MUSGO : CALIZA_VERDE);
+                    suelo = CALIZA_ACANTILADO;
                     hondo = 1;
                 } else if (c.puerto == Puerto.P_PIE) {
-                    arriba = par > 0.3 ? ROCA_MARINA : (par > -0.15 ? PEDREGAL : (par2 > 0.2 ? ARENA_BLANCA : ROCA_CALIZA));
-                    suelo = ROCA_CALIZA;
+                    arriba = par > 0.3 ? ROCA_MARINA : (par > -0.15 ? PEDREGAL : (par2 > 0.2 ? ARENA_BLANCA : CALIZA_ACANTILADO));
+                    suelo = CALIZA_ACANTILADO;
                     hondo = 2;
                 } else if ((c.puerto == Puerto.P_MUESCA || c.puerto == Puerto.P_GARGANTA) && pend <= 1.25 && expuesto <= 6) {
-                    arriba = par > 0.35 ? MUSGO : (par > -0.05 ? PEDREGAL : (par2 > 0 ? GRAVA : ROCA_MUSGOSA));
-                    suelo = arriba == GRAVA ? GRAVA : ROCA_CALIZA;
+                    arriba = par > 0.35 ? MUSGO : (par > -0.05 ? PEDREGAL : (par2 > 0 ? GRAVA : CALIZA_VERDE));
+                    suelo = arriba == GRAVA ? GRAVA : CALIZA_ACANTILADO;
                     hondo = 2;
                 }
             }

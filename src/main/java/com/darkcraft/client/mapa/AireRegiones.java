@@ -165,7 +165,7 @@ public final class AireRegiones {
         return switch (bioma) {
             case "pantano_sangre" -> "paramo";
             case "cascada" -> "cienaga";
-            case "bahia", "altamar" -> "puerto";
+            case "bahia", "altamar", "cascada_puerto" -> "puerto";
             default -> bioma;
         };
     }

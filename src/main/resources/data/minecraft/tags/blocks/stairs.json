@@ -121,6 +121,10 @@
     "darkcraft:arena_dorada_lisa_escalera",
     "darkcraft:arenisca_dorada_escalera",
     "darkcraft:hueso_gigante_escalera",
-    "darkcraft:corteza_palmera_escalera"
+    "darkcraft:corteza_palmera_escalera",
+    "darkcraft:caliza_acantilado_escalera",
+    "darkcraft:caliza_acantilado_veta_escalera",
+    "darkcraft:caliza_acantilado_verde_escalera",
+    "darkcraft:caliza_acantilado_gris_escalera"
   ]
 }

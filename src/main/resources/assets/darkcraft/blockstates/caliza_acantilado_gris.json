@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/caliza_acantilado_gris"
+      },
+      {
+        "model": "darkcraft:block/caliza_acantilado_gris_2"
+      },
+      {
+        "model": "darkcraft:block/caliza_acantilado_gris_3"
+      },
+      {
+        "model": "darkcraft:block/caliza_acantilado_gris_4"
+      }
+    ]
+  }
+}

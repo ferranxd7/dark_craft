@@ -129,6 +129,10 @@
     "darkcraft:arena_dorada_lisa_losa",
     "darkcraft:arenisca_dorada_losa",
     "darkcraft:hueso_gigante_losa",
-    "darkcraft:corteza_palmera_losa"
+    "darkcraft:corteza_palmera_losa",
+    "darkcraft:caliza_acantilado_losa",
+    "darkcraft:caliza_acantilado_veta_losa",
+    "darkcraft:caliza_acantilado_verde_losa",
+    "darkcraft:caliza_acantilado_gris_losa"
   ]
 }

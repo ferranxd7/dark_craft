@@ -247,7 +247,7 @@ public final class Puerto {
         int que;
         boolean repisa, mar;
         double d, s, zf;
-        /** La grada (1 a 5), 0 en la tira, 6 en lo alto. */
+        /** La grada (1 a 11), 0 en la tira, 12 en lo alto (-1: ninguna). */
         int grada;
         /** El nivel del rio aqui (NaN: el del mapa) y, en la cascada del rio, la y del agua de arriba (Simas.SIN: no). */
         double rioNivel;
@@ -402,7 +402,7 @@ public final class Puerto {
                     ponte = Math.min(p, alto);
                     que = ponte >= alto - 0.01 ? P_ALTO : P_PARED;
                     repisa = que == P_PARED && p > desde + 2;
-                    grada = que == P_ALTO ? 6 : -1;
+                    grada = que == P_ALTO ? NG + 1 : -1;
                 }
             }
             // tierra adentro: lo alto baja despacio hasta las colinas del diseno

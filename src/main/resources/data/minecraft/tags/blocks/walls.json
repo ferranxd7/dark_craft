@@ -74,6 +74,10 @@
     "darkcraft:carcava_sucia_muro",
     "darkcraft:arenisca_dorada_muro",
     "darkcraft:hueso_gigante_muro",
-    "darkcraft:corteza_palmera_muro"
+    "darkcraft:corteza_palmera_muro",
+    "darkcraft:caliza_acantilado_muro",
+    "darkcraft:caliza_acantilado_veta_muro",
+    "darkcraft:caliza_acantilado_verde_muro",
+    "darkcraft:caliza_acantilado_gris_muro"
   ]
 }

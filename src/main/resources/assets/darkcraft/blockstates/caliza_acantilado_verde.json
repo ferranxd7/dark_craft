@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/caliza_acantilado_verde"
+      },
+      {
+        "model": "darkcraft:block/caliza_acantilado_verde_2"
+      },
+      {
+        "model": "darkcraft:block/caliza_acantilado_verde_3"
+      },
+      {
+        "model": "darkcraft:block/caliza_acantilado_verde_4"
+      }
+    ]
+  }
+}

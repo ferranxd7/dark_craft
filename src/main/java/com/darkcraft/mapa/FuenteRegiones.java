@@ -22,7 +22,8 @@ import java.util.stream.Stream;
  * de las cuevas de las Simas, el suyo ({@code darkcraft:simas}: en 3D, solo en la cueva); desde la 10j, el pantano de sangre
  * del Paramo ({@code darkcraft:pantano_sangre}: el agua roja); desde la 10n, el aire de alrededor de las cascadas de la
  * Cienaga de Morvos ({@code darkcraft:cascada}, en 3D: el agua que cae, blanca); desde la 10o, el mar de delante de la Ciudad
- * Portuaria ({@code darkcraft:bahia}, el agua turquesa, y {@code darkcraft:altamar}, azul).
+ * Portuaria ({@code darkcraft:bahia}, el agua turquesa, y {@code darkcraft:altamar}, azul) y el aire de alrededor de sus cascadas
+ * ({@code darkcraft:cascada_puerto}, en 3D: el agua que cae, blanca, con el cielo de la ciudad).
  */
 public final class FuenteRegiones extends BiomeSource {
     public static final Codec<FuenteRegiones> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -45,6 +46,7 @@ public final class FuenteRegiones extends BiomeSource {
         if (i == Terreno.BIOMA_CASCADA) return "cascada";
         if (i == Terreno.BIOMA_BAHIA) return "bahia";
         if (i == Terreno.BIOMA_ALTAMAR) return "altamar";
+        if (i == Terreno.BIOMA_CASCADA_PUERTO) return "cascada_puerto";
         return DatosContinente.REGIONES[i].id();
     }
 
@@ -93,14 +95,15 @@ public final class FuenteRegiones extends BiomeSource {
                     techo = Math.min(h.techo, 40) + 1000;
                 }
             }
-            // (parte 10n) la cascada de la Cienaga de Morvos que pasa cerca (a 6 o menos de lado), si hay
+            // (parte 10n) la cascada de la Cienaga de Morvos que pasa cerca (a 6 o menos de lado), si hay; (parte 10o) y las de la
+            // Ciudad Portuaria (con 1000 mas; la del Rio de Hiel, la ultima)
             long cascada = 0;
-            for (int k = 0; k < Morvos.CASCADAS.length; k++) {
-                int[] cd = Morvos.CASCADAS[k];
-                if (Math.abs(x - cd[0]) <= 6 && Math.abs(z - cd[1]) <= 6) {
-                    cascada = k + 1;
-                    break;
-                }
+            for (int k = 0; k < Morvos.CASCADAS.length && cascada == 0; k++)
+                if (cerca(Morvos.CASCADAS[k], x, z)) cascada = k + 1;
+            if (cascada == 0 && Puerto.cerca(x, z)) {
+                int[][] t = cascadasPuerto();
+                for (int k = 0; k < t.length && cascada == 0; k++)
+                    if (t[k] != null && cerca(t[k], x, z)) cascada = 1001 + k;
             }
             v = b | suelo << 16 | techo << 32 | cascada << 48;
             c[i] = clave;
@@ -111,12 +114,34 @@ public final class FuenteRegiones extends BiomeSource {
         if (y > suelo && y < techo) return biomas[Terreno.BIOMA_SIMAS];
         int cascada = (int) ((v >>> 48) & 0xFFFF);
         if (cascada > 0) {
-            // el aire de alrededor del agua que cae (de la poza para arriba: la poza sigue con el agua de la cienaga)
-            int[] cd = Morvos.CASCADAS[cascada - 1];
+            // el aire de alrededor del agua que cae (de la poza para arriba: la poza sigue con el agua de la region)
+            boolean puerto = cascada > 1000;
+            int[] cd = puerto ? cascadasPuerto()[cascada - 1001] : Morvos.CASCADAS[cascada - 1];
             int pie = cd[5] == Morvos.SIN_POZA ? Terreno.MAR : cd[5] + 1;
             int yy = y - 1000;
-            if (yy > pie + 3 && yy < cd[4] + 6) return biomas[Terreno.BIOMA_CASCADA];
+            if (yy > pie + 3 && yy < cd[4] + 6) return biomas[puerto ? Terreno.BIOMA_CASCADA_PUERTO : Terreno.BIOMA_CASCADA];
         }
         return biomas[(int) (v & 0xFFFF)];
+    }
+
+    /** Si (x, z) esta a 6 o menos de la linea de las columnas del agua de la cascada c. */
+    private static boolean cerca(int[] c, int x, int z) {
+        int px = -c[3] * c[6] * (c[7] - 1), pz = c[2] * c[6] * (c[7] - 1);
+        int x0 = Math.min(c[0], c[0] + px) - 6, x1 = Math.max(c[0], c[0] + px) + 6;
+        int z0 = Math.min(c[1], c[1] + pz) - 6, z1 = Math.max(c[1], c[1] + pz) + 6;
+        return x >= x0 && x <= x1 && z >= z0 && z <= z1;
+    }
+
+    private static volatile int[][] puerto;
+
+    /** Las cascadas de la Ciudad Portuaria y, al final, la del Rio de Hiel (la busca una vez en el terreno). */
+    private static int[][] cascadasPuerto() {
+        int[][] t = puerto;
+        if (t == null) {
+            t = java.util.Arrays.copyOf(Puerto.CASCADAS, Puerto.CASCADAS.length + 1);
+            t[t.length - 1] = Puerto.cascadaRio(Terreno.get());
+            puerto = t;
+        }
+        return t;
     }
 }

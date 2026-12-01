@@ -122,6 +122,10 @@ public final class DibujoMapa {
 
     public static int aguaDe(int bioma) {
         if (bioma < DatosContinente.REGIONES.length) return DatosContinente.REGIONES[bioma].agua();
+        // (parte 10o: la bahia turquesa y el mar azul de delante de la Ciudad Portuaria)
+        if (bioma == Terreno.BIOMA_BAHIA) return 0x2fc4c8;
+        if (bioma == Terreno.BIOMA_ALTAMAR) return 0x1f6fd0;
+        if (bioma == Terreno.BIOMA_CASCADA_PUERTO) return 0xe4f2f4;
         return bioma == Terreno.BIOMA_MAR ? 0x2f4a5e : 0x506a80;
     }
 

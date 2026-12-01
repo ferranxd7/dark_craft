@@ -85,6 +85,10 @@ BAHIA_B = dict(id="bahia", nombre="Bahía del Puerto", en="Harbour Bay", agua=0x
                cielo=0x6ea6ec, niebla=0xc4dcf2, agua_niebla=0x0e5560, temp=1.0, lluvia=0.0, llueve=False)
 ALTAMAR_B = dict(id="altamar", nombre="Mar del Puerto", en="Port Sea", agua=0x1f6fd0,
                  cielo=0x6ea6ec, niebla=0xc4dcf2, agua_niebla=0x0a3060, temp=1.0, lluvia=0.0, llueve=False)
+# (parte 10o) el aire de alrededor de las cascadas de la Ciudad Portuaria (en 3D, como las de la cienaga): el agua que cae,
+# blanca (como en la imagen), con el cielo de la ciudad
+CASCADA_PUERTO_B = dict(id="cascada_puerto", nombre="Cascada", en="Waterfall", agua=0xe4f2f4,
+                        cielo=0x6ea6ec, niebla=0xc4dcf2, agua_niebla=0x0e5560, temp=1.0, lluvia=0.0, llueve=False)
 # las cuevas de las Simas de Umbria (bioma en 3D: solo dentro de las cuevas): niebla oscura azulada
 SIMAS_B = dict(id="simas", nombre="Simas de Umbría", en="Umbria Chasms", agua=0x1a2a3a,
                cielo=0x101828, niebla=0x141a2c, agua_niebla=0x060a12, temp=0.5, lluvia=0.0, llueve=False)
@@ -306,7 +310,7 @@ def escribir_datos():
         es["biome.darkcraft." + r["id"]] = r["nombre"]
         en["biome.darkcraft." + r["id"]] = r["en"]
         biomas.append(r["id"])
-    for b in (MAR, DIENTES, SIMAS_B, SANGRE_B, CASCADA_B, BAHIA_B, ALTAMAR_B):
+    for b in (MAR, DIENTES, SIMAS_B, SANGRE_B, CASCADA_B, BAHIA_B, ALTAMAR_B, CASCADA_PUERTO_B):
         _j(os.path.join(DATA, "darkcraft", "worldgen", "biome", b["id"] + ".json"), _bioma(b, b["agua"], b["id"]))
         es["biome.darkcraft." + b["id"]] = b["nombre"]
         en["biome.darkcraft." + b["id"]] = b["en"]

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "darkcraft:block/caliza_acantilado",
+    "top": "darkcraft:block/caliza_acantilado",
+    "side": "darkcraft:block/caliza_acantilado"
+  }
+}

@@ -689,7 +689,7 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   `cliente_prision<NN>_mar_sur`. Para ver los charcos desde arriba sin el juego hay herramientas de un rato en `/tmp` (no se
   guardan): con `Terreno.chunk` y `Columna.charco`.
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
-  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos,Grieta,Huesos,Rocas,ArbolesAureos,Morvos}.java
+  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos,Grieta,Huesos,Rocas,ArbolesAureos,Morvos,Puerto}.java
   src/main/java/com/darkcraft/bloques/Voxeles.java tools/mapa/java/ProbarTerreno.java` y `java -cp
   /tmp/pt:src/main/resources ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta|region ...` (desde la raiz; con
   los recursos en el classpath para las obras);
@@ -844,6 +844,46 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   dentro (`Vegetacion`, con `cerca`). Las hojas de oro que caen: `AireRegiones` (bajo cada copa a menos de 120). Pruebas:
   servidor `Aureos 10l: ...`; cliente `cliente_sitio<NN>_aureo_*` (la de debajo de la copa busca un sitio entre las raices con
   `ArbolesAureos.corteza`: en la build 65 la camara quedo dentro de una).
+- **La Ciudad Portuaria: el terreno (parte 10o, 1-12-2026; respuestas 21 a 48 del formulario de 50, ver `PLAN.md`; en lugar de
+  las Gargantas de Hiel, con las mismas semillas: la region `puerto`, relieve `puerto`, colinas suaves)**: `mapa/Puerto` (solo
+  Java; lo llama `Terreno.alturaDe` donde pesa la region, despues de Morvos). Todo se mide desde **el frente** (`PUNTOS`: una
+  linea a mano por toda la costa de la region, de norte a sur —el pie de los acantilados o el borde de los muelles; los del
+  puerto, rectos—, una curva de Catmull-Rom centripeta con puntos cada 6; `frente(x, z, max, o)`: d —+ tierra adentro—, s, zf
+  —la z del punto mas cercano: el frente va siempre hacia el sur, asi que zf dice el tramo—, xf y la normal). Los tramos (por
+  zf): **los acantilados del norte y del sur** (de unos 190 a pico sobre el mar, `pared` con pisos y repisas; al pie, a ratos,
+  unas rocas, `pie`), **el astillero** (una tira llana de 100 al pie del acantilado), **el cabo** (un muelle de 18 alrededor) y
+  **el puerto**: la tira de 110 a 140 (`TIRA`, 67: el muelle, el mercado y la ciudad baja) y, al norte del rio, **once gradas**
+  (`GRADAS`, de 15 en 15; de 9 a 29 de fondo, a veces dos juntas: `borde`) hasta lo alto, con **el cerro del castillo**
+  (`CASTILLO_X/Z/Y`, llano a 298, radio 100) sobre la garganta del rio; al sur del rio, el acantilado verde a pico (como la
+  imagen). Lo alto (`alto`), a unos 253, mas bajo hacia el Paramo, y tierra adentro baja hasta el diseno (de 650 a 1.500 del
+  frente). El mar de delante: la darsena honda (11) delante de las tiras y hondo enseguida delante de los acantilados. **El Rio
+  de Hiel** (el ultimo de `RIOS`, sin meandros los ultimos 1.000: `recto`): en lo alto, una garganta honda (`P_GARGANTA`, el
+  suelo a 2 del agua, 178) que rodea el cerro del castillo; a 14 del pie del acantilado, **la cascada** (el agua que cae,
+  `Sitio.cae` → `Columna.cae`, de 177 a la poza; 112 de alto y 22 de ancho; `cascadaRio` la encuentra) en una alcoba
+  (`P_MUESCA`) y el canal por la tira hasta el puerto (el nivel del rio lo pone Puerto: `Sitio.rioNivel`). **Las cascadas**
+  (`CASCADAS`, 16, con el formato de las de Morvos; salen de `SITIOS_CASCADAS` al empezar —zf, ancho, lo que baja la fuente—):
+  13 de los acantilados caen al mar y 3 del acantilado del puerto y 2 del astillero, en pozas al fondo de la tira; junto a
+  cada una la pared recta (`alcoba`). `Terreno.cascadas(c, tabla, puerto)` hace las de las dos tablas. Lo que es cada columna:
+  `Columna.puerto` (`P_TIRA`, `P_GRADA`, `P_PARED`, `P_ALTO`, `P_MUESCA`, `P_PIE`, `P_MAR`, `P_GARGANTA`), `grada` (0 la tira, 1
+  a 11, 12 lo alto) y `puertoD`. Los materiales: los acantilados y las gradas con los estratos de caliza clara
+  (`ESTRATOS_PUERTO`), las repisas con hierba y musgo, el pie de rocas, la alcoba y la garganta de piedras y grava, la tira y
+  las gradas de hierba (llanas: ahi iran las calles y las casas) y el mar de delante de arena blanca (el agua turquesa). **La
+  vegetacion**: arboles solo en lo alto (`Vegetacion` y `Lejanos.bosqueDe`), hiedra y lianas por los acantilados y matas en
+  las repisas (`Vegetacion.puerto`). **Los biomas del mar de delante** (`Terreno.mar`): `darkcraft:bahia` (hasta 230 de la
+  costa, el agua turquesa) y `darkcraft:altamar` (azul); para el cielo y el tiempo son de la ciudad (`AireRegiones.deRegion`,
+  que hace tambien los del pantano de sangre y las cascadas de Morvos). **El cielo**: nunca llueve (los biomas), sin shaders
+  `Cielo` y `Tiempo` (la luz algo calida); con Luz Áurea, **el estilo 9, claro** (el azul de la imagen con cumulos blancos, con
+  su dia y su noche y sin niebla: ver `luz_aurea/LEEME.md`): en los ocho pesos la ciudad es el humo (con la hora del reloj) y lo
+  suyo lo pasa `CieloVelo` en `velo_datos_e.z`. **En el cliente**: las cascadas, con la bruma, la espuma y el ruido de
+  `BrumaMorvos` (la del rio, por todo su ancho y mas fuerte) y **las gaviotas** (`ParticulasAire.Gaviota`, de `aire.py`: la
+  silueta en "M", cuatro dibujos del aleteo; vuelan en circulos, aletean y planean; las pone `AireRegiones.gaviotas`, de dia,
+  sobre el mar de delante, el puerto y los acantilados). El arbol aureo pequeno de la region, en la ciudad alta (respuesta 48:
+  ahi ira una plaza). Pruebas: servidor, `Puerto 10o: ...` (la tira y las gradas a su altura, el castillo, los acantilados,
+  las cascadas —que cae, fuentes, pozas llenas, fugas 0—, la del rio, los biomas del mar y que no haya bloques de Minecraft);
+  cliente, `cliente_sitio<NN>_puerto_*` (`-f plan=sitios:puerto`). Para verlo sin el juego: `ProbarTerreno alturas` y
+  `tools/mapa/vista_juego.py`, o `ProbarTerreno volumen` y `tools/estructuras/vista.py`. **Las obras de la ciudad van en partes
+  que vienen** (los muelles y los barcos, la ciudad baja con sus casas, el mercado, la ciudad alta, la catedral, el castillo,
+  las murallas y las puertas, el faro y el astillero).
 
 ## Fase 3: las obras (empezando por la Prision de Carcava)
 

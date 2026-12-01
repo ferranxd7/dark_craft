@@ -479,6 +479,10 @@ public final class CatalogoBloques {
             new Material("hojas_palmera", "O", SoundType.AZALEA_LEAVES, MapColor.PLANT, 0.2F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
             new Material("datiles", "G", SoundType.HANGING_ROOTS, MapColor.COLOR_ORANGE, 0.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
             new Material("talla_roca", "*", SoundType.STONE, MapColor.COLOR_RED, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "508", null),
-            new Material("hojas_aureo_velo", "W", SoundType.AZALEA_LEAVES, MapColor.GOLD, 0.2F, BlockSetType.STONE, WoodType.OAK, false, 9, "", null)
+            new Material("hojas_aureo_velo", "W", SoundType.AZALEA_LEAVES, MapColor.GOLD, 0.2F, BlockSetType.STONE, WoodType.OAK, false, 9, "", null),
+            new Material("caliza_acantilado", "BELM/", SoundType.STONE, MapColor.TERRACOTTA_WHITE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
+            new Material("caliza_acantilado_veta", "BELM/", SoundType.STONE, MapColor.TERRACOTTA_WHITE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
+            new Material("caliza_acantilado_verde", "BELM/", SoundType.STONE, MapColor.COLOR_GREEN, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
+            new Material("caliza_acantilado_gris", "BELM/", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null)
     };
 }

@@ -976,11 +976,13 @@ public final class ClientCiTest {
         l.add(new VistaS("cienaga_paso", pvx, suelo(pvx, pvz, 6), pvz, pa[2], suelo(pa[2], pa[3], 0) + 20, pa[3], 6000));
         // (parte 10o) la Ciudad Portuaria (sin la ciudad: el terreno; con la vista a 12 chunks, todo a menos de unos 190): desde
         // el muelle mirando al norte (como la imagen: el acantilado verde con su cascada a la izquierda y, al fondo, la cascada
-        // del rio), desde el mar, la cascada del rio desde el canal, las gradas desde la tira, el cerro del castillo, los
-        // acantilados del norte desde el mar, el astillero, el mar hacia el horizonte y el muelle de noche
+        // del rio), desde el mar, el acantilado verde de cerca (la caliza, el musgo y una cascada), la cascada del rio desde el
+        // canal, las gradas desde la tira, el cerro del castillo, los acantilados del norte desde el mar, el astillero, el mar
+        // hacia el horizonte y el muelle de noche
         double ti = com.darkcraft.mapa.Puerto.TIRA, mar = com.darkcraft.mapa.Terreno.MAR;
         l.add(new VistaS("puerto_muelle", 11150, ti + 2.6, -3700, 11085, 128, -3925, 6000));
-        l.add(new VistaS("puerto_mar", 11262, mar + 26, -3760, 11060, 140, -3805, 6000));
+        l.add(new VistaS("puerto_mar", 11230, mar + 28, -3700, 11060, 150, -3780, 6000));
+        l.add(new VistaS("puerto_acantilado_cerca", 11068, ti + 2.6, -3690, 11030, 106, -3712, 6000));
         int[] rio = com.darkcraft.mapa.Puerto.cascadaRio(com.darkcraft.mapa.Terreno.get());
         if (rio != null) {
             int zm = rio[1] + rio[7] / 2;

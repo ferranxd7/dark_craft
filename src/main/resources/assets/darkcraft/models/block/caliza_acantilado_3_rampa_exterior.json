@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "darkcraft:rampa",
+  "forma": "exterior",
+  "textures": {
+    "arriba": "darkcraft:block/caliza_acantilado_3",
+    "lado": "darkcraft:block/caliza_acantilado_3",
+    "diagonal": "darkcraft:block/caliza_acantilado_3",
+    "abajo": "darkcraft:block/caliza_acantilado_3",
+    "particle": "darkcraft:block/caliza_acantilado_3"
+  }
+}

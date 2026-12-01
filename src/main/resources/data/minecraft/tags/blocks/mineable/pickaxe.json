@@ -437,6 +437,26 @@
     "darkcraft:hueso_gigante_losa",
     "darkcraft:hueso_gigante_muro",
     "darkcraft:hueso",
-    "darkcraft:talla_roca"
+    "darkcraft:talla_roca",
+    "darkcraft:caliza_acantilado",
+    "darkcraft:caliza_acantilado_escalera",
+    "darkcraft:caliza_acantilado_losa",
+    "darkcraft:caliza_acantilado_muro",
+    "darkcraft:caliza_acantilado_rampa",
+    "darkcraft:caliza_acantilado_veta",
+    "darkcraft:caliza_acantilado_veta_escalera",
+    "darkcraft:caliza_acantilado_veta_losa",
+    "darkcraft:caliza_acantilado_veta_muro",
+    "darkcraft:caliza_acantilado_veta_rampa",
+    "darkcraft:caliza_acantilado_verde",
+    "darkcraft:caliza_acantilado_verde_escalera",
+    "darkcraft:caliza_acantilado_verde_losa",
+    "darkcraft:caliza_acantilado_verde_muro",
+    "darkcraft:caliza_acantilado_verde_rampa",
+    "darkcraft:caliza_acantilado_gris",
+    "darkcraft:caliza_acantilado_gris_escalera",
+    "darkcraft:caliza_acantilado_gris_losa",
+    "darkcraft:caliza_acantilado_gris_muro",
+    "darkcraft:caliza_acantilado_gris_rampa"
   ]
 }
