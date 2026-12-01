@@ -107,7 +107,7 @@ jobs:
           echo "[]" > srv/mrpack_files.json
           python3 ci/make_mrpack.py srv/mrpack_files.json build/libs/darkcraft-0.1.0.jar out/DarkCraft-modpack.mrpack "${FORGE#1.20.1-}" out/shader.json
           python3 ci/instalador.py srv/mrpack_files.json out/shader.json out/instalar_mods.bat || true
-          echo "-Xmx6G -Ddarkcraft.ciTest=true" > srv/user_jvm_args.txt
+          echo "-Xmx8G -Ddarkcraft.ciTest=true" > srv/user_jvm_args.txt
 
       - name: Prueba del servidor (los bloques y el terreno)
         run: |

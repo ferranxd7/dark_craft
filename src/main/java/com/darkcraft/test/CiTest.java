@@ -35,6 +35,7 @@ public final class CiTest {
                 log.println("Mapa 9a: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] mapa 9a", t);
             }
+            soltar(lvl, "mapa 9a");
             try {
                 simas9f(lvl, log);
                 tiempo9g(lvl, log);
@@ -43,66 +44,77 @@ public final class CiTest {
                 log.println("Simas 9f: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] simas 9f", t);
             }
+            soltar(lvl, "simas 9f");
             try {
                 cienaga9k(lvl, log);
             } catch (Throwable t) {
                 log.println("Cienaga 10c: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] cienaga 10c", t);
             }
+            soltar(lvl, "cienaga 10c");
             try {
                 cienaga10n(lvl, log);
             } catch (Throwable t) {
                 log.println("Cienaga 10n: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] cienaga 10n", t);
             }
+            soltar(lvl, "cienaga 10n");
             try {
                 puerto10o(lvl, log);
             } catch (Throwable t) {
                 log.println("Puerto 10o: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] puerto 10o", t);
             }
+            soltar(lvl, "puerto 10o");
             try {
                 puerto10p(lvl, log);
             } catch (Throwable t) {
                 log.println("Puerto 10p: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] puerto 10p", t);
             }
+            soltar(lvl, "puerto 10p");
             try {
                 puerto10q(lvl, log);
             } catch (Throwable t) {
                 log.println("Puerto 10q: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] puerto 10q", t);
             }
+            soltar(lvl, "puerto 10q");
             try {
                 puerto10r(lvl, log);
             } catch (Throwable t) {
                 log.println("Puerto 10r: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] puerto 10r", t);
             }
+            soltar(lvl, "puerto 10r");
             try {
                 puerto10s(lvl, log);
             } catch (Throwable t) {
                 log.println("Puerto 10s: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] puerto 10s", t);
             }
+            soltar(lvl, "puerto 10s");
             try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] grieta 10g", t);
             }
+            soltar(lvl, "grieta 10g");
             try {
                 yermo10h(lvl, log);
             } catch (Throwable t) {
                 log.println("Yermo 10h: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] yermo 10h", t);
             }
+            soltar(lvl, "yermo 10h");
             try {
                 paramo10j(lvl, log);
             } catch (Throwable t) {
                 log.println("Paramo 10j: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] paramo 10j", t);
             }
+            soltar(lvl, "paramo 10j");
             try {
                 lejania9d(log);
             } catch (Throwable t) {
@@ -116,6 +128,33 @@ public final class CiTest {
         } finally {
             server.halt(false);
         }
+    }
+
+    /**
+     * Suelta los chunks que han cargado las pruebas: sin jugadores ni tickets que los sujeten, en unas vueltas del
+     * ServerChunkCache (quitar los tickets caducados, guardarlos y descargarlos) se van casi todos. Si no, se quedan todos en la
+     * memoria hasta el final y el servidor se quedaba sin memoria al guardar el mundo (builds 92 y 97). Apunta en el registro
+     * cuantos quedan y la memoria.
+     */
+    private static void soltar(ServerLevel lvl, String tras) {
+        net.minecraft.server.level.ServerChunkCache cs = lvl.getChunkSource();
+        int antes = cs.getLoadedChunksCount();
+        long t0 = System.currentTimeMillis();
+        for (int i = 0; i < 60; i++) {
+            while (cs.pollTask()) {
+                // las tareas pendientes del hilo del servidor (las de los chunks)
+            }
+            cs.tick(() -> true, false);
+            if (i > 4 && cs.getLoadedChunksCount() == 0) break;
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException e) {
+                break;
+            }
+        }
+        Runtime rt = Runtime.getRuntime();
+        DarkCraftMod.LOGGER.info("[CI] tras {}: chunks {} -> {} en {} ms; memoria {} MB", tras, antes, cs.getLoadedChunksCount(),
+                System.currentTimeMillis() - t0, (rt.totalMemory() - rt.freeMemory()) >> 20);
     }
 
     /**
