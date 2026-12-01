@@ -809,7 +809,10 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   del mar; x, z de la columna del agua, hacia la pared, la y de la fuente, la de la poza —`SIN_POZA`: cae al mar— y si es de
   dos de ancho): el agua sale de un agujero de la pared (`Columna.fuente`) y cae a pico (`Columna.cae`, el material nuevo
   `AGUA_CAE`: el agua del juego que cae, nivel 8, en `GeneradorContinente.estados`) hasta una poza de 3,3 de radio (el agua a
-  ras del suelo; el borde, por lo menos a esa altura); alrededor de cada una, la pared lisa (sin repisas ni talud). Los
+  ras del suelo; el borde, por lo menos a esa altura); alrededor de cada una, la pared lisa (sin repisas ni talud). El agua
+  que cae se tine con el color del agua del bioma (con el de la cienaga, oscuro, no se veia en la build 83): alrededor de cada
+  cascada, de la poza para arriba, el bioma es `darkcraft:cascada` (en 3D, `FuenteRegiones`; `Terreno.BIOMA_CASCADA`; como la
+  cienaga —su cielo, niebla y lluvia: en el cliente cuenta como la cienaga— pero con el agua blanca de espuma). Los
   sitios (pilares, cascadas, tuneles, pasos) se buscaron fuera del juego con herramientas de un rato (con `Terreno.sinMorvos`:
   el terreno sin el muro). Los materiales: las paredes y las repisas con los estratos de la cienaga (`estratos = 4`,
   `ESTRATOS_CIENAGA`: caliza, crema, gris, liquen, musgosa, blanca), las repisas con musgo y hierba encima, lo alto verde

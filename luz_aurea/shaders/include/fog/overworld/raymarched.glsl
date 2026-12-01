@@ -36,7 +36,7 @@ vec2 air_fog_density(vec3 world_pos) {
     if (velo_bruma > 0.001) {
         float banda = exp2(-sqr((world_pos.y - 292.0) * (1.0 / 40.0)));
         float jirones = texture(noisetex, 0.0011 * world_pos.xz + vec2(0.00004, 0.000025) * frameTimeCounter).w;
-        density.y += velo_bruma * banda * 3.2 * smoothstep(0.25, 0.75, jirones);
+        density.y += velo_bruma * banda * 2.4 * smoothstep(0.25, 0.75, jirones);
     }
 
     return density * (0.5 * OVERWORLD_FOG_INTENSITY);

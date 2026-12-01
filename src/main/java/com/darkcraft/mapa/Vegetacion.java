@@ -734,7 +734,7 @@ public final class Vegetacion {
         }
         if (!algo) return;
         // los pinos
-        int tiradas = (int) Math.floor(altos / 256.0 * 0.6 * 7 + r.nextDouble()) + (int) Math.floor(repisas / 256.0 * 2.2 + r.nextDouble());
+        int tiradas = (int) Math.floor(altos / 256.0 * 0.45 * 7 + r.nextDouble()) + (int) Math.floor(repisas / 256.0 * 2.2 + r.nextDouble());
         for (int i = 0; i < tiradas; i++) {
             for (int intento = 0; intento < 10; intento++) {
                 int lx = 1 + r.nextInt(14), lz = 1 + r.nextInt(14);

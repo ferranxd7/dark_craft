@@ -72,6 +72,11 @@ DIENTES = dict(id="dientes", nombre="Los Dientes del Mundo", en="The Teeth of th
 # bioma) y la niebla de debajo del agua, roja oscura
 SANGRE_B = dict(id="pantano_sangre", nombre="Pantano de Sangre", en="Blood Mire", agua=0x7a0c0c,
                 cielo=0xa47068, niebla=0xbe8a76, agua_niebla=0x3a0606, temp=0.9, lluvia=0.0, llueve=False)
+# las cascadas de la Cienaga de Morvos (parte 10n; bioma en 3D: solo en el aire de alrededor de cada cascada, de la poza para
+# arriba): como la cienaga (su cielo, su niebla, su lluvia), pero con el agua blanca de espuma (el agua que cae se tine con el
+# color del agua del bioma: con el de la cienaga, oscuro, no se veia)
+CASCADA_B = dict(id="cascada", nombre="Cascada", en="Waterfall", agua=0xdcebf0,
+                 cielo=0x9eac8e, niebla=0xb2ba9a, agua_niebla=0x101808, temp=0.9, lluvia=0.95)
 # las cuevas de las Simas de Umbria (bioma en 3D: solo dentro de las cuevas): niebla oscura azulada
 SIMAS_B = dict(id="simas", nombre="Simas de Umbría", en="Umbria Chasms", agua=0x1a2a3a,
                cielo=0x101828, niebla=0x141a2c, agua_niebla=0x060a12, temp=0.5, lluvia=0.0, llueve=False)
@@ -293,7 +298,7 @@ def escribir_datos():
         es["biome.darkcraft." + r["id"]] = r["nombre"]
         en["biome.darkcraft." + r["id"]] = r["en"]
         biomas.append(r["id"])
-    for b in (MAR, DIENTES, SIMAS_B, SANGRE_B):
+    for b in (MAR, DIENTES, SIMAS_B, SANGRE_B, CASCADA_B):
         _j(os.path.join(DATA, "darkcraft", "worldgen", "biome", b["id"] + ".json"), _bioma(b, b["agua"], b["id"]))
         es["biome.darkcraft." + b["id"]] = b["nombre"]
         en["biome.darkcraft." + b["id"]] = b["en"]

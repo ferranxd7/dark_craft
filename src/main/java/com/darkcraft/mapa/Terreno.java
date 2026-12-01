@@ -60,9 +60,12 @@ public final class Terreno {
 
     // ------------------------------------------------------------------ las regiones
     public static final int REGIONES = DatosContinente.REGIONES.length;
-    /** Los biomas: uno por region y estos: el mar, los Dientes, las cuevas de las Simas y el pantano de sangre (parte 10j). */
+    /**
+     * Los biomas: uno por region y estos: el mar, los Dientes, las cuevas de las Simas, el pantano de sangre (parte 10j) y el
+     * aire de alrededor de las cascadas de la Cienaga de Morvos (parte 10n: el agua que cae, blanca).
+     */
     public static final int BIOMA_MAR = REGIONES, BIOMA_DIENTES = REGIONES + 1, BIOMA_SIMAS = REGIONES + 2,
-            BIOMA_SANGRE = REGIONES + 3, BIOMAS = REGIONES + 4;
+            BIOMA_SANGRE = REGIONES + 3, BIOMA_CASCADA = REGIONES + 4, BIOMAS = REGIONES + 5;
 
     static final int COLINAS = 0, BREZAL = 1, VALLE = 2, LAGO = 3, MESETA = 4, MESETA_ALTA = 5, OTERO = 6, VOLCAN = 7,
             DUNAS = 8, GARGANTAS = 9, TUNDRA = 10, AGUJAS = 11, CIENAGA = 12, MONTANAS = 13;

@@ -20,7 +20,8 @@ import java.util.stream.Stream;
  * y los Dientes ({@code darkcraft:dientes}); cada uno con el color de su cielo, de su niebla y de su agua (que llega a
  * cualquier shader). Sale de {@link Terreno#bioma}: el mismo borde que la hierba de cada region. Desde la parte 9f, dentro
  * de las cuevas de las Simas, el suyo ({@code darkcraft:simas}: en 3D, solo en la cueva); desde la 10j, el pantano de sangre
- * del Paramo ({@code darkcraft:pantano_sangre}: el agua roja).
+ * del Paramo ({@code darkcraft:pantano_sangre}: el agua roja); desde la 10n, el aire de alrededor de las cascadas de la
+ * Cienaga de Morvos ({@code darkcraft:cascada}, en 3D: el agua que cae, blanca).
  */
 public final class FuenteRegiones extends BiomeSource {
     public static final Codec<FuenteRegiones> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -40,6 +41,7 @@ public final class FuenteRegiones extends BiomeSource {
         if (i == Terreno.BIOMA_DIENTES) return "dientes";
         if (i == Terreno.BIOMA_SIMAS) return "simas";
         if (i == Terreno.BIOMA_SANGRE) return "pantano_sangre";
+        if (i == Terreno.BIOMA_CASCADA) return "cascada";
         return DatosContinente.REGIONES[i].id();
     }
 
@@ -88,13 +90,30 @@ public final class FuenteRegiones extends BiomeSource {
                     techo = Math.min(h.techo, 40) + 1000;
                 }
             }
-            v = b | suelo << 16 | techo << 32;
+            // (parte 10n) la cascada de la Cienaga de Morvos que pasa cerca (a 6 o menos de lado), si hay
+            long cascada = 0;
+            for (int k = 0; k < Morvos.CASCADAS.length; k++) {
+                int[] cd = Morvos.CASCADAS[k];
+                if (Math.abs(x - cd[0]) <= 6 && Math.abs(z - cd[1]) <= 6) {
+                    cascada = k + 1;
+                    break;
+                }
+            }
+            v = b | suelo << 16 | techo << 32 | cascada << 48;
             c[i] = clave;
             c[i + 1] = v;
         }
         int y = qy * 4 + 2 + 1000;
         long suelo = (v >>> 16) & 0xFFFF, techo = (v >>> 32) & 0xFFFF;
         if (y > suelo && y < techo) return biomas[Terreno.BIOMA_SIMAS];
+        int cascada = (int) ((v >>> 48) & 0xFFFF);
+        if (cascada > 0) {
+            // el aire de alrededor del agua que cae (de la poza para arriba: la poza sigue con el agua de la cienaga)
+            int[] cd = Morvos.CASCADAS[cascada - 1];
+            int pie = cd[5] == Morvos.SIN_POZA ? Terreno.MAR : cd[5] + 1;
+            int yy = y - 1000;
+            if (yy > pie + 3 && yy < cd[4] + 6) return biomas[Terreno.BIOMA_CASCADA];
+        }
         return biomas[(int) (v & 0xFFFF)];
     }
 }

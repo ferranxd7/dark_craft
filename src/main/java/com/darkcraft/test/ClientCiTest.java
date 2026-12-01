@@ -953,8 +953,9 @@ public final class ClientCiTest {
         int[] c0 = com.darkcraft.mapa.Morvos.CASCADAS[0];
         double cvx = c0[0] - c0[2] * 150, cvz = c0[1] - c0[3] * 150;
         l.add(new VistaS("cienaga_muro", cvx, suelo(cvx, cvz, 3), cvz, c0[0], c0[4] - 70, c0[1], 6000));
-        l.add(new VistaS("cienaga_pilares", 6650, suelo(6650, 7650, 22), 7650, 6280, 170, 7300, 6000));
-        l.add(new VistaS("cienaga_pilares_noche", 6650, suelo(6650, 7650, 22), 7650, 6280, 170, 7300, 18000));
+        // (dentro del grupo: con la vista a 12 chunks, de mas lejos no se dibujaban; en el juego los de lejos los pone la lejania)
+        l.add(new VistaS("cienaga_pilares", 6400, suelo(6400, 7440, 16), 7440, 6230, 165, 7290, 6000));
+        l.add(new VistaS("cienaga_pilares_noche", 6400, suelo(6400, 7440, 16), 7440, 6230, 165, 7290, 18000));
         for (int[] cp : com.darkcraft.mapa.Morvos.CASCADAS)
             if (cp[0] == 6298 && cp[1] == 7193) {
                 double px = cp[0] - cp[2] * 95, pz = cp[1] - cp[3] * 95;
@@ -971,7 +972,8 @@ public final class ClientCiTest {
                 l.add(new VistaS("cienaga_mar", mx2, com.darkcraft.mapa.Terreno.MAR + 8, mz2, cm[0], cm[4] - 110, cm[1], 6000));
             }
         int[] pa = com.darkcraft.mapa.Morvos.PASOS[0];
-        l.add(new VistaS("cienaga_paso", pa[0], suelo(pa[0], pa[1], 4), pa[1], pa[2], suelo(pa[2], pa[3], 0) + 30, pa[3], 6000));
+        double pvx = pa[0] + (pa[2] - pa[0]) * 0.3, pvz = pa[1] + (pa[3] - pa[1]) * 0.3;
+        l.add(new VistaS("cienaga_paso", pvx, suelo(pvx, pvz, 6), pvz, pa[2], suelo(pa[2], pa[3], 0) + 20, pa[3], 6000));
         return l.toArray(new VistaS[0]);
     }
 

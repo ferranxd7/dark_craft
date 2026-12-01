@@ -112,12 +112,12 @@ public final class BrumaMorvos {
         }
     }
 
-    /** El ruido de la cascada mas cercana (cada 1 a 2 segundos, a menos de 90 bloques del pie). */
+    /** El ruido de la cascada mas cercana (cada 1 a 2 segundos, a menos de 140 bloques del pie). */
     private static void sonido(Minecraft mc, ClientLevel nivel, Vec3 cam, RandomSource r) {
         long t = nivel.getGameTime();
         if (t - ultimoSonido < 22 + r.nextInt(18)) return;
         int[] mejor = null;
-        double md = 90;
+        double md = 140;
         for (int[] c : Morvos.CASCADAS) {
             int pie = c[5] == Morvos.SIN_POZA ? Terreno.MAR : c[5] + 1;
             double d = Math.sqrt(Math.pow(c[0] + 0.5 - cam.x, 2) + Math.pow(pie - cam.y, 2) * 0.25 + Math.pow(c[1] + 0.5 - cam.z, 2));
@@ -133,7 +133,7 @@ public final class BrumaMorvos {
         ultimoSonido = t;
         sonidos++;
         float alto = Math.min(1, (mejor[4] - pie) / 200F);
-        float vol = (float) (1.6 * (1 - md / 90.0)) + 0.2F;
+        float vol = (float) (1.8 * (1 - md / 140.0)) + 0.25F;
         nivel.playLocalSound(mejor[0] + 0.5, pie + 1, mejor[1] + 0.5, SoundEvents.WATER_AMBIENT, SoundSource.AMBIENT, vol,
                 0.55F + 0.25F * (1 - alto) + r.nextFloat() * 0.1F, false);
     }

@@ -114,6 +114,8 @@ public final class Tiempo {
                     .orElse("");
             // (parte 10j) el pantano de sangre es del Paramo Carmesi
             if ("pantano_sangre".equals(r)) r = "paramo";
+            // (parte 10n) el aire de las cascadas es de la Cienaga de Morvos
+            if ("cascada".equals(r)) r = "cienaga";
             REGION.put(b, r);
         }
         return r;

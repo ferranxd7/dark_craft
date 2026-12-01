@@ -480,7 +480,7 @@ public final class Lejanos {
      * pinar que pone {@code Vegetacion.morvos}.
      */
     static double bosqueDe(Terreno.Columna c) {
-        return (c.morvos == 1 || c.morvos == 2) && !c.repisa && c.yTop > Terreno.MAR + 24 ? 0.6 : c.bosque;
+        return (c.morvos == 1 || c.morvos == 2) && !c.repisa && c.yTop > Terreno.MAR + 24 ? 0.45 : c.bosque;
     }
 
     /** El arbol que toca en la region (las mismas especies y tamanos que en {@code Vegetacion}). */

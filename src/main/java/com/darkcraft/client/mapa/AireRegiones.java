@@ -121,7 +121,8 @@ public final class AireRegiones {
     private static String region(Holder<Biome> b) {
         // (parte 10j) el pantano de sangre es del Paramo Carmesi
         return b.unwrapKey().map(k -> k.location().getNamespace().equals(DarkCraftMod.MODID)
-                ? ("pantano_sangre".equals(k.location().getPath()) ? "paramo" : k.location().getPath()) : null).orElse(null);
+                ? ("pantano_sangre".equals(k.location().getPath()) ? "paramo"
+                : "cascada".equals(k.location().getPath()) ? "cienaga" : k.location().getPath()) : null).orElse(null);
     }
 
     /** El id de la region del sitio (su bioma), o null si no es de las Tierras Veladas. */

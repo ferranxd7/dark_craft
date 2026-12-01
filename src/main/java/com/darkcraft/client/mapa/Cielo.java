@@ -140,6 +140,7 @@ public final class Cielo {
             p.set(x, cam.y, z);
             String id = nivel.getBiome(p).unwrapKey().map(k -> k.location().getPath()).orElse("");
             if (id.equals("pantano_sangre")) id = "paramo";
+            if (id.equals("cascada")) id = "cienaga";
             vector(REGIONES.getOrDefault(id, NORMAL), v);
             v[13] = MEDIODIA.contains(id) ? 1 : 0;
             float w = i < 0 ? 2 : 1;
