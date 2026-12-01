@@ -1009,7 +1009,9 @@ Craft al arrancar (`arranque/Ajustes`, parte 10b).
   que el juego por software (llvmpipe) lo compile todo otra vez y a la quinta se caía (SIGSEGV en libgallium, builds 56 y 59).
   **llvmpipe se cae a veces con Luz Áurea en los ordenadores de la CI con Intel** (Xeon 6975P-C, 6973P-C, Platinum 8573C:
   builds 56, 59, 68, 69 —dos veces— y 70, siempre en `libgallium+0x9bc685`; en los AMD EPYC, nunca): no es del shader (la
-  70 se cayo sin el cambio que se sospechaba); si pasa, se repite (`gh run rerun ID`) o se mira lo que haya salido;
+  70 se cayo sin el cambio que se sospechaba). Desde la build 72 llvmpipe va **sin AVX-512**
+  (`GALLIUM_OVERRIDE_CPU_CAPS=avx` en `ci/cliente/lanzar.sh`; con eso la 73, en un Xeon 6975P-C, paso entera); si aun asi
+  se cae, se repite (`gh run rerun ID`) o se mira lo que haya salido; la CPU de cada prueba sale en `cliente_latest.log`;
   `Lejania.shaders` no recarga si ya está como se pide. **Los tiempos**: el juego de la prueba, 200 minutos como mucho
   (`ci/cliente/lanzar.sh`), el paso 228 y el trabajo 276 (desde la parte 10l, con margen: el plan completo de la build 63
   tardo 95 minutos y cada sitio nuevo, que se ve dos veces, sin shaders y con Luz Áurea, suma algo mas de un minuto).
