@@ -37,7 +37,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **460 materiales, 912 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga y lo del Yermo de Arena de las partes 10h y 10i), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **462 materiales, 914 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo y las hojas de luz de los arboles aureos pequenos), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -689,7 +689,7 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   `cliente_prision<NN>_mar_sur`. Para ver los charcos desde arriba sin el juego hay herramientas de un rato en `/tmp` (no se
   guardan): con `Terreno.chunk` y `Columna.charco`.
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
-  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos,Grieta,Huesos}.java
+  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos,Grieta,Huesos,Rocas,ArbolesAureos}.java
   src/main/java/com/darkcraft/bloques/Voxeles.java tools/mapa/java/ProbarTerreno.java` y `java -cp
   /tmp/pt:src/main/resources ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta|region ...` (desde la raiz; con
   los recursos en el classpath para las obras);
@@ -751,6 +751,50 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   lejania, `Lejanos.palmeras`). Bloques nuevos: `hueso` y `hueso_gigante`, `corteza_palmera`, `tronco_palmera`,
   `hojas_palmera` y `datiles`. Servidor: `Yermo 10h: ...` y `Yermo 10i: ...`; cliente, el plan `sitios` (capturas
   `cliente_sitio<NN>_<sitio>[_luz]`: la grieta y el desierto, sin shaders y con Luz Áurea; tambien va en el completo).
+
+- **El Paramo Carmesi (partes 10j y 10k, 1-12-2026; respuestas 27 a 33: "muy roto, con canones", arboles como los de Caelid
+  —"mezcla", "pocos"—, rocas "muchas y variadas", agua de sangre solo en "uno grande" que hace "un poco" de dano)**. El
+  terreno (`Terreno.paramo`, solo donde el peso de la region pasa de 0,3; nada cerca de los rios —135—, de los caminos —110,
+  `caminosLejos`—, de la costa, del pantano ni de la Herida): **montanitas** (lomas de 430, de -13 a +13), **montes cortados**
+  (donde un ruido de 900 pasa de 0,24 la tierra sube de 40 a 80 con un cantil de ~14 bloques y un talud al pie: la distancia
+  al borde sale de dividir por el gradiente del ruido; el borde, aspero) y **canones** (donde otro ruido de 1.250 pasa por
+  cero: la distancia a esa linea, igual; suelo llano de 30 a 90 de ancho a la altura del diseno menos 30-60, paredes de 12 a
+  26, en unas zonas si y en otras no —acaban en circos—; y dos o tres **canones grandes** de 70-120 de suelo, paredes de
+  30-45 y 70-100 de hondo, nunca por debajo de 72). Las paredes en escalones de 8-10 (`terraza`) con los **estratos del
+  Paramo** (`c.estratos = 3`: roca carmesi, estratos rojo y ocre, arenisca y algo de roca oscura); el suelo de los canones de
+  tierra y arena rojas y grava (`c.canon`). **La Herida** (la grieta de decoracion, "como la de la nieve"): `Grieta` es ahora
+  de varias (`Grieta.Def`: el eje, la mitad del ancho, lo que se cierra, lo que baja recta, lo que se tuerce, las capas y la
+  semilla; `Grieta.todas()`: 0 Nevermar, 1 la Herida; `Columna.gI`), la Herida de (4300, 1900) a (6100, 450)
+  (`GRIETA_PARAMO`), unos 70 de ancho, recta 70 y torcida despues hasta -46 (no se ve el fondo), capas rojas, repisas de
+  tierra y arena rojas y piedras, sin carambanos; en Luz Áurea su bruma (`velo_herida`). **El pantano de sangre**
+  (`DatosContinente.SANGRE`: centro (9350, 850), radios 340 x 220, giro 25; `Terreno.sangre(x, z)`: 1 en el borde del agua,
+  con el borde desigual): el agua a 4 por debajo del diseno en el centro, de 1 a 3 de hondo, islotes, orilla de barro y lodo
+  (con juncos, eneas y hongos carmesi: `Vegetacion`) y el terreno que baja hasta ella; su bioma `darkcraft:pantano_sangre`
+  (`Terreno.BIOMA_SANGRE`, hasta 1,3: el agua roja, `0x7a0c0c`, con cualquier shader —Luz Áurea usa el color del agua del
+  bioma— y la niebla de debajo del agua roja oscura; para el cielo, el aire y el tiempo es el Paramo: `AireRegiones`, `Cielo`,
+  `Tiempo`) y **el dano**: `mapa/PantanoSangre` (medio corazon cada segundo a los jugadores en su agua, dano
+  `darkcraft:sangre`, que no para la armadura; "se ha ahogado en sangre"). **Las piedras** (10k): la familia de tallas
+  `talla_roca` (`tools/estructuras/rocas.py`: 254 piezas por ranura —roca carmesi y arenisca— que son lo que queda dentro de
+  un bloque segun cuales de sus 8 esquinas estan dentro de la piedra, por la interpolacion trilineal, como los "marching
+  cubes"; la pieza de (ranura, esquinas) es `(ranura - 1) * 254 + esquinas - 1`; 255, el bloque entero) y `mapa/Rocas` (una
+  formacion o ninguna por casilla de 40, la mitad: monton, pena, aguja con sombrero de la otra roca, lajas o pedrisco;
+  elipsoides girados y asperos; solo en el aire, medio enterradas; `GeneradorContinente.rocas`, la lejania de cerca y
+  `ProbarTerreno volumen`, que las escribe aparte en `<salida>.rocas`). ~88.000 caras mas en el juego. **Los arboles**
+  (10k; `bosque` 0,045): `Vegetacion.caelid` (con la tirada u: < 0,13 de paraguas —sanguino grande, brazos casi tumbados y
+  la copa plana—, < 0,58 retorcido con hojas rojas a manchas —sanguino; `copaRala`—, si no muerto y podrido —madera muerta,
+  la punta rota, hongos carmesi al pie y a veces carne viva en el tronco—; las mismas tiradas en `Lejanos.arbol`).
+  Pruebas: servidor, `Paramo 10j: ...` (la Herida, el pantano —el agua a su nivel, fugas 0, el bioma, el dano— y los canones
+  y el camino) y `Paramo 10k: ...` (formaciones, piezas, troncos); cliente, `cliente_sitio<NN>_paramo_*`.
+- **Los arboles aureos pequenos (parte 10l, 1-12-2026; respuestas 34 a 36: "de 60 a 80", "unos pocos alrededor del grande y
+  uno en cada region", "dan luz de noche, hojas de oro que caen, raices grandes al pie", "con su toque de transparencia")**:
+  `mapa/ArbolesAureos` (solo Java; los sitios, buscados fuera del juego —llanos, en tierra, lejos de rios, caminos, obras,
+  grieta, pantano, oasis, huesos y las raices del grande—: seis alrededor del arbol aureo y uno en cada region salvo el
+  Corazon y las Simas): tronco de tres hebras que se retuercen (gordo abajo), de seis a ocho raices grandes arqueadas que
+  siguen el suelo, cinco a siete ramas y la copa de masas de hojas: por fuera `hojas_aureo_velo` (nuevo: hojas de luz
+  translucidas, un vidrio —forma W— con luz 9), dentro las de la copa del grande y alguna aurea, racimos en el borde. Los
+  pinta `GeneradorContinente.arbolitos` (solo en el aire; la corteza pisa las hojas), la lejania (`tramos`) y no crece nada
+  dentro (`Vegetacion`, con `cerca`). Las hojas de oro que caen: `AireRegiones` (bajo cada copa a menos de 120). Pruebas:
+  servidor `Aureos 10l: ...`; cliente `cliente_sitio<NN>_aureo_*`.
 
 ## Fase 3: las obras (empezando por la Prision de Carcava)
 
