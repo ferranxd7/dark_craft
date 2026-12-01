@@ -40,7 +40,7 @@ public final class ArbolesAureos {
             {2662, -7673},      // Cumbres de Nevermar
             {8332, -9156},      // Campos de Escarcha
             {6320, 1800},       // Paramo Carmesi (en lo alto)
-            {7680, -3600},      // Gargantas de Hiel
+            {10840, -3640},     // Ciudad Portuaria (parte 10o, respuesta 48: "en una plaza": la de la ciudad alta, al sur del rio)
             {3800, -1400},      // Penumbra de Vael
             {7400, 6800},       // Cienaga de Morvos
             {1800, 5400},       // Brezales de los Tumulos

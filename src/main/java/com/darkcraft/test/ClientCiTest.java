@@ -294,7 +294,7 @@ public final class ClientCiTest {
             new Mirador("cumbres", 2500, -7100, 70, 2600, -7600, 6f),
             new Mirador("escarcha", 7700, -8120, 12, 7700, -8800, 6f),
             new Mirador("paramo", 5600, 2400, 5, 8000, 1000, 2f),
-            new Mirador("gargantas", 7450, -3450, 60, 7650, -3650, 35f),
+            new Mirador("puerto", 11470, -3560, 30, 10980, -3950, -6f),
             new Mirador("vael", 3500, -1000, 4, 4200, -2000, 0f),
             new Mirador("cienaga", 7000, 6400, 4, 7800, 7200, 4f),
             new Mirador("brezales", 1500, 5000, 5, 2300, 6000, 2f),
@@ -473,7 +473,7 @@ public final class ClientCiTest {
             new TiempoDe("cumbres_ventisca", 3440, -6960, 2, 4400, -6960, 3f, false, false),
             new TiempoDe("escarcha_nieve", 8220, -9220, 2, 7400, -8800, 3f, false, false),
             new TiempoDe("yermo_polvo", -9380, -7820, 2, -8400, -7820, 3f, true, false),
-            new TiempoDe("gargantas_tormenta_seca", 7620, -3580, 4, 8600, -3580, -2f, true, false),
+            new TiempoDe("puerto_despejado", 7620, -3580, 4, 8600, -3580, -2f, true, false),
             new TiempoDe("fragua_ceniza", -6060, -8260, 2, -6060, -7600, 3f, false, false),
             new TiempoDe("cienaga_niebla", 7380, 6780, 2, 8400, 6780, 3f, false, false),
             new TiempoDe("paramo_sin_lluvia_shader", 6560, 1800, 2, 7600, 1800, 3f, false, true),
@@ -974,6 +974,25 @@ public final class ClientCiTest {
         int[] pa = com.darkcraft.mapa.Morvos.PASOS[0];
         double pvx = pa[0] + (pa[2] - pa[0]) * 0.3, pvz = pa[1] + (pa[3] - pa[1]) * 0.3;
         l.add(new VistaS("cienaga_paso", pvx, suelo(pvx, pvz, 6), pvz, pa[2], suelo(pa[2], pa[3], 0) + 20, pa[3], 6000));
+        // (parte 10o) la Ciudad Portuaria (sin la ciudad: el terreno; con la vista a 12 chunks, todo a menos de unos 190): desde
+        // el muelle mirando al norte (como la imagen: el acantilado verde con su cascada a la izquierda y, al fondo, la cascada
+        // del rio), desde el mar, la cascada del rio desde el canal, las gradas desde la tira, el cerro del castillo, los
+        // acantilados del norte desde el mar, el astillero, el mar hacia el horizonte y el muelle de noche
+        double ti = com.darkcraft.mapa.Puerto.TIRA, mar = com.darkcraft.mapa.Terreno.MAR;
+        l.add(new VistaS("puerto_muelle", 11150, ti + 2.6, -3700, 11085, 128, -3925, 6000));
+        l.add(new VistaS("puerto_mar", 11262, mar + 26, -3760, 11060, 140, -3805, 6000));
+        int[] rio = com.darkcraft.mapa.Puerto.cascadaRio(com.darkcraft.mapa.Terreno.get());
+        if (rio != null) {
+            int zm = rio[1] + rio[7] / 2;
+            l.add(new VistaS("puerto_cascada_rio", rio[0] + 70, ti + 2.6, zm + 18, rio[0], 125, zm, 6000));
+        }
+        l.add(new VistaS("puerto_gradas", 11140, ti + 2.6, -4000, 10990, 170, -4090, 6000));
+        l.add(new VistaS("puerto_castillo", 10905, 305, -4045, com.darkcraft.mapa.Puerto.CASTILLO_X, com.darkcraft.mapa.Puerto.CASTILLO_Y,
+                com.darkcraft.mapa.Puerto.CASTILLO_Z, 6000));
+        l.add(new VistaS("puerto_acantilados", 10240, mar + 18, -5640, 10080, 165, -5720, 6000));
+        l.add(new VistaS("puerto_astillero", 10850, ti + 2.6, -4780, 10650, 140, -4930, 6000));
+        l.add(new VistaS("puerto_horizonte", 11158, ti + 3.5, -3760, 12500, mar + 6, -3760, 6000));
+        l.add(new VistaS("puerto_muelle_noche", 11150, ti + 2.6, -3700, 11085, 128, -3925, 18000));
         return l.toArray(new VistaS[0]);
     }
 
@@ -1093,7 +1112,9 @@ public final class ClientCiTest {
                 atTicks(t + 800, "captura: " + v.nombre(), m -> {
                     log("  sitios: " + (luz ? Lejania.resumenOculus() + "; " + com.darkcraft.client.mapa.CieloVelo.estado() + "; " : "")
                             + com.darkcraft.client.mapa.TormentaArena.estado()
-                            + (v.nombre().startsWith("cienaga") ? "; " + com.darkcraft.client.mapa.BrumaMorvos.estado() : "")
+                            + (v.nombre().startsWith("cienaga") || v.nombre().startsWith("puerto")
+                            ? "; " + com.darkcraft.client.mapa.BrumaMorvos.estado() : "")
+                            + (v.nombre().startsWith("puerto") ? "; " + com.darkcraft.client.mapa.AireRegiones.gaviotas() : "")
                             + "; fps " + fps + "; " + memoria(m));
                     shot(m, String.format(java.util.Locale.ROOT, "cliente_sitio%02d_%s%s", n, v.nombre(), luz ? "_luz" : ""));
                 });

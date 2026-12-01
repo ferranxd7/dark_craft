@@ -477,9 +477,11 @@ public final class Lejanos {
 
     /**
      * El bosque de la columna: el de su region; en lo alto del muro y de los pilares de la Cienaga de Morvos (parte 10n), el
-     * pinar que pone {@code Vegetacion.morvos}.
+     * pinar que pone {@code Vegetacion.morvos}; en la Ciudad Portuaria (parte 10o), nada fuera de lo alto.
      */
     static double bosqueDe(Terreno.Columna c) {
+        // (parte 10o) en la Ciudad Portuaria, solo en lo alto (como en Vegetacion)
+        if (c.puerto != Puerto.NADA && c.puerto != Puerto.P_ALTO) return 0;
         return (c.morvos == 1 || c.morvos == 2) && !c.repisa && c.yTop > Terreno.MAR + 24 ? 0.45 : c.bosque;
     }
 
@@ -496,8 +498,11 @@ public final class Lejanos {
                     : redondo(H_CENIZA, T_CENIZA, x, z, y, alto + M, 1.0, 1.0);
             case "hondaraiz" -> u < 0.25 ? redondo(H_ANCIANO, C_ANCIANO, x, z, y, (grande ? alto + 6 : alto + 2) + M, 1.0, 1.1)
                     : redondo(H_ROBLE, T_ROBLE, x, z, y, (grande ? alto + 6 : alto + 2) + M, 1.0, 1.1);
-            case "ecos", "brezales", "gargantas" -> u < 0.5 ? seco(T_MUERTO, x, z, y, normal + M)
+            case "ecos", "brezales" -> u < 0.5 ? seco(T_MUERTO, x, z, y, normal + M)
                     : redondo(H_ROBLE, T_ROBLE, x, z, y, normal + M, 0.9, 1.0);
+            // (parte 10o) la Ciudad Portuaria: robles y fresnos sueltos por los campos
+            case "puerto" -> u < 0.7 ? redondo(H_ROBLE, T_ROBLE, x, z, y, normal + 2 + M, 1.05, 1.0)
+                    : redondo(H_CENIZA, T_CENIZA, x, z, y, normal + M, 1.0, 1.0);
             case "aurelia" -> c.orilla || u < 0.25 ? sauce(x, z, y, 7 + r.nextInt(5) + M)
                     : redondo(H_CENIZA, T_CENIZA, x, z, y, alto + M, 1.0, 1.0);
             case "sauceluto" -> u < 0.65 ? sauce(x, z, y, 7 + r.nextInt(6) + M) : redondo(H_ROBLE, T_ROBLE, x, z, y, normal + M, 1.0, 1.0);

@@ -367,8 +367,13 @@ public final class Morvos {
 
     /** La cascada de la que (x, z) es una columna del agua o una de la fuente, o -1. */
     static int cascada(int x, int z, boolean fuente) {
-        for (int i = 0; i < CASCADAS.length; i++) {
-            int[] c = CASCADAS[i];
+        return cascada(CASCADAS, x, z, fuente);
+    }
+
+    /** Lo mismo en otra tabla de cascadas (parte 10o: tambien las de la Ciudad Portuaria, {@link Puerto#CASCADAS}). */
+    static int cascada(int[][] tabla, int x, int z, boolean fuente) {
+        for (int i = 0; i < tabla.length; i++) {
+            int[] c = tabla[i];
             int bx = fuente ? c[0] + c[2] : c[0], bz = fuente ? c[1] + c[3] : c[1];
             // las columnas: (bx, bz) + k * s * (-dz, dx), k de 0 a ancho - 1
             int px = -c[3] * c[6], pz = c[2] * c[6];
@@ -386,8 +391,13 @@ public final class Morvos {
      * del agua.
      */
     static int poza(double x, double z, double[] d) {
-        for (int i = 0; i < CASCADAS.length; i++) {
-            int[] c = CASCADAS[i];
+        return poza(CASCADAS, x, z, d);
+    }
+
+    /** Lo mismo en otra tabla de cascadas. */
+    static int poza(int[][] tabla, double x, double z, double[] d) {
+        for (int i = 0; i < tabla.length; i++) {
+            int[] c = tabla[i];
             if (c[5] == Terreno.MIN_Y) continue;
             int px = -c[3] * c[6] * (c[7] - 1), pz = c[2] * c[6] * (c[7] - 1);
             double lim = RADIO_POZA + 2 + Math.max(Math.abs(px), Math.abs(pz));

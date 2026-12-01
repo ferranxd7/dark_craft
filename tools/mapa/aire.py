@@ -22,6 +22,9 @@ Las particulas las registra `mapa/Aire.java` y las mueve `client/mapa/Particulas
   bruma_alta, la bruma en lo alto de los muros y de los pilares de la Cienaga de Morvos (parte 10n)
 - arena: la tormenta de arena del Yermo de Ceniza (30-11-2026): granos que vuelan con el viento (tres rayitas) y rachas de
   polvo grandes y blandas (la cuarta, 64 x 32)
+- gaviota: las gaviotas de la Ciudad Portuaria (parte 10o): cuatro dibujos de 32 x 32 del aleteo (las alas arriba, en
+  "M", abajo y en "M" otra vez; la "M", tambien para planear), de frente o desde abajo (la silueta de las gaviotas: vale
+  desde cualquier lado): el cuerpo blanco, el pico amarillo, las alas blancas con el borde gris y las puntas negras
 """
 import json
 import os
@@ -249,6 +252,61 @@ def arena(semilla, k):
     return img
 
 
+def gaviota(k, lado=32):
+    """Una gaviota volando, de frente o desde abajo (la silueta en "M" de las gaviotas: asi vale desde cualquier lado): el
+    cuerpo blanco en medio con la cabeza arriba y el pico amarillo, las alas a los lados, blancas por debajo con el borde de
+    delante gris y las puntas negras con una mota blanca. k = 0 alas arriba, 1 y 3 en "M" (tambien para planear), 2 abajo."""
+    S = lado
+    yy, xx = np.mgrid[0:S, 0:S] + 0.5
+    col = np.zeros((S, S, 3))
+    alfa = np.zeros((S, S))
+
+    def pinta(m, c):
+        col[m] = c
+        alfa[m] = 1
+
+    def segmento(ax, ay, bx, by, grosor):
+        vx, vy = bx - ax, by - ay
+        t = np.clip(((xx - ax) * vx + (yy - ay) * vy) / (vx * vx + vy * vy), 0, 1)
+        d = np.hypot(xx - (ax + t * vx), yy - (ay + t * vy))
+        return d < grosor, t, (xx - ax) * vy - (yy - ay) * vx
+
+    muneca, punta = {0: ((9.0, 8.5), (3.0, 3.5)), 1: ((8.5, 13.2), (1.6, 16.8)), 2: ((9.0, 19.5), (3.0, 24.5)),
+                     3: ((8.5, 13.2), (1.6, 16.8))}[k]
+    for lado_ala in (-1, 1):
+        def X(v):
+            return 16 + lado_ala * (16 - v)
+        hx, hy = X(13.6), 16.2
+        mx, my = X(muneca[0]), muneca[1]
+        px, py = X(punta[0]), punta[1]
+        m1, t1, c1 = segmento(hx, hy, mx, my, 1.9)
+        m2, t2, c2 = segmento(mx, my, px, py, 1.45)
+        blanco = np.array([238, 240, 243])
+        gris = np.array([148, 156, 168])
+        # el borde de delante (el de arriba), gris; lo demas, blanco
+        pinta(m1, blanco)
+        pinta(m1 & (c1 * lado_ala > 0.9 * np.hypot(mx - hx, my - hy)), gris)
+        pinta(m2, blanco)
+        pinta(m2 & (c2 * lado_ala > 0.7 * np.hypot(px - mx, py - my)), gris)
+        pinta(m2 & (t2 > 0.58), np.array([30, 30, 33]))
+        pinta(m2 & (np.abs(t2 - 0.82) < 0.06), np.array([214, 214, 216]))
+    # el cuerpo, la cola, la cabeza, el pico y los ojos
+    cuerpo = ((xx - 16) / 2.6) ** 2 + ((yy - 17.0) / 4.2) ** 2 < 1
+    pinta(cuerpo, np.array([246, 247, 248]))
+    pinta(cuerpo & (xx > 16.9), np.array([214, 218, 224]))
+    cola = (np.abs(xx - 16) < 1.6 - (yy - 20.5) * 0.15) & (yy > 20.5) & (yy < 23.2)
+    pinta(cola, np.array([232, 234, 238]))
+    cabeza = (xx - 16) ** 2 + (yy - 12.4) ** 2 < 2.2 ** 2
+    pinta(cabeza, np.array([250, 250, 250]))
+    pinta((np.abs(xx - 16) < 0.6) & (yy > 9.0) & (yy < 11.0), np.array([236, 182, 40]))
+    pinta((np.abs(xx - 14.9) < 0.5) & (np.abs(yy - 12.2) < 0.5), np.array([24, 24, 24]))
+    pinta((np.abs(xx - 17.1) < 0.5) & (np.abs(yy - 12.2) < 0.5), np.array([24, 24, 24]))
+    img = np.zeros((S, S, 4))
+    img[..., :3] = col
+    img[..., 3] = alfa * 255
+    return img
+
+
 def escribir():
     tdir = os.path.join(ASSETS, "textures", "particle")
     pdir = os.path.join(ASSETS, "particles")
@@ -271,6 +329,7 @@ def escribir():
         "rompiente": [salpicon(9151, RAMPAS["nieve"], k) for k in range(3)],
         "niebla_baja": [niebla_baja(9141, k) for k in range(3)],
         "arena": [arena(9161, k) for k in range(4)],
+        "gaviota": [gaviota(k) for k in range(4)],
     }
     for nombre, imgs in dibujos.items():
         texturas = []

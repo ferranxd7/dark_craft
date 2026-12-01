@@ -58,7 +58,8 @@ CLIMA = {
     "escarcha":  dict(cielo=0x90b8e8, niebla=0xc8dcf0, agua_niebla=0x162230, temp=-0.5, lluvia=0.5),
     # (parte 10m, 1-12-2026: "la luz roja mucho menos intensa", el cielo "rojo mas suave" y "que no llueva")
     "paramo":    dict(cielo=0xa87870, niebla=0xc29884, agua_niebla=0x1c0c0a, temp=0.9, lluvia=0.0, llueve=False),
-    "gargantas": dict(cielo=0x8cb4e0, niebla=0xe0c090, agua_niebla=0x161c12, temp=1.1, lluvia=0.1, llueve=False),
+    # (parte 10o) la Ciudad Portuaria: el cielo azul despejado, la niebla clara del mar, nunca llueve
+    "puerto":    dict(cielo=0x6ea6ec, niebla=0xc4dcf2, agua_niebla=0x0c3040, temp=1.0, lluvia=0.0, llueve=False),
     "vael":      dict(cielo=0x5a4a8a, niebla=0x6a5a90, agua_niebla=0x0c0c1c, temp=0.5, lluvia=0.4),
     "cienaga":   dict(cielo=0x9eac8e, niebla=0xb2ba9a, agua_niebla=0x101808, temp=0.9, lluvia=0.95),
     "brezales":  dict(cielo=0x9a90a8, niebla=0xb8a8b8, agua_niebla=0x12121a, temp=0.5, lluvia=0.7),
@@ -77,6 +78,13 @@ SANGRE_B = dict(id="pantano_sangre", nombre="Pantano de Sangre", en="Blood Mire"
 # color del agua del bioma: con el de la cienaga, oscuro, no se veia)
 CASCADA_B = dict(id="cascada", nombre="Cascada", en="Waterfall", agua=0xdcebf0,
                  cielo=0x9eac8e, niebla=0xb2ba9a, agua_niebla=0x101808, temp=0.9, lluvia=0.95)
+# (parte 10o) el mar de delante de la Ciudad Portuaria (respuestas 39 y 40: "turquesa en la orilla, azul intenso lejos",
+# "limpio hasta el horizonte, sin niebla"): la bahia (hasta 230 de la costa) y, mas afuera, su mar; para el cielo y el tiempo
+# son de la ciudad (sin la bruma del Mar de la Bruma) y nunca llueve
+BAHIA_B = dict(id="bahia", nombre="Bahía del Puerto", en="Harbour Bay", agua=0x2fc4c8,
+               cielo=0x6ea6ec, niebla=0xc4dcf2, agua_niebla=0x0e5560, temp=1.0, lluvia=0.0, llueve=False)
+ALTAMAR_B = dict(id="altamar", nombre="Mar del Puerto", en="Port Sea", agua=0x1f6fd0,
+                 cielo=0x6ea6ec, niebla=0xc4dcf2, agua_niebla=0x0a3060, temp=1.0, lluvia=0.0, llueve=False)
 # las cuevas de las Simas de Umbria (bioma en 3D: solo dentro de las cuevas): niebla oscura azulada
 SIMAS_B = dict(id="simas", nombre="Simas de Umbría", en="Umbria Chasms", agua=0x1a2a3a,
                cielo=0x101828, niebla=0x141a2c, agua_niebla=0x060a12, temp=0.5, lluvia=0.0, llueve=False)
@@ -258,7 +266,7 @@ public final class DatosContinente {{
 # bioma se saca de su linea para que nieve justo donde el suelo es de nieve y llueva por debajo (si no, en el altiplano, a
 # 400, nevaba y se helaban los rios). None: siempre nieva (Escarcha) o nunca (lo que no llueve).
 LINEA_NIEVE = {"cumbres": 980, "dientes": 980, "ferrogris": 960, "escarcha": None, "lithar": 1250, "altiplano": 1250,
-               "gargantas": 1250, "paramo": 1250, "pantano_sangre": 1250}
+               "puerto": 1250, "paramo": 1250, "pantano_sangre": 1250}
 
 
 def _temperatura(id_, clima):
@@ -298,7 +306,7 @@ def escribir_datos():
         es["biome.darkcraft." + r["id"]] = r["nombre"]
         en["biome.darkcraft." + r["id"]] = r["en"]
         biomas.append(r["id"])
-    for b in (MAR, DIENTES, SIMAS_B, SANGRE_B, CASCADA_B):
+    for b in (MAR, DIENTES, SIMAS_B, SANGRE_B, CASCADA_B, BAHIA_B, ALTAMAR_B):
         _j(os.path.join(DATA, "darkcraft", "worldgen", "biome", b["id"] + ".json"), _bioma(b, b["agua"], b["id"]))
         es["biome.darkcraft." + b["id"]] = b["nombre"]
         en["biome.darkcraft." + b["id"]] = b["en"]

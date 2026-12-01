@@ -3,7 +3,7 @@ package com.darkcraft.mapa;
 /**
  * El terreno de las Tierras Veladas bloque a bloque (fase 2, parte 9a): la altura del diseno ({@link Mapa}, cada 10
  * bloques) con el detalle de cada region encima (ruido que no se ve en el dibujo: lomas, crestas, dunas, las terrazas de
- * las gargantas y de los cantiles), los cauces de los rios y de la lava tallados bloque a bloque, el agua (mar, lagos y
+ * los cantiles), los cauces de los rios y de la lava tallados bloque a bloque, el agua (mar, lagos y
  * rios) y lo que hay en cada columna: la hierba, la tierra, la roca de la region, la roca de debajo y el fondo.
  *
  * <p>Solo Java (sin Minecraft): los bloques son numeros de {@link #MATERIALES} (ids de Dark Craft); el generador del juego
@@ -65,15 +65,18 @@ public final class Terreno {
      * aire de alrededor de las cascadas de la Cienaga de Morvos (parte 10n: el agua que cae, blanca).
      */
     public static final int BIOMA_MAR = REGIONES, BIOMA_DIENTES = REGIONES + 1, BIOMA_SIMAS = REGIONES + 2,
-            BIOMA_SANGRE = REGIONES + 3, BIOMA_CASCADA = REGIONES + 4, BIOMAS = REGIONES + 5;
+            BIOMA_SANGRE = REGIONES + 3, BIOMA_CASCADA = REGIONES + 4, BIOMA_BAHIA = REGIONES + 5, BIOMA_ALTAMAR = REGIONES + 6,
+            BIOMAS = REGIONES + 7;
+    /** (parte 10o) Hasta donde llega la bahia de la Ciudad Portuaria (el agua turquesa) desde la costa; mas afuera, su mar. */
+    public static final double BAHIA_HASTA = -230;
 
     static final int COLINAS = 0, BREZAL = 1, VALLE = 2, LAGO = 3, MESETA = 4, MESETA_ALTA = 5, OTERO = 6, VOLCAN = 7,
-            DUNAS = 8, GARGANTAS = 9, TUNDRA = 10, AGUJAS = 11, CIENAGA = 12, MONTANAS = 13;
+            DUNAS = 8, PUERTO = 9, TUNDRA = 10, AGUJAS = 11, CIENAGA = 12, MONTANAS = 13;
     private static final String[] RELIEVES = {"colinas", "brezal", "valle", "lago", "meseta", "meseta_alta", "otero",
-            "volcan", "dunas", "gargantas", "tundra", "agujas", "cienaga", "montanas"};
+            "volcan", "dunas", "puerto", "tundra", "agujas", "cienaga", "montanas"};
     /** El detalle de cada relieve: ruido (bloques) y crestas (bloques por unidad de pendiente). */
-    private static final double[] RUGOSO = {3.0, 2.5, 3.0, 2.2, 3.2, 4.0, 2.2, 3.5, 1.2, 2.0, 2.2, 3.0, 1.0, 6.0};
-    private static final double[] CRESTA = {4, 3, 6, 3, 8, 8, 3, 16, 2, 5, 4, 22, 1, 20};
+    private static final double[] RUGOSO = {3.0, 2.5, 3.0, 2.2, 3.2, 4.0, 2.2, 3.5, 1.2, 2.4, 2.2, 3.0, 1.0, 6.0};
+    private static final double[] CRESTA = {4, 3, 6, 3, 8, 8, 3, 16, 2, 3, 4, 22, 1, 20};
 
     private final Mapa m;
     private final Lineas rios, lavas, caminos;
@@ -88,7 +91,7 @@ public final class Terreno {
             rCapa = new Ruido(9109), rNieve = new Ruido(9110), rTer = new Ruido(9111), rRoca = new Ruido(9112),
             rCueva = new Ruido(9113), rCharco = new Ruido(9114);
     private final int iPrados, iHondaraiz, iEcos, iAurelia, iSauceluto, iCefiro, iAltiplano, iCorazon, iLithar, iFragua,
-            iYermo, iFerrogris, iCumbres, iEscarcha, iParamo, iGargantas, iVael, iCienaga, iBrezales;
+            iYermo, iFerrogris, iCumbres, iEscarcha, iParamo, iPuerto, iVael, iCienaga, iBrezales;
     /** La lava del crater: su centro, radio y nivel. */
     private final double craterX, craterZ;
     private final int nivelCrater;
@@ -135,6 +138,7 @@ public final class Terreno {
     public Terreno(Mapa m) {
         this.m = m;
         rios = new Lineas(m.rios, 140);
+        puerto = new Puerto(m.rios.length - 1);
         lavas = new Lineas(m.lavas, 40);
         caminos = new Lineas(caminos(), 12);
         caminosLejos = new Lineas(caminos(), 120);
@@ -172,7 +176,7 @@ public final class Terreno {
         iCumbres = reg("cumbres");
         iEscarcha = reg("escarcha");
         iParamo = reg("paramo");
-        iGargantas = reg("gargantas");
+        iPuerto = reg("puerto");
         iVael = reg("vael");
         iCienaga = reg("cienaga");
         iBrezales = reg("brezales");
@@ -379,9 +383,19 @@ public final class Terreno {
     public int bioma(double x, double z) {
         int b = m.banderas(x, z);
         if ((b & Mapa.DIENTES) != 0) return BIOMA_DIENTES;
-        if (m.costa(x, z) < -40) return BIOMA_MAR;
+        double costa = m.costa(x, z);
+        if (costa < -40) return mar(x, z, costa, region(x, z, null, true));
         if (sangre(x, z) < BIOMA_SANGRE_HASTA) return BIOMA_SANGRE;
         return region(x, z, null, true);
+    }
+
+    /**
+     * El bioma del mar (parte 10o): delante de la Ciudad Portuaria, la bahia (el agua turquesa) y, mas afuera, su mar (azul,
+     * sin la bruma: los dos, para el cielo, son de la ciudad); el resto, el Mar de la Bruma.
+     */
+    private int mar(double x, double z, double costa, int region) {
+        if (region == iPuerto && Puerto.cerca(x, z)) return costa > BAHIA_HASTA ? BIOMA_BAHIA : BIOMA_ALTAMAR;
+        return BIOMA_MAR;
     }
 
     // ------------------------------------------------------------------ la altura
@@ -399,8 +413,8 @@ public final class Terreno {
         public int lava = MIN_Y;
         public int arriba, suelo, hondo, roca, rocaHasta, nucleo, yOscura, fondoHasta;
         /**
-         * 0: la roca de la region; 1: los estratos de las gargantas; 2: los del cantil de la meseta; 3: los del Paramo; 4: los
-         * de las paredes de la Cienaga de Morvos.
+         * 0: la roca de la region; 1: los de los acantilados de la Ciudad Portuaria (eran los de las Gargantas de Hiel); 2: los
+         * del cantil de la meseta; 3: los del Paramo; 4: los de las paredes de la Cienaga de Morvos.
          */
         public int estratos;
         public double estratoDesvio;
@@ -439,6 +453,12 @@ public final class Terreno {
         public boolean poza;
         /** Los tuneles del muro (parte 10n): hueco de tunelSuelo + 1 a tunelTecho - 1 ({@link Simas#SIN}: no hay). */
         public int tunelSuelo = Simas.SIN, tunelTecho = Simas.SIN;
+        /**
+         * La Ciudad Portuaria (parte 10o): lo que es la columna ({@link Puerto#P_TIRA}, {@link Puerto#P_GRADA}...; 0 nada), su
+         * grada (0 la tira, 1 a 5 las gradas, 6 lo alto; -1 ninguna) y lo lejos del frente (NaN si no se ha mirado).
+         */
+        public int puerto, grada = -1;
+        public double puertoD = Double.NaN;
         /**
          * La cueva de las Simas (parte 9f): hueca de {@code cuevaSuelo} + 1 a {@code cuevaTecho} - 1, con agua hasta
          * {@code cuevaAgua} - 1 ({@link Simas#SIN}: no hay); {@code pozo}: una de las simas (la superficie es su fondo).
@@ -493,14 +513,13 @@ public final class Terreno {
         c.banderas = m.banderas(x, z);
         c.costa = m.costa(x, z);
         c.region = region(x, z, c.pesos, false);
-        double rug = 0, cresta = 0, wGarg = 0, wAlto = 0, wDunas = 0, wCienaga = 0, bosque = 0;
+        double rug = 0, cresta = 0, wAlto = 0, wDunas = 0, wCienaga = 0, bosque = 0;
         for (int k = 0; k < REGIONES; k++) {
             double w = c.pesos[k];
             if (w == 0) continue;
             int t = relieve[k];
             rug += w * RUGOSO[t];
             cresta += w * CRESTA[t];
-            if (t == GARGANTAS) wGarg += w;
             if (t == MESETA || t == MESETA_ALTA || t == OTERO) wAlto += w;
             if (t == DUNAS) wDunas += w;
             if (t == CIENAGA) wCienaga += w;
@@ -605,12 +624,27 @@ public final class Terreno {
             c.repisa = ms.repisa;
             c.cimaPilar = ms.cimaPilar;
         }
-        // las terrazas: las gargantas enteras (paredes de escalones) y los cantiles de la meseta
-        if (wGarg > 0.02) {
-            double esc = 22;
-            double t = terraza(h + 4 * rTer.en(x / 60.0, z / 60.0), esc, 0.7);
-            h += (t - h) * Math.min(1, wGarg * 1.6) * k;
+        // la Ciudad Portuaria (parte 10o): los acantilados, la tira del puerto, las gradas, lo alto, la darsena y el Rio de Hiel
+        // (la garganta, la muesca de la cascada y el canal)
+        c.puerto = Puerto.NADA;
+        c.grada = -1;
+        c.puertoD = Double.NaN;
+        Puerto.Sitio ps = null;
+        if (c.pesos[iPuerto] > 0.004 && Puerto.cerca(x, z)) {
+            ps = SITIO_PUERTO.get();
+            h = this.puerto.aplicar(x, z, h, c.costa, c.pesos[iPuerto], rc.linea, c.rioD,
+                    c.rioD < Double.MAX_VALUE ? c.rioAncho / 2 : 0, ps);
+            c.puerto = ps.que;
+            c.grada = ps.grada;
+            c.puertoD = ps.d;
+            if (ps.repisa) c.repisa = true;
+            if (ps.mar && w0 < MAR) {
+                w0 = MAR;
+                c.nivelAgua0 = MAR;
+            }
+            if (!Double.isNaN(ps.rioNivel) && c.rioD < Double.MAX_VALUE) c.rioNivel = ps.rioNivel;
         }
+        // las terrazas de los cantiles de la meseta (las de las Gargantas de Hiel se fueron con ellas en la parte 10o)
         if (wAlto > 0.02 && sBase > 0.6) {
             double f = suave(0.6, 1.4, sBase) * Math.min(1, wAlto * 2.2);
             double esc = 15 + 5 * rTer.en(x / 400.0, z / 400.0);
@@ -682,62 +716,14 @@ public final class Terreno {
                 }
             }
         }
-        // las cascadas de la Cienaga de Morvos (parte 10n): la columna por la que cae el agua (con su poza), el agujero de la
-        // pared por el que sale y la poza del pie (el agua a ras del suelo de alrededor; el borde, por lo menos a esa altura)
-        if (morvos && Morvos.CASCADAS.length > 0) {
-            int w = Morvos.cascada(c.x, c.z, false);
-            if (w >= 0) {
-                int[] cd = Morvos.CASCADAS[w];
-                if (cd[5] != MIN_Y) {
-                    c.yTop = cd[5] - 2;
-                    c.alto = c.yTop + 1;
-                    c.agua = cd[5] + 1;
-                    c.poza = true;
-                    c.charco = false;
-                } else {
-                    // (las que caen al mar: el pie, en el agua)
-                    if (c.yTop > MAR - 2) {
-                        c.yTop = MAR - 2;
-                        c.alto = c.yTop + 1;
-                    }
-                    c.agua = Math.max(c.agua, MAR);
-                }
-                c.cae = cd[4];
-                c.morvos = 0;
-                c.repisa = false;
-            } else {
-                int f = Morvos.cascada(c.x, c.z, true);
-                if (f >= 0) {
-                    c.fuente = Morvos.CASCADAS[f][4];
-                    // la pared de detras del agua, por lo menos hasta 4 por encima de la fuente
-                    if (c.yTop < c.fuente + 4) {
-                        c.yTop = c.fuente + 4;
-                        c.alto = c.yTop + 1;
-                        c.agua = MIN_Y;
-                        c.charco = false;
-                        c.morvos = Math.max(c.morvos, 1);
-                    }
-                } else {
-                    double[] dp = POZA.get();
-                    int pz = Morvos.poza(c.x, c.z, dp);
-                    if (pz >= 0) {
-                        int nivel = Morvos.CASCADAS[pz][5];
-                        if (c.yTop <= nivel + 1) {
-                            if (dp[0] < Morvos.RADIO_POZA) {
-                                c.yTop = nivel - (dp[0] < 1.9 ? 2 : 1);
-                                c.alto = c.yTop + 1;
-                                c.agua = nivel + 1;
-                                c.poza = true;
-                                c.charco = false;
-                            } else if (c.yTop < nivel) {
-                                c.yTop = nivel;
-                                c.alto = nivel + 1;
-                                c.agua = MIN_Y;
-                            }
-                        }
-                    }
-                }
-            }
+        // las cascadas de la Cienaga de Morvos (parte 10n) y de la Ciudad Portuaria (parte 10o): la columna por la que cae el
+        // agua (con su poza), el agujero de la pared por el que sale y la poza del pie (el agua a ras del suelo de alrededor; el
+        // borde, por lo menos a esa altura)
+        if (morvos && Morvos.CASCADAS.length > 0) cascadas(c, Morvos.CASCADAS, false);
+        if (ps != null) {
+            cascadas(c, Puerto.CASCADAS, true);
+            // y la del Rio de Hiel: el agua que cae justo delante del borde de la muesca (la de arriba sigue el rio)
+            if (ps.cae != Simas.SIN && c.cauce && c.cae == Simas.SIN) c.cae = ps.cae;
         }
         // los tuneles del muro (parte 10n): donde el techo quedaria muy fino, una zanja abierta
         if (morvos && Morvos.TUNELES.length > 0) {
@@ -811,6 +797,68 @@ public final class Terreno {
         }
     }
 
+    /**
+     * Las cascadas de una tabla (las de la Cienaga de Morvos o las de la Ciudad Portuaria; {@code puerto}: las de la ciudad)
+     * en la columna: la columna del agua (con su poza o el pie en el mar), la del agujero de la fuente y la poza del pie.
+     */
+    private void cascadas(Columna c, int[][] tabla, boolean puerto) {
+        int w = Morvos.cascada(tabla, c.x, c.z, false);
+        if (w >= 0) {
+            int[] cd = tabla[w];
+            if (cd[5] != MIN_Y) {
+                c.yTop = cd[5] - 2;
+                c.alto = c.yTop + 1;
+                c.agua = cd[5] + 1;
+                c.poza = true;
+                c.charco = false;
+            } else {
+                // (las que caen al mar: el pie, en el agua)
+                if (c.yTop > MAR - 2) {
+                    c.yTop = MAR - 2;
+                    c.alto = c.yTop + 1;
+                }
+                c.agua = Math.max(c.agua, MAR);
+            }
+            c.cae = cd[4];
+            c.morvos = 0;
+            c.repisa = false;
+            if (puerto) c.puerto = Puerto.P_MAR;
+            return;
+        }
+        int f = Morvos.cascada(tabla, c.x, c.z, true);
+        if (f >= 0) {
+            c.fuente = tabla[f][4];
+            // la pared de detras del agua, por lo menos hasta 4 por encima de la fuente
+            if (c.yTop < c.fuente + 4) {
+                c.yTop = c.fuente + 4;
+                c.alto = c.yTop + 1;
+                c.agua = MIN_Y;
+                c.charco = false;
+                if (puerto) c.puerto = Puerto.P_PARED;
+                else c.morvos = Math.max(c.morvos, 1);
+            }
+            return;
+        }
+        double[] dp = POZA.get();
+        int pz = Morvos.poza(tabla, c.x, c.z, dp);
+        if (pz >= 0) {
+            int nivel = tabla[pz][5];
+            if (c.yTop <= nivel + 1) {
+                if (dp[0] < Morvos.RADIO_POZA) {
+                    c.yTop = nivel - (dp[0] < 1.9 ? 2 : 1);
+                    c.alto = c.yTop + 1;
+                    c.agua = nivel + 1;
+                    c.poza = true;
+                    c.charco = false;
+                } else if (c.yTop < nivel) {
+                    c.yTop = nivel;
+                    c.alto = nivel + 1;
+                    c.agua = MIN_Y;
+                }
+            }
+        }
+    }
+
     /** Las grietas: la de Nevermar (0) y la Herida del Paramo (1). */
     private final Grieta[] grietas = Grieta.todas();
     private static final ThreadLocal<Grieta.Sitio> SITIO = ThreadLocal.withInitial(Grieta.Sitio::new),
@@ -818,6 +866,9 @@ public final class Terreno {
     private static final ThreadLocal<int[]> PARED = ThreadLocal.withInitial(() -> new int[2]);
     /** La Cienaga de Morvos amurallada (parte 10n). */
     final Morvos morvos = new Morvos();
+    /** La Ciudad Portuaria (parte 10o): los acantilados, la tira del puerto, las gradas y el Rio de Hiel (el ultimo rio). */
+    private final Puerto puerto;
+    private static final ThreadLocal<Puerto.Sitio> SITIO_PUERTO = ThreadLocal.withInitial(Puerto.Sitio::new);
     /** Para las herramientas (buscar sitios fuera del juego): el terreno sin el muro ni los pilares. */
     static boolean sinMorvos;
     private static final ThreadLocal<Morvos.Sitio> SITIO_M = ThreadLocal.withInitial(Morvos.Sitio::new);
@@ -1137,15 +1188,17 @@ public final class Terreno {
         if (r == iCumbres) return new int[]{HIERBA_TUNDRA, PEDREGAL, GRAVA, ROCA_GRIS, ROCA_HELADA, ARENA_GRIS, GRAVA};
         if (r == iEscarcha) return new int[]{HIERBA_NEVADA, HIERBA_TUNDRA, TIERRA_HELADA, ROCA_HELADA, ROCA_GRIS, ARENA_GRIS, GRAVA};
         if (r == iParamo) return new int[]{HIERBA_ROJA, TIERRA_ROJA, TIERRA_ROJA, ROCA_CARMESI, ROCA_ARENISCA, ARENA_ROJA, TIERRA_ROJA};
-        if (r == iGargantas) return new int[]{ARCILLA_OCRE, HIERBA_MARCHITA, ARCILLA_OCRE, ESTRATO_OCRE, ESTRATO_ROJO, ARENA_ROJA, ARENA_ROJA};
+        // (parte 10o) la Ciudad Portuaria: campos verdes y roca caliza clara
+        if (r == iPuerto) return new int[]{HIERBA_VERDE, HIERBA_PALIDA, TIERRA, ROCA_CALIZA, ROCA_BLANCA, ARENA_PALIDA, GRAVA};
         if (r == iVael) return new int[]{HIERBA_PENUMBRA, MUSGO, TIERRA_UMBRIA, ROCA_UMBRIA, ROCA_MUSGOSA, ARENA_GRIS, BARRO};
         if (r == iCienaga) return new int[]{HIERBA_PANTANO, LODO, BARRO, ROCA_MUSGOSA, ROCA_TOBA, BARRO, LODO};
         if (r == iBrezales) return new int[]{HIERBA_BREZAL, TURBA, TIERRA, ROCA_LIQUEN, ROCA_GRIS, ARENA_GRIS, TURBA};
         return new int[]{HIERBA_VERDE, HIERBA_PALIDA, TIERRA, ROCA_GRIS, ROCA_MUSGOSA, ARENA_PALIDA, GRAVA};
     }
 
-    private static final int[] ESTRATOS_GARGANTAS = {ESTRATO_ROJO, ESTRATO_OCRE, ESTRATO_CREMA, ESTRATO_OCRE, ESTRATO_ROJO,
-            ESTRATO_CREMA, ESTRATO_ROJO, ESTRATO_OCRE};
+    /** Los de los acantilados de la Ciudad Portuaria (parte 10o; eran los de las Gargantas de Hiel): caliza clara y crema. */
+    private static final int[] ESTRATOS_PUERTO = {ROCA_CALIZA, ESTRATO_CREMA, ROCA_CALIZA, ROCA_BLANCA, ROCA_CALIZA,
+            ROCA_GRIS, ESTRATO_CREMA, ROCA_CALIZA, ROCA_LIQUEN};
     private static final int[] ESTRATOS_MESETA = {ROCA_CALIZA, ESTRATO_CREMA, ROCA_CALIZA, ROCA_ARENISCA, ESTRATO_CREMA,
             ESTRATO_OCRE, ROCA_CALIZA, ROCA_ARENISCA};
     /** Los del Paramo Carmesi (parte 10j): las paredes de los canones y de los montes cortados, de roca carmesi y roja. */
@@ -1163,7 +1216,7 @@ public final class Terreno {
     public int estrato(Columna c, int y) {
         double v = y + c.estratoDesvio;
         int banda = (int) Math.floor(v / 6.5);
-        int[] t = c.estratos == 1 ? ESTRATOS_GARGANTAS : c.estratos == 3 ? ESTRATOS_PARAMO
+        int[] t = c.estratos == 1 ? ESTRATOS_PUERTO : c.estratos == 3 ? ESTRATOS_PARAMO
                 : c.estratos == 4 ? ESTRATOS_CIENAGA : ESTRATOS_MESETA;
         return t[Math.floorMod(banda * 5 + (banda >> 3), t.length)];
     }
@@ -1174,7 +1227,7 @@ public final class Terreno {
         c.pendiente = pend;
         int r = region(x, z, null, true);
         c.region = r;
-        c.bioma = (c.banderas & Mapa.DIENTES) != 0 ? BIOMA_DIENTES : (c.costa < -40 ? BIOMA_MAR
+        c.bioma = (c.banderas & Mapa.DIENTES) != 0 ? BIOMA_DIENTES : (c.costa < -40 ? mar(x, z, c.costa, r)
                 : (c.sangreQ < BIOMA_SANGRE_HASTA ? BIOMA_SANGRE : r));
         int[] p = paleta(r);
         int yTop = c.yTop;
@@ -1204,7 +1257,7 @@ public final class Terreno {
         if (r == iCumbres || dientes) lineaNieve = 980;
         else if (r == iFerrogris) lineaNieve = 960;
         else if (r == iEscarcha) lineaNieve = 0;
-        else if (r == iLithar || r == iAltiplano || r == iGargantas || r == iParamo) lineaNieve = 1250;
+        else if (r == iLithar || r == iAltiplano || r == iPuerto || r == iParamo) lineaNieve = 1250;
         if (r != iFragua) lineaNieve = Math.min(lineaNieve, 1350);
         lineaNieve += 70 * rNieve.fbm(x, z, 300, 2);
         if (bajoAgua) {
@@ -1212,6 +1265,9 @@ public final class Terreno {
             int prof = c.agua - (yTop + 1);
             boolean mar = c.costa < 0 && c.nivelAgua0 == MAR;
             if (mar) arriba = prof < 4 ? p[5] : (par > 0.15 ? GRAVA : (prof > 18 ? ARENA_GRIS : p[5]));
+            // (parte 10o) delante de la Ciudad Portuaria, arena blanca (el agua turquesa) con manchas de grava y de roca
+            if (c.puerto == Puerto.P_MAR || mar && r == iPuerto)
+                arriba = par2 > 0.42 && prof > 6 ? ROCA_MARINA : (par > 0.32 && prof > 9 ? GRAVA : ARENA_BLANCA);
             else if (c.cauce) arriba = par > 0.3 ? p[5] : (r == iCienaga ? LODO : GRAVA);
             else arriba = prof < 3 ? (par > 0 ? p[5] : p[6]) : p[6];
             if (r == iCienaga && !mar) arriba = par > 0.2 ? BARRO : LODO;
@@ -1225,7 +1281,7 @@ public final class Terreno {
         } else {
             boolean playa = false;
             double wPlaya = 0;
-            if (c.costa < 90 && c.costa > -40 && yTop <= MAR + 2 + (int) (2 * par)) {
+            if (c.puerto == Puerto.NADA && c.costa < 90 && c.costa > -40 && yTop <= MAR + 2 + (int) (2 * par)) {
                 // los pesos de la costa: playa o acantilado
                 for (int k = 0; k < REGIONES; k++)
                     if (c.pesos[k] > 0 && !DatosContinente.REGIONES[k].costa().equals("acantilado")) wPlaya += c.pesos[k];
@@ -1288,9 +1344,6 @@ public final class Terreno {
                 arriba = pend > 0.5 + 0.08 * par ? ARENA_DORADA_LISA : ARENA_DORADA;
                 suelo = ARENA_DORADA_LISA;
                 hondo = 9;
-            } else if (r == iGargantas && pend <= 1.25 && expuesto <= 6 && !c.orilla) {
-                arriba = par2 > 0.3 ? HIERBA_MARCHITA : (par > 0.35 ? ARENA_ROJA : ARCILLA_OCRE);
-                if (alto > 250 && par2 > 0.1) arriba = HIERBA_DORADA;
             } else if (r == iParamo && c.canon > 0.55 && pend <= 1.25 && !c.orilla) {
                 // (parte 10j) el suelo de los canones del Paramo: tierra y arena rojas y grava, con alguna mata de hierba
                 arriba = par2 > 0.45 ? HIERBA_ROJA : (par > 0.2 ? ARENA_ROJA : (par > -0.3 ? TIERRA_ROJA : GRAVA));
@@ -1318,6 +1371,23 @@ public final class Terreno {
                     hondo = 2;
                 }
             }
+            // la Ciudad Portuaria (parte 10o): las repisas de los acantilados con hierba y musgo, el pie de rocas y la muesca de
+            // la cascada del rio y el fondo de su garganta, de piedras, grava y musgo (la tira y las gradas, de hierba: llanas)
+            if (c.puerto != Puerto.NADA) {
+                if (c.repisa) {
+                    arriba = par > 0.15 ? HIERBA_VERDE : (par > -0.3 ? MUSGO : ROCA_LIQUEN);
+                    suelo = ROCA_CALIZA;
+                    hondo = 1;
+                } else if (c.puerto == Puerto.P_PIE) {
+                    arriba = par > 0.3 ? ROCA_MARINA : (par > -0.15 ? PEDREGAL : (par2 > 0.2 ? ARENA_BLANCA : ROCA_CALIZA));
+                    suelo = ROCA_CALIZA;
+                    hondo = 2;
+                } else if ((c.puerto == Puerto.P_MUESCA || c.puerto == Puerto.P_GARGANTA) && pend <= 1.25 && expuesto <= 6) {
+                    arriba = par > 0.35 ? MUSGO : (par > -0.05 ? PEDREGAL : (par2 > 0 ? GRAVA : ROCA_MUSGOSA));
+                    suelo = arriba == GRAVA ? GRAVA : ROCA_CALIZA;
+                    hondo = 2;
+                }
+            }
             // los caminos: tierra pisada con grava (piedras sueltas en las cuestas); la nieve los tapa
             if (!playa && pend < 1.25 && expuesto <= 6) {
                 Lineas.Cerca cc = new Lineas.Cerca();
@@ -1341,8 +1411,8 @@ public final class Terreno {
                     c.orilla = true;
                 }
             }
-            // los estratos: las paredes de las gargantas y los cantiles de la meseta
-            if (r == iGargantas && (pend > 0.9 || expuesto > 4)) c.estratos = 1;
+            // los estratos: los acantilados de la Ciudad Portuaria, las paredes del Paramo y los cantiles de la meseta
+            if (r == iPuerto && (pend > 1.2 || expuesto > 5)) c.estratos = 1;
             else if (r == iParamo && (pend > 0.9 || expuesto > 4)) c.estratos = 3;
             else if (c.morvos != 0 && c.morvos != 3 && (c.repisa || pend > 1.3 || expuesto > 5)) c.estratos = 4;
             else if ((r == iAltiplano || r == iLithar || r == iCorazon || (c.banderas & Mapa.CANTIL) != 0)

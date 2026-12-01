@@ -24,7 +24,7 @@ import java.util.Set;
 public final class Tormentas {
     private Tormentas() {}
 
-    private static final Set<String> SECAS = Set.of("gargantas", "yermo");
+    private static final Set<String> SECAS = Set.of("yermo");
 
     static void alTick(TickEvent.LevelTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.level instanceof ServerLevel nivel)) return;

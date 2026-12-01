@@ -21,7 +21,8 @@ import java.util.stream.Stream;
  * cualquier shader). Sale de {@link Terreno#bioma}: el mismo borde que la hierba de cada region. Desde la parte 9f, dentro
  * de las cuevas de las Simas, el suyo ({@code darkcraft:simas}: en 3D, solo en la cueva); desde la 10j, el pantano de sangre
  * del Paramo ({@code darkcraft:pantano_sangre}: el agua roja); desde la 10n, el aire de alrededor de las cascadas de la
- * Cienaga de Morvos ({@code darkcraft:cascada}, en 3D: el agua que cae, blanca).
+ * Cienaga de Morvos ({@code darkcraft:cascada}, en 3D: el agua que cae, blanca); desde la 10o, el mar de delante de la Ciudad
+ * Portuaria ({@code darkcraft:bahia}, el agua turquesa, y {@code darkcraft:altamar}, azul).
  */
 public final class FuenteRegiones extends BiomeSource {
     public static final Codec<FuenteRegiones> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -42,6 +43,8 @@ public final class FuenteRegiones extends BiomeSource {
         if (i == Terreno.BIOMA_SIMAS) return "simas";
         if (i == Terreno.BIOMA_SANGRE) return "pantano_sangre";
         if (i == Terreno.BIOMA_CASCADA) return "cascada";
+        if (i == Terreno.BIOMA_BAHIA) return "bahia";
+        if (i == Terreno.BIOMA_ALTAMAR) return "altamar";
         return DatosContinente.REGIONES[i].id();
     }
 

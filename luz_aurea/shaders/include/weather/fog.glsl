@@ -114,12 +114,17 @@ OverworldFogParameters get_fog_parameters(Weather weather) {
     // y la del mar (30-11-2026: "niebla espesa siempre sobre el mar"): baja, sobre el agua
     mie += 0.004 * velo_mar();
 
+    // (parte 10o: en la Ciudad Portuaria, "limpio hasta el horizonte, sin niebla": casi nada de la de por la manana y de la
+    // del dia)
+    mie *= 1.0 - 0.7 * velo_puerto();
+
     // Weather influence
-    // (Luz Aurea: con el cielo cubierto de la tormenta violeta, la niebla de la humedad mucho mas floja: si no, todo blanco)
+    // (Luz Aurea: con el cielo cubierto de la tormenta violeta, la niebla de la humedad mucho mas floja: si no, todo blanco;
+    // en la Ciudad Portuaria, casi nada: la humedad es la de sus cumulos)
     mie = mix(
         mie
             + 8.0 * AIR_FOG_MIE_DENSITY_NOON
-                * sqr(clamp01(weather.humidity * rcp(0.8))) * (1.0 - 0.8 * velo_cubierto()),
+                * sqr(clamp01(weather.humidity * rcp(0.8))) * (1.0 - 0.8 * velo_cubierto()) * (1.0 - 0.9 * velo_puerto()),
         AIR_FOG_MIE_DENSITY_RAIN,
         rainStrength * biome_may_rain
     );

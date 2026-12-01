@@ -45,6 +45,86 @@ public final class ParticulasAire {
         e.registerSpriteSet(Aire.tipo("rompiente"), s -> (t, l, x, y, z, dx, dy, dz) -> new Rompiente(l, x, y, z, dx, dy, dz, s));
         e.registerSpriteSet(Aire.tipo("arena"), s -> (t, l, x, y, z, dx, dy, dz) -> new Arena(l, x, y, z, s));
         e.registerSpriteSet(Aire.tipo("bruma_alta"), s -> (t, l, x, y, z, dx, dy, dz) -> new BrumaAlta(l, x, y, z, dx, dz, s));
+        e.registerSpriteSet(Aire.tipo("gaviota"), s -> (t, l, x, y, z, dx, dy, dz) -> new Gaviota(l, x, y, z, s));
+    }
+
+    /**
+     * Las gaviotas de la Ciudad Portuaria (parte 10o, respuesta 44): vuelan en circulos amplios sobre el puerto, el mar y los
+     * acantilados (el centro se va despacio con el viento), suben y bajan un poco, baten las alas a ratos y planean (la "M");
+     * aparecen y se van poco a poco. Las pone {@link AireRegiones} (de dia).
+     */
+    public static final class Gaviota extends TextureSheetParticle {
+        static final java.util.List<Gaviota> VIVAS = new java.util.ArrayList<>();
+        private final SpriteSet dibujos;
+        private final double radio, vel, fase, y0;
+        private double cx, cz, ang;
+        private int planea, aleteo;
+        private final long nace;
+
+        static int vivas(long ahora) {
+            VIVAS.removeIf(g -> !g.isAlive() || ahora - g.nace > g.lifetime + 40);
+            return VIVAS.size();
+        }
+
+        Gaviota(ClientLevel l, double x, double y, double z, SpriteSet s) {
+            super(l, x, y, z);
+            hasPhysics = false;
+            gravity = 0;
+            friction = 1;
+            lifetime = 900 + random.nextInt(1100);
+            quadSize = 0.36F + random.nextFloat() * 0.16F;
+            radio = 8 + random.nextDouble() * 26;
+            // (unos 10 a 16 bloques por segundo; hacia un lado o hacia el otro)
+            vel = (0.5 + random.nextDouble() * 0.3) / radio * (random.nextBoolean() ? 1 : -1);
+            ang = random.nextDouble() * Math.PI * 2;
+            cx = x - Math.cos(ang) * radio;
+            cz = z - Math.sin(ang) * radio;
+            fase = random.nextDouble() * 100;
+            y0 = y;
+            dibujos = s;
+            setSprite(s.get(1, 3));
+            alpha = 0;
+            nace = l.getGameTime();
+            VIVAS.add(this);
+        }
+
+        @Override
+        public void tick() {
+            xo = x;
+            yo = y;
+            zo = z;
+            if (age++ >= lifetime) {
+                remove();
+                return;
+            }
+            ang += vel;
+            cx += AireRegiones.vientoX() * 0.006;
+            cz += AireRegiones.vientoZ() * 0.006;
+            double nx = cx + Math.cos(ang) * radio, nz = cz + Math.sin(ang) * radio;
+            double ny = y0 + 3.5 * Math.sin(age * 0.011 + fase) + 1.2 * Math.sin(age * 0.047 + fase * 2);
+            setPos(nx, ny, nz);
+            // las alas: tandas de aleteo (cuatro dibujos, uno cada dos ticks) y ratos planeando con la "M"
+            if (planea > 0) {
+                planea--;
+                setSprite(dibujos.get(1, 3));
+            } else {
+                aleteo++;
+                int k = (aleteo / 2) & 3;
+                setSprite(dibujos.get(k, 3));
+                if (k == 1 && random.nextFloat() < 0.04F) planea = 30 + random.nextInt(110);
+            }
+            alpha = Math.min(1, age / 60.0F) * Math.min(1, (lifetime - age) / 60.0F);
+        }
+
+        @Override
+        public boolean shouldCull() {
+            return false;
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
     }
 
     /**

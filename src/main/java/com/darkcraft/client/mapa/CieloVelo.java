@@ -26,7 +26,9 @@ import java.util.Map;
  * (la primera imagen del usuario: Prados, Hondaraiz, Aurelia, los Ecos y el resto), 1 aureo (la segunda: el Corazon Aureo),
  * 2 carmesi (la tercera, el remolino rojo: el Paramo), 3 noche azul siempre (la cuarta: las Cumbres, la Escarcha y los
  * Dientes), 4 anochecer violeta eterno (Vael), 5 humo rojo y negro (Fragua y el Yermo), 6 verde turbio (la Cienaga) y 7 el
- * mar. La noche azul y el anochecer llevan ademas su hora del cielo ({@link #HORAS}).</p>
+ * mar. La noche azul y el anochecer llevan ademas su hora del cielo ({@link #HORAS}). Luz Áurea tiene dos mas que salen del
+ * humo: el 8, el desierto (lo del Yermo de Arena, {@code velo_datos_e.x}) y el 9, claro (lo de la Ciudad Portuaria,
+ * {@code velo_datos_e.z}).</p>
  */
 @Mod.EventBusSubscriber(modid = DarkCraftMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class CieloVelo {
@@ -36,7 +38,7 @@ public final class CieloVelo {
     private static final Map<String, Integer> ESTILO = new HashMap<>();
 
     static {
-        for (String r : new String[]{"prados", "hondaraiz", "aurelia", "ecos", "altiplano", "lithar", "gargantas", "sauceluto",
+        for (String r : new String[]{"prados", "hondaraiz", "aurelia", "ecos", "altiplano", "lithar", "sauceluto",
                 "cefiro", "ferrogris", "brezales", "simas"})
             ESTILO.put(r, TORMENTA);
         ESTILO.put("corazon", AUREO);
@@ -45,6 +47,9 @@ public final class CieloVelo {
         ESTILO.put("vael", ANOCHECER);
         ESTILO.put("fragua", HUMO);
         ESTILO.put("yermo", HUMO);
+        // (parte 10o) la Ciudad Portuaria: en los ocho, el humo (con la hora del reloj: "con su dia y su noche"); lo que es de
+        // ella lo pasa aparte (velo_datos_e.z) y Luz Áurea lo lleva a su estilo, el 9 (claro)
+        ESTILO.put("puerto", HUMO);
         ESTILO.put("cienaga", TURBIO);
         ESTILO.put("mar", MAR);
     }
@@ -73,6 +78,8 @@ public final class CieloVelo {
     /** Lo oscuro del cielo de los Prados y de la isla de Carcava (30-11-2026: "bastante mas oscuro, solo ahi"), de 0 a 1. */
     private static float oscuro, oscuroObjetivo;
     private static float valle, suelo, valleObjetivo, sueloObjetivo;
+    /** (parte 10o) Lo de la Ciudad Portuaria alrededor (como los pesos: cuenta doble el sitio de la camara). */
+    private static float puerto, puertoObjetivo;
     private static long ultimaMuestra = Long.MIN_VALUE;
 
     /** Busca Velo (una vez): sin el, nada. */
@@ -121,6 +128,7 @@ public final class CieloVelo {
                 suma += ahora[i];
             }
             for (int i = 0; i < 8; i++) cielo[i] = suma > 0 ? ahora[i] / suma : (i == 0 ? 1 : 0);
+            puerto += (puertoObjetivo - puerto) * k;
             valle += (valleObjetivo - valle) * Math.max(k, 0.02F);
             suelo += (sueloObjetivo - suelo) * Math.max(k, 0.1F);
             datos[0] = valle;
@@ -139,6 +147,8 @@ public final class CieloVelo {
             if (datos.length >= 24) {
                 datos[16] = TormentaArena.region();
                 datos[17] = Math.max(0F, Math.min(1F, (float) Math.cos(nivel.getTimeOfDay(1F) * Math.PI * 2) * 2.2F + 0.4F));
+                // (parte 10o) lo de la Ciudad Portuaria (velo_datos_e.z): su cielo claro, sin niebla
+                datos[18] = suma > 0 ? Math.min(cielo[HUMO], puerto / suma) : 0;
             }
             Relampagos.tick(mc, nivel, cam, cielo[TORMENTA] + cielo[MAR], datos);
             activo.setBoolean(null, true);
@@ -157,6 +167,7 @@ public final class CieloVelo {
         if (t - ultimaMuestra < 10 && ultimaMuestra != Long.MIN_VALUE) return;
         ultimaMuestra = t;
         java.util.Arrays.fill(objetivo, 0);
+        puertoObjetivo = 0;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         float osc = 0;
         for (int i = -1; i < 8; i++) {
@@ -169,6 +180,7 @@ public final class CieloVelo {
             String region = AireRegiones.regionEn(nivel, p);
             int peso = i < 0 ? 2 : 1;
             objetivo[estilo(region)] += peso;
+            if ("puerto".equals(region)) puertoObjetivo += peso;
             osc += peso * Math.max("prados".equals(region) ? 1F : 0F, isla(x, z));
         }
         oscuroObjetivo = osc / 10F;
@@ -220,6 +232,7 @@ public final class CieloVelo {
         return sb.append(String.format(java.util.Locale.ROOT, "; valle %.0f, suelo %.0f, simas %.0f, oscuro %.2f; ", datos[0], datos[1],
                         datos[2], datos[8]))
                 .append(String.format(java.util.Locale.ROOT, "arena %.2f; ", datos[9]))
+                .append(datos.length >= 24 ? String.format(java.util.Locale.ROOT, "puerto %.2f; ", datos[18]) : "")
                 .append(Relampagos.estado()).append("; ").append(EstrellasFugaces.estado()).toString();
     }
 }

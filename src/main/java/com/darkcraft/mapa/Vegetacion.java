@@ -530,7 +530,9 @@ public final class Vegetacion {
             case "cumbres": return new String[]{"arbusto_tundra", "hierba_alta_marchita"};
             case "escarcha": return new String[]{"arbusto_tundra", "flores_azules"};
             case "paramo": return new String[]{"hierba_alta_roja", "hierba_alta_roja", "flores_sangre", "hongos_carmesi"};
-            case "gargantas": return new String[]{"matorral_seco", "hierba_alta_marchita", "cardo"};
+            // (parte 10o) la Ciudad Portuaria: los campos y los prados de detras
+            case "puerto": return new String[]{"hierba_alta_verde", "hierba_alta_verde", "flores_prado", "trebol", "espigas",
+                    "flores_azules"};
             case "vael": return new String[]{"hierba_alta_penumbra", "helecho_penumbra", "hongos_luz", "flores_luna"};
             case "cienaga": return new String[]{"juncos", "hongos_cienaga", "hierba_alta_verde"};
             case "brezales": return new String[]{"brezo", "brezo", "aulaga", "espino", "hierba_alta_marchita"};
@@ -556,7 +558,7 @@ public final class Vegetacion {
         switch (DatosContinente.REGIONES[region].id()) {
             case "prados", "altiplano", "paramo", "brezales", "corazon": return 0.30;
             case "hondaraiz", "vael", "sauceluto", "aurelia": return 0.22;
-            case "ecos", "cefiro", "cienaga", "gargantas", "ferrogris": return 0.12;
+            case "ecos", "cefiro", "cienaga", "puerto", "ferrogris": return 0.12;
             case "lithar", "escarcha", "cumbres": return 0.06;
             case "yermo": return 0.34;
             default: return 0.02;
@@ -594,6 +596,9 @@ public final class Vegetacion {
             Terreno.Columna c = cols[lx + 16 * lz];
             // (parte 10n) en el muro y en los pilares de la Cienaga de Morvos, los suyos (abajo)
             if (c.morvos != 0) continue;
+            // (parte 10o) en la Ciudad Portuaria, solo en lo alto (la tira, las gradas y los fondos son para las calles y las
+            // casas; en las repisas de los acantilados, los suyos: abajo)
+            if (c.puerto != Puerto.NADA && c.puerto != Puerto.P_ALTO) continue;
             boolean charca = charca(c);
             if (!sirve(c, 0.7) && !charca) continue;
             int x = cx * 16 + lx, z = cz * 16 + lz, y = c.yTop + 1;
@@ -665,6 +670,8 @@ public final class Vegetacion {
         simas(L, r, cols, cx, cz);
         // 3b) la Cienaga de Morvos amurallada (parte 10n): pinos arriba, lianas en las paredes y lo de los tuneles
         morvos(L, r, cols, cx, cz);
+        // 3c) la Ciudad Portuaria (parte 10o): hiedra y lianas por los acantilados y arbustos en sus repisas
+        puerto(L, r, cols, cx, cz);
         // 4) las palmeras del oasis del Yermo de Arena (parte 10i): las del pie en este chunk
         if (Math.abs(cx * 16 + 8 - Terreno.OASIS_X) < 120 && Math.abs(cz * 16 + 8 - Terreno.OASIS_Z) < 120)
             for (double[] pa : T.palmeras()) {
@@ -778,6 +785,54 @@ public final class Vegetacion {
         }
     }
 
+    /**
+     * Los acantilados de la Ciudad Portuaria (parte 10o; como el de la imagen: "verde"): hiedra y lianas que cuelgan de lo alto
+     * de cada pared y de sus repisas (mas en las del puerto) y, en las repisas, matas, helechos y algun arbolito.
+     */
+    private static void puerto(Lienzo L, SplittableRandom r, Terreno.Columna[] cols, int cx, int cz) {
+        boolean algo = false;
+        for (Terreno.Columna c : cols) if (c.puerto == Puerto.P_PARED || c.puerto == Puerto.P_ALTO || c.puerto == Puerto.P_GRADA) {
+            algo = true;
+            break;
+        }
+        if (!algo) return;
+        for (int k = 0; k < 256; k++) {
+            Terreno.Columna c = cols[k];
+            int lx = k & 15, lz = k >> 4;
+            int x = cx * 16 + lx, z = cz * 16 + lz;
+            // en las repisas: matas, helechos y algun arbolito
+            if (c.puerto == Puerto.P_PARED && c.repisa && c.agua <= c.yTop + 1 && c.cae == Simas.SIN) {
+                double u = r.nextDouble();
+                int y = c.yTop + 1;
+                if (L.aire(x, y, z)) {
+                    if (u < 0.012 && L.aire(x, y + 1, z)) redondo(L, ROBLE, r, x, y, z, 4 + r.nextInt(3), 0.8, 0.9);
+                    else if (u < 0.3) L.pon(x, y, z, b(u < 0.1 ? "helecho" : u < 0.2 ? "hierba_alta_verde" : "matorral_seco"), 0);
+                }
+            }
+            // la hiedra y las lianas: de lo alto de la pared de al lado hacia abajo, pegadas a ella
+            for (int[] d : LADOS) {
+                int nx = lx + d[0], nz = lz + d[1];
+                if (nx < 0 || nx > 15 || nz < 0 || nz > 15) continue;
+                Terreno.Columna n = cols[nx + 16 * nz];
+                if (n.puerto != Puerto.P_PARED && n.puerto != Puerto.P_ALTO && n.puerto != Puerto.P_GRADA) continue;
+                int alto = n.yTop - c.yTop;
+                if (alto < 8 || n.cae != Simas.SIN || n.fuente != Simas.SIN || c.cae != Simas.SIN) continue;
+                // (en las paredes del puerto y del astillero, mas: el acantilado verde de la imagen)
+                double p = c.puerto == Puerto.P_TIRA || c.puerto == Puerto.P_GRADA ? 0.09 : 0.05;
+                if (r.nextDouble() >= p) continue;
+                boolean hiedra = r.nextDouble() < 0.6;
+                BlockState planta = b(hiedra ? "hiedra" : (r.nextDouble() < 0.9 ? "liana" : "liana_seca"))
+                        .setValue(VineBlock.getPropertyForFace(Direction.fromDelta(d[0], 0, d[1])), true);
+                int y0 = n.yTop - r.nextInt(3), largo = 5 + r.nextInt(r.nextDouble() < 0.3 ? 45 : 16);
+                for (int y = y0; y > Math.max(c.yTop, y0 - largo); y--) {
+                    if (!L.aire(x, y, z)) break;
+                    L.pon(x, y, z, planta, 0);
+                }
+                break;
+            }
+        }
+    }
+
     /** Si la columna es de lo alto del muro o de un pilar (ahi crece un bosque de pinos). */
     private static boolean alto(Terreno.Columna c) {
         return c.yTop > Terreno.MAR + 24 && c.pendiente < 0.8 && (hierba(c.arriba) || c.arriba == Terreno.TIERRA)
@@ -879,10 +934,12 @@ public final class Vegetacion {
         switch (id) {
             case "prados" -> redondo(L, u < 0.7 ? ROBLE : FRESNO, r, x, y, z, alto + M, 1.0, 1.0);
             case "hondaraiz" -> redondo(L, u < 0.25 ? ANCIANO : ROBLE, r, x, y, z, (grande ? alto + 6 : alto + 2) + M, 1.0, 1.1);
-            case "ecos", "brezales", "gargantas" -> {
+            case "ecos", "brezales" -> {
                 if (u < 0.5) seco(L, MUERTO, r, x, y, z, normal + M);
                 else redondo(L, ROBLE, r, x, y, z, normal + M, 0.9, 1.0);
             }
+            // (parte 10o) la Ciudad Portuaria: robles y fresnos sueltos por los campos
+            case "puerto" -> redondo(L, u < 0.7 ? ROBLE : FRESNO, r, x, y, z, normal + (u < 0.7 ? 2 : 0) + M, u < 0.7 ? 1.05 : 1.0, 1.0);
             case "aurelia" -> {
                 if (c.orilla || u < 0.25) sauce(L, SAUCE, r, x, y, z, 7 + r.nextInt(5) + M);
                 else redondo(L, FRESNO, r, x, y, z, alto + M, 1.0, 1.0);
@@ -910,7 +967,7 @@ public final class Vegetacion {
         }
         // la hojarasca alrededor
         Especie e = switch (id) {
-            case "prados", "hondaraiz", "ecos", "brezales" -> ROBLE;
+            case "prados", "hondaraiz", "ecos", "brezales", "puerto" -> ROBLE;
             case "aurelia" -> FRESNO;
             case "sauceluto" -> SAUCE;
             case "altiplano" -> ALAMO;

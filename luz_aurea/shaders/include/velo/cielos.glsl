@@ -24,6 +24,9 @@
   5 humo rojo y negro (Fragua; hasta la parte 10h, tambien el Yermo)
   6 verde turbio con niebla (la Cienaga)
   7 el mar
+  8 el desierto (el Yermo de Arena; parte 10h: lo del humo que es del Yermo)
+  9 claro (la Ciudad Portuaria y el mar de delante; parte 10o: lo del humo que es
+    de la ciudad)
 
   Sin Velo (otro Iris u Oculus) o fuera de las Tierras Veladas, el cielo de
   Photon sin tocar.
@@ -42,7 +45,8 @@ uniform vec4 velo_datos_b; // xyz: hacia donde esta el relampago
 uniform vec4 velo_datos_c; // x: lo oscuro del cielo de los Prados y de la isla de Carcava (0-1), y: la tormenta de arena del Yermo,
                            // z: el brillo de la estrella fugaz (0: ninguna), w: su color (0 dorada, 1 azul, 2 violeta)
 uniform vec4 velo_datos_d; // la estrella fugaz: xy la cabeza y zw la cola (acimut y altura, en radianes)
-uniform vec4 velo_datos_e; // (Velo 2, parte 10h) x: lo del Yermo de Arena alrededor (0-1), y: lo de dia que es (0-1)
+uniform vec4 velo_datos_e; // (Velo 2, parte 10h) x: lo del Yermo de Arena alrededor (0-1), y: lo de dia que es (0-1),
+                           // (parte 10o) z: lo de la Ciudad Portuaria alrededor (0-1)
 #endif
 
 // El Yermo de Arena (parte 10h): cuanto hay alrededor de la camara (lo pasa Dark Craft en velo_datos_e.x; Velo 1 no lo tiene:
@@ -50,6 +54,15 @@ uniform vec4 velo_datos_e; // (Velo 2, parte 10h) x: lo del Yermo de Arena alred
 float velo_desierto() {
 #ifdef VELO
     if (velo_activo != 0) return clamp01(velo_datos_e.x);
+#endif
+    return 0.0;
+}
+
+// La Ciudad Portuaria (parte 10o): cuanto hay alrededor de la camara (lo pasa Dark Craft en velo_datos_e.z; con un Dark Craft
+// de antes, 0)
+float velo_puerto() {
+#ifdef VELO
+    if (velo_activo != 0) return clamp01(velo_datos_e.z);
 #endif
     return 0.0;
 }
@@ -350,6 +363,35 @@ Estilo velo_estilo(int i) {
         e.nubes_oscuro = 1.0;
         e.cubierto = 0.0;
         e.tiempo = vec3(1.00, 0.02, 0.45);
+    } else if (i == 9) {
+        // claro: la Ciudad Portuaria y su mar (parte 10o, 1-12-2026: "cielos despejados, sin nada morado", "como la imagen":
+        // el azul hondo arriba y claro junto al mar, cumulos blancos, el sol blanco y calido; "con su dia y su noche": de
+        // noche, azul oscuro con las estrellas de Photon). El color del cielo, sobre todo el de Photon (fuerza 0,55)
+        e.cenit = vec3(0.20, 0.44, 0.90);
+        e.horizonte = vec3(0.66, 0.80, 0.97);
+        e.halo = vec3(1.00, 0.95, 0.84);
+        e.cenit_noche = vec3(0.02, 0.04, 0.12);
+        e.horizonte_noche = vec3(0.07, 0.11, 0.24);
+        e.sol = vec3(1.06, 1.02, 0.95);
+        e.luna = vec3(0.86, 0.92, 1.10);
+        e.brillo_sol = 1.15;
+        e.brillo_luna = 1.3;
+        e.noche = 0.0;
+        e.ocaso = 0.0;
+        e.estrellas = 0.0;
+        e.fuerza = 0.55;
+        e.brillo_dia = 1.1;
+        e.brillo_noche = 1.3;
+        e.halo_fuerza = 0.4;
+        e.nubes = 0.0;
+        e.estrellas_dia = 0.0;
+        e.luna_dia = 0.0;
+        e.nubes_color = vec3(0.5);
+        e.nubes_oscuro = 1.0;
+        e.cubierto = 0.0;
+        // (calido, humedad media y poco viento: cumulos sueltos de buen tiempo, sin estratos ni torres; la niebla de la
+        // humedad, casi nada: ver weather/fog.glsl)
+        e.tiempo = vec3(0.66, 0.50, 0.35);
     } else {
         // el mar: la misma tormenta, cubierta y oscura (la isla de la prision y su puente quedan entre el mar y los Prados)
         e.cenit = vec3(0.30, 0.28, 0.44);
@@ -423,10 +465,12 @@ Estilo velo_estilo_actual() {
     if (a.z > 0.001) velo_sumar(t, velo_estilo(2), a.z);
     if (a.w > 0.001) velo_sumar(t, velo_estilo(3), a.w);
     if (b.x > 0.001) velo_sumar(t, velo_estilo(4), b.x);
-    // (parte 10h: lo del humo que es del Yermo de Arena va a su estilo, el 8)
+    // (parte 10h: lo del humo que es del Yermo de Arena va a su estilo, el 8; parte 10o: y lo de la Ciudad Portuaria, al 9)
     float desierto = min(b.y, velo_desierto());
-    if (b.y - desierto > 0.001) velo_sumar(t, velo_estilo(5), b.y - desierto);
+    float puerto = min(b.y - desierto, velo_puerto());
+    if (b.y - desierto - puerto > 0.001) velo_sumar(t, velo_estilo(5), b.y - desierto - puerto);
     if (desierto > 0.001) velo_sumar(t, velo_estilo(8), desierto);
+    if (puerto > 0.001) velo_sumar(t, velo_estilo(9), puerto);
     if (b.z > 0.001) velo_sumar(t, velo_estilo(6), b.z);
     if (b.w > 0.001) velo_sumar(t, velo_estilo(7), b.w);
     float total = dot(a, vec4(1.0)) + dot(b, vec4(1.0));

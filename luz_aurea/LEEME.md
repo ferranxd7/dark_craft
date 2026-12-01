@@ -136,3 +136,10 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   volumen de la niebla llega más arriba en la ciénaga (`include/fog/overworld/constants.glsl`: `air_fog_volume_top`, 90 más).
   Y con los muros y los pilares, la niebla de la ciénaga más suave (`include/velo/cielos.glsl`, estilo 6: la humedad de
   0,95 a 0,72; con la de antes, el muro a 150 bloques era una sombra).
+- 1-12-2026 (parte 10o): **un estilo de cielo nuevo, el 9, "claro"** (`include/velo/cielos.glsl`): el de la Ciudad
+  Portuaria y del mar de delante ("cielos despejados, sin nada morado", "como la imagen"): el azul hondo arriba y claro
+  junto al mar, cúmulos blancos de buen tiempo (cálido, humedad media y poco viento), el sol blanco y cálido, con su día y su
+  noche; el color del cielo, sobre todo el de Photon (`fuerza` 0,55). Lo que era del humo (el 5) y es de la ciudad
+  (`velo_datos_e.z`, `velo_puerto()`) va a él. Y **sin niebla** en la ciudad ("limpio hasta el horizonte"): la niebla de Mie
+  de la mañana y del día, un 70 % menos, y la de la humedad, un 90 % menos (`include/weather/fog.glsl`); la del mar (la del
+  estilo 7) no llega: el mar de delante es de la ciudad.

@@ -56,6 +56,12 @@ public final class CiTest {
                 DarkCraftMod.LOGGER.error("[CI] cienaga 10n", t);
             }
             try {
+                puerto10o(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10o: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10o", t);
+            }
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -459,7 +465,8 @@ public final class CiTest {
 
     /**
      * El tiempo de cada region (parte 9g): lo que hace el tiempo en cada sitio (lluvia, nieve o nada: la temperatura de cada
-     * bioma sale de su linea de las nieves) y los rayos de las tormentas secas (en las Gargantas si; en los Prados no).
+     * bioma sale de su linea de las nieves) y los rayos de las tormentas secas (en el Yermo si; en los Prados y en la Ciudad
+     * Portuaria no).
      */
     private static void tiempo9g(ServerLevel lvl, PrintWriter log) {
         Object[][] sitios = {
@@ -468,7 +475,7 @@ public final class CiTest {
                 {"cumbres", 2600, -7400, 900, "RAIN"}, {"cumbres", 3440, -6960, 1450, "SNOW"},
                 {"escarcha", 8220, -9220, 290, "SNOW"}, {"corazon", 600, -1800, 560, "NONE"},
                 {"fragua", -6060, -8260, 900, "NONE"}, {"yermo", -9380, -7820, 130, "NONE"},
-                {"gargantas", 7620, -3580, 115, "NONE"}, {"paramo", 6560, 1800, 130, "NONE"},
+                {"puerto", 7620, -3580, 115, "NONE"}, {"paramo", 6560, 1800, 130, "NONE"},
         };
         StringBuilder sb = new StringBuilder("Tiempo 9g:");
         int mal = 0;
@@ -481,13 +488,17 @@ public final class CiTest {
             if (!bien) mal++;
             sb.append(" ").append(s[0]).append("@").append(s[3]).append("=").append(pr).append(bien ? "" : " (MAL: " + bioma + ")");
         }
-        lvl.getChunk(7620 >> 4, -3580 >> 4);
+        // (parte 10o: las tormentas secas, solo en el Yermo de Arena: en la Ciudad Portuaria nunca llueve ni hay tormentas)
+        lvl.getChunk(-9380 >> 4, -7820 >> 4);
         lvl.getChunk(-4200 >> 4, 5000 >> 4);
-        boolean enGargantas = com.darkcraft.mapa.Tormentas.rayo(lvl, 7620, -3580);
+        lvl.getChunk(7620 >> 4, -3580 >> 4);
+        boolean enYermo = com.darkcraft.mapa.Tormentas.rayo(lvl, -9380, -7820);
         boolean enPrados = com.darkcraft.mapa.Tormentas.rayo(lvl, -4200, 5000);
-        if (!enGargantas || enPrados) mal++;
-        sb.append("; rayo seco en las Gargantas ").append(enGargantas ? "si" : "NO").append(", en los Prados ")
-                .append(enPrados ? "SI (mal)" : "no").append("; mal ").append(mal);
+        boolean enPuerto = com.darkcraft.mapa.Tormentas.rayo(lvl, 7620, -3580);
+        if (!enYermo || enPrados || enPuerto) mal++;
+        sb.append("; rayo seco en el Yermo ").append(enYermo ? "si" : "NO").append(", en los Prados ")
+                .append(enPrados ? "SI (mal)" : "no").append(", en la Ciudad Portuaria ").append(enPuerto ? "SI (mal)" : "no")
+                .append("; mal ").append(mal);
         log.println(sb);
     }
 
@@ -695,6 +706,148 @@ public final class CiTest {
     }
 
     /**
+     * La Ciudad Portuaria (parte 10o): el terreno de la ciudad (la tira del puerto y las gradas llanas, a su altura; lo alto, el
+     * cerro del castillo y los acantilados), las cascadas (el agua que cae, las fuentes, las pozas llenas y sin fugas), la del
+     * Rio de Hiel (el agua de arriba, la que cae y el canal), los biomas del mar de delante y que no haya bloques de Minecraft.
+     */
+    private static void puerto10o(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        StringBuilder sb = new StringBuilder("Puerto 10o:");
+        int mal = 0;
+        // la tira y las gradas: en el juego, a su altura (y llanas: unos cuantos sitios de cada una)
+        int tira = 0, tiraMal = 0, gradas = 0, gradasMal = 0;
+        java.util.Map<Integer, Integer> porGrada = new java.util.TreeMap<>();
+        for (int z = -4150; z <= -3400; z += 25)
+            for (int x = 10820; x <= 11240; x += 7) {
+                com.darkcraft.mapa.Terreno.Columna c = T.columna(x, z);
+                if (c.puerto != com.darkcraft.mapa.Puerto.P_TIRA && c.puerto != com.darkcraft.mapa.Puerto.P_GRADA) continue;
+                if (c.cauce || c.poza || c.agua > c.yTop + 1) continue;
+                int esperado = c.puerto == com.darkcraft.mapa.Puerto.P_TIRA ? com.darkcraft.mapa.Puerto.TIRA
+                        : com.darkcraft.mapa.Puerto.GRADAS[c.grada - 1];
+                lvl.getChunk(x >> 4, z >> 4);
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                // (encima puede haber una planta: el suelo es lo primero macizo de arriba abajo)
+                while (y > esperado - 6 && !lvl.getBlockState(q.set(x, y - 1, z)).isCollisionShapeFullBlock(lvl, q)) y--;
+                boolean bien = y == esperado;
+                if (c.puerto == com.darkcraft.mapa.Puerto.P_TIRA) {
+                    tira++;
+                    if (!bien) tiraMal++;
+                } else {
+                    gradas++;
+                    if (!bien) gradasMal++;
+                    porGrada.merge(c.grada, 1, Integer::sum);
+                }
+            }
+        if (tiraMal > 0 || gradasMal > 0 || tira < 50 || porGrada.size() < 9) mal++;
+        sb.append(" la tira ").append(tira - tiraMal).append("/").append(tira).append(" a ").append(com.darkcraft.mapa.Puerto.TIRA)
+                .append(", las gradas ").append(gradas - gradasMal).append("/").append(gradas).append(" a su altura (")
+                .append(porGrada.size()).append(" de ").append(com.darkcraft.mapa.Puerto.GRADAS.length).append(" vistas);");
+        // lo alto: el cerro del castillo y los acantilados del norte y del sur (lo mas alto a 40 del frente)
+        com.darkcraft.mapa.Terreno.Columna cc = T.columna((int) com.darkcraft.mapa.Puerto.CASTILLO_X, (int) com.darkcraft.mapa.Puerto.CASTILLO_Z);
+        if (cc.yTop + 1 != com.darkcraft.mapa.Puerto.CASTILLO_Y) mal++;
+        sb.append(" el castillo a ").append(cc.yTop + 1).append(";");
+        int minAc = 9999, maxAc = 0;
+        for (int z : new int[]{-6100, -5800, -5500, -5200, -3200, -3000, -2800}) {
+            double[] p = com.darkcraft.mapa.Puerto.puntoEn(z);
+            com.darkcraft.mapa.Terreno.Columna c = T.columna((int) (p[0] + p[2] * 40), (int) (p[1] + p[3] * 40));
+            int alto = c.yTop + 1 - com.darkcraft.mapa.Terreno.MAR;
+            minAc = Math.min(minAc, alto);
+            maxAc = Math.max(maxAc, alto);
+        }
+        if (minAc < 150) mal++;
+        sb.append(" los acantilados, de ").append(minAc).append(" a ").append(maxAc).append(" sobre el mar;");
+        // las cascadas
+        int conAgua = 0, cae = 0, fuentes = 0, pozas = 0, conPoza = 0, fugas = 0;
+        int[][] lados = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] cd : com.darkcraft.mapa.Puerto.CASCADAS) {
+            int x = cd[0], z = cd[1];
+            lvl.getChunk(x >> 4, z >> 4);
+            lvl.getChunk((x + cd[2]) >> 4, (z + cd[3]) >> 4);
+            int pie = cd[5] == com.darkcraft.mapa.Morvos.SIN_POZA ? com.darkcraft.mapa.Terreno.MAR : cd[5] + 1;
+            net.minecraft.world.level.block.state.BlockState medio = lvl.getBlockState(q.set(x, (pie + cd[4]) / 2, z));
+            if (medio.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) conAgua++;
+            if (medio.hasProperty(net.minecraft.world.level.block.LiquidBlock.LEVEL)
+                    && medio.getValue(net.minecraft.world.level.block.LiquidBlock.LEVEL) == 8) cae++;
+            if (lvl.getFluidState(q.set(x + cd[2], cd[4], z + cd[3])).isSource()
+                    && lvl.getFluidState(q.set(x, cd[4], z)).isSource()) fuentes++;
+            if (cd[5] == com.darkcraft.mapa.Morvos.SIN_POZA) continue;
+            conPoza++;
+            boolean llena = true;
+            for (int a = -5; a <= 5; a++)
+                for (int b = -5; b <= 5; b++) {
+                    if (Math.hypot(a, b) >= com.darkcraft.mapa.Morvos.RADIO_POZA) continue;
+                    q.set(x + a, cd[5], z + b);
+                    if (!lvl.getFluidState(q).is(net.minecraft.tags.FluidTags.WATER)) {
+                        if (!lvl.getBlockState(q).isCollisionShapeFullBlock(lvl, q)) llena = false;
+                        continue;
+                    }
+                    for (int[] d : lados) {
+                        q.set(x + a + d[0], cd[5], z + b + d[1]);
+                        net.minecraft.world.level.block.state.BlockState v = lvl.getBlockState(q);
+                        if (!v.getFluidState().is(net.minecraft.tags.FluidTags.WATER) && !v.isCollisionShapeFullBlock(lvl, q)) fugas++;
+                    }
+                }
+            if (llena) pozas++;
+        }
+        int nc = com.darkcraft.mapa.Puerto.CASCADAS.length;
+        if (conAgua < nc || cae < nc || fuentes < nc || pozas < conPoza || fugas > 0) mal++;
+        sb.append(" cascadas ").append(conAgua).append("/").append(nc).append(" con agua (que cae: ").append(cae).append(", fuentes: ")
+                .append(fuentes).append(", pozas llenas: ").append(pozas).append("/").append(conPoza).append(", fugas ").append(fugas)
+                .append(", tiene que ser 0);");
+        // la del Rio de Hiel: el agua que cae a media altura en todo su ancho, la de arriba y el canal
+        int[] rio = com.darkcraft.mapa.Puerto.cascadaRio(T);
+        if (rio == null) {
+            mal++;
+            sb.append(" la cascada del rio: NO ESTA;");
+        } else {
+            int caeRio = 0;
+            for (int k = 0; k < rio[7]; k++) {
+                int x = rio[0], z = rio[1] + k;
+                lvl.getChunk(x >> 4, z >> 4);
+                net.minecraft.world.level.block.state.BlockState v = lvl.getBlockState(q.set(x, (rio[4] + com.darkcraft.mapa.Terreno.MAR) / 2, z));
+                if (v.hasProperty(net.minecraft.world.level.block.LiquidBlock.LEVEL) && v.getValue(net.minecraft.world.level.block.LiquidBlock.LEVEL) == 8)
+                    caeRio++;
+            }
+            int zm = rio[1] + rio[7] / 2;
+            lvl.getChunk((rio[0] - 8) >> 4, zm >> 4);
+            lvl.getChunk((rio[0] + 30) >> 4, zm >> 4);
+            boolean arriba = lvl.getFluidState(q.set(rio[0] - 8, rio[4], zm)).isSource();
+            boolean canal = lvl.getFluidState(q.set(rio[0] + 30, com.darkcraft.mapa.Terreno.MAR - 1, zm)).isSource();
+            if (caeRio < rio[7] * 0.8 || !arriba || !canal) mal++;
+            sb.append(" la cascada del rio en ").append(rio[0]).append(",").append(zm).append(": ").append(rio[7]).append(" de ancho, cae en ")
+                    .append(caeRio).append(", de ").append(rio[4] + 1).append(" a ").append(com.darkcraft.mapa.Terreno.MAR).append(", el rio de arriba ")
+                    .append(arriba ? "si" : "NO").append(", el canal ").append(canal ? "si" : "NO").append(";");
+        }
+        // los biomas del mar de delante (la bahia turquesa, su mar azul) y de lo alto
+        String bBahia = lvl.getBiome(q.set(11260, 62, -3700)).unwrapKey().map(k -> k.location().getPath()).orElse("?");
+        String bAlta = lvl.getBiome(q.set(11800, 62, -3700)).unwrapKey().map(k -> k.location().getPath()).orElse("?");
+        String bAlto = lvl.getBiome(q.set(10700, 250, -3600)).unwrapKey().map(k -> k.location().getPath()).orElse("?");
+        if (!bBahia.equals("bahia") || !bAlta.equals("altamar") || !bAlto.equals("puerto")) mal++;
+        sb.append(" biomas: delante ").append(bBahia).append(", mas afuera ").append(bAlta).append(", lo alto ").append(bAlto).append(";");
+        // y que no haya bloques de Minecraft (salvo el aire y el agua) en unos chunks de la ciudad
+        int ajenos = 0;
+        long t0 = System.nanoTime();
+        int[][] chs = {{11160 >> 4, -3700 >> 4}, {11040 >> 4, -3900 >> 4}, {10960 >> 4, -4080 >> 4}, {10800 >> 4, -4180 >> 4},
+                {10020 >> 4, -5880 >> 4}, {10700 >> 4, -4830 >> 4}};
+        for (int[] ch : chs) {
+            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
+            for (int x = 0; x < 16; x++)
+                for (int z = 0; z < 16; z++)
+                    for (int y = 40; y < 320; y++) {
+                        net.minecraft.world.level.block.state.BlockState v = lc.getBlockState(q.set(ch[0] * 16 + x, y, ch[1] * 16 + z));
+                        net.minecraft.resources.ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(v.getBlock());
+                        if (id != null && id.getNamespace().equals("minecraft") && !v.isAir() && v.getBlock() != net.minecraft.world.level.block.Blocks.WATER)
+                            ajenos++;
+                    }
+        }
+        if (ajenos > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(ajenos).append(" (").append((System.nanoTime() - t0) / 1000000).append(" ms);")
+                .append(" mal ").append(mal);
+        log.println(sb);
+    }
+
+    /**
      * La lejania de Distant Horizons (parte 9d): unas secciones de nuestro generador de lo de lejos en sitios y detalles
      * distintos (el arbol aureo, Hondaraiz con sus gigantes, la montana, el mar...), sobre datos de mentira que miran lo
      * mismo que DH.
@@ -714,7 +867,7 @@ public final class CiTest {
             {"prados", -7000, 7000}, {"hondaraiz", 100, 9900}, {"ecos", -4700, 2500}, {"aurelia", -7600, -400},
             {"sauceluto", -8900, -4600}, {"cefiro", -10200, 3500}, {"altiplano", -1400, -2600}, {"corazon", 600, -1800},
             {"lithar", -3900, -4400}, {"fragua", -6000, -7600}, {"yermo", -9400, -7800}, {"ferrogris", -1000, -6000},
-            {"cumbres", 2600, -7400}, {"escarcha", 7800, -8800}, {"paramo", 6600, 1800}, {"gargantas", 7600, -3600},
+            {"cumbres", 2600, -7400}, {"escarcha", 7800, -8800}, {"paramo", 6600, 1800}, {"puerto", 7600, -3600},
             {"vael", 3800, -1400}, {"cienaga", 7400, 6800}, {"brezales", 1800, 5400}, {"dientes", 0, -11300},
     };
 

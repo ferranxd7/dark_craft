@@ -90,7 +90,7 @@ public final class Tiempo {
         return switch (region) {
             // (parte 10h: en el Yermo de Arena, el polvo solo con la tormenta de arena, que va a ratos)
             case "yermo" -> TormentaArena.rato() > 0.3F ? POLVO : null;
-            case "gargantas" -> tormenta ? POLVO : null;
+            case "puerto" -> null;
             case "fragua" -> CENIZA;
             default -> null;
         };
@@ -112,10 +112,9 @@ public final class Tiempo {
         if (r == null) {
             r = h.unwrapKey().map(k -> k.location().getNamespace().equals(DarkCraftMod.MODID) ? k.location().getPath() : "")
                     .orElse("");
-            // (parte 10j) el pantano de sangre es del Paramo Carmesi
-            if ("pantano_sangre".equals(r)) r = "paramo";
-            // (parte 10n) el aire de las cascadas es de la Cienaga de Morvos
-            if ("cascada".equals(r)) r = "cienaga";
+            // (el pantano de sangre es del Paramo, el aire de las cascadas de Morvos de la cienaga y el mar de delante de la
+            // Ciudad Portuaria de la ciudad)
+            r = AireRegiones.deRegion(r);
             REGION.put(b, r);
         }
         return r;
@@ -293,6 +292,8 @@ public final class Tiempo {
             case "altiplano" -> new float[]{1.04F, 0.99F, 0.9F, 0.25F};
             // (parte 10h: el Yermo de Arena, con mucha luz y calida)
             case "yermo" -> new float[]{1.12F, 1.05F, 0.9F, 0};
+            // (parte 10o: la Ciudad Portuaria, la luz clara y algo calida de un dia de sol junto al mar)
+            case "puerto" -> new float[]{1.03F, 1.01F, 0.97F, 0};
             default -> new float[]{1, 1, 1, 0};
         };
     }

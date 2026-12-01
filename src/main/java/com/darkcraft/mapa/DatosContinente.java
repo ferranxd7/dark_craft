@@ -34,7 +34,7 @@ public final class DatosContinente {
         new Region("cumbres", "Cumbres de Nevermar", "Nevermar Peaks", new int[][]{{2600, -7400, 1400}, {5000, -6000, 700}, {400, -9600, 700}}, "montanas", 700, 2000, 0.05F, "acantilado", 0x506a80),
         new Region("escarcha", "Campos de Escarcha", "Rimefields", new int[][]{{7800, -8800, 900}, {5400, -10000, 400}, {9800, -7200, 300}}, "tundra", 220, 330, 0.1F, "acantilado", 0x4a6a80),
         new Region("paramo", "Páramo Carmesí", "Crimson Moor", new int[][]{{6600, 1800, 1300}, {9000, -400, 600}, {4400, 3200, 400}}, "colinas", 90, 230, 0.045F, "acantilado", 0x5a2a28),
-        new Region("gargantas", "Gargantas de Hiel", "Gall Gorges", new int[][]{{7600, -3600, 1000}, {9800, -5000, 400}}, "gargantas", 90, 300, 0.04F, "acantilado", 0x4a5a3a),
+        new Region("puerto", "Ciudad Portuaria", "Port City", new int[][]{{7600, -3600, 1000}, {9800, -5000, 400}}, "puerto", 150, 250, 0.06F, "acantilado", 0x2fc4c8),
         new Region("vael", "Penumbra de Vael", "Vael Twilight", new int[][]{{3800, -1400, 700}, {4200, -4200, 400}}, "colinas", 150, 330, 0.28F, "acantilado", 0x2a2a4a),
         new Region("cienaga", "Ciénaga de Morvos", "Morvos Mire", new int[][]{{7400, 6800, 1100}, {9200, 4600, 400}, {5600, 8600, 400}}, "cienaga", 56, 70, 0.025F, "marisma", 0x3a4a2a),
         new Region("brezales", "Brezales de los Túmulos", "Barrow Heaths", new int[][]{{1800, 5400, 900}, {3400, 7600, 400}}, "brezal", 90, 230, 0.08F, "acantilado", 0x3a3a4a)
@@ -96,9 +96,11 @@ public final class DatosContinente {
         new Cascada("Río Áureo", -1618, -4970, 177),
         new Cascada("Río Áureo", -5095, -2048, 327),
         new Cascada("Río Sauceluto", -8904, -6068, 48),
-        new Cascada("Río de Hiel", 9073, -5209, 18),
+        new Cascada("Río de Morvos", 7121, -1029, 39),
+        new Cascada("Río de Morvos", 7151, 3938, 69),
         new Cascada("Río Lamento", 1895, 2237, 256),
         new Cascada("Río Lamento", 3731, 8707, 64),
-        new Cascada("Río Helado", 5591, -7273, 1174)
+        new Cascada("Río Helado", 5591, -7273, 1174),
+        new Cascada("Río de Hiel", 11133, -3883, 114)
     };
 }

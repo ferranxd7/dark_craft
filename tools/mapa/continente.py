@@ -105,10 +105,13 @@ REGIONES = [
       "colinas", (90, 230), color=(156, 82, 64), bosque=0.045, arboles=(110, 40, 36),
       luz="roja, con el cielo color de herida", clima="aire pesado y lluvia roja", agua=0x5a2a28,
       que="Una tierra enferma y rota: cañones, montes cortados, árboles retorcidos, piedras y un pantano de sangre."),
-    R("gargantas", "Gargantas de Hiel", "Gall Gorges", [(7600, -3600, 1000), (9800, -5000, 400)],
-      "gargantas", (90, 300), color=(176, 136, 90), bosque=0.04, arboles=(100, 90, 60),
-      luz="cálida y dura, de sombras largas", clima="seco, con tormentas de rayos", agua=0x4a5a3a,
-      que="Una meseta rota en cañones hondos, con cascadas."),
+    # (parte 10o, 1-12-2026: en lugar de las Gargantas de Hiel, "una zona llamada Ciudad Portuaria" como la de la imagen; la
+    # misma base que la de antes: las mismas semillas)
+    R("puerto", "Ciudad Portuaria", "Port City", [(7600, -3600, 1000), (9800, -5000, 400)],
+      "puerto", (150, 250), color=(146, 158, 98), bosque=0.06, arboles=(92, 118, 66),
+      luz="clara de mar, con el cielo despejado y cúmulos blancos", clima="nunca llueve: brisa del mar", agua=0x2fc4c8,
+      que="Una ciudad enorme junto al mar: el puerto al pie de los acantilados, la ciudad que sube y el castillo de "
+          "muchas torres; detrás, colinas, campos y aldeas."),
     R("vael", "Penumbra de Vael", "Vael Twilight", [(3800, -1400, 700), (4200, -4200, 400)],
       "colinas", (150, 330), color=(92, 86, 122), bosque=0.28, arboles=(58, 52, 92),
       luz="siempre anocheciendo, violeta", clima="calma, frío y luciérnagas", agua=0x2a2a4a,
@@ -149,10 +152,17 @@ RIOS = [
                        (-8000, -2200)], 15, 50),
     ("Río Hondo", [(-5400, 1150), (-4900, 2200), (-4500, 3400), (-4800, 4800), (-4300, 6200), (-3500, 7500),
                    (-3100, 8700), (-3000, 9700)], 50, 95),
-    ("Río de Hiel", [(9300, -5700), (8500, -4100), (7700, -2500), (7100, -700), (6600, 1200), (6800, 3200),
-                     (7400, 5000), (8400, 6400), (9700, 7500)], 15, 70),
+    # (parte 10o: el que bajaba de las Gargantas de Hiel al Paramo y a la Cienaga, el mismo, es ahora el Rio de Morvos; el de
+    # Hiel, al final de la lista: cruza la Ciudad Portuaria)
+    ("Río de Morvos", [(9300, -5700), (8500, -4100), (7700, -2500), (7100, -700), (6600, 1200), (6800, 3200),
+                       (7400, 5000), (8400, 6400), (9700, 7500)], 15, 70),
     ("Río Lamento", [(1700, 900), (2100, 2600), (2400, 4400), (3000, 6200), (3600, 7800), (4100, 9500)], 15, 45),
     ("Río Helado", [(5600, -7000), (6500, -8100), (7300, -8600)], 10, 30),
+    # (parte 10o) el Rio de Hiel: baja de las colinas de detras de la Ciudad Portuaria y llega al puerto por en medio de ella
+    # (al final de la lista: asi los demas rios no cambian); los ultimos 1.000, sin meandros (cruza la ciudad: la garganta, la
+    # cascada y el canal los hace el juego, mapa/Puerto.java)
+    ("Río de Hiel", [(9650, -5380), (10000, -5080), (10300, -4760), (10560, -4470), (10600, -4250), (10700, -4020),
+                     (10900, -3920), (11120, -3885), (11240, -3880)], 10, 22, dict(recto=1000)),
 ]
 # los lagos: el de Aurelia, dibujado a mano (con sus bahias); los otros, elipses. nivel: el del agua (0: lo que haya en la
 # orilla); helado: de hielo.
@@ -219,8 +229,9 @@ def suavizar(pts, cerrada=False, pasos=8):
     return np.array(out)
 
 
-def meandros(pts, ancho, semilla):
-    """Una linea suave con meandros (el rio): se aparta de la linea a un lado y al otro, mas cuanto mas ancho."""
+def meandros(pts, ancho, semilla, recto=0):
+    """Una linea suave con meandros (el rio): se aparta de la linea a un lado y al otro, mas cuanto mas ancho; recto: los
+    bloques del final sin meandros (parte 10o: el Rio de Hiel cruza la Ciudad Portuaria recto)."""
     q = suavizar(pts, pasos=24)
     seg = np.diff(q, axis=0)
     largo = np.concatenate([[0], np.cumsum(np.hypot(seg[:, 0], seg[:, 1]))])
@@ -235,6 +246,8 @@ def meandros(pts, ancho, semilla):
     t = largo / largo[-1]
     a = ancho[0] + (ancho[1] - ancho[0]) * t
     env = np.clip(np.minimum(t, 1 - t) * 12, 0, 1)      # sin meandros en las puntas
+    if recto > 0:
+        env = env * smooth(recto, recto + 500, largo[-1] - largo)
     off *= (120 + 3 * a) * env
     return q + normal * off[:, None], t
 
@@ -379,12 +392,10 @@ class Continente:
         if t == "dunas":
             ondas = np.sin((X * 0.7 + Z * 0.71) / 170 + 5 * N["medio"])
             return b + (c - b) * np.clip(0.45 + 0.22 * ondas * (0.6 + 0.4 * N["grande"]) + 0.3 * N["grande"], 0, 1)
-        if t == "gargantas":
-            lineas = self.R.crestas(205, 1700, 3)
-            canon = smooth(0.45, 0.8, lineas)
-            h = c - (c - b) * canon + 8 * N["fino"]
-            esc = 22.0                       # terrazas en las paredes, como en los canones
-            return np.floor(h / esc) * esc + (h % esc) * 0.3
+        if t == "puerto":
+            # (parte 10o) la Ciudad Portuaria: colinas suaves (los acantilados de la costa y la ciudad los hace el juego)
+            v = np.clip(0.5 + 0.5 * (0.6 * N["grande"] + 0.4 * N["medio"]), 0, 1)
+            return b + (c - b) * v + 5 * N["fino"]
         if t == "tundra":
             v = np.clip(0.5 + 0.5 * N["grande"], 0, 1) ** 1.2
             return b + (c - b) * v + 8 * N["fino"]
@@ -403,8 +414,8 @@ class Continente:
         """Cada rio, una linea con meandros; su distancia a todo el mapa y por donde va."""
         self.rios = []
         self.d_rio = {}
-        for k, (nombre, pts, a0, a1) in enumerate(RIOS):
-            q, t = meandros(pts, (a0, a1), 300 + k)
+        for k, (nombre, pts, a0, a1, *mas) in enumerate(RIOS):
+            q, t = meandros(pts, (a0, a1), 300 + k, **(mas[0] if mas else {}))
             self.rios.append(dict(nombre=nombre, q=q, t=t, ancho=a0 + (a1 - a0) * t))
             m = np.zeros((self.n, self.n), bool)
             ix = np.clip(((q[:, 0] + LADO / 2) / self.esc).astype(int), 0, self.n - 1)
@@ -634,18 +645,19 @@ CASCADAS = [("Cascada de Orvanne", (-4600, -2200)), ("Salto del Lamento", (1900,
 ETIQUETAS = {"prados": (-5600, 5300), "hondaraiz": (-500, 10450), "ecos": (-5900, 3350), "aurelia": (-7400, 650),
              "sauceluto": (-8700, -5000), "cefiro": (-10100, 4800), "altiplano": (-2700, -2150), "corazon": (1500, -650),
              "lithar": (-4150, -4450), "fragua": (-6000, -9150), "yermo": (-9350, -9500), "ferrogris": (-1600, -7300),
-             "cumbres": (3600, -8350), "escarcha": (8100, -9900), "paramo": (7000, 1500), "gargantas": (8150, -3000),
+             "cumbres": (3600, -8350), "escarcha": (8100, -9900), "paramo": (7000, 1500), "puerto": (8400, -3500),
              "vael": (3950, -2050), "cienaga": (7600, 7150), "brezales": (2300, 6050)}
 PARTIR = {"lithar": ("Bosque Petrificado", "de Lithar"), "brezales": ("Brezales", "de los Túmulos"),
           "hondaraiz": ("Bosque de", "Hondaraíz"), "sauceluto": ("Riberas de", "Sauceluto"), "corazon": ("Corazón", "Áureo"),
-          "cefiro": ("Agujas", "de Céfiro"), "ecos": ("Valle de", "los Ecos"), "gargantas": ("Gargantas", "de Hiel"),
+          "cefiro": ("Agujas", "de Céfiro"), "ecos": ("Valle de", "los Ecos"), "puerto": ("Ciudad", "Portuaria"),
           "fragua": ("Monte", "Fragua"), "yermo": ("Yermo", "de Arena"), "vael": ("Penumbra", "de Vael"),
           "ferrogris": ("Montes de", "Ferrogrís"), "escarcha": ("Campos de", "Escarcha"), "paramo": ("Páramo", "Carmesí"),
           "cienaga": ("Ciénaga", "de Morvos"), "prados": ("Prados", "de Velmora"), "cumbres": ("Cumbres", "de Nevermar"),
           "altiplano": ("Altiplano", "de Orvanne")}
 # los nombres de los rios: (x, z, giro)
 ETQ_RIOS = {"Río Áureo": (-2350, -3200, 52), "Río Sauceluto": (-9400, -6900, 80), "Río Hondo": (-3900, 5200, -82),
-            "Río de Hiel": (7800, -1500, -75), "Río Lamento": (2900, 3300, -75), "Río Helado": (6100, -7350, -48)}
+            "Río de Hiel": (10250, -5050, -35), "Río de Morvos": (7800, -1500, -75), "Río Lamento": (2900, 3300, -75),
+            "Río Helado": (6100, -7350, -48)}
 
 
 def _fuente(nombre, tam):

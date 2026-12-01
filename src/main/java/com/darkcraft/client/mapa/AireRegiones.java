@@ -105,6 +105,8 @@ public final class AireRegiones {
                 nivel.addParticle(Aire.tipo(q.particula), x, py, z, 0, 0, 0);
             }
         }
+        // (parte 10o) las gaviotas de la Ciudad Portuaria (de dia): sobre el mar de delante, el puerto y lo alto de los acantilados
+        gaviotas(nivel, cam, r, noche, cuantas);
         // (parte 10l) los arboles aureos pequenos sueltan hojas de oro bajo la copa ("hojas de oro que caen")
         for (double[] co : com.darkcraft.mapa.ArbolesAureos.get().copas()) {
             double dx = co[0] - cam.x, dz = co[2] - cam.z;
@@ -117,12 +119,55 @@ public final class AireRegiones {
         }
     }
 
+    private static final double[] FRENTE = new double[6];
+    private static int gaviotasPuestas;
+
+    /**
+     * Las gaviotas (parte 10o, respuesta 44): hasta 26 alrededor de la camara (menos con menos particulas), de dia, a menos de
+     * 150 de ella y a menos de 220 del frente de la ciudad (sobre el agua hasta 220 mar adentro, sobre el puerto y lo alto de
+     * los acantilados), de 10 a 70 por encima del agua o del suelo.
+     */
+    private static void gaviotas(ClientLevel nivel, Vec3 cam, RandomSource r, boolean noche, float cuantas) {
+        if (noche || cam.x < 9200 || cam.z < -7000 || cam.z > -1900) return;
+        int max = Math.round(26 * cuantas);
+        if (ParticulasAire.Gaviota.vivas(nivel.getGameTime()) >= max || r.nextFloat() > 0.25F) return;
+        double a = r.nextDouble() * Math.PI * 2, d = 20 + r.nextDouble() * 130;
+        double x = cam.x + Math.cos(a) * d, z = cam.z + Math.sin(a) * d;
+        if (!com.darkcraft.mapa.Puerto.frente(x, z, 260, FRENTE) || FRENTE[0] > 220) return;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        p.set(x, cam.y, z);
+        if (!nivel.isLoaded(p) || !"puerto".equals(region(nivel.getBiome(p)))) return;
+        int suelo = nivel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
+        double y = Math.max(suelo, com.darkcraft.mapa.Terreno.MAR) + 10 + r.nextDouble() * 60;
+        p.set(x, y, z);
+        if (!nivel.getBlockState(p).isAir()) return;
+        nivel.addAlwaysVisibleParticle(Aire.tipo("gaviota"), true, x, y, z, 0, 0, 0);
+        gaviotasPuestas++;
+    }
+
+    /** Para la prueba: las gaviotas puestas y las que vuelan ahora. */
+    public static String gaviotas() {
+        return "gaviotas puestas " + gaviotasPuestas + ", volando " + ParticulasAire.Gaviota.VIVAS.size();
+    }
+
     /** El id de la region del bioma (los de las Tierras Veladas son {@code darkcraft:<region>}). */
     private static String region(Holder<Biome> b) {
-        // (parte 10j) el pantano de sangre es del Paramo Carmesi
-        return b.unwrapKey().map(k -> k.location().getNamespace().equals(DarkCraftMod.MODID)
-                ? ("pantano_sangre".equals(k.location().getPath()) ? "paramo"
-                : "cascada".equals(k.location().getPath()) ? "cienaga" : k.location().getPath()) : null).orElse(null);
+        return b.unwrapKey().map(k -> k.location().getNamespace().equals(DarkCraftMod.MODID) ? deRegion(k.location().getPath())
+                : null).orElse(null);
+    }
+
+    /**
+     * La region de un bioma de las Tierras Veladas que no es una region (para el cielo, el aire y el tiempo): el pantano de
+     * sangre es del Paramo Carmesi (parte 10j), el aire de las cascadas de Morvos de la cienaga (parte 10n) y el mar de delante
+     * de la Ciudad Portuaria, la bahia y su mar, de la ciudad (parte 10o).
+     */
+    public static String deRegion(String bioma) {
+        return switch (bioma) {
+            case "pantano_sangre" -> "paramo";
+            case "cascada" -> "cienaga";
+            case "bahia", "altamar" -> "puerto";
+            default -> bioma;
+        };
     }
 
     /** El id de la region del sitio (su bioma), o null si no es de las Tierras Veladas. */
