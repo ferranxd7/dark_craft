@@ -37,7 +37,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **443 materiales, 859 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo y el suelo encharcado de la cienaga), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **460 materiales, 912 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga y lo del Yermo de Arena de las partes 10h y 10i), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -689,7 +689,7 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   `cliente_prision<NN>_mar_sur`. Para ver los charcos desde arriba sin el juego hay herramientas de un rato en `/tmp` (no se
   guardan): con `Terreno.chunk` y `Columna.charco`.
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
-  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos}.java
+  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos,Grieta,Huesos}.java
   src/main/java/com/darkcraft/bloques/Voxeles.java tools/mapa/java/ProbarTerreno.java` y `java -cp
   /tmp/pt:src/main/resources ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta|region ...` (desde la raiz; con
   los recursos en el classpath para las obras);
@@ -955,7 +955,10 @@ Craft al arrancar (`arranque/Ajustes`, parte 10b).
   muestrario en lo alto, en el mar, saca las capturas `cliente_bq..` y recorre los miradores, `cliente_mapa..`; informe
   `informe_cliente.txt`) y sube una release `build-N`. La prueba del cliente tarda mas con el terreno (con el juego por
   software, a pocos fotogramas por segundo, los ticks van mas despacio). Con `[publicar]` en el mensaje del commit
-  es la *latest* (la que instala el usuario); sin el es "en desarrollo". Tambien se puede lanzar a mano en una rama:
+  es la *latest* (la que instala el usuario); sin el es "en desarrollo". **En el plan completo el shader se enciende una sola
+  vez** (al final: Luz Áurea, la prisión y los sitios con Luz Áurea; `ClientCiTest.SHADER_SUELTO`): cada recarga del pack hace
+  que el juego por software (llvmpipe) lo compile todo otra vez y a la quinta se caía (SIGSEGV en libgallium, builds 56 y 59);
+  `Lejania.shaders` no recarga si ya está como se pide. Tambien se puede lanzar a mano en una rama:
   `gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA`. **Que una ejecucion salga "success" no basta**:
   mirar los informes (bajar la release y leer `vanilla_informe.txt`, `informe_cliente.txt` y las capturas).
 - Compilar en local (solo para ver errores, ~4 s): bajar la release `classpath` (asset `classpath.tgz`) a

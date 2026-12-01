@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **30-11-2026, 22:29**.
+Última actualización: **01-12-2026, 01:12**.
 
 ---
 
@@ -19,14 +19,14 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~14 % (la isla de Cárcava y su puente, publicada) |
+| 3 | Las obras (estructuras) | 20 % | ~18 % (la isla de Cárcava y su puente, en ruinas; la grieta y el desierto) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
 | 9 | Amigos y final | 3 % | 0 % |
-| | **Total** | 100 % | **~36 %** |
+| | **Total** | 100 % | **~37 %** |
 
 ---
 
@@ -47,21 +47,21 @@ publica por partes, sin vistas antes, **empezando por lo rápido** (la lluvia, l
   Penumbra de Vael, del color de cada sitio (doradas, azules y violetas).
 
 **La nieve**
-- 🔧 Un acantilado en línea en las Cumbres de Nevermar, para el puente del futuro castillo: una grieta de unos 100 de
+- ✅ Un acantilado en línea en las Cumbres de Nevermar, para el puente del futuro castillo: una grieta de unos 100 de
   ancho con dos paredes frente a frente, sin que se vea el fondo.
 
 **El desierto (el Yermo de Ceniza, que pasa a llamarse Yermo de Arena)**
-- 🔧 Un desierto de verdad: sin árboles ni tierra rara ni cactus, con arena dorada detallada y realista, dunas grandes y
+- ✅ Un desierto de verdad: sin árboles ni tierra rara ni cactus, con arena dorada detallada y realista, dunas grandes y
   huesos gigantes.
-- 🔧 El cielo como ahora pero con mucha más luz (sin pasarse), con su día y su noche, la calima que se note bien y la
+- ✅ El cielo como ahora pero con mucha más luz (sin pasarse), con su día y su noche, la calima que se note bien y la
   tormenta de arena solo a ratos.
-- 🔧 Una charca como de pantano de unos 80 x 80, con palmeras altas e inclinadas (un oasis).
+- ✅ Una charca como de pantano de unos 80 x 80, con palmeras altas e inclinadas (un oasis).
 
 **El Páramo Carmesí**
-- ⬜ El terreno muy roto, con cañones, montañas cortadas y precipicios (de decoración).
-- ⬜ Fuera los árboles de ahora: pocos árboles como los de Caelid de Elden Ring (retorcidos y secos con hojas rojas y
+- 🔧 El terreno muy roto, con cañones, montañas cortadas y precipicios (de decoración).
+- 🔧 Fuera los árboles de ahora: pocos árboles como los de Caelid de Elden Ring (retorcidos y secos con hojas rojas y
   podridos con hongos rojos) y muchos montones de piedras, variados, tallados de píxel en píxel.
-- ⬜ Un pantano grande de sangre, que hace un poco de daño (los ríos, con agua normal).
+- 🔧 Un pantano grande de sangre, que hace un poco de daño (los ríos, con agua normal).
 
 **Los árboles**
 - ⬜ Árboles áureos pequeños en 3D (de 60 a 80), como los de Elden Ring y con su toque de transparencia: unos pocos
@@ -210,4 +210,5 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 30-11-2026 | — | Pedidos los cambios de arriba (la isla y el puente abandonados, estrellas fugaces, el acantilado de la nieve, el desierto, el Páramo como Caelid, árboles áureos pequeños, árboles más altos y menos lluvia). Formulario de 40 preguntas. |
 | 30-11-2026 | — | Contestado el formulario de 40 preguntas. Se empieza por lo rápido: la lluvia, las estrellas fugaces y los árboles más altos. |
 | 30-11-2026 | **build 56** | Parte 10e: la lluvia con la mitad de gotas y más fina, las estrellas fugaces (Prados, nieve y Vael) y todos los árboles 3 bloques más altos. |
-| 01-12-2026 | **build 59** | Parte 10f: la Prisión de Cárcava, la muralla y el puente en ruinas, al estilo de Elden Ring (se pasa en supervivencia). **La última publicada.** |
+| 01-12-2026 | **build 59** | Parte 10f: la Prisión de Cárcava, la muralla y el puente en ruinas, al estilo de Elden Ring (se pasa en supervivencia). |
+| 01-12-2026 | **build 63** | Partes 10g, 10h y 10i: la Grieta de Nevermar, el Yermo de Arena (arena dorada, dunas grandes, mucha luz, la calima y la tormenta de arena a ratos), los huesos gigantes y el oasis con palmeras. **La última publicada.** |
