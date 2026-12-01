@@ -3,6 +3,8 @@ name: Compilar y probar
 on:
   push:
     branches: [main]
+    # (la hoja y el plan solos no hacen falta probarlos: asi se pueden poner al dia antes de cada tanda sin una build)
+    paths-ignore: ['HOJA.md', 'PLAN.md']
   workflow_dispatch:
     inputs:
       plan:
