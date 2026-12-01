@@ -37,7 +37,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **462 materiales, 914 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo y las hojas de luz de los arboles aureos pequenos), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **466 materiales, 934 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos y la caliza de los acantilados de la Ciudad Portuaria), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -851,7 +851,8 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   puerto, rectos—, una curva de Catmull-Rom centripeta con puntos cada 6; `frente(x, z, max, o)`: d —+ tierra adentro—, s, zf
   —la z del punto mas cercano: el frente va siempre hacia el sur, asi que zf dice el tramo—, xf y la normal). Los tramos (por
   zf): **los acantilados del norte y del sur** (de unos 190 a pico sobre el mar, `pared` con pisos y repisas; al pie, a ratos,
-  unas rocas, `pie`), **el astillero** (una tira llana de 100 al pie del acantilado), **el cabo** (un muelle de 18 alrededor) y
+  unas rocas, `pie`; la pared con canales y espolones que bajan de arriba abajo, `canales`: de 0 a 12 hacia dentro, en la tira
+  con su fondo a la altura de la tira y en el mar con rocas; nada en las gradas, junto a las cascadas ni junto al rio), **el astillero** (una tira llana de 100 al pie del acantilado), **el cabo** (un muelle de 18 alrededor) y
   **el puerto**: la tira de 110 a 140 (`TIRA`, 67: el muelle, el mercado y la ciudad baja) y, al norte del rio, **once gradas**
   (`GRADAS`, de 15 en 15; de 9 a 29 de fondo, a veces dos juntas: `borde`) hasta lo alto, con **el cerro del castillo**
   (`CASTILLO_X/Z/Y`, llano a 298, radio 100) sobre la garganta del rio; al sur del rio, el acantilado verde a pico (como la
@@ -865,9 +866,18 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   13 de los acantilados caen al mar y 3 del acantilado del puerto y 2 del astillero, en pozas al fondo de la tira; junto a
   cada una la pared recta (`alcoba`). `Terreno.cascadas(c, tabla, puerto)` hace las de las dos tablas. Lo que es cada columna:
   `Columna.puerto` (`P_TIRA`, `P_GRADA`, `P_PARED`, `P_ALTO`, `P_MUESCA`, `P_PIE`, `P_MAR`, `P_GARGANTA`), `grada` (0 la tira, 1
-  a 11, 12 lo alto) y `puertoD`. Los materiales: los acantilados y las gradas con los estratos de caliza clara
-  (`ESTRATOS_PUERTO`), las repisas con hierba y musgo, el pie de rocas, la alcoba y la garganta de piedras y grava, la tira y
-  las gradas de hierba (llanas: ahi iran las calles y las casas) y el mar de delante de arena blanca (el agua turquesa). **La
+  a 11, 12 lo alto), `puertoD` y `puertoZf` (el tramo). Los materiales: los acantilados y las gradas de **la caliza del
+  acantilado** (bloques nuevos, `tools/bloques/acantilado.py`, con color continuo: roca clara rota en facetas —celdas de Voronoi
+  movidas por ruido, cada una un plano con su luz; las pequenas de cerca del borde, de la semilla comun y con poco relieve, y
+  sin grietas que crucen el borde: si no, se veia la cuadricula—; `caliza_acantilado`, `_veta` —una fila de nodulos de
+  pedernal—, `_verde` —matas de musgo por las grietas, con briznas que cuelgan— y `_gris` —las chorreras—; cada variante con
+  los 2 pixeles de fuera iguales a los de la comun, `_casar`), repartida por `Terreno.acantilado` (filas de pedernal a trozos
+  cada 9 a 16, chorreras grises altas de 2 a 5 de ancho y manchas de musgo de varios bloques: un 8 % y, en el acantilado verde
+  del puerto, al sur del rio, un 40 %; el ruido a lo largo de la pared, `z + 0,4 x`), las repisas con hierba y musgo, el pie de
+  rocas, la alcoba y la garganta de piedras y grava, la tira y las gradas de hierba (llanas: ahi iran las calles y las casas)
+  y el mar de delante de arena blanca (el agua turquesa). El agua que cae de las cascadas, blanca: alrededor de cada una (y de
+  la del rio) el bioma es `darkcraft:cascada_puerto` (en 3D, `FuenteRegiones`, como el de Morvos); en Luz Áurea toda el agua
+  que cae es espuma blanca (la familia 10113: el agua con `level` de 8 a 15; ver `luz_aurea/LEEME.md`). **La
   vegetacion**: arboles solo en lo alto (`Vegetacion` y `Lejanos.bosqueDe`), hiedra y lianas por los acantilados y matas en
   las repisas (`Vegetacion.puerto`). **Los biomas del mar de delante** (`Terreno.mar`): `darkcraft:bahia` (hasta 230 de la
   costa, el agua turquesa) y `darkcraft:altamar` (azul); para el cielo y el tiempo son de la ciudad (`AireRegiones.deRegion`,

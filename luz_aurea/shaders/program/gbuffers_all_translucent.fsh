@@ -511,6 +511,22 @@ void main() {
         fragment_color = texture(gtexture, uv, lod_bias) * tint;
 #endif
 
+#if defined PROGRAM_GBUFFERS_WATER
+        // Luz Aurea (Dark Craft): el agua que cae (familia 10113: el agua del juego con level de 8 a 15, las cascadas) es
+        // espuma: blanca, casi opaca, con hilos que bajan deprisa (cada uno a su paso) y alguna veta mas gris y transparente;
+        // con el agua de Photon era una columna de cristal azul oscuro
+        if (material_mask == 113u) {
+            float lado = floor((world_pos.x + world_pos.z) * 8.0);
+            float paso = 7.0 + 5.0 * fract(sin(lado * 12.9898) * 43758.5453);
+            float y_c = (world_pos.y + frameTimeCounter * paso) * 1.3;
+            float hilo = fract(sin(dot(vec2(lado, floor(y_c)), vec2(12.9898, 78.233))) * 43758.5453);
+            float hilo2 = fract(sin(dot(vec2(floor(lado * 0.25), floor(y_c * 0.35)), vec2(39.346, 11.135))) * 24634.6345);
+            float espuma = mix(0.78, 1.0, hilo) * mix(0.9, 1.0, hilo2);
+            fragment_color.rgb = vec3(0.88, 0.92, 0.94) * espuma;
+            fragment_color.a = mix(0.72, 0.94, max(hilo, hilo2));
+        }
+#endif
+
 #ifdef NORMAL_MAPPING
         vec3 normal_map = texture(normals, uv, lod_bias).xyz;
 #endif

@@ -717,6 +717,7 @@ public final class CiTest {
         int mal = 0;
         // la tira y las gradas: en el juego, a su altura (y llanas: unos cuantos sitios de cada una)
         int tira = 0, tiraMal = 0, gradas = 0, gradasMal = 0;
+        String primeroMal = "";
         java.util.Map<Integer, Integer> porGrada = new java.util.TreeMap<>();
         for (int z = -4150; z <= -3400; z += 25)
             for (int x = 10820; x <= 11240; x += 7) {
@@ -729,8 +730,16 @@ public final class CiTest {
                 // (el suelo: lo primero macizo bajando desde 12 por encima de donde tiene que estar; encima puede haber una
                 // planta, y muy arriba, la rama de un arbol de lo alto del acantilado)
                 int y = esperado + 12;
-                while (y > esperado - 6 && !lvl.getBlockState(q.set(x, y - 1, z)).isCollisionShapeFullBlock(lvl, q)) y--;
+                while (y > esperado - 6) {
+                    net.minecraft.world.level.block.state.BlockState st = lvl.getBlockState(q.set(x, y - 1, z));
+                    // (las hojas y la madera de un arbol de una repisa que cae encima no son el suelo)
+                    if (st.isCollisionShapeFullBlock(lvl, q) && !st.is(net.minecraft.tags.BlockTags.LEAVES)
+                            && !st.is(net.minecraft.tags.BlockTags.LOGS)) break;
+                    y--;
+                }
                 boolean bien = y == esperado;
+                if (!bien && primeroMal.isEmpty())
+                    primeroMal = " (el primero mal: " + x + "," + z + " a " + y + ", " + lvl.getBlockState(q.set(x, y - 1, z)) + ")";
                 if (c.puerto == com.darkcraft.mapa.Puerto.P_TIRA) {
                     tira++;
                     if (!bien) tiraMal++;
@@ -743,7 +752,8 @@ public final class CiTest {
         if (tiraMal > 0 || gradasMal > 0 || tira < 50 || porGrada.size() < 9) mal++;
         sb.append(" la tira ").append(tira - tiraMal).append("/").append(tira).append(" a ").append(com.darkcraft.mapa.Puerto.TIRA)
                 .append(", las gradas ").append(gradas - gradasMal).append("/").append(gradas).append(" a su altura (")
-                .append(porGrada.size()).append(" de ").append(com.darkcraft.mapa.Puerto.GRADAS.length).append(" vistas);");
+                .append(porGrada.size()).append(" de ").append(com.darkcraft.mapa.Puerto.GRADAS.length).append(" vistas)")
+                .append(primeroMal).append(";");
         // lo alto: el cerro del castillo y los acantilados del norte y del sur (lo mas alto a 40 del frente)
         com.darkcraft.mapa.Terreno.Columna cc = T.columna((int) com.darkcraft.mapa.Puerto.CASTILLO_X, (int) com.darkcraft.mapa.Puerto.CASTILLO_Z);
         if (cc.yTop + 1 != com.darkcraft.mapa.Puerto.CASTILLO_Y) mal++;

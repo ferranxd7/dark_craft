@@ -6,6 +6,8 @@
 #define MATERIAL_WATER 1
 // Luz Aurea (Dark Craft): el suelo encharcado de la cienaga (su lamina de agua, en el paso de lo translucido, es agua)
 #define MATERIAL_ENCHARCADO 31
+// Luz Aurea (Dark Craft): el agua que cae (las cascadas): espuma blanca (en el paso de lo translucido)
+#define MATERIAL_CASCADA 113
 #define MATERIAL_SMALL_PLANTS 2
 #define MATERIAL_TALL_PLANTS_LOWER 3
 #define MATERIAL_TALL_PLANTS_UPPER 4

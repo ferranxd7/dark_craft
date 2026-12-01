@@ -235,7 +235,7 @@ public final class Puerto {
     private final int hiel;
     private final Ruido rAlto = new Ruido(9701), rTira = new Ruido(9702), rGrada = new Ruido(9703), rPie = new Ruido(9704),
             rPiso = new Ruido(9705), rRepisa = new Ruido(9706), rFondo = new Ruido(9707), rRio = new Ruido(9708),
-            rCima = new Ruido(9709);
+            rCima = new Ruido(9709), rCanal = new Ruido(9710);
 
     /** {@code hiel}: el numero del Rio de Hiel entre los rios del mapa (el ultimo). */
     Puerto(int hiel) {
@@ -327,6 +327,16 @@ public final class Puerto {
         return Double.POSITIVE_INFINITY;
     }
 
+    /**
+     * Lo que se mete la pared de un acantilado (de 0 a unos 12): canales y espolones de 10 a 30 de ancho que bajan de arriba
+     * abajo, como en las paredes de verdad (con la luz y la sombra de cada uno), y otros mas finos a trozos; nada junto a las
+     * cascadas (la pared recta de su alcoba) ni junto al Rio de Hiel ({@code lejosRio}: lo lejos de su orilla).
+     */
+    double canales(double x, double z, double cerca, double lejosRio) {
+        double c = 7.5 * rCanal.en(x / 26.0, z / 26.0) + 2.0 * rCanal.en(x / 11.0 + 31.7, z / 11.0 - 12.1) + 2.5;
+        return Math.max(0, c) * Terreno.suave(12, 22, cerca) * Terreno.suave(8, 30, lejosRio);
+    }
+
     /** Lo que se aparta el pie de un acantilado del frente (las rocas del pie: de 0 a 6), sin nada junto a las cascadas. */
     double pie(double x, double z, double cerca) {
         double p = 2.2 + 3.5 * rPie.fbm(x, z, 110, 2) + 1.3 * rPie.en(x / 17.0, z / 17.0);
@@ -373,13 +383,15 @@ public final class Puerto {
             s.mar = true;
         } else {
             double pieAc = pie(x, z, cerca) * (1 - Terreno.suave(2, 10, W));
-            if (d < W) {
-                // la tira: llana
+            // los canales de la pared (no en las gradas)
+            double can = wg > 0.06 ? 0 : canales(x, z, cerca, esHiel ? rioD - rioMitad : 999);
+            if (d < W || (W >= 1 && d < W + can)) {
+                // la tira: llana (tambien en el fondo de los canales del acantilado de detras)
                 ponte = TIRA;
                 que = P_TIRA;
                 grada = 0;
-            } else if (W < 1 && d < pieAc) {
-                // el pie de un acantilado: unas rocas junto al agua
+            } else if (W < 1 && d < pieAc + can) {
+                // el pie de un acantilado (y el fondo de sus canales): unas rocas junto al agua
                 ponte = Terreno.MAR + 1 + 0.9 * rPie.en(x / 6.0, z / 6.0);
                 que = P_PIE;
             } else {
@@ -396,7 +408,7 @@ public final class Puerto {
                     // la pared de la ultima grada (o del acantilado) y lo alto, con el cerro del castillo
                     double alto = castillo(x, z, top);
                     double desde = hayGradas ? GRADAS[NG - 1] : base;
-                    double e = d - (hayGradas ? eN : W + pieAc);
+                    double e = d - (hayGradas ? eN : W + pieAc + can);
                     double rep = Terreno.suave(3.5, 8, cerca) * (1 - 0.6 * wg);
                     double p = pared(e, x, z, desde, rep);
                     ponte = Math.min(p, alto);

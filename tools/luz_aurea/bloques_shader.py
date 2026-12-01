@@ -24,6 +24,12 @@ AGUA_ENCHARCADA = 10031   # nueva de Luz Aurea: la lamina de agua del suelo ench
 COPA_AUREA = 10110        # nueva: las hojas del arbol aureo (como las hojas, pero sin sombra)
 MADERA_AUREA = 10111      # nueva: la madera del arbol aureo (como la madera, pero sin sombra)
 HOJAS_DE_LUZ = 10112      # nueva: las hojas de luz de los arboles aureos pequenos (translucidas; relucen, mas de noche)
+# (parte 10o) el agua que cae (las cascadas; en el juego, el agua con `level` de 8 a 15): espuma blanca casi opaca, no el agua
+# transparente de Photon; la familia del agua (10001) se queda con el agua quieta y la que corre de lado (de 0 a 7)
+AGUA_QUE_CAE = 10113
+AGUA_QUIETA = "block.10001 = " + " ".join(f"water:level={k}" for k in range(8))
+CASCADAS = (f"\n# Luz Aurea (Dark Craft): el agua que cae (las cascadas): espuma blanca\nblock.{AGUA_QUE_CAE} = "
+            + " ".join(f"water:level={k}" for k in range(8, 16)) + "\n")
 NUEVAS = {AGUA_ENCHARCADA: "la lamina de agua del suelo encharcado",
           COPA_AUREA: "las hojas del arbol aureo (hojas sin sombra: la copa dejaba a oscuras el Corazon Aureo)",
           MADERA_AUREA: "la madera del arbol aureo (madera sin sombra)",
@@ -126,7 +132,8 @@ def escribir():
     texto = open(FICHERO, encoding="utf-8").read()
     # fuera lo de antes
     texto = re.sub(r"[ \t]+darkcraft:[a-z0-9_]+", "", texto)
-    texto = re.sub(r"\n# Luz Aurea \(Dark Craft\): [^\n]*\nblock\.10(031|110|111|112) =[^\n]*\n", "", texto)
+    texto = re.sub(r"\n# Luz Aurea \(Dark Craft\): [^\n]*\nblock\.10(031|110|111|112|113) =[^\n]*\n", "", texto)
+    texto = re.sub(r"(?m)^block\.10001 =[^\n]*$", AGUA_QUIETA, texto)
     fam = familias()
     lineas = texto.split("\n")
     puestos = 0
@@ -145,7 +152,7 @@ def escribir():
     # las nuevas: despues de la del agua
     nueva = "".join(f"\n# Luz Aurea (Dark Craft): {que}\nblock.{n} = " + " ".join(fam.get(n, [])) + "\n"
                     for n, que in NUEVAS.items())
-    texto = texto.replace("block.10001 = water\n", "block.10001 = water\n" + nueva, 1)
+    texto = texto.replace(AGUA_QUIETA + "\n", AGUA_QUIETA + "\n" + nueva + CASCADAS, 1)
     # sin lineas en blanco de mas (antes cada pasada dejaba tres mas)
     texto = re.sub(r"\n{3,}", "\n\n", texto)
     puestos += sum(len(fam.get(n, [])) for n in NUEVAS)

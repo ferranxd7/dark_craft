@@ -143,3 +143,9 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   (`velo_datos_e.z`, `velo_puerto()`) va a él. Y **sin niebla** en la ciudad ("limpio hasta el horizonte"): la niebla de Mie
   de la mañana y del día, un 70 % menos, y la de la humedad, un 90 % menos (`include/weather/fog.glsl`); la del mar (la del
   estilo 7) no llega: el mar de delante es de la ciudad.
+- 1-12-2026 (parte 10o): **el agua que cae, espuma blanca** (las cascadas de la Ciudad Portuaria, las de la Ciénaga de
+  Morvos y cualquier agua que cae): una familia nueva, la **10113** (`block.properties`: el agua del juego con `level` de 8 a
+  15; la del agua, la 10001, se queda con la quieta y la que corre de lado, de 0 a 7), que en
+  `program/gbuffers_all_translucent.fsh` no pasa por el agua de Photon (con ella cada cascada era una columna de cristal
+  azul oscuro) sino por lo translúcido de siempre con su color cambiado: blanca, casi opaca, con hilos que bajan deprisa,
+  cada uno a su paso, y alguna veta más gris y transparente (`MATERIAL_CASCADA` en `include/misc/material_masks.glsl`).
