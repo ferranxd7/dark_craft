@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/madera_azul_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/madera_azul_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/madera_azul"
+      },
+      {
+        "model": "darkcraft:block/madera_azul_2"
+      },
+      {
+        "model": "darkcraft:block/madera_azul_3"
+      }
+    ]
+  }
+}

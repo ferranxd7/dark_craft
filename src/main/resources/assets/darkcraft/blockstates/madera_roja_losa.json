@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/madera_roja_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/madera_roja_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/madera_roja"
+      },
+      {
+        "model": "darkcraft:block/madera_roja_2"
+      },
+      {
+        "model": "darkcraft:block/madera_roja_3"
+      }
+    ]
+  }
+}

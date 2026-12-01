@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/letrero_pescaderia"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/letrero_pescaderia",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/letrero_pescaderia",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/letrero_pescaderia",
+      "y": 270
+    }
+  }
+}

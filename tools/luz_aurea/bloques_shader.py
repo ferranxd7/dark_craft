@@ -78,6 +78,12 @@ def familias():
         todos = ids(m)
         if f == "@":
             pon(AGUA_ENCHARCADA, i)
+        elif i == "ventana_puerto":
+            # (parte 10q) la ventana de las casas: encendida, el vidrio ambar da luz naranja; apagada, vidrio transparente
+            pon(LUZ_NARANJA, i + ":encendida=true")
+            pon(TRANSPARENTE, i + ":encendida=false")
+        elif i in ("farola", "farol_pared"):
+            pon(LUZ_DORADA, i)
         elif "aureo" in i and f in ("O", "K"):
             pon(COPA_AUREA, i)
         elif i in ("corteza_aureo", "tronco_aureo", "rama_aureo", "ramita_aureo", "rama_gruesa_aureo"):
@@ -131,7 +137,7 @@ def familias():
 def escribir():
     texto = open(FICHERO, encoding="utf-8").read()
     # fuera lo de antes
-    texto = re.sub(r"[ \t]+darkcraft:[a-z0-9_]+", "", texto)
+    texto = re.sub(r"[ \t]+darkcraft:[a-z0-9_]+(:[a-z0-9_=,]+)?", "", texto)
     texto = re.sub(r"\n# Luz Aurea \(Dark Craft\): [^\n]*\nblock\.10(031|110|111|112|113) =[^\n]*\n", "", texto)
     texto = re.sub(r"(?m)^block\.10001 =[^\n]*$", AGUA_QUIETA, texto)
     fam = familias()

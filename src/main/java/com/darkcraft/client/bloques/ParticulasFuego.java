@@ -31,6 +31,7 @@ public final class ParticulasFuego {
         for (RegistryObject<SimpleParticleType> r : Fuegos.CHISPAS.values())
             e.registerSpriteSet(r.get(), s -> (t, l, x, y, z, dx, dy, dz) -> new Chispa(l, x, y, z, dx, dy, dz, s));
         e.registerSpriteSet(Fuegos.HUMO.get(), s -> (t, l, x, y, z, dx, dy, dz) -> new Humo(l, x, y, z, dx, dy, dz, s));
+        e.registerSpriteSet(Fuegos.HUMO_CHIMENEA.get(), s -> (t, l, x, y, z, dx, dy, dz) -> new HumoChimenea(l, x, y, z, dx, dy, dz, s));
         e.registerSpriteSet(Fuegos.GOTA_SANGRE.get(), s -> (t, l, x, y, z, dx, dy, dz) -> new Gota(l, x, y, z, s));
     }
 
@@ -147,6 +148,40 @@ public final class ParticulasFuego {
         @Override
         protected int getLightColor(float parcial) {
             return PLENA_LUZ;
+        }
+    }
+
+    /**
+     * El humo de las chimeneas (parte 10q): sale de la boca, sube cada vez mas despacio, crece mucho y se lo lleva el viento
+     * (el de {@code AireRegiones}); aparece poco a poco y se deshace despacio. Gris claro, algo calido.
+     */
+    static final class HumoChimenea extends Base {
+        private final float alfaMax;
+
+        HumoChimenea(ClientLevel l, double x, double y, double z, double dx, double dy, double dz, SpriteSet s) {
+            super(l, x, y, z, dx, dy, dz, s);
+            this.lifetime = 140 + random.nextInt(100);
+            this.quadSize = 0.22F + random.nextFloat() * 0.12F;
+            this.friction = 0.985F;
+            this.alfaMax = 0.34F + random.nextFloat() * 0.12F;
+            this.alpha = 0.0F;
+            float g = 0.78F + random.nextFloat() * 0.12F;
+            setColor(g, g * 0.98F, g * 0.95F);
+            pickSprite(s);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (removed) return;
+            float f = age / (float) lifetime;
+            alpha = alfaMax * Math.min(1.0F, age / 14.0F) * (1.0F - f) * (1.0F - f * 0.3F);
+            if (quadSize < 2.6F) quadSize *= 1.014F;
+            yd *= 0.992;
+            double vx = com.darkcraft.client.mapa.AireRegiones.vientoX(), vz = com.darkcraft.client.mapa.AireRegiones.vientoZ();
+            double k = Math.min(1.0, age / 40.0) * 0.001;
+            xd += vx * k + (random.nextDouble() - 0.5) * 0.0015;
+            zd += vz * k + (random.nextDouble() - 0.5) * 0.0015;
         }
     }
 

@@ -1,0 +1,240 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "h": "darkcraft:block/hierro_forjado",
+    "tabla": "darkcraft:block/letrero_panaderia",
+    "particle": "darkcraft:block/letrero_panaderia"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        12.5,
+        15
+      ],
+      "to": [
+        9,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#h"
+        },
+        "south": {
+          "texture": "#h"
+        },
+        "east": {
+          "texture": "#h"
+        },
+        "west": {
+          "texture": "#h"
+        },
+        "up": {
+          "texture": "#h"
+        },
+        "down": {
+          "texture": "#h"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        14.5,
+        2
+      ],
+      "to": [
+        8.5,
+        15.5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#h"
+        },
+        "south": {
+          "texture": "#h"
+        },
+        "east": {
+          "texture": "#h"
+        },
+        "west": {
+          "texture": "#h"
+        },
+        "up": {
+          "texture": "#h"
+        },
+        "down": {
+          "texture": "#h"
+        }
+      }
+    },
+    {
+      "from": [
+        7.4,
+        13.4,
+        1.5
+      ],
+      "to": [
+        8.6,
+        15.6,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#h"
+        },
+        "south": {
+          "texture": "#h"
+        },
+        "east": {
+          "texture": "#h"
+        },
+        "west": {
+          "texture": "#h"
+        },
+        "up": {
+          "texture": "#h"
+        },
+        "down": {
+          "texture": "#h"
+        }
+      }
+    },
+    {
+      "from": [
+        7.6,
+        12.5,
+        3.8
+      ],
+      "to": [
+        8.4,
+        14.5,
+        4.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#h"
+        },
+        "south": {
+          "texture": "#h"
+        },
+        "east": {
+          "texture": "#h"
+        },
+        "west": {
+          "texture": "#h"
+        },
+        "up": {
+          "texture": "#h"
+        },
+        "down": {
+          "texture": "#h"
+        }
+      }
+    },
+    {
+      "from": [
+        7.6,
+        12.5,
+        12.4
+      ],
+      "to": [
+        8.4,
+        14.5,
+        13.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#h"
+        },
+        "south": {
+          "texture": "#h"
+        },
+        "east": {
+          "texture": "#h"
+        },
+        "west": {
+          "texture": "#h"
+        },
+        "up": {
+          "texture": "#h"
+        },
+        "down": {
+          "texture": "#h"
+        }
+      }
+    },
+    {
+      "from": [
+        7.4,
+        3,
+        3
+      ],
+      "to": [
+        8.6,
+        12.5,
+        14
+      ],
+      "shade": true,
+      "faces": {
+        "east": {
+          "uv": [
+            3,
+            3.5,
+            14,
+            13
+          ],
+          "texture": "#tabla"
+        },
+        "west": {
+          "uv": [
+            3,
+            3.5,
+            14,
+            13
+          ],
+          "texture": "#tabla"
+        },
+        "north": {
+          "uv": [
+            3,
+            3.5,
+            4.2,
+            13
+          ],
+          "texture": "#tabla"
+        },
+        "south": {
+          "uv": [
+            3,
+            3.5,
+            4.2,
+            13
+          ],
+          "texture": "#tabla"
+        },
+        "up": {
+          "uv": [
+            3,
+            3.5,
+            4.2,
+            14.5
+          ],
+          "texture": "#tabla"
+        },
+        "down": {
+          "uv": [
+            3,
+            3.5,
+            4.2,
+            14.5
+          ],
+          "texture": "#tabla"
+        }
+      }
+    }
+  ]
+}

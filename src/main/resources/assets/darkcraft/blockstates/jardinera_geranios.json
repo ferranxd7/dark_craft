@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/jardinera_geranios"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/jardinera_geranios",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/jardinera_geranios",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/jardinera_geranios",
+      "y": 270
+    }
+  }
+}

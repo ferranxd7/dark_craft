@@ -149,3 +149,8 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   `program/gbuffers_all_translucent.fsh` no pasa por el agua de Photon (con ella cada cascada era una columna de cristal
   azul oscuro) sino por lo translúcido de siempre con su color cambiado: blanca, casi opaca, con hilos que bajan deprisa,
   cada uno a su paso, y alguna veta más gris y transparente (`MATERIAL_CASCADA` en `include/misc/material_masks.glsl`).
+
+- **Parte 10q (1-12-2026)**: `block.properties` (con `tools/luz_aurea/bloques_shader.py`): la ventana de las casas de la ciudad
+  baja encendida (`darkcraft:ventana_puerto:encendida=true`) en la familia de la luz naranja (10040) y apagada en la del vidrio
+  transparente (10080); las farolas y los faroles de pared, en la de la luz dorada (10036). El script ya quita tambien las
+  entradas con estado (`darkcraft:id:prop=valor`) antes de volver a ponerlas.

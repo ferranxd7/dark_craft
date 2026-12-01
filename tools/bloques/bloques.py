@@ -38,6 +38,7 @@ import gotico as Go  # noqa: E402
 import acantilado as Ac  # noqa: E402
 import desierto as Ds  # noqa: E402
 import ciudad as Ci  # noqa: E402
+import casas as Cs  # noqa: E402
 import math  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -93,6 +94,13 @@ R = {
     "m_podrida": ["#0c0d08", "#13140c", "#1b1b11", "#232315", "#2c2b1a", "#35331f", "#3f3c25", "#49452b", "#544f31", "#5f5938"],
     "m_quemada": ["#040404", "#090808", "#0f0d0c", "#161311", "#1d1916", "#251f1b", "#2e2620", "#382e26"],
     "m_caoba": ["#150605", "#200a07", "#2b0f0a", "#36140d", "#421a10", "#4f2014", "#5c2718", "#692e1c", "#773521", "#853d26"],
+    # las maderas pintadas de la ciudad baja (parte 10q: puertas, postigos y barandillas), la pintura gastada
+    "m_azul": ["#0b121c", "#111b29", "#172537", "#1e3045", "#263c54", "#2f4863", "#395572", "#446281", "#506f8f", "#5d7c9c",
+               "#6b8aa8"],
+    "m_verde": ["#0b140f", "#112016", "#172b1d", "#1e3725", "#26432d", "#2e4f35", "#375c3e", "#416948", "#4b7652", "#56835c",
+                "#629066"],
+    "m_rojo": ["#1a0806", "#270c09", "#35110c", "#43160f", "#521c13", "#612217", "#70291b", "#7f3020", "#8e3826", "#9c412c",
+               "#a94b33"],
     "hierro": ["#0b0b0d", "#141417", "#1e1e22", "#29292e", "#35353b", "#424249", "#505058", "#5f5f68", "#707079"],
     "enlucido": ["#5b564c", "#6a6458", "#797265", "#888172", "#978f80", "#a69e8e", "#b4ac9c", "#c2baaa", "#cec7b8", "#d9d3c5"],
     "pizarra": ["#0b0c0f", "#121418", "#1a1d22", "#22262c", "#2b3037", "#353a42", "#3f454e", "#4a505a", "#565d67", "#626974"],
@@ -1060,6 +1068,7 @@ def particulas_json():
         j(os.path.join(d, f"llama_{c}.json"), {"textures": [f"darkcraft:llama_{c}_{k}" for k in range(4)]})
         j(os.path.join(d, f"chispa_{c}.json"), {"textures": [f"darkcraft:chispa_{c}_{k}" for k in range(2)]})
     j(os.path.join(d, "humo.json"), {"textures": [f"darkcraft:humo_{k}" for k in range(4)]})
+    j(os.path.join(d, "humo_chimenea.json"), {"textures": [f"darkcraft:humo_{k}" for k in range(4)]})
     j(os.path.join(d, "gota_sangre.json"), {"textures": ["darkcraft:gota_sangre"]})
 
 
@@ -1192,6 +1201,7 @@ def adornos():
     if not _ADORNOS:
         _ADORNOS.update(Ad.modelos(_Ayudas))
         _ADORNOS.update(Ci.modelos(_Ayudas))
+        _ADORNOS.update(Cs.modelos(_Ayudas))
         _DOBLES.update(Ad.dobles(_Ayudas))
     return _ADORNOS, _DOBLES
 
@@ -1216,7 +1226,22 @@ def escribir_adorno(m):
     mod = {"parent": "minecraft:block/block", "render_type": d.get("render", "minecraft:cutout"),
            "textures": {k: B_ + v for k, v in d["t"].items()}, "elements": d["els"]}
     j(os.path.join(ASSETS, "models", "block", bid + ".json"), mod)
-    if "g" in d["opc"] or "p" in d["opc"]:
+    if "v" in d["opc"]:
+        # la ventana que se enciende de noche (parte 10q): el mismo modelo con el vidrio encendido, a plena luz
+        tl = dict(d["t"], **d.get("luz_t", {}))
+        els = json.loads(json.dumps(d["els"]))
+        for e in els:
+            if any(f.get("texture") == "#vidrio" for f in e["faces"].values()):
+                e["forge_data"] = {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}
+                e["shade"] = False
+        j(os.path.join(ASSETS, "models", "block", bid + "_encendida.json"),
+          dict(mod, textures={k: B_ + v for k, v in tl.items()}, elements=els))
+        giro = {"north": 0, "east": 90, "south": 180, "west": 270}
+        j(os.path.join(ASSETS, "blockstates", bid + ".json"),
+          {"variants": {f"encendida={e},facing={f}": dict({"model": B_ + bid + ("_encendida" if e == "true" else "")},
+                                                          **({"y": y} if y else {}))
+                        for f, y in giro.items() for e in ("false", "true")}})
+    elif "g" in d["opc"] or "p" in d["opc"]:
         j(os.path.join(ASSETS, "blockstates", bid + ".json"), _girado(bid, B_ + bid))
     else:
         j(os.path.join(ASSETS, "blockstates", bid + ".json"), {"variants": {"": {"model": B_ + bid}}})
@@ -2577,6 +2602,34 @@ MATERIALES = [
            dureza=0.5),
     ADORNO("caja_pescado", "Caja de pescado", "Crate of Fish", 1994, mapa="WOOD", sonido="WOOD", herramienta="axe", dureza=1.0),
     ADORNO("gallardete", "Gallardete", "Pennant", 1995, mapa="COLOR_BLUE", sonido="WOOD", herramienta="axe", dureza=1.0),
+    # ---- parte 10q (la Ciudad Portuaria: la ciudad baja; respuestas 33 a 38 del formulario de 50: "casas de entramado
+    # amuebladas", "glicinias y flores en las ventanas", "chimeneas con humo", "faroles y ventanas encendidas de noche"):
+    # las maderas pintadas (puertas, postigos y barandillas), el entramado con la tornapunta al otro lado, la ventana
+    # emplomada que se enciende de noche, las jardineras, la glicinia, el remate de las chimeneas (echa humo), el farol de
+    # pared y los letreros de las tiendas (`casas.py`)
+    MADERA("madera_azul", "Madera pintada de azul", "Blue-Painted Wood", "m_azul", "COLOR_BLUE", "OAK", "OAK", 2011,
+           formas="BELVDT"),
+    MADERA("madera_verde", "Madera pintada de verde", "Green-Painted Wood", "m_verde", "COLOR_GREEN", "OAK", "OAK", 2012,
+           formas="BELVDT"),
+    MADERA("madera_roja", "Madera pintada de rojo", "Red-Painted Wood", "m_rojo", "COLOR_RED", "OAK", "OAK", 2013,
+           formas="BELVDT"),
+    M("entramado_puerto_contra", "Entramado de cal en contradiagonal", "Counter-Diagonal Lime Timber Frame",
+      Ci.t_entramado_puerto("contra"), formas="B", sonido="WOOD", mapa="TERRACOTTA_WHITE", semilla=2014, herramienta="axe"),
+    ADORNO("ventana_puerto", "Ventana emplomada", "Leaded Window", 2015, mapa="WOOD", sonido="GLASS", dureza=0.8),
+    ADORNO("jardinera_geranios", "Jardinera de geranios", "Geranium Window Box", 2016, mapa="COLOR_RED", dureza=0.6),
+    ADORNO("jardinera_petunias", "Jardinera de petunias", "Petunia Window Box", 2017, mapa="COLOR_PINK", dureza=0.6),
+    M("glicinia", "Glicinia", "Wisteria", Cs.t_glicinia, formas="G", sonido="AZALEA_LEAVES", mapa="COLOR_PURPLE",
+      semilla=2018, dureza=0.0, herramienta="hoe", variantes=1),
+    HOJAS("hojas_glicinia", "Hojas de glicinia", "Wisteria Leaves", Cs.t_hojas_glicinia, "COLOR_PURPLE", 2019),
+    LIANA("glicinia_pared", "Glicinia trepadora", "Climbing Wisteria", Cs.t_glicinia_pared, "COLOR_PURPLE", 2020),
+    ADORNO("remate_chimenea", "Remate de chimenea", "Chimney Pots", 2021, mapa="TERRACOTTA_ORANGE", sonido="STONE",
+           herramienta="pickaxe", dureza=2.0),
+    ADORNO("farol_pared", "Farol de pared", "Wall Lantern", 2022, mapa="METAL", sonido="LANTERN", herramienta="pickaxe",
+           dureza=2.0, luz=14),
+    ADORNO("letrero_taberna", "Letrero de la taberna", "Tavern Sign", 2023, mapa="COLOR_RED", dureza=1.0),
+    ADORNO("letrero_pescaderia", "Letrero de la pescadería", "Fishmonger's Sign", 2024, mapa="COLOR_BLUE", dureza=1.0),
+    ADORNO("letrero_panaderia", "Letrero de la panadería", "Bakery Sign", 2025, mapa="COLOR_GREEN", dureza=1.0),
+    ADORNO("letrero_herreria", "Letrero de la herrería", "Smithy Sign", 2026, mapa="COLOR_BLACK", dureza=1.0),
 ]
 # (la corteza de la palmera, pintada a mano: no la de las especies de la parte 8e)
 POR_ID_10I = {m["id"]: m for m in MATERIALES}
@@ -4271,6 +4324,9 @@ def main():
             j(os.path.join(tdir, nombre + ".png.mcmeta"), {"animation": {"frametime": ANIM[nombre]}})
     ciudad, ciudad_anim = Ci.sueltas()
     ANIM.update(ciudad_anim)
+    casas, casas_anim = Cs.sueltas()
+    ANIM.update(casas_anim)
+    ciudad = dict(ciudad, **casas)
     for nombre, img in (list(sueltas().items()) + list(sueltas_muebles().items()) + list(sueltas_decoracion().items())
                         + list(sueltas_vivos().items()) + list(sueltas_obras().items()) + list(sueltas_adornos().items())
                         + list(ciudad.items())):

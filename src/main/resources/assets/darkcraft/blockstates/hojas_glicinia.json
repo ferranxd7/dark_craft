@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/hojas_glicinia"
+      },
+      {
+        "model": "darkcraft:block/hojas_glicinia_2"
+      },
+      {
+        "model": "darkcraft:block/hojas_glicinia_3"
+      }
+    ]
+  }
+}

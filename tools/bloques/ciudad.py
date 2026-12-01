@@ -273,7 +273,7 @@ def _viga(rgb, mascara, sem, n, a_lo_largo, alto):
 def entramado(s, b, n=N, figura="marco"):
     """Un panel de entramado: el enlucido de cal con las vigas de roble oscuro en los cuatro bordes (de 12: con las del bloque
     de al lado hacen una de 24) y la figura en medio: `marco` (nada), `cruz` (la cruz de San Andres), `diagonal` (una
-    tornapunta), `poste` (un pie derecho) o `travesano` (una riostra de lado). Las vigas, hundidas un poco en la cal (la sombra
+    tornapunta; `contra`, al otro lado), `poste` (un pie derecho) o `travesano` (una riostra de lado). Las vigas, hundidas un poco en la cal (la sombra
     que echan), con su veta y su bisel."""
     w = G._peso(n)
     rgb = _mezclar_enlucido(s, b, n)
@@ -288,6 +288,8 @@ def entramado(s, b, n=N, figura="marco"):
         figura_m = (np.abs(X - Y) < 8.0) | (np.abs(X - (n - Y)) < 8.0)
     elif figura == "diagonal":
         figura_m = np.abs(X - (n - Y)) < 8.0
+    elif figura == "contra":
+        figura_m = np.abs(X - Y) < 8.0              # la tornapunta al otro lado (parte 10q: fachadas simetricas)
     elif figura == "poste":
         figura_m = np.abs(X - n / 2) < 9.0
         dir_fig = "y"
@@ -302,7 +304,7 @@ def entramado(s, b, n=N, figura="marco"):
     rgb = rgb * (1 - 0.35 * sombra[..., None])
     rgb = _viga(rgb, lado & ~arriba, b + 41, n, "y", ancho)
     rgb = _viga(rgb, arriba, b + 42, n, "x", ancho)
-    if figura in ("cruz", "diagonal"):
+    if figura in ("cruz", "diagonal", "contra"):
         # la veta a lo largo de la diagonal: se gira el campo
         v = _veta(s + 43, n, "x")
         u = np.clip(((X + Y) / 2) % n, 0, n - 1).astype(int)

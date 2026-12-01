@@ -68,6 +68,12 @@ public final class CiTest {
                 DarkCraftMod.LOGGER.error("[CI] puerto 10p", t);
             }
             try {
+                puerto10q(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10q: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10q", t);
+            }
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -736,6 +742,140 @@ public final class CiTest {
      * bloque), lo que pone (el faro con su fuego, los pantalanes, los norays y las farolas) y que no haya bloques de Minecraft
      * en unos chunks del muelle.
      */
+    /**
+     * La obra en el mundo igual que en su fichero: en {@code nChunks} chunks al azar con algo de la obra (todas sus columnas),
+     * bloque a bloque (el bloque, sin el estado). En pocos chunks: cada chunk suelto que se genera carga unos 25 a su
+     * alrededor, y con 160 columnas al azar el servidor se quedaba sin memoria al guardar (build 92). Devuelve {columnas,
+     * bloques, iguales, chunks} y apunta en sb lo que ha visto (y el primero distinto).
+     */
+    private static int[] obraEnMundo(ServerLevel lvl, com.darkcraft.mapa.ObrasDatos.Obra o, int nChunks, long semilla, StringBuilder sb) {
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        java.util.Random r = new java.util.Random(semilla);
+        int[] t = new int[2 * 4096];
+        int columnas = 0, bloques = 0, iguales = 0, intentos = 0;
+        String primero = "";
+        java.util.List<long[]> chunks = new java.util.ArrayList<>();
+        while (chunks.size() < nChunks && intentos < 40000) {
+            intentos++;
+            int x = o.x0 + r.nextInt(o.sx), z = o.z0 + r.nextInt(o.sz);
+            int n = o.tramos(x, z, t);
+            boolean algo = false;
+            for (int k = 0; k < n; k++) if (t[2 * k + 1] > 1) algo = true;
+            boolean ya = false;
+            for (long[] c : chunks) if (c[0] == x >> 4 && c[1] == z >> 4) ya = true;
+            if (algo && !ya) chunks.add(new long[]{x >> 4, z >> 4});
+        }
+        for (long[] c : chunks)
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++) {
+                    int x = (int) c[0] * 16 + lx, z = (int) c[1] * 16 + lz;
+                    if (x < o.x0 || z < o.z0 || x >= o.x0 + o.sx || z >= o.z0 + o.sz) continue;
+                    int n = o.tramos(x, z, t);
+                    boolean algo = false;
+                    for (int k = 0; k < n; k++) if (t[2 * k + 1] > 1) algo = true;
+                    if (!algo) continue;
+                    columnas++;
+                    lvl.getChunk(x >> 4, z >> 4);
+                    int y = o.y0;
+                    for (int k = 0; k < n; k++) {
+                        int largo = t[2 * k], idx = t[2 * k + 1];
+                        if (idx > 1) {
+                            String e = o.paleta[idx];
+                            String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
+                            for (int yy = y; yy < y + largo; yy++) {
+                                bloques++;
+                                String hay = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                                        .getKey(lvl.getBlockState(q.set(x, yy, z)).getBlock()).toString();
+                                if (hay.equals(id)) iguales++;
+                                else if (primero.isEmpty())
+                                    primero = " (el primero distinto: " + x + "," + yy + "," + z + " hay " + hay + " y no " + id + ")";
+                            }
+                        }
+                        y += largo;
+                    }
+                }
+        sb.append(" la obra en ").append(columnas).append(" columnas de ").append(chunks.size()).append(" chunks: ")
+                .append(iguales).append("/").append(bloques).append(" bloques iguales").append(primero).append(";");
+        return new int[]{columnas, bloques, iguales, chunks.size()};
+    }
+
+    /**
+     * La ciudad baja (parte 10q): la obra en el mundo igual que en su fichero (en 10 chunks), lo que hay en la obra (casas:
+     * ventanas, puertas, chimeneas, fuegos de los hogares, camas, faroles de pared, letreros, jardineras y glicinia), las
+     * ventanas de unos chunks encendidas de noche y apagadas de dia ({@code Ventana.toca}) y que no haya bloques de Minecraft.
+     */
+    private static void puerto10q(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.ObrasDatos.Obra o = null;
+        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+            if (ob.nombre.equals("puerto_ciudad")) o = ob;
+        if (o == null) {
+            log.println("Puerto 10q: no esta la obra puerto_ciudad; mal 1");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Puerto 10q:");
+        int mal = 0;
+        int[] cmp = obraEnMundo(lvl, o, 10, 11, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
+        // lo que hay en la obra
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        String[] claves = {"ventana_puerto", "puerta", "remate_chimenea", "fuego", "cama_", "farol_pared", "letrero_", "jardinera_",
+                "glicinia", "hojas_glicinia", "toldo_", "farola", "arcon_roble"};
+        int[] t = new int[2 * 4096];
+        int vx = 0, vy = 0, vz = 0;
+        for (int x = o.x0; x < o.x0 + o.sx; x++)
+            for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                int n = o.tramos(x, z, t);
+                int y = o.y0;
+                for (int k = 0; k < n; k++) {
+                    String e = o.paleta[t[2 * k + 1]];
+                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
+                    for (String c : claves) {
+                        boolean es = c.endsWith("_") ? id.startsWith("darkcraft:" + c) : (c.equals("puerta") ? id.endsWith("_puerta")
+                                : id.equals("darkcraft:" + c));
+                        if (es) cuenta.merge(c, t[2 * k], Integer::sum);
+                    }
+                    if (id.equals("darkcraft:ventana_puerto") && vx == 0 && x > 11120 && z > -3760) {
+                        vx = x;
+                        vy = y;
+                        vz = z;
+                    }
+                    y += t[2 * k];
+                }
+            }
+        if (cuenta.getOrDefault("ventana_puerto", 0) < 3000 || cuenta.getOrDefault("remate_chimenea", 0) < 400
+                || cuenta.getOrDefault("fuego", 0) < 400 || cuenta.getOrDefault("cama_", 0) < 400) mal++;
+        sb.append(" en la obra ").append(cuenta).append(";");
+        // las ventanas de alrededor de una: de noche (a las 15000) y de dia (a las 6000)
+        long antes = lvl.getDayTime();
+        net.minecraft.core.BlockPos c = new net.minecraft.core.BlockPos(vx, vy, vz);
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) lvl.getChunk((vx >> 4) + dx, (vz >> 4) + dz);
+        lvl.setDayTime(15000);
+        int[] noche = com.darkcraft.bloques.Ventana.actualizarAlrededor(lvl, c, 1);
+        lvl.setDayTime(6000);
+        int[] dia = com.darkcraft.bloques.Ventana.actualizarAlrededor(lvl, c, 1);
+        lvl.setDayTime(antes);
+        if (noche[0] < 20 || noche[1] < noche[0] / 2 || dia[1] != 0) mal++;
+        sb.append(" ventanas junto a ").append(vx).append(",").append(vy).append(",").append(vz).append(": ").append(noche[0])
+                .append(", encendidas de noche ").append(noche[1]).append(" y de dia ").append(dia[1]).append(";");
+        // bloques de Minecraft en dos chunks de la ciudad (salvo aire y agua)
+        int mc = 0;
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int[] ch : new int[][]{{vx >> 4, vz >> 4}, {11120 >> 4, -4100 >> 4}}) {
+            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++)
+                    for (int yy = 50; yy < 130; yy++) {
+                        net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
+                        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
+                        if (ns.equals("minecraft") && !s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                    }
+        }
+        if (mc > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        log.println(sb);
+    }
+
     private static void puerto10p(ServerLevel lvl, PrintWriter log) {
         com.darkcraft.mapa.ObrasDatos.Obra o = null;
         for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
@@ -747,57 +887,9 @@ public final class CiTest {
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
         StringBuilder sb = new StringBuilder("Puerto 10p:");
         int mal = 0;
-        java.util.Random r = new java.util.Random(10);
         int[] t = new int[2 * 4096];
-        int columnas = 0, bloques = 0, iguales = 0, intentos = 0;
-        String primero = "";
-        // en pocos chunks (12, con todas sus columnas): cada chunk suelto que se genera carga unos 25 a su alrededor, y con
-        // 160 columnas al azar el servidor se quedaba sin memoria al guardar (build 92)
-        java.util.List<long[]> chunks = new java.util.ArrayList<>();
-        while (chunks.size() < 12 && intentos < 40000) {
-            intentos++;
-            int x = o.x0 + r.nextInt(o.sx), z = o.z0 + r.nextInt(o.sz);
-            int n = o.tramos(x, z, t);
-            boolean algo = false;
-            for (int k = 0; k < n; k++) if (t[2 * k + 1] > 1) algo = true;
-            boolean ya = false;
-            for (long[] c : chunks) if (c[0] == x >> 4 && c[1] == z >> 4) ya = true;
-            if (algo && !ya) chunks.add(new long[]{x >> 4, z >> 4});
-        }
-        java.util.List<int[]> cols = new java.util.ArrayList<>();
-        for (long[] c : chunks)
-            for (int lx = 0; lx < 16; lx++)
-                for (int lz = 0; lz < 16; lz++) cols.add(new int[]{(int) c[0] * 16 + lx, (int) c[1] * 16 + lz});
-        for (int[] xz : cols) {
-            int x = xz[0], z = xz[1];
-            if (x < o.x0 || z < o.z0 || x >= o.x0 + o.sx || z >= o.z0 + o.sz) continue;
-            int n = o.tramos(x, z, t);
-            boolean algo = false;
-            for (int k = 0; k < n; k++) if (t[2 * k + 1] > 1) algo = true;
-            if (!algo) continue;
-            columnas++;
-            lvl.getChunk(x >> 4, z >> 4);
-            int y = o.y0;
-            for (int k = 0; k < n; k++) {
-                int largo = t[2 * k], idx = t[2 * k + 1];
-                if (idx > 1) {
-                    String e = o.paleta[idx];
-                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
-                    for (int yy = y; yy < y + largo; yy++) {
-                        bloques++;
-                        String hay = net.minecraft.core.registries.BuiltInRegistries.BLOCK
-                                .getKey(lvl.getBlockState(q.set(x, yy, z)).getBlock()).toString();
-                        if (hay.equals(id)) iguales++;
-                        else if (primero.isEmpty())
-                            primero = " (el primero distinto: " + x + "," + yy + "," + z + " hay " + hay + " y no " + id + ")";
-                    }
-                }
-                y += largo;
-            }
-        }
-        if (iguales < bloques || columnas < 100) mal++;
-        sb.append(" la obra en ").append(columnas).append(" columnas de ").append(chunks.size()).append(" chunks: ").append(iguales).append("/").append(bloques)
-                .append(" bloques iguales").append(primero).append(";");
+        int[] cmp = obraEnMundo(lvl, o, 12, 10, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
         // lo que pone, contado en toda la obra (en el fichero) y el fuego del faro en el mundo
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
         int fx = 0, fy = 0, fz = 0;

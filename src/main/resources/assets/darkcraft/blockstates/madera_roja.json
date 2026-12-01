@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/madera_roja"
+      },
+      {
+        "model": "darkcraft:block/madera_roja_2"
+      },
+      {
+        "model": "darkcraft:block/madera_roja_3"
+      }
+    ]
+  }
+}

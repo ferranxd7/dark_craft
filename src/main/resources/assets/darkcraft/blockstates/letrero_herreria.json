@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/letrero_herreria"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/letrero_herreria",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/letrero_herreria",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/letrero_herreria",
+      "y": 270
+    }
+  }
+}

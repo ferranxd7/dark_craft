@@ -213,12 +213,13 @@ class Puerto:
                 for y in range(fondo - 1, SUELO):
                     self.pon(x, y, z, "sillar_puerto_musgoso" if y <= MAR else "sillar_puerto")
                 self.pon(x, SUELO, z, "losas_puerto")
-        # los puentes: donde el canal cruza la tira, uno en el paseo y otro a 70 tierra adentro
+        # los puentes: donde el canal cruza la tira, uno en el paseo, otro a 70 tierra adentro (la calle de atras) y (parte 10q)
+        # los de la calle mayor y la del medio de la ciudad baja
         zs_canal = {}
         for i, k in zip(*np.nonzero(cauce & (t.p == P_TIRA) | cauce & (t.agua == MAR) & (t.d > 0) & (t.d < 130))):
             x, z = int(i + t.x0), int(k + t.z0)
             zs_canal.setdefault(x, []).append(z)
-        for xc in (11152, 11080):
+        for xc in (11152, 11135, 11106, 11080):
             lista = [z for x in range(xc - 4, xc + 5) for z in zs_canal.get(x, [])]
             if not lista:
                 continue

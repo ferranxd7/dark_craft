@@ -37,7 +37,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **491 materiales, 976 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria y los bloques de la ciudad de la parte 10p), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **507 materiales, 1007 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p y los de las casas de la 10q), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -1040,6 +1040,40 @@ misma version con todo" (con lo de la build 53).
   columnas al azar, bloque a bloque; el fuego del faro; lo que pone; sin bloques de Minecraft); cliente, `cliente_sitio<NN>_
   puerto_faro`, `_faro_noche`, `_pantalan` y `_puestos` (`-f plan=sitios:puerto`). Verlo sin el juego: el terreno con
   `ProbarTerreno volumen` y la obra encima, con `tools/estructuras/vista.py`.
+- **La Ciudad Portuaria: la ciudad baja (parte 10q, 1-12-2026; respuestas 33 a 38 del formulario de 50)**. **Los bloques**
+  (`tools/bloques/casas.py`, con color continuo): las maderas pintadas de azul, verde y rojo (`madera_azul/_verde/_roja`:
+  bloque, escalera, losa, valla, puerta y trampilla: las puertas y los postigos), el entramado con la tornapunta al otro lado
+  (`entramado_puerto_contra`, la figura `contra` de `ciudad.entramado`), **la ventana emplomada** (`ventana_puerto`: un adorno
+  `%` con la opcion `v` —la clase `bloques/Ventana`, propiedad `encendida`—: el vidrio metido 3,5 en la pared, el marco de
+  roble con su parteluz; de noche se enciende sola con los ticks al azar —el vidrio ambar a plena luz, `<id>_encendida`, y luz
+  10—, unas no se encienden nunca y otras se apagan pasada la medianoche, `Ventana.toca`; sin avisar a los vecinos, asi lo
+  colgado delante no se cae; su forma llega a la cara de fuera: si no, las jardineras no tenian donde agarrarse; en Luz Áurea,
+  la luz naranja encendida y vidrio apagada), las jardineras de geranios y de petunias (de pared, colgadas bajo la ventana),
+  **la glicinia** (`glicinia`, lo que cuelga, forma G; `hojas_glicinia`, forma O; `glicinia_pared`, la que trepa, forma Y), **el
+  remate de las chimeneas** (`remate_chimenea`: la losa y dos cañones de barro; la opcion `h` de los adornos echa el humo de
+  chimenea por lo alto de sus cajas altas: la particula `humo_chimenea` de `Fuegos`, en el cliente `ParticulasFuego.HumoChimenea`,
+  grande y larga, sube y se la lleva el viento de `AireRegiones`), el farol de pared (luz 14) y los letreros de la taberna, la
+  pescaderia, la panaderia y la herreria (colgados de un brazo de hierro, de lado a la pared). **Las casas**
+  (`tools/estructuras/casas.py`, `Casa`): la planta baja de piedra clara (la puerta pintada, ventanas con postigos, el farol
+  junto a la puerta; las tiendas con el escaparate, el mostrador, el toldo, el letrero y el genero en la calle), de 1 a 3 pisos
+  de entramado (o de piedra con impostas, o enlucidos) con el voladizo de 1 sobre las cabezas de las vigas, ventanas de 2 de
+  alto con postigos y jardineras, el tejado de pizarra azul empinado (el hastial a la calle, a 2 por 1, o el caballete a lo
+  largo, a 1 por 1; aleros solo donde no hay vecino), la ventana del desvan y la viga de la polea, la chimenea con su hogar y
+  su fuego, la escalera de mano por todos los pisos y los muebles (la mesa con sillas y velas, estanterias, alacenas,
+  barriles, el farol del techo, la alfombra; arriba la cama con su arcon y la mesita, la mesa junto a las ventanas, un cuadro o
+  un espejo; en el desvan, cajas, sacos y paja); la glicinia en algunas. **La obra** (`tools/estructuras/ciudad_baja.py`,
+  `puerto_ciudad`, la pone el generador despues de `puerto_muelles` y sin pisar nada de ella): todo medido desde el frente
+  (`d`), seis filas de casas (la del muelle, de 16 a 26, con tiendas y tabernas que dan al paseo; y de dos en dos, espalda con
+  espalda con un callejon, las de la calle mayor —27 a 33—, la del medio —56 a 62— y la de atras —82 a 88—), las calles que
+  bajan al muelle frente a cada pantalan, **la plaza del mercado** (frente al pantalan del medio: la fuente, puestos con
+  toldos, bancos y farolas), pozos y farolas en los cruces, los huertos de atras con frutales y setos; unas 660 casas. Los
+  puentes del canal de la calle mayor y la del medio (en `puerto.py`). Pruebas: servidor, `Puerto 10q: ...` (la obra en el mundo
+  en 10 chunks —`obraEnMundo`: **en pocos chunks**, en la build 92 la prueba de la 10p con 160 columnas al azar dejo al
+  servidor sin memoria al guardar—, lo que hay en la obra, las ventanas encendidas de noche y apagadas de dia y sin bloques de
+  Minecraft); cliente, `cliente_sitio<NN>_puerto_calle_mayor`, `_casas_muelle`, `_plaza`, `_ciudad_norte`, `_taberna`,
+  `_dormitorio` y de noche `_calle_noche`, `_casas_noche` y `_tejados_noche` (en los sitios del puerto las ventanas se ponen
+  como tocan con `Ventana.actualizarAlrededor`). Verla sin el juego: el terreno con `ProbarTerreno volumen` y las dos obras
+  encima con `tools/estructuras/vista.py`.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

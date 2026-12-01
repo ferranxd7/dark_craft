@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/letrero_panaderia"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/letrero_panaderia",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/letrero_panaderia",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/letrero_panaderia",
+      "y": 270
+    }
+  }
+}

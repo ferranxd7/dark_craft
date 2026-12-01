@@ -1001,6 +1001,18 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_faro_noche", 11262, ti + 3.5, -4236, 11316, 92, -4262, 18000));
         l.add(new VistaS("puerto_pantalan", 11196, ti + 2.6, -3771, 11140, 76, -3762, 6000));
         l.add(new VistaS("puerto_puestos", 11162, ti + 2.6, -3792, 11150, 69, -3777, 6000));
+        // (parte 10q) la ciudad baja: la calle mayor, las casas del muelle, la plaza del mercado desde arriba, el barrio del
+        // norte desde el mar, una taberna y un dormitorio por dentro, y de noche (las ventanas encendidas, los faroles y el
+        // humo de las chimeneas)
+        l.add(new VistaS("puerto_calle_mayor", 11135, ti + 0.6, -3800, 11135, 72, -3760, 6000));
+        l.add(new VistaS("puerto_casas_muelle", 11158, ti + 0.6, -3650, 11148, 73, -3632, 6000));
+        l.add(new VistaS("puerto_plaza", 11185, 100, -3640, 11120, 72, -3720, 6000));
+        l.add(new VistaS("puerto_ciudad_norte", 11270, 105, -3960, 11170, 75, -4080, 6000));
+        l.add(new VistaS("puerto_taberna", 11129.8, 67.1, -3799.2, 11122.5, 67.8, -3796.5, 6000));
+        l.add(new VistaS("puerto_dormitorio", 11140.6, 72.2, -3791.6, 11148, 72.6, -3795, 6000));
+        l.add(new VistaS("puerto_calle_noche", 11135, ti + 0.6, -3800, 11135, 72, -3760, 18000));
+        l.add(new VistaS("puerto_casas_noche", 11158, ti + 0.6, -3650, 11148, 73, -3632, 18000));
+        l.add(new VistaS("puerto_tejados_noche", 11185, 100, -3640, 11120, 72, -3720, 18000));
         return l.toArray(new VistaS[0]);
     }
 
@@ -1117,6 +1129,13 @@ public final class ClientCiTest {
                                 (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
                         log("  sitios: el arbol en " + b.getX() + "," + b.getY() + "," + b.getZ());
                     }));
+                // (parte 10q) las ventanas de alrededor, como tocan a esa hora (con los ticks al azar tardan un par de minutos)
+                if (v.nombre().startsWith("puerto"))
+                    for (int tt : new int[]{t + 420, t + 760})
+                        atTicks(tt, "Sitios: las ventanas", m -> server(m, sp -> {
+                            int[] ve = com.darkcraft.bloques.Ventana.actualizarAlrededor(sp.serverLevel(), sp.blockPosition(), 8);
+                            log("  sitios: ventanas " + ve[0] + ", encendidas " + ve[1]);
+                        }));
                 atTicks(t + 800, "captura: " + v.nombre(), m -> {
                     log("  sitios: " + (luz ? Lejania.resumenOculus() + "; " + com.darkcraft.client.mapa.CieloVelo.estado() + "; " : "")
                             + com.darkcraft.client.mapa.TormentaArena.estado()

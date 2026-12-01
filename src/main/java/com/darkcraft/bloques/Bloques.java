@@ -264,7 +264,9 @@ public final class Bloques {
             else pa = pa.ignitedByLava();
             if (m.opciones().indexOf('n') >= 0) pa = pa.noCollission();
             final BlockBehaviour.Properties pf = pa;
-            if (f.equals("%")) reg(ids, m.id(), () -> new Adorno(pf, Adorno.forma(m.cajas()), m.opciones()));
+            if (f.equals("%") && m.opciones().indexOf('v') >= 0)
+                reg(ids, m.id(), () -> new Ventana(pf, Adorno.forma(m.cajas()), m.opciones()));
+            else if (f.equals("%")) reg(ids, m.id(), () -> new Adorno(pf, Adorno.forma(m.cajas()), m.opciones()));
             else reg(ids, m.id(), () -> new Doble(pf, Adorno.forma(m.cajas())));
             return;
         }
