@@ -1075,6 +1075,19 @@ misma version con todo" (con lo de la build 53).
   `_dormitorio` y de noche `_calle_noche`, `_casas_noche` y `_tejados_noche` (en los sitios del puerto las ventanas se ponen
   como tocan con `Ventana.actualizarAlrededor`). Verla sin el juego: el terreno con `ProbarTerreno volumen` y las dos obras
   encima con `tools/estructuras/vista.py`.
+- **La Ciudad Portuaria: las gradas (parte 10r, 2-12-2026; respuestas 33 y 34 del formulario de 50: "las casas que suben por
+  la ladera, como en la imagen")**: `tools/estructuras/gradas.py` (obra `puerto_gradas`, despues de `puerto_ciudad`) sobre las
+  once gradas de `mapa/Puerto` (de 82 a 237, de 15 en 15): en cada una la fila de casas al borde (`Casa` con `base` —la altura
+  de su grada—, `cara` al oeste, a la calle de la grada, y `vista_atras`: la fachada de atras, la que se ve desde el mar, con
+  todas sus ventanas, postigos y flores y sin puerta), la calle empedrada hasta el pie del muro de la grada de arriba, el pretil
+  en el borde donde no hay casas, farolas y **escaleras de piedra** de grada en grada (y tres desde la tira, detras de la ciudad
+  baja, a la primera): pegadas al muro, de 3 de ancho, subiendo hacia el sur con el relleno de piedra hasta el muro, el pretil
+  por fuera y el rellano a la altura de la de arriba, cuyas casas dejan el paso libre. Unas 330 casas. El terreno, de
+  `alto_terreno.npz` (de `ProbarTerreno puerto ... 10600 11300 -4700 -3200`, mas ancho: hasta lo alto; `Terreno` guarda ahora
+  `g`, la grada de cada columna). `Casa` ya no tiene la altura del suelo fija (`base`; la planta baja empieza en `base + 1`)
+  y nunca pone una ventana detras de la escalera de mano (iba agarrada a ella). Pruebas: servidor, `Puerto 10r: ...` (la obra
+  en el mundo en 8 chunks, chimeneas, escalones, farolas, ventanas y estandartes en la obra, sin bloques de Minecraft);
+  cliente, `cliente_sitio<NN>_puerto_gradas_casas`, `_gradas_calle`, `_gradas_escalera` y `_gradas_noche`.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

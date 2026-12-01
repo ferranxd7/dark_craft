@@ -33,7 +33,8 @@ TIENDAS = ("taberna", "pescaderia", "panaderia", "herreria", "tienda")
 
 class Casa:
     def __init__(self, obra, xf, za, ancho, fondo, cara, pisos, rng, estilo="entramado", tejado="frontal", voladizo=1,
-                 pintura="azul", tienda=None, libres=(False, False), glicinia=False, bandera=False, gallardete=False):
+                 pintura="azul", tienda=None, libres=(False, False), glicinia=False, bandera=False, gallardete=False,
+                 base=SUELO, puerta_delante=True, vista_atras=False):
         self.o = obra
         self.xf, self.za, self.W, self.F = xf, za, ancho, fondo
         self.cara = cara                       # hacia donde da la fachada: "east" o "west"
@@ -50,7 +51,11 @@ class Casa:
         self.bandera = bandera and pisos >= 1     # estandartes de la ciudad colgados en el piso de arriba
         self.gallardete = gallardete               # el gallardete en la punta del hastial
         self.puestos = {}                      # (a, v, y) -> True: lo que ya esta puesto dentro (los muebles no se pisan)
-        self.y_alero = 71 + 4 * pisos
+        self.S = base                          # el bloque del suelo (se anda encima): la tira, 66; las gradas, la suya
+        self.Y0 = base + 1
+        self.puerta_delante = puerta_delante   # sin ella (las casas al borde de una grada), la de atras es la de entrar
+        self.vista_atras = vista_atras         # la fachada de atras como la de delante (la que se ve desde el mar)
+        self.y_alero = base + 5 + 4 * pisos
 
     # ------------------------------------------------------------------ coordenadas
     def X(self, v):
@@ -71,14 +76,14 @@ class Casa:
 
     def ys(self, k):
         """El primer bloque de las paredes del piso k (0 la planta baja)."""
-        return Y0 if k == 0 else 72 + 4 * (k - 1)
+        return self.Y0 if k == 0 else self.S + 6 + 4 * (k - 1)
 
     def alto(self, k):
         return 4 if k == 0 else 3
 
     def suelo_de(self, k):
         """El bloque del suelo del piso k (la planta baja, el del terreno)."""
-        return SUELO if k == 0 else 71 + 4 * (k - 1)
+        return self.S if k == 0 else self.S + 5 + 4 * (k - 1)
 
     def frente(self, k):
         """La v de la pared de delante del piso k (con voladizo, los de arriba salen 1 a la calle)."""
@@ -132,32 +137,34 @@ class Casa:
         # el suelo: losas en las tiendas y junto al hogar, tablas en lo demas
         for a in range(1, W - 1):
             for v in range(1, F - 1):
-                self.pon(a, v, SUELO, "losas_puerto" if self.tienda or abs(v - self.v_hog) <= 1 and abs(a - self.a_hog) <= 1
+                self.pon(a, v, self.S, "losas_puerto" if self.tienda or abs(v - self.v_hog) <= 1 and abs(a - self.a_hog) <= 1
                          else "madera_roble")
         # las paredes
-        for y in range(Y0, Y0 + 4):
+        for y in range(self.Y0, self.Y0 + 4):
             for a in range(0, W):
                 for v in (0, F - 1):
-                    self.pon(a, v, y, "sillar_puerto_musgoso" if y == Y0 and r.random() < 0.3 else piedra)
+                    self.pon(a, v, y, "sillar_puerto_musgoso" if y == self.Y0 and r.random() < 0.3 else piedra)
             for v in range(1, F - 1):
                 for a in (0, W - 1):
-                    self.pon(a, v, y, "sillar_puerto_musgoso" if y == Y0 and r.random() < 0.3 else piedra)
+                    self.pon(a, v, y, "sillar_puerto_musgoso" if y == self.Y0 and r.random() < 0.3 else piedra)
         # la puerta de delante (dos bloques) y la de atras
         ap = self.a_puerta
         pt = f"madera_{self.pintura}_puerta"
         bisagra = "left" if r.random() < 0.5 else "right"
-        self.pon(ap, 0, Y0, pt, facing=self.cara, half="lower", hinge=bisagra, open="false", powered="false")
-        self.pon(ap, 0, Y0 + 1, pt, facing=self.cara, half="upper", hinge=bisagra, open="false", powered="false")
-        self.puestos[(ap, 1, Y0)] = self.puestos[(ap, 1, Y0 + 1)] = True
+        self.pon(ap, 0, self.Y0, pt, facing=self.cara, half="lower", hinge=bisagra, open="false", powered="false")
+        self.pon(ap, 0, self.Y0 + 1, pt, facing=self.cara, half="upper", hinge=bisagra, open="false", powered="false")
+        self.puestos[(ap, 1, self.Y0)] = self.puestos[(ap, 1, self.Y0 + 1)] = True
         ab = W - 1 - ap if W - 1 - ap not in (self.a_esc,) else ap
         if ab in (0, W - 1):
             ab = ap
-        self.pon(ab, F - 1, Y0, "madera_roble_puerta", facing=self.dentro, half="lower", hinge="left", open="false",
-                 powered="false")
-        self.pon(ab, F - 1, Y0 + 1, "madera_roble_puerta", facing=self.dentro, half="upper", hinge="left", open="false",
-                 powered="false")
-        self.a_puerta_atras = ab
-        self.puestos[(ab, F - 2, Y0)] = self.puestos[(ab, F - 2, Y0 + 1)] = True
+        self.a_puerta_atras = None
+        if not self.vista_atras:
+            self.pon(ab, F - 1, self.Y0, "madera_roble_puerta", facing=self.dentro, half="lower", hinge="left", open="false",
+                     powered="false")
+            self.pon(ab, F - 1, self.Y0 + 1, "madera_roble_puerta", facing=self.dentro, half="upper", hinge="left",
+                     open="false", powered="false")
+            self.a_puerta_atras = ab
+            self.puestos[(ab, F - 2, self.Y0)] = self.puestos[(ab, F - 2, self.Y0 + 1)] = True
         # las ventanas de la planta baja (de 2 de alto, a 68-69): delante en las columnas de ventana que no son la puerta
         if self.tienda and W >= 6:
             # el escaparate: de 2 o 3 de ancho al otro lado de la puerta, abierto con el mostrador por dentro
@@ -166,31 +173,34 @@ class Casa:
                 [a for a in range(W - 2, 0, -1) if abs(a - ap) >= 2][:3]
             self.escaparate = sorted(cols)
             for a in self.escaparate:
-                self.pon(a, 0, Y0, f"madera_{self.pintura}_losa", type="top")
-                self.pon(a, 0, Y0 + 1, "minecraft:air")
-                self.pon(a, 0, Y0 + 2, "minecraft:air")
+                self.pon(a, 0, self.Y0, f"madera_{self.pintura}_losa", type="top")
+                self.pon(a, 0, self.Y0 + 1, "minecraft:air")
+                self.pon(a, 0, self.Y0 + 2, "minecraft:air")
         else:
             self.escaparate = []
             for a in self.ventanas:
                 if abs(a - ap) >= 1:
-                    for y in (Y0 + 1, Y0 + 2):
+                    for y in (self.Y0 + 1, self.Y0 + 2):
                         self.pon(a, 0, y, "ventana_puerto", facing=self.cara, encendida="false")
-                    self.postigos(a, 0, (Y0 + 1, Y0 + 2), self.cara)
-        # atras, una ventana pequena
-        for a in self.ventanas[:1] + self.ventanas[-1:]:
-            if a != ab:
-                for y in (Y0 + 1, Y0 + 2):
+                    self.postigos(a, 0, (self.Y0 + 1, self.Y0 + 2), self.cara)
+        # atras, una ventana pequena a cada lado (o todas, si la de atras es la fachada que se ve desde el mar)
+        for a in (self.ventanas if self.vista_atras else self.ventanas[:1] + self.ventanas[-1:]):
+            if a != self.a_puerta_atras and a != self.a_esc:
+                for y in (self.Y0 + 1, self.Y0 + 2):
                     self.pon(a, F - 1, y, "ventana_puerto", facing=self.dentro, encendida="false")
+                if self.vista_atras:
+                    self.postigos(a, F - 1, (self.Y0 + 1, self.Y0 + 2), self.dentro, fuera=1)
         # en los lados libres, ventanas
         for lado, a_pared in ((0, 0), (1, W - 1)):
             if self.libres[lado]:
                 for v in range(2, F - 2, 3):
                     if abs(v - self.v_hog) > 1:
-                        for y in (Y0 + 1, Y0 + 2):
+                        for y in (self.Y0 + 1, self.Y0 + 2):
                             self.pon(a_pared, v, y, "ventana_puerto", facing=self.lado_a(1 if lado else -1), encendida="false")
 
-    def postigos(self, a, v, ys, cara):
-        """Los postigos pintados de una ventana: trampillas abiertas contra la pared a los dos lados (si alli hay pared)."""
+    def postigos(self, a, v, ys, cara, fuera=-1):
+        """Los postigos pintados de una ventana: trampillas abiertas contra la pared a los dos lados (si alli hay pared);
+        `fuera`: hacia donde queda la calle (-1 delante, +1 detras)."""
         W = self.W
         for da in (-1, 1):
             aa = a + da
@@ -199,7 +209,7 @@ class Casa:
             if aa in self.ventanas or aa == self.a_puerta and v == 0 or aa in getattr(self, "escaparate", []):
                 continue
             for y in ys:
-                self.pon(aa, v - 1, y, f"madera_{self.pintura}_trampilla", facing=cara, half="bottom", open="true",
+                self.pon(aa, v + fuera, y, f"madera_{self.pintura}_trampilla", facing=cara, half="bottom", open="true",
                          powered="false", waterlogged="false")
 
     # ------------------------------------------------------------------ los pisos de arriba
@@ -259,9 +269,15 @@ class Casa:
             if flores and r.random() < 0.75:
                 self.pon(a, vf - 1, y0 + 1, tipo_flor, facing=self.cara)
         for a in self.ventanas:
-            if a in (self.ventanas[0], self.ventanas[-1]) or r.random() < 0.4:
+            if a == self.a_esc:
+                continue      # (la escalera de mano va agarrada a la pared de atras)
+            if self.vista_atras or a in (self.ventanas[0], self.ventanas[-1]) or r.random() < 0.4:
                 for y in (y0 + 1, y0 + 2):
                     self.pon(a, F - 1, y, "ventana_puerto", facing=self.dentro, encendida="false")
+                if self.vista_atras:
+                    self.postigos(a, F - 1, (y0 + 1, y0 + 2), self.dentro, fuera=1)
+                    if flores and r.random() < 0.75:
+                        self.pon(a, F, y0 + 1, tipo_flor, facing=self.dentro)
         for lado, a_pared in ((0, 0), (1, W - 1)):
             if self.libres[lado]:
                 for v in range(vf + 2, F - 2, 3):
@@ -434,29 +450,29 @@ class Casa:
         """El hogar en la pared de un lado (el fuego entre dos jambas con la repisa) y el cañon de piedra hasta 2 por encima
         del tejado, con el remate de barro que echa humo."""
         a, v = self.a_hog, self.v_hog
-        self.pon(a, v, Y0, "fuego")
-        self.pon(a, v, Y0 + 1, "minecraft:air")
+        self.pon(a, v, self.Y0, "fuego")
+        self.pon(a, v, self.Y0 + 1, "minecraft:air")
         for dv in (-1, 1):
-            self.pon(a, v + dv, Y0, "sillar_puerto")
-            self.pon(a, v + dv, Y0 + 1, "sillar_puerto")
-            self.pon(a, v + dv, Y0 + 2, "sillar_puerto_losa", type="bottom")
-            self.puestos[(a, v + dv, Y0)] = self.puestos[(a, v + dv, Y0 + 1)] = self.puestos[(a, v + dv, Y0 + 2)] = True
+            self.pon(a, v + dv, self.Y0, "sillar_puerto")
+            self.pon(a, v + dv, self.Y0 + 1, "sillar_puerto")
+            self.pon(a, v + dv, self.Y0 + 2, "sillar_puerto_losa", type="bottom")
+            self.puestos[(a, v + dv, self.Y0)] = self.puestos[(a, v + dv, self.Y0 + 1)] = self.puestos[(a, v + dv, self.Y0 + 2)] = True
         tope = self.cima.get(a, self.y_alero + 4) + 2
-        for y in range(Y0 + 2, tope + 1):
+        for y in range(self.Y0 + 2, tope + 1):
             self.pon(a, v, y, "sillar_puerto")
         self.pon(a, v, tope + 1, "remate_chimenea")
         for k in range(0, self.P + 1):
             for y in range(self.ys(k), self.ys(k) + self.alto(k)):
                 self.puestos[(a, v, y)] = True
         # delante del hogar, la alfombra y nada mas
-        self.puestos[(a + (1 if a == 1 else -1), v, Y0)] = True
-        self.pon(a + (1 if a == 1 else -1), v, Y0, "alfombra_roja")
+        self.puestos[(a + (1 if a == 1 else -1), v, self.Y0)] = True
+        self.pon(a + (1 if a == 1 else -1), v, self.Y0, "alfombra_roja")
 
     def escalera(self):
         """La escalera de mano en el rincon de atras (contra la pared de atras), de la planta baja al desvan, con el hueco en
         cada suelo."""
         a, v = self.a_esc, self.F - 2
-        for y in range(Y0, self.y_alero + 1):
+        for y in range(self.Y0, self.y_alero + 1):
             self.pon(a, v, y, "escalera_mano_roble", facing=self.cara)
             self.puestos[(a, v, y)] = True
 
@@ -496,7 +512,7 @@ class Casa:
     def planta_baja_dentro(self):
         r = self.rng
         W, F = self.W, self.F
-        y = Y0
+        y = self.Y0
         # el paso de la puerta de delante a la de atras: libre
         for v in range(1, F - 1):
             self.puestos.setdefault((self.a_puerta, v, y), False)
@@ -534,15 +550,15 @@ class Casa:
                 b = "barril" if r.random() < 0.6 else "sacos"
                 self.mueble(a, 1, y, 0, b, **self.props(b))
         # el farol del techo y el aplique junto a la puerta
-        self.mueble(at, vt, Y0 + 3, 0, "farol", hanging="true", waterlogged="false")
-        if self.libre(self.a_puerta + 1, 1, Y0 + 2, 0) and self.a_puerta + 1 not in self.ventanas:
-            self.mueble(self.a_puerta + 1, 1, Y0 + 2, 0, "aplique", facing=self.dentro)
+        self.mueble(at, vt, self.Y0 + 3, 0, "farol", hanging="true", waterlogged="false")
+        if self.libre(self.a_puerta + 1, 1, self.Y0 + 2, 0) and self.a_puerta + 1 not in self.ventanas:
+            self.mueble(self.a_puerta + 1, 1, self.Y0 + 2, 0, "aplique", facing=self.dentro)
 
     def tienda_dentro(self):
         """La planta baja de una tienda: el mostrador detras del escaparate con el genero, estantes y barriles al fondo."""
         r = self.rng
         W, F = self.W, self.F
-        y = Y0
+        y = self.Y0
         t = self.tienda
         genero = {"taberna": ("barril", "barril", "barril"), "pescaderia": ("caja_pescado", "caja_pescado", "barril"),
                   "panaderia": ("cesta", "sacos", "cesta"), "herreria": ("yunque", "caldero", "lena"),
@@ -578,7 +594,7 @@ class Casa:
                     self.mueble(a, F - 2, y, 0, "barril", axis="y")
                 else:
                     self.mueble(a, F - 2, y, 0, "sacos", facing=self.cara)
-        self.mueble((W - 1) // 2, F // 2, Y0 + 3, 0, "farol", hanging="true", waterlogged="false")
+        self.mueble((W - 1) // 2, F // 2, self.Y0 + 3, 0, "farol", hanging="true", waterlogged="false")
 
     def dormitorio(self, k):
         """Un piso de arriba: la cama contra la pared del lado (la cabecera en la pared) con el arcon a los pies y la mesita con
@@ -675,34 +691,34 @@ class Casa:
         lados = [d for d in (-1, 1) if 0 <= ap + d <= W - 1 and ap + d not in self.escaparate]
         lado_farol = lados[0] if lados else None
         if lado_farol is not None:
-            self.pon(ap + lado_farol, -1, Y0 + 2, "farol_pared", facing=self.cara)
+            self.pon(ap + lado_farol, -1, self.Y0 + 2, "farol_pared", facing=self.cara)
         if self.tienda:
             for a in self.escaparate:
-                self.pon(a, -1, Y0 + 3, f"toldo_pared_{r.choice(['rojo', 'azul', 'verde', 'ocre'])}", facing=self.cara)
+                self.pon(a, -1, self.Y0 + 3, f"toldo_pared_{r.choice(['rojo', 'azul', 'verde', 'ocre'])}", facing=self.cara)
             letrero = {"taberna": "letrero_taberna", "pescaderia": "letrero_pescaderia", "panaderia": "letrero_panaderia",
                        "herreria": "letrero_herreria"}.get(self.tienda)
             otro = [d for d in (-1, 1) if 0 <= ap + d <= W - 1 and d != lado_farol]
             if letrero and otro:
-                self.pon(ap + otro[0], -1, Y0 + 3, letrero, facing=self.cara)
+                self.pon(ap + otro[0], -1, self.Y0 + 3, letrero, facing=self.cara)
                 self.a_letrero = ap + otro[0]
             # el genero en la calle, delante del escaparate
             for a in self.escaparate:
                 if r.random() < 0.6:
                     g = str(r.choice(["barril", "caja", "cesta", "sacos", "caja_pescado"] if self.tienda != "taberna" else
                                      ["barril", "barril", "banco_roble"]))
-                    self.pon(a, -1, Y0, g, **self.props(g))
+                    self.pon(a, -1, self.Y0, g, **self.props(g))
         if self.glicinia:
             # la que trepa junto a la puerta (al otro lado del farol) y la mata con racimos bajo el voladizo
             lado_gl = -lado_farol if lado_farol else 1
             ag = ap + lado_gl
             if 0 <= ag <= W - 1 and ag not in self.escaparate:
                 pared = OPUESTO[self.cara]
-                for y in range(Y0, Y0 + 3):
+                for y in range(self.Y0, self.Y0 + 3):
                     self.pon(ag, -1, y, "glicinia_pared", **{pared: "true"})
             for a in range(0, W):
                 if a in (ap, getattr(self, "a_letrero", None)) or a in self.escaparate and self.tienda:
                     continue
                 if self.vol and r.random() < 0.8:
-                    self.pon(a, -1, Y0 + 3, "hojas_glicinia")
+                    self.pon(a, -1, self.Y0 + 3, "hojas_glicinia")
                     if r.random() < 0.7 and a != ap + (lado_farol or 0):
-                        self.pon(a, -1, Y0 + 2, "glicinia", punta="true")
+                        self.pon(a, -1, self.Y0 + 2, "glicinia", punta="true")

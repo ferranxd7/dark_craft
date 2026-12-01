@@ -1013,6 +1013,12 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_calle_noche", 11135, ti + 0.6, -3800, 11135, 72, -3760, 18000));
         l.add(new VistaS("puerto_casas_noche", 11158, ti + 0.6, -3650, 11148, 73, -3632, 18000));
         l.add(new VistaS("puerto_tejados_noche", 11185, 100, -3640, 11120, 72, -3720, 18000));
+        // (parte 10r) las gradas: desde los huertos de detras de la ciudad baja, una calle de la quinta grada, una escalera de la
+        // cuarta a la quinta y de noche
+        l.add(new VistaS("puerto_gradas_casas", 11080, ti + 2.6, -4060, 11000, 170, -4110, 6000));
+        l.add(new VistaS("puerto_gradas_calle", 10990, 145.2, -4128, 10992, 147, -4090, 6000));
+        l.add(new VistaS("puerto_gradas_escalera", 10988, 129.6, -4012, 10982, 137, -4036, 6000));
+        l.add(new VistaS("puerto_gradas_noche", 11080, ti + 2.6, -4060, 11000, 170, -4110, 18000));
         return l.toArray(new VistaS[0]);
     }
 

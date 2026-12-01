@@ -74,6 +74,12 @@ public final class CiTest {
                 DarkCraftMod.LOGGER.error("[CI] puerto 10q", t);
             }
             try {
+                puerto10r(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10r: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10r", t);
+            }
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -866,6 +872,54 @@ public final class CiTest {
             for (int lx = 0; lx < 16; lx++)
                 for (int lz = 0; lz < 16; lz++)
                     for (int yy = 50; yy < 130; yy++) {
+                        net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
+                        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
+                        if (ns.equals("minecraft") && !s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                    }
+        }
+        if (mc > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        log.println(sb);
+    }
+
+    /**
+     * Las gradas (parte 10r): la obra en el mundo igual que en su fichero (en 8 chunks), lo que hay en ella (las casas —una
+     * chimenea cada una—, los escalones de las escaleras, las farolas y las ventanas) y que no haya bloques de Minecraft en dos
+     * chunks de las gradas.
+     */
+    private static void puerto10r(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.ObrasDatos.Obra o = null;
+        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+            if (ob.nombre.equals("puerto_gradas")) o = ob;
+        if (o == null) {
+            log.println("Puerto 10r: no esta la obra puerto_gradas; mal 1");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Puerto 10r:");
+        int mal = 0;
+        int[] cmp = obraEnMundo(lvl, o, 8, 12, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        String[] claves = {"remate_chimenea", "sillar_puerto_escalera", "farola", "ventana_puerto", "estandarte_puerto"};
+        int[] t = new int[2 * 4096];
+        for (int x = o.x0; x < o.x0 + o.sx; x++)
+            for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                int n = o.tramos(x, z, t);
+                for (int k = 0; k < n; k++) {
+                    String e = o.paleta[t[2 * k + 1]];
+                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
+                    for (String c : claves) if (id.equals("darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
+                }
+            }
+        if (cuenta.getOrDefault("remate_chimenea", 0) < 250 || cuenta.getOrDefault("sillar_puerto_escalera", 0) < 150) mal++;
+        sb.append(" en la obra ").append(cuenta).append(";");
+        int mc = 0;
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int[] ch : new int[][]{{10995 >> 4, -4110 >> 4}, {10930 >> 4, -4080 >> 4}}) {
+            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++)
+                    for (int yy = 60; yy < 280; yy++) {
                         net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
                         String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
                         if (ns.equals("minecraft") && !s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
