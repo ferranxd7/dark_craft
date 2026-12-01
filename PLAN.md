@@ -348,3 +348,41 @@ Las respuestas (30-11-2026, 22:28):
   mismo rato).
 - 39. **Lo rapido primero** (lluvia, estrellas, arboles mas altos). 40. **Sin vistas: publicado por partes**.
 
+
+## Lo que pidio el 1-12-2026 por la tarde (formulario de 50 preguntas)
+
+El usuario, tal cual lo dijo (resumido): en **la zona roja** (el Paramo Carmesi) **la luz roja mucho menos intensa** y **que no
+se haga de noche** ("si no, no se ve nada"), pero **no muy claro: un poco mas claro y ya**. En la **Cienaga de Morvos**, **muros
+como montanas altas de 200-300 bloques alrededor de toda la region** y dentro **pilares como los de Avatar**. Y **quitar las
+Gargantas de Hiel** y hacer alli una zona llamada **Ciudad Portuaria** como la de la imagen que paso (una ciudad medieval
+enorme que sube por un acantilado desde el puerto hasta un castillo de muchas torres, piedra clara y tejados de pizarra azul,
+casas de entramado en el muelle, puestos y toldos, barriles y cajas de pescado, barcos de vela con el emblema en las velas,
+cascadas por los acantilados, glicinias, gaviotas, el mar turquesa y azul, el cielo despejado con cumulos blancos y montes al
+fondo): **cielos despejados, nada morado**, **con el maximo detalle posible, pixel a pixel**, **sin gente**, **los barcos con
+movimiento**, **todo al estilo del mod**, **extremadamente grande**, con la misma base que la region de ahora pero con
+acantilados; el cielo y los shaders como en la imagen; **las cascadas y el agua realistas**; **el mar por esa parte sin niebla
+y sin nada en el horizonte**; "muy guapo". La imagen esta en la conversacion (`Ciudad_medieval_junto_al_mar_y_gran_gale_n_velero.png`).
+
+Las respuestas (1-12-2026, 16:10):
+- **El Paramo**: 1. Siempre **a mediodia**. 2. La luz **rojiza suave**. 3. El cielo **rojo mas suave** (con el remolino). 4. **Sin
+  shaders, igual** (tambien sin noche). 5. **Que no llueva**. 6. La niebla **menos espesa**.
+- **La Cienaga de Morvos**: 7. Los muros **de 200 a 300, variando**. 8. **Mezcla**: paredes por dentro y picos por arriba. 9. Por
+  el lado del mar, **muro tambien** (acantilados altos sobre el mar). 10. Se entra por **pasos entre montanas** (donde van los
+  caminos y los rios) y por **tuneles**. 11. Los muros llevan **cascadas**, **vegetacion y lianas** y **niebla en lo alto**.
+  12. **Unos 20-30 pilares grandes**. 13. **De 100 a 250** de alto. 14. **Medios, de 25 a 50** de ancho. 15. **Todos en el suelo**
+  (como los de Zhangjiajie). 16. Con **arboles arriba**, **lianas que cuelgan** y **cascadas que caen**. 17. **Niebla suave**.
+  18. De noche, **un poco** de plantas que relucen (como Pandora). 19. El suelo **como ahora**. 20. La luz **como ahora**.
+- **La Ciudad Portuaria** (en lugar de las Gargantas de Hiel): 21. Se llama **Ciudad Portuaria**. 22. Por **toda la costa de la
+  region (unos 4 km)**. 23. El resto de la region, **campos y aldeas**. 24. Los acantilados, **de unos 200**. 25. **Puerto y
+  mercado**, **casas de entramado**, **ciudad alta de piedra** y **castillo de muchas torres**; "pero quiero que lo hagas todo con
+  un nivel de detalle extremo y que cuadre todo bien, que no haya bloques extranos y en el suelo y demas, que quede todo
+  perfecto". 26. Ademas, **catedral**, **faro**, **astillero** y **murallas y puertas**. 27. Las casas, **se entra y estan
+  amuebladas**. 28. El castillo, **enorme y con interiores**. 29. Los colores **como la imagen** (piedra clara y pizarra azul).
+  30. El emblema, **el arbol aureo en azul**. 31. Banderas y gallardetes **que ondean**. 32. **Glicinias y flores**, **toldos y
+  puestos**, **barriles, redes, cuerdas y cajas de pescado** y **chimeneas con humo**. 33. **Unos 10 barcos**. 34. **Galeones de
+  velas** y **barcas y botes**. 35. **Se mecen en el puerto** (amarrados). 36. **Se puede subir a los amarrados**. 37. **Muchas
+  cascadas**. 38. **Agua que cae animada** y **sonido de agua**. 39. El mar **como la imagen** (turquesa en la orilla, azul intenso
+  lejos). 40. **Limpio hasta el horizonte**, sin niebla. 41. **Con su dia y su noche**. 42. **No llueve nunca**. 43. **Cumulos
+  blancos**. 44. **Gaviotas**. 45. De noche, **faroles y ventanas encendidas**. 46. Al fondo, **colinas**. 47. El Rio de Hiel
+  **cruza la ciudad**, con puentes. 48. El arbol aureo pequeno de la region, **en una plaza**.
+- 49. **Lo rapido primero**: la luz del Paramo, luego la Cienaga y luego la ciudad. 50. **Publicado por partes** (sin vistas antes).

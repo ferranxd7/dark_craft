@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **01-12-2026, 04:40**.
+Última actualización: **01-12-2026, 16:30**.
 
 ---
 
@@ -30,7 +30,38 @@ de empezar** con los cambios nuevos.
 
 ---
 
-## Cambios en marcha (pedidos el 30-11-2026 a las 22:15)
+## Cambios en marcha (pedidos el 01-12-2026 por la tarde; formulario de 50 preguntas)
+
+**El Páramo Carmesí**
+- 🔧 La luz roja mucho menos intensa (rojiza suave), el cielo rojo más suave y un poco más claro, siempre a mediodía (sin
+  noche, también sin shaders), sin lluvia y la niebla menos espesa.
+
+**La Ciénaga de Morvos**
+- ⬜ Muros de montañas de 200 a 300 alrededor de toda la región (paredes por dentro y picos arriba; también sobre el mar),
+  con pasos entre montañas y túneles para entrar, cascadas, vegetación y lianas y niebla en lo alto.
+- ⬜ Dentro, de 20 a 30 pilares grandes como los de Avatar (de 100 a 250 de alto y de 25 a 50 de ancho, en el suelo), con
+  árboles arriba, lianas y cascadas; niebla suave y, de noche, algunas plantas que relucen.
+
+**La Ciudad Portuaria (en lugar de las Gargantas de Hiel)**
+- ⬜ El terreno de la región: acantilados de unos 200 sobre el mar por toda la costa (unos 4 km), colinas detrás, campos y
+  aldeas, y el Río de Hiel cruzando la ciudad con puentes.
+- ⬜ El cielo y la luz como en la imagen: despejado con cúmulos blancos, nada morado, con su día y su noche y sin lluvia; el
+  mar turquesa en la orilla y azul intenso lejos, sin niebla hasta el horizonte; gaviotas.
+- ⬜ El puerto y el mercado: muelles de piedra y madera, puestos y toldos, barriles, redes, cuerdas y cajas de pescado; unos
+  10 barcos (galeones de velas y barcas) que se mecen amarrados y a los que se puede subir; el astillero y el faro.
+- ⬜ La ciudad baja de casas de entramado, amuebladas por dentro, con glicinias y flores, chimeneas con humo, faroles y
+  ventanas encendidas de noche; la plaza del árbol áureo.
+- ⬜ La ciudad alta de piedra, la catedral, las murallas y las puertas.
+- ⬜ El castillo enorme de muchas torres, con interiores.
+- ⬜ Muchas cascadas por los acantilados, con agua que cae animada y su sonido; banderas y gallardetes con el árbol áureo en
+  azul que ondean.
+
+**Lo siguiente de la fase 3**
+- ⬜ Los Prados de Velmora (sus obras): el formulario corto está mandado.
+
+---
+
+## Cambios hechos (pedidos el 30-11-2026 a las 22:15)
 
 Estado: ⬜ por hacer · 🔧 haciéndose · ✅ hecho (y publicado). Formulario de 40 preguntas contestado a las 22:28; se
 publica por partes, sin vistas antes, **empezando por lo rápido** (la lluvia, las estrellas fugaces y los árboles más altos).
@@ -70,9 +101,6 @@ publica por partes, sin vistas antes, **empezando por lo rápido** (la lluvia, l
 
 **La lluvia**
 - ✅ Que caiga menos agua cuando llueve, en todo el mapa: menos gotas y más finas (llueve el mismo rato).
-
-**Lo siguiente de la fase 3**
-- ⬜ Los Prados de Velmora (sus obras): el formulario corto está mandado.
 
 ---
 
