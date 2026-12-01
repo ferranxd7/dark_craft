@@ -1005,7 +1005,9 @@ Craft al arrancar (`arranque/Ajustes`, parte 10b).
   es la *latest* (la que instala el usuario); sin el es "en desarrollo". **En el plan completo el shader se enciende una sola
   vez** (al final: Luz Áurea, la prisión y los sitios con Luz Áurea; `ClientCiTest.SHADER_SUELTO`): cada recarga del pack hace
   que el juego por software (llvmpipe) lo compile todo otra vez y a la quinta se caía (SIGSEGV en libgallium, builds 56 y 59);
-  `Lejania.shaders` no recarga si ya está como se pide. Tambien se puede lanzar a mano en una rama:
+  `Lejania.shaders` no recarga si ya está como se pide. **Los tiempos**: el juego de la prueba, 200 minutos como mucho
+  (`ci/cliente/lanzar.sh`), el paso 228 y el trabajo 276 (desde la parte 10l: con los sitios de las partes 10g a 10l, dos
+  veces cada uno, el plan completo pasaba de las dos horas y media). Tambien se puede lanzar a mano en una rama:
   `gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA`. **Que una ejecucion salga "success" no basta**:
   mirar los informes (bajar la release y leer `vanilla_informe.txt`, `informe_cliente.txt` y las capturas).
 - Compilar en local (solo para ver errores, ~4 s): bajar la release `classpath` (asset `classpath.tgz`) a

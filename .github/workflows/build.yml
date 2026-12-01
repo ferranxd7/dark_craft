@@ -19,7 +19,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 226
+    timeout-minutes: 276
     steps:
       - uses: actions/checkout@v4
 
@@ -123,7 +123,7 @@ jobs:
           key: pmc-${{ env.FORGE }}-v1
 
       - name: Prueba del cliente (el muestrario de los bloques y el terreno)
-        timeout-minutes: 178
+        timeout-minutes: 228
         env:
           DARKCRAFT_PLAN: ${{ github.event.inputs.plan || 'completo' }}
         run: |
