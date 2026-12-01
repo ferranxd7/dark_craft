@@ -1061,7 +1061,8 @@ misma version con todo" (con lo de la build 53).
   largo, a 1 por 1; aleros solo donde no hay vecino), la ventana del desvan y la viga de la polea, la chimenea con su hogar y
   su fuego, la escalera de mano por todos los pisos y los muebles (la mesa con sillas y velas, estanterias, alacenas,
   barriles, el farol del techo, la alfombra; arriba la cama con su arcon y la mesita, la mesa junto a las ventanas, un cuadro o
-  un espejo; en el desvan, cajas, sacos y paja); la glicinia en algunas. **La obra** (`tools/estructuras/ciudad_baja.py`,
+  un espejo; en el desvan, cajas, sacos y paja); la glicinia en algunas, estandartes de la ciudad entre las ventanas del piso de
+  arriba (sin postigos en ese piso) y gallardetes en la punta de algunos hastiales. **La obra** (`tools/estructuras/ciudad_baja.py`,
   `puerto_ciudad`, la pone el generador despues de `puerto_muelles` y sin pisar nada de ella): todo medido desde el frente
   (`d`), seis filas de casas (la del muelle, de 16 a 26, con tiendas y tabernas que dan al paseo; y de dos en dos, espalda con
   espalda con un callejon, las de la calle mayor —27 a 33—, la del medio —56 a 62— y la de atras —82 a 88—), las calles que

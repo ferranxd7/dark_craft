@@ -33,7 +33,7 @@ TIENDAS = ("taberna", "pescaderia", "panaderia", "herreria", "tienda")
 
 class Casa:
     def __init__(self, obra, xf, za, ancho, fondo, cara, pisos, rng, estilo="entramado", tejado="frontal", voladizo=1,
-                 pintura="azul", tienda=None, libres=(False, False), glicinia=False, ancho_calle=None):
+                 pintura="azul", tienda=None, libres=(False, False), glicinia=False, bandera=False, gallardete=False):
         self.o = obra
         self.xf, self.za, self.W, self.F = xf, za, ancho, fondo
         self.cara = cara                       # hacia donde da la fachada: "east" o "west"
@@ -47,6 +47,8 @@ class Casa:
         self.tienda = tienda
         self.libres = libres                   # (lado norte libre, lado sur libre): aleros y ventanas en los lados
         self.glicinia = glicinia
+        self.bandera = bandera and pisos >= 1     # estandartes de la ciudad colgados en el piso de arriba
+        self.gallardete = gallardete               # el gallardete en la punta del hastial
         self.puestos = {}                      # (a, v, y) -> True: lo que ya esta puesto dentro (los muebles no se pisan)
         self.y_alero = 71 + 4 * pisos
 
@@ -239,11 +241,21 @@ class Casa:
         # las ventanas: delante todas las columnas de ventana; atras, las de los extremos
         flores = self.P >= 1 and r.random() < 0.7
         tipo_flor = "jardinera_geranios" if r.random() < 0.6 else "jardinera_petunias"
+        con_bandera = self.bandera and k == self.P
         for a in self.ventanas:
             for y in (y0 + 1, y0 + 2):
                 self.pon(a, vf, y, "ventana_puerto", facing=self.cara, encendida="false")
-            if self.estilo != "piedra" or r.random() < 0.5:
+            if (self.estilo != "piedra" or r.random() < 0.5) and not con_bandera:
                 self.postigos(a, vf, (y0 + 1, y0 + 2), self.cara)
+        if con_bandera:
+            # los estandartes de la ciudad (azules con el arbol aureo, que ondean) entre las ventanas, de dos en dos a los lados
+            # del medio: cuelgan de lo alto del piso hasta la fila de debajo
+            libres_ = [a for a in range(1, W - 1) if a not in self.ventanas]
+            if len(libres_) > 2:
+                libres_ = [libres_[0], libres_[-1]]
+            for a in libres_:
+                self.pon(a, vf - 1, y0 + 2, "estandarte_puerto", facing=self.cara)
+                self.pon(a, vf - 1, y0 + 1, "minecraft:air")
             if flores and r.random() < 0.75:
                 self.pon(a, vf - 1, y0 + 1, tipo_flor, facing=self.cara)
         for a in self.ventanas:
@@ -340,6 +352,10 @@ class Casa:
                     self.pon(a, v, arriba, "pizarra_azul_escalera", facing=sube if not par_centro else
                              ("south" if a < W / 2 else "north"), half="bottom", shape="straight")
             self.cima[a] = arriba
+        if self.gallardete and W % 2 == 1:
+            # el gallardete en la punta del hastial de delante (en lugar de la losa del caballete del alero)
+            ac = (W - 1) // 2
+            self.pon(ac, vf - 1, ya + 2 * e(ac), "gallardete", facing="north")
         # los hastiales: delante (en vf) y detras (en F - 1), por debajo del tejado de cada columna
         for v in (vf, F - 1):
             for a in range(0, W):

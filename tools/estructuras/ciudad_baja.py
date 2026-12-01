@@ -181,7 +181,9 @@ class Ciudad:
                               ["taberna", "pescaderia", "pescaderia", "tienda", "taberna"])
         c = Casa(self.o, xf, za, ancho, fondo, cara, pisos, np.random.default_rng(int(r.integers(1 << 30))), estilo=estilo,
                  tejado=tejado, voladizo=1 if estilo != "piedra" else 0, pintura=str(r.choice(PINTURAS)), tienda=tienda,
-                 libres=libres, glicinia=r.random() < 0.22)
+                 libres=libres, glicinia=r.random() < 0.22,
+                 bandera=r.random() < (0.3 if fila in ("muelle", "mayor") else 0.12),
+                 gallardete=r.random() < (0.25 if fila == "muelle" or any(libres) else 0.08))
         c.hacer()
         self.casas.append(c)
         sg = -1 if cara == "east" else 1
