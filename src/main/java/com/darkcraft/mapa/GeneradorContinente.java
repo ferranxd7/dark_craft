@@ -158,6 +158,9 @@ public final class GeneradorContinente extends ChunkGenerator {
         // los huesos gigantes del Yermo de Arena (parte 10i), medio enterrados
         Huesos H = Huesos.get();
         if (H.toca(cx, cz)) huesos(H, chunk, cx, cz, cols, fondo, arriba);
+        // las piedras del Paramo Carmesi (parte 10k), medio enterradas
+        Rocas R = Rocas.get();
+        if (R.toca(cx, cz)) rocas(R, chunk, cx, cz, cols, fondo, arriba);
         // las obras hechas a mano (fase 3: la Prision de Carcava...)
         try {
             Estructuras.pintar(chunk);
@@ -209,6 +212,59 @@ public final class GeneradorContinente extends ChunkGenerator {
             boolean madera = mat == ArbolAureo.CORTEZA || mat == ArbolAureo.TRONCO;
             if (!madera && !sec.getBlockState(lx, (y - minY) & 15, lz).isAir()) return;
             sec.setBlockState(lx, (y - minY) & 15, lz, e[mat], false);
+            int k = lx + 16 * lz;
+            if (y > alto[k]) alto[k] = y;
+        });
+        for (int k = 0; k < 256; k++) {
+            if (alto[k] == Integer.MIN_VALUE) continue;
+            int lx = k & 15, lz = k >> 4;
+            BlockState s = secs[(alto[k] - minY) >> 4].getBlockState(lx, (alto[k] - minY) & 15, lz);
+            fondo.update(lx, alto[k], lz, s);
+            arriba.update(lx, alto[k], lz, s);
+        }
+    }
+
+    private static volatile BlockState[] rocaEstados;
+
+    /**
+     * Lo de las formaciones de piedras que cae en este chunk (por encima del suelo y solo en el aire): cada bloque, la pieza de
+     * la talla de su roca que toca por sus esquinas (la 255, todas dentro: el bloque entero de la roca).
+     */
+    private static void rocas(Rocas R, ChunkAccess chunk, int cx, int cz, Terreno.Columna[] cols, Heightmap fondo, Heightmap arriba) {
+        BlockState[] e = rocaEstados;
+        if (e == null) {
+            e = new BlockState[3 * 256];
+            Block t = BuiltInRegistries.BLOCK.get(new ResourceLocation("darkcraft:talla_roca"));
+            if (!(t instanceof com.darkcraft.bloques.Talla talla)) {
+                DarkCraftMod.LOGGER.error("[mapa] falta la talla de las piedras (darkcraft:talla_roca)");
+                return;
+            }
+            net.minecraft.world.level.block.state.properties.IntegerProperty pz = talla.pieza();
+            int maxPieza = pz.getPossibleValues().stream().mapToInt(Integer::intValue).max().orElse(0);
+            for (int ran = 1; ran <= 2; ran++) {
+                for (int q = 1; q < 255; q++) {
+                    int n = (ran - 1) * 254 + q - 1;
+                    if (n <= maxPieza) e[ran * 256 + q] = t.defaultBlockState().setValue(pz, n);
+                }
+                e[ran * 256 + 255] = bloque(ran == 1 ? "darkcraft:roca_carmesi" : "darkcraft:roca_arenisca");
+            }
+            rocaEstados = e;
+        }
+        final BlockState[] est = e;
+        int minY = chunk.getMinBuildHeight(), maxY = chunk.getMaxBuildHeight() - 1;
+        int[] suelo = new int[256], alto = new int[256];
+        for (int k = 0; k < 256; k++) suelo[k] = cols[k].yTop;
+        java.util.Arrays.fill(alto, Integer.MIN_VALUE);
+        LevelChunkSection[] secs = chunk.getSections();
+        R.pintar(cx, cz, suelo, (x, y, z, ranura, esquinas) -> {
+            if (y < minY || y > maxY) return;
+            int lx = x - cx * 16, lz = z - cz * 16;
+            if (lx < 0 || lx > 15 || lz < 0 || lz > 15) return;
+            BlockState s = est[ranura * 256 + esquinas];
+            if (s == null) return;
+            LevelChunkSection sec = secs[(y - minY) >> 4];
+            if (!sec.getBlockState(lx, (y - minY) & 15, lz).isAir()) return;
+            sec.setBlockState(lx, (y - minY) & 15, lz, s, false);
             int k = lx + 16 * lz;
             if (y > alto[k]) alto[k] = y;
         });

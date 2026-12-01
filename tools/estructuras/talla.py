@@ -33,6 +33,12 @@ FAMILIAS = {
         "lejos": {9: "carcava_lisa"},
         "particula": "carcava_lisa",
     },
+    # las piedras del Paramo Carmesi (parte 10k: tools/estructuras/rocas.py): roca carmesi y arenisca
+    "talla_roca": {
+        "texturas": {1: "roca_carmesi", 2: "roca_arenisca"},
+        "llenos": {1: "roca_carmesi", 2: "roca_arenisca"},
+        "particula": "roca_carmesi",
+    },
 }
 GUARDA = 255   # en el lienzo: "no tocar" (lo que haya en el mundo se queda)
 

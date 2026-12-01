@@ -477,6 +477,7 @@ public final class CatalogoBloques {
             new Material("corteza_palmera", "BELM", SoundType.WOOD, MapColor.COLOR_BROWN, 2.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
             new Material("tronco_palmera", "C", SoundType.WOOD, MapColor.COLOR_BROWN, 2.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
             new Material("hojas_palmera", "O", SoundType.AZALEA_LEAVES, MapColor.PLANT, 0.2F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
-            new Material("datiles", "G", SoundType.HANGING_ROOTS, MapColor.COLOR_ORANGE, 0.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null)
+            new Material("datiles", "G", SoundType.HANGING_ROOTS, MapColor.COLOR_ORANGE, 0.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
+            new Material("talla_roca", "*", SoundType.STONE, MapColor.COLOR_RED, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "508", null)
     };
 }

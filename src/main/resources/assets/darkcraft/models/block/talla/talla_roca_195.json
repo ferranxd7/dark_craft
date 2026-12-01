@@ -1,0 +1,10 @@
+{
+  "loader": "darkcraft:talla",
+  "familia": "talla_roca",
+  "pieza": 195,
+  "textures": {
+    "1": "darkcraft:block/roca_carmesi",
+    "2": "darkcraft:block/roca_arenisca",
+    "particle": "darkcraft:block/roca_carmesi"
+  }
+}

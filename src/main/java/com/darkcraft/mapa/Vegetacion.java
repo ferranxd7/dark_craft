@@ -625,6 +625,12 @@ public final class Vegetacion {
                 continue;
             }
             if (c.encima != Terreno.AIRE || c.grietaBaja) continue;
+            // el pantano de sangre (parte 10j): juncos y eneas en la orilla y en los islotes de barro y lodo, y algun hongo carmesi
+            if (c.sangreQ < 1.15 && c.orilla && (c.arriba == Terreno.BARRO || c.arriba == Terreno.LODO)) {
+                if (r.nextDouble() < 0.22 && L.aire(x, c.yTop + 1, z))
+                    L.pon(x, c.yTop + 1, z, b(r.nextDouble() < 0.15 ? "hongos_carmesi" : (r.nextDouble() < 0.5 ? "juncos" : "eneas")), 0);
+                continue;
+            }
             boolean agua = Terreno.encharcado(c.arriba);
             if (!agua && !hierba(c.arriba)) continue;
             // los claros con flores son los de Hondaraiz y Vael (las lagunas de la cienaga llevan lo de siempre)
@@ -809,7 +815,8 @@ public final class Vegetacion {
             case "lithar" -> petrificado(L, r, x, y, z, 6 + r.nextInt(10) + M);
             // (el Yermo de Arena, parte 10h: un desierto de verdad, sin arboles)
             case "fragua" -> seco(L, MUERTO, r, x, y, z, 6 + r.nextInt(6) + M);
-            case "paramo" -> redondo(L, SANGUINO, r, x, y, z, normal + M, 1.0, 1.0);
+            // (parte 10k: "los verdaderos arboles de las Tierras Intermedias, estilo Caelid"; "mezcla", "pocos")
+            case "paramo" -> caelid(L, r, x, y, z, u, normal, alto);
             case "vael" -> redondo(L, PENUMBRA, r, x, y, z, (grande ? alto : normal + 2) + M, 1.0, 1.1);
             case "cienaga" -> cipres(L, CIPRES, r, x, y, z, (grande ? 22 + r.nextInt(14) : 10 + r.nextInt(6)) + M);
             default -> {
@@ -826,6 +833,163 @@ public final class Vegetacion {
             case "cefiro", "ferrogris", "cumbres", "escarcha" -> PINO;
             default -> null;
         };
-        if (e != null) hojarasca(L, e, r, x, y, z, 3 + alto / 6, null, 0, 0);
+        if (e != null && !(id.equals("paramo") && u >= CAELID_VIVO)) hojarasca(L, e, r, x, y, z, 3 + alto / 6, null, 0, 0);
+    }
+
+    // ------------------------------------------------------------------ los arboles del Paramo Carmesi (parte 10k)
+
+    /** De los arboles del Paramo: hasta aqui, los de paraguas; hasta CAELID_VIVO, los retorcidos con hojas; luego, los muertos. */
+    static final double CAELID_PARAGUAS = Lejanos.CAELID_PARAGUAS, CAELID_VIVO = Lejanos.CAELID_VIVO;
+
+    /**
+     * Los arboles del Paramo Carmesi, como los de Caelid en Elden Ring (respuesta 28 del formulario de 40 preguntas: "mezcla";
+     * 29: "pocos"): retorcidos e inclinados, el tronco que se tuerce en espiral, ramas nudosas que se abren y pocas hojas, rojas
+     * y a manchas (sanguino); muertos y podridos (madera muerta gris, la punta rota, hongos carmesi al pie y, alguno, carne
+     * viva pegada al tronco, la podredumbre escarlata); y alguno grande de paraguas: dos o tres brazos enormes casi tumbados
+     * con la copa plana y rala encima. La tirada u (la misma que en {@link Lejanos#arbol}): u < 0,13 paraguas, < 0,58
+     * retorcido, si no, muerto.
+     */
+    static void caelid(Lienzo L, SplittableRandom r, int x, int y, int z, double u, int normal, int alto) {
+        final int M = Lejanos.MAS_ALTO;
+        if (u < CAELID_PARAGUAS) paraguas(L, r, x, y, z, Math.min(alto, 24) + M);
+        else if (u < CAELID_VIVO) retorcido(L, SANGUINO, r, x, y, z, normal + M, true);
+        else {
+            retorcido(L, MUERTO, r, x, y, z, normal + 2 + M, false);
+            // al pie, hongos carmesi
+            int n = 2 + r.nextInt(5);
+            for (int i = 0; i < n; i++) {
+                int hx = x + r.nextInt(7) - 3, hz = z + r.nextInt(7) - 3;
+                for (int dy = 2; dy >= -2; dy--)
+                    if (L.aire(hx, y + dy, hz) && !L.aire(hx, y + dy - 1, hz)) {
+                        BlockState debajo = L.n.getBlockState(L.p.set(hx, y + dy - 1, hz));
+                        if (debajo.is(net.minecraft.tags.BlockTags.DIRT)) L.pon(hx, y + dy, hz, b("hongos_carmesi"), 0);
+                        break;
+                    }
+            }
+        }
+    }
+
+    /**
+     * El tronco de un arbol retorcido: de (x, y, z) hacia arriba, inclinado hacia un lado y torciendose en espiral (cada dos o
+     * tres bloques cambia de direccion); devuelve la punta (x, y, z) y deja en dir[0] hacia donde se inclina.
+     */
+    private static double[] troncoRetorcido(Lienzo L, Especie e, SplittableRandom r, int x, int y, int z, int fuste, double[] dir,
+                                            int grueso) {
+        double ax = x + 0.5, ay = y, az = z + 0.5;
+        double inclina = 0.25 + 0.4 * r.nextDouble(), hacia = r.nextDouble() * Math.PI * 2, fase = r.nextDouble() * 6.3;
+        double vuelta = 0.35 + 0.35 * r.nextDouble();
+        int h = 0;
+        while (h < fuste) {
+            int paso = Math.min(fuste - h, 2 + r.nextInt(2));
+            double a = hacia + 1.3 * Math.sin(h * vuelta + fase);
+            double k = inclina * (0.6 + 0.8 * h / (double) fuste);
+            double nx = ax + Math.cos(a) * k * paso, nz = az + Math.sin(a) * k * paso, ny = ay + paso;
+            rama(L, e, ax, ay, az, nx, ny, nz, grueso);
+            ax = nx;
+            ay = ny;
+            az = nz;
+            h += paso;
+        }
+        dir[0] = hacia;
+        return new double[]{ax, ay, az};
+    }
+
+    /** Un arbol retorcido (con hojas: sanguino; sin hojas: muerto, con la punta rota y algo de podredumbre). */
+    static void retorcido(Lienzo L, Especie e, SplittableRandom r, int x, int y, int z, int alto, boolean hojas) {
+        int fuste = (int) Math.round(alto * (0.55 + 0.12 * r.nextDouble()));
+        double[] dir = new double[1];
+        double[] p = troncoRetorcido(L, e, r, x, y, z, fuste, dir, 3);
+        // las ramas: de tres a cinco brazos nudosos que salen de lo alto y se abren, cada uno en dos o tres tramos
+        int nr = 3 + r.nextInt(3);
+        double a0 = dir[0] + r.nextDouble();
+        for (int i = 0; i < nr; i++) {
+            double a = a0 + i * (Math.PI * 2 / nr) + (r.nextDouble() - 0.5) * 0.7;
+            double bx = p[0], by = p[1] - r.nextInt(3), bz = p[2];
+            int tramos = 2 + r.nextInt(2);
+            for (int k = 0; k < tramos; k++) {
+                double l = 2.0 + 2.4 * r.nextDouble();
+                a += (r.nextDouble() - 0.5) * 1.1;
+                double sube = hojas ? 0.6 + 1.6 * r.nextDouble() : 0.9 + 1.8 * r.nextDouble();
+                if (!hojas && k == tramos - 1 && r.nextDouble() < 0.4) sube = -0.6;   // las muertas, alguna caida
+                double nx = bx + Math.cos(a) * l, nz = bz + Math.sin(a) * l, ny = by + sube;
+                rama(L, e, bx, by, bz, nx, ny, nz, k == 0 ? 2 : (k == 1 ? 1 : 0));
+                if (r.nextDouble() < 0.6) {
+                    double b2 = a + (r.nextBoolean() ? 1 : -1) * (0.8 + 0.6 * r.nextDouble());
+                    rama(L, e, nx, ny, nz, nx + Math.cos(b2) * 1.6, ny + 0.8 + r.nextDouble(), nz + Math.sin(b2) * 1.6, 0);
+                }
+                bx = nx;
+                by = ny;
+                bz = nz;
+            }
+            if (hojas) copaRala(L, e, r, bx, by + 0.6, bz, 1.7 + 1.3 * r.nextDouble(), 1.1 + 0.7 * r.nextDouble());
+        }
+        // la punta: los vivos, una ramita mas; los muertos, rota (un poco de tronco que sigue torcido)
+        if (hojas) copaRala(L, e, r, p[0], p[1] + 1.2, p[2], 2.0 + r.nextDouble(), 1.3 + 0.5 * r.nextDouble());
+        else {
+            rama(L, e, p[0], p[1], p[2], p[0] + Math.cos(dir[0]) * 1.2, p[1] + 2 + r.nextInt(3), p[2] + Math.sin(dir[0]) * 1.2, 2);
+            // la podredumbre escarlata: alguna vez, carne viva pegada al tronco
+            if (r.nextDouble() < 0.18) {
+                int n = 1 + r.nextInt(2);
+                for (int i = 0; i < n; i++) {
+                    int hy = y + 2 + r.nextInt(Math.max(1, fuste - 3));
+                    double t = (hy - y) / (double) fuste;
+                    int cx0 = (int) Math.floor(x + 0.5 + (p[0] - x - 0.5) * t), cz0 = (int) Math.floor(z + 0.5 + (p[2] - z - 0.5) * t);
+                    Direction d = Direction.Plane.HORIZONTAL.getRandomDirection(net.minecraft.util.RandomSource.create(r.nextLong()));
+                    L.pon(cx0 + d.getStepX(), hy, cz0 + d.getStepZ(), b("carne"), 0);
+                }
+            }
+        }
+    }
+
+    /**
+     * Un arbol grande de paraguas: un tronco grueso y retorcido que a media altura se abre en dos o tres brazos enormes, casi
+     * tumbados, con la copa plana, ancha y rala encima (rojo sangre).
+     */
+    static void paraguas(Lienzo L, SplittableRandom r, int x, int y, int z, int alto) {
+        Especie e = SANGUINO;
+        int fuste = (int) Math.round(alto * (0.45 + 0.1 * r.nextDouble()));
+        double[] dir = new double[1];
+        // la base, mas gruesa (corteza de 3 x 3) los primeros bloques
+        int base = Math.max(2, fuste / 3);
+        for (int dy = 0; dy < base; dy++) rama(L, e, x + 0.5, y + dy, z + 0.5, x + 0.5, y + dy + 1, z + 0.5, 4);
+        double[] p = troncoRetorcido(L, e, r, x, y + base, z, fuste - base, dir, 3);
+        int nb = 2 + r.nextInt(2);
+        double a0 = dir[0] + r.nextDouble();
+        double techo = p[1] + alto * 0.3;
+        for (int i = 0; i < nb; i++) {
+            double a = a0 + i * (Math.PI * 2 / nb) + (r.nextDouble() - 0.5) * 0.5;
+            double l = 6 + 5 * r.nextDouble();
+            double bx = p[0] + Math.cos(a) * l, bz = p[2] + Math.sin(a) * l, by = p[1] + 2.5 + 3 * r.nextDouble();
+            // el brazo: un codo a medio camino
+            double mx = p[0] + Math.cos(a + 0.25) * l * 0.5, mz = p[2] + Math.sin(a + 0.25) * l * 0.5, my = p[1] + 1.5;
+            rama(L, e, p[0], p[1], p[2], mx, my, mz, 3);
+            rama(L, e, mx, my, mz, bx, by, bz, 2);
+            // ramas de encima que suben a la copa
+            for (int k = 0; k < 3; k++) {
+                double b2 = a + (k - 1) * 0.7 + (r.nextDouble() - 0.5) * 0.4, l2 = 2 + 2.5 * r.nextDouble();
+                double cx = bx + Math.cos(b2) * l2, cz = bz + Math.sin(b2) * l2, cy = Math.min(techo, by + 1.5 + 2 * r.nextDouble());
+                rama(L, e, bx, by, bz, cx, cy, cz, 1);
+                copaRala(L, e, r, cx, cy + 0.8, cz, 2.6 + 1.6 * r.nextDouble(), 1.0 + 0.4 * r.nextDouble());
+            }
+        }
+        copaRala(L, e, r, p[0], p[1] + 3.5, p[2], 3.2 + r.nextDouble(), 1.3);
+    }
+
+    /** Una copa rala: un elipsoide de hojas con muchos huecos y racimos sueltos en el borde (las hojas de Caelid, a manchas). */
+    static void copaRala(Lienzo L, Especie e, SplittableRandom r, double cx, double cy, double cz, double rh, double rv) {
+        if (e.sinHojas()) return;
+        BlockState h = b(e.hojas()), k = b(e.racimo());
+        int ix = (int) Math.ceil(rh + 1), iy = (int) Math.ceil(rv + 1);
+        long sal = r.nextLong();
+        for (int dx = -ix; dx <= ix; dx++)
+            for (int dy = -iy; dy <= iy; dy++)
+                for (int dz = -ix; dz <= ix; dz++) {
+                    int x = (int) Math.floor(cx) + dx, y = (int) Math.floor(cy) + dy, z = (int) Math.floor(cz) + dz;
+                    double ex = (x + 0.5 - cx) / rh, ey = (y + 0.5 - cy) / rv, ez = (z + 0.5 - cz) / rh;
+                    double d = ex * ex + ey * ey + ez * ez;
+                    double az = Terreno.azar(x, y, z, (int) sal);
+                    if (d <= 1.0 && az > 0.5) L.pon(x, y, z, h, 0);
+                    else if (d <= 1.5 && ey > -0.4 && az > 0.72) L.pon(x, y, z, k, 0);
+                }
     }
 }

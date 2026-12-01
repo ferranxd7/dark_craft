@@ -185,6 +185,45 @@ public final class CiTest {
                 enCamino++;
                 maxCamino = Math.max(maxCamino, Math.max(Math.abs(T.columna(x + 1, z).yTop - c.yTop), Math.abs(T.columna(x, z + 1).yTop - c.yTop)));
             }
+        // las piedras y los arboles (parte 10k): en 8 x 8 chunks al este del rio, cuantas piezas de piedra, bloques enteros de
+        // piedra por encima del suelo, troncos de cada clase y lo que hay de Minecraft
+        int piezas = 0, troncosV = 0, troncosM = 0, hongos = 0, carne = 0, mc = 0, formaciones = 0;
+        java.util.Map<String, Integer> clases = new java.util.TreeMap<>();
+        net.minecraft.world.level.block.Block talla = com.darkcraft.bloques.Bloques.de("talla_roca"),
+                tv = com.darkcraft.bloques.Bloques.de("tronco_sangre"), tm = com.darkcraft.bloques.Bloques.de("tronco_muerto"),
+                hc = com.darkcraft.bloques.Bloques.de("hongos_carmesi"), cv = com.darkcraft.bloques.Bloques.de("carne");
+        int bx = 8000, bz = 900;
+        for (int cx = (bx >> 4); cx < (bx >> 4) + 8; cx++)
+            for (int cz = (bz >> 4); cz < (bz >> 4) + 8; cz++) {
+                net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(cx, cz);
+                for (int x = 0; x < 16; x++)
+                    for (int z = 0; z < 16; z++) {
+                        int top = ch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, x, z);
+                        for (int y = top; y > top - 40; y--) {
+                            q.set(cx * 16 + x, y, cz * 16 + z);
+                            net.minecraft.world.level.block.state.BlockState st = ch.getBlockState(q);
+                            net.minecraft.world.level.block.Block b = st.getBlock();
+                            if (b == talla) piezas++;
+                            else if (b == tv) troncosV++;
+                            else if (b == tm) troncosM++;
+                            else if (b == hc) hongos++;
+                            else if (b == cv) carne++;
+                            else if (!st.isAir() && !st.is(net.minecraft.world.level.block.Blocks.WATER)
+                                    && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).getNamespace().equals("darkcraft")) mc++;
+                        }
+                    }
+            }
+        com.darkcraft.mapa.Rocas R = com.darkcraft.mapa.Rocas.get();
+        for (int ix = Math.floorDiv(bx, com.darkcraft.mapa.Rocas.CELDA); ix < Math.floorDiv(bx + 128, com.darkcraft.mapa.Rocas.CELDA); ix++)
+            for (int iz = Math.floorDiv(bz, com.darkcraft.mapa.Rocas.CELDA); iz < Math.floorDiv(bz + 128, com.darkcraft.mapa.Rocas.CELDA); iz++) {
+                com.darkcraft.mapa.Rocas.Formacion f = R.formacion(ix, iz);
+                if (f == null) continue;
+                formaciones++;
+                clases.merge(f.clase(), 1, Integer::sum);
+            }
+        log.println("Paramo 10k: en 8 x 8 chunks, " + formaciones + " formaciones de piedras " + clases + " con " + piezas
+                + " piezas talladas; troncos con hojas " + troncosV + ", muertos " + troncosM + "; hongos carmesi " + hongos
+                + ", carne " + carne + "; de Minecraft " + mc);
         log.println("Paramo 10j: canones y montes, " + muestras + " muestras: empinado " + empinado + ", fondo de canon " + hondoCanon
                 + ", pared " + paredes + "; en el camino (" + enCamino + " sitios), el escalon mas alto " + Math.round(maxCamino));
     }

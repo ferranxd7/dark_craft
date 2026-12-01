@@ -885,7 +885,54 @@ public final class ClientCiTest {
         l.add(new VistaS("paramo_sangre", ox2, suelo(ox2, oz2, 2.5), oz2, sx, T.nivelSangre() + 3, sz, 6000));
         l.add(new VistaS("paramo_sangre_alto", sx - 260, T.nivelSangre() + 110, sz + 200, sx, T.nivelSangre(), sz, 6000));
         l.add(new VistaS("paramo_sangre_tarde", ox2, suelo(ox2, oz2, 2.5), oz2, sx, T.nivelSangre() + 3, sz, 11800));
+        // (parte 10k) las piedras (una aguja y una pena) y los arboles (uno retorcido con hojas y uno muerto)
+        com.darkcraft.mapa.Rocas R = com.darkcraft.mapa.Rocas.get();
+        boolean aguja = false, pena = false;
+        for (int ix = 8000 / com.darkcraft.mapa.Rocas.CELDA; ix < 9400 / com.darkcraft.mapa.Rocas.CELDA && !(aguja && pena); ix++)
+            for (int iz = 0; iz < 2000 / com.darkcraft.mapa.Rocas.CELDA && !(aguja && pena); iz++) {
+                com.darkcraft.mapa.Rocas.Formacion f = R.formacion(ix, iz);
+                if (f == null || !(f.clase().equals("aguja") && !aguja || f.clase().equals("pena") && !pena)) continue;
+                double fx2 = (f.x0() + f.x1()) / 2.0, fz2 = (f.z0() + f.z1()) / 2.0, fy = (f.y0() + f.y1()) / 2.0;
+                double cxx = fx2 + 15, czz = fz2 + 9;
+                l.add(new VistaS("paramo_" + f.clase(), cxx, suelo(cxx, czz, 3), czz, fx2, fy, fz2, 6000));
+                if (f.clase().equals("aguja")) aguja = true;
+                else pena = true;
+            }
+        l.add(new VistaS("paramo_arbol", 7800, suelo(7800, 1500, 30), 1500, 7900, suelo(7900, 1500, 0), 1500, 6000));
+        l.add(new VistaS("paramo_arbol_muerto", 8600, suelo(8600, 300, 30), 300, 8700, suelo(8700, 300, 0), 300, 6000));
         return l.toArray(new VistaS[0]);
+    }
+
+    /** El bloque del tronco ({@code darkcraft:<id>}) mas cercano a p en los chunks ya cargados (a 72 como mucho), o null. */
+    private static BlockPos buscarTronco(ServerLevel lvl, BlockPos p, String id) {
+        net.minecraft.world.level.block.Block t = com.darkcraft.bloques.Bloques.de(id);
+        BlockPos mejor = null;
+        double d = Double.MAX_VALUE;
+        BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+        for (int dx = -72; dx <= 72; dx += 1)
+            for (int dz = -72; dz <= 72; dz += 1) {
+                int x = p.getX() + dx, z = p.getZ() + dz;
+                if (!lvl.hasChunk(x >> 4, z >> 4)) continue;
+                int top = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+                for (int y = top; y > top - 30; y--) {
+                    q.set(x, y, z);
+                    if (lvl.getBlockState(q).getBlock() == t) {
+                        double dd = dx * dx + dz * dz;
+                        if (dd < d) {
+                            d = dd;
+                            mejor = new BlockPos(x, y, z);
+                        }
+                        break;
+                    }
+                }
+            }
+        // el pie del tronco
+        if (mejor != null) {
+            BlockPos.MutableBlockPos b = mejor.mutable();
+            while (lvl.getBlockState(b.below()).getBlock() == t) b.move(0, -1, 0);
+            return b.immutable();
+        }
+        return null;
     }
 
     /**
@@ -949,6 +996,24 @@ public final class ClientCiTest {
                     log("  sitios: " + v.nombre() + " en " + (int) v.x() + "," + (int) v.y() + "," + (int) v.z() + " mirando a "
                             + (int) v.mx() + "," + (int) v.my() + "," + (int) v.mz());
                 }));
+                // (parte 10k) los arboles del Paramo: cuando ya se ha generado lo de alrededor, el tronco mas cercano y, a 10 bloques de
+                // el, mirandolo
+                if (v.nombre().startsWith("paramo_arbol"))
+                    atTicks(t + 420, "Sitios: busco un arbol", m -> server(m, sp -> {
+                        BlockPos b = buscarTronco(sp.serverLevel(), sp.blockPosition(), v.nombre().endsWith("muerto")
+                                ? "tronco_muerto" : "tronco_sangre");
+                        if (b == null) {
+                            log("  sitios: ningun arbol cerca");
+                            return;
+                        }
+                        double a = Math.atan2(sp.getZ() - b.getZ(), sp.getX() - b.getX());
+                        double x = b.getX() + 0.5 + Math.cos(a) * 11, z = b.getZ() + 0.5 + Math.sin(a) * 11;
+                        double y = suelo(x, z, 3);
+                        double dx = b.getX() + 0.5 - x, dy = b.getY() + 6 - y, dz = b.getZ() + 0.5 - z;
+                        sp.teleportTo(sp.serverLevel(), x, y, z, (float) Math.toDegrees(Math.atan2(-dx, dz)),
+                                (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+                        log("  sitios: el arbol en " + b.getX() + "," + b.getY() + "," + b.getZ());
+                    }));
                 atTicks(t + 800, "captura: " + v.nombre(), m -> {
                     log("  sitios: " + (luz ? Lejania.resumenOculus() + "; " + com.darkcraft.client.mapa.CieloVelo.estado() + "; " : "")
                             + com.darkcraft.client.mapa.TormentaArena.estado() + "; fps " + fps + "; " + memoria(m));

@@ -378,6 +378,14 @@ public final class ProbarTerreno {
     }
 
     /** Los bloques de un trozo (x0..x1, y0..y1, z0..z1): un byte por bloque (el material de Terreno), x, luego y, luego z. */
+    private static final StringBuilder rocasVol = new StringBuilder();
+    private static com.darkcraft.mapa.Rocas rocas;
+
+    static com.darkcraft.mapa.Rocas rocas() {
+        if (rocas == null) rocas = new com.darkcraft.mapa.Rocas(T);
+        return rocas;
+    }
+
     static void volumen(String salida, int x0, int z0, int x1, int z1, int y0, int y1) throws Exception {
         int sx = x1 - x0 + 1, sy = y1 - y0 + 1, sz = z1 - z0 + 1;
         byte[] v = new byte[sx * sy * sz];
@@ -402,7 +410,17 @@ public final class ProbarTerreno {
                     if (x < x0 || x > x1 || z < z0 || z > z1 || y < y0 || y > y1) return;
                     v[((x - x0) * sy + (y - y0)) * sz + (z - z0)] = (byte) (120 + eje);
                 });
+                // las piedras del Paramo (parte 10k): el material 130 y, aparte (<salida>.rocas), x y z ranura esquinas
+                rocas().pintar(cx, cz, suelo, (x, y, z, ranura, esquinas) -> {
+                    if (x < x0 || x > x1 || z < z0 || z > z1 || y < y0 || y > y1) return;
+                    int i = ((x - x0) * sy + (y - y0)) * sz + (z - z0);
+                    if (v[i] != 0) return;
+                    v[i] = (byte) 130;
+                    rocasVol.append(x).append(' ').append(y).append(' ').append(z).append(' ').append(ranura).append(' ')
+                            .append(esquinas).append('\n');
+                });
             }
+        java.nio.file.Files.writeString(java.nio.file.Path.of(salida + ".rocas"), rocasVol.toString());
         try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(salida)))) {
             o.writeInt(x0);
             o.writeInt(y0);

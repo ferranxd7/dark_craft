@@ -35,6 +35,11 @@ public final class Lejanos {
      * mas de altitud"; tambien los gigantes de Hondaraiz). Lo usan {@code Vegetacion} (los de verdad) y la lejania.
      */
     public static final int MAS_ALTO = 3;
+    /**
+     * Los arboles del Paramo Carmesi (parte 10k, los de Caelid): con la tirada u de cada arbol, hasta aqui los de paraguas;
+     * hasta CAELID_VIVO, los retorcidos con hojas; luego, los muertos (lo usan {@code Vegetacion} y la lejania).
+     */
+    public static final double CAELID_PARAGUAS = 0.13, CAELID_VIVO = 0.58;
 
     public static final int H_ROBLE = BASE, H_OTONO = BASE + 1, H_CENIZA = BASE + 2, H_PANTANO = BASE + 3,
             H_SANGRE = BASE + 4, H_PINO = BASE + 5, H_PINO_NEVADO = BASE + 6, H_SAUCE = BASE + 7, H_ALAMO = BASE + 8,
@@ -300,6 +305,14 @@ public final class Lejanos {
     }
 
     /** Los huesos gigantes (con el terreno de esta lejania: en la prueba fuera del juego, el suyo). */
+    private Rocas rocas;
+
+    private Rocas rocas() {
+        Rocas r = rocas;
+        if (r == null) rocas = r = T == Terreno.get() ? Rocas.get() : new Rocas(T);
+        return r;
+    }
+
     private Huesos huesos() {
         Huesos h = huesos;
         if (h == null) huesos = h = T == Terreno.get() ? Huesos.get() : new Huesos(T);
@@ -375,6 +388,13 @@ public final class Lejanos {
                 if (H.cerca(px, pz)) H.tramos(px, pz, HUESO, t);
                 // las palmeras del oasis (parte 10i)
                 palmeras(px, pz, w, t);
+                // las piedras del Paramo Carmesi (parte 10k): de cerca (de lejos son poca cosa)
+                if (detalle <= 1) {
+                    int[] rk = rocas().columna((int) Math.floor(px), (int) Math.floor(pz), c.yTop);
+                    if (rk != null)
+                        for (int q = 0; q + 2 < rk.length; q += 3)
+                            t.poner(rk[q], rk[q + 1], rk[q + 2] == 1 ? Terreno.ROCA_CARMESI : Terreno.ROCA_ARENISCA, true);
+                }
                 // las obras hechas a mano (fase 3)
                 obras(px, pz, t);
                 salida.columna(i, j, t, c.bioma);
@@ -467,7 +487,10 @@ public final class Lejanos {
                     : redondo(H_OTONO, T_ROBLE, x, z, y, alto + 2 + M, 1.0, 1.0);
             case "lithar" -> seco(T_PETRIFICADO, x, z, y, 3 + r.nextInt(7) + M);
             case "fragua" -> seco(T_MUERTO, x, z, y, 6 + r.nextInt(6) + M);
-            case "paramo" -> redondo(H_SANGRE, T_SANGRE, x, z, y, normal + M, 1.0, 1.0);
+            // (parte 10k: los de Caelid; de lejos, la copa rala se ve como una copa mas pequena)
+            case "paramo" -> u < CAELID_PARAGUAS ? redondo(H_SANGRE, T_SANGRE, x, z, y, Math.min(alto, 24) + M, 1.5, 0.45)
+                    : u < CAELID_VIVO ? redondo(H_SANGRE, T_SANGRE, x, z, y, normal + M, 0.8, 0.8)
+                    : seco(T_MUERTO, x, z, y, normal + 2 + M);
             case "vael" -> redondo(H_PENUMBRA, T_PENUMBRA, x, z, y, (grande ? alto : normal + 2) + M, 1.0, 1.1);
             case "cienaga" -> cipres(x, z, y, (grande ? 22 + r.nextInt(14) : 10 + r.nextInt(6)) + M);
             default -> null;

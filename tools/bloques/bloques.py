@@ -2487,6 +2487,12 @@ MATERIALES = [
     HOJAS("hojas_palmera", "Hojas de palmera", "Palm Fronds", Ds.t_hojas_palmera, "PLANT", 1915),
     M("datiles", "Racimo de dátiles", "Date Cluster", Ds.t_datiles, formas="G", sonido="HANGING_ROOTS", mapa="COLOR_ORANGE",
       semilla=1916, dureza=0.0, herramienta="hoe", variantes=1),
+    # ---- parte 10k (el Paramo Carmesi; respuesta 30 del formulario de 40 preguntas: "muchos y variados", "montones de
+    # piedras con detalles pixel a pixel"): las piedras redondas talladas pixel a pixel (forma *: sus piezas las escribe
+    # tools/estructuras/rocas.py; cada una, lo que queda dentro de un bloque segun cuales de sus esquinas estan dentro de la
+    # piedra); las pone mapa/Rocas. El objeto, la pieza de siete esquinas
+    M("talla_roca", "Piedras del Páramo", "Moor Stones", None, formas="*", sonido="STONE", mapa="COLOR_RED", semilla=1921,
+      variantes=1, ranuras={1: "roca_carmesi", 2: "roca_arenisca"}, muestra=126),
 ]
 # (la corteza de la palmera, pintada a mano: no la de las especies de la parte 8e)
 POR_ID_10I = {m["id"]: m for m in MATERIALES}
