@@ -477,17 +477,24 @@ public final class Puerto {
      */
     public static final int[][] CASCADAS;
 
-    /** Donde van (zf, ancho, lo que baja la fuente desde lo alto). */
+    /**
+     * Donde van (zf, ancho, lo que baja la fuente desde lo alto y, en la tira, lo que se anda por la normal desde el frente
+     * hasta el pie de la pared: con el frente curvo, el punto del frente mas cercano de cada columna y su ancho son otros que
+     * los del punto de zf —en la build 89 la de -3500 quedo 17 dentro de la tira y su pared recta era un pilar en medio—;
+     * se busco fuera del juego andando por la normal hasta donde acaba la tira; calcularlo al cargar la clase la hacia
+     * mucho mas lenta y en la build 90 el servidor de la prueba se colgo al guardar).
+     */
     private static final double[][] SITIOS_CASCADAS = {
             // los acantilados del norte
-            {-6240, 4, 9}, {-6060, 3, 14}, {-5880, 5, 8}, {-5700, 3, 12}, {-5520, 4, 7}, {-5330, 3, 15}, {-5150, 4, 10},
+            {-6240, 4, 9, 0}, {-6060, 3, 14, 0}, {-5880, 5, 8, 0}, {-5700, 3, 12, 0}, {-5520, 4, 7, 0}, {-5330, 3, 15, 0},
+            {-5150, 4, 10, 0},
             // el astillero (caen en pozas al fondo de la tira)
-            {-4890, 3, 10}, {-4690, 4, 8},
+            {-4890, 3, 10, 94.4}, {-4690, 4, 8, 100.8},
             // el acantilado del puerto, al sur del rio (como en la imagen: caen en pozas al fondo de la tira, detras de las
             // casas)
-            {-3790, 4, 9}, {-3655, 3, 13}, {-3500, 5, 7},
+            {-3790, 4, 9, 121.0}, {-3655, 3, 13, 124.8}, {-3500, 5, 7, 131.9},
             // los acantilados del sur
-            {-3215, 4, 9}, {-3060, 3, 13}, {-2905, 5, 8}, {-2760, 3, 11}};
+            {-3215, 4, 9, 0}, {-3060, 3, 13, 0}, {-2905, 5, 8, 0}, {-2760, 3, 11, 0}};
 
     static {
         Puerto p = new Puerto(-1);
@@ -502,21 +509,8 @@ public final class Puerto {
             if (Math.abs(nx) > Math.abs(nz)) dx = nx > 0 ? 1 : -1;
             else dz = nz > 0 ? 1 : -1;
             double W = p.tira(pt[0], pt[1], zf);
-            // el pie de la pared: el frente (o el fondo de la tira) y, delante, la columna del agua. Con tira, se busca andando
-            // tierra adentro por la normal hasta donde acaba la tira de verdad (con el frente curvo, el punto del frente mas
-            // cercano de cada columna y su ancho son otros: en la build 89 la de -3500 quedo 24 dentro de la tira, y su pared
-            // recta hasta lo alto era un pilar de 7 x 9 en medio)
-            double pie = W;
-            if (W > 1) {
-                double[] f = new double[6];
-                for (double u = Math.max(1, W - 60); u < W + 90; u += 0.5) {
-                    double qx = pt[0] + nx * u, qz = pt[1] + nz * u;
-                    if (frente(qx, qz, 1750, f) && f[0] >= p.tira(qx, qz, f[2])) {
-                        pie = u;
-                        break;
-                    }
-                }
-            }
+            // el pie de la pared: el frente (o el fondo de la tira, lo de la tabla) y, delante, la columna del agua
+            double pie = W > 1 ? SITIOS_CASCADAS[i][3] : W;
             double px = pt[0] + nx * pie, pz = pt[1] + nz * pie;
             int cx = (int) Math.floor(px) - dx, cz = (int) Math.floor(pz) - dz;
             // el lado: la primera columna, a un lado del centro
