@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/rollo_cuerda"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/rollo_cuerda",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/rollo_cuerda",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/rollo_cuerda",
+      "y": 270
+    }
+  }
+}

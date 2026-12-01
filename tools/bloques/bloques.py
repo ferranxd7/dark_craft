@@ -37,6 +37,7 @@ import adornos as Ad  # noqa: E402
 import gotico as Go  # noqa: E402
 import acantilado as Ac  # noqa: E402
 import desierto as Ds  # noqa: E402
+import ciudad as Ci  # noqa: E402
 import math  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -1190,6 +1191,7 @@ _DOBLES = {}
 def adornos():
     if not _ADORNOS:
         _ADORNOS.update(Ad.modelos(_Ayudas))
+        _ADORNOS.update(Ci.modelos(_Ayudas))
         _DOBLES.update(Ad.dobles(_Ayudas))
     return _ADORNOS, _DOBLES
 
@@ -1455,7 +1457,7 @@ PIEDRAS_ESTATUA = {"estatua_caliza": ("caliza", None), "estatua_marmol": ("marmo
 ESTATUAS = {"estatua_caballero": "estatua_caliza", "estatua_orante": "estatua_marmol", "estatua_doliente": "estatua_basalto"}
 PIEDRAS_ARCO = ("sillar_gris", "sillar_palido", "sillar_oscuro", "sillar_rojo", "marmol_blanco", "marmol_negro",
                 "sillar_aureo", "sillar_serpentina", "sillar_carmesi", "sillar_obsidiana", "sillar_blanco", "carcava",
-                "carcava_lisa")
+                "carcava_lisa", "sillar_puerto")
 
 
 def sueltas_obras():
@@ -2528,6 +2530,53 @@ MATERIALES = [
          "STONE", 1953),
     ROCA("caliza_acantilado_gris", "Caliza gris del acantilado", "Weathered Cliff Limestone", Ac.t_caliza_acantilado_gris,
          "STONE", "STONE", 1954),
+    # ---- parte 10p (la Ciudad Portuaria: el puerto; respuestas 25, 29, 30, 31 y 32 del formulario de 50: "el puerto y el
+    # mercado", "los colores como la imagen: piedra clara y pizarra azul", el arbol aureo en azul, banderas que ondean, toldos,
+    # cuerdas, redes y cajas de pescado): la piedra clara de la ciudad, el adoquinado, la pizarra azul, el entramado de cal y
+    # roble y lo del muelle y del mercado (pintado con color continuo: `ciudad.py`)
+    M("sillar_puerto", "Sillar de la ciudad", "City Ashlar", Ci.t_sillar_puerto, formas="BELM", sonido="STONE", mapa="SAND",
+      semilla=1961),
+    M("sillar_puerto_musgoso", "Sillar de la ciudad musgoso", "Mossy City Ashlar", Ci.t_sillar_puerto_musgoso, formas="BELM",
+      sonido="STONE", mapa="SAND", semilla=1962),
+    M("losas_puerto", "Losas del muelle", "Quay Flagstones", Ci.t_losas_puerto, formas="BEL", sonido="STONE", mapa="STONE",
+      semilla=1963),
+    M("adoquin_puerto", "Adoquinado de la ciudad", "City Cobbles", Ci.t_adoquin_puerto, formas="BEL", sonido="STONE",
+      mapa="STONE", semilla=1964),
+    M("pizarra_azul", "Tejado de pizarra azul", "Blue Slate Roof", Ci.t_pizarra_azul, formas="BEL", sonido="DEEPSLATE_TILES",
+      mapa="COLOR_BLUE", semilla=1965),
+    M("enlucido_puerto", "Enlucido de cal", "Lime Plaster", Ci.t_enlucido_puerto, formas="BELM", sonido="STONE",
+      mapa="TERRACOTTA_WHITE", semilla=1966),
+    M("entramado_puerto", "Entramado de cal", "Lime Timber Frame", Ci.t_entramado_puerto("marco"), formas="B", sonido="WOOD",
+      mapa="TERRACOTTA_WHITE", semilla=1967, herramienta="axe"),
+    M("entramado_puerto_cruz", "Entramado de cal en aspa", "Crossed Lime Timber Frame", Ci.t_entramado_puerto("cruz"),
+      formas="B", sonido="WOOD", mapa="TERRACOTTA_WHITE", semilla=1968, herramienta="axe"),
+    M("entramado_puerto_diagonal", "Entramado de cal en diagonal", "Diagonal Lime Timber Frame",
+      Ci.t_entramado_puerto("diagonal"), formas="B", sonido="WOOD", mapa="TERRACOTTA_WHITE", semilla=1969, herramienta="axe"),
+    M("entramado_puerto_poste", "Entramado de cal con poste", "Posted Lime Timber Frame", Ci.t_entramado_puerto("poste"),
+      formas="B", sonido="WOOD", mapa="TERRACOTTA_WHITE", semilla=1970, herramienta="axe"),
+    M("entramado_puerto_travesano", "Entramado de cal con travesaño", "Railed Lime Timber Frame",
+      Ci.t_entramado_puerto("travesano"), formas="B", sonido="WOOD", mapa="TERRACOTTA_WHITE", semilla=1971, herramienta="axe"),
+    DECO("estandarte_puerto", "Estandarte de la Ciudad Portuaria", "Banner of the Port City", "d", 1972, mapa="COLOR_BLUE",
+         sonido="WOOL", herramienta="axe", dureza=1.0, diseno="puerto"),
+    ADORNO("toldo_rojo", "Toldo rojo", "Red Awning", 1973, mapa="COLOR_RED", sonido="WOOL", herramienta="axe", dureza=0.5),
+    ADORNO("toldo_azul", "Toldo azul", "Blue Awning", 1974, mapa="COLOR_BLUE", sonido="WOOL", herramienta="axe", dureza=0.5),
+    ADORNO("toldo_verde", "Toldo verde", "Green Awning", 1975, mapa="COLOR_GREEN", sonido="WOOL", herramienta="axe", dureza=0.5),
+    ADORNO("toldo_ocre", "Toldo ocre", "Ochre Awning", 1976, mapa="COLOR_ORANGE", sonido="WOOL", herramienta="axe", dureza=0.5),
+    ADORNO("toldo_pared_rojo", "Toldo de pared rojo", "Red Wall Awning", 1977, mapa="COLOR_RED", sonido="WOOL",
+           herramienta="axe", dureza=0.5),
+    ADORNO("toldo_pared_azul", "Toldo de pared azul", "Blue Wall Awning", 1978, mapa="COLOR_BLUE", sonido="WOOL",
+           herramienta="axe", dureza=0.5),
+    ADORNO("toldo_pared_verde", "Toldo de pared verde", "Green Wall Awning", 1979, mapa="COLOR_GREEN", sonido="WOOL",
+           herramienta="axe", dureza=0.5),
+    ADORNO("toldo_pared_ocre", "Toldo de pared ocre", "Ochre Wall Awning", 1980, mapa="COLOR_ORANGE", sonido="WOOL",
+           herramienta="axe", dureza=0.5),
+    ADORNO("noray", "Noray", "Mooring Bollard", 1991, mapa="COLOR_BLACK", sonido="METAL", herramienta="pickaxe", dureza=3.0),
+    ADORNO("rollo_cuerda", "Rollo de cuerda", "Coil of Rope", 1992, mapa="COLOR_BROWN", sonido="WOOL", herramienta="axe",
+           dureza=0.5),
+    ADORNO("red_colgada", "Red de pesca", "Fishing Net", 1993, mapa="COLOR_BROWN", sonido="WOOL", herramienta="axe",
+           dureza=0.5),
+    ADORNO("caja_pescado", "Caja de pescado", "Crate of Fish", 1994, mapa="WOOD", sonido="WOOD", herramienta="axe", dureza=1.0),
+    ADORNO("gallardete", "Gallardete", "Pennant", 1995, mapa="COLOR_BLUE", sonido="WOOD", herramienta="axe", dureza=1.0),
 ]
 # (la corteza de la palmera, pintada a mano: no la de las especies de la parte 8e)
 POR_ID_10I = {m["id"]: m for m in MATERIALES}
@@ -4220,9 +4269,12 @@ def main():
         img.save(os.path.join(tdir, nombre + ".png"))
         if nombre in ANIM:
             j(os.path.join(tdir, nombre + ".png.mcmeta"), {"animation": {"frametime": ANIM[nombre]}})
+    ciudad, ciudad_anim = Ci.sueltas()
+    ANIM.update(ciudad_anim)
     for nombre, img in (list(sueltas().items()) + list(sueltas_muebles().items()) + list(sueltas_decoracion().items())
-                        + list(sueltas_vivos().items()) + list(sueltas_obras().items()) + list(sueltas_adornos().items())):
-        guardar(nombre, img)
+                        + list(sueltas_vivos().items()) + list(sueltas_obras().items()) + list(sueltas_adornos().items())
+                        + list(ciudad.items())):
+        guardar(nombre, img if hasattr(img, "save") else _img(img))
     particulas_json()
     agua()
     for m in MATERIALES:

@@ -1,0 +1,73 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "lona": "darkcraft:block/lona_rojo",
+    "borde": "darkcraft:block/lona_rojo_borde",
+    "particle": "darkcraft:block/lona_rojo"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        13.6,
+        0
+      ],
+      "to": [
+        16,
+        14.2,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#lona"
+        },
+        "down": {
+          "texture": "#lona"
+        },
+        "east": {
+          "texture": "#lona"
+        },
+        "west": {
+          "texture": "#lona"
+        },
+        "south": {
+          "texture": "#lona"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        8.7,
+        -0.05
+      ],
+      "to": [
+        16,
+        14.2,
+        -0.05
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            5.5
+          ],
+          "texture": "#borde"
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            0,
+            5.5
+          ],
+          "texture": "#borde"
+        }
+      }
+    }
+  ]
+}

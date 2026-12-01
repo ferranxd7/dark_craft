@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/adoquin_puerto"
+      },
+      {
+        "model": "darkcraft:block/adoquin_puerto_2"
+      },
+      {
+        "model": "darkcraft:block/adoquin_puerto_3"
+      }
+    ]
+  }
+}

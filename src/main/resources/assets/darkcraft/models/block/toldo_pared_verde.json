@@ -1,0 +1,144 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "lona": "darkcraft:block/lona_verde",
+    "borde": "darkcraft:block/lona_verde_borde",
+    "hierro": "darkcraft:block/hierro_forjado",
+    "particle": "darkcraft:block/lona_verde"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        15.2,
+        0
+      ],
+      "to": [
+        16,
+        15.8,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#lona"
+        },
+        "down": {
+          "texture": "#lona"
+        },
+        "east": {
+          "texture": "#lona"
+        },
+        "west": {
+          "texture": "#lona"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          15.5,
+          16
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        0,
+        4.2,
+        1.2
+      ],
+      "to": [
+        16,
+        9.4,
+        1.2
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            5.2
+          ],
+          "texture": "#borde"
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            0,
+            5.2
+          ],
+          "texture": "#borde"
+        }
+      }
+    },
+    {
+      "from": [
+        0.4,
+        9.0,
+        1.4
+      ],
+      "to": [
+        1.0,
+        9.6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hierro"
+        },
+        "south": {
+          "texture": "#hierro"
+        },
+        "east": {
+          "texture": "#hierro"
+        },
+        "west": {
+          "texture": "#hierro"
+        },
+        "up": {
+          "texture": "#hierro"
+        },
+        "down": {
+          "texture": "#hierro"
+        }
+      }
+    },
+    {
+      "from": [
+        15.0,
+        9.0,
+        1.4
+      ],
+      "to": [
+        15.6,
+        9.6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hierro"
+        },
+        "south": {
+          "texture": "#hierro"
+        },
+        "east": {
+          "texture": "#hierro"
+        },
+        "west": {
+          "texture": "#hierro"
+        },
+        "up": {
+          "texture": "#hierro"
+        },
+        "down": {
+          "texture": "#hierro"
+        }
+      }
+    }
+  ]
+}

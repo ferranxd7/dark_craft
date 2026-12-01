@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/sillar_puerto_cornisa"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/sillar_puerto_cornisa",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/sillar_puerto_cornisa",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/sillar_puerto_cornisa",
+      "y": 270
+    }
+  }
+}

@@ -241,6 +241,24 @@
     "darkcraft:corteza_palmera_escalera",
     "darkcraft:corteza_palmera_losa",
     "darkcraft:corteza_palmera_muro",
-    "darkcraft:tronco_palmera"
+    "darkcraft:tronco_palmera",
+    "darkcraft:entramado_puerto",
+    "darkcraft:entramado_puerto_cruz",
+    "darkcraft:entramado_puerto_diagonal",
+    "darkcraft:entramado_puerto_poste",
+    "darkcraft:entramado_puerto_travesano",
+    "darkcraft:estandarte_puerto",
+    "darkcraft:toldo_rojo",
+    "darkcraft:toldo_azul",
+    "darkcraft:toldo_verde",
+    "darkcraft:toldo_ocre",
+    "darkcraft:toldo_pared_rojo",
+    "darkcraft:toldo_pared_azul",
+    "darkcraft:toldo_pared_verde",
+    "darkcraft:toldo_pared_ocre",
+    "darkcraft:rollo_cuerda",
+    "darkcraft:red_colgada",
+    "darkcraft:caja_pescado",
+    "darkcraft:gallardete"
   ]
 }

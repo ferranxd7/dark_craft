@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/enlucido_puerto"
+      },
+      {
+        "model": "darkcraft:block/enlucido_puerto_2"
+      },
+      {
+        "model": "darkcraft:block/enlucido_puerto_3"
+      }
+    ]
+  }
+}

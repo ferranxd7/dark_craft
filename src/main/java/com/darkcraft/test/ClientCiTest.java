@@ -995,6 +995,12 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_astillero", 10850, ti + 2.6, -4780, 10650, 140, -4930, 6000));
         l.add(new VistaS("puerto_horizonte", 11158, ti + 3.5, -3760, 12500, mar + 6, -3760, 6000));
         l.add(new VistaS("puerto_muelle_noche", 11150, ti + 2.6, -3700, 11085, 128, -3925, 18000));
+        // (parte 10p) el puerto: el faro en la punta del rompeolas (de dia y de noche), desde un pantalan hacia el muelle y los
+        // puestos del pescado
+        l.add(new VistaS("puerto_faro", 11262, ti + 3.5, -4236, 11316, 92, -4262, 6000));
+        l.add(new VistaS("puerto_faro_noche", 11262, ti + 3.5, -4236, 11316, 92, -4262, 18000));
+        l.add(new VistaS("puerto_pantalan", 11196, ti + 2.6, -3771, 11140, 76, -3762, 6000));
+        l.add(new VistaS("puerto_puestos", 11162, ti + 2.6, -3792, 11150, 69, -3777, 6000));
         return l.toArray(new VistaS[0]);
     }
 

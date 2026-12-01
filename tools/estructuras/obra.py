@@ -128,6 +128,67 @@ class Obra:
             f.write(datos)
         return ruta, len(datos), len(nueva)
 
+    def unir(self):
+        """Une los muros, las vallas, los paneles de vidrio y las rejas con lo de al lado, como los deja el juego al ponerlos
+        (el generador los pone tal cual: un muro sin sus lados es un poste suelto): los muros con muros, paneles, rejas y lo
+        que es un cubo entero (bajos; sin el poste de en medio si siguen recto y no tienen nada encima), las vallas solo con
+        vallas, y los paneles y las rejas con paneles, rejas, muros y cubos enteros. Lo de fuera de la caja
+        y lo "#nada" (el terreno) no une."""
+        import sys
+        sys.path.insert(0, os.path.join(RAIZ, "tools", "bloques"))
+        import ver_modelo as V
+        llenos = self._llenos(V)
+        tipo = np.zeros(len(self.paleta), np.int8)       # 1 muro, 2 valla, 3 panel o reja
+        for i, s in enumerate(self.paleta):
+            b, _ = leer_texto(s)
+            nombre = b.split(":")[-1]
+            if nombre.endswith("_muro"):
+                tipo[i] = 1
+            elif nombre.endswith("_valla"):
+                tipo[i] = 2
+            elif nombre.endswith("_panel") or nombre.startswith("barrotes") or nombre == "reja_forjada":
+                tipo[i] = 3
+        con = np.nonzero(tipo)[0]
+        if len(con) == 0:
+            return 0
+        xs, ys, zs = np.nonzero(np.isin(self.v, con))
+        cambios = 0
+        poner = []
+        for i, j, k in zip(xs, ys, zs):
+            idx = int(self.v[i, j, k])
+            b, props = leer_texto(self.paleta[idx])
+            tp = tipo[idx]
+            une = {}
+            for lado, (di, dk) in (("north", (0, -1)), ("south", (0, 1)), ("east", (1, 0)), ("west", (-1, 0))):
+                ii, kk = i + di, k + dk
+                n = int(self.v[ii, j, kk]) if 0 <= ii < self.sx and 0 <= kk < self.sz else 0
+                tn = tipo[n]
+                if tp == 1:
+                    une[lado] = bool(llenos[n]) or tn in (1, 3)
+                elif tp == 2:
+                    une[lado] = tn == 2      # (las vallas, solo con vallas: los postes de un puesto no se agarran a las cajas)
+                else:
+                    une[lado] = bool(llenos[n]) or tn in (1, 3)
+            nuevo = {k_: v_ for k_, v_ in props.items() if k_ == "waterlogged"}
+            if tp == 1:
+                for lado, u in une.items():
+                    nuevo[lado] = "low" if u else "none"
+                recto = (une["north"] and une["south"] and not une["east"] and not une["west"]) or \
+                        (une["east"] and une["west"] and not une["north"] and not une["south"])
+                arriba = int(self.v[i, j + 1, k]) if j + 1 < self.sy else 0
+                nuevo["up"] = "false" if recto and not (llenos[arriba] or tipo[arriba]) else "true"
+            else:
+                for lado, u in une.items():
+                    nuevo[lado] = "true" if u else "false"
+            poner.append((i, j, k, b, nuevo, idx))
+        # (despues: los vecinos se miran con la paleta de antes)
+        for (i, j, k, b, nuevo, idx) in poner:
+            s = self.estado(b, **nuevo)
+            if s != idx:
+                self.v[i, j, k] = s
+                cambios += 1
+        return cambios
+
     def cuantos(self):
         return int(np.count_nonzero(self.v > 1))
 

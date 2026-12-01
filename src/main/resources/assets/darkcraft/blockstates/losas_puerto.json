@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/losas_puerto"
+      },
+      {
+        "model": "darkcraft:block/losas_puerto_2"
+      },
+      {
+        "model": "darkcraft:block/losas_puerto_3"
+      }
+    ]
+  }
+}

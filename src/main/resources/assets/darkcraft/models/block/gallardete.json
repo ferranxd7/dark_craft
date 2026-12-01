@@ -1,0 +1,133 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "asta": "darkcraft:block/madera_negra",
+    "oro": "darkcraft:block/oro_liso",
+    "g": "darkcraft:block/gallardete_puerto",
+    "particle": "darkcraft:block/gallardete_puerto"
+  },
+  "elements": [
+    {
+      "from": [
+        7.4,
+        0,
+        7.4
+      ],
+      "to": [
+        8.6,
+        16,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#asta"
+        },
+        "south": {
+          "texture": "#asta"
+        },
+        "east": {
+          "texture": "#asta"
+        },
+        "west": {
+          "texture": "#asta"
+        },
+        "up": {
+          "texture": "#asta"
+        },
+        "down": {
+          "texture": "#asta"
+        }
+      }
+    },
+    {
+      "from": [
+        7.1,
+        15.6,
+        7.1
+      ],
+      "to": [
+        8.9,
+        16.6,
+        8.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#oro",
+          "uv": [
+            7.1,
+            15.0,
+            8.9,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#oro",
+          "uv": [
+            7.1,
+            15.0,
+            8.9,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#oro",
+          "uv": [
+            7.1,
+            15.0,
+            8.9,
+            16.0
+          ]
+        },
+        "west": {
+          "texture": "#oro",
+          "uv": [
+            7.1,
+            15.0,
+            8.9,
+            16.0
+          ]
+        },
+        "up": {
+          "texture": "#oro"
+        },
+        "down": {
+          "texture": "#oro"
+        }
+      }
+    },
+    {
+      "from": [
+        8.6,
+        9.5,
+        8
+      ],
+      "to": [
+        32,
+        15.5,
+        8
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            5,
+            0,
+            11
+          ],
+          "texture": "#g"
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ],
+          "texture": "#g"
+        }
+      }
+    }
+  ]
+}

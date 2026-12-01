@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/entramado_puerto_diagonal"
+      },
+      {
+        "model": "darkcraft:block/entramado_puerto_diagonal_2"
+      },
+      {
+        "model": "darkcraft:block/entramado_puerto_diagonal_3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/toldo_pared_verde"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/toldo_pared_verde",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/toldo_pared_verde",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/toldo_pared_verde",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "darkcraft:block/pizarra_azul",
+    "top": "darkcraft:block/pizarra_azul",
+    "side": "darkcraft:block/pizarra_azul"
+  }
+}

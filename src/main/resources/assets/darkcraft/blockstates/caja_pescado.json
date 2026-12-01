@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/caja_pescado"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/caja_pescado",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/caja_pescado",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/caja_pescado",
+      "y": 270
+    }
+  }
+}

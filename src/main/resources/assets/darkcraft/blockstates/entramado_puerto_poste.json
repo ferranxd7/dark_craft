@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/entramado_puerto_poste"
+      },
+      {
+        "model": "darkcraft:block/entramado_puerto_poste_2"
+      },
+      {
+        "model": "darkcraft:block/entramado_puerto_poste_3"
+      }
+    ]
+  }
+}

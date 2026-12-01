@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/enlucido_puerto_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/enlucido_puerto_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/enlucido_puerto"
+      },
+      {
+        "model": "darkcraft:block/enlucido_puerto_2"
+      },
+      {
+        "model": "darkcraft:block/enlucido_puerto_3"
+      }
+    ]
+  }
+}

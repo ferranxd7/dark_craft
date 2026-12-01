@@ -1,0 +1,87 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "arriba": "darkcraft:block/cuerda_rollo",
+    "lado": "darkcraft:block/cuerda_trenzada",
+    "particle": "darkcraft:block/cuerda_trenzada"
+  },
+  "elements": [
+    {
+      "from": [
+        3.2,
+        0,
+        1.5
+      ],
+      "to": [
+        12.8,
+        2.8,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lado"
+        },
+        "south": {
+          "texture": "#lado"
+        },
+        "east": {
+          "texture": "#lado"
+        },
+        "west": {
+          "texture": "#lado"
+        },
+        "down": {
+          "texture": "#lado"
+        },
+        "up": {
+          "texture": "#arriba",
+          "uv": [
+            3.2,
+            1.5,
+            12.8,
+            14.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        0,
+        3.2
+      ],
+      "to": [
+        14.5,
+        2.8,
+        12.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lado"
+        },
+        "south": {
+          "texture": "#lado"
+        },
+        "east": {
+          "texture": "#lado"
+        },
+        "west": {
+          "texture": "#lado"
+        },
+        "down": {
+          "texture": "#lado"
+        },
+        "up": {
+          "texture": "#arriba",
+          "uv": [
+            1.5,
+            3.2,
+            14.5,
+            12.8
+          ]
+        }
+      }
+    }
+  ]
+}

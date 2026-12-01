@@ -37,7 +37,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **466 materiales, 934 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos y la caliza de los acantilados de la Ciudad Portuaria), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **491 materiales, 976 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria y los bloques de la ciudad de la parte 10p), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -1009,6 +1009,37 @@ misma version con todo" (con lo de la build 53).
   Capturas `cliente_prision<NN>_ruina_*`. Para verlas en un mundo ya hecho hay que crear uno nuevo (las obras se ponen al
   generar los chunks).
 - **Las piezas**: ~2.400 en la familia (la catedral ~1.740, el puente ~550, las ruinas ~100); cada una ~80 caras en el juego.
+- **La Ciudad Portuaria: los bloques de la ciudad y el puerto (parte 10p, 1-12-2026; respuestas 25, 26, 29-32 y 45 del formulario
+  de 50)**. **Los bloques** (`tools/bloques/ciudad.py`, con color continuo como `gotico.py`): el sillar claro de la ciudad
+  (`sillar_puerto`, con arco y cornisa: `PIEDRAS_ARCO`) y el musgoso, las losas del muelle, el adoquinado (`adoquin`: adoquines
+  de granito abombados con la luz de arriba a la izquierda, motas de mica y feldespato y juntas de arena con briznas), el tejado
+  de pizarra azul (`pizarra_azul`: hiladas de piezas que tapan la de debajo, el canto con luz, su sombra, cada pieza con su tono,
+  alguna esquina rota y liquen), el enlucido de cal y cinco entramados de cal y roble oscuro (`entramado`: vigas de 12 en cada
+  borde —con el bloque de al lado, de 24— hundidas en la cal, con su veta, su bisel, su sombra y las clavijas; marco, cruz,
+  diagonal, poste y travesano); el estandarte de la ciudad (forma `d`, `diseno="puerto"`: azul con la cenefa de oro y el arbol
+  aureo, **ondea**: 16 fotogramas en los que los pliegues corren y la cola se mece, `estandarte()`) y lo del puerto (forma `%`,
+  `ciudad.modelos()`, que `bloques.adornos()` junta con los de `adornos.py`; sus texturas, `ciudad.sueltas()`, con las animadas
+  en `ANIM`): toldos de puesto (rojo, azul, verde y ocre: la lona a rayas abajo del todo del bloque —asi descansa en lo alto de
+  los postes de debajo— y el faldon de ondas, que cuelga por debajo) y de pared (la lona inclinada 22,5 desde la pared, el
+  faldon y dos varillas), el noray (con una vuelta de cuerda), el rollo de cuerda, la red colgada, la caja de pescado y el
+  gallardete (una banda que **ondea**, 16 fotogramas, hasta bloque y medio del asta). **La obra** (`tools/estructuras/puerto.py`,
+  `puerto_muelles`, que pone el generador: `ObrasDatos.NOMBRES`): encima del terreno del puerto, que lee de
+  `puerto_terreno.npz` (de `ProbarTerreno puerto salida.bin.gz x0 x1 z0 z1` y `Terreno(...).guardar()`: **si cambia el terreno
+  del puerto, sacarlo otra vez y volver a hacer la obra**): el muelle (el paramento de sillar desde el fondo de la darsena,
+  musgoso hasta el agua; la albardilla de losas y el paseo de adoquines hasta 15 del frente; norays cada 9 y escaleras de
+  hierro al agua cada 60, anegadas por debajo del agua), las orillas del canal del Rio de Hiel de piedra y dos puentes (pilas
+  cada 6, el tablero a la altura de la tira, la cornisa y el pretil), ocho pantalanes de madera gris (5 de ancho, de 34 a 46 de
+  largo, el tablero de bloques a la altura del muelle sobre pilotes de viga cada 4 con sus traviesas, norays, cajas, rollos de
+  cuerda y una farola en la punta), puestos del pescado a los dos lados de la raiz de cada pantalan (mostrador, postes en las
+  esquinas y toldo de 5 x 2), el rompeolas desde la punta del cabo (macizo, con pretil por el mar abierto, escollera de pedregal
+  y norays) con el faro en la punta (una torre redonda que se estrecha al subir, impostas, la galeria sobre canecillos con su
+  pretil, la linterna de 5 x 5 de vidrio con el fuego dorado —`brasero_sagrado`— y el tejado conico de pizarra azul con su
+  gallardete) y farolas por el paseo cada 16. `Obra.unir()` (en `obra.py`) une los muros, las vallas (solo con vallas), los
+  paneles de vidrio y las rejas con lo de al lado, como el juego al ponerlos (el generador los pone tal cual). El mercado grande
+  y las casas iran con la ciudad baja. Pruebas: servidor, `Puerto 10p: ...` (la obra en el mundo igual que en su fichero en 160
+  columnas al azar, bloque a bloque; el fuego del faro; lo que pone; sin bloques de Minecraft); cliente, `cliente_sitio<NN>_
+  puerto_faro`, `_faro_noche`, `_pantalan` y `_puestos` (`-f plan=sitios:puerto`). Verlo sin el juego: el terreno con
+  `ProbarTerreno volumen` y la obra encima, con `tools/estructuras/vista.py`.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

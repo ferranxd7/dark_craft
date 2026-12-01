@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/entramado_puerto_travesano"
+      },
+      {
+        "model": "darkcraft:block/entramado_puerto_travesano_2"
+      },
+      {
+        "model": "darkcraft:block/entramado_puerto_travesano_3"
+      }
+    ]
+  }
+}

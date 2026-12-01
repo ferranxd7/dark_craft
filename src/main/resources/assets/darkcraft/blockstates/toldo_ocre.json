@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/toldo_ocre"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/toldo_ocre",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/toldo_ocre",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/toldo_ocre",
+      "y": 270
+    }
+  }
+}

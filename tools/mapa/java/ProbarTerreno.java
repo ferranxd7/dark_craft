@@ -31,6 +31,10 @@ import java.util.Locale;
  *                                                                            lo que tarda un chunk
  *   java -cp /tmp/pt ProbarTerreno lejos salida.bin x z detalle secciones    la lejania de DH (Lejanos): alturas y colores
  *                                                                            de lo de arriba de cada columna (vista_juego.py)
+ *   java -cp /tmp/pt ProbarTerreno puerto salida.bin.gz x0 x1 z0 z1          el terreno de la Ciudad Portuaria para sus obras
+ *                                                                            (parte 10p): por columna, la cima, el agua, lo que
+ *                                                                            es, la grada, las banderas, d y zf (lo lee
+ *                                                                            tools/estructuras/puerto.py)
  * </pre>
  */
 public final class ProbarTerreno {
@@ -73,9 +77,40 @@ public final class ProbarTerreno {
             }
             case "volumen" -> volumen(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]),
                     Integer.parseInt(a[5]), Integer.parseInt(a[6]), Integer.parseInt(a[7]));
+            case "puerto" -> puerto(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]),
+                    Integer.parseInt(a[5]));
             default -> System.out.println("?");
         }
         System.out.println(a[0] + ": " + (System.currentTimeMillis() - t0) + " ms");
+    }
+
+    /**
+     * El terreno de la Ciudad Portuaria para sus obras (parte 10p; lo lee {@code tools/estructuras/puerto.py}): con gzip, x0,
+     * z0, ancho y largo (int) y por cada columna (z por fuera, x por dentro) la cima y el agua (short), lo que es y la grada
+     * (byte), las banderas (byte: 1 cauce, 2 cae, 4 poza, 8 fuente, 16 repisa, 32 orilla) y d y zf (float; -9999 si nada).
+     */
+    static void puerto(String salida, int x0, int x1, int z0, int z1) throws Exception {
+        try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new java.util.zip.GZIPOutputStream(
+                new FileOutputStream(salida)), 1 << 16))) {
+            o.writeInt(x0);
+            o.writeInt(z0);
+            o.writeInt(x1 - x0);
+            o.writeInt(z1 - z0);
+            for (int z = z0; z < z1; z++)
+                for (int x = x0; x < x1; x++) {
+                    Terreno.Columna c = T.columna(x, z);
+                    int fl = (c.cauce ? 1 : 0) | (c.cae != com.darkcraft.mapa.Simas.SIN ? 2 : 0) | (c.poza ? 4 : 0)
+                            | (c.fuente != com.darkcraft.mapa.Simas.SIN ? 8 : 0)
+                            | (c.repisa ? 16 : 0) | (c.orilla ? 32 : 0);
+                    o.writeShort(c.yTop);
+                    o.writeShort(c.agua);
+                    o.writeByte(c.puerto);
+                    o.writeByte(c.grada);
+                    o.writeByte(fl);
+                    o.writeFloat((float) (Double.isNaN(c.puertoD) ? -9999 : c.puertoD));
+                    o.writeFloat((float) (Double.isNaN(c.puertoZf) ? -9999 : c.puertoZf));
+                }
+        }
     }
 
     /** Alturas (float) y colores (int RGB) de un trozo para dibujarlo en perspectiva: int n, x0, z0, paso y n*n pares. */

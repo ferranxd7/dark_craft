@@ -125,6 +125,12 @@
     "darkcraft:caliza_acantilado_escalera",
     "darkcraft:caliza_acantilado_veta_escalera",
     "darkcraft:caliza_acantilado_verde_escalera",
-    "darkcraft:caliza_acantilado_gris_escalera"
+    "darkcraft:caliza_acantilado_gris_escalera",
+    "darkcraft:sillar_puerto_escalera",
+    "darkcraft:sillar_puerto_musgoso_escalera",
+    "darkcraft:losas_puerto_escalera",
+    "darkcraft:adoquin_puerto_escalera",
+    "darkcraft:pizarra_azul_escalera",
+    "darkcraft:enlucido_puerto_escalera"
   ]
 }

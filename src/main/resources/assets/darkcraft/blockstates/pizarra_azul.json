@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/pizarra_azul"
+      },
+      {
+        "model": "darkcraft:block/pizarra_azul_2"
+      },
+      {
+        "model": "darkcraft:block/pizarra_azul_3"
+      }
+    ]
+  }
+}

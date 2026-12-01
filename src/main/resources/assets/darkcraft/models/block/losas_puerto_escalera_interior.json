@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "darkcraft:block/losas_puerto",
+    "top": "darkcraft:block/losas_puerto",
+    "side": "darkcraft:block/losas_puerto"
+  }
+}
