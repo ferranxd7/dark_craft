@@ -539,8 +539,8 @@ public final class Terreno {
                         + 0.25 * suave(0.78, 1.0, qs);
                 if (isla > 0.3) h = nivelSangre + 1.1 + 1.2 * suave(0.3, 0.6, isla);
                 else {
-                    h = nivelSangre + 0.5 - (1 + 2 * Math.pow(1 - qs, 0.6)) * suave(0.3, 0.12, isla)
-                            - 0.6 * rSangre.en(x / 9.0, z / 9.0);
+                    h = nivelSangre + 0.5 - (1 + 1.4 * Math.pow(1 - qs, 0.8)) * suave(0.3, 0.12, isla)
+                            - 0.5 * rSangre.en(x / 9.0, z / 9.0);
                     if (h < nivelSangre + 0.5) c.sangre = true;
                 }
             }
@@ -1067,7 +1067,7 @@ public final class Terreno {
             else if (c.cauce) arriba = par > 0.3 ? p[5] : (r == iCienaga ? LODO : GRAVA);
             else arriba = prof < 3 ? (par > 0 ? p[5] : p[6]) : p[6];
             if (r == iCienaga && !mar) arriba = par > 0.2 ? BARRO : LODO;
-            if (c.sangre) arriba = par > 0.25 ? BARRO : (par > -0.25 ? LODO : TIERRA_ROJA);
+            if (c.sangre) arriba = par > 0.3 ? LODO : (par > -0.2 ? TIERRA_ROJA : BARRO);
             suelo = arriba == GRAVA || arriba == ARENA_GRIS ? arriba : (arriba == LODO ? BARRO : arriba);
             hondo = 3 + (int) (2 * azar(c.x, 3, c.z, 2));
             if (frio && c.agua > MAR + 40 || Mapa.lago(c.banderas) > 0
@@ -1233,7 +1233,8 @@ public final class Terreno {
         if (!bajoAgua && c.sangreQ < 1.3) {
             double borde = c.sangreQ + 0.06 * par;
             if (borde < 1.1) {
-                arriba = c.sangreQ < 0.97 && par2 > 0.45 ? HIERBA_ROJA : (par2 > 0.2 ? BARRO : LODO);
+                // (sin tanto lodo: con la luz roja del Paramo se veia negro)
+                arriba = c.sangreQ < 0.97 && par2 > 0.4 ? HIERBA_ROJA : (par2 > 0.15 ? TIERRA_ROJA : (par > 0.35 ? LODO : BARRO));
                 suelo = BARRO;
                 hondo = 3;
                 c.orilla = arriba != HIERBA_ROJA;

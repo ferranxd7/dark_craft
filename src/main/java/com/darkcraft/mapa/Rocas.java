@@ -118,13 +118,21 @@ public final class Rocas {
                     double dd = Math.hypot(p[0] - q.cx(), p[1] - q.cz());
                     if (dd < q.rx() + rr * 0.6) y = Math.max(y, q.cy() + q.ry() * Math.sqrt(Math.max(0, 1 - (dd / (q.rx() + rr)) * (dd / (q.rx() + rr)))) + ry * 0.45);
                 }
-                l.add(piedra(r, p[0], y, p[1], rr, ry, rr * (0.8 + 0.25 * r.nextDouble()), r.nextDouble() * 0.35, ranura, 0.16));
+                l.add(piedra(r, p[0], y, p[1], rr, ry, rr * (0.8 + 0.25 * r.nextDouble()), r.nextDouble() * 0.35, ranura, 0.22));
             }
         } else if (u < 0.48) {
             // una pena: una piedra grande medio enterrada (algo inclinada) y unas pocas pequenas al pie
             clase = "pena";
-            double rx = 3.6 + 3.0 * r.nextDouble(), ry = rx * (0.62 + 0.25 * r.nextDouble()), rz = rx * (0.75 + 0.25 * r.nextDouble());
-            l.add(piedra(r, cx, s0 + 1 + ry * (0.05 + 0.2 * r.nextDouble()), cz, rx, ry, rz, r.nextDouble() * 0.28, ranura, 0.2));
+            // (con uno o dos bultos que la deforman: sola, parecia una bola)
+            double rx = 3.6 + 3.0 * r.nextDouble(), ry = rx * (0.5 + 0.22 * r.nextDouble()), rz = rx * (0.7 + 0.25 * r.nextDouble());
+            double py = s0 + 1 + ry * 0.15 * r.nextDouble();
+            l.add(piedra(r, cx, py, cz, rx, ry, rz, r.nextDouble() * 0.35, ranura, 0.3));
+            int bultos = 1 + r.nextInt(2);
+            for (int i = 0; i < bultos; i++) {
+                double a = r.nextDouble() * Math.PI * 2, rr = rx * (0.42 + 0.2 * r.nextDouble());
+                double bx = cx + Math.cos(a) * rx * 0.6, bz = cz + Math.sin(a) * rx * 0.6;
+                l.add(piedra(r, bx, py + ry * (0.05 + 0.35 * r.nextDouble()), bz, rr, rr * 0.7, rr * 0.9, r.nextDouble() * 0.5, ranura, 0.28));
+            }
             int n = 1 + r.nextInt(3);
             for (int i = 0; i < n; i++) {
                 double a = r.nextDouble() * Math.PI * 2, d = rx + 0.5 + r.nextDouble() * 2;
@@ -205,8 +213,11 @@ public final class Rocas {
             double ly = dy * p.cosT() - lz * p.sinT(), lz2 = dy * p.sinT() + lz * p.cosT();
             double q = Math.sqrt((lx / p.rx()) * (lx / p.rx()) + (ly / p.ry()) * (ly / p.ry()) + (lz2 / p.rz()) * (lz2 / p.rz()));
             // lo aspero: tres ruidos de planos cruzados (bultos de 2 a 4 bloques), mas fuerte en las piedras grandes
-            double v = q - 1 + p.aspero() * (0.6 * rAspero.en(x / 3.1 + y / 7.0, z / 3.1) + 0.5 * rAspero.en(y / 2.9, x / 3.3 - z / 9.0)
-                    + 0.4 * rAspero2.en(z / 2.3 + 40, y / 2.6 - x / 8.0)) / Math.min(1.6, Math.max(0.6, p.r() / 2.5));
+            double n = 0.6 * rAspero.en(x / 3.1 + y / 7.0, z / 3.1) + 0.5 * rAspero.en(y / 2.9, x / 3.3 - z / 9.0)
+                    + 0.4 * rAspero2.en(z / 2.3 + 40, y / 2.6 - x / 8.0);
+            // las grandes, ademas, bultos anchos (si no, parecian bolas)
+            if (p.r() > 3) n += 0.8 * rAspero2.en(x / 7.3 + y / 13.0, z / 7.3 - y / 17.0);
+            double v = q - 1 + p.aspero() * n / Math.min(1.6, Math.max(0.6, p.r() / 2.5));
             if (v < mejor) {
                 mejor = v;
                 if (ranura != null) ranura[0] = p.ranura();

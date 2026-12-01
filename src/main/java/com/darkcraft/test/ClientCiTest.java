@@ -883,7 +883,7 @@ public final class ClientCiTest {
             }
         }
         l.add(new VistaS("paramo_sangre", ox2, suelo(ox2, oz2, 2.5), oz2, sx, T.nivelSangre() + 3, sz, 6000));
-        l.add(new VistaS("paramo_sangre_alto", sx - 260, T.nivelSangre() + 110, sz + 200, sx, T.nivelSangre(), sz, 6000));
+        l.add(new VistaS("paramo_sangre_alto", sx - 170, T.nivelSangre() + 60, sz + 90, sx + 120, T.nivelSangre(), sz - 60, 6000));
         l.add(new VistaS("paramo_sangre_tarde", ox2, suelo(ox2, oz2, 2.5), oz2, sx, T.nivelSangre() + 3, sz, 11800));
         // (parte 10k) las piedras (una aguja y una pena) y los arboles (uno retorcido con hojas y uno muerto)
         com.darkcraft.mapa.Rocas R = com.darkcraft.mapa.Rocas.get();
