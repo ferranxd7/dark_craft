@@ -95,6 +95,13 @@ public final class CiTest {
             }
             soltar(lvl, "puerto 10s");
             try {
+                puerto10t(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10t: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10t", t);
+            }
+            soltar(lvl, "puerto 10t");
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -972,6 +979,65 @@ public final class CiTest {
         }
         if (mc > 0) mal++;
         sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        log.println(sb);
+    }
+
+    /**
+     * La catedral (parte 10t): la obra en el mundo igual que en su fichero (en 6 chunks), lo que hay en ella (las tallas, las
+     * puertas, los bancos, las aranas, el altar y las vidrieras de bloque entero), el suelo de la nave en su sitio y que no haya
+     * bloques de Minecraft en el chunk de la fachada y en el del crucero.
+     */
+    private static void puerto10t(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.ObrasDatos.Obra o = null;
+        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+            if (ob.nombre.equals("puerto_catedral")) o = ob;
+        if (o == null) {
+            log.println("Puerto 10t: no esta la obra puerto_catedral; mal 1");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Puerto 10t:");
+        int mal = 0;
+        int[] cmp = obraEnMundo(lvl, o, 6, 14, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        String[] claves = {"talla_puerto", "madera_negra_puerta", "banco_roble", "arana_oro", "altar_oro", "trono_oro",
+                "vidriera_", "pizarra_azul", "suelo_ajedrez", "estandarte_puerto"};
+        int[] t = new int[2 * 4096];
+        for (int x = o.x0; x < o.x0 + o.sx; x++)
+            for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                int n = o.tramos(x, z, t);
+                for (int k = 0; k < n; k++) {
+                    String e = o.paleta[t[2 * k + 1]];
+                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
+                    for (String c : claves) {
+                        boolean es = c.endsWith("_") ? id.startsWith("darkcraft:" + c) : id.equals("darkcraft:" + c);
+                        if (es) cuenta.merge(c, t[2 * k], Integer::sum);
+                    }
+                }
+            }
+        if (cuenta.getOrDefault("talla_puerto", 0) < 30000 || cuenta.getOrDefault("banco_roble", 0) < 100
+                || cuenta.getOrDefault("altar_oro", 0) < 1) mal++;
+        sb.append(" en la obra ").append(cuenta).append(";");
+        // el suelo de la nave (en medio, a la altura del enlosado)
+        net.minecraft.world.level.block.state.BlockState suelo = lvl.getBlockState(new net.minecraft.core.BlockPos(10750, 251, -3641));
+        String sId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(suelo.getBlock()).toString();
+        if (!sId.equals("darkcraft:suelo_ajedrez")) mal++;
+        sb.append(" el suelo de la nave: ").append(sId).append(";");
+        int mc = 0, tallas = 0;
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int[] ch : new int[][]{{10782 >> 4, -3640 >> 4}, {10721 >> 4, -3640 >> 4}}) {
+            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++)
+                    for (int yy = 240; yy < 380; yy++) {
+                        net.minecraft.world.level.block.state.BlockState st = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
+                        net.minecraft.resources.ResourceLocation k = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
+                        if (k.getNamespace().equals("minecraft") && !st.isAir() && !st.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                        if (k.getPath().equals("talla_puerto")) tallas++;
+                    }
+        }
+        if (mc > 0 || tallas < 500) mal++;
+        sb.append(" en dos chunks: tallas ").append(tallas).append(", bloques de Minecraft ").append(mc).append("; mal ").append(mal);
         log.println(sb);
     }
 

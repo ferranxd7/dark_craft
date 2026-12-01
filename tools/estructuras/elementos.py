@@ -14,6 +14,9 @@ import talla as T
 from talla import R, Lienzo, alto_arco, arco_apuntado, circulo, lobulado, plano, sdf
 
 LISA, SILLAR, MUSGO, PIZARRA, HIERRO, SUCIA, ESTATUA, BRONCE, CHORRO = 1, 2, 3, 4, 5, 6, 7, 8, 9
+# (en la familia de la catedral de la Ciudad Portuaria, `talla_puerto`, la ranura 6 es el oro y de la 10 a la 14 las vidrieras)
+ORO = 6
+VID_AZUL, VID_ROJA, VID_AMBAR, VID_VIOLETA, VID_VERDE = 10, 11, 12, 13, 14
 G = T.GUARDA
 
 
@@ -46,6 +49,43 @@ def musgo_encima(L, prob=0.55, semilla=1, material=MUSGO, de=(LISA, SILLAR)):
     return L
 
 
+# ------------------------------------------------------------------------------------------------ vidrieras
+def colores_vidriera(U, V, abierto, fondo=VID_AZUL, orla=VID_ROJA, medallon=VID_AMBAR, centro=VID_ROJA, periodo=32, fase=16,
+                     orla_ancho=3.0):
+    """Los colores de las vidrieras de lo abierto de una ventana (parte 10t; como las de Chartres): en cada luz, el fondo, una
+    orla de otro color por dentro del borde y medallones redondos en medio (uno cada `periodo` voxeles: con 32, cada dos
+    bloques, y asi las filas del medio de una ventana alta se siguen repitiendo); lo pequeno y redondo (oculos, lobulos), del
+    color de los medallones con el centro de otro. Devuelve el material de cada punto del plano (0 donde no hay vidrio)."""
+    from scipy import ndimage
+    U, V = (np.broadcast_to(a, abierto.shape) for a in (U, V))
+    out = np.zeros(abierto.shape, np.uint8)
+    lab, n = ndimage.label(abierto)
+    sd = sdf(abierto)
+    for i in range(1, n + 1):
+        m = lab == i
+        us, vs = U[m], V[m]
+        w = float(us.max() - us.min() + 1)
+        h = float(vs.max() - vs.min() + 1)
+        cu = (us.min() + us.max()) / 2.0
+        if h < 1.6 * w:
+            # oculo o lobulo: el color de los medallones, el centro de otro y una orla fina
+            cv = (vs.min() + vs.max()) / 2.0
+            d = np.hypot(U - cu, V - cv)
+            out[m] = medallon
+            out[m & (d < max(w, h) * 0.22)] = centro
+            out[m & (sd > -2.0)] = orla
+            continue
+        out[m] = fondo
+        r = min(w * 0.36, 11.0)
+        if r >= 4:
+            dv = ((V - fase) % periodo) - periodo / 2.0
+            d = np.hypot(U - cu, dv)
+            out[m & (d <= r)] = medallon
+            out[m & (d <= r * 0.55)] = centro
+        out[m & (sd > -orla_ancho)] = orla
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ ventanas
 def perfil_ventana(zz, grosor_vox):
     """Lo que se abre el hueco a la hondura zz (desde la cara de fuera): un chaflan, un bocel, un filete, el plano de la
@@ -61,10 +101,12 @@ def perfil_ventana(zz, grosor_vox):
     return (zz - 19) * 0.8
 
 
-def ventana(ancho, alto, grosor=2, luces=2, alfeizar=4, radio=1.0, frente=1, oculo=True, lobulos=4, perfil=perfil_ventana):
+def ventana(ancho, alto, grosor=2, luces=2, alfeizar=4, radio=1.0, frente=1, oculo=True, lobulos=4, perfil=perfil_ventana,
+            vidrio=None):
     """Una ventana apuntada de `ancho` x `alto` bloques de hueco en un muro de `grosor` (de sillares), con su moldura de piedra
     labrada, la traceria (`luces`: 1, 2 o 3 vanos con sus arquillos y un oculo lobulado encima) y, si `frente`, el guardapolvo
-    que sale del muro en la celda de delante. El lienzo: un bloque de muro a cada lado, uno debajo y uno encima."""
+    que sale del muro en la celda de delante. El lienzo: un bloque de muro a cada lado, uno debajo y uno encima. Con `vidrio`
+    (los colores de `colores_vidriera`, un dict), las vidrieras en lo abierto, en el plano de la traceria (parte 10t)."""
     W, H, D = ancho + 2, alto + 2, grosor + frente
     L = Lienzo(W, H, D, fondo=SILLAR)
     z0 = frente * R
@@ -110,6 +152,13 @@ def ventana(ancho, alto, grosor=2, luces=2, alfeizar=4, radio=1.0, frente=1, ocu
         for z in range(z0 + 13, z0 + 19):
             c = 1.0 if z in (z0 + 13, z0 + 18) else 0.0
             _pon(L, z, (sdt < -c) & hueco, LISA)
+    if vidrio is not None:
+        # las vidrieras: en lo abierto (todo el hueco si no hay traceria), en medio del plano de la traceria
+        abierto = (abiertos & hueco) if luces > 1 else hueco
+        col = colores_vidriera(U, V, abierto, **vidrio)
+        capa = L.v[:, :, z0 + 15]
+        sel = (col > 0) & (capa == 0)
+        capa[sel] = col[sel]
     # el guardapolvo: la moldura que sigue el arco por fuera y sale del muro
     if frente:
         capucha = (sd >= 13) & (sd < 17) & (V > arr - 2)
@@ -121,10 +170,11 @@ def ventana(ancho, alto, grosor=2, luces=2, alfeizar=4, radio=1.0, frente=1, ocu
 
 
 # ------------------------------------------------------------------------------------------------ el roseton
-def roseton(diam=11, grosor=2, marco=1, radios=12, frente=1):
+def roseton(diam=11, grosor=2, marco=1, radios=12, frente=1, vidrio=False):
     """Un roseton de piedra (sin vidrio: respuesta 21) de `diam` bloques en un muro de `grosor`, en un lienzo de diam + 2 *
     marco: el anillo de fuera con su moldura honda, `radios` columnillas, arcos apuntados lobulados entre ellas, circulos
-    pequenos con cuadrifolios y el oculo del centro con su flor de seis lobulos."""
+    pequenos con cuadrifolios y el oculo del centro con su flor de seis lobulos. Con `vidrio` (parte 10t), las vidrieras en lo
+    abierto: los arcos rojos y azules uno si y otro no, los circulos de ambar con el centro rojo y la flor violeta."""
     S = diam + 2 * marco
     D = grosor + frente
     L = Lienzo(S, S, D, fondo=SILLAR)
@@ -197,6 +247,19 @@ def roseton(diam=11, grosor=2, marco=1, radios=12, frente=1):
     # el boton del centro sale un poco
     for z in range(z0 + 16, z0 + 18):
         _pon(L, z, circulo(U, V, c, c, 5), LISA)
+    if vidrio:
+        col = np.zeros(hueco.shape, np.uint8)
+        sec = np.floor(ang / sector).astype(int) % radios
+        col[arcos & hueco] = np.where((sec % 2 == 0), VID_ROJA, VID_AZUL)[arcos & hueco]
+        # (en cada arco, la punta de otro color)
+        col[arcos & hueco & (dist > r_arc * 0.86)] = VID_AMBAR
+        col[circ & hueco] = VID_AMBAR
+        col[circ & hueco & (sdf(circ) < -3.0)] = VID_ROJA
+        col[flor & hueco] = VID_VIOLETA
+        col[flor & hueco & (dist < (r_in - 4) * 0.55)] = VID_AMBAR
+        capa = L.v[:, :, z0 + 21]
+        sel = (col > 0) & (capa == 0)
+        capa[sel] = col[sel]
     return L
 
 

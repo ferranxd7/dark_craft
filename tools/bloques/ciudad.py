@@ -634,6 +634,12 @@ def t_sillar_puerto(s, b):
     return sillar(s, b)
 
 
+def t_sillar_puerto_liso(s, b):
+    """La piedra labrada de la ciudad (parte 10t): la caliza clara sin juntas, con el grano, las marcas finas del trinchante y
+    algo de patina; la de las tallas de la catedral (tracerias, molduras, pinaculos)."""
+    return G.lisa(s, b, tono=CLARA * 1.02, marcas=0.5, sucio=0.15, liquen=0.12)
+
+
 def t_sillar_puerto_musgoso(s, b):
     return sillar_musgoso(s, b)
 

@@ -1482,7 +1482,7 @@ PIEDRAS_ESTATUA = {"estatua_caliza": ("caliza", None), "estatua_marmol": ("marmo
 ESTATUAS = {"estatua_caballero": "estatua_caliza", "estatua_orante": "estatua_marmol", "estatua_doliente": "estatua_basalto"}
 PIEDRAS_ARCO = ("sillar_gris", "sillar_palido", "sillar_oscuro", "sillar_rojo", "marmol_blanco", "marmol_negro",
                 "sillar_aureo", "sillar_serpentina", "sillar_carmesi", "sillar_obsidiana", "sillar_blanco", "carcava",
-                "carcava_lisa", "sillar_puerto")
+                "carcava_lisa", "sillar_puerto", "sillar_puerto_liso")
 
 
 def sueltas_obras():
@@ -2630,6 +2630,17 @@ MATERIALES = [
     ADORNO("letrero_pescaderia", "Letrero de la pescadería", "Fishmonger's Sign", 2024, mapa="COLOR_BLUE", dureza=1.0),
     ADORNO("letrero_panaderia", "Letrero de la panadería", "Bakery Sign", 2025, mapa="COLOR_GREEN", dureza=1.0),
     ADORNO("letrero_herreria", "Letrero de la herrería", "Smithy Sign", 2026, mapa="COLOR_BLACK", dureza=1.0),
+    # ---- parte 10t (la Ciudad Portuaria: la catedral; respuestas 39 y 40 del formulario de 50: "la catedral, la ciudad alta de
+    # piedra", y "con un nivel de detalle extremo"): la piedra labrada de la ciudad (la de las tallas, sin juntas: `ciudad.py`)
+    # y la piedra tallada pixel a pixel de la catedral (forma *: sus piezas las escribe tools/estructuras/catedral_puerto.py),
+    # con las vidrieras de sus ventanas y de su roseton (las ranuras 10 a 14, translucidas: van en su propia capa)
+    M("sillar_puerto_liso", "Piedra labrada de la ciudad", "Dressed City Stone", Ci.t_sillar_puerto_liso, formas="BELM",
+      sonido="STONE", mapa="SAND", semilla=2031),
+    M("talla_puerto", "Talla de la catedral", "Cathedral Carving", None, formas="*", sonido="STONE", mapa="SAND", semilla=2032,
+      variantes=1, ranuras={1: "sillar_puerto_liso", 2: "sillar_puerto", 3: "sillar_puerto_musgoso", 4: "pizarra_azul",
+                            5: "planchas_hierro", 6: "oro_gastado", 7: "estatua_marmol", 8: "bronce", 10: "vidriera_azul",
+                            11: "vidriera_roja", 12: "vidriera_ambar", 13: "vidriera_violeta", 14: "vidriera_verde"},
+      translucidas=(10, 11, 12, 13, 14)),
 ]
 # (la corteza de la palmera, pintada a mano: no la de las especies de la parte 8e)
 POR_ID_10I = {m["id"]: m for m in MATERIALES}
@@ -3904,7 +3915,10 @@ def escribir_talla(m):
             os.remove(os.path.join(mb, f))
     variantes = {}
     for i in range(n):
-        j(os.path.join(mb, f"{bid}_{i}.json"), {"loader": "darkcraft:talla", "familia": bid, "pieza": i, "textures": texs})
+        modelo = {"loader": "darkcraft:talla", "familia": bid, "pieza": i, "textures": texs}
+        if m.get("translucidas"):
+            modelo["translucidas"] = list(m["translucidas"])
+        j(os.path.join(mb, f"{bid}_{i}.json"), modelo)
         variantes[f"pieza={i}"] = {"model": f"{B_}talla/{bid}_{i}"}
     j(os.path.join(ASSETS, "blockstates", bid + ".json"), {"variants": variantes})
     muestra = min(m.get("muestra", 0), n - 1)

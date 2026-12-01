@@ -483,6 +483,13 @@
     "darkcraft:enlucido_puerto_muro",
     "darkcraft:noray",
     "darkcraft:remate_chimenea",
-    "darkcraft:farol_pared"
+    "darkcraft:farol_pared",
+    "darkcraft:sillar_puerto_liso",
+    "darkcraft:sillar_puerto_liso_escalera",
+    "darkcraft:sillar_puerto_liso_losa",
+    "darkcraft:sillar_puerto_liso_muro",
+    "darkcraft:sillar_puerto_liso_arco",
+    "darkcraft:sillar_puerto_liso_cornisa",
+    "darkcraft:talla_puerto"
   ]
 }

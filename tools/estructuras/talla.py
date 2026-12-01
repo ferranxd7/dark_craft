@@ -33,6 +33,18 @@ FAMILIAS = {
         "lejos": {9: "carcava_lisa"},
         "particula": "carcava_lisa",
     },
+    # la catedral de la Ciudad Portuaria (parte 10t: tools/estructuras/catedral_puerto.py): las ranuras de siempre (1 la piedra
+    # labrada, 2 el sillar, 3 el musgoso, 4 la pizarra azul, 5 el hierro, 7 las estatuas, 8 el bronce), 6 el oro y de 10 a 14
+    # las vidrieras (translucidas: el bloque entero de cada una es su vidriera)
+    "talla_puerto": {
+        "texturas": {1: "sillar_puerto_liso", 2: "sillar_puerto", 3: "sillar_puerto_musgoso", 4: "pizarra_azul",
+                     5: "planchas_hierro", 6: "oro_gastado", 7: "estatua_marmol", 8: "bronce", 10: "vidriera_azul",
+                     11: "vidriera_roja", 12: "vidriera_ambar", 13: "vidriera_violeta", 14: "vidriera_verde"},
+        "llenos": {1: "sillar_puerto_liso", 2: "sillar_puerto", 3: "sillar_puerto_musgoso", 4: "pizarra_azul",
+                   6: "oro_gastado", 10: "vidriera_azul", 11: "vidriera_roja", 12: "vidriera_ambar", 13: "vidriera_violeta",
+                   14: "vidriera_verde"},
+        "particula": "sillar_puerto_liso",
+    },
     # las piedras del Paramo Carmesi (parte 10k: tools/estructuras/rocas.py): roca carmesi y arenisca
     "talla_roca": {
         "texturas": {1: "roca_carmesi", 2: "roca_arenisca"},

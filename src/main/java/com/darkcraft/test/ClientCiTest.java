@@ -1026,6 +1026,14 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_alta_plaza", 10889, suelo(10889, -3628, 0.2), -3628, 10840, 262, -3640, 6000));
         l.add(new VistaS("puerto_alta_avenida", 10990, suelo(10990, -3641, 0.2), -3641, 10900, 252, -3640, 6000));
         l.add(new VistaS("puerto_alta_noche", 11090, 300, -3600, 10900, 250, -3700, 18000));
+        // (parte 10t) la catedral: la fachada desde la plaza del arbol, el costado con los arbotantes, la nave hacia el altar,
+        // el roseton desde dentro, la linterna del crucero desde abajo y la fachada de noche
+        l.add(new VistaS("puerto_catedral", 10796, suelo(10796, -3586, 1.6), -3586, 10782, 292, -3640, 6000));
+        l.add(new VistaS("puerto_catedral_lado", 10736, 266, -3712, 10728, 278, -3640, 6000));
+        l.add(new VistaS("puerto_catedral_nave", 10776, 253.8, -3640, 10702, 263, -3640, 6000));
+        l.add(new VistaS("puerto_catedral_roseton", 10734, 254.5, -3640, 10782, 283, -3640, 6000));
+        l.add(new VistaS("puerto_catedral_crucero", 10724, 253.8, -3646, 10719, 318, -3638, 6000));
+        l.add(new VistaS("puerto_catedral_noche", 10796, suelo(10796, -3586, 1.6), -3586, 10782, 292, -3640, 18000));
         return l.toArray(new VistaS[0]);
     }
 

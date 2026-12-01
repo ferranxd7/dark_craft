@@ -37,7 +37,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **507 materiales, 1007 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p y los de las casas de la 10q), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **509 materiales, 1014 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p, los de las casas de la 10q y la piedra labrada y las tallas de la catedral de la 10t), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -1105,6 +1105,37 @@ misma version con todo" (con lo de la build 53).
   servidor, `Puerto 10s: ...` (la obra en el mundo en 8 chunks, chimeneas, gallardetes, bancos, farolas, ventanas y
   estandartes en la obra, la corteza del arbol aureo en su chunk —que la obra no lo pise— y sin bloques de Minecraft); cliente,
   `cliente_sitio<NN>_puerto_alta_mirador`, `_alta_vista`, `_alta_plaza`, `_alta_avenida` y `_alta_noche`.
+- **La Ciudad Portuaria: la catedral (parte 10t, 2-12-2026; respuestas 39 y 40 del formulario de 50: "la catedral", "con un
+  nivel de detalle extremo")**: `tools/estructuras/catedral_puerto.py` (obra `puerto_catedral`, despues de `puerto_alta`) al
+  oeste de la plaza del arbol aureo, con la fachada de cara a el (al este) en el eje de la avenida (z = -3640) y el suelo en
+  252; las medidas como las de la Prision (`catedral.py`) pero girada un cuarto de vuelta (dx de lado a lado, + al sur; dz
+  desde la cara de la fachada hacia dentro, + al oeste: `CatedralPuerto.W`, `girar_props`, `libre`, `en_muro`). La piedra
+  tallada es la familia nueva **`talla_puerto`** (`talla.FAMILIAS`: 1 la piedra labrada de la ciudad —`sillar_puerto_liso`,
+  nueva, `ciudad.t_sillar_puerto_liso`, con arco y cornisa—, 2 el sillar, 3 el musgoso, 4 la pizarra azul, 5 el hierro, 6 el
+  oro, 7 el marmol de las estatuas, 8 el bronce y **de 10 a 14 las vidrieras**); las piezas de la Prision se reutilizan
+  (portadas, torrecillas, coronas, arbotantes, hornacinas, estatuas, campanas: con otra familia salen con la piedra clara).
+  **Las tallas con vidrio**: `elementos.ventana(..., vidrio={...})` y `roseton(..., vidrio=True)` ponen vidrieras en lo
+  abierto (en el plano de la traceria: `colores_vidriera`, como las de Chartres: el fondo, la orla por dentro del borde y
+  medallones cada dos bloques —asi las filas del medio se siguen repitiendo—); en el catalogo, `translucidas` (las ranuras de
+  vidrio) va a cada modelo de la talla y `client/bloques/ModeloTalla` las pone en su propia capa translucida (un
+  `CompositeModel` con la capa de la piedra y la del vidrio: la cara de la piedra que da al vidrio se pinta; la del vidrio que
+  da a la piedra o a otro vidrio, no). Lo que hay: dos torres de 13 x 13 (portadas de los lados, ventanas altas con vidrieras,
+  el campanario abierto con dos campanas, lancetas, la cornisa con su parapeto, torrecillas con coronas en las esquinas) con
+  **agujas de pizarra azul talladas** (`aguja`: piramides que se cierran un bloque cada 8 filas —las piezas se repiten cada 8
+  y la aguja mas pequena son las mismas piezas que lo de arriba de la grande—, aristas de piedra con cardinas, cuatro
+  lucarnas y el remate de oro); la portada mayor con su parteluz y su estatua, la galeria de cinco estatuas, el roseton de
+  vidrieras y el hastial; la nave de seis tramos (arcada, triforio ciego, claristorio, ventanas de dos luces con vidrieras,
+  contrafuertes con pinaculos y un arbotante en cada uno, cornisas con parapeto, tejados de pizarra azul tallados); el crucero
+  con sus testeros (portada, roseton y hastial) y la **linterna** (17 x 17, hueca: sus vidrieras, por encima de los
+  caballetes de los tejados, alumbran el crucero) con su aguja; el coro de tres tramos y la cabecera plana con la gran ventana
+  de tres luces (9 x 25); por dentro, bovedas con fajones y baquetones, el ajedrezado de marmol, el mosaico del crucero,
+  bancos, la alfombra roja, aranas doradas, tapices, apliques, la pila del agua bendita, el pulpito (tallado), las capillas
+  de los brazos y el presbiterio con sus gradas, el altar dorado, candelabros, el trono, el atril y el incensario; delante,
+  el atrio con la escalinata a la plaza. Unas 2.500 piezas (~200.000 caras en el juego: vigilar cuantas se anaden; cada
+  diseno en cada orientacion son piezas distintas). Pruebas: servidor, `Puerto 10t: ...` (la obra en el mundo en 6 chunks, lo
+  que hay en ella, el suelo de la nave y sin bloques de Minecraft); cliente, `cliente_sitio<NN>_puerto_catedral`, `_lado`,
+  `_nave`, `_roseton`, `_crucero` y `_noche` (`-f plan=sitios:catedral`). Verla sin el juego: `catedral_puerto.py --vistas
+  carpeta [--solo 1,2]`.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).
