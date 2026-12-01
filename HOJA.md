@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **01-12-2026, 01:12**.
+Última actualización: **01-12-2026, 04:40**.
 
 ---
 
@@ -19,7 +19,7 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~18 % (la isla de Cárcava y su puente, en ruinas; la grieta y el desierto) |
+| 3 | Las obras (estructuras) | 20 % | ~21 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo y los árboles áureos pequeños) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
@@ -58,13 +58,13 @@ publica por partes, sin vistas antes, **empezando por lo rápido** (la lluvia, l
 - ✅ Una charca como de pantano de unos 80 x 80, con palmeras altas e inclinadas (un oasis).
 
 **El Páramo Carmesí**
-- 🔧 El terreno muy roto, con cañones, montañas cortadas y precipicios (de decoración).
-- 🔧 Fuera los árboles de ahora: pocos árboles como los de Caelid de Elden Ring (retorcidos y secos con hojas rojas y
+- ✅ El terreno muy roto, con cañones, montañas cortadas y precipicios (de decoración: la Herida).
+- ✅ Fuera los árboles de ahora: pocos árboles como los de Caelid de Elden Ring (retorcidos y secos con hojas rojas y
   podridos con hongos rojos) y muchos montones de piedras, variados, tallados de píxel en píxel.
-- 🔧 Un pantano grande de sangre, que hace un poco de daño (los ríos, con agua normal).
+- ✅ Un pantano grande de sangre, que hace un poco de daño (los ríos, con agua normal).
 
 **Los árboles**
-- ⬜ Árboles áureos pequeños en 3D (de 60 a 80), como los de Elden Ring y con su toque de transparencia: unos pocos
+- ✅ Árboles áureos pequeños en 3D (de 60 a 80), como los de Elden Ring y con su toque de transparencia: unos pocos
   alrededor del grande y uno en cada región; dan luz de noche, sueltan hojas de oro y tienen raíces grandes.
 - ✅ Todos los árboles del mapa, unos 3 bloques más altos (también los gigantes).
 
@@ -169,8 +169,9 @@ los Túmulos y las Simas de Umbría (bajo tierra).
   rocas de cada región, con esquinas.
 
 ### Fase 3: las obras (desde el 29-11-2026) 🔧
-**La Prisión de Cárcava** (en el islote del suroeste, -8250, 8250), **publicada en la build 54** (30-11-2026):
-- **La catedral-prisión** a escala real (unos 100 de largo, campanario de ~70), vieja pero entera, tallada vóxel a
+**La Prisión de Cárcava** (en el islote del suroeste, -8250, 8250), **publicada en la build 54** (30-11-2026) y
+**en ruinas desde la build 59** (01-12-2026: medio en ruinas, se pasa en supervivencia):
+- **La catedral-prisión** a escala real (unos 100 de largo, campanario de ~70), tallada vóxel a
   vóxel: portadas con arquivoltas, rosetón de piedra, torrecillas con pináculos, arbotantes, ventanas con tracería,
   tejados de pizarra, hiedra y musgo.
 - **Dentro**: bóvedas, altar mayor, bancos, capillas, antorchas, braseros y arañas; **la cripta es la prisión**, con 8
@@ -183,6 +184,20 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 - **El puente**: un acueducto de ~410 de largo y tres pisos de arcos apuntados hasta los Prados, con una torre de
   puerta en medio y los restos de una batalla, braseros sobre pedestales y hornacinas con velas, y la puerta de los
   Prados al final, con una escalera de piedra ancha con rellanos que baja a los Prados.
+
+**Lo del mapa** (pedido el 30-11-2026 por la noche):
+- **La lluvia más fina, estrellas fugaces y árboles más altos** (build 56).
+- **La Grieta de Nevermar** (build 63): una grieta de unos 100 de ancho y 2.700 de largo en las Cumbres, sin fondo a la
+  vista; el camino llega al borde, donde irá el puente del castillo.
+- **El Yermo de Arena** (build 63): arena dorada, dunas grandes, mucha luz, la calima y la tormenta de arena a ratos;
+  seis esqueletos gigantes y el oasis con palmeras.
+- **El Páramo Carmesí** (build 71): muy roto, con lomas, montes cortados con cantiles y cañones (dos o tres grandes);
+  la Herida, una grieta de decoración; el pantano de sangre (uno grande: su agua hace un poco de daño); muchos montones
+  de piedras tallados de píxel en píxel (montones, peñas, agujas con sombrero, lajas y pedrisco) y pocos árboles como
+  los de Caelid (retorcidos con hojas rojas, muertos y podridos con hongos rojos y alguno grande de paraguas).
+- **Los árboles áureos pequeños** (build 71): 24, de 60 a 80 de alto (seis alrededor del grande y uno en cada región),
+  con tronco de tres hebras, raíces grandes, la copa de oro con hojas de luz translúcidas que relucen de noche y hojas de
+  oro que caen.
 
 ---
 
@@ -211,4 +226,6 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 30-11-2026 | — | Contestado el formulario de 40 preguntas. Se empieza por lo rápido: la lluvia, las estrellas fugaces y los árboles más altos. |
 | 30-11-2026 | **build 56** | Parte 10e: la lluvia con la mitad de gotas y más fina, las estrellas fugaces (Prados, nieve y Vael) y todos los árboles 3 bloques más altos. |
 | 01-12-2026 | **build 59** | Parte 10f: la Prisión de Cárcava, la muralla y el puente en ruinas, al estilo de Elden Ring (se pasa en supervivencia). |
-| 01-12-2026 | **build 63** | Partes 10g, 10h y 10i: la Grieta de Nevermar, el Yermo de Arena (arena dorada, dunas grandes, mucha luz, la calima y la tormenta de arena a ratos), los huesos gigantes y el oasis con palmeras. **La última publicada.** |
+| 01-12-2026 | **build 63** | Partes 10g, 10h y 10i: la Grieta de Nevermar, el Yermo de Arena (arena dorada, dunas grandes, mucha luz, la calima y la tormenta de arena a ratos), los huesos gigantes y el oasis con palmeras. |
+| 01-12-2026 | builds 64-70 (pruebas) | El Páramo Carmesí y los árboles áureos pequeños. |
+| 01-12-2026 | **build 71** | Partes 10j, 10k y 10l: el Páramo Carmesí (cañones, montes cortados, la Herida, el pantano de sangre, montones de piedras tallados y árboles como los de Caelid) y los árboles áureos pequeños. **La última publicada.** |
