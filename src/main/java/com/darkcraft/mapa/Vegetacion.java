@@ -578,7 +578,8 @@ public final class Vegetacion {
         if (idC.equals("hondaraiz") && Math.floorMod(cx, 3) == 1 && Math.floorMod(cz, 3) == 1 && r.nextDouble() < Lejanos.GIGANTES) {
             int lx = 6 + r.nextInt(4), lz = 6 + r.nextInt(4);
             Terreno.Columna c = cols[lx + 16 * lz];
-            if (sirve(c, 0.5)) gigante(L, ANCIANO, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 60 + r.nextInt(36) + Lejanos.MAS_ALTO);
+            if (sirve(c, 0.5) && !ArbolesAureos.get().cerca(cx * 16 + lx, cz * 16 + lz, 30))
+                gigante(L, ANCIANO, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 60 + r.nextInt(36) + Lejanos.MAS_ALTO);
         }
         double bosque = centro.bosque * (0.35 + 0.65 * Terreno.suave(-0.35, 0.25, claros.fbm(cx * 16, cz * 16, 260, 2)));
         // (parte 10c: hacia abajo con una tirada de 0 a 1, asi salen de media bosque * 7, como en la lejania: con pocos
@@ -593,13 +594,16 @@ public final class Vegetacion {
             // los claros pequenos de Hondaraiz y Vael (parte 9k): sin arboles
             if (Terreno.claro(x, z, c.region)) continue;
             if (!charca && (!L.aire(x, y, z) || !L.aire(x, y + 1, z))) continue;
+            // (parte 10l) ni dentro ni junto a los arboles aureos pequenos
+            if (ArbolesAureos.get().cerca(x, z, 6)) continue;
             arbol(L, r, c, x, y, z);
         }
         // las setas gigantes de la cienaga (y alguna en Vael; en la cienaga, de 0,12 a 0,02 en la parte 10c: muy pocos arboles)
         if ((idC.equals("cienaga") || idC.equals("vael")) && r.nextDouble() < (idC.equals("cienaga") ? 0.02 : 0.05)) {
             int lx = 3 + r.nextInt(10), lz = 3 + r.nextInt(10);
             Terreno.Columna c = cols[lx + 16 * lz];
-            if (sirve(c, 0.5)) seta(L, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 6 + r.nextInt(9));
+            if (sirve(c, 0.5) && !ArbolesAureos.get().cerca(cx * 16 + lx, cz * 16 + lz, 10))
+                seta(L, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 6 + r.nextInt(9));
         }
         // 2) las plantas y lo que flota en el agua
         for (int k = 0; k < 256; k++) {

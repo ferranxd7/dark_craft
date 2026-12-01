@@ -122,3 +122,5 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
 - 1-12-2026 (parte 10j, el Páramo Carmesí): **la Herida**, la grieta de decoración del Páramo (`include/velo/grieta.glsl`):
   como la de Nevermar, lo hondo (de 70 a 240 bloques por debajo de su borde) se pierde en la bruma; su eje, también escrito
   en el fichero (`ProbarTerreno grieta_eje 1`). `velo_grieta` es ahora la de las dos.
+- 1-12-2026 (parte 10l): `block.properties` al día: las hojas de luz de los árboles áureos pequeños
+  (`hojas_aureo_velo`, translúcidas) como vidrio (familia 10080).

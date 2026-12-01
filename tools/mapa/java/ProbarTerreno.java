@@ -378,6 +378,13 @@ public final class ProbarTerreno {
     }
 
     /** Los bloques de un trozo (x0..x1, y0..y1, z0..z1): un byte por bloque (el material de Terreno), x, luego y, luego z. */
+    private static com.darkcraft.mapa.ArbolesAureos arbolitos;
+
+    static com.darkcraft.mapa.ArbolesAureos arbolitos() {
+        if (arbolitos == null) arbolitos = new com.darkcraft.mapa.ArbolesAureos(T);
+        return arbolitos;
+    }
+
     private static final StringBuilder rocasVol = new StringBuilder();
     private static com.darkcraft.mapa.Rocas rocas;
 
@@ -409,6 +416,13 @@ public final class ProbarTerreno {
                 huesos().pintar(cx, cz, suelo, (x, y, z, eje) -> {
                     if (x < x0 || x > x1 || z < z0 || z > z1 || y < y0 || y > y1) return;
                     v[((x - x0) * sy + (y - y0)) * sz + (z - z0)] = (byte) (120 + eje);
+                });
+                // los arboles aureos pequenos (parte 10l): el material 140 + el suyo (solo en el aire)
+                arbolitos().pintar(cx, cz, (x, y, z, mat) -> {
+                    if (x < x0 || x > x1 || z < z0 || z > z1 || y < y0 || y > y1) return;
+                    int i = ((x - x0) * sy + (y - y0)) * sz + (z - z0);
+                    if (v[i] != 0 && !(mat == com.darkcraft.mapa.ArbolesAureos.CORTEZA && (v[i] & 0xFF) >= 143)) return;
+                    v[i] = (byte) (140 + mat);
                 });
                 // las piedras del Paramo (parte 10k): el material 130 y, aparte (<salida>.rocas), x y z ranura esquinas
                 rocas().pintar(cx, cz, suelo, (x, y, z, ranura, esquinas) -> {

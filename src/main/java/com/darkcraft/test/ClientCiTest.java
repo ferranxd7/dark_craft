@@ -900,6 +900,22 @@ public final class ClientCiTest {
             }
         l.add(new VistaS("paramo_arbol", 7800, suelo(7800, 1500, 30), 1500, 7900, suelo(7900, 1500, 0), 1500, 6000));
         l.add(new VistaS("paramo_arbol_muerto", 8600, suelo(8600, 300, 30), 300, 8700, suelo(8700, 300, 0), 300, 6000));
+        // (parte 10l) los arboles aureos pequenos: uno de los de alrededor del grande (de dia, al atardecer y de noche) y el de los
+        // Prados
+        java.util.List<int[]> bases = com.darkcraft.mapa.ArbolesAureos.get().bases();
+        for (int k : new int[]{0, 6}) {
+            int[] b = bases.get(k);
+            double ang = 0.6 + k;
+            double vx = b[0] + Math.cos(ang) * 62, vz = b[2] + Math.sin(ang) * 62;
+            String n = k == 0 ? "aureo_pequeno" : "aureo_prados";
+            l.add(new VistaS(n, vx, Math.max(suelo(vx, vz, 6), b[1] + 14), vz, b[0], b[1] + b[3] * 0.55, b[2], 6000));
+            if (k == 0) {
+                l.add(new VistaS(n + "_tarde", vx, Math.max(suelo(vx, vz, 6), b[1] + 14), vz, b[0], b[1] + b[3] * 0.55, b[2], 11900));
+                l.add(new VistaS(n + "_noche", vx, Math.max(suelo(vx, vz, 6), b[1] + 14), vz, b[0], b[1] + b[3] * 0.55, b[2], 18000));
+                double ux = b[0] + Math.cos(ang + 0.4) * 14, uz = b[2] + Math.sin(ang + 0.4) * 14;
+                l.add(new VistaS(n + "_debajo", ux, suelo(ux, uz, 2), uz, b[0], b[1] + b[3] * 0.85, b[2], 6000));
+            }
+        }
         return l.toArray(new VistaS[0]);
     }
 

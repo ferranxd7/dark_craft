@@ -924,6 +924,23 @@ def t_hojas(rampa, **kw):
     return lambda s, b: A.hojas(s, RAMPAS[rampa], borde=b, **_con_nieve(kw))
 
 
+def t_hojas_velo(rampa, **kw):
+    """Las hojas de luz de los arboles aureos pequenos (parte 10l: "con su toque de transparencia"): las de la copa con algo
+    mas de la mitad de opacas y mas claras; van en un bloque de vidrio (translucido; entre dos iguales no se ve la cara)."""
+    base = t_hojas(rampa, **kw)
+
+    def f(s, b):
+        r = np.asarray(base(s, b), dtype=float).copy()
+        r[..., 3] = np.where(r[..., 3] > 0, np.maximum(90, r[..., 3] * 0.66), 0)
+        r[..., :3] = r[..., :3] * 1.15 + 16
+        r[..., 0] += 18
+        r[..., 1] += 6
+        r[..., 2] -= 10
+        r[..., :3] = np.clip(r[..., :3], 0, 255)
+        return r
+    return f
+
+
 def _con_nieve(kw):
     kw = dict(kw)
     if kw.pop("nevada", False):
@@ -2493,6 +2510,11 @@ MATERIALES = [
     # piedra); las pone mapa/Rocas. El objeto, la pieza de siete esquinas
     M("talla_roca", "Piedras del Páramo", "Moor Stones", None, formas="*", sonido="STONE", mapa="COLOR_RED", semilla=1921,
       variantes=1, ranuras={1: "roca_carmesi", 2: "roca_arenisca"}, muestra=126),
+    # ---- parte 10l (los arboles aureos pequenos; respuestas 34 a 36: "con su toque de transparencia", "dan luz de noche"): las
+    # hojas de luz de la capa de fuera de sus copas, translucidas (un vidrio: se ve lo de dentro) y que dan luz
+    M("hojas_aureo_velo", "Hojas áureas de luz", "Luminous Aureate Leaves",
+      t_hojas_velo("o_aureo", tam=(2.8, 4.2), chispas=("vena_aurea", 60)), formas="W", sonido="AZALEA_LEAVES", mapa="GOLD",
+      semilla=1941, dureza=0.2, herramienta="hoe", variantes=1, luz=9),
 ]
 # (la corteza de la palmera, pintada a mano: no la de las especies de la parte 8e)
 POR_ID_10I = {m["id"]: m for m in MATERIALES}

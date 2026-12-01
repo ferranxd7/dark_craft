@@ -155,6 +155,9 @@ public final class GeneradorContinente extends ChunkGenerator {
         // el arbol aureo (parte 9c), encima del terreno
         ArbolAureo A = ArbolAureo.get();
         if (A.toca(cx, cz)) arbol(A, chunk, cx, cz, fondo, arriba);
+        // los arboles aureos pequenos (parte 10l)
+        ArbolesAureos AP = ArbolesAureos.get();
+        if (AP.toca(cx, cz)) arbolitos(AP, chunk, cx, cz, fondo, arriba);
         // los huesos gigantes del Yermo de Arena (parte 10i), medio enterrados
         Huesos H = Huesos.get();
         if (H.toca(cx, cz)) huesos(H, chunk, cx, cz, cols, fondo, arriba);
@@ -212,6 +215,47 @@ public final class GeneradorContinente extends ChunkGenerator {
             boolean madera = mat == ArbolAureo.CORTEZA || mat == ArbolAureo.TRONCO;
             if (!madera && !sec.getBlockState(lx, (y - minY) & 15, lz).isAir()) return;
             sec.setBlockState(lx, (y - minY) & 15, lz, e[mat], false);
+            int k = lx + 16 * lz;
+            if (y > alto[k]) alto[k] = y;
+        });
+        for (int k = 0; k < 256; k++) {
+            if (alto[k] == Integer.MIN_VALUE) continue;
+            int lx = k & 15, lz = k >> 4;
+            BlockState s = secs[(alto[k] - minY) >> 4].getBlockState(lx, (alto[k] - minY) & 15, lz);
+            fondo.update(lx, alto[k], lz, s);
+            arriba.update(lx, alto[k], lz, s);
+        }
+    }
+
+    private static volatile BlockState[] arbolitoEstados;
+
+    /** Lo de los arboles aureos pequenos que cae en este chunk: la corteza y las hojas, solo en el aire. */
+    private static void arbolitos(ArbolesAureos A, ChunkAccess chunk, int cx, int cz, Heightmap fondo, Heightmap arriba) {
+        BlockState[] e = arbolitoEstados;
+        if (e == null) {
+            e = new BlockState[7];
+            e[ArbolesAureos.CORTEZA] = bloque("darkcraft:corteza_aureo");
+            e[ArbolesAureos.COPA] = hoja(bloque("darkcraft:hojas_aureo_copa"));
+            e[ArbolesAureos.LUZ] = hoja(bloque("darkcraft:hojas_aureo"));
+            e[ArbolesAureos.RACIMO] = bloque("darkcraft:racimo_aureo");
+            e[ArbolesAureos.VELO] = bloque("darkcraft:hojas_aureo_velo");
+            arbolitoEstados = e;
+        }
+        final BlockState[] est = e;
+        int minY = chunk.getMinBuildHeight(), maxY = chunk.getMaxBuildHeight() - 1;
+        int[] alto = new int[256];
+        java.util.Arrays.fill(alto, Integer.MIN_VALUE);
+        LevelChunkSection[] secs = chunk.getSections();
+        A.pintar(cx, cz, (x, y, z, mat) -> {
+            if (y < minY || y > maxY) return;
+            int lx = x - cx * 16, lz = z - cz * 16;
+            if (lx < 0 || lx > 15 || lz < 0 || lz > 15) return;
+            LevelChunkSection sec = secs[(y - minY) >> 4];
+            BlockState antes = sec.getBlockState(lx, (y - minY) & 15, lz);
+            // la corteza pisa las hojas (las de sus masas); todo, solo en el aire o en el agua de poco
+            if (!antes.isAir() && !(mat == ArbolesAureos.CORTEZA && antes.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock))
+                return;
+            sec.setBlockState(lx, (y - minY) & 15, lz, est[mat], false);
             int k = lx + 16 * lz;
             if (y > alto[k]) alto[k] = y;
         });

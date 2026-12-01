@@ -224,6 +224,45 @@ public final class CiTest {
         log.println("Paramo 10k: en 8 x 8 chunks, " + formaciones + " formaciones de piedras " + clases + " con " + piezas
                 + " piezas talladas; troncos con hojas " + troncosV + ", muertos " + troncosM + "; hongos carmesi " + hongos
                 + ", carne " + carne + "; de Minecraft " + mc);
+        // los arboles aureos pequenos (parte 10l): de tres (uno de los de alrededor del grande, el de los Prados y el del Paramo),
+        // lo que hay de cada cosa y si el tronco sale del suelo
+        StringBuilder ap = new StringBuilder("Aureos 10l: " + com.darkcraft.mapa.ArbolesAureos.SITIOS.length + " arboles;");
+        java.util.List<int[]> bases = com.darkcraft.mapa.ArbolesAureos.get().bases();
+        net.minecraft.world.level.block.Block co = com.darkcraft.bloques.Bloques.de("corteza_aureo"),
+                ve = com.darkcraft.bloques.Bloques.de("hojas_aureo_velo"), hcp = com.darkcraft.bloques.Bloques.de("hojas_aureo_copa"),
+                hl = com.darkcraft.bloques.Bloques.de("hojas_aureo");
+        for (int k : new int[]{0, 6, 19}) {
+            int[] b = bases.get(k);
+            int nCo = 0, nVe = 0, nHc = 0, nHl = 0, alto = Integer.MIN_VALUE;
+            for (int cx = (b[0] - 40) >> 4; cx <= (b[0] + 40) >> 4; cx++)
+                for (int cz = (b[2] - 40) >> 4; cz <= (b[2] + 40) >> 4; cz++) {
+                    net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(cx, cz);
+                    for (int x = 0; x < 16; x++)
+                        for (int z = 0; z < 16; z++)
+                            for (int y = b[1] - 6; y <= b[1] + b[3] + 12; y++) {
+                                q.set(cx * 16 + x, y, cz * 16 + z);
+                                net.minecraft.world.level.block.Block bl = ch.getBlockState(q).getBlock();
+                                if (bl == co) nCo++;
+                                else if (bl == ve) nVe++;
+                                else if (bl == hcp) nHc++;
+                                else if (bl == hl) nHl++;
+                                else continue;
+                                alto = Math.max(alto, y);
+                            }
+                }
+            q.set(b[0], b[1] + 1, b[2]);
+            boolean pie = false;
+            for (int dx = -3; dx <= 3 && !pie; dx++)
+                for (int dz = -3; dz <= 3 && !pie; dz++) {
+                    q.set(b[0] + dx, b[1] + 1, b[2] + dz);
+                    pie = lvl.getBlockState(q).getBlock() == co;
+                }
+            ap.append(" en ").append(b[0]).append(",").append(b[2]).append(" (suelo ").append(b[1]).append(", alto ").append(b[3])
+                    .append("): corteza ").append(nCo).append(", hojas de luz ").append(nVe).append(", de la copa ").append(nHc)
+                    .append(", aureas ").append(nHl).append(", lo mas alto ").append(alto).append(", tronco en el suelo ")
+                    .append(pie ? "si" : "NO").append(";");
+        }
+        log.println(ap);
         log.println("Paramo 10j: canones y montes, " + muestras + " muestras: empinado " + empinado + ", fondo de canon " + hondoCanon
                 + ", pared " + paredes + "; en el camino (" + enCamino + " sitios), el escalon mas alto " + Math.round(maxCamino));
     }

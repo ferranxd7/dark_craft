@@ -305,6 +305,14 @@ public final class Lejanos {
     }
 
     /** Los huesos gigantes (con el terreno de esta lejania: en la prueba fuera del juego, el suyo). */
+    private ArbolesAureos arbolitos;
+
+    private ArbolesAureos arbolitos() {
+        ArbolesAureos a = arbolitos;
+        if (a == null) arbolitos = a = T == Terreno.get() ? ArbolesAureos.get() : new ArbolesAureos(T);
+        return a;
+    }
+
     private Rocas rocas;
 
     private Rocas rocas() {
@@ -383,6 +391,8 @@ public final class Lejanos {
                 if (detalle <= 2) setas(c, px, pz, t);
                 // el arbol aureo
                 if (A.cerca(px, pz)) A.tramos(px, pz, t);
+                // los arboles aureos pequenos (parte 10l)
+                arbolitos().tramos(px, pz, t);
                 // los huesos gigantes del Yermo de Arena (parte 10i)
                 Huesos H = huesos();
                 if (H.cerca(px, pz)) H.tramos(px, pz, HUESO, t);

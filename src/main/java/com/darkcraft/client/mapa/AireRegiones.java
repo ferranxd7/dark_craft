@@ -105,6 +105,16 @@ public final class AireRegiones {
                 nivel.addParticle(Aire.tipo(q.particula), x, py, z, 0, 0, 0);
             }
         }
+        // (parte 10l) los arboles aureos pequenos sueltan hojas de oro bajo la copa ("hojas de oro que caen")
+        for (double[] co : com.darkcraft.mapa.ArbolesAureos.get().copas()) {
+            double dx = co[0] - cam.x, dz = co[2] - cam.z;
+            if (dx * dx + dz * dz > 120 * 120 || r.nextFloat() >= 0.8F * cuantas) continue;
+            double a = r.nextDouble() * Math.PI * 2, d = co[3] * Math.sqrt(r.nextDouble());
+            double x = co[0] + Math.cos(a) * d, z = co[2] + Math.sin(a) * d, y = co[1] - 1 - r.nextDouble() * 5;
+            p.set(x, y, z);
+            if (!nivel.isLoaded(p) || !nivel.getBlockState(p).isAir()) continue;
+            nivel.addParticle(Aire.tipo("hoja_aurea"), x, y, z, 0, 0, 0);
+        }
     }
 
     /** El id de la region del bioma (los de las Tierras Veladas son {@code darkcraft:<region>}). */
