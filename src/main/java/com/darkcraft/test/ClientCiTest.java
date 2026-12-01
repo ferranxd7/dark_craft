@@ -1019,6 +1019,13 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_gradas_calle", 10990, 145.2, -4128, 10992, 147, -4090, 6000));
         l.add(new VistaS("puerto_gradas_escalera", 10988, 129.6, -4012, 10982, 137, -4036, 6000));
         l.add(new VistaS("puerto_gradas_noche", 11080, ti + 2.6, -4060, 11000, 170, -4110, 18000));
+        // (parte 10s) la ciudad alta: desde el mirador hacia el puerto, desde arriba, la plaza del arbol aureo, la avenida del
+        // arbol y de noche
+        l.add(new VistaS("puerto_alta_mirador", 11033, suelo(11033, -3700, 0.2), -3700, 11150, 110, -3850, 6000));
+        l.add(new VistaS("puerto_alta_vista", 11090, 300, -3600, 10900, 250, -3700, 6000));
+        l.add(new VistaS("puerto_alta_plaza", 10889, suelo(10889, -3628, 0.2), -3628, 10840, 262, -3640, 6000));
+        l.add(new VistaS("puerto_alta_avenida", 10990, suelo(10990, -3641, 0.2), -3641, 10900, 252, -3640, 6000));
+        l.add(new VistaS("puerto_alta_noche", 11090, 300, -3600, 10900, 250, -3700, 18000));
         return l.toArray(new VistaS[0]);
     }
 

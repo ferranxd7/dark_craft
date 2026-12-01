@@ -1088,6 +1088,23 @@ misma version con todo" (con lo de la build 53).
   y nunca pone una ventana detras de la escalera de mano (iba agarrada a ella). Pruebas: servidor, `Puerto 10r: ...` (la obra
   en el mundo en 8 chunks, chimeneas, escalones, farolas, ventanas y estandartes en la obra, sin bloques de Minecraft);
   cliente, `cliente_sitio<NN>_puerto_gradas_casas`, `_gradas_calle`, `_gradas_escalera` y `_gradas_noche`.
+- **La Ciudad Portuaria: la ciudad alta, al sur del rio (parte 10s, 2-12-2026; respuestas 39 a 41 y 48 del formulario de 50:
+  "la ciudad alta de piedra con muchas torres, tejados de pizarra azul en punta, banderas", "el arbol aureo en una plaza")**:
+  `tools/estructuras/ciudad_alta.py` (obra `puerto_alta`) en lo alto, sobre el acantilado verde, de la garganta del rio hacia
+  el sur, todo medido desde el borde del acantilado (`dB`): **el mirador** (el pretil en el borde, el paseo enlosado con bancos
+  de cara al mar y farolas, y cuatro **atalayas**, torres redondas de 4 a 5 de radio y 26 a 34 de alto), las filas de casas
+  (`Casa` de piedra la mayoria, con su `base` a lo mas alto del terreno debajo, los cimientos de piedra hasta el terreno y un
+  escalon delante de la puerta si la calle queda mas baja; la del mirador da al mar y tiene `vista_atras`; las demas, de dos
+  en dos espalda con espalda cada 33) y **muchas con una torre redonda en una esquina** (`tools/estructuras/torres.py`,
+  `Torre`: el cilindro de sillar con su zocalo en talud, pisos de tablas cada 5 con la escalera de mano, ventanas emplomadas a
+  los cuatro vientos, la imposta y el tejado conico de pizarra azul a 2 por 1 con el pinaculo y un gallardete, o un adarve con
+  almenas), las calles de adoquines a la altura del terreno, las que cruzan de este a oeste y la avenida del arbol (del mirador
+  a la plaza), el pretil de la garganta y **la plaza del arbol aureo** (el arbol pequeno de la region, en (10840, -3640): nada
+  a menos de 40 de el —sus raices llegan a 38,5—; su jardin de hierba tal cual, el murete con cuatro entradas a 40, el anillo de
+  losas hasta 53 con bancos de cara al arbol y farolas, y las casas alrededor). Unas 470 casas y unas 100 torres. Pruebas:
+  servidor, `Puerto 10s: ...` (la obra en el mundo en 8 chunks, chimeneas, gallardetes, bancos, farolas, ventanas y
+  estandartes en la obra, la corteza del arbol aureo en su chunk —que la obra no lo pise— y sin bloques de Minecraft); cliente,
+  `cliente_sitio<NN>_puerto_alta_mirador`, `_alta_vista`, `_alta_plaza`, `_alta_avenida` y `_alta_noche`.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

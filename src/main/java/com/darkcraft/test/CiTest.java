@@ -80,6 +80,12 @@ public final class CiTest {
                 DarkCraftMod.LOGGER.error("[CI] puerto 10r", t);
             }
             try {
+                puerto10s(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10s: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10s", t);
+            }
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -920,6 +926,64 @@ public final class CiTest {
             for (int lx = 0; lx < 16; lx++)
                 for (int lz = 0; lz < 16; lz++)
                     for (int yy = 60; yy < 280; yy++) {
+                        net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
+                        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
+                        if (ns.equals("minecraft") && !s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                    }
+        }
+        if (mc > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        log.println(sb);
+    }
+
+    /**
+     * La ciudad alta (parte 10s): la obra en el mundo igual que en su fichero (en 8 chunks), lo que hay en ella (las casas —una
+     * chimenea cada una—, las torres —un gallardete o un remate cada una—, bancos y farolas), el arbol aureo de la plaza entero
+     * (la corteza de su tronco en su chunk) y que no haya bloques de Minecraft en dos chunks de la ciudad.
+     */
+    private static void puerto10s(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.ObrasDatos.Obra o = null;
+        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+            if (ob.nombre.equals("puerto_alta")) o = ob;
+        if (o == null) {
+            log.println("Puerto 10s: no esta la obra puerto_alta; mal 1");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Puerto 10s:");
+        int mal = 0;
+        int[] cmp = obraEnMundo(lvl, o, 8, 13, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        String[] claves = {"remate_chimenea", "gallardete", "banco_roble", "farola", "ventana_puerto", "estandarte_puerto"};
+        int[] t = new int[2 * 4096];
+        for (int x = o.x0; x < o.x0 + o.sx; x++)
+            for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                int n = o.tramos(x, z, t);
+                for (int k = 0; k < n; k++) {
+                    String e = o.paleta[t[2 * k + 1]];
+                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
+                    for (String c : claves) if (id.equals("darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
+                }
+            }
+        if (cuenta.getOrDefault("remate_chimenea", 0) < 350 || cuenta.getOrDefault("gallardete", 0) < 60) mal++;
+        sb.append(" en la obra ").append(cuenta).append(";");
+        // el arbol aureo de la plaza: la corteza en su chunk
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        net.minecraft.world.level.block.Block corteza = com.darkcraft.bloques.Bloques.de("corteza_aureo");
+        int ca = 0;
+        net.minecraft.world.level.chunk.LevelChunk la = lvl.getChunk(10840 >> 4, -3640 >> 4);
+        for (int lx = 0; lx < 16; lx++)
+            for (int lz = 0; lz < 16; lz++)
+                for (int yy = 240; yy < 330; yy++)
+                    if (la.getBlockState(q.set((10840 >> 4) * 16 + lx, yy, (-3640 >> 4) * 16 + lz)).is(corteza)) ca++;
+        if (ca < 200) mal++;
+        sb.append(" la corteza del arbol aureo en su chunk: ").append(ca).append(";");
+        int mc = 0;
+        for (int[] ch : new int[][]{{10970 >> 4, -3700 >> 4}, {10900 >> 4, -3560 >> 4}}) {
+            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++)
+                    for (int yy = 230; yy < 320; yy++) {
                         net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
                         String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
                         if (ns.equals("minecraft") && !s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
