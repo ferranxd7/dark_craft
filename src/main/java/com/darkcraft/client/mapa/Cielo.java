@@ -225,7 +225,9 @@ public final class Cielo {
         // 1) la boveda: anillos del horizonte (y un poco por debajo) al cenit
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         RenderSystem.disableBlend();
-        float[] alturas = {-40, -8, 0, 3, 8, 15, 25, 38, 55, 72, 90};
+        // (hasta abajo del todo, parte 10g: mirando hacia abajo en las grietas, por donde no se llega a dibujar el fondo, por
+        // debajo de -40 grados se veia el color de la niebla, un circulo blanco; ahora, cada vez mas oscuro: una sima)
+        float[] alturas = {-90, -65, -40, -8, 0, 3, 8, 15, 25, 38, 55, 72, 90};
         int lados = 48;
         bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         float potencia = 0.55F + 1.6F * bruma;
@@ -239,7 +241,7 @@ public final class Cielo {
                     t = (float) Math.pow(t, potencia);
                     float r = Mth.lerp(t, hr, zr), g = Mth.lerp(t, hg, zg), b = Mth.lerp(t, hb, zb);
                     if (cy < 0) {
-                        float o = Mth.clamp(-cy * 2.5F, 0, 0.55F);
+                        float o = Mth.clamp(-cy * 2.5F, 0, 0.55F) + 0.33F * Mth.clamp((-cy - 0.45F) * 2, 0, 1);
                         r *= 1 - o;
                         g *= 1 - o;
                         b *= 1 - o;
