@@ -462,7 +462,7 @@ public final class CiTest {
                 {"cumbres", 2600, -7400, 900, "RAIN"}, {"cumbres", 3440, -6960, 1450, "SNOW"},
                 {"escarcha", 8220, -9220, 290, "SNOW"}, {"corazon", 600, -1800, 560, "NONE"},
                 {"fragua", -6060, -8260, 900, "NONE"}, {"yermo", -9380, -7820, 130, "NONE"},
-                {"gargantas", 7620, -3580, 115, "NONE"}, {"paramo", 6560, 1800, 130, "RAIN"},
+                {"gargantas", 7620, -3580, 115, "NONE"}, {"paramo", 6560, 1800, 130, "NONE"},
         };
         StringBuilder sb = new StringBuilder("Tiempo 9g:");
         int mal = 0;

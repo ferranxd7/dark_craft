@@ -127,3 +127,6 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   `material_from`): un poco de día y mucho de noche (según la altura del sol). En la build 65 eran vidrio (la 10080) y de
   noche la copa se veía apagada; en la 67, con la luz dorada fuerte (la 10035), de día la copa se quemaba de blanco. En
   los colores de la luz (`lighting/lpv/voxelization.glsl`) dejan pasar la luz, como el vidrio.
+- 1-12-2026 (parte 10m): el cielo carmesí del Páramo (`include/velo/cielos.glsl`, estilo 2) más suave y un poco más
+  claro: el cielo rojo más apagado, la luz del sol rojiza suave (antes muy roja), sin estrellas y la niebla menos espesa
+  (menos humedad). Velo lo deja siempre a mediodía (la hora del estilo 2, que pone Dark Craft).

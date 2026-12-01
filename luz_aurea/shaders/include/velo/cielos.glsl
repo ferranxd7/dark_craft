@@ -18,7 +18,7 @@
   0 tormenta violeta con luz dorada (Prados, Hondaraiz, Aurelia, los Ecos y casi
     todo lo demas: la primera imagen del usuario)
   1 aureo, dorado y verde (el Corazon Aureo: la segunda)
-  2 carmesi, rojo con nubes que giran, tambien de noche (el Paramo: la tercera)
+  2 carmesi, rojo suave con nubes que giran, siempre a mediodia (el Paramo: la tercera)
   3 noche azul con estrellas, siempre (Cumbres, Escarcha y Dientes: la cuarta)
   4 anochecer violeta eterno (Vael)
   5 humo rojo y negro (Fragua; hasta la parte 10h, tambien el Yermo)
@@ -192,21 +192,22 @@ Estilo velo_estilo(int i) {
         e.cubierto = 0.0;
         e.tiempo = vec3(0.75, 0.50, 0.35);
     } else if (i == 2) {
-        // carmesi: el cielo de herida, rojo de dia y de noche
-        e.cenit = vec3(0.46, 0.06, 0.05);
-        e.horizonte = vec3(0.80, 0.18, 0.09);
-        e.halo = vec3(1.00, 0.38, 0.16);
-        e.cenit_noche = vec3(0.16, 0.03, 0.03);
-        e.horizonte_noche = vec3(0.34, 0.07, 0.05);
-        e.sol = vec3(1.30, 0.34, 0.22);
-        e.luna = vec3(1.30, 0.36, 0.30);
-        e.brillo_sol = 0.92;
+        // carmesi: el cielo de herida (parte 10m, 1-12-2026: "la luz roja mucho menos intensa", el cielo "rojo mas suave",
+        // "un poco mas claro" y "nada de noche": Velo lo deja siempre a mediodia; la luz del sol, rojiza suave)
+        e.cenit = vec3(0.50, 0.20, 0.18);
+        e.horizonte = vec3(0.84, 0.44, 0.32);
+        e.halo = vec3(1.00, 0.62, 0.42);
+        e.cenit_noche = vec3(0.16, 0.05, 0.05);
+        e.horizonte_noche = vec3(0.34, 0.12, 0.09);
+        e.sol = vec3(1.12, 0.84, 0.72);
+        e.luna = vec3(1.20, 0.70, 0.62);
+        e.brillo_sol = 1.0;
         e.brillo_luna = 1.8;
         e.noche = 0.0;
         e.ocaso = 0.0;
-        e.estrellas = 0.15;
-        e.fuerza = 0.95;
-        e.brillo_dia = 0.62;
+        e.estrellas = 0.0;
+        e.fuerza = 0.9;
+        e.brillo_dia = 0.80;
         e.brillo_noche = 3.0;
         e.halo_fuerza = 0.35;
         e.nubes = 0.0;
@@ -215,7 +216,8 @@ Estilo velo_estilo(int i) {
         e.nubes_color = vec3(0.5);
         e.nubes_oscuro = 1.0;
         e.cubierto = 0.0;
-        e.tiempo = vec3(0.85, 0.90, 0.85);
+        // (parte 10m: "la niebla menos espesa": menos humedad)
+        e.tiempo = vec3(0.80, 0.55, 0.80);
     } else if (i == 3) {
         // noche azul con estrellas, siempre: Velo pone la hora del cielo de noche (la luna alta, 0,40) y aqui solo el
         // color: el azul hondo de la cuarta imagen y la luna que ilumina la nieve

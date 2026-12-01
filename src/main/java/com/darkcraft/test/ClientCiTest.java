@@ -469,14 +469,14 @@ public final class ClientCiTest {
     private static final TiempoDe[] TIEMPOS = {
             new TiempoDe("prados_lluvia", -4200, 5000, 2, -3200, 5200, 3f, false, false),
             new TiempoDe("sauceluto_llovizna", -8920, -4580, 2, -7900, -4400, 3f, false, false),
-            new TiempoDe("paramo_lluvia_roja", 6560, 1800, 2, 7600, 1800, 3f, false, false),
+            new TiempoDe("paramo_sin_lluvia", 6560, 1800, 2, 7600, 1800, 3f, false, false),
             new TiempoDe("cumbres_ventisca", 3440, -6960, 2, 4400, -6960, 3f, false, false),
             new TiempoDe("escarcha_nieve", 8220, -9220, 2, 7400, -8800, 3f, false, false),
             new TiempoDe("yermo_polvo", -9380, -7820, 2, -8400, -7820, 3f, true, false),
             new TiempoDe("gargantas_tormenta_seca", 7620, -3580, 4, 8600, -3580, -2f, true, false),
             new TiempoDe("fragua_ceniza", -6060, -8260, 2, -6060, -7600, 3f, false, false),
             new TiempoDe("cienaga_niebla", 7380, 6780, 2, 8400, 6780, 3f, false, false),
-            new TiempoDe("paramo_lluvia_roja_shader", 6560, 1800, 2, 7600, 1800, 3f, false, true),
+            new TiempoDe("paramo_sin_lluvia_shader", 6560, 1800, 2, 7600, 1800, 3f, false, true),
     };
 
     /**
@@ -889,6 +889,8 @@ public final class ClientCiTest {
         l.add(new VistaS("paramo_sangre", ox2, suelo(ox2, oz2, 2.5), oz2, sx, T.nivelSangre() + 3, sz, 6000));
         l.add(new VistaS("paramo_sangre_alto", sx - 170, T.nivelSangre() + 60, sz + 90, sx + 120, T.nivelSangre(), sz - 60, 6000));
         l.add(new VistaS("paramo_sangre_tarde", ox2, suelo(ox2, oz2, 2.5), oz2, sx, T.nivelSangre() + 3, sz, 11800));
+        // (parte 10m: en el Paramo nunca es de noche, tampoco sin shaders: a medianoche se tiene que ver como a mediodia)
+        l.add(new VistaS("paramo_medianoche", ox2, suelo(ox2, oz2, 2.5), oz2, sx, T.nivelSangre() + 3, sz, 18000));
         // (parte 10k) las piedras (una aguja y una pena) y los arboles (uno retorcido con hojas y uno muerto)
         com.darkcraft.mapa.Rocas R = com.darkcraft.mapa.Rocas.get();
         boolean aguja = false, pena = false;

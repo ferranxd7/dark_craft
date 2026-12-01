@@ -56,7 +56,8 @@ CLIMA = {
     "ferrogris": dict(cielo=0x8a96a4, niebla=0xa0a8b0, agua_niebla=0x10141a, temp=0.3, lluvia=0.5),
     "cumbres":   dict(cielo=0xb4cce8, niebla=0xe8f0f8, agua_niebla=0x182230, temp=-0.3, lluvia=0.8),
     "escarcha":  dict(cielo=0x90b8e8, niebla=0xc8dcf0, agua_niebla=0x162230, temp=-0.5, lluvia=0.5),
-    "paramo":    dict(cielo=0x9a5a50, niebla=0xb06850, agua_niebla=0x1c0c0a, temp=0.9, lluvia=0.6),
+    # (parte 10m, 1-12-2026: "la luz roja mucho menos intensa", el cielo "rojo mas suave" y "que no llueva")
+    "paramo":    dict(cielo=0xa87870, niebla=0xc29884, agua_niebla=0x1c0c0a, temp=0.9, lluvia=0.0, llueve=False),
     "gargantas": dict(cielo=0x8cb4e0, niebla=0xe0c090, agua_niebla=0x161c12, temp=1.1, lluvia=0.1, llueve=False),
     "vael":      dict(cielo=0x5a4a8a, niebla=0x6a5a90, agua_niebla=0x0c0c1c, temp=0.5, lluvia=0.4),
     "cienaga":   dict(cielo=0x9eac8e, niebla=0xb2ba9a, agua_niebla=0x101808, temp=0.9, lluvia=0.95),
@@ -70,7 +71,7 @@ DIENTES = dict(id="dientes", nombre="Los Dientes del Mundo", en="The Teeth of th
 # el pantano de sangre del Paramo Carmesi (parte 10j): el agua roja de sangre (con cualquier shader: el color del agua del
 # bioma) y la niebla de debajo del agua, roja oscura
 SANGRE_B = dict(id="pantano_sangre", nombre="Pantano de Sangre", en="Blood Mire", agua=0x7a0c0c,
-                cielo=0x92504a, niebla=0xa8503e, agua_niebla=0x3a0606, temp=0.9, lluvia=0.6)
+                cielo=0xa47068, niebla=0xbe8a76, agua_niebla=0x3a0606, temp=0.9, lluvia=0.0, llueve=False)
 # las cuevas de las Simas de Umbria (bioma en 3D: solo dentro de las cuevas): niebla oscura azulada
 SIMAS_B = dict(id="simas", nombre="Simas de Umbría", en="Umbria Chasms", agua=0x1a2a3a,
                cielo=0x101828, niebla=0x141a2c, agua_niebla=0x060a12, temp=0.5, lluvia=0.0, llueve=False)

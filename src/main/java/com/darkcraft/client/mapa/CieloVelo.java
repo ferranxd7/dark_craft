@@ -61,8 +61,10 @@ public final class CieloVelo {
      * no quiere noche ahi: "quiero el morado pero de dia"), la noche azul con la luna alta (0,40: el sol 36 grados por debajo
      * del horizonte y la luna a 54 por encima) y el anochecer violeta de Vael con el sol recien puesto (0,254: 1,5 grados por
      * debajo). Velo mueve el sol, la luna y las sombras hacia esa hora con el peso de cada estilo; el reloj del mundo no cambia.
+     * El carmesi del Paramo, **siempre a mediodia** (0; parte 10m, 1-12-2026: "que no se haga de noche porque si no no se ve
+     * nada"; sin shaders tambien: {@link Cielo} y {@link Tiempo}).
      */
-    static final float[] HORAS = {0.805F, Float.NaN, Float.NaN, 0.40F, 0.254F, Float.NaN, Float.NaN, 0.805F};
+    static final float[] HORAS = {0.805F, Float.NaN, 0F, 0.40F, 0.254F, Float.NaN, Float.NaN, 0.805F};
 
     private static float[] cielo, datos;
     private static java.lang.reflect.Field activo;
