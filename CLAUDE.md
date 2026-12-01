@@ -750,7 +750,8 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   su chunk, inclinadas hacia el agua; `Vegetacion.palmera`: el tronco curvo, las frondas en arco y racimos de datiles; en la
   lejania, `Lejanos.palmeras`). Bloques nuevos: `hueso` y `hueso_gigante`, `corteza_palmera`, `tronco_palmera`,
   `hojas_palmera` y `datiles`. Servidor: `Yermo 10h: ...` y `Yermo 10i: ...`; cliente, el plan `sitios` (capturas
-  `cliente_sitio<NN>_<sitio>[_luz]`: la grieta y el desierto, sin shaders y con Luz Áurea; tambien va en el completo).
+  `cliente_sitio<NN>_<sitio>[_luz]`: la grieta y el desierto, sin shaders y con Luz Áurea; tambien va en el completo;
+  `-f plan=sitios:<trozo>`, solo los sitios que llevan ese trozo en el nombre, p. ej. `sitios:aureo`: unos 15 minutos).
 
 - **El Paramo Carmesi (partes 10j y 10k, 1-12-2026; respuestas 27 a 33: "muy roto, con canones", arboles como los de Caelid
   —"mezcla", "pocos"—, rocas "muchas y variadas", agua de sangre solo en "uno grande" que hace "un poco" de dano)**. El

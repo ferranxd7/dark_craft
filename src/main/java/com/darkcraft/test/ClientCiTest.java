@@ -140,6 +140,8 @@ public final class ClientCiTest {
      * los sitios con Luz Aurea).
      */
     private static final boolean SHADER_SUELTO = !PLAN.equals("completo");
+    /** En el plan "sitios:<trozo>", el trozo del nombre de los sitios que se ven (vacio: todos). */
+    private static String FILTRO_SITIOS = "";
 
     /** Lo que se hace, en orden: el muestrario de los bloques y cerrar. */
     private static void plan() {
@@ -158,8 +160,10 @@ public final class ClientCiTest {
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
-        if (PLAN.equals("sitios")) {
-            log("Plan: los sitios nuevos (parte 10g en adelante)");
+        if (PLAN.equals("sitios") || PLAN.startsWith("sitios:")) {
+            // ("sitios:<trozo>": solo los sitios cuyo nombre lleva ese trozo, p. ej. "sitios:aureo"; mas deprisa)
+            FILTRO_SITIOS = PLAN.startsWith("sitios:") ? PLAN.substring(7) : "";
+            log("Plan: los sitios nuevos (parte 10g en adelante)" + (FILTRO_SITIOS.isEmpty() ? "" : ", solo los de \"" + FILTRO_SITIOS + "\""));
             int fin = sitios10(20, 0, 2);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
@@ -1005,6 +1009,8 @@ public final class ClientCiTest {
     private static int sitios10(int t0, int desde, int hasta) {
         int t = t0;
         VistaS[] vs = vistasSitios();
+        if (!FILTRO_SITIOS.isEmpty())
+            vs = java.util.Arrays.stream(vs).filter(v -> v.nombre().contains(FILTRO_SITIOS)).toArray(VistaS[]::new);
         for (int pasada = desde; pasada < Math.min(hasta, Lejania.hayOculus() ? 2 : 1); pasada++) {
             final boolean luz = pasada == 1;
             atTicks(t, "Sitios: " + (luz ? "con Luz Aurea" : "sin shaders"), m -> {
