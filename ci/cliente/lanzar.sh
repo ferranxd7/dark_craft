@@ -24,6 +24,9 @@ dentro() { grep -q "Dentro del mundo" run/ci-cliente/informe_cliente.txt 2>/dev/
 preparar
 sed "s#@WAV@#$OUT/audio_cliente.wav#" ci/cliente/alsoft.conf > "$RUNNER_TEMP/alsoft.conf"
 export ALSOFT_CONF="$RUNNER_TEMP/alsoft.conf" LIBGL_ALWAYS_SOFTWARE=1 DARKCRAFT_CLIENTE=1
+# llvmpipe sin AVX-512: en los ordenadores de la CI con Intel (Xeon 6975P-C, 6973P-C, Platinum 8573C) el juego se caia a
+# veces con Luz Aurea (SIGSEGV en libgallium+0x9bc685: builds 56, 59, 68, 69 y 70; en los AMD EPYC, nunca)
+export GALLIUM_OVERRIDE_CPU_CAPS=avx
 xvfb-run -a -s "-screen 0 1280x720x24" glxinfo -B > "$OUT/cliente_gl.txt" 2>&1 || true
 
 MODO=desarrollo
