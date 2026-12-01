@@ -740,7 +740,7 @@ public final class Vegetacion {
                 int lx = 1 + r.nextInt(14), lz = 1 + r.nextInt(14);
                 Terreno.Columna c = cols[lx + 16 * lz];
                 if (c.morvos != 1 && c.morvos != 2 || !c.repisa && !alto(c)) continue;
-                if (c.agua > c.yTop + 1 || c.cae != Terreno.MIN_Y) continue;
+                if (c.agua > c.yTop + 1 || c.cae != Simas.SIN) continue;
                 int x = cx * 16 + lx, z = cz * 16 + lz, y = c.yTop + 1;
                 if (!L.aire(x, y, z) || !L.aire(x, y + 1, z)) continue;
                 pino(L, PINO, r, x, y, z, c.repisa ? 4 + r.nextInt(4) : 7 + r.nextInt(9) + Lejanos.MAS_ALTO);

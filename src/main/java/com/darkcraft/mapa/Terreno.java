@@ -429,10 +429,10 @@ public final class Terreno {
         public boolean repisa, cimaPilar;
         /**
          * Las cascadas (parte 10n): el agua cae (de pie) hasta {@code cae} (incluido; arriba, la que sale de la pared;
-         * MIN_Y si no hay); {@code fuente}: la y del agujero de la pared por el que sale (MIN_Y si no hay); {@code poza}: es
-         * de la poza del pie.
+         * {@link Simas#SIN} si no hay: no MIN_Y, que es una altura de verdad, la del fondo del mundo); {@code fuente}: la y del
+         * agujero de la pared por el que sale ({@link Simas#SIN} si no hay); {@code poza}: es de la poza del pie.
          */
-        public int cae = MIN_Y, fuente = MIN_Y;
+        public int cae = Simas.SIN, fuente = Simas.SIN;
         public boolean poza;
         /** Los tuneles del muro (parte 10n): hueco de tunelSuelo + 1 a tunelTecho - 1 ({@link Simas#SIN}: no hay). */
         public int tunelSuelo = Simas.SIN, tunelTecho = Simas.SIN;
@@ -590,8 +590,8 @@ public final class Terreno {
         c.repisa = false;
         c.cimaPilar = false;
         c.poza = false;
-        c.cae = MIN_Y;
-        c.fuente = MIN_Y;
+        c.cae = Simas.SIN;
+        c.fuente = Simas.SIN;
         c.tunelSuelo = c.tunelTecho = Simas.SIN;
         boolean morvos = c.pesos[iCienaga] > 0.004 && !sinMorvos;
         if (morvos) {
