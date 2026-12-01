@@ -751,9 +751,26 @@ public final class CiTest {
         int[] t = new int[2 * 4096];
         int columnas = 0, bloques = 0, iguales = 0, intentos = 0;
         String primero = "";
-        while (columnas < 160 && intentos < 40000) {
+        // en pocos chunks (12, con todas sus columnas): cada chunk suelto que se genera carga unos 25 a su alrededor, y con
+        // 160 columnas al azar el servidor se quedaba sin memoria al guardar (build 92)
+        java.util.List<long[]> chunks = new java.util.ArrayList<>();
+        while (chunks.size() < 12 && intentos < 40000) {
             intentos++;
             int x = o.x0 + r.nextInt(o.sx), z = o.z0 + r.nextInt(o.sz);
+            int n = o.tramos(x, z, t);
+            boolean algo = false;
+            for (int k = 0; k < n; k++) if (t[2 * k + 1] > 1) algo = true;
+            boolean ya = false;
+            for (long[] c : chunks) if (c[0] == x >> 4 && c[1] == z >> 4) ya = true;
+            if (algo && !ya) chunks.add(new long[]{x >> 4, z >> 4});
+        }
+        java.util.List<int[]> cols = new java.util.ArrayList<>();
+        for (long[] c : chunks)
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++) cols.add(new int[]{(int) c[0] * 16 + lx, (int) c[1] * 16 + lz});
+        for (int[] xz : cols) {
+            int x = xz[0], z = xz[1];
+            if (x < o.x0 || z < o.z0 || x >= o.x0 + o.sx || z >= o.z0 + o.sz) continue;
             int n = o.tramos(x, z, t);
             boolean algo = false;
             for (int k = 0; k < n; k++) if (t[2 * k + 1] > 1) algo = true;
@@ -779,7 +796,7 @@ public final class CiTest {
             }
         }
         if (iguales < bloques || columnas < 100) mal++;
-        sb.append(" la obra en ").append(columnas).append(" columnas: ").append(iguales).append("/").append(bloques)
+        sb.append(" la obra en ").append(columnas).append(" columnas de ").append(chunks.size()).append(" chunks: ").append(iguales).append("/").append(bloques)
                 .append(" bloques iguales").append(primero).append(";");
         // lo que pone, contado en toda la obra (en el fichero) y el fuego del faro en el mundo
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
