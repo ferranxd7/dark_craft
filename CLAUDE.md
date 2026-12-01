@@ -792,9 +792,9 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   grieta, pantano, oasis, huesos y las raices del grande—: seis alrededor del arbol aureo y uno en cada region salvo el
   Corazon y las Simas): tronco de tres hebras que se retuercen (gordo abajo), de seis a ocho raices grandes arqueadas que
   siguen el suelo, cinco a siete ramas y la copa de masas de hojas: por fuera `hojas_aureo_velo` (nuevo: hojas de luz
-  translucidas, un vidrio —forma W— con luz 9; en Luz Áurea relucen un poco: la familia 10034, la del liquen luminoso; con la
-  10035, de dia la copa se quemaba de blanco, y con una familia propia, la 10112, y su luz en
-  `program/gbuffers_all_translucent.fsh`, llvmpipe se caia en la CI —tres veces seguidas—), dentro las de la
+  translucidas, un vidrio —forma W— con luz 9; en Luz Áurea relucen poco de dia y mucho de noche: su familia, la 10112, y
+  su luz en `program/gbuffers_all_translucent.fsh`; con la 10035 de las luces, de dia la copa se quemaba de blanco), dentro
+  las de la
   copa del grande y alguna aurea, racimos en el borde. Los
   pinta `GeneradorContinente.arbolitos` (solo en el aire; la corteza pisa las hojas), la lejania (`tramos`) y no crece nada
   dentro (`Vegetacion`, con `cerca`). Las hojas de oro que caen: `AireRegiones` (bajo cada copa a menos de 120). Pruebas:
@@ -1006,7 +1006,10 @@ Craft al arrancar (`arranque/Ajustes`, parte 10b).
   software, a pocos fotogramas por segundo, los ticks van mas despacio). Con `[publicar]` en el mensaje del commit
   es la *latest* (la que instala el usuario); sin el es "en desarrollo". **En el plan completo el shader se enciende una sola
   vez** (al final: Luz Áurea, la prisión y los sitios con Luz Áurea; `ClientCiTest.SHADER_SUELTO`): cada recarga del pack hace
-  que el juego por software (llvmpipe) lo compile todo otra vez y a la quinta se caía (SIGSEGV en libgallium, builds 56 y 59);
+  que el juego por software (llvmpipe) lo compile todo otra vez y a la quinta se caía (SIGSEGV en libgallium, builds 56 y 59).
+  **llvmpipe se cae a veces con Luz Áurea en los ordenadores de la CI con Intel** (Xeon 6975P-C, 6973P-C, Platinum 8573C:
+  builds 56, 59, 68, 69 —dos veces— y 70, siempre en `libgallium+0x9bc685`; en los AMD EPYC, nunca): no es del shader (la
+  70 se cayo sin el cambio que se sospechaba); si pasa, se repite (`gh run rerun ID`) o se mira lo que haya salido;
   `Lejania.shaders` no recarga si ya está como se pide. **Los tiempos**: el juego de la prueba, 200 minutos como mucho
   (`ci/cliente/lanzar.sh`), el paso 228 y el trabajo 276 (desde la parte 10l, con margen: el plan completo de la build 63
   tardo 95 minutos y cada sitio nuevo, que se ve dos veces, sin shaders y con Luz Áurea, suma algo mas de un minuto).

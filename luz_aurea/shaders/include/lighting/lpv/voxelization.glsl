@@ -64,7 +64,8 @@ bool is_voxelized(uint block_id, bool vertex_at_grid_corner) {
         block_id == 18u || // Transparent metal objects
         block_id == 28u || // Transparent copper objects
         block_id == 30u || // Transparent wood objects
-        block_id == 80u; // Miscellaneous transparent
+        block_id == 80u || // Miscellaneous transparent
+        block_id == 112u; // Luz Aurea (Dark Craft): las hojas de luz de los arboles aureos pequenos
 
     bool is_light_emitting_block = 32u <= block_id && block_id < 80u;
 
