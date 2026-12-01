@@ -557,16 +557,6 @@ void main() {
             adjusted_light_levels
         );
 
-#if defined PROGRAM_GBUFFERS_WATER
-        // Luz Aurea (Dark Craft): las hojas de luz de los arboles aureos pequenos (familia 10112) relucen: un poco de dia
-        // (con la luz dorada fuerte, la 10035, la copa se quemaba de blanco) y mucho de noche, cuando se ven de lejos
-        if (material_mask == 112u) {
-            float noche = 1.0 - smoothstep(-0.08, 0.12, sun_dir.y);
-            float claro = rgb_to_hsl(fragment_color.rgb).z;
-            material.emission = sqrt(material.albedo) * claro * mix(0.05, 0.18, noche);
-        }
-#endif
-
 #if defined PROGRAM_GBUFFERS_LIGHTNING
         if (material_mask == MATERIAL_DRAGON_BEAM) {
             material.albedo *= tint.a;

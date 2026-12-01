@@ -122,8 +122,9 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
 - 1-12-2026 (parte 10j, el Páramo Carmesí): **la Herida**, la grieta de decoración del Páramo (`include/velo/grieta.glsl`):
   como la de Nevermar, lo hondo (de 70 a 240 bloques por debajo de su borde) se pierde en la bruma; su eje, también escrito
   en el fichero (`ProbarTerreno grieta_eje 1`). `velo_grieta` es ahora la de las dos.
-- 1-12-2026 (parte 10l): las hojas de luz de los árboles áureos pequeños (`hojas_aureo_velo`, translúcidas) tienen su
-  familia, la **10112** (`block.properties`), y relucen (`program/gbuffers_all_translucent.fsh`, después de
-  `material_from`): un poco de día y mucho de noche (según la altura del sol). En la build 65 eran vidrio (la 10080) y de
-  noche la copa se veía apagada; en la 67, con la luz dorada fuerte (la 10035), de día la copa se quemaba de blanco. En
-  los colores de la luz (`lighting/lpv/voxelization.glsl`) dejan pasar la luz, como el vidrio.
+- 1-12-2026 (parte 10l): las hojas de luz de los árboles áureos pequeños (`hojas_aureo_velo`, translúcidas) relucen un
+  poco, como el liquen luminoso (familia 10034 de `block.properties`): de día se nota poco y de noche la copa se ve de
+  lejos. En la build 65 eran vidrio (la 10080) y de noche la copa se veía apagada; en la 67, con la luz dorada fuerte (la
+  10035), de día la copa se quemaba de blanco; con una familia propia (la 10112) y su luz en
+  `program/gbuffers_all_translucent.fsh`, el juego por software de la CI (llvmpipe) se caía (builds 68 y 69, tres veces
+  seguidas): se quitó.

@@ -23,11 +23,9 @@ FICHERO = os.path.join(RAIZ, "luz_aurea", "shaders", "block.properties")
 AGUA_ENCHARCADA = 10031   # nueva de Luz Aurea: la lamina de agua del suelo encharcado
 COPA_AUREA = 10110        # nueva: las hojas del arbol aureo (como las hojas, pero sin sombra)
 MADERA_AUREA = 10111      # nueva: la madera del arbol aureo (como la madera, pero sin sombra)
-HOJAS_DE_LUZ = 10112      # nueva: las hojas de luz de los arboles aureos pequenos (translucidas; relucen, mas de noche)
 NUEVAS = {AGUA_ENCHARCADA: "la lamina de agua del suelo encharcado",
           COPA_AUREA: "las hojas del arbol aureo (hojas sin sombra: la copa dejaba a oscuras el Corazon Aureo)",
-          MADERA_AUREA: "la madera del arbol aureo (madera sin sombra)",
-          HOJAS_DE_LUZ: "las hojas de luz de los arboles aureos pequenos (relucen un poco de dia y mucho de noche)"}
+          MADERA_AUREA: "la madera del arbol aureo (madera sin sombra)"}
 PLANTAS = 10002
 HOJAS = 10005
 ARENA = 10007
@@ -38,6 +36,7 @@ SSS_DEBIL = 10015
 METAL_HUECO = 10018
 MADERA = 10029
 MADERA_HUECA = 10030
+LUZ_BLANCA_DEBIL = 10034
 LUZ_DORADA_FUERTE = 10035
 LUZ_DORADA = 10036
 LUZ_NARANJA = 10040
@@ -100,9 +99,10 @@ def familias():
         elif f == "H":
             pon(HIELO, i)
         elif i == "hojas_aureo_velo":
-            # las hojas de luz de los arboles aureos pequenos relucen (de noche se ven de lejos); con la luz dorada fuerte
-            # (10035) de dia la copa se quemaba de blanco (build 67)
-            pon(HOJAS_DE_LUZ, i)
+            # las hojas de luz de los arboles aureos pequenos relucen un poco (de noche se ven de lejos): con la luz dorada
+            # fuerte (10035) de dia la copa se quemaba de blanco (build 67); con una familia propia y su luz en
+            # gbuffers_all_translucent (10112), el juego por software de la CI se caia (builds 68 y 69, tres veces)
+            pon(LUZ_BLANCA_DEBIL, i)
         elif "W" in f:
             for b in todos:
                 color = next((c for c in VIDRIERAS if i.endswith(c)), None)
