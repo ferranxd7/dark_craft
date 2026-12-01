@@ -232,6 +232,23 @@ public final class ArbolesAureos {
         return false;
     }
 
+    /** Si el punto (x, y, z) cae dentro de la corteza (tronco, raices o ramas) de algun arbol (para las pruebas). */
+    public boolean corteza(double x, double y, double z) {
+        List<Integer> l = porChunk.get(clave(Math.floorDiv((int) Math.floor(x), 16), Math.floorDiv((int) Math.floor(z), 16)));
+        if (l == null) return false;
+        for (int i : l) {
+            Uno u = arboles.get(i);
+            for (float[] c : u.caps) {
+                double ax = c[0], ay = c[1], az = c[2], vx = c[3] - ax, vy = c[4] - ay, vz = c[5] - az;
+                double l2 = vx * vx + vy * vy + vz * vz, px = x - ax, py = y - ay, pz = z - az;
+                double t = l2 > 0 ? Math.max(0, Math.min(1, (px * vx + py * vy + pz * vz) / l2)) : 0;
+                double qx = px - vx * t, qy = py - vy * t, qz = pz - vz * t, r = c[6] + (c[7] - c[6]) * t + 1;
+                if (qx * qx + qy * qy + qz * qz <= r * r) return true;
+            }
+        }
+        return false;
+    }
+
     /** Las copas (para las hojas que caen): x, y (lo bajo de la copa), z y el radio de cada una. */
     public List<double[]> copas() {
         List<double[]> l = new ArrayList<>();

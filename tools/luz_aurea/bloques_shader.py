@@ -97,6 +97,9 @@ def familias():
             pon(CRISTALES, i)
         elif f == "H":
             pon(HIELO, i)
+        elif i == "hojas_aureo_velo":
+            # las hojas de luz de los arboles aureos pequenos relucen (de noche se ven de lejos)
+            pon(LUZ_DORADA_FUERTE, i)
         elif "W" in f:
             for b in todos:
                 color = next((c for c in VIDRIERAS if i.endswith(c)), None)

@@ -912,8 +912,34 @@ public final class ClientCiTest {
             if (k == 0) {
                 l.add(new VistaS(n + "_tarde", vx, Math.max(suelo(vx, vz, 6), b[1] + 14), vz, b[0], b[1] + b[3] * 0.55, b[2], 11900));
                 l.add(new VistaS(n + "_noche", vx, Math.max(suelo(vx, vz, 6), b[1] + 14), vz, b[0], b[1] + b[3] * 0.55, b[2], 18000));
-                double ux = b[0] + Math.cos(ang + 0.4) * 14, uz = b[2] + Math.sin(ang + 0.4) * 14;
-                l.add(new VistaS(n + "_debajo", ux, suelo(ux, uz, 2), uz, b[0], b[1] + b[3] * 0.85, b[2], 6000));
+                // (debajo de la copa: un sitio entre las raices desde el que se vea la copa sin corteza delante; en la build 65 la
+                // camara quedo dentro de una raiz)
+                com.darkcraft.mapa.ArbolesAureos A = com.darkcraft.mapa.ArbolesAureos.get();
+                double myA = b[1] + b[3] * 0.85, ux = Double.NaN, uz = 0, uy = 0;
+                buscar:
+                for (double rr : new double[]{15, 18, 21, 24})
+                    for (int i = 0; i < 40; i++) {
+                        double an = ang + 0.4 + i * 0.157, x = b[0] + 0.5 + Math.cos(an) * rr, z = b[2] + 0.5 + Math.sin(an) * rr;
+                        double y = suelo(x, z, 1);
+                        boolean libre = true;
+                        for (int s = 0; s <= 40 && libre; s++) {
+                            double t = s / 40.0 * 0.55;
+                            libre = !A.corteza(x + (b[0] + 0.5 - x) * t, y + 1.6 + (myA - y - 1.6) * t, z + (b[2] + 0.5 - z) * t);
+                        }
+                        for (int h = 0; h < 3 && libre; h++) libre = !A.corteza(x, y + h, z);
+                        if (libre) {
+                            ux = x;
+                            uz = z;
+                            uy = y;
+                            break buscar;
+                        }
+                    }
+                if (Double.isNaN(ux)) {
+                    ux = b[0] + Math.cos(ang + 0.4) * 26;
+                    uz = b[2] + Math.sin(ang + 0.4) * 26;
+                    uy = suelo(ux, uz, 2);
+                }
+                l.add(new VistaS(n + "_debajo", ux, uy, uz, b[0] + 0.5, myA, b[2] + 0.5, 6000));
             }
         }
         return l.toArray(new VistaS[0]);
