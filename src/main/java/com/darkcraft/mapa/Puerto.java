@@ -502,8 +502,22 @@ public final class Puerto {
             if (Math.abs(nx) > Math.abs(nz)) dx = nx > 0 ? 1 : -1;
             else dz = nz > 0 ? 1 : -1;
             double W = p.tira(pt[0], pt[1], zf);
-            // el pie de la pared: el frente (o el fondo de la tira) y, delante, la columna del agua
-            double px = pt[0] + nx * W, pz = pt[1] + nz * W;
+            // el pie de la pared: el frente (o el fondo de la tira) y, delante, la columna del agua. Con tira, se busca andando
+            // tierra adentro por la normal hasta donde acaba la tira de verdad (con el frente curvo, el punto del frente mas
+            // cercano de cada columna y su ancho son otros: en la build 89 la de -3500 quedo 24 dentro de la tira, y su pared
+            // recta hasta lo alto era un pilar de 7 x 9 en medio)
+            double pie = W;
+            if (W > 1) {
+                double[] f = new double[6];
+                for (double u = Math.max(1, W - 60); u < W + 90; u += 0.5) {
+                    double qx = pt[0] + nx * u, qz = pt[1] + nz * u;
+                    if (frente(qx, qz, 1750, f) && f[0] >= p.tira(qx, qz, f[2])) {
+                        pie = u;
+                        break;
+                    }
+                }
+            }
+            double px = pt[0] + nx * pie, pz = pt[1] + nz * pie;
             int cx = (int) Math.floor(px) - dx, cz = (int) Math.floor(pz) - dz;
             // el lado: la primera columna, a un lado del centro
             int sx = -dz, sz = dx;
