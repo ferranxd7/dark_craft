@@ -360,7 +360,7 @@ public final class Lejanos {
                     int b = Math.max(0, Math.min(n - 1, Math.round((tz - oz) / (float) w)));
                     Terreno.Columna c = cols[b * n + a];
                     if (!sirve(c, 0.7) || Terreno.claro(tx, tz, c.region)) continue;
-                    double bosque = c.bosque * claros(tx, tz);
+                    double bosque = bosqueDe(c) * claros(tx, tz);
                     if (Terreno.azar(gi, 31, gj, 9) >= 0.68 * bosque) continue;
                     celdas[cj * cn + ci] = arbol(DatosContinente.REGIONES[c.region].id(), c, tx, tz, c.yTop + 1,
                             new SplittableRandom(gi * 73856093L ^ gj * 19349663L ^ 0x7EE5L));
@@ -475,12 +475,22 @@ public final class Lejanos {
         }
     }
 
+    /**
+     * El bosque de la columna: el de su region; en lo alto del muro y de los pilares de la Cienaga de Morvos (parte 10n), el
+     * pinar que pone {@code Vegetacion.morvos}.
+     */
+    static double bosqueDe(Terreno.Columna c) {
+        return (c.morvos == 1 || c.morvos == 2) && !c.repisa && c.yTop > Terreno.MAR + 24 ? 0.6 : c.bosque;
+    }
+
     /** El arbol que toca en la region (las mismas especies y tamanos que en {@code Vegetacion}). */
     static Arbol arbol(String id, Terreno.Columna c, int x, int z, int y, SplittableRandom r) {
         double u = r.nextDouble();
         boolean grande = u < 0.12;
         int normal = 8 + r.nextInt(8), alto = grande ? 20 + r.nextInt(16) : normal;
         final int M = MAS_ALTO;
+        // (parte 10n) en lo alto del muro y de los pilares de la Cienaga de Morvos, pinos
+        if (c.morvos == 1 || c.morvos == 2) return pino(H_PINO, x, z, y, 7 + r.nextInt(9) + M);
         return switch (id) {
             case "prados" -> u < 0.7 ? redondo(H_ROBLE, T_ROBLE, x, z, y, alto + M, 1.0, 1.0)
                     : redondo(H_CENIZA, T_CENIZA, x, z, y, alto + M, 1.0, 1.0);
@@ -561,8 +571,8 @@ public final class Lejanos {
 
     /** De lejos: la copa que cubriria el bosque en la columna (o el suelo, si cae en un claro). */
     private void bosque(Terreno.Columna c, double px, double pz, int detalle, Tramos t) {
-        if (c.bosque <= 0 || !sirve(c, 0.7) || Terreno.claro(px, pz, c.region)) return;
-        double b = c.bosque * claros(px, pz);
+        if (bosqueDe(c) <= 0 || !sirve(c, 0.7) || Terreno.claro(px, pz, c.region)) return;
+        double b = bosqueDe(c) * claros(px, pz);
         double cubre = 1 - Math.exp(-1.75 * b);
         if (Terreno.azar(c.x, 41 + detalle, c.z, 13) >= cubre) return;
         Arbol a = arbol(DatosContinente.REGIONES[c.region].id(), c, c.x, c.z, c.yTop + 1,
