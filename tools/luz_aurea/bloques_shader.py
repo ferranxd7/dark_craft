@@ -23,9 +23,11 @@ FICHERO = os.path.join(RAIZ, "luz_aurea", "shaders", "block.properties")
 AGUA_ENCHARCADA = 10031   # nueva de Luz Aurea: la lamina de agua del suelo encharcado
 COPA_AUREA = 10110        # nueva: las hojas del arbol aureo (como las hojas, pero sin sombra)
 MADERA_AUREA = 10111      # nueva: la madera del arbol aureo (como la madera, pero sin sombra)
+HOJAS_DE_LUZ = 10112      # nueva: las hojas de luz de los arboles aureos pequenos (translucidas; relucen, mas de noche)
 NUEVAS = {AGUA_ENCHARCADA: "la lamina de agua del suelo encharcado",
           COPA_AUREA: "las hojas del arbol aureo (hojas sin sombra: la copa dejaba a oscuras el Corazon Aureo)",
-          MADERA_AUREA: "la madera del arbol aureo (madera sin sombra)"}
+          MADERA_AUREA: "la madera del arbol aureo (madera sin sombra)",
+          HOJAS_DE_LUZ: "las hojas de luz de los arboles aureos pequenos (relucen un poco de dia y mucho de noche)"}
 PLANTAS = 10002
 HOJAS = 10005
 ARENA = 10007
@@ -98,8 +100,9 @@ def familias():
         elif f == "H":
             pon(HIELO, i)
         elif i == "hojas_aureo_velo":
-            # las hojas de luz de los arboles aureos pequenos relucen (de noche se ven de lejos)
-            pon(LUZ_DORADA_FUERTE, i)
+            # las hojas de luz de los arboles aureos pequenos relucen (de noche se ven de lejos); con la luz dorada fuerte
+            # (10035) de dia la copa se quemaba de blanco (build 67)
+            pon(HOJAS_DE_LUZ, i)
         elif "W" in f:
             for b in todos:
                 color = next((c for c in VIDRIERAS if i.endswith(c)), None)
@@ -123,7 +126,7 @@ def escribir():
     texto = open(FICHERO, encoding="utf-8").read()
     # fuera lo de antes
     texto = re.sub(r"[ \t]+darkcraft:[a-z0-9_]+", "", texto)
-    texto = re.sub(r"\n# Luz Aurea \(Dark Craft\): [^\n]*\nblock\.10(031|110|111) =[^\n]*\n", "", texto)
+    texto = re.sub(r"\n# Luz Aurea \(Dark Craft\): [^\n]*\nblock\.10(031|110|111|112) =[^\n]*\n", "", texto)
     fam = familias()
     lineas = texto.split("\n")
     puestos = 0

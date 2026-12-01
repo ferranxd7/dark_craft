@@ -791,10 +791,13 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   grieta, pantano, oasis, huesos y las raices del grande—: seis alrededor del arbol aureo y uno en cada region salvo el
   Corazon y las Simas): tronco de tres hebras que se retuercen (gordo abajo), de seis a ocho raices grandes arqueadas que
   siguen el suelo, cinco a siete ramas y la copa de masas de hojas: por fuera `hojas_aureo_velo` (nuevo: hojas de luz
-  translucidas, un vidrio —forma W— con luz 9), dentro las de la copa del grande y alguna aurea, racimos en el borde. Los
+  translucidas, un vidrio —forma W— con luz 9; en Luz Áurea relucen, poco de dia y mucho de noche: su familia, la 10112, en
+  `program/gbuffers_all_translucent.fsh`; con la 10035 de las luces de antes, de dia la copa se quemaba), dentro las de la
+  copa del grande y alguna aurea, racimos en el borde. Los
   pinta `GeneradorContinente.arbolitos` (solo en el aire; la corteza pisa las hojas), la lejania (`tramos`) y no crece nada
   dentro (`Vegetacion`, con `cerca`). Las hojas de oro que caen: `AireRegiones` (bajo cada copa a menos de 120). Pruebas:
-  servidor `Aureos 10l: ...`; cliente `cliente_sitio<NN>_aureo_*`.
+  servidor `Aureos 10l: ...`; cliente `cliente_sitio<NN>_aureo_*` (la de debajo de la copa busca un sitio entre las raices con
+  `ArbolesAureos.corteza`: en la build 65 la camara quedo dentro de una).
 
 ## Fase 3: las obras (empezando por la Prision de Carcava)
 
