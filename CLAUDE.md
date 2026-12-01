@@ -689,7 +689,7 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   `cliente_prision<NN>_mar_sur`. Para ver los charcos desde arriba sin el juego hay herramientas de un rato en `/tmp` (no se
   guardan): con `Terreno.chunk` y `Columna.charco`.
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
-  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos,Grieta,Huesos,Rocas,ArbolesAureos}.java
+  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos,Grieta,Huesos,Rocas,ArbolesAureos,Morvos}.java
   src/main/java/com/darkcraft/bloques/Voxeles.java tools/mapa/java/ProbarTerreno.java` y `java -cp
   /tmp/pt:src/main/resources ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta|region ...` (desde la raiz; con
   los recursos en el classpath para las obras);
@@ -793,6 +793,37 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   un poco mas claro (estilo 2 y el bioma, en `exportar.py`), sin lluvia (`llueve=False` en el Paramo y en el pantano de sangre)
   y la niebla menos espesa (menos humedad en el estilo 2). Prueba: `cliente_sitio<NN>_paramo_medianoche` (a medianoche se ve
   como a mediodia).
+- **La Cienaga de Morvos amurallada (parte 10n, 1-12-2026; respuestas 7 a 20 del formulario de 50, ver `PLAN.md`)**: `mapa/Morvos`
+  (solo Java; lo llama `Terreno.alturaDe` donde pesa la cienaga, con `Terreno.margen`: lo lejos del borde de la region hacia
+  dentro). **El muro**: una cordillera por todo el borde (tambien sobre el mar), de 220 a 360 de ancho (`ancho`); `montana`
+  (sube desde el borde de la region —o a pico desde el mar— hasta la cresta con picos y collados, `crestas` y `lomas`; los
+  picos hasta unos 330 sobre el suelo; hacia dentro baja la mitad, al borde de la pared, de 125 a 205 mas alto junto a los
+  picos); por dentro, **la pared a pico** (`frente`: con entrantes y salientes grandes, estrias y barrancos estrechos) con
+  pisos de 16 a 34 y repisas de 0 a 2 (`pared`) y un talud de piedras al pie (`talud`); sobre el mar, otra pared
+  (`frenteMar`). Se abre donde pasan los rios (gargantas: de la orilla + 14 a + 115) y en los dos **pasos** (`PASOS`, al
+  suroeste y al nordeste); la cruzan tres **tuneles** (`TUNELES`, al oeste y dos al norte: de 7 a 9 de ancho y de 7 a 10 de
+  alto, el suelo de grava y piedras que baja de fuera a dentro; donde el techo quedaria fino, una zanja abierta; `Columna`
+  `tunelSuelo` / `tunelTecho`). **Los pilares** (`PILARES`, 26 en siete grupos: x, z, radio de 12,5 a 25, alto de 119 a 242,
+  el suelo y la semilla): contorno irregular con estrias (`contorno`), a pico con repisas, un poco mas estrechos arriba
+  (`estrecha`) y la cima redondeada (`tope`). **Las cascadas** (`CASCADAS`, 34: 18 de la pared de dentro, 9 de pilares y 7
+  del mar; x, z de la columna del agua, hacia la pared, la y de la fuente, la de la poza —`SIN_POZA`: cae al mar— y si es de
+  dos de ancho): el agua sale de un agujero de la pared (`Columna.fuente`) y cae a pico (`Columna.cae`, el material nuevo
+  `AGUA_CAE`: el agua del juego que cae, nivel 8, en `GeneradorContinente.estados`) hasta una poza de 3,3 de radio (el agua a
+  ras del suelo; el borde, por lo menos a esa altura); alrededor de cada una, la pared lisa (sin repisas ni talud). Los
+  sitios (pilares, cascadas, tuneles, pasos) se buscaron fuera del juego con herramientas de un rato (con `Terreno.sinMorvos`:
+  el terreno sin el muro). Los materiales: las paredes y las repisas con los estratos de la cienaga (`estratos = 4`,
+  `ESTRATOS_CIENAGA`: caliza, crema, gris, liquen, musgosa, blanca), las repisas con musgo y hierba encima, lo alto verde
+  (hierba verde y musgo), el talud de piedras y grava y el fondo de las pozas de grava (`Columna.morvos`: 1 el muro, 2 un
+  pilar, 3 el talud; `repisa`, `cimaPilar`, `poza`). **La vegetacion** (`Vegetacion.morvos`): pinos en lo alto (un bosque) y en
+  las repisas, lianas que cuelgan de lo alto de las paredes y de las repisas, helechos, hierba y alguna flor de luna arriba, y
+  en los tuneles raices que relucen y hongos de luz; en el suelo de la cienaga, algun hongo de luz (respuesta 18: "un poco").
+  **En el cliente** (`client/mapa/BrumaMorvos`): sin shaders, la bruma en lo alto (la particula `bruma_alta`: jirones enormes,
+  muy transparentes, sobre las cimas de mas de 184); en las cascadas, bruma y espuma al pie, rocio por la caida y el ruido
+  del agua (mas grave cuanto mas alta). **En Luz Áurea**, la bruma en lo alto (una banda de 250 a 330; ver
+  `luz_aurea/LEEME.md`). Pruebas: servidor, `Cienaga 10n: ...` (los pilares, lo alto del muro en 8 direcciones, las cascadas
+  —agua que cae, fuentes, pozas llenas, fugas 0— y los tuneles); cliente, `cliente_sitio<NN>_cienaga_*` (la pared con su
+  cascada, los pilares de dia y de noche, la cascada de un pilar, desde lo alto, el tunel, la pared del mar y el paso;
+  `-f plan=sitios:cienaga`).
 - **Los arboles aureos pequenos (parte 10l, 1-12-2026; respuestas 34 a 36: "de 60 a 80", "unos pocos alrededor del grande y
   uno en cada region", "dan luz de noche, hojas de oro que caen, raices grandes al pie", "con su toque de transparencia")**:
   `mapa/ArbolesAureos` (solo Java; los sitios, buscados fuera del juego —llanos, en tierra, lejos de rios, caminos, obras,

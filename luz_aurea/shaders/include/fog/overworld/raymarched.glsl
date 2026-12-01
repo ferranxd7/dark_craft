@@ -30,6 +30,15 @@ vec2 air_fog_density(vec3 world_pos) {
     density.y *= 4.0 * sqr(noise);
 #endif
 
+    // Luz Aurea (parte 10n): la bruma en lo alto de los muros y de los pilares de la Cienaga de Morvos ("niebla en lo alto",
+    // "niebla suave"): una banda de 250 a 330 a jirones que se mueven despacio con el viento
+    float velo_bruma = velo_niebla_cienaga();
+    if (velo_bruma > 0.001) {
+        float banda = exp2(-sqr((world_pos.y - 292.0) * (1.0 / 40.0)));
+        float jirones = texture(noisetex, 0.0011 * world_pos.xz + vec2(0.00004, 0.000025) * frameTimeCounter).w;
+        density.y += velo_bruma * banda * 3.2 * smoothstep(0.25, 0.75, jirones);
+    }
+
     return density * (0.5 * OVERWORLD_FOG_INTENSITY);
 }
 

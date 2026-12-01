@@ -18,7 +18,8 @@ Las particulas las registra `mapa/Aire.java` y las mueve `client/mapa/Particulas
 - espuma: las gotas que salpican al pie de las cascadas (parte 9h)
 - rompiente: la espuma de las olas que rompen en la costa (fase 3)
 - anillo: las ondas que hacen la lluvia y los pasos en el agua y en el suelo encharcado (parte 9k; 32 x 32, tumbado)
-- niebla_baja: la niebla a ras de suelo de la cienaga sin shaders (parte 9k; 64 x 64, blanda)
+- niebla_baja: la niebla a ras de suelo de la cienaga sin shaders (parte 9k; 64 x 64, blanda); sus dibujos los usa tambien
+  bruma_alta, la bruma en lo alto de los muros y de los pilares de la Cienaga de Morvos (parte 10n)
 - arena: la tormenta de arena del Yermo de Ceniza (30-11-2026): granos que vuelan con el viento (tres rayitas) y rachas de
   polvo grandes y blandas (la cuarta, 64 x 32)
 """
@@ -278,7 +279,10 @@ def escribir():
             texturas.append(f"darkcraft:aire_{nombre}_{k}")
         with open(os.path.join(pdir, f"{nombre}.json"), "w", encoding="utf-8") as f:
             json.dump({"textures": texturas}, f, indent=2)
-    print(f"{len(dibujos)} particulas del aire")
+    # (parte 10n) la bruma en lo alto de los muros y de los pilares de la Cienaga de Morvos: los dibujos de la niebla baja
+    with open(os.path.join(pdir, "bruma_alta.json"), "w", encoding="utf-8") as f:
+        json.dump({"textures": [f"darkcraft:aire_niebla_baja_{k}" for k in range(3)]}, f, indent=2)
+    print(f"{len(dibujos) + 1} particulas del aire")
     return dibujos
 
 

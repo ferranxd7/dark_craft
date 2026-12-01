@@ -17,6 +17,7 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -76,6 +77,8 @@ public final class GeneradorContinente extends ChunkGenerator {
                             b = BuiltInRegistries.BLOCK.get(new ResourceLocation("darkcraft:roca_gris"));
                         }
                         e[i] = b.defaultBlockState();
+                        // (parte 10n) el agua que cae de las cascadas: la del juego que cae (nivel 8)
+                        if (i == Terreno.AGUA_CAE) e[i] = Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 8);
                         if (e[i].hasProperty(SnowLayerBlock.LAYERS)) {
                             c[i] = new BlockState[9];
                             for (int k = 1; k <= 8; k++) c[i][k] = e[i].setValue(SnowLayerBlock.LAYERS, k);
@@ -363,6 +366,9 @@ public final class GeneradorContinente extends ChunkGenerator {
         for (Terreno.Columna c : cols) {
             // una cueva de las Simas que pase por la seccion: no es toda igual
             if (c.cuevaSuelo != Simas.SIN && c.cuevaSuelo - 3 < y1 && c.cuevaTecho + 3 > y0) return -1;
+            // los tuneles del muro de la Cienaga de Morvos y el agujero de las cascadas (parte 10n)
+            if (c.tunelSuelo != Simas.SIN && c.tunelSuelo - 2 < y1 && c.tunelTecho + 2 > y0) return -1;
+            if (c.fuente >= y0 && c.fuente <= y1) return -1;
             // la Grieta de Nevermar (parte 10g): sus huecos y sus paredes (las capas de roca)
             if (c.paredMin <= c.paredMax && c.paredMin - 2 < y1 && c.paredMax + 2 > y0) return -1;
             if (c.grieta != null && c.grieta[c.grieta.length - 2] - 2 < y1 && c.grieta[1] + 2 > y0) return -1;

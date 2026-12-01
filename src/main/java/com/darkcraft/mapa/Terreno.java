@@ -36,6 +36,9 @@ public final class Terreno {
             "darkcraft:lodo_encharcado", "darkcraft:barro_encharcado", "darkcraft:turba_encharcada",
             "darkcraft:hierba_pantano_encharcada", "darkcraft:carambanos", "darkcraft:arena_dorada",
             "darkcraft:arena_dorada_lisa", "darkcraft:arenisca_dorada",
+            // (parte 10n) el agua que cae de las cascadas de la Cienaga de Morvos: el agua del juego que cae (nivel 8; lo pone
+            // GeneradorContinente)
+            "minecraft:water",
     };
     public static final int AIRE = 0, AGUA = 1, LAVA = 2, ROCA_FONDO = 3, ROCA_OSCURA = 4, ROCA_GRIS = 5, ROCA_MUSGOSA = 6,
             ROCA_CALIZA = 7, ROCA_ARENISCA = 8, ROCA_PIZARRA = 9, ROCA_TOBA = 10, PEDREGAL = 11, ROCA_MARINA = 12,
@@ -48,7 +51,7 @@ public final class Terreno {
             HIERBA_SALINA = 48, TIERRA_ROJA = 49, ARCILLA_OCRE = 50, ARENA_BLANCA = 51, ARENA_ROJA = 52, LODO = 53,
             CENIZA_VOLCANICA = 54, NEVIZA = 55, TIERRA_HELADA = 56, TIERRA_UMBRIA = 57, NIEVE_CAPA = 58,
             CENIZA_CAPA = 59, ROCA_CRISTAL = 60, LODO_ENCHARCADO = 61, BARRO_ENCHARCADO = 62, TURBA_ENCHARCADA = 63,
-            HIERBA_PANTANO_ENCHARCADA = 64, CARAMBANO = 65, ARENA_DORADA = 66, ARENA_DORADA_LISA = 67, ARENISCA_DORADA = 68;
+            HIERBA_PANTANO_ENCHARCADA = 64, CARAMBANO = 65, ARENA_DORADA = 66, ARENA_DORADA_LISA = 67, ARENISCA_DORADA = 68, AGUA_CAE = 69;
 
     /** Si el material es suelo encharcado (la cienaga, parte 9k: el suelo con una lamina de agua de un pixel encima). */
     public static boolean encharcado(int m) {
@@ -350,6 +353,25 @@ public final class Terreno {
         return mejor;
     }
 
+    /**
+     * Lo lejos que esta (x, z) del borde de la region k hacia dentro (+ dentro, - fuera): la mitad de lo que le sobra frente
+     * a la siguiente (como en {@link #region}, sin el borde fino); cerca del borde, la distancia (mas o menos).
+     */
+    double margen(double x, double z, int k) {
+        double[] d = DESVIO.get();
+        m.desvio(x, z, d);
+        double wx = x + d[0], wz = z + d[1], mio = Double.MAX_VALUE, otro = Double.MAX_VALUE;
+        for (int s = 0; s < sx.length; s++) {
+            double ex = wx - sx[s], ez = wz - sz[s], v = Math.sqrt(ex * ex + ez * ez) - sr[s];
+            if (sReg[s] == k) {
+                if (v < mio) mio = v;
+            } else if (v < otro) otro = v;
+        }
+        return (otro - mio) / 2;
+    }
+
+    private static final ThreadLocal<double[]> DESVIO = ThreadLocal.withInitial(() -> new double[2]);
+
     /** El bioma de (x, z): el de su region, el mar (lejos de la costa) o los Dientes. */
     public int bioma(double x, double z) {
         int b = m.banderas(x, z);
@@ -373,7 +395,10 @@ public final class Terreno {
         /** La lava llega hasta lava - 1. */
         public int lava = MIN_Y;
         public int arriba, suelo, hondo, roca, rocaHasta, nucleo, yOscura, fondoHasta;
-        /** 0: la roca de la region; 1: los estratos de las gargantas; 2: los del cantil de la meseta; 3: los del Paramo. */
+        /**
+         * 0: la roca de la region; 1: los estratos de las gargantas; 2: los del cantil de la meseta; 3: los del Paramo; 4: los
+         * de las paredes de la Cienaga de Morvos.
+         */
         public int estratos;
         public double estratoDesvio;
         /** Lo que hay encima del suelo (una capa de nieve o de ceniza) y cuantas capas. */
@@ -396,6 +421,21 @@ public final class Terreno {
         public boolean sangre;
         /** La grieta de la columna (su numero en {@link Grieta#todas}; -1 si ninguna). */
         public int gI = -1;
+        /**
+         * La Cienaga de Morvos amurallada (parte 10n): 0 nada; 1 el muro de montanas; 2 un pilar; 3 el talud al pie de una
+         * pared. {@code repisa}: en una repisa de una pared; {@code cimaPilar}: en lo alto de un pilar.
+         */
+        public int morvos;
+        public boolean repisa, cimaPilar;
+        /**
+         * Las cascadas (parte 10n): el agua cae (de pie) hasta {@code cae} (incluido; arriba, la que sale de la pared;
+         * MIN_Y si no hay); {@code fuente}: la y del agujero de la pared por el que sale (MIN_Y si no hay); {@code poza}: es
+         * de la poza del pie.
+         */
+        public int cae = MIN_Y, fuente = MIN_Y;
+        public boolean poza;
+        /** Los tuneles del muro (parte 10n): hueco de tunelSuelo + 1 a tunelTecho - 1 ({@link Simas#SIN}: no hay). */
+        public int tunelSuelo = Simas.SIN, tunelTecho = Simas.SIN;
         /**
          * La cueva de las Simas (parte 9f): hueca de {@code cuevaSuelo} + 1 a {@code cuevaTecho} - 1, con agua hasta
          * {@code cuevaAgua} - 1 ({@link Simas#SIN}: no hay); {@code pozo}: una de las simas (la superficie es su fondo).
@@ -545,6 +585,23 @@ public final class Terreno {
                 }
             }
         }
+        // la Cienaga de Morvos amurallada (parte 10n): el muro de montanas de alrededor y los pilares de dentro
+        c.morvos = 0;
+        c.repisa = false;
+        c.cimaPilar = false;
+        c.poza = false;
+        c.cae = MIN_Y;
+        c.fuente = MIN_Y;
+        c.tunelSuelo = c.tunelTecho = Simas.SIN;
+        boolean morvos = c.pesos[iCienaga] > 0.004 && !sinMorvos;
+        if (morvos) {
+            Morvos.Sitio ms = SITIO_M.get();
+            h = this.morvos.aplicar(x, z, h, margen(x, z, iCienaga), c.costa, c.rioD,
+                    c.rioD < Double.MAX_VALUE ? c.rioAncho / 2 : 0, ms);
+            c.morvos = ms.que;
+            c.repisa = ms.repisa;
+            c.cimaPilar = ms.cimaPilar;
+        }
         // las terrazas: las gargantas enteras (paredes de escalones) y los cantiles de la meseta
         if (wGarg > 0.02) {
             double esc = 22;
@@ -622,6 +679,60 @@ public final class Terreno {
                 }
             }
         }
+        // las cascadas de la Cienaga de Morvos (parte 10n): la columna por la que cae el agua (con su poza), el agujero de la
+        // pared por el que sale y la poza del pie (el agua a ras del suelo de alrededor; el borde, por lo menos a esa altura)
+        if (morvos && Morvos.CASCADAS.length > 0) {
+            int w = Morvos.cascada(c.x, c.z, false);
+            if (w >= 0) {
+                int[] cd = Morvos.CASCADAS[w];
+                if (cd[5] != MIN_Y) {
+                    c.yTop = cd[5] - 2;
+                    c.alto = c.yTop + 1;
+                    c.agua = cd[5] + 1;
+                    c.poza = true;
+                    c.charco = false;
+                }
+                c.cae = cd[4];
+            } else {
+                int f = Morvos.cascada(c.x, c.z, true);
+                if (f >= 0) c.fuente = Morvos.CASCADAS[f][4];
+                else {
+                    double[] dp = POZA.get();
+                    int pz = Morvos.poza(c.x, c.z, dp);
+                    if (pz >= 0) {
+                        int nivel = Morvos.CASCADAS[pz][5];
+                        if (c.yTop <= nivel + 1) {
+                            if (dp[0] < Morvos.RADIO_POZA) {
+                                c.yTop = nivel - (dp[0] < 1.9 ? 2 : 1);
+                                c.alto = c.yTop + 1;
+                                c.agua = nivel + 1;
+                                c.poza = true;
+                                c.charco = false;
+                            } else if (c.yTop < nivel) {
+                                c.yTop = nivel;
+                                c.alto = nivel + 1;
+                                c.agua = MIN_Y;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // los tuneles del muro (parte 10n): donde el techo quedaria muy fino, una zanja abierta
+        if (morvos && Morvos.TUNELES.length > 0) {
+            int[] tu = TUNEL.get();
+            if (this.morvos.tunel(x, z, tu)) {
+                if (c.yTop < tu[1] + 3) {
+                    if (c.yTop > tu[0]) {
+                        c.yTop = tu[0];
+                        c.alto = tu[0] + 1;
+                    }
+                } else {
+                    c.tunelSuelo = tu[0];
+                    c.tunelTecho = tu[1];
+                }
+            }
+        }
         // las Simas de Umbria (parte 9f): la cueva de debajo y, en las simas, la superficie baja hasta su fondo
         if (simas.cerca(x, z)) {
             Simas.Hueco hu = HUECO.get();
@@ -683,6 +794,13 @@ public final class Terreno {
     private static final ThreadLocal<Grieta.Sitio> SITIO = ThreadLocal.withInitial(Grieta.Sitio::new),
             SITIO_P = ThreadLocal.withInitial(Grieta.Sitio::new);
     private static final ThreadLocal<int[]> PARED = ThreadLocal.withInitial(() -> new int[2]);
+    /** La Cienaga de Morvos amurallada (parte 10n). */
+    final Morvos morvos = new Morvos();
+    /** Para las herramientas (buscar sitios fuera del juego): el terreno sin el muro ni los pilares. */
+    static boolean sinMorvos;
+    private static final ThreadLocal<Morvos.Sitio> SITIO_M = ThreadLocal.withInitial(Morvos.Sitio::new);
+    private static final ThreadLocal<double[]> POZA = ThreadLocal.withInitial(() -> new double[1]);
+    private static final ThreadLocal<int[]> TUNEL = ThreadLocal.withInitial(() -> new int[2]);
 
     /** Si y es hueco de la grieta en la columna (los tramos, de arriba abajo). */
     static boolean huecoGrieta(Columna c, int y) {
@@ -1012,11 +1130,19 @@ public final class Terreno {
     private static final int[] ESTRATOS_PARAMO = {ROCA_CARMESI, ESTRATO_ROJO, ROCA_CARMESI, ESTRATO_OCRE, ROCA_CARMESI,
             ESTRATO_ROJO, ROCA_ARENISCA, ESTRATO_ROJO, ROCA_CARMESI, ROCA_OSCURA};
 
+    /**
+     * Los de las paredes de la Cienaga de Morvos (parte 10n): capas de caliza clara, crema y gris con bandas de roca musgosa
+     * y de liquen (como las agujas de Zhangjiajie).
+     */
+    private static final int[] ESTRATOS_CIENAGA = {ROCA_CALIZA, ESTRATO_CREMA, ROCA_CALIZA, ROCA_LIQUEN, ROCA_CALIZA,
+            ROCA_MUSGOSA, ESTRATO_CREMA, ROCA_GRIS, ROCA_CALIZA, ROCA_BLANCA, ROCA_LIQUEN, ROCA_MUSGOSA};
+
     /** El estrato que toca a la altura y (bandas horizontales de 4 a 9 bloques). */
     public int estrato(Columna c, int y) {
         double v = y + c.estratoDesvio;
         int banda = (int) Math.floor(v / 6.5);
-        int[] t = c.estratos == 1 ? ESTRATOS_GARGANTAS : c.estratos == 3 ? ESTRATOS_PARAMO : ESTRATOS_MESETA;
+        int[] t = c.estratos == 1 ? ESTRATOS_GARGANTAS : c.estratos == 3 ? ESTRATOS_PARAMO
+                : c.estratos == 4 ? ESTRATOS_CIENAGA : ESTRATOS_MESETA;
         return t[Math.floorMod(banda * 5 + (banda >> 3), t.length)];
     }
 
@@ -1068,6 +1194,7 @@ public final class Terreno {
             else arriba = prof < 3 ? (par > 0 ? p[5] : p[6]) : p[6];
             if (r == iCienaga && !mar) arriba = par > 0.2 ? BARRO : LODO;
             if (c.sangre) arriba = par > 0.3 ? LODO : (par > -0.2 ? TIERRA_ROJA : BARRO);
+            if (c.poza) arriba = par > 0.2 ? GRAVA : (par > -0.25 ? PEDREGAL : ROCA_MUSGOSA);
             suelo = arriba == GRAVA || arriba == ARENA_GRIS ? arriba : (arriba == LODO ? BARRO : arriba);
             hondo = 3 + (int) (2 * azar(c.x, 3, c.z, 2));
             if (frio && c.agua > MAR + 40 || Mapa.lago(c.banderas) > 0
@@ -1151,6 +1278,24 @@ public final class Terreno {
             } else if (r == iCienaga && arriba == HIERBA_PANTANO && par2 < -0.4) {
                 arriba = TURBA;
             }
+            // la Cienaga de Morvos amurallada (parte 10n): las repisas de las paredes con musgo y hierba, el talud de piedras del
+            // pie y lo alto del muro y de los pilares verde (las paredes llevan sus capas: abajo, los estratos)
+            if (c.morvos != 0) {
+                boolean empinado = pend > 0.9 || expuesto > 4;
+                if (c.repisa) {
+                    arriba = par > 0.05 ? MUSGO : HIERBA_VERDE;
+                    suelo = ROCA_MUSGOSA;
+                    hondo = 1;
+                } else if (c.morvos == 3) {
+                    arriba = par2 > 0.3 ? ROCA_MUSGOSA : (par > 0.0 ? PEDREGAL : (par > -0.35 ? GRAVA : MUSGO));
+                    suelo = PEDREGAL;
+                    hondo = 2;
+                } else if (!empinado && yTop > MAR + 24) {
+                    arriba = par2 > 0.3 ? MUSGO : (par > 0.55 ? ROCA_MUSGOSA : HIERBA_VERDE);
+                    suelo = TIERRA;
+                    hondo = 2;
+                }
+            }
             // los caminos: tierra pisada con grava (piedras sueltas en las cuestas); la nieve los tapa
             if (!playa && pend < 1.25 && expuesto <= 6) {
                 Lineas.Cerca cc = new Lineas.Cerca();
@@ -1177,6 +1322,7 @@ public final class Terreno {
             // los estratos: las paredes de las gargantas y los cantiles de la meseta
             if (r == iGargantas && (pend > 0.9 || expuesto > 4)) c.estratos = 1;
             else if (r == iParamo && (pend > 0.9 || expuesto > 4)) c.estratos = 3;
+            else if (c.morvos != 0 && c.morvos != 3 && (c.repisa || pend > 1.3 || expuesto > 5)) c.estratos = 4;
             else if ((r == iAltiplano || r == iLithar || r == iCorazon || (c.banderas & Mapa.CANTIL) != 0)
                     && alto > 120 && (pend > 0.9 || expuesto > 4) && (c.banderas & Mapa.CANTIL) != 0) c.estratos = 2;
             if (c.estratos != 0 && (arriba == roca || arriba == PEDREGAL)) arriba = estrato(c, yTop);
@@ -1270,8 +1416,18 @@ public final class Terreno {
         if (y > c.yTop) {
             if (y < c.lava) return LAVA;
             if (y < c.agua) return c.helada && y == c.agua - 1 ? HIELO : AGUA;
+            // (parte 10n) las cascadas de la Cienaga de Morvos: el agua que cae y, arriba, la que sale de la pared
+            if (y <= c.cae) return y == c.cae ? AGUA : AGUA_CAE;
             if (y == c.yTop + 1 && c.encima != AIRE && c.agua <= y) return c.encima;
             return AIRE;
+        }
+        // (parte 10n) el agujero de la pared por el que sale el agua de una cascada
+        if (y == c.fuente) return AGUA;
+        // (parte 10n) los tuneles del muro de la Cienaga de Morvos: el hueco y el suelo de grava y piedras
+        if (c.tunelSuelo != Simas.SIN && y >= c.tunelSuelo && y < c.tunelTecho) {
+            if (y > c.tunelSuelo) return AIRE;
+            double a = azar(c.x, y, c.z, 51);
+            return a < 0.45 ? GRAVA : a < 0.8 ? PEDREGAL : ROCA_MUSGOSA;
         }
         // la Grieta de Nevermar (parte 10g): el hueco (con carambanos colgando de lo que sale), las repisas y las capas de roca
         if (c.grieta != null || c.paredMin <= c.paredMax) {
@@ -1316,6 +1472,7 @@ public final class Terreno {
         int y = c.yTop;
         if (c.agua - 1 > y) y = c.agua - 1;
         if (c.lava - 1 > y) y = c.lava - 1;
+        if (c.cae > y) y = c.cae;
         if (c.encima != AIRE && c.agua <= c.yTop + 1) y = Math.max(y, c.yTop + 1);
         return y;
     }

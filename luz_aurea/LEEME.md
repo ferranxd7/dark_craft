@@ -130,3 +130,7 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
 - 1-12-2026 (parte 10m): el cielo carmesí del Páramo (`include/velo/cielos.glsl`, estilo 2) más suave y un poco más
   claro: el cielo rojo más apagado, la luz del sol rojiza suave (antes muy roja), sin estrellas y la niebla menos espesa
   (menos humedad). Velo lo deja siempre a mediodía (la hora del estilo 2, que pone Dark Craft).
+- 1-12-2026 (parte 10n): **la bruma en lo alto de los muros y de los pilares de la Ciénaga de Morvos**
+  (`include/fog/overworld/raymarched.glsl`, en `air_fog_density`): una banda de niebla de Mie de 250 a 330 de alto (la más
+  espesa a 292), a jirones (el ruido `noisetex`, que se mueve despacio), con el peso del estilo de la ciénaga (el 6). El
+  volumen de la niebla llega más arriba en la ciénaga (`include/fog/overworld/constants.glsl`: `air_fog_volume_top`, 90 más).

@@ -948,6 +948,30 @@ public final class ClientCiTest {
                 l.add(new VistaS(n + "_debajo", ux, uy, uz, b[0] + 0.5, myA, b[2] + 0.5, 6000));
             }
         }
+        // (parte 10n) la Cienaga de Morvos amurallada: la pared de dentro con una cascada, los pilares (de dia y de noche), una
+        // cascada de un pilar, desde lo alto del muro, un tunel por dentro, la pared del mar con su cascada y un paso
+        int[] c0 = com.darkcraft.mapa.Morvos.CASCADAS[0];
+        double cvx = c0[0] - c0[2] * 150, cvz = c0[1] - c0[3] * 150;
+        l.add(new VistaS("cienaga_muro", cvx, suelo(cvx, cvz, 3), cvz, c0[0], c0[4] - 70, c0[1], 6000));
+        l.add(new VistaS("cienaga_pilares", 6650, suelo(6650, 7650, 22), 7650, 6280, 170, 7300, 6000));
+        l.add(new VistaS("cienaga_pilares_noche", 6650, suelo(6650, 7650, 22), 7650, 6280, 170, 7300, 18000));
+        for (int[] cp : com.darkcraft.mapa.Morvos.CASCADAS)
+            if (cp[0] == 6298 && cp[1] == 7193) {
+                double px = cp[0] - cp[2] * 95, pz = cp[1] - cp[3] * 95;
+                l.add(new VistaS("cienaga_pilar_cascada", px, suelo(px, pz, 10), pz, cp[0], cp[4] - 90, cp[1], 6000));
+            }
+        l.add(new VistaS("cienaga_arriba", 5450, Math.max(suelo(5450, 6500, 30), 330), 6500, 6300, 120, 7300, 6000));
+        int[] tu = com.darkcraft.mapa.Morvos.TUNELES[0];
+        double tx0 = tu[0] + (tu[2] - tu[0]) * 0.88, tz0 = tu[1] + (tu[3] - tu[1]) * 0.88;
+        double ty = tu[4] + (tu[5] - tu[4]) * 0.88 + 2.6;
+        l.add(new VistaS("cienaga_tunel", tx0, ty, tz0, tu[2] + (tu[2] - tu[0]) * 0.2, tu[5] + 4, tu[3] + (tu[3] - tu[1]) * 0.2, 6000));
+        for (int[] cm : com.darkcraft.mapa.Morvos.CASCADAS)
+            if (cm[0] == 6157 && cm[1] == 9726) {
+                double mx2 = cm[0] - cm[2] * 190, mz2 = cm[1] - cm[3] * 190;
+                l.add(new VistaS("cienaga_mar", mx2, com.darkcraft.mapa.Terreno.MAR + 8, mz2, cm[0], cm[4] - 110, cm[1], 6000));
+            }
+        int[] pa = com.darkcraft.mapa.Morvos.PASOS[0];
+        l.add(new VistaS("cienaga_paso", pa[0], suelo(pa[0], pa[1], 4), pa[1], pa[2], suelo(pa[2], pa[3], 0) + 30, pa[3], 6000));
         return l.toArray(new VistaS[0]);
     }
 
@@ -1066,7 +1090,9 @@ public final class ClientCiTest {
                     }));
                 atTicks(t + 800, "captura: " + v.nombre(), m -> {
                     log("  sitios: " + (luz ? Lejania.resumenOculus() + "; " + com.darkcraft.client.mapa.CieloVelo.estado() + "; " : "")
-                            + com.darkcraft.client.mapa.TormentaArena.estado() + "; fps " + fps + "; " + memoria(m));
+                            + com.darkcraft.client.mapa.TormentaArena.estado()
+                            + (v.nombre().startsWith("cienaga") ? "; " + com.darkcraft.client.mapa.BrumaMorvos.estado() : "")
+                            + "; fps " + fps + "; " + memoria(m));
                     shot(m, String.format(java.util.Locale.ROOT, "cliente_sitio%02d_%s%s", n, v.nombre(), luz ? "_luz" : ""));
                 });
                 t += 810;

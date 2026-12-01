@@ -538,6 +538,10 @@ public final class Vegetacion {
         }
     }
 
+    /** Lo que crece en lo alto del muro y de los pilares de la Cienaga de Morvos (parte 10n): helechos, hierba y alguna flor que reluce. */
+    private static final String[] EN_LO_ALTO = {"helecho", "hierba_alta_verde", "helecho", "hierba_alta_verde", "helecho",
+            "hierba_alta_verde", "flores_luna"};
+
     /** Lo que crece en el suelo encharcado de la cienaga (parte 9k): juncos y eneas, con los pies en la lamina de agua. */
     private static final String[] EN_EL_AGUA = {"juncos", "juncos", "eneas", "eneas", "juncos", "hierba_alta_verde"};
 
@@ -588,6 +592,8 @@ public final class Vegetacion {
         for (int i = 0; i < tiradas; i++) {
             int lx = 1 + r.nextInt(14), lz = 1 + r.nextInt(14);
             Terreno.Columna c = cols[lx + 16 * lz];
+            // (parte 10n) en el muro y en los pilares de la Cienaga de Morvos, los suyos (abajo)
+            if (c.morvos != 0) continue;
             boolean charca = charca(c);
             if (!sirve(c, 0.7) && !charca) continue;
             int x = cx * 16 + lx, z = cz * 16 + lz, y = c.yTop + 1;
@@ -642,16 +648,23 @@ public final class Vegetacion {
             double p = agua ? 0.07 : claro ? 0.42 : plantasDensidad(c.region) * (0.6 + 0.8 * Terreno.suave(-0.5, 0.5, PARCHES.fbm(x, z, 40, 2)));
             // la orilla mojada de los charcos de la cienaga (parte 10c): juncos y eneas
             if (c.orilla && DatosContinente.REGIONES[c.region].id().equals("cienaga")) p = 0.28;
+            // (parte 10n) en lo alto del muro y de los pilares, mas
+            if (c.morvos != 0) p = c.repisa ? 0.3 : 0.22;
             if (r.nextDouble() >= p) continue;
             int y = c.yTop + 1;
             if (!L.aire(x, y, z)) continue;
-            String[] ps = agua ? EN_EL_AGUA : claro ? claro(c.region) : plantas(c.region);
+            String[] ps = agua ? EN_EL_AGUA : claro ? claro(c.region) : c.morvos != 0 ? EN_LO_ALTO : plantas(c.region);
             // las orillas: juncos y eneas
             String id = c.orilla && r.nextDouble() < 0.6 ? (r.nextDouble() < 0.5 ? "juncos" : "eneas") : ps[r.nextInt(ps.length)];
+            // (parte 10n, respuesta 18: "un poco") en el suelo de la cienaga, algun hongo que reluce de noche
+            if (c.morvos == 0 && !c.orilla && !agua && DatosContinente.REGIONES[c.region].id().equals("cienaga") && r.nextDouble() < 0.05)
+                id = "hongos_luz";
             L.pon(x, y, z, b(id), 0);
         }
         // 3) las cuevas de las Simas (parte 9f)
         simas(L, r, cols, cx, cz);
+        // 3b) la Cienaga de Morvos amurallada (parte 10n): pinos arriba, lianas en las paredes y lo de los tuneles
+        morvos(L, r, cols, cx, cz);
         // 4) las palmeras del oasis del Yermo de Arena (parte 10i): las del pie en este chunk
         if (Math.abs(cx * 16 + 8 - Terreno.OASIS_X) < 120 && Math.abs(cz * 16 + 8 - Terreno.OASIS_Z) < 120)
             for (double[] pa : T.palmeras()) {
@@ -700,6 +713,75 @@ public final class Vegetacion {
                 L.pon(x, ys, z, cr, 0);
             }
         }
+    }
+
+    private static final int[][] LADOS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+    /**
+     * La Cienaga de Morvos amurallada (parte 10n; respuestas 11 y 16: "cascadas, vegetacion y lianas" en el muro y "arboles
+     * arriba, lianas que cuelgan" en los pilares): pinos en lo alto del muro y de los pilares (un bosque, como en las agujas de
+     * Zhangjiajie) y alguno pequeno en las repisas; lianas que cuelgan de lo alto de las paredes y de las repisas; y en los
+     * tuneles, raices que relucen colgando del techo y hongos que relucen en el suelo.
+     */
+    private static void morvos(Lienzo L, SplittableRandom r, Terreno.Columna[] cols, int cx, int cz) {
+        int altos = 0, repisas = 0;
+        boolean algo = false;
+        for (Terreno.Columna c : cols) {
+            if (c.morvos != 0 || c.tunelSuelo != Simas.SIN) algo = true;
+            if (c.morvos != 1 && c.morvos != 2) continue;
+            if (c.repisa) repisas++;
+            else if (alto(c)) altos++;
+        }
+        if (!algo) return;
+        // los pinos
+        int tiradas = (int) Math.floor(altos / 256.0 * 0.6 * 7 + r.nextDouble()) + (int) Math.floor(repisas / 256.0 * 2.2 + r.nextDouble());
+        for (int i = 0; i < tiradas; i++) {
+            for (int intento = 0; intento < 10; intento++) {
+                int lx = 1 + r.nextInt(14), lz = 1 + r.nextInt(14);
+                Terreno.Columna c = cols[lx + 16 * lz];
+                if (c.morvos != 1 && c.morvos != 2 || !c.repisa && !alto(c)) continue;
+                if (c.agua > c.yTop + 1 || c.cae != Terreno.MIN_Y) continue;
+                int x = cx * 16 + lx, z = cz * 16 + lz, y = c.yTop + 1;
+                if (!L.aire(x, y, z) || !L.aire(x, y + 1, z)) continue;
+                pino(L, PINO, r, x, y, z, c.repisa ? 4 + r.nextInt(4) : 7 + r.nextInt(9) + Lejanos.MAS_ALTO);
+                break;
+            }
+        }
+        // las lianas: de lo alto de cada pared hacia abajo, pegadas a ella
+        for (int k = 0; k < 256; k++) {
+            Terreno.Columna c = cols[k];
+            int lx = k & 15, lz = k >> 4;
+            for (int[] d : LADOS) {
+                int nx = lx + d[0], nz = lz + d[1];
+                if (nx < 0 || nx > 15 || nz < 0 || nz > 15) continue;
+                Terreno.Columna n = cols[nx + 16 * nz];
+                if (n.morvos != 1 && n.morvos != 2 || n.yTop - c.yTop < 10 || r.nextDouble() >= 0.045) continue;
+                BlockState liana = b(r.nextDouble() < 0.85 ? "liana" : "liana_seca")
+                        .setValue(VineBlock.getPropertyForFace(Direction.fromDelta(d[0], 0, d[1])), true);
+                int x = cx * 16 + lx, z = cz * 16 + lz;
+                int y0 = n.yTop - r.nextInt(3), largo = 6 + r.nextInt(r.nextDouble() < 0.3 ? 40 : 18);
+                for (int y = y0; y > Math.max(c.yTop, y0 - largo); y--) {
+                    if (!L.aire(x, y, z)) break;
+                    L.pon(x, y, z, liana, 0);
+                }
+                break;
+            }
+        }
+        // los tuneles
+        for (int k = 0; k < 256; k++) {
+            Terreno.Columna c = cols[k];
+            if (c.tunelSuelo == Simas.SIN) continue;
+            int x = cx * 16 + (k & 15), z = cz * 16 + (k >> 4);
+            double u = r.nextDouble();
+            if (u < 0.05) colgar(L, x, c.tunelTecho - 1, z, b("raices_luz"), 1 + r.nextInt(3));
+            else if (u < 0.08 && L.aire(x, c.tunelSuelo + 1, z)) L.pon(x, c.tunelSuelo + 1, z, b("hongos_luz"), 0);
+        }
+    }
+
+    /** Si la columna es de lo alto del muro o de un pilar (ahi crece un bosque de pinos). */
+    private static boolean alto(Terreno.Columna c) {
+        return c.yTop > Terreno.MAR + 24 && c.pendiente < 0.8 && (hierba(c.arriba) || c.arriba == Terreno.TIERRA)
+                && c.agua <= c.yTop + 1;
     }
 
     /** Algo que cuelga del techo (raices, estalactitas): hacia abajo mientras haya aire, la punta en el ultimo. */

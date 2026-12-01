@@ -50,6 +50,12 @@ public final class CiTest {
                 DarkCraftMod.LOGGER.error("[CI] cienaga 10c", t);
             }
             try {
+                cienaga10n(lvl, log);
+            } catch (Throwable t) {
+                log.println("Cienaga 10n: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] cienaga 10n", t);
+            }
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -592,6 +598,99 @@ public final class CiTest {
         }
         sb.append(" (los troncos de 2 x 2 cuentan 4 y los gigantes, todo lo ancho de su tronco)");
         log.println(sb);
+    }
+
+    /**
+     * La Cienaga de Morvos amurallada (parte 10n): los pilares en el mundo (lo alto, macizos y del alto que toca), el muro (lo
+     * alto que llega en ocho direcciones desde el centro de la cienaga), las cascadas (el agua que cae, nivel 8; arriba, la
+     * fuente; el agujero de la pared; la poza y que el agua no se salga) y los tuneles (el hueco, el suelo y el techo).
+     */
+    private static void cienaga10n(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        // los pilares
+        int bien = 0, minAlto = 9999, maxAlto = 0;
+        for (double[] p : com.darkcraft.mapa.Morvos.PILARES) {
+            int x = (int) Math.floor(p[0]), z = (int) Math.floor(p[1]);
+            lvl.getChunk(x >> 4, z >> 4);
+            com.darkcraft.mapa.Terreno.Columna c = T.columna(x, z);
+            int alto = c.yTop + 1 - (int) Math.round(p[4]);
+            minAlto = Math.min(minAlto, alto);
+            maxAlto = Math.max(maxAlto, alto);
+            boolean lleno = lvl.getBlockState(q.set(x, c.yTop, z)).isCollisionShapeFullBlock(lvl, q)
+                    && lvl.getBlockState(q.set(x, c.yTop - 40, z)).isCollisionShapeFullBlock(lvl, q)
+                    && lvl.getBlockState(q.set(x, (int) p[4] + 5, z)).isCollisionShapeFullBlock(lvl, q);
+            if (lleno && c.morvos == 2 && Math.abs(alto - p[3]) < 12) bien++;
+        }
+        // el muro: lo mas alto en cada una de ocho rayas desde el centro de la cienaga
+        int minMuro = 9999, maxMuro = 0;
+        for (int k = 0; k < 8; k++) {
+            double a = k * Math.PI / 4;
+            int mejor = 0;
+            for (double d = 600; d < 4200; d += 8) {
+                double x = 7400 + Math.cos(a) * d, z = 6800 + Math.sin(a) * d;
+                com.darkcraft.mapa.Terreno.Columna c = T.columna((int) x, (int) z);
+                if (c.morvos == 1) mejor = Math.max(mejor, c.yTop + 1 - com.darkcraft.mapa.Terreno.MAR);
+            }
+            minMuro = Math.min(minMuro, mejor);
+            maxMuro = Math.max(maxMuro, mejor);
+        }
+        // las cascadas
+        int conAgua = 0, cae = 0, fuentes = 0, pozas = 0, fugas = 0;
+        int[][] lados = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] cd : com.darkcraft.mapa.Morvos.CASCADAS) {
+            int x = cd[0], z = cd[1];
+            lvl.getChunk(x >> 4, z >> 4);
+            lvl.getChunk((x + cd[2]) >> 4, (z + cd[3]) >> 4);
+            int pie = cd[5] == com.darkcraft.mapa.Morvos.SIN_POZA ? com.darkcraft.mapa.Terreno.MAR : cd[5] + 1;
+            net.minecraft.world.level.block.state.BlockState medio = lvl.getBlockState(q.set(x, (pie + cd[4]) / 2, z));
+            if (medio.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) conAgua++;
+            if (medio.hasProperty(net.minecraft.world.level.block.LiquidBlock.LEVEL)
+                    && medio.getValue(net.minecraft.world.level.block.LiquidBlock.LEVEL) == 8) cae++;
+            if (lvl.getFluidState(q.set(x + cd[2], cd[4], z + cd[3])).isSource()
+                    && lvl.getFluidState(q.set(x, cd[4], z)).isSource()) fuentes++;
+            if (cd[5] == com.darkcraft.mapa.Morvos.SIN_POZA) continue;
+            boolean llena = true;
+            for (int a = -5; a <= 5; a++)
+                for (int b = -5; b <= 5; b++) {
+                    double r = Math.hypot(a, b);
+                    if (r >= com.darkcraft.mapa.Morvos.RADIO_POZA) continue;
+                    q.set(x + a, cd[5], z + b);
+                    if (!lvl.getFluidState(q).is(net.minecraft.tags.FluidTags.WATER)) {
+                        if (!lvl.getBlockState(q).isCollisionShapeFullBlock(lvl, q)) llena = false;
+                        continue;
+                    }
+                    for (int[] d : lados) {
+                        q.set(x + a + d[0], cd[5], z + b + d[1]);
+                        net.minecraft.world.level.block.state.BlockState v = lvl.getBlockState(q);
+                        if (!v.getFluidState().is(net.minecraft.tags.FluidTags.WATER) && !v.isCollisionShapeFullBlock(lvl, q)) fugas++;
+                    }
+                }
+            if (llena) pozas++;
+        }
+        // los tuneles: a mitad de camino, en el eje
+        int tuneles = 0;
+        StringBuilder tt = new StringBuilder();
+        for (int[] tu : com.darkcraft.mapa.Morvos.TUNELES) {
+            int x = (tu[0] + tu[2]) / 2, z = (tu[1] + tu[3]) / 2;
+            lvl.getChunk(x >> 4, z >> 4);
+            com.darkcraft.mapa.Terreno.Columna c = T.columna(x, z);
+            if (c.tunelSuelo == com.darkcraft.mapa.Simas.SIN) {
+                tt.append(" sin tunel en ").append(x).append(",").append(z);
+                continue;
+            }
+            boolean hueco = true;
+            for (int y = c.tunelSuelo + 1; y <= c.tunelSuelo + 4; y++) if (!lvl.getBlockState(q.set(x, y, z)).isAir()) hueco = false;
+            boolean suelo = lvl.getBlockState(q.set(x, c.tunelSuelo, z)).isCollisionShapeFullBlock(lvl, q);
+            boolean techo = lvl.getBlockState(q.set(x, c.tunelTecho, z)).isCollisionShapeFullBlock(lvl, q);
+            if (hueco && suelo && techo) tuneles++;
+            tt.append(" ").append(c.tunelSuelo).append("-").append(c.tunelTecho).append(" bajo ").append(c.yTop + 1);
+        }
+        log.println("Cienaga 10n: pilares " + bien + "/" + com.darkcraft.mapa.Morvos.PILARES.length + " bien (de " + minAlto + " a "
+                + maxAlto + " de alto); el muro, de " + minMuro + " a " + maxMuro + " sobre el mar (lo mas alto en 8 direcciones); cascadas "
+                + conAgua + "/" + com.darkcraft.mapa.Morvos.CASCADAS.length + " con agua (que cae: " + cae + ", fuentes: " + fuentes
+                + ", pozas llenas: " + pozas + ", fugas " + fugas + ", tiene que ser 0); tuneles " + tuneles + "/"
+                + com.darkcraft.mapa.Morvos.TUNELES.length + " con hueco, suelo y techo (" + tt.toString().trim() + ")");
     }
 
     /**

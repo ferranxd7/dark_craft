@@ -44,6 +44,96 @@ public final class ParticulasAire {
         e.registerSpriteSet(Aire.tipo("niebla_baja"), s -> (t, l, x, y, z, dx, dy, dz) -> new NieblaBaja(l, x, y, z, dx, dz, s));
         e.registerSpriteSet(Aire.tipo("rompiente"), s -> (t, l, x, y, z, dx, dy, dz) -> new Rompiente(l, x, y, z, dx, dy, dz, s));
         e.registerSpriteSet(Aire.tipo("arena"), s -> (t, l, x, y, z, dx, dy, dz) -> new Arena(l, x, y, z, s));
+        e.registerSpriteSet(Aire.tipo("bruma_alta"), s -> (t, l, x, y, z, dx, dy, dz) -> new BrumaAlta(l, x, y, z, dx, dz, s));
+    }
+
+    /**
+     * La bruma en lo alto de los muros y de los pilares de la Cienaga de Morvos sin shaders (parte 10n, respuesta 11: "niebla
+     * en lo alto"; 17: "niebla suave"): jirones enormes (de 25 a 60 bloques de ancho), muy transparentes, que se tienden sobre
+     * las cimas y se van con el viento; como la niebla baja, una banda que solo gira de lado hacia la camara. La pone
+     * {@link BrumaMorvos}.
+     */
+    public static final class BrumaAlta extends TextureSheetParticle {
+        static final java.util.List<BrumaAlta> VIVAS = new java.util.ArrayList<>();
+        private final float maxAlfa;
+        private final long nace;
+        private float alfa;
+
+        static int vivas(long ahora) {
+            VIVAS.removeIf(n -> !n.isAlive() || ahora - n.nace > n.lifetime + 40);
+            return VIVAS.size();
+        }
+
+        BrumaAlta(ClientLevel l, double x, double y, double z, double dx, double dz, SpriteSet s) {
+            super(l, x, y, z);
+            hasPhysics = false;
+            gravity = 0;
+            friction = 1;
+            lifetime = 900 + random.nextInt(700);
+            quadSize = 5F + random.nextFloat() * 7F;
+            maxAlfa = 0.07F + random.nextFloat() * 0.07F;
+            alpha = 0;
+            xd = dx;
+            yd = 0;
+            zd = dz;
+            rCol = 0.86F;
+            gCol = 0.90F;
+            bCol = 0.86F;
+            pickSprite(s);
+            nace = l.getGameTime();
+            VIVAS.add(this);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            xd = xd * 0.99 + AireRegiones.vientoX() * 0.0012;
+            zd = zd * 0.99 + AireRegiones.vientoZ() * 0.0012;
+            alfa = maxAlfa * Math.min(1, age / 160.0F) * Math.min(1, (lifetime - age) / 200.0F);
+        }
+
+        @Override
+        public void render(com.mojang.blaze3d.vertex.VertexConsumer vc, net.minecraft.client.Camera camara, float parcial) {
+            net.minecraft.world.phys.Vec3 c = camara.getPosition();
+            float fx = (float) (Mth.lerp(parcial, xo, x) - c.x), fy = (float) (Mth.lerp(parcial, yo, y) - c.y),
+                    fz = (float) (Mth.lerp(parcial, zo, z) - c.z);
+            float d = Mth.sqrt(fx * fx + fy * fy + fz * fz);
+            // se apaga al acercarse (dentro de ella no se ve nada)
+            float cerca = Mth.clamp((d - 6F) / 30F, 0, 1);
+            alpha = alfa * cerca * cerca * (3 - 2 * cerca);
+            if (alpha <= 0.003F) return;
+            float h = Mth.sqrt(fx * fx + fz * fz);
+            if (h < 0.01F) return;
+            float ex = fz / h, ez = -fx / h;
+            float an = quadSize * 2.6F, al = quadSize * 0.55F;
+            float u0 = getU0(), u1 = getU1(), v0 = getV0(), v1 = getV1();
+            int luz = getLightColor(parcial);
+            float ax = fx - ex * an, az = fz - ez * an, bx = fx + ex * an, bz = fz + ez * an;
+            vc.vertex(ax, fy - al, az).uv(u1, v1).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(ax, fy + al, az).uv(u1, v0).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(bx, fy + al, bz).uv(u0, v0).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(bx, fy - al, bz).uv(u0, v1).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(bx, fy - al, bz).uv(u0, v1).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(bx, fy + al, bz).uv(u0, v0).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(ax, fy + al, az).uv(u1, v0).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+            vc.vertex(ax, fy - al, az).uv(u1, v1).color(rCol, gCol, bCol, alpha).uv2(luz).endVertex();
+        }
+
+        @Override
+        protected int getLightColor(float parcial) {
+            // la luz del cielo entera (en lo alto no hay nada que la tape; y asi tambien sobre los chunks que no estan cargados)
+            return 0xF00000;
+        }
+
+        @Override
+        public boolean shouldCull() {
+            return false;
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
     }
 
     /**
