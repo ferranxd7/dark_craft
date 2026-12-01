@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **01-12-2026, 19:05**.
+Última actualización: **01-12-2026, 23:10**.
 
 ---
 
@@ -19,7 +19,7 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~24 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños y la Ciénaga amurallada) |
+| 3 | Las obras (estructuras) | 20 % | ~26 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y el terreno de la Ciudad Portuaria) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
@@ -45,18 +45,20 @@ de empezar** con los cambios nuevos.
   ruido); la niebla de la ciénaga más suave y, de noche, algunos hongos y flores que relucen (build 86).
 
 **La Ciudad Portuaria (en lugar de las Gargantas de Hiel)**
-- ⬜ El terreno de la región: acantilados de unos 200 sobre el mar por toda la costa (unos 4 km), colinas detrás, campos y
-  aldeas, y el Río de Hiel cruzando la ciudad con puentes.
-- ⬜ El cielo y la luz como en la imagen: despejado con cúmulos blancos, nada morado, con su día y su noche y sin lluvia; el
-  mar turquesa en la orilla y azul intenso lejos, sin niebla hasta el horizonte; gaviotas.
+- ✅ El terreno de la región: acantilados de unos 200 sobre el mar por toda la costa (unos 4 km), de caliza clara rota en
+  facetas, con canales, musgo y chorreras; el puerto al pie (la franja llana del muelle y la ciudad baja), once gradas que
+  suben hasta la ciudad alta, el cerro del castillo, las colinas detrás y el Río de Hiel por una garganta y una cascada de
+  112 hasta el puerto (build 93; los puentes, con la ciudad).
+- ✅ El cielo y la luz como en la imagen: despejado con cúmulos blancos, nada morado, con su día y su noche y sin lluvia; el
+  mar turquesa en la orilla y azul intenso lejos, sin niebla hasta el horizonte; gaviotas (build 93).
 - ⬜ El puerto y el mercado: muelles de piedra y madera, puestos y toldos, barriles, redes, cuerdas y cajas de pescado; unos
   10 barcos (galeones de velas y barcas) que se mecen amarrados y a los que se puede subir; el astillero y el faro.
 - ⬜ La ciudad baja de casas de entramado, amuebladas por dentro, con glicinias y flores, chimeneas con humo, faroles y
   ventanas encendidas de noche; la plaza del árbol áureo.
 - ⬜ La ciudad alta de piedra, la catedral, las murallas y las puertas.
 - ⬜ El castillo enorme de muchas torres, con interiores.
-- ⬜ Muchas cascadas por los acantilados, con agua que cae animada y su sonido; banderas y gallardetes con el árbol áureo en
-  azul que ondean.
+- ✅ Muchas cascadas por los acantilados (16 y la del río), con agua que cae animada, blanca de espuma, y su sonido (build 93).
+- ⬜ Banderas y gallardetes con el árbol áureo en azul que ondean.
 
 **Lo siguiente de la fase 3**
 - ⬜ Los Prados de Velmora (sus obras): el formulario corto está mandado.
@@ -262,4 +264,6 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 01-12-2026 | builds 79-80 (pruebas) | La luz del Páramo. |
 | 01-12-2026 | **build 81** | Parte 10m: el Páramo Carmesí siempre a mediodía (también sin shaders), con la luz rojiza suave, el cielo rojo más suave y un poco más claro, sin lluvia y con la niebla menos espesa. |
 | 01-12-2026 | builds 82-85 (pruebas) | La Ciénaga de Morvos amurallada, probada por partes (los sitios de la ciénaga): las cascadas oscuras con el agua de la ciénaga (desde la 84, blancas) y de un bloque de ancho (desde la 85, de 3 o 4). |
-| 01-12-2026 | **build 86** | Parte 10n: la Ciénaga de Morvos amurallada: un muro de montañas de 200 a 300 alrededor (también sobre el mar) con la pared a pico por dentro, picos y un pinar arriba, dos pasos, las gargantas de los ríos y tres túneles; 26 pilares como los de Avatar; 34 cascadas de 3 o 4 de ancho con su poza, su bruma y su ruido; lianas, niebla en lo alto y algunas plantas que relucen. **La última publicada.** |
+| 01-12-2026 | **build 86** | Parte 10n: la Ciénaga de Morvos amurallada: un muro de montañas de 200 a 300 alrededor (también sobre el mar) con la pared a pico por dentro, picos y un pinar arriba, dos pasos, las gargantas de los ríos y tres túneles; 26 pilares como los de Avatar; 34 cascadas de 3 o 4 de ancho con su poza, su bruma y su ruido; lianas, niebla en lo alto y algunas plantas que relucen. |
+| 01-12-2026 | builds 87-92 (pruebas) | La Ciudad Portuaria: el terreno, los acantilados y las cascadas (los sitios del puerto). |
+| 01-12-2026 | **build 93** | Parte 10o: la Ciudad Portuaria (en lugar de las Gargantas de Hiel): los acantilados de caliza clara de unos 200 con canales, musgo y chorreras, el puerto al pie, las gradas, el cerro del castillo, el Río de Hiel con su garganta y su cascada, 16 cascadas más, el mar turquesa, el cielo claro con cúmulos y gaviotas. **La última publicada.** |
