@@ -723,7 +723,8 @@ public final class Terreno {
             int[] tu = TUNEL.get();
             if (this.morvos.tunel(x, z, tu)) {
                 if (c.yTop < tu[1] + 3) {
-                    if (c.yTop > tu[0]) {
+                    // (y donde el suelo de fuera queda por debajo del camino, se rellena hasta el: sin escalones)
+                    if (c.agua <= c.yTop + 1) {
                         c.yTop = tu[0];
                         c.alto = tu[0] + 1;
                     }

@@ -962,9 +962,9 @@ public final class ClientCiTest {
             }
         l.add(new VistaS("cienaga_arriba", 5450, Math.max(suelo(5450, 6500, 30), 330), 6500, 6300, 120, 7300, 6000));
         int[] tu = com.darkcraft.mapa.Morvos.TUNELES[0];
-        double tx0 = tu[0] + (tu[2] - tu[0]) * 0.88, tz0 = tu[1] + (tu[3] - tu[1]) * 0.88;
-        double ty = tu[4] + (tu[5] - tu[4]) * 0.88 + 2.6;
-        l.add(new VistaS("cienaga_tunel", tx0, ty, tz0, tu[2] + (tu[2] - tu[0]) * 0.2, tu[5] + 4, tu[3] + (tu[3] - tu[1]) * 0.2, 6000));
+        double[] te = com.darkcraft.mapa.Morvos.ejeTunel(0, 0.86);
+        l.add(new VistaS("cienaga_tunel", te[0], te[2] + 3.4, te[1], tu[2] + (tu[2] - tu[0]) * 0.2, tu[5] + 4,
+                tu[3] + (tu[3] - tu[1]) * 0.2, 6000));
         for (int[] cm : com.darkcraft.mapa.Morvos.CASCADAS)
             if (cm[0] == 6157 && cm[1] == 9726) {
                 double mx2 = cm[0] - cm[2] * 190, mz2 = cm[1] - cm[3] * 190;

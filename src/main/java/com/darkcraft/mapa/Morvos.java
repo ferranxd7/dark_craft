@@ -421,6 +421,14 @@ public final class Morvos {
         return false;
     }
 
+    /** Un punto del eje del tunel i (u de 0, la boca de fuera, a 1, la de dentro): x, z y la y del suelo. */
+    public static double[] ejeTunel(int i, double u) {
+        int[] t = TUNELES[i];
+        double vx = t[2] - t[0], vz = t[3] - t[1], L = Math.sqrt(vx * vx + vz * vz);
+        double eje = t[6] * Math.sin(Math.PI * u) * Math.sin(Math.PI * u * 2 + 0.6);
+        return new double[]{t[0] + vx * u - vz / L * eje, t[1] + vz * u + vx / L * eje, Math.round(t[4] + (t[5] - t[4]) * u)};
+    }
+
     // ------------------------------------------------------------------ ayudas
 
     static double distSegmento(double x, double z, double ax, double az, double bx, double bz) {

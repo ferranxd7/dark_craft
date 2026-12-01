@@ -671,8 +671,9 @@ public final class CiTest {
         // los tuneles: a mitad de camino, en el eje
         int tuneles = 0;
         StringBuilder tt = new StringBuilder();
-        for (int[] tu : com.darkcraft.mapa.Morvos.TUNELES) {
-            int x = (tu[0] + tu[2]) / 2, z = (tu[1] + tu[3]) / 2;
+        for (int it = 0; it < com.darkcraft.mapa.Morvos.TUNELES.length; it++) {
+            double[] ej = com.darkcraft.mapa.Morvos.ejeTunel(it, 0.5);
+            int x = (int) Math.floor(ej[0]), z = (int) Math.floor(ej[1]);
             lvl.getChunk(x >> 4, z >> 4);
             com.darkcraft.mapa.Terreno.Columna c = T.columna(x, z);
             if (c.tunelSuelo == com.darkcraft.mapa.Simas.SIN) {
