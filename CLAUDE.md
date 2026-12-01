@@ -806,9 +806,12 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   `tunelSuelo` / `tunelTecho`). **Los pilares** (`PILARES`, 26 en siete grupos: x, z, radio de 12,5 a 25, alto de 119 a 242,
   el suelo y la semilla): contorno irregular con estrias (`contorno`), a pico con repisas, un poco mas estrechos arriba
   (`estrecha`) y la cima redondeada (`tope`). **Las cascadas** (`CASCADAS`, 34: 18 de la pared de dentro, 9 de pilares y 7
-  del mar; x, z de la columna del agua, hacia la pared, la y de la fuente, la de la poza —`SIN_POZA`: cae al mar— y si es de
-  dos de ancho): el agua sale de un agujero de la pared (`Columna.fuente`) y cae a pico (`Columna.cae`, el material nuevo
-  `AGUA_CAE`: el agua del juego que cae, nivel 8, en `GeneradorContinente.estados`) hasta una poza de 3,3 de radio (el agua a
+  del mar; x, z de la primera columna del agua, hacia la pared, la y de la fuente, la de la poza —`SIN_POZA`: cae al mar—,
+  hacia que lado siguen y el ancho: 4 en los muros y 3 en los pilares; el canal del agua se talla recto en la pared y las
+  columnas de detras se levantan hasta por encima de la fuente): el agua sale de agujeros de la pared (`Columna.fuente`) y cae
+  a pico (`Columna.cae`, el material nuevo
+  `AGUA_CAE`: el agua del juego que cae, nivel 8, en `GeneradorContinente.estados`) hasta una poza de 3,3 de radio alrededor
+  de las columnas (el agua a
   ras del suelo; el borde, por lo menos a esa altura); alrededor de cada una, la pared lisa (sin repisas ni talud). El agua
   que cae se tine con el color del agua del bioma (con el de la cienaga, oscuro, no se veia en la build 83): alrededor de cada
   cascada, de la poza para arriba, el bioma es `darkcraft:cascada` (en 3D, `FuenteRegiones`; `Terreno.BIOMA_CASCADA`; como la

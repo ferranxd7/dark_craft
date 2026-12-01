@@ -70,49 +70,51 @@ public final class Morvos {
     };
 
     /**
-     * Las cascadas: x, z de la columna por la que cae el agua; dx, dz hacia la pared (el agujero de la fuente esta en x + dx,
-     * z + dz); la y del agujero (y de lo alto del agua que cae); la y de lo de arriba de la poza (el agua de la poza llega
-     * hasta ahi, a ras del suelo de alrededor; {@link #SIN_POZA}: sin poza, cae al agua que ya hay); y si es de dos de ancho,
-     * hacia que lado esta la otra columna (+1 o -1 por (-dz, dx); 0: de una).
+     * Las cascadas: x, z de la primera columna por la que cae el agua; dx, dz hacia la pared (el agujero de la fuente esta en
+     * x + dx, z + dz); la y del agujero (y de lo alto del agua que cae); la y de lo de arriba de la poza (el agua de la poza
+     * llega hasta ahi, a ras del suelo de alrededor; {@link #SIN_POZA}: sin poza, cae al agua que ya hay); hacia que lado
+     * siguen las demas columnas (+1 o -1 por (-dz, dx)); y cuantas son (el ancho: 4 en los muros, 3 en los pilares). Las
+     * columnas del agua se tallan en la pared si hace falta (un canal recto) y las de detras se levantan hasta por encima de
+     * la fuente (la pared lisa por detras del agua).
      */
     public static final int[][] CASCADAS = {
             // la pared de dentro del muro
-            {7935, 8825, 0, 1, 245, 64, 0},
-            {8535, 3476, 1, 0, 294, 73, 0},
-            {10056, 2969, 1, 0, 254, 63, 1},
-            {4443, 9029, 0, 1, 285, 66, 0},
-            {5259, 5648, 1, 0, 248, 72, 0},
-            {5673, 4856, 0, -1, 254, 70, 1},
-            {7533, 4613, -1, 0, 274, 70, 1},
-            {10002, 5957, 0, 1, 251, 63, -1},
-            {9885, 6494, 1, 0, 241, 63, -1},
-            {9609, 2795, -1, 0, 228, 68, 0},
-            {5562, 6470, -1, 0, 253, 68, 1},
-            {10143, 4283, 1, 0, 278, 63, 1},
-            {4995, 9245, 0, 1, 227, 63, -1},
-            {10230, 4754, 1, 0, 285, 63, 1},
-            {6393, 9362, 1, 0, 259, 63, 1},
-            {6978, 9086, 0, 1, 264, 63, 1},
-            {9207, 7757, -1, 0, 249, 63, 1},
-            {4605, 8480, -1, 0, 235, 71, 1},
+            {7935, 8825, 0, 1, 245, 64, 1, 4},
+            {8535, 3476, 1, 0, 294, 73, 1, 4},
+            {10056, 2969, 1, 0, 254, 63, 1, 4},
+            {4443, 9029, 0, 1, 285, 66, 1, 4},
+            {5259, 5648, 1, 0, 248, 72, 1, 4},
+            {5673, 4856, 0, -1, 254, 70, 1, 4},
+            {7533, 4613, -1, 0, 274, 70, 1, 4},
+            {10002, 5957, 0, 1, 251, 63, -1, 4},
+            {9885, 6494, 1, 0, 241, 63, -1, 4},
+            {9609, 2795, -1, 0, 228, 68, 1, 4},
+            {5562, 6470, -1, 0, 253, 68, 1, 4},
+            {10143, 4283, 1, 0, 278, 63, 1, 4},
+            {4995, 9245, 0, 1, 227, 63, -1, 4},
+            {10230, 4754, 1, 0, 285, 63, 1, 4},
+            {6393, 9362, 1, 0, 259, 63, 1, 4},
+            {6978, 9086, 0, 1, 264, 63, 1, 4},
+            {9207, 7757, -1, 0, 249, 63, 1, 4},
+            {4605, 8480, -1, 0, 235, 71, 1, 4},
             // los pilares
-            {9114, 5129, 0, -1, 223, 63, 0},
-            {8971, 4884, -1, 0, 259, 63, -1},
-            {4753, 9019, 1, 0, 212, 63, 0},
-            {5250, 5231, 0, -1, 263, 67, 0},
-            {5210, 5257, 0, -1, 262, 67, 0},
-            {8229, 8510, -1, 0, 273, 63, 0},
-            {6298, 7193, 1, 0, 284, 63, 0},
-            {9789, 3030, 1, 0, 245, 63, 0},
-            {7111, 5425, 0, -1, 236, 64, 0},
+            {9114, 5129, 0, -1, 223, 63, 1, 3},
+            {8971, 4884, -1, 0, 259, 63, -1, 3},
+            {4753, 9019, 1, 0, 212, 63, 1, 3},
+            {5250, 5231, 0, -1, 263, 67, 1, 3},
+            {5210, 5257, 0, -1, 262, 67, 1, 3},
+            {8229, 8510, -1, 0, 273, 63, 1, 3},
+            {6298, 7193, 1, 0, 284, 63, 1, 3},
+            {9789, 3030, 1, 0, 245, 63, 1, 3},
+            {7111, 5425, 0, -1, 236, 64, 1, 3},
             // la pared del mar (las de SIN_POZA caen al mar)
-            {6157, 9726, 0, -1, 330, SIN_POZA, 0},
-            {10057, 6597, -1, 0, 309, SIN_POZA, 1},
-            {8833, 8568, -1, 0, 272, SIN_POZA, 0},
-            {7282, 9240, 0, -1, 240, 64, 1},
-            {5059, 9573, 1, 0, 248, 64, 0},
-            {10654, 2550, 0, -1, 299, SIN_POZA, 1},
-            {8143, 9042, -1, 0, 261, 64, 0},
+            {6157, 9726, 0, -1, 330, SIN_POZA, 1, 4},
+            {10057, 6597, -1, 0, 309, SIN_POZA, 1, 4},
+            {8833, 8568, -1, 0, 272, SIN_POZA, 1, 4},
+            {7282, 9240, 0, -1, 240, 64, 1, 4},
+            {5059, 9573, 1, 0, 248, 64, 1, 4},
+            {10654, 2550, 0, -1, 299, SIN_POZA, 1, 4},
+            {8143, 9042, -1, 0, 261, 64, 1, 4},
     };
 
     /** Los tuneles: x, z de la boca de fuera, x, z de la de dentro, la y del suelo en cada boca y lo que se tuerce (bloques). */
@@ -368,7 +370,10 @@ public final class Morvos {
         for (int i = 0; i < CASCADAS.length; i++) {
             int[] c = CASCADAS[i];
             int bx = fuente ? c[0] + c[2] : c[0], bz = fuente ? c[1] + c[3] : c[1];
-            if (x == bx && z == bz || c[6] != 0 && x == bx - c[6] * c[3] && z == bz + c[6] * c[2]) return i;
+            // las columnas: (bx, bz) + k * s * (-dz, dx), k de 0 a ancho - 1
+            int px = -c[3] * c[6], pz = c[2] * c[6];
+            int ex = x - bx, ez = z - bz;
+            for (int k = 0; k < c[7]; k++) if (ex == k * px && ez == k * pz) return i;
         }
         return -1;
     }
@@ -376,14 +381,18 @@ public final class Morvos {
     /** El radio de la poza de cada cascada. */
     public static final double RADIO_POZA = 3.3;
 
-    /** La cascada de cuya poza es (x, z) (sin la columna del agua), o -1; {@code d[0]}: lo lejos del centro. */
+    /**
+     * La cascada de cuya poza es (x, z) (sin las columnas del agua), o -1; {@code d[0]}: lo lejos de la linea de las columnas
+     * del agua.
+     */
     static int poza(double x, double z, double[] d) {
         for (int i = 0; i < CASCADAS.length; i++) {
             int[] c = CASCADAS[i];
             if (c[5] == Terreno.MIN_Y) continue;
-            double dx = x - c[0], dz = z - c[1];
-            if (Math.abs(dx) > RADIO_POZA + 2 || Math.abs(dz) > RADIO_POZA + 2) continue;
-            double r = Math.sqrt(dx * dx + dz * dz);
+            int px = -c[3] * c[6] * (c[7] - 1), pz = c[2] * c[6] * (c[7] - 1);
+            double lim = RADIO_POZA + 2 + Math.max(Math.abs(px), Math.abs(pz));
+            if (Math.abs(x - c[0]) > lim || Math.abs(z - c[1]) > lim) continue;
+            double r = distSegmento(x, z, c[0], c[1], c[0] + px, c[1] + pz);
             if (r < RADIO_POZA + 1.6) {
                 d[0] = r;
                 return i;

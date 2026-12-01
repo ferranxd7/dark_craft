@@ -320,7 +320,9 @@ Estilo velo_estilo(int i) {
         e.nubes_color = vec3(0.5);
         e.nubes_oscuro = 1.0;
         e.cubierto = 0.0;
-        e.tiempo = vec3(0.70, 0.95, 0.20);
+        // (parte 10n: con los muros y los pilares, "niebla suave": la humedad de 0,95 a 0,72, la niebla del aire mas o menos
+        // la mitad; con la de antes, el muro a 150 bloques era una sombra)
+        e.tiempo = vec3(0.70, 0.72, 0.20);
     } else if (i == 8) {
         // el Yermo de Arena (parte 10h: "el cielo como ahora pero con mucha luz, sin pasarse", con su dia y su noche y la
         // calima): el calor del de antes (el horizonte naranja dorado) pero claro, con el cenit de un azul blanquecino de

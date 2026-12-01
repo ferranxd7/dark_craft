@@ -134,3 +134,5 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   (`include/fog/overworld/raymarched.glsl`, en `air_fog_density`): una banda de niebla de Mie de 250 a 330 de alto (la más
   espesa a 292), a jirones (el ruido `noisetex`, que se mueve despacio), con el peso del estilo de la ciénaga (el 6). El
   volumen de la niebla llega más arriba en la ciénaga (`include/fog/overworld/constants.glsl`: `air_fog_volume_top`, 90 más).
+  Y con los muros y los pilares, la niebla de la ciénaga más suave (`include/velo/cielos.glsl`, estilo 6: la humedad de
+  0,95 a 0,72; con la de antes, el muro a 150 bloques era una sombra).

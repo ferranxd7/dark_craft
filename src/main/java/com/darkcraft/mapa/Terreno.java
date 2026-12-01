@@ -694,12 +694,30 @@ public final class Terreno {
                     c.agua = cd[5] + 1;
                     c.poza = true;
                     c.charco = false;
+                } else {
+                    // (las que caen al mar: el pie, en el agua)
+                    if (c.yTop > MAR - 2) {
+                        c.yTop = MAR - 2;
+                        c.alto = c.yTop + 1;
+                    }
+                    c.agua = Math.max(c.agua, MAR);
                 }
                 c.cae = cd[4];
+                c.morvos = 0;
+                c.repisa = false;
             } else {
                 int f = Morvos.cascada(c.x, c.z, true);
-                if (f >= 0) c.fuente = Morvos.CASCADAS[f][4];
-                else {
+                if (f >= 0) {
+                    c.fuente = Morvos.CASCADAS[f][4];
+                    // la pared de detras del agua, por lo menos hasta 4 por encima de la fuente
+                    if (c.yTop < c.fuente + 4) {
+                        c.yTop = c.fuente + 4;
+                        c.alto = c.yTop + 1;
+                        c.agua = MIN_Y;
+                        c.charco = false;
+                        c.morvos = Math.max(c.morvos, 1);
+                    }
+                } else {
                     double[] dp = POZA.get();
                     int pz = Morvos.poza(c.x, c.z, dp);
                     if (pz >= 0) {
