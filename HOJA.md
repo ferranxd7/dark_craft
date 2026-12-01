@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **01-12-2026, 23:10**.
+Última actualización: **02-12-2026, 00:55**.
 
 ---
 
@@ -19,14 +19,14 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~26 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y el terreno de la Ciudad Portuaria) |
+| 3 | Las obras (estructuras) | 20 % | ~29 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria: el terreno, el puerto y la ciudad baja) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
 | 9 | Amigos y final | 3 % | 0 % |
-| | **Total** | 100 % | **~38 %** |
+| | **Total** | 100 % | **~39 %** |
 
 ---
 
@@ -51,14 +51,22 @@ de empezar** con los cambios nuevos.
   112 hasta el puerto (build 93; los puentes, con la ciudad).
 - ✅ El cielo y la luz como en la imagen: despejado con cúmulos blancos, nada morado, con su día y su noche y sin lluvia; el
   mar turquesa en la orilla y azul intenso lejos, sin niebla hasta el horizonte; gaviotas (build 93).
-- ⬜ El puerto y el mercado: muelles de piedra y madera, puestos y toldos, barriles, redes, cuerdas y cajas de pescado; unos
-  10 barcos (galeones de velas y barcas) que se mecen amarrados y a los que se puede subir; el astillero y el faro.
-- ⬜ La ciudad baja de casas de entramado, amuebladas por dentro, con glicinias y flores, chimeneas con humo, faroles y
-  ventanas encendidas de noche; la plaza del árbol áureo.
-- ⬜ La ciudad alta de piedra, la catedral, las murallas y las puertas.
+- ✅ El puerto: el muelle de sillar con su paseo de adoquines, norays, escaleras al agua y farolas; ocho pantalanes de madera
+  sobre pilotes; puestos del pescado con toldos de colores, cajas de pescado, redes y rollos de cuerda; las orillas de piedra
+  del canal del río y sus puentes; el rompeolas con el faro (la linterna con el fuego dorado y el tejado de pizarra azul)
+  (build 99).
+- ✅ La ciudad baja: unas 660 casas de entramado de cal y roble (o de piedra, o enlucidas) con la planta baja de piedra clara,
+  voladizos, ventanas emplomadas que se encienden de noche, postigos pintados, jardineras de flores, tejados de pizarra azul,
+  chimeneas con humo, glicinias y faroles; amuebladas por dentro (mesa, sillas, velas, estanterías, camas, arcones, cuadros,
+  el desván); las tiendas y tabernas del muelle con su escaparate, toldo y letrero; la calle mayor, la plaza del mercado con
+  su fuente y sus puestos, pozos, farolas y los huertos de atrás (build 99).
+- ⬜ Unos 10 barcos (galeones de velas y barcas) que se mecen amarrados y a los que se puede subir; el astillero.
+- ⬜ Las casas de las gradas, la ciudad alta de piedra con sus torres, la plaza del árbol áureo, la catedral, las murallas y
+  las puertas.
 - ⬜ El castillo enorme de muchas torres, con interiores.
 - ✅ Muchas cascadas por los acantilados (16 y la del río), con agua que cae animada, blanca de espuma, y su sonido (build 93).
-- ⬜ Banderas y gallardetes con el árbol áureo en azul que ondean.
+- ✅ Banderas y gallardetes con el árbol áureo en azul que ondean (estandartes en las casas y gallardetes en los hastiales y
+  en el faro) (build 99).
 
 **Lo siguiente de la fase 3**
 - ⬜ Los Prados de Velmora (sus obras): el formulario corto está mandado.
@@ -266,4 +274,6 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 01-12-2026 | builds 82-85 (pruebas) | La Ciénaga de Morvos amurallada, probada por partes (los sitios de la ciénaga): las cascadas oscuras con el agua de la ciénaga (desde la 84, blancas) y de un bloque de ancho (desde la 85, de 3 o 4). |
 | 01-12-2026 | **build 86** | Parte 10n: la Ciénaga de Morvos amurallada: un muro de montañas de 200 a 300 alrededor (también sobre el mar) con la pared a pico por dentro, picos y un pinar arriba, dos pasos, las gargantas de los ríos y tres túneles; 26 pilares como los de Avatar; 34 cascadas de 3 o 4 de ancho con su poza, su bruma y su ruido; lianas, niebla en lo alto y algunas plantas que relucen. |
 | 01-12-2026 | builds 87-92 (pruebas) | La Ciudad Portuaria: el terreno, los acantilados y las cascadas (los sitios del puerto). |
-| 01-12-2026 | **build 93** | Parte 10o: la Ciudad Portuaria (en lugar de las Gargantas de Hiel): los acantilados de caliza clara de unos 200 con canales, musgo y chorreras, el puerto al pie, las gradas, el cerro del castillo, el Río de Hiel con su garganta y su cascada, 16 cascadas más, el mar turquesa, el cielo claro con cúmulos y gaviotas. **La última publicada.** |
+| 01-12-2026 | **build 93** | Parte 10o: la Ciudad Portuaria (en lugar de las Gargantas de Hiel): los acantilados de caliza clara de unos 200 con canales, musgo y chorreras, el puerto al pie, las gradas, el cerro del castillo, el Río de Hiel con su garganta y su cascada, 16 cascadas más, el mar turquesa, el cielo claro con cúmulos y gaviotas. |
+| 01-12-2026 | builds 94-98 (pruebas) | La Ciudad Portuaria: el puerto, la ciudad baja, las gradas y la ciudad alta; la prueba del servidor suelta los chunks entre prueba y prueba (se quedaba sin memoria al guardar). |
+| 02-12-2026 | **build 99** | Partes 10p y 10q: la Ciudad Portuaria: el puerto (muelle, pantalanes, puestos del pescado, el faro) y la ciudad baja (unas 660 casas de entramado amuebladas, ventanas que se encienden de noche, chimeneas con humo, glicinias, tiendas y tabernas, la plaza del mercado); estandartes y gallardetes que ondean. **La última publicada.** |
