@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **01-12-2026, 17:05**.
+Última actualización: **01-12-2026, 19:05**.
 
 ---
 
@@ -19,14 +19,14 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~21 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo y los árboles áureos pequeños) |
+| 3 | Las obras (estructuras) | 20 % | ~24 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños y la Ciénaga amurallada) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
 | 9 | Amigos y final | 3 % | 0 % |
-| | **Total** | 100 % | **~37 %** |
+| | **Total** | 100 % | **~38 %** |
 
 ---
 
@@ -37,10 +37,12 @@ de empezar** con los cambios nuevos.
   noche, también sin shaders), sin lluvia y la niebla menos espesa (build 81).
 
 **La Ciénaga de Morvos**
-- ⬜ Muros de montañas de 200 a 300 alrededor de toda la región (paredes por dentro y picos arriba; también sobre el mar),
-  con pasos entre montañas y túneles para entrar, cascadas, vegetación y lianas y niebla en lo alto.
-- ⬜ Dentro, de 20 a 30 pilares grandes como los de Avatar (de 100 a 250 de alto y de 25 a 50 de ancho, en el suelo), con
-  árboles arriba, lianas y cascadas; niebla suave y, de noche, algunas plantas que relucen.
+- ✅ Muros de montañas de 200 a 300 alrededor de toda la región (paredes a pico por dentro con repisas, picos arriba;
+  también sobre el mar), con dos pasos entre montañas, las gargantas de los ríos y tres túneles para entrar, cascadas,
+  pinos y lianas, y niebla en lo alto (build 86).
+- ✅ Dentro, 26 pilares grandes como los de Avatar (de 120 a 250 de alto y de 25 a 50 de ancho, en el suelo), con pinos
+  arriba, lianas y cascadas; 34 cascadas en total (de 150 a 265 de caída, de 3 o 4 de ancho, con su poza, su bruma y su
+  ruido); la niebla de la ciénaga más suave y, de noche, algunos hongos y flores que relucen (build 86).
 
 **La Ciudad Portuaria (en lugar de las Gargantas de Hiel)**
 - ⬜ El terreno de la región: acantilados de unos 200 sobre el mar por toda la costa (unos 4 km), colinas detrás, campos y
@@ -258,4 +260,6 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 01-12-2026 | builds 64-70 (pruebas) | El Páramo Carmesí y los árboles áureos pequeños. |
 | 01-12-2026 | **build 71** | Partes 10j, 10k y 10l: el Páramo Carmesí (cañones, montes cortados, la Herida, el pantano de sangre, montones de piedras tallados y árboles como los de Caelid) y los árboles áureos pequeños. |
 | 01-12-2026 | builds 79-80 (pruebas) | La luz del Páramo. |
-| 01-12-2026 | **build 81** | Parte 10m: el Páramo Carmesí siempre a mediodía (también sin shaders), con la luz rojiza suave, el cielo rojo más suave y un poco más claro, sin lluvia y con la niebla menos espesa. **La última publicada.** |
+| 01-12-2026 | **build 81** | Parte 10m: el Páramo Carmesí siempre a mediodía (también sin shaders), con la luz rojiza suave, el cielo rojo más suave y un poco más claro, sin lluvia y con la niebla menos espesa. |
+| 01-12-2026 | builds 82-85 (pruebas) | La Ciénaga de Morvos amurallada, probada por partes (los sitios de la ciénaga): las cascadas oscuras con el agua de la ciénaga (desde la 84, blancas) y de un bloque de ancho (desde la 85, de 3 o 4). |
+| 01-12-2026 | **build 86** | Parte 10n: la Ciénaga de Morvos amurallada: un muro de montañas de 200 a 300 alrededor (también sobre el mar) con la pared a pico por dentro, picos y un pinar arriba, dos pasos, las gargantas de los ríos y tres túneles; 26 pilares como los de Avatar; 34 cascadas de 3 o 4 de ancho con su poza, su bruma y su ruido; lianas, niebla en lo alto y algunas plantas que relucen. **La última publicada.** |
