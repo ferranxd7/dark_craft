@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **01-12-2026, 16:30**.
+Última actualización: **01-12-2026, 17:05**.
 
 ---
 
@@ -33,8 +33,8 @@ de empezar** con los cambios nuevos.
 ## Cambios en marcha (pedidos el 01-12-2026 por la tarde; formulario de 50 preguntas)
 
 **El Páramo Carmesí**
-- 🔧 La luz roja mucho menos intensa (rojiza suave), el cielo rojo más suave y un poco más claro, siempre a mediodía (sin
-  noche, también sin shaders), sin lluvia y la niebla menos espesa.
+- ✅ La luz roja mucho menos intensa (rojiza suave), el cielo rojo más suave y un poco más claro, siempre a mediodía (sin
+  noche, también sin shaders), sin lluvia y la niebla menos espesa (build 81).
 
 **La Ciénaga de Morvos**
 - ⬜ Muros de montañas de 200 a 300 alrededor de toda la región (paredes por dentro y picos arriba; también sobre el mar),
@@ -256,4 +256,6 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 01-12-2026 | **build 59** | Parte 10f: la Prisión de Cárcava, la muralla y el puente en ruinas, al estilo de Elden Ring (se pasa en supervivencia). |
 | 01-12-2026 | **build 63** | Partes 10g, 10h y 10i: la Grieta de Nevermar, el Yermo de Arena (arena dorada, dunas grandes, mucha luz, la calima y la tormenta de arena a ratos), los huesos gigantes y el oasis con palmeras. |
 | 01-12-2026 | builds 64-70 (pruebas) | El Páramo Carmesí y los árboles áureos pequeños. |
-| 01-12-2026 | **build 71** | Partes 10j, 10k y 10l: el Páramo Carmesí (cañones, montes cortados, la Herida, el pantano de sangre, montones de piedras tallados y árboles como los de Caelid) y los árboles áureos pequeños. **La última publicada.** |
+| 01-12-2026 | **build 71** | Partes 10j, 10k y 10l: el Páramo Carmesí (cañones, montes cortados, la Herida, el pantano de sangre, montones de piedras tallados y árboles como los de Caelid) y los árboles áureos pequeños. |
+| 01-12-2026 | builds 79-80 (pruebas) | La luz del Páramo. |
+| 01-12-2026 | **build 81** | Parte 10m: el Páramo Carmesí siempre a mediodía (también sin shaders), con la luz rojiza suave, el cielo rojo más suave y un poco más claro, sin lluvia y con la niebla menos espesa. **La última publicada.** |

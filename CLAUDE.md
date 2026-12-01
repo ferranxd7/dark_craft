@@ -786,6 +786,13 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   la punta rota, hongos carmesi al pie y a veces carne viva en el tronco—; las mismas tiradas en `Lejanos.arbol`).
   Pruebas: servidor, `Paramo 10j: ...` (la Herida, el pantano —el agua a su nivel, fugas 0, el bioma, el dano— y los canones
   y el camino) y `Paramo 10k: ...` (formaciones, piezas, troncos); cliente, `cliente_sitio<NN>_paramo_*`.
+- **El Paramo sin noche y menos rojo (parte 10m, 1-12-2026; respuestas 1 a 6 del formulario de 50, ver `PLAN.md`)**: siempre a
+  mediodia (con Luz Áurea, Velo: `CieloVelo.HORAS[CARMESI]` = 0; sin shaders, `Cielo.MEDIODIA`: el cielo pintado con la hora
+  mezclada —`horaDelCielo`—, `Tiempo.luz` con la luz del cielo de pleno dia —el quinto valor del tinte— y `Tiempo.colorNiebla`,
+  el color de la niebla de pleno dia), la luz rojiza suave (estilo 2 de Luz Áurea; `Tiempo.luzDe`), el cielo rojo mas suave y
+  un poco mas claro (estilo 2 y el bioma, en `exportar.py`), sin lluvia (`llueve=False` en el Paramo y en el pantano de sangre)
+  y la niebla menos espesa (menos humedad en el estilo 2). Prueba: `cliente_sitio<NN>_paramo_medianoche` (a medianoche se ve
+  como a mediodia).
 - **Los arboles aureos pequenos (parte 10l, 1-12-2026; respuestas 34 a 36: "de 60 a 80", "unos pocos alrededor del grande y
   uno en cada region", "dan luz de noche, hojas de oro que caen, raices grandes al pie", "con su toque de transparencia")**:
   `mapa/ArbolesAureos` (solo Java; los sitios, buscados fuera del juego —llanos, en tierra, lejos de rios, caminos, obras,
@@ -1015,7 +1022,8 @@ Craft al arrancar (`arranque/Ajustes`, parte 10b).
   `Lejania.shaders` no recarga si ya está como se pide. **Los tiempos**: el juego de la prueba, 200 minutos como mucho
   (`ci/cliente/lanzar.sh`), el paso 228 y el trabajo 276 (desde la parte 10l, con margen: el plan completo de la build 63
   tardo 95 minutos y cada sitio nuevo, que se ve dos veces, sin shaders y con Luz Áurea, suma algo mas de un minuto).
-  Tambien se puede lanzar a mano en una rama:
+  **La hoja y el plan solos no lanzan una build** (`paths-ignore` en el workflow): se ponen al dia en `main` antes de cada
+  tanda. Tambien se puede lanzar a mano en una rama:
   `gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA`. **Que una ejecucion salga "success" no basta**:
   mirar los informes (bajar la release y leer `vanilla_informe.txt`, `informe_cliente.txt` y las capturas).
 - Compilar en local (solo para ver errores, ~4 s): bajar la release `classpath` (asset `classpath.tgz`) a
