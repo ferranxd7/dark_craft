@@ -612,6 +612,8 @@ public final class Vegetacion {
             if (!charca && (!L.aire(x, y, z) || !L.aire(x, y + 1, z))) continue;
             // (parte 10l) ni dentro ni junto a los arboles aureos pequenos
             if (ArbolesAureos.get().cerca(x, z, 6)) continue;
+            // (parte 11f) ni junto a la muralla de la Ciudad Portuaria (ni a sus torres)
+            if (MuroRegion.get().cerca(x, z, 22)) continue;
             arbol(L, r, c, x, y, z);
         }
         // las setas gigantes de la cienaga (y alguna en Vael; en la cienaga, de 0,12 a 0,02 en la parte 10c: muy pocos arboles)
@@ -665,6 +667,8 @@ public final class Vegetacion {
             if (r.nextDouble() >= p) continue;
             int y = c.yTop + 1;
             if (!L.aire(x, y, z)) continue;
+            // (parte 11f) nada en el aire (donde una obra ha quitado el suelo: las rampas de las puertas de la muralla)
+            if (L.aire(x, y - 1, z)) continue;
             String[] ps = agua ? EN_EL_AGUA : claro ? claro(c.region) : c.morvos != 0 ? EN_LO_ALTO : plantas(c.region);
             // las orillas: juncos y eneas
             String id = c.orilla && r.nextDouble() < 0.6 ? (r.nextDouble() < 0.5 ? "juncos" : "eneas") : ps[r.nextInt(ps.length)];
@@ -688,7 +692,35 @@ public final class Vegetacion {
                 if (c.agua > c.yTop + 1) continue;
                 palmera(L, new SplittableRandom((long) pa[5]), x, c.yTop + 1, z, (int) pa[2], pa[3], pa[4]);
             }
+        // 5) la muralla de la Ciudad Portuaria (parte 11f): sus escaleras y sus barrotes, unidos con lo de al lado
+        muro(L, cols, cx, cz);
         L.unir();
+    }
+
+    /**
+     * La muralla de la Ciudad Portuaria (parte 11f; la pone el generador del terreno, {@link MuroRegion}): sus escaleras (el
+     * adarve, el talud, los tejados conicos, las rampas de las puertas) y sus barrotes (saeteras, rastrillos, la reja del rio),
+     * unidos con lo de al lado como los deja el juego al ponerlos (el generador los pone tal cual: rectos y sueltos).
+     */
+    private static void muro(Lienzo L, Terreno.Columna[] cols, int cx, int cz) {
+        MuroRegion M = MuroRegion.get();
+        if (!M.toca(cx, cz)) return;
+        BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+        for (int k = 0; k < 256; k++) {
+            Terreno.Columna c = cols[k];
+            int x = cx * 16 + (k & 15), z = cz * 16 + (k >> 4);
+            if (!M.cerca(x + 0.5, z + 0.5, MuroRegion.R + 2)) continue;
+            int y0 = Math.max(L.n.getMinBuildHeight() + 1, c.yTop - 4), y1 = Math.min(L.n.getMaxBuildHeight() - 2, c.yTop + 115);
+            for (int y = y0; y <= y1; y++) {
+                q.set(x, y, z);
+                BlockState s = L.n.getBlockState(q);
+                if (s.getBlock() instanceof net.minecraft.world.level.block.StairBlock
+                        || s.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock) {
+                    BlockState u = Block.updateFromNeighbourShapes(s, L.n, q);
+                    if (u != s) L.n.setBlock(q, u, 2);
+                }
+            }
+        }
     }
 
     /**

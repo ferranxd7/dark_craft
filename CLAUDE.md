@@ -689,7 +689,7 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   `cliente_prision<NN>_mar_sur`. Para ver los charcos desde arriba sin el juego hay herramientas de un rato en `/tmp` (no se
   guardan): con `Terreno.chunk` y `Columna.charco`.
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
-  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos,Grieta,Huesos,Rocas,ArbolesAureos,Morvos,Puerto,Campos}.java
+  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos,Grieta,Huesos,Rocas,ArbolesAureos,Morvos,Puerto,Campos,MuroRegion,DatosMuro}.java
   src/main/java/com/darkcraft/bloques/Voxeles.java tools/mapa/java/ProbarTerreno.java` y `java -cp
   /tmp/pt:src/main/resources ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta|region ...` (desde la raiz; con
   los recursos en el classpath para las obras);
@@ -1417,6 +1417,36 @@ misma version con todo" (con lo de la build 53).
   torre, hiedra que cuelga, braseros en el adarve cada 22 y a los lados de las puertas, las torres mas grandes (radio 6 y 15 de
   alto; las de las puntas 7 y 19) con matacanes (la cornisa que sale bajo la losa de arriba) y las de las puertas (radio 6) a
   los lados del cuerpo, que ya no lo tapan.
+  **Parte 11f, la muralla de la region** (respuestas 29 a 35: "por todo el borde de tierra", "de 25 a 35 de alto", "torres
+  redondas y cuadradas mezcladas, cada 200, mas grandes en las esquinas", "pocas puertas y enormes", "vieja, con algun tramo
+  roto"): la linea, las torres, las puertas, los tramos rotos y donde la cruza el rio salen de `tools/mapa/muro.py`
+  (`DatosMuro.java`, no tocar a mano: el borde de la region con las de tierra 55 hacia dentro, simplificado en 16 tramos rectos
+  de la costa del sur a la del norte, 13.639 de largo; las puertas, `PUERTAS`, y el cruce del rio, `CRUCES_RIOS`, son puntos
+  buscados con el terreno de verdad —llano y a la misma altura a los dos lados; el agua de verdad, con sus meandros—). La pinta
+  `mapa/MuroRegion` (solo Java; desde el tramo recto mas cercano: `s` a lo largo y `o` de lado, + fuera): el adarve a
+  `ya(s)` (lo mas alto del terreno a +-8 mas 25 a 35, llano sobre las torres, las puertas y el rio, y que no cambie mas de 2 por
+  bloque: por el monte sube y baja en escalones de 1 y de 2, como la Gran Muralla), el cuerpo de 8 de grueso, almenas,
+  cornisa, pretil, braseros, el talud de tres escalones, contrafuertes cada 15, estandartes y hiedra; la piedra a manchas
+  (Carcava, sucia, sillar gris, oscuro y algo del claro) y musgosa abajo; 64 torres (redondas de radio 8 con cono de pizarra
+  azul o almenas, cuadradas de 15 con garitas; las de las esquinas, de 11 y 21), huecas por encima del adarve, que las cruza,
+  con pisos cada 7, su escala de mano, saeteras y matacanes; tres puertas (el cuerpo de 31 x 24, el paso de 11 x 17 con el
+  arco apuntado y su rosca de piedra labrada, las hojas abiertas, el rastrillo levantado, la sala de encima, dos torres
+  conicas grandes a los lados y las rampas de adoquines a 1 por bloque hasta el suelo); 16 subidas al adarve por dentro
+  (escaleras pegadas a la cara con su pretil y el hueco del pretil del adarve); cinco tramos rotos (la muralla casi hasta el
+  suelo y los escombros a los dos lados, por los que se pasa); el rio pasa por debajo de un arco con su reja (anegada en el
+  agua). La pone `GeneradorContinente.muro` (con sus estados, `muroEstados`); `Vegetacion.muro` une sus escaleras y barrotes
+  con lo de al lado y no hay arboles a menos de 22 ni plantas en el aire; `Terreno.materiales`, sin campos a menos de 18; la
+  lejania, `MuroRegion.tramos` (de cerca bloque a bloque; hasta 16 por columna, mas gorda; mas lejos, nada). Probar sin el
+  juego: `ProbarTerreno muro` (el adarve, las puertas, las torres y lo que tarda: ~0,5 ms por chunk) y `ProbarTerreno volumen`
+  (escribe la muralla aparte en `<salida>.muro`: x y z material direccion). Pruebas: servidor, `Muro 11f: ...` (en la puerta
+  del Paramo el paso libre, su suelo y lo que hay, el adarve en s 1500, la escala de una torre, el tramo roto y el rio);
+  cliente, `cliente_sitio<NN>_puerto_muro_*` (`-f plan=sitios:muro`; los numeros de las camaras salen de MuroRegion: si cambia
+  la muralla, sacarlos otra vez).
+  **Parte 11g, los caminos** ("de tierra con grava", de las puertas a la ciudad): en `CAMINOS` de `continente.py` (despues
+  `exportar.py`): el del Paramo sigue hasta la puerta del sur de la muralla y la aldea del sur; de la puerta del sur de la
+  ciudad (10950, -3364) a la aldea del sur, de ahi a la del oeste, de esta a la puerta de Vael y fuera, al vado, a la aldea alta
+  y a la puerta del norte y fuera; cada uno llega a la punta de la calle de cada aldea (su obra sigue con la suya). **Sin vaiven
+  en las puertas ni en los cruces** (`Terreno.caminosFijos`: a menos de 40 de ellos el camino va recto por su linea).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

@@ -75,6 +75,7 @@ public final class ProbarTerreno {
                 }
                 System.out.print("const int VELO_GRIETA_N = " + n + ";\n" + sb);
             }
+            case "muro" -> muroDatos();
             case "volumen" -> volumen(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]),
                     Integer.parseInt(a[5]), Integer.parseInt(a[6]), Integer.parseInt(a[7]));
             case "puerto" -> puerto(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]),
@@ -420,12 +421,59 @@ public final class ProbarTerreno {
         return arbolitos;
     }
 
-    private static final StringBuilder rocasVol = new StringBuilder();
+    private static final StringBuilder rocasVol = new StringBuilder(), muroVol = new StringBuilder();
+    private static com.darkcraft.mapa.MuroRegion muro;
+
+    static com.darkcraft.mapa.MuroRegion muro() {
+        if (muro == null) muro = new com.darkcraft.mapa.MuroRegion(T);
+        return muro;
+    }
     private static com.darkcraft.mapa.Rocas rocas;
 
     static com.darkcraft.mapa.Rocas rocas() {
         if (rocas == null) rocas = new com.darkcraft.mapa.Rocas(T);
         return rocas;
+    }
+
+    /** La muralla de la Ciudad Portuaria (parte 11f): lo que tarda el adarve, las puertas y las torres. */
+    static void muroDatos() {
+        com.darkcraft.mapa.MuroRegion M = muro();
+        long t0 = System.nanoTime();
+        M.ya(0);
+        System.out.printf("el adarve: %.0f ms (largo %.0f)%n", (System.nanoTime() - t0) / 1e6, M.largo());
+        double[] ps = M.puertas();
+        for (int k = 0; k < ps.length; k++) {
+            double[] q = M.punto(ps[k]);
+            System.out.printf("puerta %d: s %.0f en (%.0f, %.0f), suelo del paso %d, adarve %d%n", k, ps[k], q[0], q[1],
+                    M.sueloPuerta(k), M.ya(ps[k]));
+        }
+        double[] ts = M.torres();
+        for (int k = 0; k < ts.length; k++) {
+            double[] w = M.torre(k);
+            System.out.printf("torre %d: s %.0f en (%.0f, %.0f) radio %.0f, lo alto a %.0f%n", k, ts[k], w[0], w[1], w[2], w[3]);
+        }
+        for (double s = 0; s < M.largo(); s += 500) {
+            double[] q = M.punto(s);
+            System.out.printf("s %.0f: (%.0f, %.0f) adarve %d, suelo %.0f%n", s, q[0], q[1], M.ya(s), T.altura(q[0], q[1]));
+        }
+        // lo que tarda la muralla en los chunks que toca
+        Terreno.Columna[] cols = new Terreno.Columna[256];
+        int chunks = 0;
+        long bloques = 0, t1 = System.nanoTime();
+        long[] n = {0};
+        for (double s = 0; s < M.largo(); s += 97) {
+            double[] q = M.punto(s);
+            int cx = Math.floorDiv((int) q[0], 16), cz = Math.floorDiv((int) q[1], 16);
+            if (!M.toca(cx, cz)) continue;
+            java.util.Arrays.fill(cols, null);
+            T.chunk(cx, cz, cols);
+            long t2 = System.nanoTime();
+            for (Terreno.Columna c : cols) M.columna(c.x, c.z, c, (x, y, z, mat, d) -> n[0]++);
+            bloques += System.nanoTime() - t2;
+            chunks++;
+        }
+        System.out.printf("%d chunks: %.2f ms por chunk de la muralla (%.1f bloques por chunk)%n", chunks, bloques / 1e6 / chunks,
+                n[0] / (double) chunks);
     }
 
     static void volumen(String salida, int x0, int z0, int x1, int z1, int y0, int y1) throws Exception {
@@ -468,8 +516,20 @@ public final class ProbarTerreno {
                     rocasVol.append(x).append(' ').append(y).append(' ').append(z).append(' ').append(ranura).append(' ')
                             .append(esquinas).append('\n');
                 });
+                // la muralla de la Ciudad Portuaria (parte 11f): el material 160 + el suyo y, aparte (<salida>.muro), x y z
+                // material direccion
+                com.darkcraft.mapa.MuroRegion M = muro();
+                if (M.toca(cx, cz))
+                    for (Terreno.Columna c : cols)
+                        M.columna(c.x, c.z, c, (x, y, z, mat, d) -> {
+                            if (x < x0 || x > x1 || z < z0 || z > z1 || y < y0 || y > y1) return;
+                            v[((x - x0) * sy + (y - y0)) * sz + (z - z0)] = (byte) (mat == 0 ? 0 : 160 + mat);
+                            muroVol.append(x).append(' ').append(y).append(' ').append(z).append(' ').append(mat).append(' ')
+                                    .append(d).append('\n');
+                        });
             }
         java.nio.file.Files.writeString(java.nio.file.Path.of(salida + ".rocas"), rocasVol.toString());
+        java.nio.file.Files.writeString(java.nio.file.Path.of(salida + ".muro"), muroVol.toString());
         try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(salida)))) {
             o.writeInt(x0);
             o.writeInt(y0);

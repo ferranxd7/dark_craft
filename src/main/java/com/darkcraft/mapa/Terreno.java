@@ -199,9 +199,25 @@ public final class Terreno {
         nivelSangre = (int) Math.round(m.altura(SANGRE_X, SANGRE_Z)) - 4;
     }
 
+    /**
+     * Donde los caminos no hacen vaiven (parte 11g): por el medio de las puertas de la muralla de la Ciudad Portuaria (pasan
+     * rectos por el paso), en los cruces de sus caminos y donde acababa el camino del Paramo antes de seguir hasta la muralla.
+     */
+    private static double[][] caminosFijos() {
+        MuroRegion M = MuroRegion.get();
+        double[] ps = M.puertas();
+        double[][] f = new double[ps.length + 3][];
+        for (int i = 0; i < ps.length; i++) f[i] = M.punto(ps[i]);
+        f[ps.length] = new double[]{9750, -2620};
+        f[ps.length + 1] = new double[]{8800, -3150};
+        f[ps.length + 2] = new double[]{8400, 1600};
+        return f;
+    }
+
     /** Los caminos del diseno, suaves (Catmull-Rom) y con algo de vaiven: lineas de 4 de ancho. */
     private static Mapa.Linea[] caminos() {
         Ruido vaiven = new Ruido(9301);
+        double[][] fijos = caminosFijos();
         Mapa.Linea[] out = new Mapa.Linea[DatosContinente.CAMINOS.length];
         for (int k = 0; k < out.length; k++) {
             int[] c = DatosContinente.CAMINOS[k];
@@ -228,6 +244,8 @@ public final class Terreno {
                 double[] a0 = pts.get(Math.max(0, i - 1)), a1 = pts.get(Math.min(p - 1, i + 1));
                 double tx = a1[0] - a0[0], tz = a1[1] - a0[1], l = Math.max(1e-6, Math.hypot(tx, tz));
                 double v = 26 * vaiven.fbm(pts.get(i)[0], pts.get(i)[1], 380, 2) * Math.min(1, Math.min(i, p - 1 - i) / 6.0);
+                for (double[] q : fijos)
+                    v *= Math.max(0, Math.min(1, (Math.hypot(pts.get(i)[0] - q[0], pts.get(i)[1] - q[1]) - 40) / 150));
                 xs[i] = (float) (pts.get(i)[0] - tz / l * v);
                 zs[i] = (float) (pts.get(i)[1] + tx / l * v);
                 an[i] = 4;
@@ -1449,7 +1467,8 @@ public final class Terreno {
             c.campo = Campos.NADA;
             if (r == iPuerto && !playa && !c.camino && !c.orilla && pend < 0.55 && expuesto <= 3 && (arriba == p[0] || arriba == p[1])
                     && c.pesos[iPuerto] > 0.7 && (c.puerto == Puerto.NADA || c.puerto == Puerto.P_ALTO) && yTop > MAR + 6
-                    && c.rioD > c.rioAncho / 2 + 10 && !ObrasDatos.enCaja(c.x, c.z, 6) && !ArbolesAureos.get().cerca(c.x, c.z, 45)) {
+                    && c.rioD > c.rioAncho / 2 + 10 && !ObrasDatos.enCaja(c.x, c.z, 6) && !ArbolesAureos.get().cerca(c.x, c.z, 45)
+                    && !MuroRegion.get().cerca(c.x + 0.5, c.z + 0.5, 18)) {
                 Campos.Parcela q = new Campos.Parcela();
                 Campos.en(c.x, c.z, q);
                 // las sendas entre los campos (tierra pisada con algo de grava; sin cerca ni nada encima)

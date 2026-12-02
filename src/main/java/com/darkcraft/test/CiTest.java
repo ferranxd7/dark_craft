@@ -144,6 +144,13 @@ public final class CiTest {
             }
             soltar(lvl, "campos 10z");
             try {
+                muro11f(lvl, log);
+            } catch (Throwable t) {
+                log.println("Muro 11f: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] muro 11f", t);
+            }
+            soltar(lvl, "muro 11f");
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -389,6 +396,87 @@ public final class CiTest {
         log.println(ap);
         log.println("Paramo 10j: canones y montes, " + muestras + " muestras: empinado " + empinado + ", fondo de canon " + hondoCanon
                 + ", pared " + paredes + "; en el camino (" + enCamino + " sitios), el escalon mas alto " + Math.round(maxCamino));
+    }
+
+    /**
+     * La muralla de la Ciudad Portuaria (parte 11f): en la puerta del Paramo (3 x 3 chunks) el paso libre, su suelo, lo que
+     * hay de cada cosa y que no haya bloques de Minecraft; el adarve en un tramo, una torre (su escala), un tramo roto (mas
+     * bajo) y donde la cruza el rio (el agua por debajo y la reja anegada).
+     */
+    private static void muro11f(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.MuroRegion M = com.darkcraft.mapa.MuroRegion.get();
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        StringBuilder sb = new StringBuilder("Muro 11f: largo " + Math.round(M.largo()) + ", " + M.torres().length + " torres, "
+                + M.puertas().length + " puertas;");
+        // la puerta del Paramo
+        double sg = M.puertas()[0];
+        double[] g = M.punto(sg);
+        int gx = (int) Math.floor(g[0]), gz = (int) Math.floor(g[1]), gY = M.sueloPuerta(0), Y = M.ya(sg);
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        int mc = 0;
+        for (int cx = (gx >> 4) - 1; cx <= (gx >> 4) + 1; cx++)
+            for (int cz = (gz >> 4) - 1; cz <= (gz >> 4) + 1; cz++) {
+                net.minecraft.world.level.chunk.LevelChunk ch = lvl.getChunk(cx, cz);
+                for (int x = 0; x < 16; x++)
+                    for (int z = 0; z < 16; z++)
+                        for (int y = gY - 6; y <= Y + 60; y++) {
+                            q.set(cx * 16 + x, y, cz * 16 + z);
+                            net.minecraft.world.level.block.state.BlockState st = ch.getBlockState(q);
+                            if (st.isAir()) continue;
+                            net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
+                            if (!id.getNamespace().equals("darkcraft")) {
+                                if (st.getBlock() != net.minecraft.world.level.block.Blocks.WATER) mc++;
+                                continue;
+                            }
+                            String k = id.getPath();
+                            if (k.startsWith("carcava") || k.startsWith("sillar") || k.startsWith("losas_puerto") || k.startsWith("pizarra_azul")
+                                    || k.equals("barrotes") || k.equals("estandarte_puerto") || k.equals("brasero") || k.equals("hiedra")
+                                    || k.startsWith("adoquin_puerto") || k.equals("escalera_mano_roble") || k.equals("madera_negra"))
+                                cuenta.merge(k, 1, Integer::sum);
+                        }
+            }
+        int noAire = 0;
+        for (int y = gY + 1; y <= gY + 15; y++) if (!lvl.getBlockState(q.set(gx, y, gz)).isAir()) noAire++;
+        String suelo = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(q.set(gx, gY, gz)).getBlock()).getPath();
+        sb.append(" la puerta del Paramo en ").append(gx).append(",").append(gz).append(" (suelo del paso ").append(gY).append(", adarve ")
+                .append(Y).append("): el paso, ").append(noAire).append(" bloques que no son aire; su suelo, ").append(suelo).append("; ")
+                .append(cuenta).append("; de Minecraft ").append(mc).append(";");
+        // el adarve en un tramo (s 1500): las losas a su altura
+        double[] a = M.punto(1500);
+        int ya = M.ya(1500);
+        String ad = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
+                lvl.getBlockState(q.set((int) Math.floor(a[0] - a[2]), ya, (int) Math.floor(a[1] - a[3]))).getBlock()).getPath();
+        int alto = lvl.getChunk(q).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
+                q.getX() & 15, q.getZ() & 15);
+        sb.append(" el adarve en s 1500: ").append(ad).append(" a ").append(ya).append(" (lo mas alto de la columna ").append(alto).append(");");
+        // una torre: su escala y lo alto
+        double[] w = M.torre(14);
+        int escalas = 0;
+        for (int dx = -12; dx <= 12; dx++)
+            for (int dz = -12; dz <= 12; dz++)
+                for (int y = (int) w[3] - 22; y <= (int) w[3]; y++)
+                    if (lvl.getBlockState(q.set((int) Math.floor(w[0]) + dx, y, (int) Math.floor(w[1]) + dz)).getBlock()
+                            == com.darkcraft.bloques.Bloques.de("escalera_mano_roble")) escalas++;
+        sb.append(" la torre 14: escala de ").append(escalas).append(", lo alto a ").append((int) w[3]).append(";");
+        // un tramo roto: lo mas alto de la muralla en medio, contra el adarve que tendria
+        double[] r = M.punto(3874);
+        int altoRoto = lvl.getChunk(q.set((int) Math.floor(r[0]), 0, (int) Math.floor(r[1]))).getHeight(
+                net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, q.getX() & 15, q.getZ() & 15);
+        sb.append(" el tramo roto (s 3874): lo mas alto ").append(altoRoto).append(" (el adarve, ").append(M.ya(3874)).append(");");
+        // el rio: el agua bajo el arco y la reja anegada
+        int agua = 0, reja = 0, sobre = 0;
+        for (int dx = -14; dx <= 14; dx++)
+            for (int dz = -14; dz <= 14; dz++)
+                for (int y = 150; y <= 175; y++) {
+                    net.minecraft.world.level.block.state.BlockState st = lvl.getBlockState(q.set(7000 + dx, y, -932 + dz));
+                    if (st.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                        agua++;
+                        if (st.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock) reja++;
+                        else if (M.cerca(7000 + dx + 0.5, -932 + dz + 0.5, 4)) sobre++;
+                    }
+                }
+        sb.append(" el rio: agua ").append(agua).append(" (bajo la muralla ").append(sobre).append("), reja anegada ").append(reja);
+        log.println(sb);
     }
 
     /**

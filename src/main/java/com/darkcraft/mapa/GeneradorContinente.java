@@ -167,6 +167,9 @@ public final class GeneradorContinente extends ChunkGenerator {
         // las piedras del Paramo Carmesi (parte 10k), medio enterradas
         Rocas R = Rocas.get();
         if (R.toca(cx, cz)) rocas(R, chunk, cx, cz, cols, fondo, arriba);
+        // la muralla de la Ciudad Portuaria (parte 11f), por todo el borde de tierra de la region
+        MuroRegion M = MuroRegion.get();
+        if (M.toca(cx, cz)) muro(M, chunk, cx, cz, cols, fondo, arriba);
         // las obras hechas a mano (fase 3: la Prision de Carcava...)
         try {
             Estructuras.pintar(chunk);
@@ -357,6 +360,54 @@ public final class GeneradorContinente extends ChunkGenerator {
             BlockState s = secs[(alto[k] - minY) >> 4].getBlockState(lx, (alto[k] - minY) & 15, lz);
             fondo.update(lx, alto[k], lz, s);
             arriba.update(lx, alto[k], lz, s);
+        }
+    }
+
+    private static volatile BlockState[][] muroEstados;
+
+    /** Los estados de la muralla: por material, uno por direccion (0 norte, 1 este, 2 sur, 3 oeste) y el de sin direccion. */
+    private static BlockState[][] muroEstados() {
+        BlockState[][] e = muroEstados;
+        if (e == null) {
+            net.minecraft.core.Direction[] dirs = {net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST,
+                    net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.WEST};
+            e = new BlockState[MuroRegion.BLOQUES.length][5];
+            for (int m = 0; m < MuroRegion.BLOQUES.length; m++) {
+                BlockState b = m == MuroRegion.AIRE ? Blocks.AIR.defaultBlockState() : bloque(MuroRegion.BLOQUES[m]);
+                if (m == MuroRegion.BARROTES_AGUA && b.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED))
+                    b = b.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true);
+                e[m][4] = b;
+                for (int d = 0; d < 4; d++) {
+                    BlockState t = b;
+                    if (m == MuroRegion.HIEDRA && b.getBlock() instanceof net.minecraft.world.level.block.VineBlock)
+                        t = b.setValue(net.minecraft.world.level.block.VineBlock.getPropertyForFace(dirs[d]), true);
+                    else if (b.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING))
+                        t = b.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, dirs[d]);
+                    e[m][d] = t;
+                }
+            }
+            muroEstados = e;
+        }
+        return e;
+    }
+
+    /** Lo de la muralla de la region que cae en este chunk (pisa lo que haya: el aire de los pasos tambien). */
+    private static void muro(MuroRegion M, ChunkAccess chunk, int cx, int cz, Terreno.Columna[] cols, Heightmap fondo, Heightmap arriba) {
+        BlockState[][] e = muroEstados();
+        int minY = chunk.getMinBuildHeight(), maxY = chunk.getMaxBuildHeight() - 1;
+        LevelChunkSection[] secs = chunk.getSections();
+        for (int k = 0; k < 256; k++) {
+            Terreno.Columna c = cols[k];
+            int x = cx * 16 + (k & 15), z = cz * 16 + (k >> 4);
+            M.columna(x, z, c, (px, py, pz, mat, d) -> {
+                if (py < minY || py > maxY) return;
+                int lx = px - cx * 16, lz = pz - cz * 16;
+                if (lx < 0 || lx > 15 || lz < 0 || lz > 15) return;
+                BlockState s = e[mat][d < 0 ? 4 : d];
+                secs[(py - minY) >> 4].setBlockState(lx, (py - minY) & 15, lz, s, false);
+                fondo.update(lx, py, lz, s);
+                arriba.update(lx, py, lz, s);
+            });
         }
     }
 

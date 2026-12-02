@@ -1043,6 +1043,20 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_ciudad_alta_vista", 11090, 300, -3600, 10900, 250, -3700, 6000));
         l.add(new VistaS("puerto_ciudad_noche", 11128.7, ti + 2.6, -3926, 11134.7, 69, -3896, 18000));
         l.add(new VistaS("puerto_ciudad_alta_noche", 11090, 300, -3600, 10900, 250, -3700, 18000));
+        // (parte 11f) la muralla de la region: la puerta del Paramo desde fuera, desde dentro y desde el paso, el adarve, una
+        // torre, un tramo roto, el rio que pasa por debajo, la muralla por el monte, una subida al adarve, la puerta de noche y
+        // la muralla de lejos (los numeros salen de MuroRegion: si cambia la muralla, sacarlos otra vez)
+        l.add(new VistaS("puerto_muro_puerta_fuera", 8480.6, 169.0, -1579.5, 8452.1, 173.0, -1634.6, 6000));
+        l.add(new VistaS("puerto_muro_puerta_dentro", 8422.5, 172.0, -1681.2, 8452.1, 173.0, -1634.6, 6000));
+        l.add(new VistaS("puerto_muro_puerta_paso", 8448.5, 163.6, -1642.1, 8470.5, 165.0, -1599.1, 6000));
+        l.add(new VistaS("puerto_muro_adarve", 9775.9, 217.6, -2295.5, 9720.1, 216.0, -2272.9, 6000));
+        l.add(new VistaS("puerto_muro_torre", 8346.3, 176.0, -1514.8, 8298.9, 209.0, -1552.2, 6000));
+        l.add(new VistaS("puerto_muro_brecha", 7670.7, 193.0, -1177.5, 7657.6, 178.0, -1224.8, 6000));
+        l.add(new VistaS("puerto_muro_rio", 6968.7, 170.0, -899.7, 7000.0, 167.0, -932.0, 6000));
+        l.add(new VistaS("puerto_muro_monte", 7709.6, 469.0, -6326.0, 7575.5, 653.0, -6252.5, 6000));
+        l.add(new VistaS("puerto_muro_subida", 7790.0, 178.0, -1329.1, 7833.1, 198.0, -1322.0, 6000));
+        l.add(new VistaS("puerto_muro_puerta_noche", 8480.6, 169.0, -1579.5, 8452.1, 173.0, -1634.6, 18000));
+        l.add(new VistaS("puerto_muro_lejos", 8403.3, 223.0, -1249.4, 8256.6, 201.0, -1533.8, 6000));
         // (parte 10t) la catedral: la fachada desde la plaza del arbol, el costado con los arbotantes, la nave hacia el altar,
         // el roseton desde dentro, la linterna del crucero desde abajo y la fachada de noche
         l.add(new VistaS("puerto_catedral", 10796, suelo(10796, -3586, 1.6), -3586, 10782, 292, -3640, 6000));

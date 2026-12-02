@@ -187,11 +187,31 @@ SUBIDAS = [
 CAMINOS = [
     [(-8000, 8050), (-7000, 7300), (-5600, 6000), (-4700, 4300), (-4500, 2700), (-4300, 1700), (-3300, 500),
      (-2100, -500), (-600, -1200), (300, -1500)],
-    [(-4700, 4300), (-2600, 4100), (-200, 3700), (2000, 4300), (4200, 3500), (6300, 2400), (8400, 1600)],
+    # (parte 11g: sigue por el Paramo hasta la puerta del sur de la muralla de la Ciudad Portuaria, la cruza y llega a la aldea
+    # del sur, por la punta de abajo de su calle)
+    [(-4700, 4300), (-2600, 4100), (-200, 3700), (2000, 4300), (4200, 3500), (6300, 2400), (8400, 1600),
+     (8430, 900), (8510, 0), (8560, -800), (8540, -1300), (8498, -1546), (8480, -1582), (8452, -1635), (8424, -1688),
+     (8406, -1724), (8330, -1800), (8240, -1870), (8205, -1905), (8200, -1932)],
     # (parte 10g: sigue por el valle de las Cumbres hasta el borde de la Grieta de Nevermar, donde ira el puente del castillo)
     [(300, -1500), (-1200, -2400), (-1300, -3600), (-700, -4750), (-600, -5700), (200, -6800), (1800, -7600),
      (2350, -7950), (2700, -8350), (2880, -8800), (3000, -9120), (3070, -9345)],
     [(-4500, 2700), (-6200, 2900), (-8000, 2300), (-9200, 1000)],
+    # (parte 11g) los caminos de la Ciudad Portuaria, de tierra con grava, de las puertas de la muralla de la region a la
+    # ciudad: de la puerta del sur de la ciudad a la aldea del sur (por su calle del este)...
+    [(10950, -3364), (10940, -3300), (10800, -3150), (10350, -2880), (9750, -2620), (9150, -2420), (8700, -2200),
+     (8460, -2110), (8368, -2100)],
+    # ... de ahi a la aldea del oeste (por su calle del este)...
+    [(9750, -2620), (9350, -2900), (8800, -3150), (8200, -3330), (7600, -3420), (7300, -3405), (7168, -3400)],
+    # ... de la aldea del oeste (por la punta de abajo de su calle) a la puerta de Vael y fuera...
+    [(7000, -3232), (6985, -3170), (6700, -3120), (6250, -3095), (5900, -3090), (5792, -3105), (5754, -3118),
+     (5697, -3137), (5640, -3156), (5602, -3169), (5520, -3200)],
+    # ... del camino del oeste a la aldea del vado (por la punta de abajo de su calle)...
+    [(8800, -3150), (8700, -3500), (8500, -3900), (8330, -4150), (8300, -4232)],
+    # ... de la aldea del vado a la aldea alta (de punta a punta de sus calles)...
+    [(8300, -4568), (8320, -4650), (8600, -4950), (9100, -5250), (9500, -5420), (9600, -5481)],
+    # ... y de la aldea alta a la puerta del norte y fuera
+    [(9600, -5819), (9590, -5900), (9300, -6100), (8900, -6250), (8681, -6313), (8683, -6353), (8686, -6413),
+     (8689, -6473), (8691, -6513), (8700, -6600)],
 ]
 # la Grieta de Nevermar (parte 10g): una grieta de unos 100 de ancho que cruza las Cumbres de oeste a este, con dos paredes
 # frente a frente y sin fondo que se vea (baja casi hasta el fondo del mundo); el camino del valle llega a su borde: alli ira el

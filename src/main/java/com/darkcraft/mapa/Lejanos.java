@@ -331,6 +331,14 @@ public final class Lejanos {
         return r;
     }
 
+    private MuroRegion muro;
+
+    private MuroRegion muro() {
+        MuroRegion m = muro;
+        if (m == null) muro = m = T == Terreno.get() ? MuroRegion.get() : new MuroRegion(T);
+        return m;
+    }
+
     private Huesos huesos() {
         Huesos h = huesos;
         if (h == null) huesos = h = T == Terreno.get() ? Huesos.get() : new Huesos(T);
@@ -369,7 +377,7 @@ public final class Lejanos {
                     int a = Math.max(0, Math.min(n - 1, Math.round((tx - ox) / (float) w)));
                     int b = Math.max(0, Math.min(n - 1, Math.round((tz - oz) / (float) w)));
                     Terreno.Columna c = cols[b * n + a];
-                    if (!sirve(c, 0.7) || Terreno.claro(tx, tz, c.region)) continue;
+                    if (!sirve(c, 0.7) || Terreno.claro(tx, tz, c.region) || muro().cerca(tx, tz, 22)) continue;
                     double bosque = bosqueDe(c) * claros(tx, tz);
                     if (Terreno.azar(gi, 31, gj, 9) >= 0.68 * bosque) continue;
                     celdas[cj * cn + ci] = arbol(DatosContinente.REGIONES[c.region].id(), c, tx, tz, c.yTop + 1,
@@ -417,6 +425,8 @@ public final class Lejanos {
                 }
                 // las obras hechas a mano (fase 3)
                 obras(px, pz, t);
+                // la muralla de la Ciudad Portuaria (parte 11f)
+                muro().tramos(px, pz, w, c, t);
                 salida.columna(i, j, t, c.bioma);
             }
     }
@@ -589,7 +599,7 @@ public final class Lejanos {
 
     /** De lejos: la copa que cubriria el bosque en la columna (o el suelo, si cae en un claro). */
     private void bosque(Terreno.Columna c, double px, double pz, int detalle, Tramos t) {
-        if (bosqueDe(c) <= 0 || !sirve(c, 0.7) || Terreno.claro(px, pz, c.region)) return;
+        if (bosqueDe(c) <= 0 || !sirve(c, 0.7) || Terreno.claro(px, pz, c.region) || muro().cerca(px, pz, 14)) return;
         double b = bosqueDe(c) * claros(px, pz);
         double cubre = 1 - Math.exp(-1.75 * b);
         if (Terreno.azar(c.x, 41 + detalle, c.z, 13) >= cubre) return;
