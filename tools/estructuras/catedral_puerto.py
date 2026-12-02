@@ -1,4 +1,4 @@
-"""La catedral de la Ciudad Portuaria (parte 10t; respuestas 39 y 40 del formulario de 50: "la ciudad alta de piedra con muchas
+"""La catedral de la Ciudad Portuaria (parte 10t; respuestas 25 y 26 del formulario de 50: "la ciudad alta de piedra con muchas
 torres, tejados de pizarra azul en punta", "la catedral", y "con un nivel de detalle extremo"): gotica, de la piedra clara de la
 ciudad, en lo alto, al oeste de la plaza del arbol aureo y con la fachada de cara a el (al este), en el eje de la avenida que
 sube del mirador (z = -3640). La piedra tallada pixel a pixel (`talla.py`, la familia `talla_puerto`: la piedra labrada, el

@@ -102,6 +102,13 @@ public final class CiTest {
             }
             soltar(lvl, "puerto 10t");
             try {
+                puerto10u(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10u: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10u", t);
+            }
+            soltar(lvl, "puerto 10u");
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -983,6 +990,59 @@ public final class CiTest {
     }
 
     /**
+     * El castillo (parte 10u): la obra en el mundo igual que en su fichero (en 6 chunks), lo que hay en ella (las torres —un
+     * gallardete o un remate cada una—, las ventanas, las camas, los tronos, las puertas, la capilla con sus tallas) y que no
+     * haya bloques de Minecraft (salvo el agua del abrevadero) en el chunk del gran salon y en el de la torre del homenaje.
+     */
+    private static void puerto10u(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.ObrasDatos.Obra o = null;
+        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+            if (ob.nombre.equals("puerto_castillo")) o = ob;
+        if (o == null) {
+            log.println("Puerto 10u: no esta la obra puerto_castillo; mal 1");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Puerto 10u:");
+        int mal = 0;
+        int[] cmp = obraEnMundo(lvl, o, 6, 15, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        String[] claves = {"gallardete", "ventana_puerto", "cama_", "trono_", "madera_negra_puerta", "talla_puerto", "arana_oro",
+                "estandarte_puerto", "armadura", "remate_chimenea", "tronco_roble"};
+        int[] t = new int[2 * 4096];
+        for (int x = o.x0; x < o.x0 + o.sx; x++)
+            for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                int n = o.tramos(x, z, t);
+                for (int k = 0; k < n; k++) {
+                    String e = o.paleta[t[2 * k + 1]];
+                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
+                    for (String c : claves) {
+                        boolean es = c.endsWith("_") ? id.startsWith("darkcraft:" + c) : id.equals("darkcraft:" + c);
+                        if (es) cuenta.merge(c, t[2 * k], Integer::sum);
+                    }
+                }
+            }
+        if (cuenta.getOrDefault("gallardete", 0) < 20 || cuenta.getOrDefault("ventana_puerto", 0) < 300
+                || cuenta.getOrDefault("cama_", 0) < 20 || cuenta.getOrDefault("trono_", 0) < 2) mal++;
+        sb.append(" en la obra ").append(cuenta).append(";");
+        int mc = 0;
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int[] ch : new int[][]{{10841 >> 4, -4176 >> 4}, {10844 >> 4, -4240 >> 4}}) {
+            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++)
+                    for (int yy = 280; yy < 420; yy++) {
+                        net.minecraft.world.level.block.state.BlockState st = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
+                        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getNamespace();
+                        if (ns.equals("minecraft") && !st.isAir() && !st.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                    }
+        }
+        if (mc > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        log.println(sb);
+    }
+
+    /**
      * La catedral (parte 10t): la obra en el mundo igual que en su fichero (en 6 chunks), lo que hay en ella (las tallas, las
      * puertas, los bancos, las aranas, el altar y las vidrieras de bloque entero), el suelo de la nave en su sitio y que no haya
      * bloques de Minecraft en el chunk de la fachada y en el del crucero.
@@ -1169,14 +1229,19 @@ public final class CiTest {
         int tira = 0, tiraMal = 0, gradas = 0, gradasMal = 0;
         String primeroMal = "";
         java.util.Map<Integer, Integer> porGrada = new java.util.TreeMap<>();
+        java.util.Set<Integer> conObra = new java.util.TreeSet<>();
         for (int z = -4150; z <= -3400; z += 25)
             for (int x = 10820; x <= 11240; x += 7) {
                 com.darkcraft.mapa.Terreno.Columna c = T.columna(x, z);
                 if (c.puerto != com.darkcraft.mapa.Puerto.P_TIRA && c.puerto != com.darkcraft.mapa.Puerto.P_GRADA) continue;
                 if (c.cauce || c.poza || c.agua > c.yTop + 1) continue;
-                if (obraEncima(x, z, com.darkcraft.mapa.Puerto.TIRA - 1)) continue;
                 int esperado = c.puerto == com.darkcraft.mapa.Puerto.P_TIRA ? com.darkcraft.mapa.Puerto.TIRA
                         : com.darkcraft.mapa.Puerto.GRADAS[c.grada - 1];
+                // (con una obra encima —una casa, una farola, una escalera— no se mira: el suelo de la obra, las calles, si)
+                if (obraEncima(x, z, esperado - 1)) {
+                    if (c.puerto == com.darkcraft.mapa.Puerto.P_GRADA) conObra.add(c.grada);
+                    continue;
+                }
                 lvl.getChunk(x >> 4, z >> 4);
                 // (el suelo: lo primero macizo bajando desde 12 por encima de donde tiene que estar; encima puede haber una
                 // planta, y muy arriba, la rama de un arbol de lo alto del acantilado)
@@ -1200,10 +1265,13 @@ public final class CiTest {
                     porGrada.merge(c.grada, 1, Integer::sum);
                 }
             }
-        if (tiraMal > 0 || gradasMal > 0 || tira < 50 || porGrada.size() < 9) mal++;
+        java.util.Set<Integer> vistas = new java.util.TreeSet<>(porGrada.keySet());
+        vistas.addAll(conObra);
+        if (tiraMal > 0 || gradasMal > 0 || tira < 50 || vistas.size() < 9) mal++;
         sb.append(" la tira ").append(tira - tiraMal).append("/").append(tira).append(" a ").append(com.darkcraft.mapa.Puerto.TIRA)
                 .append(", las gradas ").append(gradas - gradasMal).append("/").append(gradas).append(" a su altura (")
-                .append(porGrada.size()).append(" de ").append(com.darkcraft.mapa.Puerto.GRADAS.length).append(" vistas)")
+                .append(vistas.size()).append(" de ").append(com.darkcraft.mapa.Puerto.GRADAS.length).append(" vistas, ")
+                .append(conObra.size()).append(" con casas encima)")
                 .append(primeroMal).append(";");
         // lo alto: el cerro del castillo y los acantilados del norte y del sur (lo mas alto a 40 del frente)
         com.darkcraft.mapa.Terreno.Columna cc = T.columna((int) com.darkcraft.mapa.Puerto.CASTILLO_X, (int) com.darkcraft.mapa.Puerto.CASTILLO_Z);

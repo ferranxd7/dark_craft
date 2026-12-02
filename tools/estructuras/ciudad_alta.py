@@ -1,4 +1,4 @@
-"""La ciudad alta de la Ciudad Portuaria, al sur del rio (parte 10s; respuestas 39 a 41 y 48 del formulario de 50: "la ciudad
+"""La ciudad alta de la Ciudad Portuaria, al sur del rio (parte 10s; respuestas 25, 29 y 48 del formulario de 50: "la ciudad
 alta de piedra con muchas torres, tejados de pizarra azul en punta, banderas" y "el arbol aureo en una plaza"): en lo alto,
 sobre el acantilado verde, de la garganta del Rio de Hiel hacia el sur. Todo se mide desde el borde del acantilado (`dB`, +
 tierra adentro):

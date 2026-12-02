@@ -1,4 +1,4 @@
-"""Las torres redondas de la Ciudad Portuaria (parte 10s; respuestas 39 a 41 del formulario de 50: "la ciudad alta de piedra
+"""Las torres redondas de la Ciudad Portuaria (parte 10s; respuestas 25 y 29 del formulario de 50: "la ciudad alta de piedra
 con muchas torres", "tejados de pizarra azul en punta", "banderas"): un cilindro de sillar claro con su zocalo, pisos de
 tablas cada 5 con la escalera de mano, saeteras y ventanas emplomadas, la imposta de arriba y el tejado conico de pizarra
 azul (a 2 de subida por 1, en anillos de escaleras hacia dentro) con el pinaculo y un gallardete; o, en lugar del cono, un

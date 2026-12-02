@@ -2602,7 +2602,7 @@ MATERIALES = [
            dureza=0.5),
     ADORNO("caja_pescado", "Caja de pescado", "Crate of Fish", 1994, mapa="WOOD", sonido="WOOD", herramienta="axe", dureza=1.0),
     ADORNO("gallardete", "Gallardete", "Pennant", 1995, mapa="COLOR_BLUE", sonido="WOOD", herramienta="axe", dureza=1.0),
-    # ---- parte 10q (la Ciudad Portuaria: la ciudad baja; respuestas 33 a 38 del formulario de 50: "casas de entramado
+    # ---- parte 10q (la Ciudad Portuaria: la ciudad baja; respuestas 25, 27, 32 y 45 del formulario de 50: "casas de entramado
     # amuebladas", "glicinias y flores en las ventanas", "chimeneas con humo", "faroles y ventanas encendidas de noche"):
     # las maderas pintadas (puertas, postigos y barandillas), el entramado con la tornapunta al otro lado, la ventana
     # emplomada que se enciende de noche, las jardineras, la glicinia, el remate de las chimeneas (echa humo), el farol de
@@ -2630,7 +2630,7 @@ MATERIALES = [
     ADORNO("letrero_pescaderia", "Letrero de la pescadería", "Fishmonger's Sign", 2024, mapa="COLOR_BLUE", dureza=1.0),
     ADORNO("letrero_panaderia", "Letrero de la panadería", "Bakery Sign", 2025, mapa="COLOR_GREEN", dureza=1.0),
     ADORNO("letrero_herreria", "Letrero de la herrería", "Smithy Sign", 2026, mapa="COLOR_BLACK", dureza=1.0),
-    # ---- parte 10t (la Ciudad Portuaria: la catedral; respuestas 39 y 40 del formulario de 50: "la catedral, la ciudad alta de
+    # ---- parte 10t (la Ciudad Portuaria: la catedral; respuestas 25 y 26 del formulario de 50: "la catedral, la ciudad alta de
     # piedra", y "con un nivel de detalle extremo"): la piedra labrada de la ciudad (la de las tallas, sin juntas: `ciudad.py`)
     # y la piedra tallada pixel a pixel de la catedral (forma *: sus piezas las escribe tools/estructuras/catedral_puerto.py),
     # con las vidrieras de sus ventanas y de su roseton (las ranuras 10 a 14, translucidas: van en su propia capa)

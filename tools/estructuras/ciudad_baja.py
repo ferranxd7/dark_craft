@@ -1,4 +1,4 @@
-"""La ciudad baja de la Ciudad Portuaria (parte 10q; respuestas 33 a 38 del formulario de 50; ver `casas.py`): las casas en la
+"""La ciudad baja de la Ciudad Portuaria (parte 10q; respuestas 25, 27, 32 y 45 del formulario de 50; ver `casas.py`): las casas en la
 franja llana del puerto, detras del paseo del muelle (`puerto.py`), de la orilla hasta el pie del acantilado y de las gradas.
 
 Todo se mide desde el frente de la costa (`d`, + tierra adentro; el terreno de `puerto_terreno.npz`):
