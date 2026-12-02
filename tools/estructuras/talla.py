@@ -45,6 +45,17 @@ FAMILIAS = {
                    14: "vidriera_verde"},
         "particula": "sillar_puerto_liso",
     },
+    # las casas goticas de la Ciudad Portuaria rehecha (parte 11c: tools/estructuras/gotica.py): los arcos de las puertas y lo
+    # que se talla en las fachadas, en las piedras de sus muros (1 y 4 las labradas; las demas, las de los muros)
+    "talla_casas": {
+        "texturas": {1: "carcava_lisa", 2: "carcava", 3: "carcava_musgosa", 4: "sillar_puerto_liso", 5: "sillar_puerto",
+                     6: "sillar_puerto_musgoso", 7: "sillar_oscuro", 8: "carcava_sucia", 9: "madera_negra",
+                     10: "sillar_gris"},
+        "llenos": {1: "carcava_lisa", 2: "carcava", 3: "carcava_musgosa", 4: "sillar_puerto_liso", 5: "sillar_puerto",
+                   6: "sillar_puerto_musgoso", 7: "sillar_oscuro", 8: "carcava_sucia", 9: "madera_negra",
+                   10: "sillar_gris"},
+        "particula": "carcava_lisa",
+    },
     # las piedras del Paramo Carmesi (parte 10k: tools/estructuras/rocas.py): roca carmesi y arenisca
     "talla_roca": {
         "texturas": {1: "roca_carmesi", 2: "roca_arenisca"},

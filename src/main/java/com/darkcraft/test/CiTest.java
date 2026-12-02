@@ -900,128 +900,20 @@ public final class CiTest {
     }
 
     /**
-     * La ciudad baja (parte 10q): la obra en el mundo igual que en su fichero (en 10 chunks), lo que hay en la obra (casas:
-     * ventanas, puertas, chimeneas, fuegos de los hogares, camas, faroles de pared, letreros, jardineras y glicinia), las
-     * ventanas de unos chunks encendidas de noche y apagadas de dia ({@code Ventana.toca}) y que no haya bloques de Minecraft.
+     * La ciudad baja (parte 11d: la Ciudad Portuaria rehecha con las casas goticas de {@code gotica.py}): ver
+     * {@link #ciudadGotica}.
      */
     private static void puerto10q(ServerLevel lvl, PrintWriter log) {
-        com.darkcraft.mapa.ObrasDatos.Obra o = null;
-        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
-            if (ob.nombre.equals("puerto_ciudad")) o = ob;
-        if (o == null) {
-            log.println("Puerto 10q: no esta la obra puerto_ciudad; mal 1");
-            return;
-        }
-        StringBuilder sb = new StringBuilder("Puerto 10q:");
-        int mal = 0;
-        int[] cmp = obraEnMundo(lvl, o, 10, 11, sb);
-        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
-        // lo que hay en la obra
-        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
-        String[] claves = {"ventana_puerto", "puerta", "remate_chimenea", "fuego", "cama_", "farol_pared", "letrero_", "jardinera_",
-                "glicinia", "hojas_glicinia", "toldo_", "farola", "arcon_roble"};
-        int[] t = new int[2 * 4096];
-        int vx = 0, vy = 0, vz = 0;
-        for (int x = o.x0; x < o.x0 + o.sx; x++)
-            for (int z = o.z0; z < o.z0 + o.sz; z++) {
-                int n = o.tramos(x, z, t);
-                int y = o.y0;
-                for (int k = 0; k < n; k++) {
-                    String e = o.paleta[t[2 * k + 1]];
-                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
-                    for (String c : claves) {
-                        boolean es = c.endsWith("_") ? id.startsWith("darkcraft:" + c) : (c.equals("puerta") ? id.endsWith("_puerta")
-                                : id.equals("darkcraft:" + c));
-                        if (es) cuenta.merge(c, t[2 * k], Integer::sum);
-                    }
-                    if (id.equals("darkcraft:ventana_puerto") && vx == 0 && x > 11120 && z > -3760) {
-                        vx = x;
-                        vy = y;
-                        vz = z;
-                    }
-                    y += t[2 * k];
-                }
-            }
-        if (cuenta.getOrDefault("ventana_puerto", 0) < 3000 || cuenta.getOrDefault("remate_chimenea", 0) < 400
-                || cuenta.getOrDefault("fuego", 0) < 400 || cuenta.getOrDefault("cama_", 0) < 400) mal++;
-        sb.append(" en la obra ").append(cuenta).append(";");
-        // las ventanas de alrededor de una: de noche (a las 15000) y de dia (a las 6000)
-        long antes = lvl.getDayTime();
-        net.minecraft.core.BlockPos c = new net.minecraft.core.BlockPos(vx, vy, vz);
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dz = -1; dz <= 1; dz++) lvl.getChunk((vx >> 4) + dx, (vz >> 4) + dz);
-        lvl.setDayTime(15000);
-        int[] noche = com.darkcraft.bloques.Ventana.actualizarAlrededor(lvl, c, 1);
-        lvl.setDayTime(6000);
-        int[] dia = com.darkcraft.bloques.Ventana.actualizarAlrededor(lvl, c, 1);
-        lvl.setDayTime(antes);
-        if (noche[0] < 20 || noche[1] < noche[0] / 2 || dia[1] != 0) mal++;
-        sb.append(" ventanas junto a ").append(vx).append(",").append(vy).append(",").append(vz).append(": ").append(noche[0])
-                .append(", encendidas de noche ").append(noche[1]).append(" y de dia ").append(dia[1]).append(";");
-        // bloques de Minecraft en dos chunks de la ciudad (salvo aire y agua)
-        int mc = 0;
-        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
-        for (int[] ch : new int[][]{{vx >> 4, vz >> 4}, {11120 >> 4, -4100 >> 4}}) {
-            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
-            for (int lx = 0; lx < 16; lx++)
-                for (int lz = 0; lz < 16; lz++)
-                    for (int yy = 50; yy < 130; yy++) {
-                        net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
-                        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
-                        if (ns.equals("minecraft") && !s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
-                    }
-        }
-        if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
-        log.println(sb);
+        ciudadGotica(lvl, log, "Ciudad 11d (baja)", "puerto_ciudad", 10, 11, new int[][]{{11120 >> 4, -4100 >> 4},
+                {11100 >> 4, -3700 >> 4}}, 50, 140, 200);
     }
 
     /**
-     * Las gradas (parte 10r): la obra en el mundo igual que en su fichero (en 8 chunks), lo que hay en ella (las casas —una
-     * chimenea cada una—, los escalones de las escaleras, las farolas y las ventanas) y que no haya bloques de Minecraft en dos
-     * chunks de las gradas.
+     * Las gradas (parte 11d): ver {@link #ciudadGotica}.
      */
     private static void puerto10r(ServerLevel lvl, PrintWriter log) {
-        com.darkcraft.mapa.ObrasDatos.Obra o = null;
-        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
-            if (ob.nombre.equals("puerto_gradas")) o = ob;
-        if (o == null) {
-            log.println("Puerto 10r: no esta la obra puerto_gradas; mal 1");
-            return;
-        }
-        StringBuilder sb = new StringBuilder("Puerto 10r:");
-        int mal = 0;
-        int[] cmp = obraEnMundo(lvl, o, 8, 12, sb);
-        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
-        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
-        String[] claves = {"remate_chimenea", "sillar_puerto_escalera", "farola", "ventana_puerto", "estandarte_puerto"};
-        int[] t = new int[2 * 4096];
-        for (int x = o.x0; x < o.x0 + o.sx; x++)
-            for (int z = o.z0; z < o.z0 + o.sz; z++) {
-                int n = o.tramos(x, z, t);
-                for (int k = 0; k < n; k++) {
-                    String e = o.paleta[t[2 * k + 1]];
-                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
-                    for (String c : claves) if (id.equals("darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
-                }
-            }
-        if (cuenta.getOrDefault("remate_chimenea", 0) < 250 || cuenta.getOrDefault("sillar_puerto_escalera", 0) < 150) mal++;
-        sb.append(" en la obra ").append(cuenta).append(";");
-        int mc = 0;
-        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
-        for (int[] ch : new int[][]{{10995 >> 4, -4110 >> 4}, {10930 >> 4, -4080 >> 4}}) {
-            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
-            for (int lx = 0; lx < 16; lx++)
-                for (int lz = 0; lz < 16; lz++)
-                    for (int yy = 60; yy < 280; yy++) {
-                        net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
-                        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
-                        if (ns.equals("minecraft") && !s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
-                    }
-        }
-        if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
-        log.println(sb);
+        ciudadGotica(lvl, log, "Ciudad 11d (gradas)", "puerto_gradas", 8, 12, new int[][]{{10995 >> 4, -4110 >> 4},
+                {10930 >> 4, -4080 >> 4}}, 60, 280, 60);
     }
 
     /**
@@ -1556,37 +1448,12 @@ public final class CiTest {
     }
 
     /**
-     * La ciudad alta (parte 10s): la obra en el mundo igual que en su fichero (en 8 chunks), lo que hay en ella (las casas —una
-     * chimenea cada una—, las torres —un gallardete o un remate cada una—, bancos y farolas), el arbol aureo de la plaza entero
-     * (la corteza de su tronco en su chunk) y que no haya bloques de Minecraft en dos chunks de la ciudad.
+     * La ciudad alta (parte 11d): ver {@link #ciudadGotica}; y el arbol aureo de la plaza entero (la corteza de su tronco en su
+     * chunk: la obra no lo pisa).
      */
     private static void puerto10s(ServerLevel lvl, PrintWriter log) {
-        com.darkcraft.mapa.ObrasDatos.Obra o = null;
-        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
-            if (ob.nombre.equals("puerto_alta")) o = ob;
-        if (o == null) {
-            log.println("Puerto 10s: no esta la obra puerto_alta; mal 1");
-            return;
-        }
-        StringBuilder sb = new StringBuilder("Puerto 10s:");
-        int mal = 0;
-        int[] cmp = obraEnMundo(lvl, o, 8, 13, sb);
-        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
-        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
-        String[] claves = {"remate_chimenea", "gallardete", "banco_roble", "farola", "ventana_puerto", "estandarte_puerto"};
-        int[] t = new int[2 * 4096];
-        for (int x = o.x0; x < o.x0 + o.sx; x++)
-            for (int z = o.z0; z < o.z0 + o.sz; z++) {
-                int n = o.tramos(x, z, t);
-                for (int k = 0; k < n; k++) {
-                    String e = o.paleta[t[2 * k + 1]];
-                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
-                    for (String c : claves) if (id.equals("darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
-                }
-            }
-        if (cuenta.getOrDefault("remate_chimenea", 0) < 350 || cuenta.getOrDefault("gallardete", 0) < 60) mal++;
-        sb.append(" en la obra ").append(cuenta).append(";");
-        // el arbol aureo de la plaza: la corteza en su chunk
+        ciudadGotica(lvl, log, "Ciudad 11d (alta)", "puerto_alta", 8, 13, new int[][]{{10970 >> 4, -3700 >> 4},
+                {10900 >> 4, -3560 >> 4}}, 230, 330, 150);
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
         net.minecraft.world.level.block.Block corteza = com.darkcraft.bloques.Bloques.de("corteza_aureo");
         int ca = 0;
@@ -1595,14 +1462,80 @@ public final class CiTest {
             for (int lz = 0; lz < 16; lz++)
                 for (int yy = 240; yy < 330; yy++)
                     if (la.getBlockState(q.set((10840 >> 4) * 16 + lx, yy, (-3640 >> 4) * 16 + lz)).is(corteza)) ca++;
-        if (ca < 200) mal++;
-        sb.append(" la corteza del arbol aureo en su chunk: ").append(ca).append(";");
+        log.println("Ciudad 11d (alta): la corteza del arbol aureo en su chunk: " + ca + "; mal " + (ca < 200 ? 1 : 0));
+    }
+
+    /**
+     * Un barrio de la ciudad gotica (parte 11d): la obra en el mundo igual que en su fichero (en {@code nChunks} chunks), lo
+     * que hay en ella (las casas: puertas herradas, ventanas emplomadas y altas, camas, mesas, velas, telaranas, polvo, la
+     * talla de los arcos; lo de las calles: farolas, bancos, puestos, pozos), las ventanas de alrededor de una encendidas de
+     * noche y apagadas de dia ({@code Ventana.toca}) y que no haya bloques de Minecraft (salvo aire y agua) en dos chunks.
+     */
+    private static void ciudadGotica(ServerLevel lvl, PrintWriter log, String etiqueta, String nombre, int nChunks, long semilla,
+                                     int[][] chunksMc, int yA, int yB, int minCasas) {
+        com.darkcraft.mapa.ObrasDatos.Obra o = null;
+        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+            if (ob.nombre.equals(nombre)) o = ob;
+        if (o == null) {
+            log.println(etiqueta + ": no esta la obra " + nombre + "; mal 1");
+            return;
+        }
+        StringBuilder sb = new StringBuilder(etiqueta + ":");
+        int mal = 0;
+        int[] cmp = obraEnMundo(lvl, o, nChunks, semilla, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        String[] claves = {"puerta_herrada", "ventana_rombos", "ventana_alta_abajo", "cama_", "mesa_", "velas_derretidas",
+                "telarana_", "polvo", "talla_casas", "farola", "banco_roble", "toldo_", "estante_pared", "arcon_", "hiedra",
+                "valla_troncos"};
+        int[] t = new int[2 * 4096];
+        int vx = 0, vy = 0, vz = 0;
+        for (int x = o.x0; x < o.x0 + o.sx; x++)
+            for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                int n = o.tramos(x, z, t);
+                int y = o.y0;
+                for (int k = 0; k < n; k++) {
+                    String e = o.paleta[t[2 * k + 1]];
+                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
+                    for (String c : claves) {
+                        boolean es = c.endsWith("_") || c.equals("puerta_herrada") || c.equals("ventana_rombos")
+                                ? id.startsWith("darkcraft:" + c) : id.equals("darkcraft:" + c);
+                        if (es) cuenta.merge(c, t[2 * k], Integer::sum);
+                    }
+                    if (id.startsWith("darkcraft:ventana_rombos") && vx == 0 && (x - o.x0) > o.sx / 3 && (z - o.z0) > o.sz / 3) {
+                        vx = x;
+                        vy = y;
+                        vz = z;
+                    }
+                    y += t[2 * k];
+                }
+            }
+        // (una puerta son dos bloques: las casas, por las puertas)
+        int casas = cuenta.getOrDefault("puerta_herrada", 0) / 2;
+        if (casas < minCasas || cuenta.getOrDefault("cama_", 0) < minCasas || cuenta.getOrDefault("talla_casas", 0) < minCasas)
+            mal++;
+        sb.append(" casas (por las puertas) ").append(casas).append("; en la obra ").append(cuenta).append(";");
+        if (vx != 0) {
+            long antes = lvl.getDayTime();
+            net.minecraft.core.BlockPos c = new net.minecraft.core.BlockPos(vx, vy, vz);
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dz = -1; dz <= 1; dz++) lvl.getChunk((vx >> 4) + dx, (vz >> 4) + dz);
+            lvl.setDayTime(15000);
+            int[] noche = com.darkcraft.bloques.Ventana.actualizarAlrededor(lvl, c, 1);
+            lvl.setDayTime(6000);
+            int[] dia = com.darkcraft.bloques.Ventana.actualizarAlrededor(lvl, c, 1);
+            lvl.setDayTime(antes);
+            if (noche[0] < 5 || noche[1] < 1 || dia[1] != 0) mal++;
+            sb.append(" ventanas junto a ").append(vx).append(",").append(vy).append(",").append(vz).append(": ").append(noche[0])
+                    .append(", encendidas de noche ").append(noche[1]).append(" y de dia ").append(dia[1]).append(";");
+        }
         int mc = 0;
-        for (int[] ch : new int[][]{{10970 >> 4, -3700 >> 4}, {10900 >> 4, -3560 >> 4}}) {
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int[] ch : chunksMc) {
             net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
             for (int lx = 0; lx < 16; lx++)
                 for (int lz = 0; lz < 16; lz++)
-                    for (int yy = 230; yy < 320; yy++) {
+                    for (int yy = yA; yy < yB; yy++) {
                         net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
                         String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
                         if (ns.equals("minecraft") && !s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;

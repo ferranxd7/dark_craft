@@ -2762,6 +2762,13 @@ MATERIALES = [
       sonido="DEEPSLATE_TILES", mapa="COLOR_BLACK", semilla=2127),
     M("pizarra_musgo", "Tejado de pizarra con musgo", "Mossy Slate Roof", Tj.t_pizarra_musgo, formas="BEL<",
       sonido="DEEPSLATE_TILES", mapa="TERRACOTTA_CYAN", semilla=2128),
+    # ---- parte 11d (la Ciudad Portuaria rehecha: las casas goticas, tools/estructuras/gotica.py): la piedra tallada de sus
+    # arcos de las puertas, de las bovedas de los pasadizos y de lo roto (forma *: sus piezas las escribe
+    # tools/estructuras/ciudad_gotica.py), en las piedras de sus muros
+    M("talla_casas", "Talla de las casas", "House Carving", None, formas="*", sonido="STONE", mapa="STONE", semilla=2133,
+      variantes=1, ranuras={1: "carcava_lisa", 2: "carcava", 3: "carcava_musgosa", 4: "sillar_puerto_liso", 5: "sillar_puerto",
+                            6: "sillar_puerto_musgoso", 7: "sillar_oscuro", 8: "carcava_sucia", 9: "madera_negra",
+                            10: "sillar_gris"}),
 ]
 # (la corteza de la palmera, pintada a mano: no la de las especies de la parte 8e)
 POR_ID_10I = {m["id"]: m for m in MATERIALES}

@@ -57,9 +57,11 @@ def ruido3(x, y, z, escala, semilla=0):
 
 
 class Ruina:
-    def __init__(self, obra, fam, semilla):
+    def __init__(self, obra, fam, semilla, piedras=None):
         self.o = obra
         self.fam = fam
+        # las piedras que se rompen y su ranura de la familia (por defecto, las de Carcava en talla_carcava)
+        self.piedras = piedras or PIEDRAS
         self.rng = np.random.default_rng(semilla)
         self.semilla = semilla
         self.vaciado = np.zeros(obra.v.shape, bool)
@@ -269,7 +271,7 @@ class Ruina:
     def bordes(self, prob=0.6, caja=None):
         """Los sillares al borde de lo quitado: con `prob`, una pieza rota por la cara que da al hueco."""
         o = self.o
-        ids = {o.indice[s]: m for s, m in PIEDRAS.items() if s in o.indice}
+        ids = {o.indice[s]: m for s, m in self.piedras.items() if s in o.indice}
         if not ids:
             return 0
         V = o.v
@@ -356,7 +358,7 @@ class Ruina:
         """Raices que cuelgan (1 a 3) de los sillares que han quedado de techo sobre lo quitado."""
         o = self.o
         V = o.v
-        ids = [o.indice[st] for st in PIEDRAS if st in o.indice]
+        ids = [o.indice[st] for st in self.piedras if st in o.indice]
         if not ids:
             return 0
         encima = np.zeros_like(V)
@@ -381,7 +383,7 @@ class Ruina:
         del muro mientras haya muro y aire delante)."""
         o = self.o
         V = o.v
-        ids = [o.indice[st] for st in PIEDRAS if st in o.indice]
+        ids = [o.indice[st] for st in self.piedras if st in o.indice]
         if not ids:
             return 0
         piedra = np.isin(V, ids)

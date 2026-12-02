@@ -1,0 +1,18 @@
+{
+  "loader": "darkcraft:talla",
+  "familia": "talla_casas",
+  "pieza": 98,
+  "textures": {
+    "1": "darkcraft:block/carcava_lisa",
+    "2": "darkcraft:block/carcava",
+    "3": "darkcraft:block/carcava_musgosa",
+    "4": "darkcraft:block/sillar_puerto_liso",
+    "5": "darkcraft:block/sillar_puerto",
+    "6": "darkcraft:block/sillar_puerto_musgoso",
+    "7": "darkcraft:block/sillar_oscuro",
+    "8": "darkcraft:block/carcava_sucia",
+    "9": "darkcraft:block/madera_negra",
+    "10": "darkcraft:block/sillar_gris",
+    "particle": "darkcraft:block/carcava_lisa"
+  }
+}

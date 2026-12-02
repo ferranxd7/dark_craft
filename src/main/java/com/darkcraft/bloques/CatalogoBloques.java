@@ -562,6 +562,7 @@ public final class CatalogoBloques {
             new Material("polvo", "A", SoundType.SAND, MapColor.COLOR_LIGHT_GRAY, 0.1F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
             new Material("carro", "$", SoundType.WOOD, MapColor.WOOD, 2.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", new double[]{0.0, 0.0, 0.0, 16.0, 13.0, 16.0}),
             new Material("pizarra_negra", "BEL<>", SoundType.DEEPSLATE_TILES, MapColor.COLOR_BLACK, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
-            new Material("pizarra_musgo", "BEL<", SoundType.DEEPSLATE_TILES, MapColor.TERRACOTTA_CYAN, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null)
+            new Material("pizarra_musgo", "BEL<", SoundType.DEEPSLATE_TILES, MapColor.TERRACOTTA_CYAN, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
+            new Material("talla_casas", "*", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "573", null)
     };
 }

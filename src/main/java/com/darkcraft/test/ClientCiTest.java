@@ -1023,33 +1023,26 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_faro_noche", 11262, ti + 3.5, -4236, 11316, 92, -4262, 18000));
         l.add(new VistaS("puerto_pantalan", 11196, ti + 2.6, -3771, 11140, 76, -3762, 6000));
         l.add(new VistaS("puerto_puestos", 11162, ti + 2.6, -3792, 11150, 69, -3777, 6000));
-        // (parte 10q) la ciudad baja: la calle mayor, las casas del muelle, la plaza del mercado desde arriba, el barrio del
-        // norte desde el mar, una taberna y un dormitorio por dentro, y de noche (las ventanas encendidas, los faroles y el
-        // humo de las chimeneas)
-        l.add(new VistaS("puerto_calle_mayor", 11135, ti + 0.6, -3800, 11135, 72, -3760, 6000));
-        l.add(new VistaS("puerto_casas_muelle", 11158, ti + 0.6, -3650, 11148, 73, -3632, 6000));
-        l.add(new VistaS("puerto_plaza", 11185, 100, -3640, 11120, 72, -3720, 6000));
-        l.add(new VistaS("puerto_ciudad_norte", 11270, 105, -3960, 11170, 75, -4080, 6000));
-        l.add(new VistaS("puerto_taberna", 11129.8, 67.1, -3799.2, 11122.5, 67.8, -3796.5, 6000));
-        l.add(new VistaS("puerto_dormitorio", 11140.6, 72.2, -3791.6, 11148, 72.6, -3795, 6000));
-        l.add(new VistaS("puerto_calle_noche", 11135, ti + 0.6, -3800, 11135, 72, -3760, 18000));
-        l.add(new VistaS("puerto_casas_noche", 11158, ti + 0.6, -3650, 11148, 73, -3632, 18000));
-        l.add(new VistaS("puerto_tejados_noche", 11185, 100, -3640, 11120, 72, -3720, 18000));
-        // (parte 10r) las gradas: desde los huertos de detras de la ciudad baja, una calle de la quinta grada, una escalera de la
-        // cuarta a la quinta y de noche
-        // (desde encima de la ciudad baja: a ras de la tira la camara quedaba dentro de un frutal de los huertos, build 98)
-        l.add(new VistaS("puerto_gradas_casas", 11200, 190, -4000, 11000, 170, -4110, 6000));
-        l.add(new VistaS("puerto_gradas_calle", 10990, 145.2, -4128, 10992, 147, -4090, 6000));
-        l.add(new VistaS("puerto_gradas_escalera", 10988, 129.6, -4012, 10982, 137, -4036, 6000));
-        l.add(new VistaS("puerto_gradas_noche", 11200, 190, -4000, 11000, 170, -4110, 18000));
-        // (parte 10s) la ciudad alta: desde el mirador hacia el puerto, desde arriba, la plaza del arbol aureo, la avenida del
-        // arbol y de noche
-        // (de pie en el paseo, mirando al norte a lo largo del pretil: el mar, la garganta y, al otro lado, las gradas y el castillo)
-        l.add(new VistaS("puerto_alta_mirador", 11034, suelo(11034, -3690, 1.6), -3690, 11040, 240, -3800, 6000));
-        l.add(new VistaS("puerto_alta_vista", 11090, 300, -3600, 10900, 250, -3700, 6000));
-        l.add(new VistaS("puerto_alta_plaza", 10889, suelo(10889, -3628, 0.2), -3628, 10840, 262, -3640, 6000));
-        l.add(new VistaS("puerto_alta_avenida", 10990, suelo(10990, -3641, 0.2), -3641, 10900, 252, -3640, 6000));
-        l.add(new VistaS("puerto_alta_noche", 11090, 300, -3600, 10900, 250, -3700, 18000));
+        // (parte 11d) la ciudad nueva (casas goticas, calles en curva, plazas, pasadizos, patios; abandonada y en ruinas): la
+        // plaza del mercado a pie y desde arriba, la calle mayor, un pasadizo, una casa hundida, una sala y el salon de una
+        // mansion por dentro, las gradas desde la tira y una calle de la quinta, la plaza del arbol aureo, la avenida, el
+        // mirador, la calle real, la ciudad alta desde arriba, y de noche
+        l.add(new VistaS("puerto_ciudad_mercado", 11136.5, ti + 2.6, -3690.5, 11116.5, 69, -3705.5, 6000));
+        l.add(new VistaS("puerto_ciudad_mercado_alto", 11169.5, 105, -3664.5, 11114.5, 70, -3709.5, 6000));
+        l.add(new VistaS("puerto_ciudad_calle_mayor", 11128.7, ti + 2.6, -3926, 11134.7, 69, -3896, 6000));
+        l.add(new VistaS("puerto_ciudad_pasadizo", 11157.5, ti + 2.6, -3928.5, 11148.5, 68.5, -3929.5, 6000));
+        l.add(new VistaS("puerto_ciudad_hundida", 11223.5, ti + 22, -4135.5, 11209.5, 72, -4144.5, 6000));
+        l.add(new VistaS("puerto_ciudad_sala", 11223.5, ti + 2.6, -4166.5, 11218.5, 67.6, -4175.5, 6000));
+        l.add(new VistaS("puerto_ciudad_salon", 11074.5, ti + 2.6, -3862.5, 11068.5, 67.8, -3873.5, 6000));
+        l.add(new VistaS("puerto_ciudad_gradas", 11200, 190, -4000, 11000, 170, -4110, 6000));
+        l.add(new VistaS("puerto_ciudad_gradas_calle", 10989.3, 146.6, -4121.5, 10995.3, 147, -4091.5, 6000));
+        l.add(new VistaS("puerto_ciudad_alta_plaza", 10887.5, suelo(10887.5, -3629.5, 1.6), -3629.5, 10840, 262, -3640, 6000));
+        l.add(new VistaS("puerto_ciudad_alta_avenida", 10984, suelo(10984, -3639.5, 1.6), -3639.5, 10900, 252, -3640, 6000));
+        l.add(new VistaS("puerto_ciudad_alta_mirador", 11033.3, suelo(11033.3, -3693.8, 1.6), -3693.8, 11030, 240, -3800, 6000));
+        l.add(new VistaS("puerto_ciudad_alta_real", 10948.9, suelo(10948.9, -3708.1, 1.6), -3708.1, 10955, 248, -3678, 6000));
+        l.add(new VistaS("puerto_ciudad_alta_vista", 11090, 300, -3600, 10900, 250, -3700, 6000));
+        l.add(new VistaS("puerto_ciudad_noche", 11128.7, ti + 2.6, -3926, 11134.7, 69, -3896, 18000));
+        l.add(new VistaS("puerto_ciudad_alta_noche", 11090, 300, -3600, 10900, 250, -3700, 18000));
         // (parte 10t) la catedral: la fachada desde la plaza del arbol, el costado con los arbotantes, la nave hacia el altar,
         // el roseton desde dentro, la linterna del crucero desde abajo y la fachada de noche
         l.add(new VistaS("puerto_catedral", 10796, suelo(10796, -3586, 1.6), -3586, 10782, 292, -3640, 6000));

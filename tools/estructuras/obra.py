@@ -144,7 +144,7 @@ class Obra:
             nombre = b.split(":")[-1]
             if nombre.endswith("_muro"):
                 tipo[i] = 1
-            elif nombre.endswith("_valla"):
+            elif nombre.endswith("_valla") or nombre.startswith("valla_troncos"):
                 tipo[i] = 2
             elif nombre.endswith("_panel") or nombre.startswith("barrotes") or nombre == "reja_forjada":
                 tipo[i] = 3

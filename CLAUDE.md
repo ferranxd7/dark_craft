@@ -1373,6 +1373,43 @@ misma version con todo" (con lo de la build 53).
   (`gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA -f plan=bloques:valla_troncos`): el muestrario entero y las
   capturas solo de los materiales desde ese (de cuatro en cuatro, cada uno de cerca y, de noche, los que dan luz),
   `cliente_bn<NN>_...`. (`shapely` no hace falta.)
+  **Parte 11c, las casas goticas** (`tools/estructuras/gotica.py`, `Casa`: respuestas 12 a 23; coordenadas `a` a lo largo de
+  la fachada, `v` hacia dentro, `Marco`): de 2 o 3 plantas (la baja de 6, las demas de 5) y el desvan; la planta baja de piedra
+  (tres piedras a manchas: `PIEDRAS` gris/clara/oscura, con su labrada para esquinas, impostas a ras y jambas) y arriba piedra,
+  entramado (que vuela 1 sobre la calle, con las cabezas de las vigas) o cal; la puerta herrada (doble en las grandes) con su
+  **arco tallado** (`arco_puerta`, la familia `talla_casas`: jambas con baqueton, el arco apuntado con su moldura y el timpano);
+  ventanas altas abajo y en el primer piso y emplomadas arriba (con postigos solo si estan sueltas), nunca junto a la puerta;
+  **el tejado liso** (`Tejado`: volumenes de dos aguas, la pieza de cada columna de las alturas de sus esquinas en el mundo;
+  hastiales escalonados de piedra o alero; las buhardillas, otro dos aguas que cruza; los lados pegados a otra casa, sin alero),
+  la chimenea (el hogar en cada planta con sus jambas de labrada y la campana, el canon por encima del tejado), canecillos bajo
+  los aleros, gargolas al pie de los hastiales escalonados y **la torrecilla** volada en una esquina (2 x 2 desde el primer
+  piso sobre mensulas, ventanas y su chapitel); por dentro **la escalera de tramos de ida y vuelta** en su caja (los huecos de
+  los forjados por donde daria la cabeza), el tabique con su paso y su puerta, la bajada a **la bodega** (cuatro peldanos de
+  piedra bajo el tramo de vuelta) y **los cuartos** de cada tipo de casa (`CUARTOS`: sala, cocina, dormitorio, estudio,
+  biblioteca, taberna, forja, tienda, salon, armeria, almacen...): los muebles contra las paredes (lo alto, nunca delante de
+  una ventana), la mesa con sus sillas en medio, **lo pequeno siempre encima de algo** (respuesta 21), lo colgado (tapices,
+  cuadros, apliques, estantes, armas) y las aranas; sin encerrar nada (`_conexo`: todo el suelo libre se comunica) y como mucho
+  el 42 % del suelo con muebles; telaranas en los rincones y polvo a manchas; el desvan con trastos. Lo de fuera (`fachada`):
+  el farol junto a la puerta, el letrero, los toldos y el genero de las tiendas, posadas y herrerias, jardineras, glicinia y
+  los estandartes de las mansiones. **Las ruinas** (`arruinar`, con `ruinas.Ruina` y las piedras de `PIEDRAS_ROTAS`): `ruina`
+  1 hiedra, 2 agujeros en el tejado y en el suelo del desvan con lo caido debajo, 3 sin tejado ni la planta de arriba (una
+  linea rota), el suelo roto, montones y hierba; los bordes, piezas rotas.
+  **Parte 11d, la ciudad nueva** (`tools/estructuras/urbe.py`, el motor, y `ciudad_gotica.py`, los barrios; respuestas 10, 11,
+  14 y 18): **calles en curva** (`Urbe.calle`: Catmull-Rom y su ancho; a una altura fija o siguiendo el terreno suavizado),
+  **plazas**, **parcelas** a los dos lados de cada calle (cada casa mira a la calle, a la direccion de las cuatro mas cercana,
+  y se mete lo que haga falta: en las curvas las fachadas quedan en escalones), **pasadizos** (entre dos casas seguidas con un
+  hueco de 1 a 3: la boveda apuntada tallada, `arco_paso`, y un cuerpo de piedra encima), **patios y jardines** con arboles,
+  pozos y **vallas de troncos** (`cercas`), **lo de las calles** (`mobiliario`: farolas, barriles, bancos, carros, fardos, la
+  fuente y los puestos del mercado, pozos, cruces, estatuas y arboles en las plazuelas, sin simetria) y lo roto (el 58 % de
+  las casas algo roto). Tres obras con la misma familia (se generan juntas: `python3 tools/estructuras/ciudad_gotica.py
+  --guardar`, y despues `bloques.py` para los modelos de las piezas): **la ciudad baja** (`puerto_ciudad`, la tira: la calle
+  mayor, la del medio y la de atras —cruzan el canal por los puentes de `puerto.py`, d 27-33, 56-62 y 82-88—, las bajadas al
+  muelle frente a los pantalanes, la plaza del mercado y plazuelas; ~290 casas), **las gradas** (`puerto_gradas`: en cada grada
+  la calle al pie del muro y las casas al borde, las escaleras de `gradas.py`; ~130) y **la ciudad alta** (`puerto_alta`: el
+  mirador con su pretil y atalayas, la avenida del arbol, la calle real del puente nuevo a la puerta del sur, la del puente
+  viejo, la del oeste y otras, la plaza del arbol aureo —el anillo de losas con el murete del jardin, bancos y farolas; nada a
+  menos de 41 del arbol—; ~260). En total ~680 casas (antes ~1.460: "la mitad"). Pruebas: servidor, `Ciudad 11d (baja)`,
+  `(gradas)` y `(alta)` (`CiTest.ciudadGotica`).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).
