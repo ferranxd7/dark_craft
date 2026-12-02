@@ -287,6 +287,25 @@
     "darkcraft:letrero_panaderia",
     "darkcraft:letrero_herreria",
     "darkcraft:cuerda_tendida",
-    "darkcraft:tablones"
+    "darkcraft:tablones",
+    "darkcraft:valla_troncos",
+    "darkcraft:valla_troncos_muerta",
+    "darkcraft:puerta_herrada",
+    "darkcraft:puerta_herrada_negra",
+    "darkcraft:puerta_herrada_verde",
+    "darkcraft:puerta_iglesia",
+    "darkcraft:silla_alta",
+    "darkcraft:escritorio",
+    "darkcraft:velas_derretidas",
+    "darkcraft:candelabro_mesa",
+    "darkcraft:libros_mesa",
+    "darkcraft:mapa_mesa",
+    "darkcraft:comida_mesa",
+    "darkcraft:jarra_copas",
+    "darkcraft:estante_pared",
+    "darkcraft:barril_tumbado",
+    "darkcraft:armas_pared",
+    "darkcraft:cama_dosel_roja",
+    "darkcraft:cama_dosel_azul"
   ]
 }

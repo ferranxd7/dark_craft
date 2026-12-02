@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "encendida=false,facing=north": {
+      "model": "darkcraft:block/ventana_rombos_azul"
+    },
+    "encendida=true,facing=north": {
+      "model": "darkcraft:block/ventana_rombos_azul_encendida"
+    },
+    "encendida=false,facing=east": {
+      "model": "darkcraft:block/ventana_rombos_azul",
+      "y": 90
+    },
+    "encendida=true,facing=east": {
+      "model": "darkcraft:block/ventana_rombos_azul_encendida",
+      "y": 90
+    },
+    "encendida=false,facing=south": {
+      "model": "darkcraft:block/ventana_rombos_azul",
+      "y": 180
+    },
+    "encendida=true,facing=south": {
+      "model": "darkcraft:block/ventana_rombos_azul_encendida",
+      "y": 180
+    },
+    "encendida=false,facing=west": {
+      "model": "darkcraft:block/ventana_rombos_azul",
+      "y": 270
+    },
+    "encendida=true,facing=west": {
+      "model": "darkcraft:block/ventana_rombos_azul_encendida",
+      "y": 270
+    }
+  }
+}

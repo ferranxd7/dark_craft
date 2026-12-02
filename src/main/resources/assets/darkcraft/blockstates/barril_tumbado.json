@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/barril_tumbado"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/barril_tumbado",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/barril_tumbado",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/barril_tumbado",
+      "y": 270
+    }
+  }
+}

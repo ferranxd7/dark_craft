@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/jarra_copas"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/jarra_copas",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/jarra_copas",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/jarra_copas",
+      "y": 270
+    }
+  }
+}

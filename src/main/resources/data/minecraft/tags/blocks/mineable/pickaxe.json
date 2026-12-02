@@ -490,6 +490,13 @@
     "darkcraft:sillar_puerto_liso_muro",
     "darkcraft:sillar_puerto_liso_arco",
     "darkcraft:sillar_puerto_liso_cornisa",
-    "darkcraft:talla_puerto"
+    "darkcraft:talla_puerto",
+    "darkcraft:ventana_rombos",
+    "darkcraft:ventana_rombos_verde",
+    "darkcraft:ventana_rombos_azul",
+    "darkcraft:ventana_rombos_roja",
+    "darkcraft:ventana_alta_abajo",
+    "darkcraft:ventana_alta_arriba",
+    "darkcraft:vasijas"
   ]
 }

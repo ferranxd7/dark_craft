@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/escritorio"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/escritorio",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/escritorio",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/escritorio",
+      "y": 270
+    }
+  }
+}

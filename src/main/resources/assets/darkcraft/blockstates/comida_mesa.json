@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/comida_mesa"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/comida_mesa",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/comida_mesa",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/comida_mesa",
+      "y": 270
+    }
+  }
+}

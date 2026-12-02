@@ -40,6 +40,7 @@ import desierto as Ds  # noqa: E402
 import ciudad as Ci  # noqa: E402
 import casas as Cs  # noqa: E402
 import atarazana as At  # noqa: E402
+import rustico as Ru  # noqa: E402
 import math  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -1203,7 +1204,9 @@ def adornos():
         _ADORNOS.update(Ad.modelos(_Ayudas))
         _ADORNOS.update(Ci.modelos(_Ayudas))
         _ADORNOS.update(Cs.modelos(_Ayudas))
+        _ADORNOS.update(Ru.modelos(_Ayudas))
         _DOBLES.update(Ad.dobles(_Ayudas))
+        _DOBLES.update(Ru.dobles(_Ayudas))
     return _ADORNOS, _DOBLES
 
 
@@ -1215,6 +1218,48 @@ def _item_display(alto=False):
             "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]},
             "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]},
             "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.4, 0.4, 0.4]}}
+
+
+def escribir_valla_troncos(m):
+    """La valla de troncos (parte 11b, forma `(`: una `FenceBlock`): el poste (tres troncos torcidos al azar) y cada lado
+    (tres al azar: dos varas atadas, con una tabla clavada o con una tabla rota) de `rustico.modelos_valla()`, girados como
+    los de la valla del juego; el objeto, el poste con dos lados."""
+    bid = m["id"]
+    corteza, tapa, tabla = [v[1:] for v in Ru.VALLAS if v[0] == bid][0]
+    B_ = "darkcraft:block/"
+    t = {"corteza": B_ + corteza, "tapa": B_ + tapa, "tabla": B_ + tabla, "cuerda": B_ + "cuerda_trenzada",
+         "clavo": B_ + "hierro_forjado", "particle": B_ + corteza}
+    mb = os.path.join(ASSETS, "models", "block")
+    for suf, els in Ru.modelos_valla().items():
+        j(os.path.join(mb, bid + suf + ".json"), {"parent": "minecraft:block/block", "textures": t, "elements": els,
+                                                 "render_type": "minecraft:cutout"})
+    partes = [{"apply": [{"model": B_ + f"{bid}_poste_{k}"} for k in range(3)]}]
+    for lado, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        a = [dict({"model": B_ + f"{bid}_lado_{k}", "weight": w}, **({"y": y} if y else {})) for k, w in ((0, 5), (1, 3), (2, 2))]
+        partes.append({"when": {lado: "true"}, "apply": a})
+    j(os.path.join(ASSETS, "blockstates", bid + ".json"), {"multipart": partes})
+    j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": B_ + bid + "_inventario"})
+    return [bid]
+
+
+def escribir_puerta_herrada(m):
+    """La puerta herrada (parte 11b, forma `)`: una `DoorBlock`): las ocho mitades con los herrajes en relieve de
+    `rustico.modelos_puerta()` (como las del juego: la hoja de x 0 a 3; los estados, los de las puertas del mod) y su dibujo en
+    el inventario."""
+    bid = m["id"]
+    tex, igl = [(t_, g) for (b, t_, g) in Ru.PUERTAS if b == bid][0]
+    B_ = "darkcraft:block/"
+    t = {"tablas": B_ + tex, "tallada": B_ + tex, "canto": B_ + ("madera_negra" if igl or "negra" in bid else "madera_roble"),
+         "tablas_dentro": B_ + ("madera_negra" if igl or "negra" in bid else "madera_roble"),
+         "hierro": B_ + "hierro_forjado", "ojo": B_ + "cera_negra", "particle": B_ + tex}
+    mb = os.path.join(ASSETS, "models", "block")
+    for suf, els in Ru.modelos_puerta(igl).items():
+        j(os.path.join(mb, bid + suf + ".json"), {"parent": "minecraft:block/block", "ambientocclusion": False,
+                                                 "textures": t, "elements": els})
+    j(os.path.join(ASSETS, "blockstates", bid + ".json"), estado_puerta(bid))
+    j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": "minecraft:item/generated",
+                                                             "textures": {"layer0": f"darkcraft:item/{bid}"}})
+    return [bid]
 
 
 def escribir_adorno(m):
@@ -2655,6 +2700,49 @@ MATERIALES = [
     M("tablones", "Pila de tablones", "Stack of Planks", None, formas="C", sonido="WOOD", mapa="WOOD", semilla=2044,
       dureza=2.0, herramienta="axe", lado=lambda s: RAMPAS["m_roble"].pintar(At.tablones_lado(s), 0.6),
       tapa=lambda s: RAMPAS["m_roble"].pintar(At.tablones_tapa(s), 0.6)),
+    # ---- parte 11b (la Ciudad Portuaria rehecha; el formulario de 40 del 2-12-2026: vallas de troncos torcidos con cuerdas,
+    # clavos y tablas rotas; puertas de madera gruesa con herrajes y la de la iglesia de madera oscura tallada; ventanas
+    # emplomadas con su marco de piedra y contraventanas, y altas con parteluz y arco; muebles nuevos: `rustico.py`)
+    M("valla_troncos", "Valla de troncos", "Log Fence", None, formas="(", sonido="WOOD", mapa="WOOD", semilla=2101,
+      dureza=2.0, herramienta="axe", variantes=1),
+    M("valla_troncos_muerta", "Valla de troncos muertos", "Dead Log Fence", None, formas="(", sonido="WOOD",
+      mapa="COLOR_GRAY", semilla=2102, dureza=2.0, herramienta="axe", variantes=1),
+    M("puerta_herrada", "Puerta herrada de roble", "Iron-Bound Oak Door", None, formas=")", sonido="WOOD", mapa="WOOD",
+      semilla=2103, dureza=3.0, herramienta="axe", juego="OAK", variantes=1),
+    M("puerta_herrada_negra", "Puerta herrada negra", "Iron-Bound Dark Door", None, formas=")", sonido="WOOD",
+      mapa="COLOR_BLACK", semilla=2104, dureza=3.0, herramienta="axe", juego="DARK_OAK", variantes=1),
+    M("puerta_herrada_verde", "Puerta herrada verde", "Iron-Bound Green Door", None, formas=")", sonido="WOOD",
+      mapa="COLOR_GREEN", semilla=2105, dureza=3.0, herramienta="axe", juego="OAK", variantes=1),
+    M("puerta_iglesia", "Puerta tallada de iglesia", "Carved Church Door", None, formas=")", sonido="WOOD",
+      mapa="COLOR_BLACK", semilla=2106, dureza=4.0, herramienta="axe", juego="DARK_OAK", variantes=1),
+    ADORNO("ventana_rombos", "Ventana emplomada de piedra", "Stone Leaded Window", 2107, mapa="SAND", sonido="STONE",
+           herramienta="pickaxe", dureza=1.5),
+    ADORNO("ventana_rombos_verde", "Ventana emplomada con postigos verdes", "Leaded Window with Green Shutters", 2108,
+           mapa="SAND", sonido="STONE", herramienta="pickaxe", dureza=1.5),
+    ADORNO("ventana_rombos_azul", "Ventana emplomada con postigos azules", "Leaded Window with Blue Shutters", 2109,
+           mapa="SAND", sonido="STONE", herramienta="pickaxe", dureza=1.5),
+    ADORNO("ventana_rombos_roja", "Ventana emplomada con postigos rojos", "Leaded Window with Red Shutters", 2110,
+           mapa="SAND", sonido="STONE", herramienta="pickaxe", dureza=1.5),
+    ADORNO("ventana_alta_abajo", "Ventana alta con parteluz (abajo)", "Tall Mullioned Window (Bottom)", 2111, mapa="SAND",
+           sonido="STONE", herramienta="pickaxe", dureza=1.5),
+    ADORNO("ventana_alta_arriba", "Ventana alta con parteluz (arco)", "Tall Mullioned Window (Arch)", 2112, mapa="SAND",
+           sonido="STONE", herramienta="pickaxe", dureza=1.5),
+    ADORNO("silla_alta", "Silla de respaldo alto", "High-Backed Chair", 2113, mapa="COLOR_BLACK", dureza=1.5),
+    ADORNO("escritorio", "Escritorio", "Writing Desk", 2114, dureza=2.0, luz=7),
+    ADORNO("velas_derretidas", "Velas derretidas", "Melted Candles", 2115, mapa="WOOL", sonido="CANDLE", dureza=0.3, luz=10),
+    ADORNO("candelabro_mesa", "Candelabro de mesa", "Table Candelabrum", 2116, mapa="GOLD", sonido="METAL", dureza=0.8,
+           luz=12),
+    ADORNO("libros_mesa", "Libros sobre la mesa", "Books on a Table", 2117, mapa="COLOR_BROWN", dureza=0.4),
+    ADORNO("mapa_mesa", "Mapa desplegado", "Unrolled Map", 2118, mapa="SAND", sonido="WOOL", dureza=0.2),
+    ADORNO("comida_mesa", "Pan y queso", "Bread and Cheese", 2119, mapa="COLOR_ORANGE", sonido="WOOL", dureza=0.2),
+    ADORNO("jarra_copas", "Jarra y copas", "Jug and Goblets", 2120, mapa="TERRACOTTA_ORANGE", sonido="STONE", dureza=0.3),
+    ADORNO("estante_pared", "Estante de pared", "Wall Shelf", 2121, dureza=1.0),
+    ADORNO("vasijas", "Vasijas de barro", "Clay Jars", 2122, mapa="TERRACOTTA_ORANGE", sonido="STONE", herramienta="pickaxe",
+           dureza=0.6),
+    ADORNO("barril_tumbado", "Barril en su burro", "Barrel on a Rack", 2123, dureza=2.0),
+    ADORNO("armas_pared", "Soporte de armas", "Weapon Rack", 2124, mapa="METAL", dureza=1.5),
+    DOBLE("cama_dosel_roja", "Cama con dosel roja", "Red Canopy Bed", 2125, mapa="COLOR_RED", dureza=1.0),
+    DOBLE("cama_dosel_azul", "Cama con dosel azul", "Blue Canopy Bed", 2126, mapa="COLOR_BLUE", dureza=1.0),
 ]
 # (la corteza de la palmera, pintada a mano: no la de las especies de la parte 8e)
 POR_ID_10I = {m["id"]: m for m in MATERIALES}
@@ -2702,7 +2790,7 @@ FORMAS = {"B": "", "E": "_escalera", "L": "_losa", "M": "_muro", "V": "_valla", 
 # y ataud, z gargola, S busto y F jaula colgante
 SIN_SUFIJO = ("C", "X", "N", "H", "R", "Q", "U", "O", "K", "G", "Y", "A", "W", "I", "Z", "f", "s", "v", "c", "p", "a", "l", "t",
               "m", "h", "b", "k", "o", "e", "j", "i", "r", "d", "g", "n", "q", "u", "w", "x", "y", "z", "S", "F",
-              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~", "%", "$", "@", "*")
+              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~", "%", "$", "@", "*", "(", ")")
 NOMBRE_FORMA_ES = {"B": "{}", "E": "Escalera de {}", "L": "Losa de {}", "M": "Muro de {}", "V": "Valla de {}",
                    "P": "Cancela de {}", "D": "Puerta de {}", "T": "Trampilla de {}", "J": "Panel de {}", "^": "Arco de {}",
                    "=": "Cornisa de {}", "/": "Rampa de {}"}
@@ -2749,7 +2837,7 @@ def texturas(m):
         for k in range(2):
             out[f"fuego_{c}_{k}"] = _img(F.llamas(s + 37 * k, RAMPAS["f_" + c]))
             ANIM[f"fuego_{c}_{k}"] = 1
-    elif m["formas"] in ("s", "v", "c", "p", "a", "l", "t", "m", "h", "b", "k", "o", "e", "j", "i", "r", "%", "$", "@", "*") + DECORACION + VIVOS + OBRAS:
+    elif m["formas"] in ("s", "v", "c", "p", "a", "l", "t", "m", "h", "b", "k", "o", "e", "j", "i", "r", "%", "$", "@", "*", "(", ")") + DECORACION + VIVOS + OBRAS:
         out = {}
     elif m["receta"] is None and "N" not in m["formas"]:
         out = {}   # (sus texturas son de las sueltas: las alfombras de la parte 8i)
@@ -3670,6 +3758,10 @@ def escribir_material(m):
         return escribir_obra(m)
     if m["formas"] == "%":
         return escribir_adorno(m)
+    if m["formas"] == "(":
+        return escribir_valla_troncos(m)
+    if m["formas"] == ")":
+        return escribir_puerta_herrada(m)
     if m["formas"] == "$":
         return escribir_doble(m)
     if m["formas"] == "@":
@@ -3989,7 +4081,7 @@ def botin(ids):
             entrada["functions"] = [{"function": "minecraft:set_count", "count": 2, "add": False, "conditions": [
                 {"condition": "minecraft:block_state_property", "block": "darkcraft:" + bid, "properties": {"type": "double"}}]},
                 {"function": "minecraft:explosion_decay"}]
-        if bid.endswith("_puerta") or bid in PUERTAS_ESP:
+        if bid.endswith("_puerta") or bid in PUERTAS_ESP or (bid in POR_ID and POR_ID[bid]["formas"] == ")"):
             entrada["conditions"] = [{"condition": "minecraft:block_state_property", "block": "darkcraft:" + bid,
                                       "properties": {"half": "lower"}}]
         if bid in POR_ID and POR_ID[bid]["formas"] == "$":
@@ -4019,6 +4111,12 @@ def etiquetas():
                 tags["climbable"].append(bid)
             if f == "+":
                 tags["doors"].append(bid)
+            if f == ")":
+                tags["doors"].append(bid)
+                tags["wooden_doors"].append(bid)
+            if f == "(":
+                tags["fences"].append(bid)
+                tags["wooden_fences"].append(bid)
             if f == "E":
                 tags["stairs"].append(bid)
                 if madera:
@@ -4354,7 +4452,8 @@ def main():
     ANIM.update(ciudad_anim)
     casas, casas_anim = Cs.sueltas()
     ANIM.update(casas_anim)
-    ciudad = dict(ciudad, **casas)
+    rustico, _ = Ru.sueltas()
+    ciudad = dict(ciudad, **casas, **rustico)
     for nombre, img in (list(sueltas().items()) + list(sueltas_muebles().items()) + list(sueltas_decoracion().items())
                         + list(sueltas_vivos().items()) + list(sueltas_obras().items()) + list(sueltas_adornos().items())
                         + list(ciudad.items())):

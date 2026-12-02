@@ -1,0 +1,362 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "corteza": "darkcraft:block/corteza_valla",
+    "tapa": "darkcraft:block/tronco_roble_tapa",
+    "tabla": "darkcraft:block/madera_gris",
+    "cuerda": "darkcraft:block/cuerda_trenzada",
+    "clavo": "darkcraft:block/hierro_forjado",
+    "particle": "darkcraft:block/corteza_valla"
+  },
+  "elements": [
+    {
+      "from": [
+        6.528,
+        4.4,
+        0.0
+      ],
+      "to": [
+        8.729,
+        6.6,
+        2.399
+      ],
+      "faces": {
+        "east": {
+          "texture": "#corteza"
+        },
+        "west": {
+          "texture": "#corteza"
+        },
+        "up": {
+          "texture": "#corteza"
+        },
+        "down": {
+          "texture": "#corteza"
+        }
+      }
+    },
+    {
+      "from": [
+        6.428,
+        4.169,
+        2.399
+      ],
+      "to": [
+        8.336,
+        6.077,
+        5.313
+      ],
+      "faces": {
+        "east": {
+          "texture": "#corteza"
+        },
+        "west": {
+          "texture": "#corteza"
+        },
+        "up": {
+          "texture": "#corteza"
+        },
+        "down": {
+          "texture": "#corteza"
+        }
+      }
+    },
+    {
+      "from": [
+        6.659,
+        3.864,
+        5.313
+      ],
+      "to": [
+        8.732,
+        5.936,
+        7.0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#corteza"
+        },
+        "west": {
+          "texture": "#corteza"
+        },
+        "up": {
+          "texture": "#corteza"
+        },
+        "down": {
+          "texture": "#corteza"
+        }
+      }
+    },
+    {
+      "from": [
+        6.764,
+        11.013,
+        0.0
+      ],
+      "to": [
+        8.738,
+        12.987,
+        2.936
+      ],
+      "faces": {
+        "east": {
+          "texture": "#corteza"
+        },
+        "west": {
+          "texture": "#corteza"
+        },
+        "up": {
+          "texture": "#corteza"
+        },
+        "down": {
+          "texture": "#corteza"
+        }
+      }
+    },
+    {
+      "from": [
+        6.526,
+        10.624,
+        2.936
+      ],
+      "to": [
+        8.765,
+        12.863,
+        5.013
+      ],
+      "faces": {
+        "east": {
+          "texture": "#corteza"
+        },
+        "west": {
+          "texture": "#corteza"
+        },
+        "up": {
+          "texture": "#corteza"
+        },
+        "down": {
+          "texture": "#corteza"
+        }
+      }
+    },
+    {
+      "from": [
+        6.987,
+        10.5,
+        5.013
+      ],
+      "to": [
+        8.859,
+        12.371,
+        7.0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#corteza"
+        },
+        "west": {
+          "texture": "#corteza"
+        },
+        "up": {
+          "texture": "#corteza"
+        },
+        "down": {
+          "texture": "#corteza"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        4.0,
+        4.6
+      ],
+      "to": [
+        9.5,
+        7.0,
+        5.15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuerda"
+        },
+        "south": {
+          "texture": "#cuerda"
+        },
+        "east": {
+          "texture": "#cuerda"
+        },
+        "west": {
+          "texture": "#cuerda"
+        },
+        "up": {
+          "texture": "#cuerda"
+        },
+        "down": {
+          "texture": "#cuerda"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        4.0,
+        5.35
+      ],
+      "to": [
+        9.5,
+        7.0,
+        5.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuerda"
+        },
+        "south": {
+          "texture": "#cuerda"
+        },
+        "east": {
+          "texture": "#cuerda"
+        },
+        "west": {
+          "texture": "#cuerda"
+        },
+        "up": {
+          "texture": "#cuerda"
+        },
+        "down": {
+          "texture": "#cuerda"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        4.0,
+        6.1
+      ],
+      "to": [
+        9.5,
+        7.0,
+        6.65
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuerda"
+        },
+        "south": {
+          "texture": "#cuerda"
+        },
+        "east": {
+          "texture": "#cuerda"
+        },
+        "west": {
+          "texture": "#cuerda"
+        },
+        "up": {
+          "texture": "#cuerda"
+        },
+        "down": {
+          "texture": "#cuerda"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        10.5,
+        4.6
+      ],
+      "to": [
+        9.5,
+        13.5,
+        5.15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuerda"
+        },
+        "south": {
+          "texture": "#cuerda"
+        },
+        "east": {
+          "texture": "#cuerda"
+        },
+        "west": {
+          "texture": "#cuerda"
+        },
+        "up": {
+          "texture": "#cuerda"
+        },
+        "down": {
+          "texture": "#cuerda"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        10.5,
+        5.35
+      ],
+      "to": [
+        9.5,
+        13.5,
+        5.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuerda"
+        },
+        "south": {
+          "texture": "#cuerda"
+        },
+        "east": {
+          "texture": "#cuerda"
+        },
+        "west": {
+          "texture": "#cuerda"
+        },
+        "up": {
+          "texture": "#cuerda"
+        },
+        "down": {
+          "texture": "#cuerda"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        10.5,
+        6.1
+      ],
+      "to": [
+        9.5,
+        13.5,
+        6.65
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuerda"
+        },
+        "south": {
+          "texture": "#cuerda"
+        },
+        "east": {
+          "texture": "#cuerda"
+        },
+        "west": {
+          "texture": "#cuerda"
+        },
+        "up": {
+          "texture": "#cuerda"
+        },
+        "down": {
+          "texture": "#cuerda"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,238 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "tabla": "darkcraft:block/madera_roble",
+    "pan": "darkcraft:block/pan",
+    "queso": "darkcraft:block/queso",
+    "acero": "darkcraft:block/acero",
+    "manzana": "darkcraft:block/manzana",
+    "particle": "darkcraft:block/pan"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        0,
+        3
+      ],
+      "to": [
+        14.5,
+        0.8,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tabla"
+        },
+        "south": {
+          "texture": "#tabla"
+        },
+        "east": {
+          "texture": "#tabla"
+        },
+        "west": {
+          "texture": "#tabla"
+        },
+        "up": {
+          "texture": "#tabla"
+        },
+        "down": {
+          "texture": "#tabla"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        0.8,
+        4.5
+      ],
+      "to": [
+        8.5,
+        3.8,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pan"
+        },
+        "south": {
+          "texture": "#pan"
+        },
+        "east": {
+          "texture": "#pan"
+        },
+        "west": {
+          "texture": "#pan"
+        },
+        "up": {
+          "texture": "#pan"
+        },
+        "down": {
+          "texture": "#pan"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        3.8,
+        5.5
+      ],
+      "to": [
+        7.5,
+        4.4,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pan"
+        },
+        "south": {
+          "texture": "#pan"
+        },
+        "east": {
+          "texture": "#pan"
+        },
+        "west": {
+          "texture": "#pan"
+        },
+        "up": {
+          "texture": "#pan"
+        },
+        "down": {
+          "texture": "#pan"
+        }
+      }
+    },
+    {
+      "from": [
+        9.5,
+        0.8,
+        4
+      ],
+      "to": [
+        13.5,
+        3.2,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#queso"
+        },
+        "south": {
+          "texture": "#queso"
+        },
+        "east": {
+          "texture": "#queso"
+        },
+        "west": {
+          "texture": "#queso"
+        },
+        "up": {
+          "texture": "#queso"
+        },
+        "down": {
+          "texture": "#queso"
+        }
+      }
+    },
+    {
+      "from": [
+        9.0,
+        0.8,
+        9.5
+      ],
+      "to": [
+        14.0,
+        1.2,
+        10.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#acero"
+        },
+        "south": {
+          "texture": "#acero"
+        },
+        "east": {
+          "texture": "#acero"
+        },
+        "west": {
+          "texture": "#acero"
+        },
+        "up": {
+          "texture": "#acero"
+        },
+        "down": {
+          "texture": "#acero"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0.8,
+        10.5
+      ],
+      "to": [
+        6,
+        2.8,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#manzana"
+        },
+        "south": {
+          "texture": "#manzana"
+        },
+        "east": {
+          "texture": "#manzana"
+        },
+        "west": {
+          "texture": "#manzana"
+        },
+        "up": {
+          "texture": "#manzana"
+        },
+        "down": {
+          "texture": "#manzana"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        0.8,
+        11
+      ],
+      "to": [
+        8.3,
+        2.6,
+        12.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#manzana"
+        },
+        "south": {
+          "texture": "#manzana"
+        },
+        "east": {
+          "texture": "#manzana"
+        },
+        "west": {
+          "texture": "#manzana"
+        },
+        "up": {
+          "texture": "#manzana"
+        },
+        "down": {
+          "texture": "#manzana"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "tapa": "darkcraft:block/libro_tapa",
+    "hojas": "darkcraft:block/libro_hojas",
+    "cuero": "darkcraft:block/cuero",
+    "papel": "darkcraft:block/pergamino",
+    "particle": "darkcraft:block/libro_tapa"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        8,
+        1.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tapa"
+        },
+        "south": {
+          "texture": "#tapa"
+        },
+        "east": {
+          "texture": "#tapa"
+        },
+        "west": {
+          "texture": "#tapa"
+        },
+        "up": {
+          "texture": "#tapa"
+        },
+        "down": {
+          "texture": "#tapa"
+        }
+      }
+    },
+    {
+      "from": [
+        2.3,
+        1.5,
+        3.4
+      ],
+      "to": [
+        7.6,
+        2.6,
+        10.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuero"
+        },
+        "south": {
+          "texture": "#cuero"
+        },
+        "east": {
+          "texture": "#cuero"
+        },
+        "west": {
+          "texture": "#cuero"
+        },
+        "up": {
+          "texture": "#cuero"
+        },
+        "down": {
+          "texture": "#cuero"
+        }
+      }
+    },
+    {
+      "from": [
+        2.6,
+        2.6,
+        4
+      ],
+      "to": [
+        7.2,
+        3.8,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tapa"
+        },
+        "south": {
+          "texture": "#tapa"
+        },
+        "east": {
+          "texture": "#tapa"
+        },
+        "west": {
+          "texture": "#tapa"
+        },
+        "up": {
+          "texture": "#tapa"
+        },
+        "down": {
+          "texture": "#tapa"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.9,
+          3.2,
+          6.9
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        9,
+        0,
+        4
+      ],
+      "to": [
+        15,
+        0.6,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cuero"
+        },
+        "south": {
+          "texture": "#cuero"
+        },
+        "east": {
+          "texture": "#cuero"
+        },
+        "west": {
+          "texture": "#cuero"
+        },
+        "up": {
+          "texture": "#cuero"
+        },
+        "down": {
+          "texture": "#cuero"
+        }
+      }
+    },
+    {
+      "from": [
+        9.2,
+        0.6,
+        4.2
+      ],
+      "to": [
+        11.9,
+        1.4,
+        11.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#papel"
+        },
+        "south": {
+          "texture": "#papel"
+        },
+        "east": {
+          "texture": "#papel"
+        },
+        "west": {
+          "texture": "#papel"
+        },
+        "up": {
+          "texture": "#papel"
+        },
+        "down": {
+          "texture": "#papel"
+        }
+      }
+    },
+    {
+      "from": [
+        12.1,
+        0.6,
+        4.2
+      ],
+      "to": [
+        14.8,
+        1.4,
+        11.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#papel"
+        },
+        "south": {
+          "texture": "#papel"
+        },
+        "east": {
+          "texture": "#papel"
+        },
+        "west": {
+          "texture": "#papel"
+        },
+        "up": {
+          "texture": "#papel"
+        },
+        "down": {
+          "texture": "#papel"
+        }
+      }
+    }
+  ]
+}

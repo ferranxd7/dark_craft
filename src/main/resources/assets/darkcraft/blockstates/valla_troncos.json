@@ -1,0 +1,102 @@
+{
+  "multipart": [
+    {
+      "apply": [
+        {
+          "model": "darkcraft:block/valla_troncos_poste_0"
+        },
+        {
+          "model": "darkcraft:block/valla_troncos_poste_1"
+        },
+        {
+          "model": "darkcraft:block/valla_troncos_poste_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "darkcraft:block/valla_troncos_lado_0",
+          "weight": 5
+        },
+        {
+          "model": "darkcraft:block/valla_troncos_lado_1",
+          "weight": 3
+        },
+        {
+          "model": "darkcraft:block/valla_troncos_lado_2",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "darkcraft:block/valla_troncos_lado_0",
+          "weight": 5,
+          "y": 90
+        },
+        {
+          "model": "darkcraft:block/valla_troncos_lado_1",
+          "weight": 3,
+          "y": 90
+        },
+        {
+          "model": "darkcraft:block/valla_troncos_lado_2",
+          "weight": 2,
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "darkcraft:block/valla_troncos_lado_0",
+          "weight": 5,
+          "y": 180
+        },
+        {
+          "model": "darkcraft:block/valla_troncos_lado_1",
+          "weight": 3,
+          "y": 180
+        },
+        {
+          "model": "darkcraft:block/valla_troncos_lado_2",
+          "weight": 2,
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "darkcraft:block/valla_troncos_lado_0",
+          "weight": 5,
+          "y": 270
+        },
+        {
+          "model": "darkcraft:block/valla_troncos_lado_1",
+          "weight": 3,
+          "y": 270
+        },
+        {
+          "model": "darkcraft:block/valla_troncos_lado_2",
+          "weight": 2,
+          "y": 270
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "mapa": "darkcraft:block/mapa_viejo",
+    "piedra": "darkcraft:block/piedra_rio",
+    "oro": "darkcraft:block/oro_liso",
+    "particle": "darkcraft:block/mapa_viejo"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        0,
+        1.5
+      ],
+      "to": [
+        15.5,
+        0.2,
+        14.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#mapa"
+        },
+        "north": {
+          "texture": "#mapa"
+        },
+        "south": {
+          "texture": "#mapa"
+        },
+        "east": {
+          "texture": "#mapa"
+        },
+        "west": {
+          "texture": "#mapa"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0.2,
+        1.5
+      ],
+      "to": [
+        3,
+        1.4,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#piedra"
+        },
+        "south": {
+          "texture": "#piedra"
+        },
+        "east": {
+          "texture": "#piedra"
+        },
+        "west": {
+          "texture": "#piedra"
+        },
+        "up": {
+          "texture": "#piedra"
+        },
+        "down": {
+          "texture": "#piedra"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0.2,
+        12.5
+      ],
+      "to": [
+        15,
+        1.2,
+        14.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#piedra"
+        },
+        "south": {
+          "texture": "#piedra"
+        },
+        "east": {
+          "texture": "#piedra"
+        },
+        "west": {
+          "texture": "#piedra"
+        },
+        "up": {
+          "texture": "#piedra"
+        },
+        "down": {
+          "texture": "#piedra"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        0.2,
+        6
+      ],
+      "to": [
+        9.6,
+        0.6,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#oro"
+        },
+        "south": {
+          "texture": "#oro"
+        },
+        "east": {
+          "texture": "#oro"
+        },
+        "west": {
+          "texture": "#oro"
+        },
+        "up": {
+          "texture": "#oro"
+        },
+        "down": {
+          "texture": "#oro"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.3,
+          0.4,
+          6
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        9.4,
+        0.2,
+        6
+      ],
+      "to": [
+        10,
+        0.6,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#oro"
+        },
+        "south": {
+          "texture": "#oro"
+        },
+        "east": {
+          "texture": "#oro"
+        },
+        "west": {
+          "texture": "#oro"
+        },
+        "up": {
+          "texture": "#oro"
+        },
+        "down": {
+          "texture": "#oro"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.7,
+          0.4,
+          6
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    }
+  ]
+}

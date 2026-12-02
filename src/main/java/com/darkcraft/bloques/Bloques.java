@@ -286,6 +286,16 @@ public final class Bloques {
             }
             return;
         }
+        if (f.equals("(")) {
+            // la valla de troncos (parte 11b): una valla del juego con sus modelos de troncos torcidos
+            reg(ids, m.id(), () -> new FenceBlock(props(m).forceSolidOn().noOcclusion()));
+            return;
+        }
+        if (f.equals(")")) {
+            // la puerta herrada (parte 11b): una puerta de madera con los herrajes en relieve
+            regPuerta(ids, m.id(), () -> new DoorBlock(props(m).noOcclusion().pushReaction(PushReaction.DESTROY), m.juego()));
+            return;
+        }
         if (f.equals("*")) {
             // la piedra tallada pixel a pixel de las obras (fase 3): una familia de piezas (cuantas, en las opciones)
             reg(ids, m.id(), () -> Talla.crear(props(m).noOcclusion(), m.id(), Integer.parseInt(m.opciones())));
