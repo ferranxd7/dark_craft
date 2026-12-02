@@ -923,7 +923,9 @@ misma version con todo" (con lo de la build 53).
   `hastial`, `musgo_encima`), `catedral.py` (la prision: medidas desde el eje `EJE`, la cara de la fachada `ZF` y el suelo
   `F`; `--guardar` escribe la obra y las piezas; despues, `bloques.py` para los modelos de las piezas) e `islas.txt` (la cima
   de cada columna del islote, de `ProbarTerreno`: la loma casa con el terreno de verdad). **Una ventana de un ancho tiene las
-  mismas piezas a cualquier altura** (las filas del medio se repiten): usar pocos disenos.
+  mismas piezas a cualquier altura** (las filas del medio se repiten): usar pocos disenos. **Antes de subir una obra**,
+  `python3 tools/estructuras/validar_obra.py src/main/resources/darkcraft/estructuras/<obra>.bin` (que cada estado de su paleta
+  exista en los blockstates del mod: el bloque, sus propiedades y sus valores; tiene que dar 0).
 - **Verlas sin el juego**: `tools/estructuras/vista.py` + `vista.c` (un dibujante en C: z-buffer, texturas, sombras del sol
   con un mapa de sombras, oclusion de pantalla, niebla; `gcc -O2`, lo compila solo en `/tmp/vista_dc`): `Vista(obra,
   {familia: Familia}).dibujar(png, cam=, mira=)`; `catedral.py --vistas carpeta` saca cinco. Unos 10 s por vista.
