@@ -1411,10 +1411,12 @@ Craft al arrancar (`arranque/Ajustes`, parte 10b).
   70 se cayo sin el cambio que se sospechaba). Desde la build 72 llvmpipe va **sin AVX-512**
   (`GALLIUM_OVERRIDE_CPU_CAPS=avx` en `ci/cliente/lanzar.sh`; con eso la 73, en un Xeon 6975P-C, paso entera); si aun asi
   se cae, se repite (`gh run rerun ID`) o se mira lo que haya salido; la CPU de cada prueba sale en `cliente_latest.log`;
-  `Lejania.shaders` no recarga si ya está como se pide. **En el plan completo los sitios se ven de uno en tres** (y cada build
-  otro tercio: `ClientCiTest.MUESTRA_SITIOS`, con el numero de la build de `-Ddarkcraft.ciRun`): con todos ya no cabia en el
-  tiempo de la prueba (la build 99 se corto en el sitio 45 de la segunda pasada); cada parte ve los suyos enteros con
-  `-f plan=sitios:<trozo>`. **Los tiempos**: el juego de la prueba, 200 minutos como mucho
+  `Lejania.shaders` no recarga si ya está como se pide. **En el plan completo los sitios se ven de uno en N** (y cada build
+  otra ronda: `ClientCiTest.muestraSitios`, con el numero de la build de `-Ddarkcraft.ciRun`; N, lo que haga falta para que en
+  cada pasada se vean como mucho 36, y por lo menos 3): con todos ya no cabia en el tiempo de la prueba (la build 99 se corto
+  en el sitio 45 de la segunda pasada; con 142 sitios de tres en tres, la 113 acabo a los 140 minutos de los 144 de
+  `ClientCiTest.LIMIT`); cada parte ve los suyos enteros con `-f plan=sitios:<trozo>`. **Los tiempos**: el juego de la
+  prueba, 200 minutos como mucho
   (`ci/cliente/lanzar.sh`), el paso 228 y el trabajo 276 (desde la parte 10l, con margen: el plan completo de la build 63
   tardo 95 minutos y cada sitio nuevo, que se ve dos veces, sin shaders y con Luz Áurea, suma algo mas de un minuto).
   **La hoja y el plan solos no lanzan una build** (`paths-ignore` en el workflow): se ponen al dia en `main` antes de cada
