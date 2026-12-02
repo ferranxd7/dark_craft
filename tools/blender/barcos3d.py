@@ -61,7 +61,7 @@ MAT = {
     "roble_y": ("darkcraft:block/madera_roble", 0, 0, "y", "u"),
     "roble_z": ("darkcraft:block/madera_roble", 0, 0, "z", "u"),
     "oro": ("darkcraft:block/oro_liso", 0, 0, None, "u"),
-    "oro_tallado": ("darkcraft:block/oro_labrado", 0, 0, None, "u"),
+    "oro_tallado": ("darkcraft:barco/oro_viejo", 0, 0, None, "u"),
     "hierro": ("darkcraft:block/hierro_forjado", 0, 0, None, "u"),
     "bronce": ("darkcraft:block/bronce_liso", 0, 0, None, "u"),
     "vidrio": ("darkcraft:block/ventana_vidrio", 0, 0, None, "u"),
@@ -1192,6 +1192,7 @@ def texturas():
         img[puntada, :3] = (80, 66, 50)
     Image.fromarray(img, "RGBA").save(os.path.join(carpeta, "vela_remiendo.png"))
     tablas(carpeta)
+    oro_viejo(carpeta)
     return carpeta
 
 
@@ -1219,6 +1220,16 @@ TABLAS = {
     "tablas_rojas": ((132, 40, 34), (96, 70, 50), 4, 1, 0.08),
     "tablas_verdes": ((46, 96, 66), (96, 74, 52), 4, 1, 0.12),
 }
+
+
+def oro_viejo(carpeta):
+    """El oro viejo de las tallas (la melena del leon, el arbol del escudo): el oro liso del mod, mas oscuro y pardo."""
+    from PIL import Image
+    im = np.asarray(Image.open(os.path.join(RAIZ, "src", "main", "resources", "assets", "darkcraft", "textures", "block",
+                                            "oro_liso.png")).convert("RGB"), float)
+    im = im[:im.shape[1]]
+    out = im * np.array([0.74, 0.62, 0.44])
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB").save(os.path.join(carpeta, "oro_viejo.png"))
 
 
 def tablas(carpeta):
