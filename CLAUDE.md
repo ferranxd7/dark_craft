@@ -1161,6 +1161,33 @@ misma version con todo" (con lo de la build 53).
   tronos...— y sin bloques de Minecraft en el chunk del gran salon y en el de la torre del homenaje); cliente,
   `cliente_sitio<NN>_puerto_castillo_mar`, `_puerta`, `_patio`, `_honor`, `_salon`, `_homenaje`, `_capilla` y `_noche`
   (`-f plan=sitios:castillo`). Verlo sin el juego: `castillo.py --vistas carpeta [--solo 1,2]`.
+- **La Ciudad Portuaria: las murallas, las puertas y los puentes (parte 10v, 2-12-2026; respuestas 26 y 47 del formulario de 50:
+  "las murallas y las puertas", "el rio cruza la ciudad con puentes")**: `tools/estructuras/murallas.py` (obra
+  `puerto_murallas`, despues de `puerto_castillo`; **no pisa nada de las obras de antes**: `AJENAS`, las gradas, la ciudad
+  alta, la catedral y el castillo, leidas de sus ficheros —`leer_obra`—: si cambian, volver a pasarla) en lo alto: **la
+  muralla del norte** (`NORTE`: de la torre del noreste del castillo baja por la ladera del cerro y sigue por z = -4290 hasta
+  el acantilado) y **la del sur** (`SUR`: del borde de la garganta al sur por x = 10668, al oeste de la catedral, y al este por
+  z = -3382 hasta el acantilado del sur). La muralla (`Lienzo`: para cada columna, lo lejos a lo largo `s` y el desvio hacia
+  fuera `o` del tramo mas cercano —fuera es lo contrario de `CENTRO`—; el adarve en cada s, lo mas alto del terreno de la
+  seccion + 11, con escalones de 1 —escaleras en el adarve—): el cuerpo de 5 de sillar, el adarve de losas, la cornisa que sale
+  por fuera (`_cornisa` mirando fuera: su vuelo esta arriba) con el pretil y las almenas encima (dos merlones con albardilla y
+  un hueco), el murete de dentro, el talud de dos hiladas por fuera y musgo abajo; escaleras de subida por dentro
+  (`escalera_subida`, con su pretil). **Torres** cada ~48 (`torres_de`; la mitad fuera, macizas hasta el adarve, que las cruza
+  por un paso de 2: las celdas con -1,6 < o <= 0,4; dos pisos con ventanas, saeteras de barrotes, la escalera de mano, un farol
+  colgado y el cono de pizarra azul con su gallardete o almenas; 33 en total). **Las puertas del oeste y del sur** (`puerta`:
+  el cuerpo de 13 x 13 mas alto que el adarve con su cornisa y almenas, el paso abovedado de 5 x 8 con las caras de piedra
+  labrada, las puertas abiertas, el rastrillo levantado, el escudo y dos estandartes por fuera, faroles por dentro, la sala de
+  encima con su escalera al tejado y dos torres gordas por fuera, `torre_puerta`; la muralla deja su hueco: `huecos`). **Los
+  puentes de la garganta** (`puente`, en x = 10802 —el del castillo— y 10958, de borde a borde: `bordes_garganta`): 9 de ancho,
+  un arco de medio punto que nace en las paredes de la garganta (la clave 5 por debajo del tablero, a 251), la parte de abajo
+  con losas donde la curva lo pide, la rosca de piedra labrada que sale un bloque de las caras, la cornisa, el tablero de
+  adoquines con su pretil, farolas y estandartes. **Los caminos** (`camino`: enlosados sobre el terreno): de la cuesta del
+  castillo al puente y del puente a las calles de la ciudad alta; **el paseo del borde de la garganta** del uno al otro (a 7
+  del borde, con su pretil, bancos y farolas: `paseo`, `bancos_paseo`); de las puertas a la ciudad alta y hacia fuera. Unos
+  155.000 bloques. Pruebas: servidor, `Puerto 10v: ...` (la obra en el mundo en 6 chunks, lo que hay en ella, el tablero de los
+  dos puentes y el hueco de debajo del arco, sin bloques de Minecraft en el chunk de la puerta del oeste y en el del puente);
+  cliente, `cliente_sitio<NN>_puerto_murallas_oeste`, `_oeste_dentro`, `_sur`, `_adarve`, `_puente`, `_puente_tablero`,
+  `_garganta`, `_norte` y `_noche` (`-f plan=sitios:murallas`). Verlas sin el juego: `murallas.py --vistas carpeta`.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

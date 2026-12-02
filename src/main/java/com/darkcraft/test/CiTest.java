@@ -109,6 +109,13 @@ public final class CiTest {
             }
             soltar(lvl, "puerto 10u");
             try {
+                puerto10v(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10v: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10v", t);
+            }
+            soltar(lvl, "puerto 10v");
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -982,6 +989,68 @@ public final class CiTest {
                         net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
                         String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
                         if (ns.equals("minecraft") && !s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                    }
+        }
+        if (mc > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        log.println(sb);
+    }
+
+    /**
+     * Las murallas, las puertas y los puentes (parte 10v): la obra en el mundo igual que en su fichero (en 6 chunks), lo que hay
+     * en ella (las torres con su gallardete, las farolas, las puertas, los escudos, los bancos del paseo), el tablero de los dos
+     * puentes en el mundo (adoquines a 251 en medio, aire debajo del arco) y que no haya bloques de Minecraft (salvo el agua del
+     * rio) en el chunk de la puerta del oeste y en el del puente del castillo.
+     */
+    private static void puerto10v(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.ObrasDatos.Obra o = null;
+        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+            if (ob.nombre.equals("puerto_murallas")) o = ob;
+        if (o == null) {
+            log.println("Puerto 10v: no esta la obra puerto_murallas; mal 1");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Puerto 10v:");
+        int mal = 0;
+        int[] cmp = obraEnMundo(lvl, o, 6, 16, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        String[] claves = {"gallardete", "farola", "madera_negra_puerta", "escudo_pared", "banco_roble", "adoquin_puerto",
+                "sillar_puerto_cornisa", "estandarte_puerto", "losas_puerto"};
+        int[] t = new int[2 * 4096];
+        for (int x = o.x0; x < o.x0 + o.sx; x++)
+            for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                int n = o.tramos(x, z, t);
+                for (int k = 0; k < n; k++) {
+                    String e = o.paleta[t[2 * k + 1]];
+                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
+                    for (String c : claves)
+                        if (id.equals("darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
+                }
+            }
+        if (cuenta.getOrDefault("gallardete", 0) < 25 || cuenta.getOrDefault("farola", 0) < 20
+                || cuenta.getOrDefault("madera_negra_puerta", 0) < 8 || cuenta.getOrDefault("escudo_pared", 0) < 2
+                || cuenta.getOrDefault("adoquin_puerto", 0) < 2000) mal++;
+        sb.append(" en la obra ").append(cuenta).append(";");
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int[] pu : new int[][]{{10802, -3954}, {10958, -3905}}) {
+            lvl.getChunk(pu[0] >> 4, pu[1] >> 4);
+            String tablero = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
+                    lvl.getBlockState(q.set(pu[0], 251, pu[1])).getBlock()).toString();
+            boolean hueco = lvl.getBlockState(q.set(pu[0], 225, pu[1])).isAir();
+            sb.append(" el puente de ").append(pu[0]).append(": ").append(tablero).append(hueco ? ", hueco debajo" : ", SIN hueco")
+                    .append(";");
+            if (!tablero.equals("darkcraft:adoquin_puerto") || !hueco) mal++;
+        }
+        int mc = 0;
+        for (int[] ch : new int[][]{{10668 >> 4, -3500 >> 4}, {10802 >> 4, -3954 >> 4}}) {
+            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++)
+                    for (int yy = 160; yy < 320; yy++) {
+                        net.minecraft.world.level.block.state.BlockState st = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
+                        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getNamespace();
+                        if (ns.equals("minecraft") && !st.isAir() && !st.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
                     }
         }
         if (mc > 0) mal++;

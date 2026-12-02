@@ -1046,6 +1046,18 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_homenaje", 10846, 315.6, -4236, 10840, 316, -4244, 6000));
         l.add(new VistaS("puerto_castillo_capilla", 10726, 299.6, -4226, 10756, 303, -4226, 6000));
         l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10830, 322, -4190, 18000));
+        // (parte 10v) las murallas, las puertas y los puentes de la garganta: la puerta del oeste por fuera y por dentro, la del
+        // sur, el adarve, el puente del castillo de lado y por encima, el del este desde el fondo de la garganta, la muralla del
+        // norte por fuera (sube hasta el castillo) y la puerta del oeste de noche
+        l.add(new VistaS("puerto_murallas_oeste", 10626, suelo(10626, -3524, 1.6), -3524, 10668, 262, -3500, 6000));
+        l.add(new VistaS("puerto_murallas_oeste_dentro", 10704, suelo(10704, -3489, 1.6), -3489, 10668, 262, -3500, 6000));
+        l.add(new VistaS("puerto_murallas_sur", 10964, suelo(10964, -3348, 1.6), -3348, 10950, 262, -3382, 6000));
+        l.add(new VistaS("puerto_murallas_adarve", 10669.5, 261.6, -3436.5, 10668.5, 262, -3600, 6000));
+        l.add(new VistaS("puerto_murallas_puente", 10850, 250, -3942, 10802, 238, -3954, 6000));
+        l.add(new VistaS("puerto_murallas_puente_tablero", 10802.5, 253.6, -3984.5, 10802.5, 253, -3900, 6000));
+        l.add(new VistaS("puerto_murallas_garganta", 10935, 183, -3905, 10958, 246, -3905, 6000));
+        l.add(new VistaS("puerto_murallas_norte", 11030, 266, -4345, 10950, 275, -4285, 6000));
+        l.add(new VistaS("puerto_murallas_noche", 10626, suelo(10626, -3524, 1.6), -3524, 10668, 262, -3500, 18000));
         return l.toArray(new VistaS[0]);
     }
 
