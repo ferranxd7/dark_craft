@@ -1409,7 +1409,14 @@ misma version con todo" (con lo de la build 53).
   mirador con su pretil y atalayas, la avenida del arbol, la calle real del puente nuevo a la puerta del sur, la del puente
   viejo, la del oeste y otras, la plaza del arbol aureo —el anillo de losas con el murete del jardin, bancos y farolas; nada a
   menos de 41 del arbol—; ~260). En total ~680 casas (antes ~1.460: "la mitad"). Pruebas: servidor, `Ciudad 11d (baja)`,
-  `(gradas)` y `(alta)` (`CiTest.ciudadGotica`).
+  `(gradas)` y `(alta)` (`CiTest.ciudadGotica`); cliente, `cliente_sitio<NN>_puerto_ciudad_*` (`-f plan=sitios:puerto_ciudad`).
+  **Parte 11e, las murallas de la ciudad mas guapas** (`murallas.py`; respuestas 27 y 28: "muy lisas, las torres pequenas, las
+  puertas"; "contrafuertes y talud, estandartes y braseros, hiedra y piedra de varios tonos"): la piedra de varios tonos (`tono`:
+  cada sillar uno de los de una mancha —el claro, el musgoso, el de Carcava, el sucio, el gris—), el talud de tres escalones
+  (hasta 5 de alto), contrafuertes cada 9 que acaban en talud, estandartes de la ciudad cada 27 en la cara de fuera y en cada
+  torre, hiedra que cuelga, braseros en el adarve cada 22 y a los lados de las puertas, las torres mas grandes (radio 6 y 15 de
+  alto; las de las puntas 7 y 19) con matacanes (la cornisa que sale bajo la losa de arriba) y las de las puertas (radio 6) a
+  los lados del cuerpo, que ya no lo tapan.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

@@ -224,7 +224,31 @@ class Murallas:
 
     def pon(self, x, y, z, b, **p):
         if not self.ajeno(x, y, z):
+            if b == P and not p:
+                b = self.tono(x, y, z)
             self.o.poner(x, y, z, b, **p)
+
+    def tono(self, x, y, z):
+        """La piedra de varios tonos (respuesta 28): a manchas (un ruido suave), el sillar claro, el sucio, el gris y el de
+        Carcava, y mas musgo abajo."""
+        import gotica as G
+        # (una mancha suave decide que tonos hay por ahi; cada bloque, uno de ellos: piedras repuestas, no manchas lisas)
+        n = G._ruido3(x * 0.11 + 3.1, y * 0.15, z * 0.11)
+        h = ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) & 0xFFFF
+        u = ((h * 2654435761) & 0xFFFF) / 65535.0
+        if n < 0.3:
+            pesos = (("sillar_puerto", 0.45), ("sillar_puerto_musgoso", 0.3), ("carcava", 0.15), ("carcava_sucia", 0.1))
+        elif n < 0.7:
+            pesos = (("sillar_puerto", 0.72), ("carcava", 0.1), ("sillar_gris", 0.08), ("sillar_puerto_liso", 0.06),
+                     ("carcava_sucia", 0.04))
+        else:
+            pesos = (("sillar_puerto", 0.5), ("sillar_gris", 0.25), ("carcava", 0.15), ("carcava_sucia", 0.1))
+        acc = 0.0
+        for b, w in pesos:
+            acc += w
+            if u <= acc:
+                return b
+        return P
 
     def get(self, x, y, z):
         return self.o.que(x, y, z)
@@ -233,15 +257,15 @@ class Murallas:
         return any(a <= x <= c and b <= z <= d for (a, b, c, d) in self.huecos)
 
     def piedra(self, y, suelo):
-        """El sillar, con algo de musgo abajo."""
-        if y - suelo <= 3 and self.rng.random() < 0.22 - (y - suelo) * 0.05:
+        """El sillar (de varios tonos al ponerlo: `tono`), con mas musgo abajo."""
+        if y - suelo <= 3 and self.rng.random() < 0.3 - (y - suelo) * 0.06:
             return "sillar_puerto_musgoso"
         return P
 
     # ------------------------------------------------------------------ la muralla
     def lienzo(self, pts):
         m = Lienzo(self, pts)
-        for x, z, s, o, k in m.columnas():
+        for x, z, s, o, k in m.columnas(omax=5.8):
             if self.en_hueco(x, z):
                 continue
             g = self.cima(x, z)
@@ -283,14 +307,36 @@ class Murallas:
                     self.pon(x, y, z, self.piedra(y, g))
                 if recto:
                     self.pon(x, ya - 2, z, P)
-            elif 3.0 < o <= 4.6:
-                # el talud: dos hiladas que salen
-                if recto and o <= 4.0:
-                    self.pon(x, g + 1, z, self.piedra(g + 1, g))
-                    self.pon(x, g + 2, z, f"{P}_escalera", facing=dentro, half="bottom", shape="straight")
-                elif recto:
-                    self.pon(x, g + 1, z, f"{P}_escalera", facing=dentro, half="bottom", shape="straight")
+            elif 3.0 < o <= 5.8:
+                # los contrafuertes (respuesta 28): cada 9, de 2 de ancho, que salen 2 y acaban en talud; y el talud de
+                # abajo (tres escalones que salen: el alto del de dentro, 5)
+                cf = recto and int(math.floor(s)) % 9 < 2 and not self.cerca_torre(x, z, 9.0) and o <= 5.0
+                if cf:
+                    tope = ya - 5 if o <= 4.0 else ya - 8
+                    for y in range(g + 1, tope):
+                        self.pon(x, y, z, self.piedra(y, g))
+                    self.pon(x, tope, z, f"{P}_escalera", facing=dentro, half="bottom", shape="straight")
+                    continue
+                h = 5 if o <= 4.0 else (3 if o <= 5.0 else 1)
+                if not recto:
+                    h = max(1, h - 2)
+                for y in range(g + 1, g + h):
+                    self.pon(x, y, z, self.piedra(y, g))
+                self.pon(x, g + h, z, f"{P}_escalera", facing=dentro, half="bottom", shape="straight")
+                # en la cara de la muralla (la fila de junto): los estandartes y la hiedra que cuelga
+                if o <= 4.0 and recto:
+                    si = int(math.floor(s))
+                    if si % 27 == 13 and not self.cerca_torre(x, z, 10.0):
+                        self.pon(x, ya - 3, z, "estandarte_puerto", facing=fuera)
+                    elif self.rng.random() < 0.05 and si % 27 not in (12, 13, 14):
+                        largo = int(self.rng.integers(3, 10))
+                        for y in range(ya - 2, max(g + h, ya - 2 - largo), -1):
+                            if self.get(x, y, z) in ("#nada", "minecraft:air"):
+                                self.pon(x, y, z, "hiedra", **{dentro: "true"})
         return m
+
+    def cerca_torre(self, x, z, d):
+        return any((x - tx) ** 2 + (z - tz) ** 2 < (d + R) ** 2 for (tx, tz, _, R) in self.torres)
 
     def escalera_subida(self, m, s_arriba, sentido=1):
         """Una escalera de piedra por dentro de la muralla (pegada al murete, de 2 de ancho), que sube a lo largo hacia s_arriba
@@ -363,12 +409,15 @@ class Murallas:
             elif r < R - 0.9:
                 for y in range(S + 1, top + 1):
                     self.pon(x, y, z, "madera_roble" if y == S + 5 else "minecraft:air")
-            # el talud de abajo y la imposta de arriba
+            # el talud de abajo y, arriba, los matacanes: la cornisa que sale (canecillos) y encima la losa
             if R + 0.5 <= r < R + 1.5:
                 g = self.cima(x, z)
+                fuera_t = hacia(x + 0.5 - tw.cx, z + 0.5 - tw.cz)
                 if g < S - 3:
-                    self.pon(x, g + 1, z, f"{P}_escalera", facing=OPUESTO[hacia(x + 0.5 - tw.cx, z + 0.5 - tw.cz)],
-                             half="bottom", shape="straight")
+                    for y in range(g + 1, g + 3):
+                        self.pon(x, y, z, self.piedra(y, g))
+                    self.pon(x, g + 3, z, f"{P}_escalera", facing=OPUESTO[fuera_t], half="bottom", shape="straight")
+                self.pon(x, top - 1, z, f"{P}_cornisa", facing=fuera_t)
                 self.pon(x, top, z, f"{P}_losa", type="top")
         # el paso del adarve por la torre (2 de ancho y 2 de alto): las dos puertas y el suelo de losas de una a otra
         for x, z, r in tw.celdas(R + 0.6):
@@ -395,12 +444,16 @@ class Murallas:
                 continue
             if b == "ventana":
                 for y in (y0, y0 + 1):
-                    self.pon(x, y, z, "ventana_puerto", facing=cara, encendida="false")
+                    self.pon(x, y, z, "ventana_rombos", facing=cara, encendida="false")
             else:
                 self.pon(x, y0, z, "barrotes")
                 self.pon(x, y0 + 1, z, "barrotes")
-        # un farol colgado del techo del piso de abajo
+        # un farol colgado del techo del piso de abajo; y el estandarte de la ciudad por fuera, bajo los matacanes
         self.pon(ix, S + 4, iz, "farol", hanging="true")
+        bx = int(math.floor(tw.cx + n[0] * (R + 0.6)))
+        bz = int(math.floor(tw.cz + n[1] * (R + 0.6)))
+        if self.get(bx, top - 3, bz) in ("#nada", "minecraft:air"):
+            self.pon(bx, top - 3, bz, "estandarte_puerto", facing=cardinal(n[0], n[1]))
         if techo == "cono":
             tw.cono(top)
         else:
@@ -408,16 +461,37 @@ class Murallas:
         self.torres.append((ix, iz, S, R))
         return tw
 
-    def torres_de(self, m, cada=48, saltar=()):
-        """Torres cada `cada` (y en las dos puntas), menos cerca de lo que hay en `saltar` (s)."""
+    def torres_de(self, m, cada=48, saltar=(), plan=False):
+        """Torres cada `cada` (y en las dos puntas), menos cerca de lo que hay en `saltar` (s); mas grandes que antes
+        (respuesta 27: "las torres pequenas"): de radio 6 y 15 de alto, las de las puntas de 7 y 19."""
         n = max(1, int(round(m.largo / cada)))
+        out = []
         for i in range(n + 1):
             s = m.largo * i / n
-            if any(abs(s - q) < 14 for q in saltar):
+            if any(abs(s - q) < 16 for q in saltar):
                 continue
             s = min(max(s, 2.0), m.largo - 2.0)
-            techo = "cono" if self.rng.random() < 0.8 else "almenas"
-            self.torre(m, s, radio=4.6 if 0 < i < n else 5.2, alto=10 if 0 < i < n else 13, techo=techo)
+            techo = "cono" if self.rng.random() < 0.7 else "almenas"
+            out.append((m, s, 6.0 if 0 < i < n else 7.0, 15 if 0 < i < n else 19, techo))
+        if plan:
+            return out
+        for t in out:
+            self.torre(t[0], t[1], radio=t[2], alto=t[3], techo=t[4])
+        return out
+
+    def braseros(self, m, cada=22, saltar=()):
+        """Los braseros del adarve (respuesta 28): de trecho en trecho, por el lado de dentro del paso (junto al murete), no
+        cerca de las torres ni de las puertas."""
+        s = 9.0
+        while s < m.largo - 5:
+            if not any(abs(s - q) < 14 for q in saltar):
+                x, z, fuera, _ = m.punto(s, -1.5)
+                xi, zi = int(math.floor(x)), int(math.floor(z))
+                if not self.cerca_torre(xi, zi, 3.0):
+                    ya = m.y_adarve(s)
+                    if self.get(xi, ya, zi) in ("#nada", "minecraft:air") and self.get(xi, ya - 1, zi).startswith("darkcraft:losas"):
+                        self.pon(xi, ya, zi, "brasero")
+            s += cada
 
     # ------------------------------------------------------------------ las puertas
     def puerta(self, cx, cz, eje, m, s):
@@ -553,8 +627,8 @@ class Murallas:
                 x, z = W(a, b)
                 y = S + 13 if S + 13 < top - 1 else top - 2
                 cara = cara_fuera if b > 0 else cara_dentro
-                self.pon(x, y, z, "ventana_puerto", facing=cara, encendida="false")
-                self.pon(x, y + 1, z, "ventana_puerto", facing=cara, encendida="false")
+                self.pon(x, y, z, "ventana_rombos", facing=cara, encendida="false")
+                self.pon(x, y + 1, z, "ventana_rombos", facing=cara, encendida="false")
         # la escalera de mano de la sala al tejado
         x, z = W(5, -4)
         for y in range(S + 12, top + 1):
@@ -562,9 +636,17 @@ class Murallas:
         self.pon(x, top, z, "madera_roble_trampilla", facing=cardinal(-w[0], -w[1]), half="top", open="false",
                  powered="false")
         # las dos torres gordas, por fuera a los lados
-        for a in (-8, 8):
+        for a in (-12, 12):
             x, z = W(a, 4)
-            self.torre_puerta(x, z, S, top + 6)
+            self.torre_puerta(x, z, S, top + 8, radio=6.0)
+        # los braseros de la puerta, por fuera a los dos lados del paso, sobre su pedestal
+        for a in (-4, 4):
+            x, z = W(a, 8)
+            g = self.cima(x, z)
+            for y in range(g + 1, S + 1):
+                self.pon(x, y, z, P)
+            self.pon(x, S + 1, z, L)
+            self.pon(x, S + 2, z, "brasero")
         # el camino: de dentro a fuera, enlosado
         return S, W
 
@@ -595,7 +677,7 @@ class Murallas:
                 x = int(math.floor(tw.cx + ux * (R - 0.4)))
                 z = int(math.floor(tw.cz + uz * (R - 0.4)))
                 for yy in (y, y + 1):
-                    self.pon(x, yy, z, "ventana_puerto", facing=cara, encendida="false")
+                    self.pon(x, yy, z, "ventana_rombos", facing=cara, encendida="false")
         tw.cono(top)
         self.torres.append((cx, cz, S, R))
 
@@ -732,10 +814,17 @@ class Murallas:
         s_sur = self.s_de(ms, PUERTA_SUR)
         S_o, W_o = self.puerta(PUERTA_OESTE[0], PUERTA_OESTE[1], "x", ms, s_oeste)
         S_s, W_s = self.puerta(PUERTA_SUR[0], PUERTA_SUR[1], "z", ms, s_sur)
+        plan = self.torres_de(mn, saltar=(0.0,), plan=True) + self.torres_de(ms, saltar=(s_oeste, s_sur), plan=True)
+        for (m_, s_, radio, alto, techo) in plan:
+            cx, cz, _, _ = m_.punto(s_, 2.0)
+            self.torres.append((int(math.floor(cx)), int(math.floor(cz)), 0, radio))
         self.lienzo(NORTE)
         self.lienzo(SUR)
-        self.torres_de(mn, saltar=(0.0,))       # (en la punta de arriba esta la torre del castillo)
-        self.torres_de(ms, saltar=(s_oeste, s_sur))
+        self.torres = [t for t in self.torres if t[2] != 0]
+        for (m_, s_, radio, alto, techo) in plan:
+            self.torre(m_, s_, radio=radio, alto=alto, techo=techo)
+        self.braseros(mn)
+        self.braseros(ms, saltar=(s_oeste, s_sur))
         # escaleras para subir al adarve (junto a las puertas, por dentro, y alguna mas)
         for s in (s_oeste - 16, s_oeste + 16, s_sur - 16, s_sur + 16, ms.largo * 0.18, ms.largo * 0.62):
             self.escalera_subida(ms, s, sentido=1 if s < (s_oeste + s_sur) / 2 else 1)
