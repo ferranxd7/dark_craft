@@ -19,7 +19,7 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~41 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria: el terreno, el puerto, la ciudad baja, las gradas, la ciudad alta, la catedral, el castillo, las murallas, los barcos, el astillero y los campos y aldeas de detrás de la ciudad) |
+| 3 | Las obras (estructuras) | 20 % | ~42 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera: el terreno, el puerto, la ciudad baja, las gradas, la ciudad alta, la catedral, el castillo, las murallas, los barcos, el astillero y los campos y las aldeas de toda la región) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
@@ -73,8 +73,11 @@ de empezar** con los cambios nuevos.
   iglesia, el campanario y el cementerio, el mesón), una granja, cuatro molinos de viento sobre la garganta, la aldea del
   molino con su fuente, el puente de la garganta y la aldea del norte con su ermita; campos de trigo, cebada, viñas, olivares,
   huertas y prados con almiares, cercados de piedra seca, setos y vallas (build 111).
-- 🔧 El resto de la región (unos 21 km²): los campos en mosaico por toda ella (cada parcela con su cultivo, su cerca y su
-  cancela, sendas, bosquetes, olivares y viñas, también vistos de lejos) y cuatro aldeas más tierra adentro.
+- ✅ El resto de la región (unos 21 km²): los campos en mosaico por toda ella (cada parcela con su cultivo —trigo con
+  amapolas, cebada, barbecho, arado, prados con almiares, olivares, viñas, lino, flores, huertas, frutales y bosquetes—,
+  su cerca de piedra seca, seto o valla y su cancela), sendas entre los campos, también vistos de lejos, y cuatro aldeas
+  más tierra adentro (la del vado, la del oeste, la del sur y la alta), cada una con su plaza, su iglesia y su
+  cementerio, unas 66 casas y dos granjas (build 113).
 - ✅ Las gradas: unas 330 casas en las once gradas, cada una de cara a la calle de su grada y con la fachada de atrás
   (ventanas, postigos y flores) hacia el mar; las calles empedradas, el pretil, farolas y escaleras de piedra de grada en
   grada (build 101).
@@ -318,3 +321,5 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 02-12-2026 | **build 109** | Parte 10x: la Ciudad Portuaria: el astillero (cinco atarazanas con un barco a medio hacer en cada una, las gradas, las grúas de rueda, el dique con el galeón que se apareja, la cordelería, la velería, el aserradero, la herrería de las anclas y el patio de la madera) y el barrio de los pescadores; en la prueba completa, los sitios de uno en tres. |
 | 02-12-2026 | build 110 (prueba) | Los campos y las aldeas de detrás de la ciudad (los sitios de los campos). |
 | 02-12-2026 | **build 111** | Parte 10y: la Ciudad Portuaria: los campos y las aldeas de lo alto, detrás de la ciudad (el arrabal de la puerta del oeste con su iglesia, el campanario y el cementerio, una granja, cuatro molinos de viento sobre la garganta, la aldea del molino, el puente de la garganta y la aldea del norte con su ermita; campos de trigo, cebada, viñas, olivares, huertas y prados, cercados de piedra seca, setos y vallas). **La última publicada.** |
+| 02-12-2026 | build 112 (prueba) | Los campos de toda la región y las cuatro aldeas (los sitios de los campos). |
+| 02-12-2026 | **build 113** | Parte 10z: la Ciudad Portuaria: los campos de toda la región (un mosaico de parcelas, cada una con su cultivo, su cerca y su cancela, sendas y bosquetes) y cuatro aldeas más tierra adentro (la del vado, la del oeste, la del sur y la alta); la Ciudad Portuaria, acabada. La prueba del servidor, con 10 GB. |
