@@ -102,8 +102,24 @@ de empezar** con los cambios nuevos.
 - ✅ Banderas y gallardetes con el árbol áureo en azul que ondean (estandartes en las casas y gallardetes en los hastiales y
   en el faro) (build 99).
 
+**La Ciudad Portuaria, rehecha** (lo que pidió el 2-12-2026 por la tarde; el formulario de 40 preguntas está en `PLAN.md`)
+- 🔧 Los barcos nuevos, hechos en Blender con el estilo del mod: sin vallas ni ventanas sueltas, cada cosa con su pieza;
+  se mecen amarrados y alguno navega por la bahía; se sube a la cubierta.
+- ⬜ Las vallas de troncos torcidos (con cuerdas, clavos y tablas rotas), las puertas nuevas (de madera gruesa con
+  herrajes, dobles, con arco de piedra; las de las iglesias, de madera oscura tallada), las ventanas y los muebles 3D.
+- ⬜ Las casas: la mitad, más grandes (2-3 plantas con varias habitaciones), góticas y sombrías, la ciudad abandonada y en
+  ruinas; calles anchas con curvas, plazas, patios, jardines, pasadizos y arcos, más verde y más cosas en las calles;
+  por dentro abandonadas pero espaciosas, con escaleras de peldaños y sótanos.
+- ⬜ Las murallas de la ciudad, más bonitas (contrafuertes, talud, piedra de varios tonos, hiedra, estandartes y braseros,
+  torres y puertas más grandes).
+- ⬜ La muralla de toda la región (unos 12 km, de 25 a 35 de alto, torres redondas y cuadradas cada 200 y más grandes en
+  las esquinas, pocas puertas enormes, vieja y con algún tramo roto) y los caminos de tierra y grava hasta la ciudad.
+- ⬜ Los animales (gaviotas, jabalíes y águilas), hechos en Blender, de verdad y que se pueden cazar, con sus sonidos;
+  solo en esta región.
+
 **Lo siguiente de la fase 3**
-- ⬜ Los Prados de Velmora (sus obras): el formulario corto está mandado.
+- ⬜ Los Prados de Velmora (sus obras): el formulario corto está mandado (después de lo de la
+  Ciudad Portuaria).
 
 ---
 

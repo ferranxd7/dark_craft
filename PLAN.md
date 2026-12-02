@@ -386,3 +386,53 @@ Las respuestas (1-12-2026, 16:10):
   blancos**. 44. **Gaviotas**. 45. De noche, **faroles y ventanas encendidas**. 46. Al fondo, **colinas**. 47. El Rio de Hiel
   **cruza la ciudad**, con puentes. 48. El arbol aureo pequeno de la region, **en una plaza**.
 - 49. **Lo rapido primero**: la luz del Paramo, luego la Cienaga y luego la ciudad. 50. **Publicado por partes** (sin vistas antes).
+
+## Lo que pidio el 2-12-2026 por la tarde: rehacer la Ciudad Portuaria (formulario interactivo de 40 preguntas)
+
+El usuario, tal cual lo dijo (resumido): **los barcos del puerto no le gustan** ("estan como bugeados"); **las casas no le
+gustan nada**: las puertas a veces "muy cutres", con una ventana al lado que "deja como abierto" (lo enseno en una captura: la
+contraventana abierta junto a la puerta parece otra hoja y el hueco de la ventana de al lado deja un agujero); **las vallas**,
+"ultra mega realistas, lo maximo realista"; **las gaviotas en 3D**, con detalles y animaciones complejas, y que sirva tambien
+para **jabalies y aguilas**; **las casas, mejores en diseno y en posicion** ("que lo hagas todo perfecto, que busques en
+internet como se haria"); **las murallas mas guapas**, "que no sean tan cutres", **igual que las puertas de la iglesia**;
+**ahora hay Blender** (con Poly Haven) para hacer modelos 3D y animaciones; **menos casas, algo mas grandes, con mas cosas
+dentro y mejor decoradas**, al estilo de Dark Souls y Elden Ring; y **una muralla muy currada con torres curradas alrededor de
+toda la region**, con **caminos desde sus puertas hasta la ciudad**. Pidio las preguntas "interactivas" (un formulario con
+botones en el chat).
+
+Las respuestas (2-12-2026, 20:18):
+- **Lo general**: 1. **Empezar por los barcos**. 2. Lo de Blender, **con el estilo del mod** (pintado a 128 x 128, como los
+  bloques): "quiero que lo hagas en Blender pero basandose en el Minecraft, no me lo hagas ultra realista, haz algo normal".
+  3. **Maximo detalle** (aunque vaya algo mas lento). 4. **Blender abierto siempre** en su ordenador.
+- **Los barcos**: 5. "Hay **ventanas levitando** y demas cosas, **vallas sin sentido** (no se por que gastas tantas vallas):
+  hazlo mas todo del propio y **mas bloques para cada cosa**, y gasta **Blender para hacer los barcos pero estilo
+  Minecraft**". 6. **Hechos en Blender**. 7. **Meciendose y alguno navegando**. 8. Se sube **solo a la cubierta**. 9. **Como
+  ahora (unos 11)**.
+- **Las casas**: 10. De su segunda captura (una calle de la ciudad alta), **todo**: "quiero que sea estilo mas juego, **con mas
+  verde**, **mas cosas en las calles principales**, las cosas puestas en sitios diferentes, que **no este todo tan simetrico**
+  sino con sentido, cosas diferentes puestas de diferentes formas, materiales y demas cosas, igual que las casas, y hacerlo mas
+  realista". 11. **La mitad de casas**. 12. **De 2-3 plantas con varias habitaciones**. 13. Por fuera, **gotico y sombrio**
+  (Leyndell, Stormveil). 14. La ciudad, **abandonada y en ruinas** (como Dark Souls). 15. Las puertas, **de madera gruesa con
+  herrajes**, **con arco de piedra alrededor** y **dobles en las grandes**. 16. Las ventanas, **pequenas emplomadas**, **grandes
+  con parteluz y arco** y **contraventanas bien puestas**. 17. Los tejados, **lisos, sin escalones**, **con buhardillas y
+  chimeneas** y **torrecillas y chapiteles**. 18. Colocadas con **calles anchas y con curvas**, **plazas y rincones**, **patios
+  y jardines** y **pasadizos y arcos**. 19. Casas **de familia**, **posadas y tabernas**, **herrerias y talleres**, **tiendas y
+  almacenes**, **bibliotecas y estudios** y **mansiones de nobles**. 20. Por dentro, **abandonadas, con polvo y telaranas**.
+  21. Dentro, **chimeneas y velas derretidas**, **libros, pergaminos y mapas**, **comida, vasijas y barriles**, **camas con
+  dosel y tapices** y **armas y armaduras**: "pero que lo hagas bien, **nada por el suelo**, sino **espacioso todo**, y las
+  velas y todo lo normal **apoyado en algun sitio**". 22. **Escaleras de peldanos** y **sotanos y bodegas**. 23. **Muebles 3D
+  nuevos**.
+- **Las vallas y las puertas**: 24. Vallas **de troncos torcidos**. 25. **Con cuerdas, clavos y tablas rotas**. 26. Las puertas
+  de las iglesias y la catedral, **de madera oscura tallada**.
+- **Las murallas**: 27. De las de la ciudad no le gusta **que son muy lisas**, **las torres pequenas**, **las puertas**:
+  **todo**. 28. Ponerles **contrafuertes y talud**, **estandartes y braseros** e **hiedra y piedra de varios tonos**. 29. La
+  muralla nueva, **por todo el borde de tierra de la region** (unos 12 km: toca con las Cumbres, Escarcha, Vael y el Paramo).
+  30. **Enorme, de 25 a 35** de alto. 31. Torres **redondas y cuadradas mezcladas**. 32. **Cada 200, mas grandes en las
+  esquinas**. 33. Puertas **pocas y enormes**. 34. **Vieja, con algun tramo roto**. 35. Los caminos de sus puertas a la ciudad,
+  **de tierra con grava**.
+- **Los animales**: 36. **De verdad y se pueden cazar**. 37. **Solo gaviotas, jabalies y aguilas**. 38. Las gaviotas **se posan y
+  graznan**, los jabalies **huyen y, si los atacas, embisten** y tambien **atacan siempre** (los dos: los machos viejos
+  atacan, los demas huyen), las aguilas **vuelan en circulos y cazan**. 39. **Hechos en Blender** (con esqueleto y
+  animaciones). 40. **Sonidos realistas, ya**. "**Los animales, solo en esa region**, no en otras." Y "**cuando termines,
+  pasame el link del mod**".
+- **Los Prados de Velmora** (su formulario corto) quedan para despues de esto.
