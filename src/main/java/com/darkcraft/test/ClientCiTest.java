@@ -1081,6 +1081,13 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_astillero_veleria", 10790.5, 74.6, -4784.5, 10830, 73, -4782, 6000));
         l.add(new VistaS("puerto_astillero_puerta", 11090, 74, -4580, 11110, 72, -4556, 6000));
         l.add(new VistaS("puerto_astillero_noche", 10960, 85, -4900, 10840, 74, -4860, 18000));
+        // el barrio de los pescadores: desde arriba, la calle, la ermita, el varadero y el embarcadero con sus barcas
+        l.add(new VistaS("puerto_astillero_pescadores", 10690, 105, -4930, 10610, 70, -5000, 6000));
+        l.add(new VistaS("puerto_astillero_pescadores_calle", 10604.5, 68.6, -4943, 10604.5, 68, -5020, 6000));
+        l.add(new VistaS("puerto_astillero_pescadores_ermita", 10612, 72, -5018, 10603, 74, -5037, 6000));
+        l.add(new VistaS("puerto_astillero_pescadores_varadero", 10675, 72, -4995, 10650, 66, -4982, 6000));
+        l.add(new VistaS("puerto_astillero_pescadores_embarcadero", 10700, 70, -4950, 10690, 66, -4965, 6000));
+        l.add(new VistaS("puerto_astillero_pescadores_noche", 10612, 72, -5018, 10603, 70, -4990, 18000));
         return l.toArray(new VistaS[0]);
     }
 

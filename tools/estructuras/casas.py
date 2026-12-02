@@ -398,8 +398,8 @@ class Casa:
                 yp = ya + 4
                 self.pon(ac, vf - 1, yp, "viga_roble", axis="x")
                 self.pon(ac, vf - 2, yp, "viga_roble", axis="x")
-                self.pon(ac, vf - 2, yp - 1, "cadena_hierro")
-                self.pon(ac, vf - 2, yp - 2, "cadena_hierro")
+                self.pon(ac, vf - 2, yp - 1, "cadena_hierro", axis="y")
+                self.pon(ac, vf - 2, yp - 2, "cadena_hierro", axis="y")
 
     def tejado_lateral(self, vf):
         """El caballete a lo largo de la calle (a 1 por 1): faldones a la calle y atras, con alero de 1, y los hastiales en

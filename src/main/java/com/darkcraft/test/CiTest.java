@@ -1078,7 +1078,8 @@ public final class CiTest {
     /**
      * El astillero (parte 10x): la obra en el mundo igual que en su fichero (en 6 chunks), lo que hay en ella (las cinco naves
      * con sus barcos a medio hacer, las gruas, la cordeleria, la veleria, el aserradero, la herreria, los almacenes, el patio
-     * de la madera y la puerta), el ancla del galeon que se apareja en el dique (con su entidad y el diseno sin velas), el agua
+     * de la madera, la puerta y el barrio de los pescadores: las cinco anclas —el galeon del dique y las barcas y botes del
+     * embarcadero—, la campana de la ermita y las redes), el ancla del galeon que se apareja en el dique (con su entidad y el diseno sin velas), el agua
      * del canal del aserradero y que no haya bloques de Minecraft (salvo el agua) en el chunk de la nave del medio y en el de la
      * rueda del aserradero.
      */
@@ -1096,7 +1097,7 @@ public final class CiTest {
         if (cmp[2] < cmp[1] || cmp[0] < 50) mal++;
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
         String[] claves = {"tablones", "serrin", "cuerda_tendida", "lona", "farola", "ventana_puerto", "viga_roble",
-                "pizarra_azul", "barco[", "tronco_roble", "madera_roble_valla", "escudo_pared"};
+                "pizarra_azul", "barco[", "tronco_roble", "madera_roble_valla", "escudo_pared", "campana", "red_colgada"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
@@ -1110,7 +1111,8 @@ public final class CiTest {
         sb.append(" en la obra ").append(cuenta).append(";");
         if (cuenta.getOrDefault("tablones", 0) < 200 || cuenta.getOrDefault("serrin", 0) < 300
                 || cuenta.getOrDefault("cuerda_tendida", 0) < 150 || cuenta.getOrDefault("lona", 0) < 200
-                || cuenta.getOrDefault("farola", 0) < 15 || cuenta.getOrDefault("barco[", 0) != 1) mal++;
+                || cuenta.getOrDefault("farola", 0) < 15 || cuenta.getOrDefault("barco[", 0) != 5
+                || cuenta.getOrDefault("campana", 0) < 1 || cuenta.getOrDefault("red_colgada", 0) < 10) mal++;
         // el galeon que se apareja: el ancla (con el diseno sin velas) con su entidad
         net.minecraft.core.BlockPos ancla = new net.minecraft.core.BlockPos(10903, 66, -4785);
         lvl.getChunk(ancla.getX() >> 4, ancla.getZ() >> 4);

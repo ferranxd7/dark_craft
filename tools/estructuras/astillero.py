@@ -177,12 +177,15 @@ class Astillero:
     def suelo(self):
         """El suelo del astillero: el borde del muelle (losas), el paseo de adoquines junto al agua, las calles de entre las
         naves y el patio de tierra, grava y arena; junto al pie del acantilado se deja la hierba."""
-        z0, z1 = ZA - 70, ZA + NAVES * PASO + 250
+        z0, z1 = ZA - 130, ZA + NAVES * PASO + 250
         for z in range(z0, z1):
             if not (Z0 <= z < Z0 + SZ):
                 continue
             b = self.banda_de(z)
-            xa, xb = self.x_pie(z), (b.xe if b else self.x_costa(z))
+            try:
+                xa, xb = self.x_pie(z), (b.xe if b else self.x_costa(z))
+            except ValueError:
+                continue          # (sin tira en esa fila)
             for x in range(xa, xb + 1):
                 if x >= 10950 and z >= -4640:
                     continue      # lo del puerto (parte 10p)
@@ -1237,7 +1240,7 @@ class Astillero:
                 if (x, z) not in self.ocupado and self.libre(x, S + 1, z):
                     self.pon(x, S + 1, z, "farola")
                     self.ocupado.add((x, z))
-        for z in range(ZA - 60, -4560, 20):
+        for z in range(ZA, -4560, 20):
             for x in range(self.x_pie(z) + 12, self.x_costa(z) - 8, 24):
                 if (x, z) in self.ocupado or not self.es_tira(x, z) or x >= 10950 and z >= -4640:
                     continue
@@ -1251,6 +1254,10 @@ class Astillero:
     def hacer(self):
         self.rellenar_bandas()
         self.suelo()
+        # el barrio de los pescadores, en la punta del noroeste
+        from pescadores import Pescadores
+        self.pescadores = Pescadores(self)
+        self.pescadores.hacer()
         for b in self.bandas:
             self.nave(b)
             self.grada(b)
