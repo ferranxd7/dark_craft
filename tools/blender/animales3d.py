@@ -238,13 +238,14 @@ def aguila():
     a.rot("pata_der", (0, (75, 0, 0)), (24, (75, 0, 0)))
     a.rot("cola", (0, (4, 0, 0)), (12, (-2, 0, 0)), (24, (4, 0, 0)))
     A["vuelo"] = a
-    # el planeo en circulo: las alas en V abierta, los dedos que se mueven, el cuerpo ladeado hacia dentro del giro y la cola
+    # el planeo: las alas en V abierta, los dedos que se mueven, el cuerpo que se mece un poco, la cabeza que mira a un lado y a
+    # otro y la cola que gobierna (lo ladeado en los giros lo pone el juego segun lo que gira: client/fauna/RenderAve)
     a = Anim(3.0)
     lados(a, "ala_izq", "ala_der", [(0, (0, -9, 0)), (30, (0, -5, 0)), (60, (0, -9, 0))])
     lados(a, "punta_izq", "punta_der", [(0, (0, -7, 0)), (20, (0, -2, 0)), (40, (0, -9, 0)), (60, (0, -7, 0))])
-    a.rot("cuerpo", (0, (0, -12, 0)), (30, (0, -16, 0)), (60, (0, -12, 0)))
-    a.rot("cabeza", (0, (6, 0, -14)), (30, (6, 0, -6)), (60, (6, 0, -14)))
-    a.rot("cola", (0, (0, 8, 0)), (30, (0, 12, 0)), (60, (0, 8, 0)))
+    a.rot("cuerpo", (0, (0, -3, 0)), (30, (0, 3, 0)), (60, (0, -3, 0)))
+    a.rot("cabeza", (0, (6, 0, -12)), (15, (6, 0, -12)), (30, (6, 0, 10)), (45, (6, 0, 10)), (60, (6, 0, -12)))
+    a.rot("cola", (0, (0, -6, 0)), (30, (0, 6, 0)), (60, (0, -6, 0)))
     a.rot("pata_izq", (0, (75, 0, 0)), (60, (75, 0, 0)))
     a.rot("pata_der", (0, (75, 0, 0)), (60, (75, 0, 0)))
     A["planeo"] = a
