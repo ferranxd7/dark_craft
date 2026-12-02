@@ -1042,7 +1042,11 @@ public final class CiTest {
         net.minecraft.core.BlockPos ancla = new net.minecraft.core.BlockPos(11248, 66, -4138);
         lvl.getChunk(ancla.getX() >> 4, ancla.getZ() >> 4);
         net.minecraft.world.level.block.state.BlockState st = lvl.getBlockState(ancla);
-        boolean entidad = lvl.getChunkAt(ancla).getBlockEntities().get(ancla) instanceof com.darkcraft.bloques.BarcoEntidad;
+        // la entidad del ancla: la que pone el generador queda a veces guardada (si el chunk a medio hacer se guardo) y el
+        // juego la saca cuando el chunk pasa a tener ticks (antes de mandarlo al cliente); CHECK la saca igual (IMMEDIATE la
+        // crearia aunque no estuviera)
+        boolean entidad = lvl.getChunkAt(ancla).getBlockEntity(ancla,
+                net.minecraft.world.level.chunk.LevelChunk.EntityCreationType.CHECK) instanceof com.darkcraft.bloques.BarcoEntidad;
         String debajo = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(ancla.below()).getBlock()).toString();
         boolean seca = !lvl.getFluidState(ancla.below(4)).is(net.minecraft.tags.FluidTags.WATER);
         sb.append(" el ancla del galeon: ").append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()))
