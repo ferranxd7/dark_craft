@@ -22,13 +22,18 @@ public final class ObrasDatos {
     public static final String[] NOMBRES = {"prision_carcava", "puente_carcava", "puerto_muelles", "puerto_ciudad", "puerto_gradas",
             "puerto_alta", "puerto_catedral",
             "puerto_castillo", "puerto_murallas", "puerto_barcos",
-            "puerto_astillero"};
+            "puerto_astillero", "puerto_campos_oeste", "puerto_campos_molinos", "puerto_campos_norte"};
 
     /** Una obra: su caja, su paleta y sus columnas. */
     public static final class Obra {
         public final String nombre;
         public final int x0, y0, z0, sx, sy, sz;
         public final String[] paleta;
+        /**
+         * Lo lejos de lo que pone donde la vegetacion del mundo no pone nada: 24, salvo en los campos (parte 10y), que ponen
+         * sus propias plantas y arboles hasta el borde de su caja (con 24 quedaba alrededor una franja pelada).
+         */
+        public final int margen;
         private final ByteBuffer datos;
         private final int[] columna;   // donde empieza cada columna en los datos
 
@@ -41,6 +46,7 @@ public final class ObrasDatos {
             this.sy = sy;
             this.sz = sz;
             this.paleta = paleta;
+            this.margen = nombre.startsWith("puerto_campos") ? 4 : 24;
             this.datos = datos;
             this.columna = columna;
             // los chunks donde la obra pone algo (para no quitar la vegetacion de toda su caja)
@@ -161,9 +167,10 @@ public final class ObrasDatos {
      */
     public static boolean ocupa(int x, int z, int margen) {
         for (Obra o : todas()) {
-            if (x < o.x0 - margen || x >= o.x0 + o.sx + margen || z < o.z0 - margen || z >= o.z0 + o.sz + margen) continue;
-            for (int cx = (x - margen) >> 4; cx <= (x + margen) >> 4; cx++)
-                for (int cz = (z - margen) >> 4; cz <= (z + margen) >> 4; cz++)
+            int m = Math.min(margen, o.margen);
+            if (x < o.x0 - m || x >= o.x0 + o.sx + m || z < o.z0 - m || z >= o.z0 + o.sz + m) continue;
+            for (int cx = (x - m) >> 4; cx <= (x + m) >> 4; cx++)
+                for (int cz = (z - m) >> 4; cz <= (z + m) >> 4; cz++)
                     if (o.ponEn(cx, cz)) return true;
         }
         return false;

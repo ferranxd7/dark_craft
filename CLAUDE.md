@@ -1260,6 +1260,28 @@ misma version con todo" (con lo de la build 53).
   `_veleria`, `_puerta`, `_noche` y `_pescadores` (y `_calle`, `_ermita`, `_varadero`, `_embarcadero`, `_noche`)
   (`-f plan=sitios:astillero`).
   Verlo sin el juego: `astillero.py --vistas carpeta [--solo 1,2]` (sin los barcos que dibuja el cliente).
+- **La Ciudad Portuaria: los campos y las aldeas (parte 10y, 2-12-2026; respuesta 23 del formulario de 50: "el resto de la
+  region: campos y aldeas")**: `tools/estructuras/campos.py`, tres obras en lo alto detras de la ciudad (despues de todas; el
+  terreno, de `campos_terreno.npz`: de `ProbarTerreno puerto ... 9700 10700 -5600 -2700`): `puerto_campos_oeste` (el arrabal de
+  la puerta del oeste: el camino real con farolas desde donde acaba el de la muralla, la calle de casas —`casas.Casa` de cara
+  al este o al oeste, con sus huertos detras—, la plaza allanada con el pozo, el crucero, bancos y farolas, el meson, la
+  iglesia —la nave con contrafuertes y ventanas con su arco, la portada de parteluz con el guardapolvo, el escudo y el oculo;
+  dentro el presbiterio con el altar, las velas, el tapiz y el atril, los bancos, la alfombra, las pilas y las aranas—, el
+  campanario con el chapitel y la campana y el cementerio con lapidas y cipreses; y la granja: la casa, el pajar, el corral
+  con el abrevadero, almiares, la lena y el pozo), `puerto_campos_molinos` (cuatro molinos de viento sobre la garganta del
+  rio —`Torre` de cal sobre su zocalo, la caperuza de pizarra, la puerta, las aspas de varas girando y el palo de gobierno;
+  dentro la piedra del molino— y la aldea del molino con la plazuela de la fuente, la panaderia, la herreria y el meson) y
+  `puerto_campos_norte` (el puente de la garganta en x 10150, un arco rebajado de borde a borde con la rosca, la cornisa, el
+  pretil, la cruz y farolas, y la aldea del norte con la ermita de espadana). Los campos (`Area.campo`): cercados por un muro
+  de piedra seca, un seto o una valla que siguen tambien los caminos y lo de alrededor (los de al lado comparten la cerca) con
+  la cancela hacia la aldea; de trigo con amapolas, cebada, barbecho, arados, huertas, vinas en espaldera, olivares (de
+  fresno), frutales y prados con almiares; robles sueltos, y las plantas del prado en lo demas. `Area.Y` es la cima de cada
+  columna (las plazas la allanan y lo de despues la ve allanada). **La vegetacion del mundo, cerca de los campos**: su margen
+  es 4 y no 24 (`ObrasDatos.Obra.margen`): ponen sus propias plantas y arboles hasta el borde de su caja y con 24 quedaba
+  alrededor una franja pelada. Pruebas: servidor, `Puerto 10y: ...` (las tres obras en el mundo en 3 chunks cada una, lo que
+  hay en ellas, la piedra de un molino, la campana, el tablero y el hueco del puente, sin bloques de Minecraft en el chunk de
+  la plaza y en el de un molino); cliente, `cliente_sitio<NN>_puerto_campos_*` (`-f plan=sitios:campos`). Verlo sin el juego:
+  `campos.py --vistas carpeta [--solo 1,2]`.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

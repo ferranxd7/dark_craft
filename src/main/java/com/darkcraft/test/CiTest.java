@@ -130,6 +130,13 @@ public final class CiTest {
             }
             soltar(lvl, "puerto 10x");
             try {
+                puerto10y(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10y: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10y", t);
+            }
+            soltar(lvl, "puerto 10y");
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -1136,6 +1143,75 @@ public final class CiTest {
             for (int lx = 0; lx < 16; lx++)
                 for (int lz = 0; lz < 16; lz++)
                     for (int yy = 50; yy < 110; yy++) {
+                        net.minecraft.world.level.block.state.BlockState s2 = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
+                        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s2.getBlock()).getNamespace();
+                        if (ns.equals("minecraft") && !s2.isAir() && !s2.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                    }
+        }
+        if (mc > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        log.println(sb);
+    }
+
+    /**
+     * Los campos y las aldeas (parte 10y): las tres obras en el mundo igual que en su fichero (en 3 chunks cada una), lo que hay
+     * en ellas (los cuatro molinos, las dos campanas, la fuente, los campos de trigo y cebada, los muros de piedra seca y las
+     * cancelas, las vinas, los olivos, las casas con sus ventanas y chimeneas, las lapidas), la piedra del molino y la campana
+     * del campanario en el mundo, el puente de la garganta (grava en el tablero y aire debajo del arco) y que no haya bloques de
+     * Minecraft (salvo el agua) en el chunk de la plaza del arrabal y en el de un molino.
+     */
+    private static void puerto10y(ServerLevel lvl, PrintWriter log) {
+        StringBuilder sb = new StringBuilder("Puerto 10y:");
+        int mal = 0;
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        String[] claves = {"rueda_molino", "campana", "fuente", "espigas", "hierba_alta_dorada", "piedra_rio_muro",
+                "madera_roble_cancela", "cuerda_tendida", "tronco_ceniza", "ventana_puerto", "remate_chimenea", "lapida", "farola",
+                "fardo_paja", "hojas_pantano", "altar_piedra"};
+        int[] t = new int[2 * 4096];
+        int obras = 0;
+        for (com.darkcraft.mapa.ObrasDatos.Obra o : com.darkcraft.mapa.ObrasDatos.todas()) {
+            if (!o.nombre.startsWith("puerto_campos")) continue;
+            obras++;
+            sb.append(" ").append(o.nombre.substring(14)).append(":");
+            int[] cmp = obraEnMundo(lvl, o, 3, 23 + obras, sb);
+            if (cmp[2] < cmp[1] || cmp[0] < 50) mal++;
+            for (int x = o.x0; x < o.x0 + o.sx; x++)
+                for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                    int n = o.tramos(x, z, t);
+                    for (int k = 0; k < n; k++) {
+                        String e = o.paleta[t[2 * k + 1]];
+                        for (String c : claves)
+                            if (e.startsWith("darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
+                    }
+                }
+            soltar(lvl, "puerto 10y " + o.nombre);
+        }
+        if (obras != 3) mal++;
+        sb.append(" en las obras ").append(cuenta).append(";");
+        if (cuenta.getOrDefault("rueda_molino", 0) != 4 || cuenta.getOrDefault("campana", 0) != 2
+                || cuenta.getOrDefault("fuente", 0) != 1 || cuenta.getOrDefault("espigas", 0) < 50000
+                || cuenta.getOrDefault("hierba_alta_dorada", 0) < 10000 || cuenta.getOrDefault("piedra_rio_muro", 0) < 5000
+                || cuenta.getOrDefault("madera_roble_cancela", 0) < 50 || cuenta.getOrDefault("tronco_ceniza", 0) < 500
+                || cuenta.getOrDefault("ventana_puerto", 0) < 1000 || cuenta.getOrDefault("remate_chimenea", 0) < 50
+                || cuenta.getOrDefault("lapida", 0) < 10 || cuenta.getOrDefault("farola", 0) < 12) mal++;
+        // la piedra de un molino, la campana del campanario del arrabal y el puente de la garganta, en el mundo
+        String[][] sitios = {{"10513", "257", "-4094", "darkcraft:rueda_molino"}, {"10481", "269", "-3510", "darkcraft:campana"},
+                {"10150", "250", "-4868", "darkcraft:grava"}, {"10150", "240", "-4868", "minecraft:air"}};
+        for (String[] e : sitios) {
+            net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(Integer.parseInt(e[0]), Integer.parseInt(e[1]),
+                    Integer.parseInt(e[2]));
+            lvl.getChunk(p.getX() >> 4, p.getZ() >> 4);
+            String hay = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(p).getBlock()).toString();
+            sb.append(" en ").append(e[0]).append(",").append(e[1]).append(",").append(e[2]).append(": ").append(hay).append(";");
+            if (!hay.equals(e[3])) mal++;
+        }
+        int mc = 0;
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int[] ch : new int[][]{{10510 >> 4, -3500 >> 4}, {10513 >> 4, -4094 >> 4}}) {
+            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++)
+                    for (int yy = 200; yy < 300; yy++) {
                         net.minecraft.world.level.block.state.BlockState s2 = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
                         String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s2.getBlock()).getNamespace();
                         if (ns.equals("minecraft") && !s2.isAir() && !s2.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
