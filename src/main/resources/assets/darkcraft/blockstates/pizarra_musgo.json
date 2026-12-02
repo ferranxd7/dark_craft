@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/pizarra_musgo"
+      },
+      {
+        "model": "darkcraft:block/pizarra_musgo_2"
+      },
+      {
+        "model": "darkcraft:block/pizarra_musgo_3"
+      }
+    ]
+  }
+}

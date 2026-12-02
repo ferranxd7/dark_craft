@@ -1,0 +1,148 @@
+{
+  "variants": {
+    "facing=east,forma=recta,nivel=0": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_0_east"
+    },
+    "facing=east,forma=recta,nivel=1": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_1_east"
+    },
+    "facing=east,forma=recta,nivel=2": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_2_east"
+    },
+    "facing=east,forma=recta,nivel=3": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_3_east"
+    },
+    "facing=east,forma=interior,nivel=0": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_0_east"
+    },
+    "facing=east,forma=interior,nivel=1": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_1_east"
+    },
+    "facing=east,forma=interior,nivel=2": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_2_east"
+    },
+    "facing=east,forma=interior,nivel=3": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_3_east"
+    },
+    "facing=east,forma=exterior,nivel=0": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_0_east"
+    },
+    "facing=east,forma=exterior,nivel=1": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_1_east"
+    },
+    "facing=east,forma=exterior,nivel=2": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_2_east"
+    },
+    "facing=east,forma=exterior,nivel=3": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_3_east"
+    },
+    "facing=south,forma=recta,nivel=0": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_0_south"
+    },
+    "facing=south,forma=recta,nivel=1": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_1_south"
+    },
+    "facing=south,forma=recta,nivel=2": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_2_south"
+    },
+    "facing=south,forma=recta,nivel=3": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_3_south"
+    },
+    "facing=south,forma=interior,nivel=0": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_0_south"
+    },
+    "facing=south,forma=interior,nivel=1": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_1_south"
+    },
+    "facing=south,forma=interior,nivel=2": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_2_south"
+    },
+    "facing=south,forma=interior,nivel=3": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_3_south"
+    },
+    "facing=south,forma=exterior,nivel=0": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_0_south"
+    },
+    "facing=south,forma=exterior,nivel=1": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_1_south"
+    },
+    "facing=south,forma=exterior,nivel=2": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_2_south"
+    },
+    "facing=south,forma=exterior,nivel=3": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_3_south"
+    },
+    "facing=west,forma=recta,nivel=0": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_0_west"
+    },
+    "facing=west,forma=recta,nivel=1": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_1_west"
+    },
+    "facing=west,forma=recta,nivel=2": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_2_west"
+    },
+    "facing=west,forma=recta,nivel=3": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_3_west"
+    },
+    "facing=west,forma=interior,nivel=0": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_0_west"
+    },
+    "facing=west,forma=interior,nivel=1": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_1_west"
+    },
+    "facing=west,forma=interior,nivel=2": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_2_west"
+    },
+    "facing=west,forma=interior,nivel=3": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_3_west"
+    },
+    "facing=west,forma=exterior,nivel=0": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_0_west"
+    },
+    "facing=west,forma=exterior,nivel=1": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_1_west"
+    },
+    "facing=west,forma=exterior,nivel=2": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_2_west"
+    },
+    "facing=west,forma=exterior,nivel=3": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_3_west"
+    },
+    "facing=north,forma=recta,nivel=0": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_0_north"
+    },
+    "facing=north,forma=recta,nivel=1": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_1_north"
+    },
+    "facing=north,forma=recta,nivel=2": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_2_north"
+    },
+    "facing=north,forma=recta,nivel=3": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/recta_3_north"
+    },
+    "facing=north,forma=interior,nivel=0": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_0_north"
+    },
+    "facing=north,forma=interior,nivel=1": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_1_north"
+    },
+    "facing=north,forma=interior,nivel=2": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_2_north"
+    },
+    "facing=north,forma=interior,nivel=3": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/interior_3_north"
+    },
+    "facing=north,forma=exterior,nivel=0": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_0_north"
+    },
+    "facing=north,forma=exterior,nivel=1": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_1_north"
+    },
+    "facing=north,forma=exterior,nivel=2": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_2_north"
+    },
+    "facing=north,forma=exterior,nivel=3": {
+      "model": "darkcraft:block/pizarra_negra_chapitel/exterior_3_north"
+    }
+  }
+}

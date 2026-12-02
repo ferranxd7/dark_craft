@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "darkcraft:block/telarana_rincon"
+    },
+    "facing=east": {
+      "model": "darkcraft:block/telarana_rincon",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "darkcraft:block/telarana_rincon",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "darkcraft:block/telarana_rincon",
+      "y": 270
+    }
+  }
+}

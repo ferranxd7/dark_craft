@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/pizarra_negra_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/pizarra_negra_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/pizarra_negra"
+      },
+      {
+        "model": "darkcraft:block/pizarra_negra_2"
+      },
+      {
+        "model": "darkcraft:block/pizarra_negra_3"
+      }
+    ]
+  }
+}

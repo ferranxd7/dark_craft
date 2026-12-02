@@ -174,6 +174,14 @@ public final class ClientCiTest {
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
+        if (PLAN.equals("bloques") || PLAN.startsWith("bloques:")) {
+            // ("bloques:<id>": el muestrario entero, pero las capturas solo de los bloques desde ese; mas deprisa)
+            String desde = PLAN.startsWith("bloques:") ? PLAN.substring(8) : "";
+            log("Plan: los bloques" + (desde.isEmpty() ? "" : ", las capturas desde " + desde));
+            int fin = bloquesDesde(20, desde);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
         if (PLAN.equals("sitios") || PLAN.startsWith("sitios:")) {
             // ("sitios:<trozo>": solo los sitios cuyo nombre lleva ese trozo, p. ej. "sitios:aureo"; mas deprisa)
             FILTRO_SITIOS = PLAN.startsWith("sitios:") ? PLAN.substring(7) : "";
@@ -1270,6 +1278,17 @@ public final class ClientCiTest {
                         log("  sitios: el reloj de los barcos en " + (int) com.darkcraft.bloques.Barcos.pruebaSegundos + " s (ruta "
                                 + r + ")");
                     });
+                    atTicks(t + 700, "Sitios: los barcos que navegan", m -> {
+                        int cuantos = 0;
+                        if (m.level != null)
+                            for (net.minecraft.world.entity.Entity e : m.level.entitiesForRendering())
+                                if (e instanceof com.darkcraft.bloques.BarcoNavegante bn) {
+                                    cuantos++;
+                                    log("  sitios: barco que navega: " + com.darkcraft.bloques.Barcos.DISENOS[bn.diseno] + " (ruta "
+                                            + bn.ruta + ", ancla " + bn.ancla.toShortString() + ")");
+                                }
+                        log("  sitios: barcos que navegan en el cliente: " + cuantos);
+                    });
                     atTicks(t + 805, "Sitios: el reloj de los barcos otra vez", m -> com.darkcraft.bloques.Barcos.pruebaSegundos = -1);
                 }
                 // (parte 10q) las ventanas de alrededor, como tocan a esa hora (con los ticks al azar tardan un par de minutos)
@@ -1724,6 +1743,96 @@ public final class ClientCiTest {
         return t + 10;
     }
 
+    /**
+     * El plan "bloques:<id>" (parte 11b): monta el muestrario entero (como el de la parte 8b) y saca las capturas solo de los
+     * materiales desde {@code desde} (los nuevos de una parte): de cuatro en cuatro, cada uno de cerca y, de noche, los que dan
+     * luz (con las ventanas encendidas).
+     */
+    private static int bloquesDesde(int t0, String desde) {
+        base = 0;
+        int t = t0;
+        atTicks(t, "Bloques: el muestrario", m -> {
+            m.setScreen(null);
+            enPrimeraPersona(m);
+            m.options.hideGui = true;
+            esperaServidor = true;
+            server(m, sp -> {
+              try {
+                sp.setGameMode(GameType.CREATIVE);
+                ServerLevel lvl = sp.serverLevel();
+                mx = -1500;
+                my = 250;
+                mz = 11800;
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(1000000, 0, false, false);
+                lvl.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_WEATHER_CYCLE).set(false, lvl.getServer());
+                sp.setInvisible(true);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                int n = muestrario(lvl, mx, my, mz);
+                log("  bloques: " + com.darkcraft.bloques.Bloques.cuantos() + " bloques de "
+                        + com.darkcraft.bloques.CatalogoBloques.MATERIALES.length + " materiales; puestos " + n);
+                sp.teleportTo(lvl, mx + 12.5, my + 1.4, mz - 12.5, 0f, 9f);
+              } finally {
+                esperaServidor = false;
+              }
+            });
+        });
+        t += 50;
+        atTicks(t, "Bloques: los modelos y las texturas en el cliente", m -> log("  bloques (cliente): " + modelosBloques(m)));
+        t += 160;
+        com.darkcraft.bloques.CatalogoBloques.Material[] mats = com.darkcraft.bloques.CatalogoBloques.MATERIALES;
+        int k0 = 0;
+        for (int k = 0; k < mats.length; k++)
+            if (mats[k].id().equals(desde)) k0 = k;
+        final int primero = k0;
+        log("  bloques: capturas de " + (mats.length - primero) + " materiales (desde " + mats[primero].id() + ")");
+        int n = 1;
+        for (int g = primero; g < mats.length; g += 4) {
+            final int gg = g, nn = n++;
+            atTicks(t, "Bloques: grupo desde " + mats[g].id(), m -> server(m, sp -> sp.teleportTo(sp.serverLevel(),
+                    mx + gg * 7 + 12.5, my + 3.4, mz - 14.5, 0f, 14f)));
+            atTicks(t + 30, "captura: grupo", m -> shot(m, String.format(java.util.Locale.ROOT, "cliente_bn%02d_grupo_%s", nn,
+                    mats[gg].id())));
+            t += 34;
+        }
+        for (int k = primero; k < mats.length; k++) {
+            final int kk = k, nn = n++;
+            String f = mats[k].formas();
+            boolean alto = f.indexOf('<') >= 0 || f.indexOf('>') >= 0 || f.equals(")");
+            final double dy = alto ? 3.6 : 1.9, dz = alto ? 6.5 : 3.2;
+            final float pitch = alto ? 18f : 24f;
+            atTicks(t, "Bloques: de cerca, " + mats[k].id(), m -> server(m, sp -> sp.teleportTo(sp.serverLevel(),
+                    mx + kk * 7 + 2.0, my + dy, mz - dz, 0f, pitch)));
+            atTicks(t + 24, "captura: de cerca", m -> shot(m, String.format(java.util.Locale.ROOT, "cliente_bn%02d_%s", nn,
+                    mats[kk].id())));
+            t += 28;
+        }
+        // de noche: los que dan luz (las ventanas, encendidas)
+        atTicks(t, "Bloques: de noche", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(18000);
+            int xm = mx + (primero + mats.length) * 7 / 2;
+            int[] ve = com.darkcraft.bloques.Ventana.actualizarAlrededor(sp.serverLevel(), new BlockPos(xm, my + 1, mz + 1),
+                    (mats.length - primero) * 7 / 32 + 2);
+            log("  bloques de noche: " + ve[0] + " ventanas, " + ve[1] + " encendidas");
+        }));
+        t += 4;
+        for (int k = primero; k < mats.length; k++) {
+            if (mats[k].luz() <= 0 && !mats[k].opciones().contains("v")) continue;
+            final int kk = k, nn = n++;
+            atTicks(t, "Bloques: de noche, " + mats[k].id(), m -> server(m, sp -> sp.teleportTo(sp.serverLevel(),
+                    mx + kk * 7 + 2.0, my + 1.9, mz - 3.2, 0f, 20f)));
+            atTicks(t + 36, "captura: de noche", m -> shot(m, String.format(java.util.Locale.ROOT, "cliente_bn%02d_noche_%s", nn,
+                    mats[kk].id())));
+            t += 40;
+        }
+        atTicks(t, "Bloques: de dia otra vez", m -> {
+            m.options.hideGui = false;
+            server(m, sp -> sp.serverLevel().setDayTime(6000));
+        });
+        return t + 10;
+    }
+
     private static int muestrario(ServerLevel lvl, int x0, int y0, int z0) {
         int n = 0;
         net.minecraft.world.level.block.state.BlockState suelo = com.darkcraft.bloques.Bloques.de("enlosado").defaultBlockState();
@@ -1854,6 +1963,39 @@ public final class ClientCiTest {
                     lvl.setBlock(new BlockPos(x + 1, y0, z0 - 1), st.setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,
                             net.minecraft.core.Direction.EAST), 2);
                     n += 3;
+                }
+                continue;
+            }
+            if (f.equals("(")) {
+                // las vallas de troncos (parte 11b): una fila de cuatro con un codo y un poste suelto (se unen como las del juego)
+                BlockPos[] ps = {new BlockPos(x, y0, z0 + 1), new BlockPos(x + 1, y0, z0 + 1), new BlockPos(x + 2, y0, z0 + 1),
+                        new BlockPos(x + 3, y0, z0 + 1), new BlockPos(x + 3, y0, z0 + 2), new BlockPos(x + 1, y0, z0 - 2)};
+                for (BlockPos p : ps) {
+                    lvl.setBlock(p, b.defaultBlockState(), 2);
+                    unir.add(p);
+                }
+                n += ps.length;
+                continue;
+            }
+            if (f.equals(")")) {
+                // las puertas herradas (parte 11b): una cerrada en un muro y, al lado, una puerta doble (las dos hojas)
+                for (int dx = 0; dx < 5; dx++)
+                    for (int dy = 0; dy < 3; dy++) lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 2), bq("sillar_gris"), 2);
+                Object[][] hojas = {{0, net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT},
+                        {2, net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT},
+                        {3, net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT}};
+                for (Object[] h : hojas) {
+                    int dx = (Integer) h[0];
+                    net.minecraft.world.level.block.state.BlockState abajo = b.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH)
+                            .setValue(net.minecraft.world.level.block.DoorBlock.HINGE,
+                                    (net.minecraft.world.level.block.state.properties.DoorHingeSide) h[1])
+                            .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
+                    lvl.setBlock(new BlockPos(x + dx, y0, z0 + 2), abajo, 2);
+                    lvl.setBlock(new BlockPos(x + dx, y0 + 1, z0 + 2), abajo.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                            net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+                    n += 2;
                 }
                 continue;
             }
@@ -2117,6 +2259,41 @@ public final class ClientCiTest {
                 lvl.setBlock(new BlockPos(x + 3, y0 + 1, z0 - 2), sr.setValue(net.minecraft.world.level.block.StairBlock.HALF,
                         net.minecraft.world.level.block.state.properties.Half.TOP), 2);
                 n += 4;
+            }
+            // los tejados lisos (parte 11b): un tejado de dos aguas sobre el muro (cuatro columnas, tres filas; en la del muro,
+            // con el muro debajo) y, al lado, un chapitel de 2 x 2
+            net.minecraft.world.level.block.Block tj = com.darkcraft.bloques.Bloques.de(id + "_tejado");
+            if (tj != null) {
+                for (int col = 0; col < 4; col++) {
+                    net.minecraft.core.Direction sube = col < 2 ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.WEST;
+                    int pie = y0 + 4 + 2 * (col < 2 ? col : 3 - col);
+                    for (int dz = 1; dz <= 3; dz++)
+                        for (int k = 0; k < 3; k++) {
+                            boolean muro = dz == 2;
+                            lvl.setBlock(new BlockPos(x + col, pie + k - 1, z0 + dz), tj.defaultBlockState()
+                                    .setValue(com.darkcraft.bloques.Tejado.FACING, sube)
+                                    .setValue(com.darkcraft.bloques.Tejado.NIVEL, k)
+                                    .setValue(com.darkcraft.bloques.Tejado.RELLENO, muro ? com.darkcraft.bloques.Tejado.Relleno.CARCAVA
+                                            : com.darkcraft.bloques.Tejado.Relleno.NO), 2);
+                            n++;
+                        }
+                    // (el hastial: el muro de carcava hasta la placa, en la fila del muro)
+                    for (int y = y0 + 4; y < pie - 1; y++) lvl.setBlock(new BlockPos(x + col, y, z0 + 2), bq("carcava"), 2);
+                }
+            }
+            net.minecraft.world.level.block.Block ch = com.darkcraft.bloques.Bloques.de(id + "_chapitel");
+            if (ch != null) {
+                net.minecraft.core.Direction[] hacia = {net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.SOUTH,
+                        net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH};
+                int[][] sitio = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+                for (int q = 0; q < 4; q++)
+                    for (int k = 0; k < 4; k++) {
+                        lvl.setBlock(new BlockPos(x + 4 + sitio[q][0], y0 + k, z0 - 3 + sitio[q][1]), ch.defaultBlockState()
+                                .setValue(com.darkcraft.bloques.Tejado.FACING, hacia[q])
+                                .setValue(com.darkcraft.bloques.Tejado.FORMA, com.darkcraft.bloques.Tejado.Forma.EXTERIOR)
+                                .setValue(com.darkcraft.bloques.Tejado.Chapitel.NIVEL4, k), 2);
+                        n++;
+                    }
             }
             if (l != null) {
                 lvl.setBlock(new BlockPos(x + 2, y0, z0), l.defaultBlockState(), 2);

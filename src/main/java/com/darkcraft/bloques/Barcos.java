@@ -74,6 +74,15 @@ public final class Barcos {
             new Ruta(11520, -3450, 50, 120, 0.0, 1.5, 1, 4.1, 4.0F),
     };
 
+    /**
+     * Las anclas de los barcos que navegan (las pone {@code tools/estructuras/barcos.py}, {@code NAVEGAN}): el cliente mira
+     * cada segundo si estan cargadas y pone por cada una un {@link BarcoNavegante} (build 114: dibujados por el ancla, no se
+     * veian cuando el trozo del ancla, enterrada, no estaba a la vista).
+     */
+    public static final net.minecraft.core.BlockPos[] ANCLAS_NAVEGAN = {
+            new net.minecraft.core.BlockPos(11400, 49, -3900), new net.minecraft.core.BlockPos(11400, 49, -3800),
+            new net.minecraft.core.BlockPos(11400, 29, -3450)};
+
     /** La altura del agua del mar (lo de arriba del agua): el pivote de los barcos que navegan va ahi. */
     public static final double AGUA = 62.9;
 
@@ -82,6 +91,13 @@ public final class Barcos {
 
     public static final DeferredRegister<Block> BLOQUES = DeferredRegister.create(ForgeRegistries.BLOCKS, DarkCraftMod.MODID);
     public static final DeferredRegister<BlockEntityType<?>> ENTIDADES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, DarkCraftMod.MODID);
+    public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> SERES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, DarkCraftMod.MODID);
+    /** El barco que navega (parte 11a): solo del cliente, lo que dibuja el barco por su ruta. */
+    public static final RegistryObject<net.minecraft.world.entity.EntityType<BarcoNavegante>> NAVEGANTE = SERES.register(
+            "barco_navegante", () -> net.minecraft.world.entity.EntityType.Builder.<BarcoNavegante>of(BarcoNavegante::new,
+                    net.minecraft.world.entity.MobCategory.MISC).sized(1F, 1F).noSave().noSummon().clientTrackingRange(16)
+                    .build("barco_navegante"));
 
     private static BlockBehaviour.Properties props() {
         // como el fondo del mundo: no se rompe, no suelta nada, no lo empuja nada
@@ -107,5 +123,6 @@ public final class Barcos {
     public static void registrar(IEventBus bus) {
         BLOQUES.register(bus);
         ENTIDADES.register(bus);
+        SERES.register(bus);
     }
 }

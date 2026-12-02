@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "darkcraft:block/pizarra_negra",
+    "top": "darkcraft:block/pizarra_negra",
+    "side": "darkcraft:block/pizarra_negra"
+  }
+}

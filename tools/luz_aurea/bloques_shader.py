@@ -78,7 +78,8 @@ def familias():
         todos = ids(m)
         if f == "@":
             pon(AGUA_ENCHARCADA, i)
-        elif i == "ventana_puerto":
+        elif i in ("ventana_puerto", "ventana_rombos", "ventana_rombos_verde", "ventana_rombos_azul", "ventana_rombos_roja",
+                   "ventana_alta_abajo", "ventana_alta_arriba"):
             # (parte 10q) la ventana de las casas: encendida, el vidrio ambar da luz naranja; apagada, vidrio transparente
             pon(LUZ_NARANJA, i + ":encendida=true")
             pon(TRANSPARENTE, i + ":encendida=false")

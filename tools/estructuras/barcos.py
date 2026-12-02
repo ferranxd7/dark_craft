@@ -154,7 +154,7 @@ AMARRES = ((-4130, -1, "galeon", 19), (-4130, 1, "barca", 9), (-4050, -1, "bote"
 # los que navegan: (diseno, ruta de Barcos.RUTAS, el ancla —enterrada dos bloques en el fondo, al este de los pantalanes: el
 # cliente dibuja el barco si tiene cargado el chunk del ancla, asi que va entre el puerto y la ruta—)
 NAVEGAN = (("carabela", 1, (11400, 49, -3900)), ("galeon", 2, (11400, 49, -3800)), ("barca", 3, (11400, 29, -3450)))
-X0, Y0, Z0, SX, SY, SZ = 11150, 28, -4160, 255, 72, 640
+X0, Y0, Z0, SX, SY, SZ = 11150, 28, -4160, 255, 72, 730
 
 
 def raices():

@@ -1,0 +1,652 @@
+{
+  "variants": {
+    "facing=east,forma=recta,nivel=0,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_no_east"
+    },
+    "facing=east,forma=recta,nivel=0,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_macizo_east"
+    },
+    "facing=east,forma=recta,nivel=0,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_carcava_east"
+    },
+    "facing=east,forma=recta,nivel=0,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_sillar_east"
+    },
+    "facing=east,forma=recta,nivel=0,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_cal_east"
+    },
+    "facing=east,forma=recta,nivel=0,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_madera_east"
+    },
+    "facing=east,forma=recta,nivel=1,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_no_east"
+    },
+    "facing=east,forma=recta,nivel=1,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_macizo_east"
+    },
+    "facing=east,forma=recta,nivel=1,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_carcava_east"
+    },
+    "facing=east,forma=recta,nivel=1,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_sillar_east"
+    },
+    "facing=east,forma=recta,nivel=1,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_cal_east"
+    },
+    "facing=east,forma=recta,nivel=1,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_madera_east"
+    },
+    "facing=east,forma=recta,nivel=2,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_no_east"
+    },
+    "facing=east,forma=recta,nivel=2,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_macizo_east"
+    },
+    "facing=east,forma=recta,nivel=2,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_carcava_east"
+    },
+    "facing=east,forma=recta,nivel=2,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_sillar_east"
+    },
+    "facing=east,forma=recta,nivel=2,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_cal_east"
+    },
+    "facing=east,forma=recta,nivel=2,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_madera_east"
+    },
+    "facing=east,forma=interior,nivel=0,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_no_east"
+    },
+    "facing=east,forma=interior,nivel=0,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_macizo_east"
+    },
+    "facing=east,forma=interior,nivel=0,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_carcava_east"
+    },
+    "facing=east,forma=interior,nivel=0,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_sillar_east"
+    },
+    "facing=east,forma=interior,nivel=0,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_cal_east"
+    },
+    "facing=east,forma=interior,nivel=0,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_madera_east"
+    },
+    "facing=east,forma=interior,nivel=1,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_no_east"
+    },
+    "facing=east,forma=interior,nivel=1,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_macizo_east"
+    },
+    "facing=east,forma=interior,nivel=1,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_carcava_east"
+    },
+    "facing=east,forma=interior,nivel=1,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_sillar_east"
+    },
+    "facing=east,forma=interior,nivel=1,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_cal_east"
+    },
+    "facing=east,forma=interior,nivel=1,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_madera_east"
+    },
+    "facing=east,forma=interior,nivel=2,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_no_east"
+    },
+    "facing=east,forma=interior,nivel=2,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_macizo_east"
+    },
+    "facing=east,forma=interior,nivel=2,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_carcava_east"
+    },
+    "facing=east,forma=interior,nivel=2,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_sillar_east"
+    },
+    "facing=east,forma=interior,nivel=2,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_cal_east"
+    },
+    "facing=east,forma=interior,nivel=2,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_madera_east"
+    },
+    "facing=east,forma=exterior,nivel=0,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_no_east"
+    },
+    "facing=east,forma=exterior,nivel=0,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_macizo_east"
+    },
+    "facing=east,forma=exterior,nivel=0,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_carcava_east"
+    },
+    "facing=east,forma=exterior,nivel=0,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_sillar_east"
+    },
+    "facing=east,forma=exterior,nivel=0,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_cal_east"
+    },
+    "facing=east,forma=exterior,nivel=0,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_madera_east"
+    },
+    "facing=east,forma=exterior,nivel=1,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_no_east"
+    },
+    "facing=east,forma=exterior,nivel=1,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_macizo_east"
+    },
+    "facing=east,forma=exterior,nivel=1,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_carcava_east"
+    },
+    "facing=east,forma=exterior,nivel=1,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_sillar_east"
+    },
+    "facing=east,forma=exterior,nivel=1,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_cal_east"
+    },
+    "facing=east,forma=exterior,nivel=1,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_madera_east"
+    },
+    "facing=east,forma=exterior,nivel=2,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_no_east"
+    },
+    "facing=east,forma=exterior,nivel=2,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_macizo_east"
+    },
+    "facing=east,forma=exterior,nivel=2,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_carcava_east"
+    },
+    "facing=east,forma=exterior,nivel=2,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_sillar_east"
+    },
+    "facing=east,forma=exterior,nivel=2,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_cal_east"
+    },
+    "facing=east,forma=exterior,nivel=2,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_madera_east"
+    },
+    "facing=south,forma=recta,nivel=0,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_no_south"
+    },
+    "facing=south,forma=recta,nivel=0,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_macizo_south"
+    },
+    "facing=south,forma=recta,nivel=0,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_carcava_south"
+    },
+    "facing=south,forma=recta,nivel=0,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_sillar_south"
+    },
+    "facing=south,forma=recta,nivel=0,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_cal_south"
+    },
+    "facing=south,forma=recta,nivel=0,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_madera_south"
+    },
+    "facing=south,forma=recta,nivel=1,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_no_south"
+    },
+    "facing=south,forma=recta,nivel=1,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_macizo_south"
+    },
+    "facing=south,forma=recta,nivel=1,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_carcava_south"
+    },
+    "facing=south,forma=recta,nivel=1,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_sillar_south"
+    },
+    "facing=south,forma=recta,nivel=1,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_cal_south"
+    },
+    "facing=south,forma=recta,nivel=1,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_madera_south"
+    },
+    "facing=south,forma=recta,nivel=2,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_no_south"
+    },
+    "facing=south,forma=recta,nivel=2,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_macizo_south"
+    },
+    "facing=south,forma=recta,nivel=2,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_carcava_south"
+    },
+    "facing=south,forma=recta,nivel=2,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_sillar_south"
+    },
+    "facing=south,forma=recta,nivel=2,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_cal_south"
+    },
+    "facing=south,forma=recta,nivel=2,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_madera_south"
+    },
+    "facing=south,forma=interior,nivel=0,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_no_south"
+    },
+    "facing=south,forma=interior,nivel=0,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_macizo_south"
+    },
+    "facing=south,forma=interior,nivel=0,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_carcava_south"
+    },
+    "facing=south,forma=interior,nivel=0,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_sillar_south"
+    },
+    "facing=south,forma=interior,nivel=0,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_cal_south"
+    },
+    "facing=south,forma=interior,nivel=0,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_madera_south"
+    },
+    "facing=south,forma=interior,nivel=1,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_no_south"
+    },
+    "facing=south,forma=interior,nivel=1,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_macizo_south"
+    },
+    "facing=south,forma=interior,nivel=1,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_carcava_south"
+    },
+    "facing=south,forma=interior,nivel=1,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_sillar_south"
+    },
+    "facing=south,forma=interior,nivel=1,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_cal_south"
+    },
+    "facing=south,forma=interior,nivel=1,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_madera_south"
+    },
+    "facing=south,forma=interior,nivel=2,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_no_south"
+    },
+    "facing=south,forma=interior,nivel=2,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_macizo_south"
+    },
+    "facing=south,forma=interior,nivel=2,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_carcava_south"
+    },
+    "facing=south,forma=interior,nivel=2,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_sillar_south"
+    },
+    "facing=south,forma=interior,nivel=2,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_cal_south"
+    },
+    "facing=south,forma=interior,nivel=2,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_madera_south"
+    },
+    "facing=south,forma=exterior,nivel=0,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_no_south"
+    },
+    "facing=south,forma=exterior,nivel=0,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_macizo_south"
+    },
+    "facing=south,forma=exterior,nivel=0,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_carcava_south"
+    },
+    "facing=south,forma=exterior,nivel=0,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_sillar_south"
+    },
+    "facing=south,forma=exterior,nivel=0,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_cal_south"
+    },
+    "facing=south,forma=exterior,nivel=0,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_madera_south"
+    },
+    "facing=south,forma=exterior,nivel=1,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_no_south"
+    },
+    "facing=south,forma=exterior,nivel=1,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_macizo_south"
+    },
+    "facing=south,forma=exterior,nivel=1,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_carcava_south"
+    },
+    "facing=south,forma=exterior,nivel=1,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_sillar_south"
+    },
+    "facing=south,forma=exterior,nivel=1,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_cal_south"
+    },
+    "facing=south,forma=exterior,nivel=1,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_madera_south"
+    },
+    "facing=south,forma=exterior,nivel=2,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_no_south"
+    },
+    "facing=south,forma=exterior,nivel=2,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_macizo_south"
+    },
+    "facing=south,forma=exterior,nivel=2,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_carcava_south"
+    },
+    "facing=south,forma=exterior,nivel=2,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_sillar_south"
+    },
+    "facing=south,forma=exterior,nivel=2,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_cal_south"
+    },
+    "facing=south,forma=exterior,nivel=2,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_madera_south"
+    },
+    "facing=west,forma=recta,nivel=0,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_no_west"
+    },
+    "facing=west,forma=recta,nivel=0,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_macizo_west"
+    },
+    "facing=west,forma=recta,nivel=0,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_carcava_west"
+    },
+    "facing=west,forma=recta,nivel=0,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_sillar_west"
+    },
+    "facing=west,forma=recta,nivel=0,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_cal_west"
+    },
+    "facing=west,forma=recta,nivel=0,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_madera_west"
+    },
+    "facing=west,forma=recta,nivel=1,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_no_west"
+    },
+    "facing=west,forma=recta,nivel=1,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_macizo_west"
+    },
+    "facing=west,forma=recta,nivel=1,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_carcava_west"
+    },
+    "facing=west,forma=recta,nivel=1,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_sillar_west"
+    },
+    "facing=west,forma=recta,nivel=1,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_cal_west"
+    },
+    "facing=west,forma=recta,nivel=1,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_madera_west"
+    },
+    "facing=west,forma=recta,nivel=2,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_no_west"
+    },
+    "facing=west,forma=recta,nivel=2,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_macizo_west"
+    },
+    "facing=west,forma=recta,nivel=2,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_carcava_west"
+    },
+    "facing=west,forma=recta,nivel=2,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_sillar_west"
+    },
+    "facing=west,forma=recta,nivel=2,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_cal_west"
+    },
+    "facing=west,forma=recta,nivel=2,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_madera_west"
+    },
+    "facing=west,forma=interior,nivel=0,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_no_west"
+    },
+    "facing=west,forma=interior,nivel=0,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_macizo_west"
+    },
+    "facing=west,forma=interior,nivel=0,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_carcava_west"
+    },
+    "facing=west,forma=interior,nivel=0,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_sillar_west"
+    },
+    "facing=west,forma=interior,nivel=0,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_cal_west"
+    },
+    "facing=west,forma=interior,nivel=0,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_madera_west"
+    },
+    "facing=west,forma=interior,nivel=1,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_no_west"
+    },
+    "facing=west,forma=interior,nivel=1,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_macizo_west"
+    },
+    "facing=west,forma=interior,nivel=1,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_carcava_west"
+    },
+    "facing=west,forma=interior,nivel=1,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_sillar_west"
+    },
+    "facing=west,forma=interior,nivel=1,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_cal_west"
+    },
+    "facing=west,forma=interior,nivel=1,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_madera_west"
+    },
+    "facing=west,forma=interior,nivel=2,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_no_west"
+    },
+    "facing=west,forma=interior,nivel=2,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_macizo_west"
+    },
+    "facing=west,forma=interior,nivel=2,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_carcava_west"
+    },
+    "facing=west,forma=interior,nivel=2,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_sillar_west"
+    },
+    "facing=west,forma=interior,nivel=2,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_cal_west"
+    },
+    "facing=west,forma=interior,nivel=2,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_madera_west"
+    },
+    "facing=west,forma=exterior,nivel=0,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_no_west"
+    },
+    "facing=west,forma=exterior,nivel=0,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_macizo_west"
+    },
+    "facing=west,forma=exterior,nivel=0,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_carcava_west"
+    },
+    "facing=west,forma=exterior,nivel=0,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_sillar_west"
+    },
+    "facing=west,forma=exterior,nivel=0,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_cal_west"
+    },
+    "facing=west,forma=exterior,nivel=0,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_madera_west"
+    },
+    "facing=west,forma=exterior,nivel=1,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_no_west"
+    },
+    "facing=west,forma=exterior,nivel=1,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_macizo_west"
+    },
+    "facing=west,forma=exterior,nivel=1,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_carcava_west"
+    },
+    "facing=west,forma=exterior,nivel=1,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_sillar_west"
+    },
+    "facing=west,forma=exterior,nivel=1,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_cal_west"
+    },
+    "facing=west,forma=exterior,nivel=1,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_madera_west"
+    },
+    "facing=west,forma=exterior,nivel=2,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_no_west"
+    },
+    "facing=west,forma=exterior,nivel=2,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_macizo_west"
+    },
+    "facing=west,forma=exterior,nivel=2,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_carcava_west"
+    },
+    "facing=west,forma=exterior,nivel=2,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_sillar_west"
+    },
+    "facing=west,forma=exterior,nivel=2,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_cal_west"
+    },
+    "facing=west,forma=exterior,nivel=2,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_madera_west"
+    },
+    "facing=north,forma=recta,nivel=0,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_no_north"
+    },
+    "facing=north,forma=recta,nivel=0,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_macizo_north"
+    },
+    "facing=north,forma=recta,nivel=0,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_carcava_north"
+    },
+    "facing=north,forma=recta,nivel=0,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_sillar_north"
+    },
+    "facing=north,forma=recta,nivel=0,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_cal_north"
+    },
+    "facing=north,forma=recta,nivel=0,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_0_madera_north"
+    },
+    "facing=north,forma=recta,nivel=1,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_no_north"
+    },
+    "facing=north,forma=recta,nivel=1,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_macizo_north"
+    },
+    "facing=north,forma=recta,nivel=1,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_carcava_north"
+    },
+    "facing=north,forma=recta,nivel=1,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_sillar_north"
+    },
+    "facing=north,forma=recta,nivel=1,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_cal_north"
+    },
+    "facing=north,forma=recta,nivel=1,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_1_madera_north"
+    },
+    "facing=north,forma=recta,nivel=2,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_no_north"
+    },
+    "facing=north,forma=recta,nivel=2,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_macizo_north"
+    },
+    "facing=north,forma=recta,nivel=2,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_carcava_north"
+    },
+    "facing=north,forma=recta,nivel=2,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_sillar_north"
+    },
+    "facing=north,forma=recta,nivel=2,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_cal_north"
+    },
+    "facing=north,forma=recta,nivel=2,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/recta_2_madera_north"
+    },
+    "facing=north,forma=interior,nivel=0,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_no_north"
+    },
+    "facing=north,forma=interior,nivel=0,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_macizo_north"
+    },
+    "facing=north,forma=interior,nivel=0,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_carcava_north"
+    },
+    "facing=north,forma=interior,nivel=0,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_sillar_north"
+    },
+    "facing=north,forma=interior,nivel=0,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_cal_north"
+    },
+    "facing=north,forma=interior,nivel=0,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_0_madera_north"
+    },
+    "facing=north,forma=interior,nivel=1,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_no_north"
+    },
+    "facing=north,forma=interior,nivel=1,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_macizo_north"
+    },
+    "facing=north,forma=interior,nivel=1,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_carcava_north"
+    },
+    "facing=north,forma=interior,nivel=1,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_sillar_north"
+    },
+    "facing=north,forma=interior,nivel=1,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_cal_north"
+    },
+    "facing=north,forma=interior,nivel=1,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_1_madera_north"
+    },
+    "facing=north,forma=interior,nivel=2,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_no_north"
+    },
+    "facing=north,forma=interior,nivel=2,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_macizo_north"
+    },
+    "facing=north,forma=interior,nivel=2,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_carcava_north"
+    },
+    "facing=north,forma=interior,nivel=2,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_sillar_north"
+    },
+    "facing=north,forma=interior,nivel=2,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_cal_north"
+    },
+    "facing=north,forma=interior,nivel=2,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/interior_2_madera_north"
+    },
+    "facing=north,forma=exterior,nivel=0,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_no_north"
+    },
+    "facing=north,forma=exterior,nivel=0,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_macizo_north"
+    },
+    "facing=north,forma=exterior,nivel=0,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_carcava_north"
+    },
+    "facing=north,forma=exterior,nivel=0,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_sillar_north"
+    },
+    "facing=north,forma=exterior,nivel=0,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_cal_north"
+    },
+    "facing=north,forma=exterior,nivel=0,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_0_madera_north"
+    },
+    "facing=north,forma=exterior,nivel=1,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_no_north"
+    },
+    "facing=north,forma=exterior,nivel=1,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_macizo_north"
+    },
+    "facing=north,forma=exterior,nivel=1,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_carcava_north"
+    },
+    "facing=north,forma=exterior,nivel=1,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_sillar_north"
+    },
+    "facing=north,forma=exterior,nivel=1,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_cal_north"
+    },
+    "facing=north,forma=exterior,nivel=1,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_1_madera_north"
+    },
+    "facing=north,forma=exterior,nivel=2,relleno=no": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_no_north"
+    },
+    "facing=north,forma=exterior,nivel=2,relleno=macizo": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_macizo_north"
+    },
+    "facing=north,forma=exterior,nivel=2,relleno=carcava": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_carcava_north"
+    },
+    "facing=north,forma=exterior,nivel=2,relleno=sillar": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_sillar_north"
+    },
+    "facing=north,forma=exterior,nivel=2,relleno=cal": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_cal_north"
+    },
+    "facing=north,forma=exterior,nivel=2,relleno=madera": {
+      "model": "darkcraft:block/pizarra_azul_tejado/exterior_2_madera_north"
+    }
+  }
+}

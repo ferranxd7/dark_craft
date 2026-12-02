@@ -345,6 +345,9 @@ public final class Bloques {
         // el arco apuntado y la cornisa de las piedras (parte 8l): miran a quien los pone
         if (f.indexOf('^') >= 0) reg(ids, m.id() + "_arco", () -> new Mueble(props(m).noOcclusion(), Obras.arco(), true));
         if (f.indexOf('=') >= 0) reg(ids, m.id() + "_cornisa", () -> new Mueble(props(m).noOcclusion(), Obras.cornisa(), true));
+        // los tejados lisos y los chapiteles (parte 11b): las placas de pizarra con su modelo de caras sueltas (ModeloPoligonos)
+        if (f.indexOf('<') >= 0) reg(ids, m.id() + "_tejado", () -> new Tejado(props(m)));
+        if (f.indexOf('>') >= 0) reg(ids, m.id() + "_chapitel", () -> new Tejado.Chapitel(props(m)));
     }
 
     /** Las luces y el fuego (parte 8g): f fuego, s brasero, v velas, c candelabro, p aplique, a arana, l farol y t antorcha

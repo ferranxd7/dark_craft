@@ -34,12 +34,14 @@ public final class ClienteBloques {
     public static void alRegistrarCargadores(ModelEvent.RegisterGeometryLoaders e) {
         e.register("rampa", ModeloRampa.CARGADOR);
         e.register("talla", ModeloTalla.CARGADOR);
+        e.register("poligonos", ModeloPoligonos.CARGADOR);
     }
 
     /** Los barcos (parte 10w): su ancla dibuja el barco entero. */
     @SubscribeEvent
     public static void alRegistrarDibujos(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers e) {
         e.registerBlockEntityRenderer(com.darkcraft.bloques.Barcos.ENTIDAD.get(), RenderBarco::new);
+        e.registerEntityRenderer(com.darkcraft.bloques.Barcos.NAVEGANTE.get(), ClienteBarcos.Dibujo::new);
     }
 
     /** Tras recargar los modelos, las mallas de los barcos se vuelven a hacer. */

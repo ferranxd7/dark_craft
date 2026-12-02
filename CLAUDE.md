@@ -37,7 +37,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **513 materiales, 1018 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p, los de las casas de la 10q, la piedra labrada y las tallas de la catedral de la 10t y la cuerda, el serrin, la lona y los tablones del astillero de la 10x), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **545 materiales, 1059 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p, los de las casas de la 10q, la piedra labrada y las tallas de la catedral de la 10t y la cuerda, el serrin, la lona y los tablones del astillero de la 10x), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -1336,15 +1336,43 @@ misma version con todo" (con lo de la build 53).
   el detalle segun la distancia (56 y 140; uno menos en la sombra de los shaders) y la luz de cada vertice de la celda de
   delante de su cara (si esta dentro del casco invisible, la de al lado: lee el `.casco`), mirada cada segundo; las banderas,
   del atlas (animadas). El ancla (`Barco`) tiene ahora `quieto` (no se mece: en tierra) y `ruta` (1 a 3: navega por
-  `Barcos.RUTAS`, elipses en el mar hondo de delante del puerto; el ancla, enterrada en el fondo a x 11400 —el cliente solo
-  dibuja el barco si tiene cargado el chunk del ancla—; se tumba un poco con el viento; `Barcos.pruebaSegundos` para las
-  pruebas). `casco_seco`: el casco de los barcos en tierra (no tapa lo de al lado). `tools/estructuras/barcos.py` ya solo pone
+  `Barcos.RUTAS`, elipses en el mar hondo de delante del puerto; el ancla, enterrada en el fondo a x 11400,
+  `Barcos.ANCLAS_NAVEGAN`; se tumba un poco con el viento; `Barcos.pruebaSegundos` para las pruebas). **Los que navegan los
+  dibuja una entidad solo del cliente** (`bloques/BarcoNavegante`, la pone `client/bloques/ClienteBarcos` cada segundo por cada
+  ancla cargada, quieta en el centro de la ruta con una caja de dibujo de toda la ruta; `RenderBarco.dibujarNavegante` calcula
+  donde va el barco): dibujados por el ancla (build 114), no se veian cuando el trozo del ancla, bajo el fondo, no habia estado
+  a la vista (el juego solo dibuja lo de las entidades de bloque de los trozos que ha montado). **El costado, recto entre cintas**
+  (`Forma(escalones=)`: el recogimiento seguido a 1/4 de bloque hacia escalones en cada fila y el costado se veia roto; ahora se
+  mete 1/4 justo encima de cada cinta o moldura, que tapa el escalon). `casco_seco`: el casco de los barcos en tierra (no tapa lo de al lado). `tools/estructuras/barcos.py` ya solo pone
   los barcos (`poner_barco(o, nombre, ax, ay, az, proa, quieto=, ruta=, en_tierra=)`, del `.casco`), los 9 amarrados con su
   pasarela (por las filas `PASARELA` del barco, sin mesas de guarnicion) y las 3 anclas de los que navegan (`NAVEGAN`): la obra
   `puerto_barcos`; el astillero pone el `galeon_obra` en la grada y los pescadores la barca y el bote en tierra, quietos.
   Pruebas: servidor, `Puerto 10w: ...` (los `.barco` con sus tres detalles, las rutas por agua honda, 12 anclas —3 navegan—,
   el casco del primer galeon) y `Puerto 10x` (8 anclas en el astillero); cliente, `cliente_sitio<NN>_puerto_barcos_*`
   (`-f plan=sitios:barcos`: tambien los que navegan, el de la grada, el del varadero, la proa y la popa).
+  **Parte 11b, los bloques de las casas nuevas** (`tools/bloques/rustico.py` y `tejados.py`): las vallas de troncos torcidos
+  (forma `(`: `FenceBlock` con tres postes y tres lados al azar: varas atadas con cuerda, tablas clavadas y rotas), las puertas
+  herradas de roble, negra y verde y la de iglesia tallada (forma `)`: `DoorBlock` con sus modelos: pernios, clavos, cerradura y
+  aldaba por fuera; travesanos y tornapuntas por dentro), las ventanas emplomadas con postigos (`ventana_rombos[_verde/_azul/
+  _roja]`) y la alta con parteluz y arco (`ventana_alta_abajo/_arriba`; las dos se encienden de noche), muebles (silla alta,
+  escritorio, velas derretidas, candelabro de mesa, libros, mapa, pan y queso, jarra y copas, estante, vasijas, barril en su
+  burro, armas), camas con dosel, telaranas de rincon y colgantes, el polvo (una capa translucida a ras del suelo) y el carro.
+  **Los tejados lisos** (respuesta 17: "lisos, sin escalones"): forma `<` (`<id>_tejado`) de las pizarras azul, negra y con
+  musgo: una placa de pizarra a 2 por 1 de medio bloque de grueso en vertical, con el envigado de madera debajo
+  (`tejado_envigado`); cada columna ocupa tres celdas (`nivel` 0, 1, 2 = k -1, 0, 1 desde el pie de la columna); `facing` hacia
+  donde sube; `forma` recta, interior (limahoya: max) o exterior (limatesa: min); `relleno` no, macizo o el muro de debajo
+  (carcava, sillar, cal, madera: en el hastial y el alero el muro llega justo a la placa). La forma `>` (`<id>_chapitel`, azul y
+  negra): el chapitel macizo a 4 por 1 (nivel 0 a 3). Todo sale de `tejados.py` (regiones convexas recortadas por bandas de w:
+  la pizarra, el envigado, los cantos y las juntas entre celdas, con su cara de corte; las uv de la cuesta, m veces la textura
+  por columna) como **modelos del cargador `darkcraft:poligonos`** (`client/bloques/ModeloPoligonos`: caras sueltas de 3 o 4
+  puntos con sus uv, su normal y su cara de corte; sirve para cualquier cosa: tambien la telarana del rincon), cada estado su
+  modelo ya girado; la forma para chocar la calcula `bloques/Tejado` con las mismas cuentas. Para un tejado, la altura en las
+  esquinas de cada columna (el maximo de los volumenes: dos aguas o cuatro; las buhardillas son otro dos aguas que cruza: las
+  limahoyas salen solas) y de las cuatro alturas, la pieza (2 esquinas altas: recta; 1: exterior; 3: interior). `ver_modelo.py`
+  los dibuja y `validar.py` los mira (textura, rango, uv, cara del reves). **El plan `bloques:<id>`** de la prueba del cliente
+  (`gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA -f plan=bloques:valla_troncos`): el muestrario entero y las
+  capturas solo de los materiales desde ese (de cuatro en cuatro, cada uno de cerca y, de noche, los que dan luz),
+  `cliente_bn<NN>_...`. (`shapely` no hace falta.)
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

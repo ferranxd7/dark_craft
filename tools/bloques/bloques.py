@@ -41,6 +41,7 @@ import ciudad as Ci  # noqa: E402
 import casas as Cs  # noqa: E402
 import atarazana as At  # noqa: E402
 import rustico as Ru  # noqa: E402
+import tejados as Tj  # noqa: E402
 import math  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -1271,6 +1272,10 @@ def escribir_adorno(m):
     B_ = "darkcraft:block/"
     mod = {"parent": "minecraft:block/block", "render_type": d.get("render", "minecraft:cutout"),
            "textures": {k: B_ + v for k, v in d["t"].items()}, "elements": d["els"]}
+    if d.get("caras"):
+        # (parte 11b: los de caras sueltas, como la telarana del rincon: cargador darkcraft:poligonos)
+        mod = {"parent": "minecraft:block/block", "loader": "darkcraft:poligonos", "render_type": d.get("render", "minecraft:cutout"),
+               "textures": {k: B_ + v for k, v in d["t"].items()}, "caras": d["caras"]}
     j(os.path.join(ASSETS, "models", "block", bid + ".json"), mod)
     if "v" in d["opc"]:
         # la ventana que se enciende de noche (parte 10q): el mismo modelo con el vidrio encendido, a plena luz
@@ -1291,7 +1296,7 @@ def escribir_adorno(m):
         j(os.path.join(ASSETS, "blockstates", bid + ".json"), _girado(bid, B_ + bid))
     else:
         j(os.path.join(ASSETS, "blockstates", bid + ".json"), {"variants": {"": {"model": B_ + bid}}})
-    alto = max(e["to"][1] for e in d["els"]) > 20
+    alto = max([e["to"][1] for e in d["els"]] or [0]) > 20
     j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": B_ + bid, "display": _item_display(alto)})
     return [bid]
 
@@ -2613,7 +2618,7 @@ MATERIALES = [
       semilla=1963),
     M("adoquin_puerto", "Adoquinado de la ciudad", "City Cobbles", Ci.t_adoquin_puerto, formas="BEL", sonido="STONE",
       mapa="STONE", semilla=1964),
-    M("pizarra_azul", "Tejado de pizarra azul", "Blue Slate Roof", Ci.t_pizarra_azul, formas="BEL", sonido="DEEPSLATE_TILES",
+    M("pizarra_azul", "Tejado de pizarra azul", "Blue Slate Roof", Ci.t_pizarra_azul, formas="BEL<>", sonido="DEEPSLATE_TILES",
       mapa="COLOR_BLUE", semilla=1965),
     M("enlucido_puerto", "Enlucido de cal", "Lime Plaster", Ci.t_enlucido_puerto, formas="BELM", sonido="STONE",
       mapa="TERRACOTTA_WHITE", semilla=1966),
@@ -2743,6 +2748,20 @@ MATERIALES = [
     ADORNO("armas_pared", "Soporte de armas", "Weapon Rack", 2124, mapa="METAL", dureza=1.5),
     DOBLE("cama_dosel_roja", "Cama con dosel roja", "Red Canopy Bed", 2125, mapa="COLOR_RED", dureza=1.0),
     DOBLE("cama_dosel_azul", "Cama con dosel azul", "Blue Canopy Bed", 2126, mapa="COLOR_BLUE", dureza=1.0),
+    # lo de las casas abandonadas (respuesta 20: "abandonadas, con polvo y telaranas") y el carro de las calles (respuesta 10)
+    ADORNO("telarana_rincon", "Telaraña de rincón", "Corner Cobweb", 2129, mapa="WOOL", sonido="WOOL", dureza=0.1,
+           herramienta="hoe"),
+    ADORNO("telarana_colgante", "Telarañas colgantes", "Hanging Cobwebs", 2130, mapa="WOOL", sonido="WOOL", dureza=0.1,
+           herramienta="hoe"),
+    M("polvo", "Polvo", "Dust", None, formas="A", sonido="SAND", mapa="COLOR_LIGHT_GRAY", semilla=2131, dureza=0.1,
+      herramienta="hoe", variantes=1, fina=True),
+    DOBLE("carro", "Carro", "Cart", 2132, mapa="WOOD", dureza=2.0),
+    # los tejados lisos (respuesta 17: "lisos, sin escalones"): la pizarra negra y la vieja con musgo, con su tejado liso
+    # (forma <) y, la negra, su chapitel (forma >); la azul de la parte 10p tambien los tiene (`tejados.py`)
+    M("pizarra_negra", "Tejado de pizarra negra", "Black Slate Roof", Tj.t_pizarra_negra, formas="BEL<>",
+      sonido="DEEPSLATE_TILES", mapa="COLOR_BLACK", semilla=2127),
+    M("pizarra_musgo", "Tejado de pizarra con musgo", "Mossy Slate Roof", Tj.t_pizarra_musgo, formas="BEL<",
+      sonido="DEEPSLATE_TILES", mapa="TERRACOTTA_CYAN", semilla=2128),
 ]
 # (la corteza de la palmera, pintada a mano: no la de las especies de la parte 8e)
 POR_ID_10I = {m["id"]: m for m in MATERIALES}
@@ -2781,7 +2800,7 @@ POR_ID = {m["id"]: m for m in MATERIALES}
 assert all(i in POR_ID for i in RAMPAS_DE), [i for i in RAMPAS_DE if i not in POR_ID]
 
 FORMAS = {"B": "", "E": "_escalera", "L": "_losa", "M": "_muro", "V": "_valla", "P": "_cancela", "D": "_puerta",
-          "T": "_trampilla", "J": "_panel", "^": "_arco", "=": "_cornisa", "/": "_rampa"}
+          "T": "_trampilla", "J": "_panel", "^": "_arco", "=": "_cornisa", "/": "_rampa", "<": "_tejado", ">": "_chapitel"}
 # las formas que son el material entero (sin sufijo en el id): columna, planta, capas de nieve, hielo, ramas (de 8, 4 y
 # 12 pixeles), hojas, racimo, musgo que cuelga, liana, alfombra (hojarasca), vidrio, reja y cadena; y las luces (parte
 # 8g): f fuego, s brasero, v velas, c candelabro, p aplique, a arana, l farol y t antorcha (con su `_pared`); y los muebles
@@ -2793,10 +2812,10 @@ SIN_SUFIJO = ("C", "X", "N", "H", "R", "Q", "U", "O", "K", "G", "Y", "A", "W", "
               "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~", "%", "$", "@", "*", "(", ")")
 NOMBRE_FORMA_ES = {"B": "{}", "E": "Escalera de {}", "L": "Losa de {}", "M": "Muro de {}", "V": "Valla de {}",
                    "P": "Cancela de {}", "D": "Puerta de {}", "T": "Trampilla de {}", "J": "Panel de {}", "^": "Arco de {}",
-                   "=": "Cornisa de {}", "/": "Rampa de {}"}
+                   "=": "Cornisa de {}", "/": "Rampa de {}", "<": "{} (liso)", ">": "{} (chapitel)"}
 NOMBRE_FORMA_EN = {"B": "{}", "E": "{} Stairs", "L": "{} Slab", "M": "{} Wall", "V": "{} Fence", "P": "{} Fence Gate",
                    "D": "{} Door", "T": "{} Trapdoor", "J": "{} Pane", "^": "{} Arch",
-                   "=": "{} Cornice", "/": "{} Ramp"}
+                   "=": "{} Cornice", "/": "{} Ramp", "<": "{} (Smooth)", ">": "{} (Spire)"}
 
 
 def minus(es):
@@ -2857,6 +2876,9 @@ def texturas(m):
         if "/" in m["formas"] and m.get("caras"):
             for n in nombres(m):
                 out[n + "_rampa"] = rampa_lado(out[n + "_lado"])
+        if "<" in m["formas"] or ">" in m["formas"]:
+            # (parte 11b: el canto de la placa de los tejados lisos, de su pizarra)
+            out[m["id"] + "_canto"] = _img(Tj.canto(np.asarray(out[m["id"]].convert("RGB")).astype(float)))
     _CACHE[m["id"]] = out
     return out
 
@@ -2948,6 +2970,51 @@ def estado_escalera(modelo):
                     e["uvlock"] = True
                 v[f"facing={facing},half={half},shape={shape}"] = e
     return {"variants": v}
+
+
+def escribir_tejado(m):
+    """Los tejados lisos (parte 11b, forma <: `<id>_tejado`) y los chapiteles (forma >: `<id>_chapitel`) de una pizarra: un
+    modelo por estado (ya girado) del cargador darkcraft:poligonos, con las caras de `tejados.py`. Propiedades: facing
+    (hacia donde sube), forma (recta, interior, exterior), nivel (la celda de la columna: 0, 1, 2 en el tejado —k = -1, 0,
+    1— y 0 a 3 en el chapitel) y, en el tejado, relleno (no: la placa con el envigado debajo; macizo; o el muro de debajo:
+    carcava, sillar, cal, madera)."""
+    bid = m["id"]
+    mb = os.path.join(ASSETS, "models", "block")
+    bs = os.path.join(ASSETS, "blockstates")
+    mi = os.path.join(ASSETS, "models", "item")
+    tex = f"darkcraft:block/{bid}"
+    base_t = {"arriba": tex, "canto": tex + "_canto", "abajo": "darkcraft:block/tejado_envigado", "particle": tex}
+    out = []
+    if "<" in m["formas"]:
+        r = bid + "_tejado"
+        v = {}
+        for facing in Tj.FACINGS:
+            for forma in Tj.FORMAS_TEJADO:
+                for n, k in enumerate(Tj.NIVELES_TEJADO):
+                    for rell in Tj.RELLENOS:
+                        nombre = f"{r}/{forma}_{n}_{rell}_{facing}"
+                        t = dict(base_t)
+                        if rell in Tj.TEX_RELLENO:
+                            t["relleno"] = Tj.TEX_RELLENO[rell]
+                        j(os.path.join(mb, nombre + ".json"),
+                          Tj.modelo(Tj.S_TEJADO, Tj.T_TEJADO, forma, k, rell, facing, t))
+                        v[f"facing={facing},forma={forma},nivel={n},relleno={rell}"] = {"model": f"darkcraft:block/{nombre}"}
+        j(os.path.join(bs, r + ".json"), {"variants": v})
+        j(os.path.join(mi, r + ".json"), {"parent": f"darkcraft:block/{r}/recta_1_macizo_east"})
+        out.append(r)
+    if ">" in m["formas"]:
+        r = bid + "_chapitel"
+        v = {}
+        for facing in Tj.FACINGS:
+            for forma in Tj.FORMAS_TEJADO:
+                for n, k in enumerate(Tj.NIVELES_CHAPITEL):
+                    nombre = f"{r}/{forma}_{n}_{facing}"
+                    j(os.path.join(mb, nombre + ".json"), Tj.modelo(Tj.S_CHAPITEL, 0.0, forma, k, "macizo", facing, base_t))
+                    v[f"facing={facing},forma={forma},nivel={n}"] = {"model": f"darkcraft:block/{nombre}"}
+        j(os.path.join(bs, r + ".json"), {"variants": v})
+        j(os.path.join(mi, r + ".json"), {"parent": f"darkcraft:block/{r}/recta_1_east"})
+        out.append(r)
+    return out
 
 
 def estado_rampa(bases):
@@ -3811,6 +3878,16 @@ def escribir_material(m):
         j(os.path.join(bs, bid + ".json"), estado_liana(f"darkcraft:block/{bid}"))
         j(os.path.join(mi, bid + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": tex}})
         return [bid]
+    if "A" in m["formas"] and m.get("fina"):
+        # (parte 11b: el polvo: un velo translucido a ras del suelo, sin cantos)
+        j(os.path.join(mb, bid + ".json"), {"ambientocclusion": False, "render_type": "minecraft:translucent",
+                                           "textures": {"particle": tex, "capa": tex},
+                                           "elements": [{"from": [0, 0.1, 0], "to": [16, 0.1, 16], "shade": False, "faces": {
+                                               "up": {"uv": [0, 0, 16, 16], "texture": "#capa"}}}]})
+        j(os.path.join(bs, bid + ".json"), {"variants": {"": [dict({"model": f"darkcraft:block/{bid}"}, **({"y": g} if g else {}))
+                                                              for g in (0, 90, 180, 270)]}})
+        j(os.path.join(mi, bid + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": tex}})
+        return [bid]
     if "A" in m["formas"]:
         j(os.path.join(mb, bid + ".json"), {"parent": "minecraft:block/carpet", "textures": {"wool": tex},
                                            "render_type": "minecraft:cutout"})
@@ -3909,6 +3986,8 @@ def escribir_material(m):
         j(os.path.join(bs, r + ".json"), estado_rampa(bases))
         j(os.path.join(mi, r + ".json"), {"parent": f"darkcraft:block/{nombres(m)[0]}_rampa"})
         ids.append(r)
+    if "<" in m["formas"] or ">" in m["formas"]:
+        ids += escribir_tejado(m)
     if "L" in m["formas"] and m.get("caras"):
         l = bid + "_losa"
         t = {"top": tex + "_arriba", "side": tex + "_lado", "bottom": f"darkcraft:block/{m['abajo']}"}
@@ -4167,7 +4246,7 @@ def textos():
                     en["block.darkcraft." + m["id"] + "_pared"] = m["en"]
                 continue
             bid = m["id"] + FORMAS[f]
-            es["block.darkcraft." + bid] = NOMBRE_FORMA_ES[f].format(m["es"] if f == "B" else minus(m["es"]))
+            es["block.darkcraft." + bid] = NOMBRE_FORMA_ES[f].format(m["es"] if f in ("B", "<", ">") else minus(m["es"]))
             en["block.darkcraft." + bid] = NOMBRE_FORMA_EN[f].format(m["en"])
     es["itemGroup.darkcraft.bloques"] = "Dark Craft · Bloques"
     en["itemGroup.darkcraft.bloques"] = "Dark Craft · Blocks"
@@ -4453,7 +4532,7 @@ def main():
     casas, casas_anim = Cs.sueltas()
     ANIM.update(casas_anim)
     rustico, _ = Ru.sueltas()
-    ciudad = dict(ciudad, **casas, **rustico)
+    ciudad = dict(ciudad, **casas, **rustico, **Tj.sueltas())
     for nombre, img in (list(sueltas().items()) + list(sueltas_muebles().items()) + list(sueltas_decoracion().items())
                         + list(sueltas_vivos().items()) + list(sueltas_obras().items()) + list(sueltas_adornos().items())
                         + list(ciudad.items())):

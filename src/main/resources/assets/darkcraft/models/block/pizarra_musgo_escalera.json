@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "darkcraft:block/pizarra_musgo",
+    "top": "darkcraft:block/pizarra_musgo",
+    "side": "darkcraft:block/pizarra_musgo"
+  }
+}

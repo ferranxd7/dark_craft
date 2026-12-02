@@ -206,7 +206,147 @@ def sueltas():
            "corteza_valla": corteza_torcida(1105), "mapa_viejo": mapa_viejo(1106), "pan": pan(1107), "queso": queso(1108)}
     for bid, tex, igl in PUERTAS:
         out["item/" + bid] = icono_puerta(out[tex], igl)
+    out.update({"telarana_rincon": telarana_rincon(1109), "telarana_hilos": telarana_hilos(1110), "polvo": polvo(1111),
+                "rueda_carro": rueda_carro(1112)})
     return out, {}
+
+
+# ------------------------------------------------------------------------- lo abandonado: telaranas y polvo; y la rueda
+
+def _linea(rgba, x0, y0, x1, y1, color, alfa, grueso=1.0):
+    """Una linea fina (con su borde suave) en una imagen rgba."""
+    n = rgba.shape[0]
+    largo = max(1, int(math.hypot(x1 - x0, y1 - y0) * 2))
+    for i in range(largo + 1):
+        f = i / largo
+        x, y = x0 + (x1 - x0) * f, y0 + (y1 - y0) * f
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                xi, yi = int(round(x)) + dx, int(round(y)) + dy
+                if 0 <= xi < n and 0 <= yi < n:
+                    d = math.hypot(xi - x, yi - y)
+                    a = alfa * max(0.0, min(1.0, grueso + 0.5 - d))
+                    if a > rgba[yi, xi, 3]:
+                        rgba[yi, xi, :3] = color
+                        rgba[yi, xi, 3] = a
+
+
+def telarana_rincon(sem, n=N):
+    """La telarana de un rincon (el triangulo de abajo a la izquierda de la textura): hilos que salen de la esquina de abajo
+    a la izquierda hasta la diagonal y, cruzandolos, hilos que cuelgan un poco de uno a otro; alguno roto y con polvo."""
+    rng = np.random.default_rng(sem)
+    rgba = np.zeros((n, n, 4))
+    ax, ay = 1.0, n - 2.0
+    angs = np.sort(np.linspace(4, 86, 10) + rng.uniform(-3, 3, 10))
+    puntos = []
+    for a in angs:
+        r = math.radians(a)
+        # hasta la diagonal (x = y en pixeles: de (0,0) a (n,n))
+        t = (ay - ax) / (math.cos(r) + math.sin(r))
+        ex, ey = ax + t * math.cos(r), ay - t * math.sin(r)
+        puntos.append((r, t))
+        _linea(rgba, ax, ay, ex, ey, (226, 226, 220), 0.9, 0.7 if rng.uniform() < 0.7 else 1.0)
+    # los hilos de travesia: a varias distancias, de un radial al siguiente, colgando un poco
+    for d in (10, 17, 25, 34, 44, 55, 67, 80, 94, 108, 122, 136, 150):
+        for (r0, t0), (r1, t1) in zip(puntos, puntos[1:]):
+            if d > min(t0, t1) - 2 or rng.uniform() < 0.12:
+                continue
+            x0, y0 = ax + d * math.cos(r0), ay - d * math.sin(r0)
+            x1, y1 = ax + d * math.cos(r1), ay - d * math.sin(r1)
+            mx, my = (x0 + x1) / 2 + 0.8, (y0 + y1) / 2 + 1.5
+            _linea(rgba, x0, y0, mx, my, (214, 214, 208), 0.75)
+            _linea(rgba, mx, my, x1, y1, (214, 214, 208), 0.75)
+    # el polvo en los hilos de cerca de la esquina
+    for _ in range(40):
+        rr = rng.uniform(4, 40)
+        a = math.radians(rng.uniform(5, 85))
+        x, y = int(ax + rr * math.cos(a)), int(ay - rr * math.sin(a))
+        if 0 <= x < n and 0 <= y < n:
+            rgba[y, x, :3] = (180, 176, 168)
+            rgba[y, x, 3] = max(rgba[y, x, 3], 0.85)
+    out = np.zeros((n, n, 4))
+    out[..., :3] = rgba[..., :3]
+    out[..., 3] = (rgba[..., 3] > 0.45) * 255
+    return out
+
+
+def telarana_hilos(sem, n=N):
+    """Telaranas que cuelgan del techo: unos pocos hilos rotos que bajan ondulando, con grumos de polvo y alguna hebra
+    cruzada arriba (rgba)."""
+    rng = np.random.default_rng(sem)
+    rgba = np.zeros((n, n, 4))
+    for k in range(7):
+        x0 = rng.uniform(10, n - 10)
+        largo = rng.uniform(n * 0.35, n * 0.95)
+        fase = rng.uniform(0, 6.28)
+        pts = []
+        for i in range(0, int(largo), 4):
+            pts.append((x0 + 4 * math.sin(i / 18 + fase) + i * rng.uniform(-0.02, 0.02), i))
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            _linea(rgba, xa, ya, xb, yb, (222, 222, 216), 0.85)
+        xe, ye = pts[-1]
+        for _ in range(3):
+            xi, yi = int(xe + rng.uniform(-1.5, 1.5)), int(ye + rng.uniform(-1, 1.5))
+            if 0 <= xi < n and 0 <= yi < n:
+                rgba[yi, xi, :3] = (176, 172, 164)
+                rgba[yi, xi, 3] = 1
+    for _ in range(4):
+        xa, xb = rng.uniform(0, n), rng.uniform(0, n)
+        _linea(rgba, xa, rng.uniform(0, 12), xb, rng.uniform(4, 30), (218, 218, 212), 0.8)
+    out = np.zeros((n, n, 4))
+    out[..., :3] = rgba[..., :3]
+    out[..., 3] = (rgba[..., 3] > 0.45) * 255
+    return out
+
+
+def polvo(sem, n=N):
+    """El polvo del suelo de las casas abandonadas (translucido): un velo gris a manchas, mas espeso en unos sitios, con
+    pelusas y motas (rgba, con su alfa de verdad)."""
+    rng = np.random.default_rng(sem)
+    a = ruido(sem, base=6, octavas=4, n=n)
+    b = ruido(sem + 1, base=24, octavas=2, n=n)
+    alfa = np.clip((a - 0.35) * 0.9 + 0.12 * (b - 0.5), 0, 0.42)
+    rgb = np.array([150.0, 144.0, 134.0])[None, None, :] * (0.9 + 0.2 * b[..., None])
+    out = np.zeros((n, n, 4))
+    out[..., :3] = rgb
+    out[..., 3] = alfa * 255
+    # pelusas y motas
+    for _ in range(26):
+        x, y = rng.integers(0, n), rng.integers(0, n)
+        out[y, x, :3] = (104, 98, 90) if rng.uniform() < 0.5 else (176, 170, 160)
+        out[y, x, 3] = 210
+    return out
+
+
+def rueda_carro(sem, n=N):
+    """La rueda de un carro (rgba): la llanta de hierro, las pinas de madera, seis radios y el cubo."""
+    rng = np.random.default_rng(sem)
+    yy, xx = np.mgrid[0:n, 0:n] + 0.5
+    c = n / 2
+    r = np.hypot(xx - c, yy - c)
+    ang = np.arctan2(yy - c, xx - c)
+    madera = np.array([104.0, 76.0, 48.0]) * (0.8 + 0.3 * ruido(sem, base=24, octavas=2, n=n))[..., None]
+    hierro = np.array([58.0, 58.0, 62.0]) * (0.85 + 0.25 * ruido(sem + 1, base=32, octavas=2, n=n))[..., None]
+    out = np.zeros((n, n, 4))
+    llanta = (r > 58) & (r <= 63)
+    pinas = (r > 48) & (r <= 58)
+    cubo = r <= 12
+    radio = np.zeros((n, n), bool)
+    for k in range(6):
+        a = k * math.pi / 3 + 0.1
+        d = np.abs(np.sin(ang - a)) * r
+        radio |= (d < 3.2) & (np.cos(ang - a) > 0) & (r > 10) & (r <= 50)
+    rgb = np.where(llanta[..., None], hierro, madera)
+    rgb = np.where((pinas & (np.abs(np.sin(ang * 3)) < 0.05))[..., None], madera * 0.5, rgb)   # las juntas de las pinas
+    rgb = np.where(cubo[..., None], madera * 0.8, rgb)
+    rgb = np.where((cubo & (r < 4))[..., None], hierro * 0.7, rgb)
+    # luz de arriba a la izquierda en la llanta y las pinas
+    luz = np.clip(-np.cos(ang + math.pi / 4), -1, 1)
+    rgb = rgb * (1 + 0.12 * luz[..., None] * (llanta | pinas)[..., None])
+    vis = llanta | pinas | cubo | radio
+    out[..., :3] = np.clip(rgb, 0, 255)
+    out[..., 3] = vis * 255
+    return out
 
 
 # las puertas de la parte 11b: (id, la textura de la hoja, si es de iglesia)
@@ -673,6 +813,33 @@ def modelos(H):
                 c((x + 0.1, -3, 13.5), (x + 0.9, 1, 14.1), "#cuero"), c((x - 0.1, -3.8, 13.4), (x + 1.1, -3, 14.2), "#oro")]
     els += [c((12.2, -4, 13.4), (12.9, 26, 14.1), "#m"), c((11.9, 26, 13.2), (13.2, 30, 14.3), "#acero")]
     M["armas_pared"] = dict(t=t, els=els, cajas=[(0.5, 0, 13, 15.5, 16, 16)], opc="pn")
+
+    # --- la telarana del rincon (de arriba, al suroeste mirando al norte: los cuatro giros, los cuatro rincones): un
+    # triangulo de la pared del oeste a la del sur bajo el techo y por la arista del rincon, por las dos caras
+    a, b, cc = (0.0, 16.0, 5.0), (11.0, 16.0, 16.0), (0.0, 4.0, 16.0)
+    uva, uvb, uvc = (0.0, 0.0), (16.0, 16.0), (0.0, 16.0)
+    u = np.subtract(b, a)
+    v = np.subtract(cc, a)
+    nn = np.cross(u, v)
+    nn = nn / np.linalg.norm(nn)
+    if nn[2] < 0 or nn[0] > 0:   # hacia el cuarto (al noreste del rincon): x creciente o z decreciente
+        pass
+    caras = []
+    for pts, uvs, sgn in (((a, b, cc), (uva, uvb, uvc), 1), ((a, cc, b), (uva, uvc, uvb), -1)):
+        q = np.cross(np.subtract(pts[1], pts[0]), np.subtract(pts[2], pts[0]))
+        q = q / np.linalg.norm(q)
+        caras.append({"t": "web", "p": [list(pts[0]), list(pts[1]), list(pts[2]), list(pts[2])],
+                      "uv": [list(uvs[0]), list(uvs[1]), list(uvs[2]), list(uvs[2])], "n": [round(float(x), 5) for x in q]})
+    M["telarana_rincon"] = dict(t={"web": "telarana_rincon", "particle": "telarana_rincon"}, els=[], caras=caras,
+                                cajas=[(0, 4, 5, 11, 16, 16)], opc="gn")
+    # --- telaranas que cuelgan del techo: dos planos en aspa
+    els = [_e((0.8, 2, 8), (15.2, 16, 8), "#web", rot={"origin": [8, 8, 8], "axis": "y", "angle": 45}, caras=("north", "south")),
+           _e((8, 2, 0.8), (8, 16, 15.2), "#web", rot={"origin": [8, 8, 8], "axis": "y", "angle": 45}, caras=("east", "west"))]
+    for e in els:
+        for f in e["faces"].values():
+            f["uv"] = [0, 0, 16, 14]
+    M["telarana_colgante"] = dict(t={"web": "telarana_hilos", "particle": "telarana_hilos"}, els=els,
+                                  cajas=[(2, 2, 2, 14, 16, 14)], opc="n")
     return M
 
 
@@ -705,6 +872,26 @@ def dobles(H):
                 # las cortinas echadas a los lados de la cabecera
                 c((-0.4, 6, 0.4), (0.4, 30, 7), "#tela"), c((15.6, 6, 0.4), (16.4, 30, 7), "#tela")]
         return dict(t=t, pies=pies, cabecera=cab, caja=(0, 0, 0, 16, 9.6, 16))
+    # el carro (de dos ruedas, viejo): los pies son la caja con las ruedas; la cabecera, lo de delante de la caja y las varas,
+    # que bajan hasta el suelo
+    def carro():
+        t = {"m": "madera_gris", "rueda": "rueda_carro", "h": "hierro_forjado", "particle": "madera_gris"}
+        pies = [c((1, 7, 0), (15, 8.5, 14), "#m"), c((1, 8.5, 0), (2.5, 13, 14), "#m"), c((13.5, 8.5, 0), (15, 13, 14), "#m"),
+                c((2.5, 8.5, 12.5), (13.5, 12, 14), "#m"), c((1, 5.5, 2), (15, 7, 4), "#m"), c((1, 5.5, 10), (15, 7, 12), "#m"),
+                # el eje y las ruedas (la rueda, una tabla fina con su dibujo)
+                c((-1.5, 5.4, 7.4), (17.5, 6.6, 8.6), "#h"),
+                _e((-1.6, 0, 1.6), (-0.4, 12.8, 14.4), "#rueda", caras=("west", "east"), uv=(0, 0, 16, 16)),
+                _e((16.4, 0, 1.6), (17.6, 12.8, 14.4), "#rueda", caras=("west", "east"), uv=(0, 0, 16, 16)),
+                # los postes de las esquinas de atras
+                c((1, 8.5, 12.5), (2.5, 14, 14), "#m"), c((13.5, 8.5, 12.5), (15, 14, 14), "#m")]
+        cab = [c((1, 7, 6), (15, 8.5, 16), "#m"), c((1, 8.5, 6), (2.5, 13, 16), "#m"), c((13.5, 8.5, 6), (15, 13, 16), "#m"),
+               c((2.5, 8.5, 6), (13.5, 12, 7.5), "#m"), c((1, 5.5, 8), (15, 7, 10), "#m"),
+               # las varas: de la caja hacia delante, bajando hasta el suelo
+               _e((2.4, 6.2, 0), (3.6, 7.4, 10), "#m", rot={"origin": [3, 6.8, 10], "axis": "x", "angle": 22.5}),
+               _e((12.4, 6.2, 0), (13.6, 7.4, 10), "#m", rot={"origin": [13, 6.8, 10], "axis": "x", "angle": 22.5}),
+               _e((2.4, 6.4, 1), (13.6, 7.2, 2), "#m", rot={"origin": [8, 6.8, 10], "axis": "x", "angle": 22.5})]
+        return dict(t=t, pies=pies, cabecera=cab, caja=(0, 0, 0, 16, 13, 16))
+    D["carro"] = carro()
     D["cama_dosel_roja"] = cama_dosel("madera_negra", "terciopelo_rojo", "terciopelo_rojo")
     D["cama_dosel_azul"] = cama_dosel("madera_roble", "terciopelo_azul", "terciopelo_azul")
     return D

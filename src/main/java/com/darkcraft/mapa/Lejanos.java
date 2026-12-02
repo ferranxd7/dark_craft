@@ -115,6 +115,13 @@ public final class Lejanos {
                 "telarana", "alfombra", "barrotes", "reja", "puerta", "candelabro", "aplique", "arana", "jaula", "brasero",
                 "calavera", "monton_huesos", "estatua_", "tapiz", "estandarte", "banco", "altar", "jergon", "flores", "helecho"})
             if (id.startsWith(pre)) return "minecraft:air";
+        // (los tejados lisos, parte 11b: con relleno, el muro de debajo; si no, la pizarra)
+        if (id.endsWith("_tejado") || id.endsWith("_chapitel")) {
+            for (String[] r : new String[][]{{"relleno=carcava", "carcava"}, {"relleno=sillar", "sillar_puerto"},
+                    {"relleno=cal", "enlucido_puerto"}, {"relleno=madera", "madera_negra"}})
+                if (estado.contains(r[0])) return ns + r[1];
+            return ns + id.substring(0, id.lastIndexOf('_'));
+        }
         for (String suf : new String[]{"_escalera", "_losa", "_muro", "_rampa", "_cornisa", "_arco"})
             if (id.endsWith(suf)) return ns + id.substring(0, id.length() - suf.length());
         if (id.startsWith("racimo_")) return ns + "hojas_" + id.substring(7);

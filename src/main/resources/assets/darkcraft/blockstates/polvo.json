@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/polvo"
+      },
+      {
+        "model": "darkcraft:block/polvo",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/polvo",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/polvo",
+        "y": 270
+      }
+    ]
+  }
+}

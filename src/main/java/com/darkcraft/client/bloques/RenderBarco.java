@@ -179,10 +179,63 @@ public class RenderBarco implements BlockEntityRenderer<BarcoEntidad> {
     }
 
     // -------------------------------------------------------------------------------------------------------------- dibujar
+    /**
+     * Un barco que navega (parte 11a): lo dibuja su {@link com.darkcraft.bloques.BarcoNavegante} (solo del cliente), que se
+     * queda en el centro de su ruta; aqui, donde va el barco con el reloj del mundo, como se mece y se tumba, y su luz.
+     */
+    public static void dibujarNavegante(com.darkcraft.bloques.BarcoNavegante bn, float parcial, PoseStack ps,
+                                        MultiBufferSource buf) {
+        Malla m = malla(bn.diseno);
+        Level nivel = bn.level();
+        Barcos.Ruta ru = bn.ruta > 0 && bn.ruta < Barcos.RUTAS.length ? Barcos.RUTAS[bn.ruta] : null;
+        if (m == null || nivel == null || ru == null) return;
+        int overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        long ahora = nivel.getGameTime();
+        double t = segundos(nivel, parcial);
+        long h = bn.ancla.asLong() * 0x9E3779B97F4A7C15L;
+        float fase = (float) ((h >>> 40) & 1023) / 1024F * Mth.TWO_PI;
+        double[] e = ru.en(t);
+        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        double d2 = (e[0] - cam.x) * (e[0] - cam.x) + (Barcos.AGUA - cam.y) * (Barcos.AGUA - cam.y) + (e[1] - cam.z) * (e[1] - cam.z);
+        if (d2 > 480 * 480) return;
+        int lod = d2 < CERCA * CERCA ? 0 : (d2 < MEDIA * MEDIA ? 1 : 2);
+        if (lod < 2 && enSombra()) lod++;
+        Det det = m.det[lod];
+        if (ahora - bn.luzTick >= 20 || ahora < bn.luzTick) {
+            BlockPos p = BlockPos.containing(e[0], Barcos.AGUA + 3, e[1]);
+            int a = LevelRenderer.getLightColor(nivel, p), b = LevelRenderer.getLightColor(nivel, p.above(3));
+            bn.luz = Math.max(a & 0xFFFF, b & 0xFFFF) | Math.max(a >>> 16, b >>> 16) << 16;
+            bn.luzTick = ahora;
+        }
+        int luzToda = bn.luz;
+        double w = Mth.TWO_PI / m.periodo;
+        float balanceo = m.balanceo * (float) Math.sin(t * w + fase);
+        float cabeceo = m.cabeceo * (float) Math.sin(t * w * 0.73 + fase * 1.7);
+        float vaiven = m.vaiven * (float) Math.sin(t * w * 1.21 + fase * 0.6);
+        ps.pushPose();
+        double ex = Mth.lerp(parcial, bn.xo, bn.getX()), ey = Mth.lerp(parcial, bn.yo, bn.getY()), ez = Mth.lerp(parcial, bn.zo, bn.getZ());
+        ps.translate(e[0] - ex, Barcos.AGUA - ey + vaiven, e[1] - ez);
+        ps.mulPose(Axis.YP.rotation((float) Math.atan2(-e[2], -e[3])));
+        ps.mulPose(Axis.ZP.rotationDegrees(ru.escora() * ru.sentido() + balanceo));
+        ps.mulPose(Axis.XP.rotationDegrees(cabeceo));
+        ps.translate(-m.px, -m.py, -m.pz);
+        Matrix4f mat = ps.last().pose();
+        Matrix3f nor = ps.last().normal();
+        m.dibujarVoxeles(det, mat, nor, buf, null, luzToda, overlay);
+        m.dibujarTubos(m.tubosPalos, mat, nor, buf, luzToda, overlay);
+        m.dibujarTubos(m.tubosCuerdas[0], mat, nor, buf, luzToda, overlay);
+        if (lod <= 1) m.dibujarTubos(m.tubosCuerdas[1], mat, nor, buf, luzToda, overlay);
+        if (lod == 0) m.dibujarTubos(m.tubosCuerdas[2], mat, nor, buf, luzToda, overlay);
+        m.dibujarVelas(mat, nor, buf, luzToda, overlay, (float) t + fase, 1.25F, lod);
+        ps.popPose();
+    }
+
     @Override
     public void render(BarcoEntidad be, float parcial, PoseStack ps, MultiBufferSource buf, int luzAncla, int overlay) {
         BlockState st = be.getBlockState();
         if (!(st.getBlock() instanceof Barco)) return;
+        // (los que navegan los dibuja su BarcoNavegante)
+        if (ruta(st) != null) return;
         Malla m = malla(st.getValue(Barco.DISENO));
         Level nivel = be.getLevel();
         if (m == null || nivel == null) return;

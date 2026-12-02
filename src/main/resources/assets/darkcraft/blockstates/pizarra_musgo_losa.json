@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "darkcraft:block/pizarra_musgo_losa"
+    },
+    "type=top": {
+      "model": "darkcraft:block/pizarra_musgo_losa_arriba"
+    },
+    "type=double": [
+      {
+        "model": "darkcraft:block/pizarra_musgo"
+      },
+      {
+        "model": "darkcraft:block/pizarra_musgo_2"
+      },
+      {
+        "model": "darkcraft:block/pizarra_musgo_3"
+      }
+    ]
+  }
+}

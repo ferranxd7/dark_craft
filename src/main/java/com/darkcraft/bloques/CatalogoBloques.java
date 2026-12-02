@@ -488,7 +488,7 @@ public final class CatalogoBloques {
             new Material("sillar_puerto_musgoso", "BELM", SoundType.STONE, MapColor.SAND, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
             new Material("losas_puerto", "BEL", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
             new Material("adoquin_puerto", "BEL", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
-            new Material("pizarra_azul", "BEL", SoundType.DEEPSLATE_TILES, MapColor.COLOR_BLUE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
+            new Material("pizarra_azul", "BEL<>", SoundType.DEEPSLATE_TILES, MapColor.COLOR_BLUE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
             new Material("enlucido_puerto", "BELM", SoundType.STONE, MapColor.TERRACOTTA_WHITE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
             new Material("entramado_puerto", "B", SoundType.WOOD, MapColor.TERRACOTTA_WHITE, 1.5F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
             new Material("entramado_puerto_cruz", "B", SoundType.WOOD, MapColor.TERRACOTTA_WHITE, 1.5F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
@@ -556,6 +556,12 @@ public final class CatalogoBloques {
             new Material("barril_tumbado", "%", SoundType.WOOD, MapColor.WOOD, 2.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "g", new double[]{0.5, 0.0, 1.0, 15.5, 15.0, 15.0}),
             new Material("armas_pared", "%", SoundType.WOOD, MapColor.METAL, 1.5F, BlockSetType.STONE, WoodType.OAK, false, 0, "pn", new double[]{0.5, 0.0, 13.0, 15.5, 16.0, 16.0}),
             new Material("cama_dosel_roja", "$", SoundType.WOOD, MapColor.COLOR_RED, 1.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", new double[]{0.0, 0.0, 0.0, 16.0, 9.6, 16.0}),
-            new Material("cama_dosel_azul", "$", SoundType.WOOD, MapColor.COLOR_BLUE, 1.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", new double[]{0.0, 0.0, 0.0, 16.0, 9.6, 16.0})
+            new Material("cama_dosel_azul", "$", SoundType.WOOD, MapColor.COLOR_BLUE, 1.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", new double[]{0.0, 0.0, 0.0, 16.0, 9.6, 16.0}),
+            new Material("telarana_rincon", "%", SoundType.WOOL, MapColor.WOOL, 0.1F, BlockSetType.STONE, WoodType.OAK, false, 0, "gn", new double[]{0.0, 4.0, 5.0, 11.0, 16.0, 16.0}),
+            new Material("telarana_colgante", "%", SoundType.WOOL, MapColor.WOOL, 0.1F, BlockSetType.STONE, WoodType.OAK, false, 0, "n", new double[]{2.0, 2.0, 2.0, 14.0, 16.0, 14.0}),
+            new Material("polvo", "A", SoundType.SAND, MapColor.COLOR_LIGHT_GRAY, 0.1F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
+            new Material("carro", "$", SoundType.WOOD, MapColor.WOOD, 2.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", new double[]{0.0, 0.0, 0.0, 16.0, 13.0, 16.0}),
+            new Material("pizarra_negra", "BEL<>", SoundType.DEEPSLATE_TILES, MapColor.COLOR_BLACK, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
+            new Material("pizarra_musgo", "BEL<", SoundType.DEEPSLATE_TILES, MapColor.TERRACOTTA_CYAN, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null)
     };
 }

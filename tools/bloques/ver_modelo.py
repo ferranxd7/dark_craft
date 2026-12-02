@@ -176,6 +176,8 @@ class Escena:
         crudo = _crudo(ref)
         if crudo.get("loader") == "darkcraft:rampa":
             return self._rampa(pos, crudo.get("forma", "recta"), modelo(ref)[1], rx, ry)
+        if crudo.get("loader") == "darkcraft:poligonos":
+            return self._poligonos(pos, crudo, modelo(ref)[1])
         elementos, texs = modelo(ref)
         for el in elementos:
             a, b = el["from"], el["to"]
@@ -204,6 +206,25 @@ class Escena:
                 pts = [_rot(p, "y", -ry, (8, 8, 8)) for p in pts]
                 pts = [(pos[0] + p[0] / 16, pos[1] + p[1] / 16, pos[2] + p[2] / 16) for p in pts]
                 self.quads.append((pts, esquinas_uv, textura(f["texture"], texs), _LUZ[cara] if el.get("shade", True) else 1.0))
+
+    def _poligonos(self, pos, crudo, texs):
+        """Un modelo de caras sueltas (parte 11b: los tejados lisos; cargador darkcraft:poligonos, como ModeloPoligonos.java):
+        cada cara con sus puntos (1/16), sus uv, su textura y su normal; la luz, como la de la rampa (la de arriba a la
+        izquierda en lo inclinado)."""
+        L = np.array([-0.45, 1.0, -0.55])
+        L = L / np.linalg.norm(L)
+        for c in crudo["caras"]:
+            if self.ocultas and c.get("c") in self.ocultas:
+                continue
+            P = [(pos[0] + q[0] / 16, pos[1] + q[1] / 16, pos[2] + q[2] / 16) for q in c["p"]]
+            nn = np.array(c["n"], float)
+            if abs(nn[1]) >= 0.3 and abs(nn[1]) < 0.99:
+                luz = float(np.clip(0.35 + 0.75 * np.dot(nn, L), 0.45, 1.0)) if nn[1] > 0 else _LUZ["down"]
+            elif abs(nn[1]) >= 0.99:
+                luz = _LUZ["up"] if nn[1] > 0 else _LUZ["down"]
+            else:
+                luz = _LUZ["east"] if abs(nn[0]) > abs(nn[2]) else _LUZ["north"]
+            self.quads.append((P, [tuple(u) for u in c["uv"]], textura("#" + c["t"], texs), luz))
 
     def _rampa(self, pos, forma, texs, rx, ry):
         """Una rampa (parte 10a), como la hace ModeloRampa.java en el juego: las caras con sus esquinas de verdad (la cuesta, la

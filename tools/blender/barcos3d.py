@@ -210,10 +210,14 @@ class Forma:
     panza redonda hasta la quilla y el recogimiento (poco) por encima del agua."""
 
     def __init__(self, manga, proa, popa, agua, quilla, lanzamiento=4.0, entrada=0.38, salida=0.72, espejo=0.68,
-                 recoge=0.025, panza=0.55, popa_baja=1.3):
+                 recoge=0.025, panza=0.55, popa_baja=1.3, escalones=None):
         self.manga, self.proa, self.popa, self.agua, self.quilla = manga, proa, popa, agua, quilla
         self.lanzamiento, self.entrada, self.salida, self.espejo = lanzamiento, entrada, salida, espejo
         self.recoge, self.panza, self.popa_baja = recoge, panza, popa_baja
+        # (11a, build 114: el recogimiento seguido, a 1/4 de bloque, hacia escalones en cada fila: el costado se veia
+        # roto. Con `escalones` —las alturas de las cintas y molduras— el costado es recto entre una y otra y se mete un
+        # cuarto de bloque, en medio del barco, justo encima de cada una: la cinta tapa el escalon)
+        self.escalones = sorted(escalones) if escalones else None
 
     def z_proa(self, y):
         t = np.clip((np.asarray(y, float) - self.quilla) / (2.0 - self.quilla), 0.0, 1.0)
@@ -231,8 +235,14 @@ class Forma:
         f = np.where(u < self.entrada, 1 - np.clip(1 - u / self.entrada, 0, 1) ** 2.2,
                      np.where(u < self.salida, 1.0,
                               1 - (1 - self.espejo) * np.clip((u - self.salida) / (1 - self.salida), 0, 1) ** 2))
-        g = np.where(Y < self.agua, np.clip((Y - self.quilla) / (self.agua - self.quilla), 0, 1) ** self.panza,
-                     1 - self.recoge * (Y - self.agua))
+        if self.escalones:
+            pasos = np.zeros_like(Y)
+            for e in self.escalones:
+                pasos = pasos + (Y >= e)
+            arriba = 1 - (0.25 / self.manga) * pasos
+        else:
+            arriba = 1 - self.recoge * (Y - self.agua)
+        g = np.where(Y < self.agua, np.clip((Y - self.quilla) / (self.agua - self.quilla), 0, 1) ** self.panza, arriba)
         out = self.manga * f * np.maximum(g, 0.0)
         return np.where((Z < zb) | (Z > zs) | (Y < self.quilla), 0.0, out)
 
@@ -658,7 +668,8 @@ def galeon(velas=True, palos=True):
     M.pivote = (0.5, -3.1, 0.5)
     M.tope = 8
     agua, quilla = -3.1, -7.0
-    F = Forma(manga=5.6, proa=-14.5, popa=16.5, agua=agua, quilla=quilla, lanzamiento=4.5, espejo=0.70, recoge=0.025)
+    F = Forma(manga=5.6, proa=-14.5, popa=16.5, agua=agua, quilla=quilla, lanzamiento=4.5, espejo=0.70,
+              escalones=(-2.0, -0.5, 1.0, 3.0, 6.0))
     PROA, ALCAZAR, TOLDILLA = -11.0, 8.0, 12.0
 
     def cubierta(Z):
@@ -934,7 +945,7 @@ def carabela(velas=True):
     M.tope = 6
     agua, quilla = -2.6, -5.5
     F = Forma(manga=4.0, proa=-10.5, popa=11.0, agua=agua, quilla=quilla, lanzamiento=3.2, entrada=0.40, salida=0.70,
-              espejo=0.62, recoge=0.03, panza=0.6)
+              espejo=0.62, panza=0.6, escalones=(-1.5, -0.25, 1.0, 3.0))
     TOLDILLA = 6.0
 
     def cubierta(Z):

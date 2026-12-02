@@ -134,10 +134,11 @@ AZUL_GRIS = np.array([82.0, 88.0, 102.0])
 AZUL_HONDO = np.array([24.0, 28.0, 40.0])
 
 
-def pizarra_azul(s, b, n=N, alto=16, anchos=(20, 34)):
+def pizarra_azul(s, b, n=N, alto=16, anchos=(20, 34), colores=None):
     """Las pizarras azules de los tejados (como las de la imagen): hiladas de piezas rectangulares; cada una tapa la parte de
     arriba de las de debajo, asi se ve su mitad de abajo, con el canto de abajo que coge la luz y la sombra que echa sobre la
     hilada siguiente; cada pieza con su tono (de azul a gris), la exfoliacion fina, alguna esquina rota y algo de liquen."""
+    azul, azul_frio, azul_gris, azul_hondo = colores or (AZUL, AZUL_FRIO, AZUL_GRIS, AZUL_HONDO)
     rb = np.random.default_rng(b + 7)
     rs = np.random.default_rng(s * 7919 + 7)
     pid = np.full((n, n), -1, int)
@@ -177,7 +178,7 @@ def pizarra_azul(s, b, n=N, alto=16, anchos=(20, 34)):
     # el tono de cada pieza: entre el azul y el gris azulado, algo mas claro u oscuro
     dt = np.array([p[1] for p in piezas])[np.maximum(pid, 0)]
     mz = np.array([p[2] for p in piezas])[np.maximum(pid, 0)][..., None]
-    base = AZUL * (1 - mz) + np.where(mz > 0.7, AZUL_GRIS, AZUL_FRIO) * mz
+    base = azul * (1 - mz) + np.where(mz > 0.7, azul_gris, azul_frio) * mz
     # la exfoliacion: rayas finas de lado, y el grano
     fino_c = ruido(b + 11, base=48, octavas=2, n=n)
     fino_v = ruido(s + 11, base=48, octavas=2, n=n)
@@ -194,7 +195,7 @@ def pizarra_azul(s, b, n=N, alto=16, anchos=(20, 34)):
     rgb = base * k[..., None]
     # entre pieza y pieza: el hondo, y la sombra que echa cada pieza sobre la de debajo
     hueco = pid < 0
-    rgb = np.where(hueco[..., None], AZUL_HONDO, rgb)
+    rgb = np.where(hueco[..., None], azul_hondo, rgb)
     sombra = np.zeros((n, n))
     for d in range(1, 4):
         sombra = np.maximum(sombra, (np.roll(canto, d, axis=0) & (pid >= 0)) * (1 - 0.28 * d))
@@ -202,7 +203,7 @@ def pizarra_azul(s, b, n=N, alto=16, anchos=(20, 34)):
     # alguna esquina rota (de las de dentro) y liquen gris y amarillo (poco)
     rotas = np.array([p[4] for p in piezas])[np.maximum(pid, 0)]
     esquina = (pid >= 0) & (rotas > 0.82) & (lx > an - 7) & (ly > alto - 2 - 7) & ((lx - (an - 7)) + (ly - (alto - 9)) > 6)
-    rgb = np.where((esquina & (w > 0.99))[..., None], AZUL_HONDO * 1.3, rgb)
+    rgb = np.where((esquina & (w > 0.99))[..., None], azul_hondo * 1.3, rgb)
     lc = G._manchas(b + 21, n, cuantas=3, radio=(0.8, 2.0)) * (w < 0.5)
     lv = G._manchas(s + 21, n, cuantas=6, radio=(0.8, 2.2)) * w
     lq = np.maximum(lc, lv) * (pid >= 0)

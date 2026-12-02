@@ -56,6 +56,21 @@ def rev(ref):
     if leer(ref).get("loader") == "darkcraft:rampa":
         for k in ("arriba", "lado", "abajo"):
             if k not in T: malos.append(f"rampa sin textura {k}: {ref}")
+    # los de caras sueltas (parte 11b: los tejados lisos): cada cara con su textura definida, 3 o 4 puntos dentro de -16..32,
+    # uv en 0..16 y la normal hacia fuera (con el orden de los puntos)
+    if leer(ref).get("loader") == "darkcraft:poligonos":
+        for c in leer(ref).get("caras", []):
+            t = resolver("#" + c["t"], T)
+            if t == "?" or t.startswith("#"): malos.append(f"textura sin definir {ref} {c['t']}")
+            if len(c["p"]) not in (3, 4) or len(c["uv"]) != len(c["p"]): malos.append(f"cara mal {ref}")
+            if any(x < -16 or x > 32 for q in c["p"] for x in q): malos.append(f"fuera de rango {ref}")
+            if any(v < -1e-6 or v > 16 + 1e-6 for q in c["uv"] for v in q): malos.append(f"uv fuera de 0..16 {ref} {c['uv']}")
+            a, b, d = c["p"][0], c["p"][1], c["p"][2]
+            u = [b[i] - a[i] for i in range(3)]
+            v = [d[i] - a[i] for i in range(3)]
+            cr = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+            if sum(cr[i] * c["n"][i] for i in range(3)) <= 0: malos.append(f"cara del reves {ref}")
+        return
     for el in elementos(ref):
         for c in ("from", "to"):
             if any(x < -16 or x > 32 for x in el[c]): malos.append(f"fuera de rango {ref} {el[c]}")

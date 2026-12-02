@@ -477,6 +477,8 @@
     "darkcraft:pizarra_azul",
     "darkcraft:pizarra_azul_escalera",
     "darkcraft:pizarra_azul_losa",
+    "darkcraft:pizarra_azul_tejado",
+    "darkcraft:pizarra_azul_chapitel",
     "darkcraft:enlucido_puerto",
     "darkcraft:enlucido_puerto_escalera",
     "darkcraft:enlucido_puerto_losa",
@@ -497,6 +499,15 @@
     "darkcraft:ventana_rombos_roja",
     "darkcraft:ventana_alta_abajo",
     "darkcraft:ventana_alta_arriba",
-    "darkcraft:vasijas"
+    "darkcraft:vasijas",
+    "darkcraft:pizarra_negra",
+    "darkcraft:pizarra_negra_escalera",
+    "darkcraft:pizarra_negra_losa",
+    "darkcraft:pizarra_negra_tejado",
+    "darkcraft:pizarra_negra_chapitel",
+    "darkcraft:pizarra_musgo",
+    "darkcraft:pizarra_musgo_escalera",
+    "darkcraft:pizarra_musgo_losa",
+    "darkcraft:pizarra_musgo_tejado"
   ]
 }
