@@ -1095,6 +1095,23 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_astillero_pescadores_varadero", 10675, 72, -4995, 10650, 66, -4982, 6000));
         l.add(new VistaS("puerto_astillero_pescadores_embarcadero", 10700, 70, -4950, 10690, 66, -4965, 6000));
         l.add(new VistaS("puerto_astillero_pescadores_noche", 10604.5, 68.6, -4943, 10604.5, 68, -5020, 18000));
+        // (parte 10y) los campos y las aldeas de lo alto: el arrabal de la puerta del oeste con la plaza, la iglesia por fuera y
+        // por dentro y el cementerio; la granja; los molinos; la aldea del molino con su fuente; el puente de la garganta (de
+        // lado y por encima); la aldea del norte con la ermita; los campos desde arriba; y el arrabal de noche
+        l.add(new VistaS("puerto_campos_arrabal", 10640, 276, -3545, 10500, 252, -3500, 6000));
+        l.add(new VistaS("puerto_campos_plaza", 10527.5, 251, -3501.5, 10470, 258, -3503, 6000));
+        l.add(new VistaS("puerto_campos_iglesia", 10522, 260, -3484, 10474, 264, -3506, 6000));
+        l.add(new VistaS("puerto_campos_iglesia_dentro", 10482.5, 251, -3502.5, 10462, 253, -3502.5, 6000));
+        l.add(new VistaS("puerto_campos_cementerio", 10490, 262, -3478, 10472, 251, -3491, 6000));
+        l.add(new VistaS("puerto_campos_granja", 10285, 248, -3272, 10245, 236, -3245, 6000));
+        l.add(new VistaS("puerto_campos_molinos", 10478, 268, -4072, 10510, 265, -4094, 6000));
+        l.add(new VistaS("puerto_campos_molinos_garganta", 10600, 285, -4150, 10515, 266, -4140, 6000));
+        l.add(new VistaS("puerto_campos_aldea_molino", 10312, 261, -4294, 10299, 257, -4310, 6000));
+        l.add(new VistaS("puerto_campos_puente", 10205, 236, -4866, 10150, 240, -4862, 6000));
+        l.add(new VistaS("puerto_campos_puente_tablero", 10150.5, 251, -4892, 10150.5, 252, -4840, 6000));
+        l.add(new VistaS("puerto_campos_aldea_norte", 10078, 259, -5158, 10050, 258, -5173, 6000));
+        l.add(new VistaS("puerto_campos_campos", 10560, 330, -3300, 10420, 245, -3480, 6000));
+        l.add(new VistaS("puerto_campos_noche", 10527.5, 251, -3501.5, 10470, 258, -3503, 18000));
         return l.toArray(new VistaS[0]);
     }
 
