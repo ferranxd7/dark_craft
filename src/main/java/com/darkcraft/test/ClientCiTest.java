@@ -142,6 +142,13 @@ public final class ClientCiTest {
     private static final boolean SHADER_SUELTO = !PLAN.equals("completo");
     /** En el plan "sitios:<trozo>", el trozo del nombre de los sitios que se ven (vacio: todos). */
     private static String FILTRO_SITIOS = "";
+    /**
+     * En el plan completo, los sitios se ven de uno en tres, y cada build otro tercio (el numero de la build, de
+     * {@code -Ddarkcraft.ciRun}): con todos (y las dos pasadas, sin shaders y con Luz Áurea) ya no cabia en el tiempo de la prueba
+     * (en la build 99 se corto en el sitio 45 de la segunda pasada). Cada parte prueba los suyos enteros con "sitios:<trozo>".
+     */
+    private static final int MUESTRA_SITIOS = 3;
+    private static final int RONDA_SITIOS = Math.floorMod(Integer.getInteger("darkcraft.ciRun", 0), MUESTRA_SITIOS);
 
     /** Lo que se hace, en orden: el muestrario de los bloques y cerrar. */
     private static void plan() {
@@ -1087,7 +1094,7 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_astillero_pescadores_ermita", 10612, 72, -5018, 10603, 74, -5037, 6000));
         l.add(new VistaS("puerto_astillero_pescadores_varadero", 10675, 72, -4995, 10650, 66, -4982, 6000));
         l.add(new VistaS("puerto_astillero_pescadores_embarcadero", 10700, 70, -4950, 10690, 66, -4965, 6000));
-        l.add(new VistaS("puerto_astillero_pescadores_noche", 10612, 72, -5018, 10603, 70, -4990, 18000));
+        l.add(new VistaS("puerto_astillero_pescadores_noche", 10604.5, 68.6, -4943, 10604.5, 68, -5020, 18000));
         return l.toArray(new VistaS[0]);
     }
 
@@ -1155,7 +1162,8 @@ public final class ClientCiTest {
             vs = java.util.Arrays.stream(vs).filter(v -> v.nombre().contains(FILTRO_SITIOS)).toArray(VistaS[]::new);
         for (int pasada = desde; pasada < Math.min(hasta, Lejania.hayOculus() ? 2 : 1); pasada++) {
             final boolean luz = pasada == 1;
-            atTicks(t, "Sitios: " + (luz ? "con Luz Aurea" : "sin shaders"), m -> {
+            atTicks(t, "Sitios: " + (luz ? "con Luz Aurea" : "sin shaders") + (PLAN.equals("completo")
+                    ? " (uno de cada " + MUESTRA_SITIOS + ", los de la ronda " + RONDA_SITIOS + ")" : ""), m -> {
                 m.options.renderDistance().set(12);
                 m.options.hideGui = true;
                 if (Lejania.hayOculus()) log("  sitios: " + Lejania.shaders(luz));
@@ -1170,6 +1178,8 @@ public final class ClientCiTest {
             });
             t += 40;
             for (int i = 0; i < vs.length; i++) {
+                if (PLAN.equals("completo") && i % MUESTRA_SITIOS != RONDA_SITIOS)
+                    continue;
                 final VistaS v = vs[i];
                 final int n = i + 1;
                 atTicks(t, "Sitios: " + v.nombre(), m -> server(m, sp -> {
