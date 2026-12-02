@@ -1058,6 +1058,15 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_murallas_garganta", 10935, 183, -3905, 10958, 246, -3905, 6000));
         l.add(new VistaS("puerto_murallas_norte", 11030, 266, -4345, 10950, 275, -4285, 6000));
         l.add(new VistaS("puerto_murallas_noche", 10626, suelo(10626, -3524, 1.6), -3524, 10668, 262, -3500, 18000));
+        // (parte 10w) los barcos amarrados: el galeon desde su pantalan y desde la bahia, en su cubierta, el otro galeon, una
+        // barca y un bote, una carabela y de noche (los barcos se mecen: el ancla dibuja el barco entero)
+        l.add(new VistaS("puerto_barcos_galeon", 11274, 69.6, -4127.5, 11248, 72, -4138, 6000));
+        l.add(new VistaS("puerto_barcos_bahia", 11312, 78, -4108, 11240, 70, -4136, 6000));
+        l.add(new VistaS("puerto_barcos_cubierta", 11246.5, 67.6, -4137.5, 11266, 70, -4138, 6000));
+        l.add(new VistaS("puerto_barcos_galeon_sur", 11204, 69.6, -3836.5, 11184, 72, -3848, 6000));
+        l.add(new VistaS("puerto_barcos_barca", 11228, 68.6, -4129.5, 11238, 64.5, -4124, 6000));
+        l.add(new VistaS("puerto_barcos_carabela", 11196, 68.6, -3698.5, 11179, 71, -3707, 6000));
+        l.add(new VistaS("puerto_barcos_noche", 11274, 69.6, -4127.5, 11248, 72, -4138, 18000));
         return l.toArray(new VistaS[0]);
     }
 

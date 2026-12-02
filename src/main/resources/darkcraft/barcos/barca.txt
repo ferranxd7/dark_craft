@@ -1,0 +1,11 @@
+# barca: lo que dibuja el cliente aparte de los bloques (barcos.py)
+pivote 0.500 -1.100 0.500
+mece 2.600 1.100 0.090 5.500
+palo 0.500 -2.000 -0.500 0.500 9.000 -0.500 0.170 darkcraft:block/viga_negra_lado
+palo 0.500 0.600 4.200 0.500 9.600 -4.000 0.100 darkcraft:block/viga_negra_lado
+palo -1.100 0.250 -3.500 -1.400 0.250 4.000 0.060 darkcraft:block/viga_negra_lado
+palo 2.100 0.250 -3.500 2.400 0.250 4.000 0.060 darkcraft:block/viga_negra_lado
+cuerda -1.600 0.200 -1.000 0.500 8.000 -0.500 0.035 darkcraft:block/cuerda_trenzada
+cuerda 2.600 0.200 -1.000 0.500 8.000 -0.500 0.035 darkcraft:block/cuerda_trenzada
+cuerda 0.500 8.200 -0.500 0.500 0.400 -5.300 0.035 darkcraft:block/cuerda_trenzada
+vela 0.750 9.400 -3.700 0.750 9.400 -3.700 0.750 0.800 3.900 0.750 -0.200 3.400 0.550 1.000 0.000 0.000 darkcraft:block/lino

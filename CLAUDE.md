@@ -1188,6 +1188,36 @@ misma version con todo" (con lo de la build 53).
   dos puentes y el hueco de debajo del arco, sin bloques de Minecraft en el chunk de la puerta del oeste y en el del puente);
   cliente, `cliente_sitio<NN>_puerto_murallas_oeste`, `_oeste_dentro`, `_sur`, `_adarve`, `_puente`, `_puente_tablero`,
   `_garganta`, `_norte` y `_noche` (`-f plan=sitios:murallas`). Verlas sin el juego: `murallas.py --vistas carpeta`.
+- **La Ciudad Portuaria: los barcos (parte 10w, 2-12-2026; respuestas 33 a 36 del formulario de 50: "unos 10 barcos, galeones y
+  barcas", "que se mecen amarrados", "que se pueda subir")**: un barco son dos cosas. **Lo que se ve** lo dibuja el cliente
+  meciendose: el **ancla** (`bloques/Barco`, el bloque `darkcraft:barco[diseno, facing]`: invisible, sin choque, con su
+  entidad `BarcoEntidad`; la caja de dibujo es todo el barco) en la cubierta, y `client/bloques/RenderBarco` (un
+  `BlockEntityRenderer`, asi lo ven los shaders y la sombra) dibuja el barco de su diseno (`Barcos.DISENOS`: galeon,
+  carabela, barca, bote) girado hacia la proa y meciendose (balanceo, cabeceo y vaiven alrededor del pivote, la linea del
+  agua; cada uno con su fase): los bloques del diseno pasados a caras una vez (las de sus modelos, sin las que tapa otro
+  bloque del barco; capas solida, recortada y translucida con las hojas de entidades del atlas de bloques) con la luz de
+  cada cara mirada cada segundo en el mundo (la de la celda de delante de la cara y la de encima), y lo del `.txt`: los
+  **palos** (cajas largas con la textura de las vigas: masteleros, vergas, el baupres), las **cuerdas** (dos planos finos
+  cruzados: obenques con sus flechates, estays, brazas, escotas) y las **velas** (una rejilla de bloque en bloque con el
+  lino que se hincha por el medio y abajo y respira un poco). Las mallas se rehacen al recargar los modelos
+  (`ModelEvent.BakingCompleted`). **Lo que se pisa**, quieto: el **casco invisible** (`bloques/Casco`: `casco` entero —tapa:
+  asi el agua de al lado no pinta sus caras—, `casco_losa`, `casco_escalera` y `casco_luz`, la luz de los faroles) donde el
+  diseno tiene algo con choque, y aire en lo hueco (la bodega no se llena de agua); el vaiven es de 1 a 3 grados: los pies casi
+  no se separan de la cubierta que se ve. Sin objetos ni pestana (`Barcos`, su propio registro). **El generador crea la
+  entidad del ancla** (`Estructuras.pintar`: si no, el cliente no la tendria y no dibujaria el barco; las de los arcones se
+  siguen haciendo solas). Los disenos (`tools/estructuras/barcos.py`, `Diseno`: una obra pequena con el ancla en (0, 0, 0),
+  la proa al norte y estribor al este; `Casco`: la forma —la proa afilada y lanzada, la popa con su espejo, la panza redonda
+  con escaleras del reves en el pantoque y el recogimiento de arriba—, `hacer_casco`): **el galeon** (36 de largo, el castillo
+  de proa y la toldilla de dos pisos con la galeria de ventanas, el estandarte y los faroles; azul con molduras de oro y las
+  portas rojas; tres palos, cuatro velas cuadras, la latina de la mesana y la cebadera, el mascaron de oro y las anclas), **la
+  carabela** (26, roja, tres latinas y una cuadra), **la barca** (11, verde, una latina, cajas de pescado y remos) y **el bote**
+  (7, rojo, con sus remos); se guardan en `darkcraft/barcos/<nombre>.bin` y `.txt`. **Los amarres** (`AMARRES`, la obra
+  `puerto_barcos`, despues de todas): once barcos junto a los pantalanes (de la obra del puerto, `raices`), con la proa al
+  mar, el costado a dos del pantalan y una pasarela de tablas de la orilla del pantalan a la borda. En la lejania, el casco
+  invisible es madera negra (`Lejanos.lejano`). Pruebas: servidor, `Puerto 10w: ...` (los disenos, las 11 anclas, la obra en
+  el mundo, la entidad del ancla del primer galeon, el casco bajo su cubierta, la bodega seca y sin bloques de Minecraft);
+  cliente, `cliente_sitio<NN>_puerto_barcos_galeon`, `_bahia`, `_cubierta`, `_galeon_sur`, `_barca`, `_carabela` y `_noche`
+  (`-f plan=sitios:barcos`). Verlos sin el juego: `barcos.py --vistas carpeta` (los palos, cuerdas y velas, como bloques).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

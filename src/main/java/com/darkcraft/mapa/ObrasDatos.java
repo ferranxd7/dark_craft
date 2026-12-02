@@ -21,7 +21,7 @@ public final class ObrasDatos {
     /** Las obras que hay (por su nombre de fichero). */
     public static final String[] NOMBRES = {"prision_carcava", "puente_carcava", "puerto_muelles", "puerto_ciudad", "puerto_gradas",
             "puerto_alta", "puerto_catedral",
-            "puerto_castillo", "puerto_murallas"};
+            "puerto_castillo", "puerto_murallas", "puerto_barcos"};
 
     /** Una obra: su caja, su paleta y sus columnas. */
     public static final class Obra {
@@ -112,7 +112,11 @@ public final class ObrasDatos {
     }
 
     private static Obra leer(String nombre) {
-        String ruta = "/darkcraft/estructuras/" + nombre + ".bin";
+        return leerRuta("/darkcraft/estructuras/" + nombre + ".bin");
+    }
+
+    /** Una obra de cualquier sitio de los recursos (tambien los disenos de los barcos, {@code darkcraft/barcos}). */
+    public static Obra leerRuta(String ruta) {
         try (InputStream in = ObrasDatos.class.getResourceAsStream(ruta)) {
             if (in == null) {
                 System.err.println("[obras] no esta " + ruta);

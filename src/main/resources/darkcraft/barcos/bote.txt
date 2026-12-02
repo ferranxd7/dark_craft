@@ -1,0 +1,5 @@
+# bote: lo que dibuja el cliente aparte de los bloques (barcos.py)
+pivote 0.500 -1.100 0.500
+mece 3.200 1.500 0.100 4.600
+palo -0.400 0.700 -2.500 -0.800 0.550 3.000 0.050 darkcraft:block/viga_negra_lado
+palo 1.400 0.700 -2.500 1.800 0.550 3.000 0.050 darkcraft:block/viga_negra_lado

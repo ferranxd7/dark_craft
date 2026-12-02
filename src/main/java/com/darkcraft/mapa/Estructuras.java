@@ -72,8 +72,13 @@ public final class Estructuras {
                         int largo = t[2 * k], idx = t[2 * k + 1];
                         if (idx != 0) {
                             BlockState s = e[idx];
-                            for (int yy = Math.max(y, minY); yy < Math.min(y + largo, maxY + 1); yy++)
+                            for (int yy = Math.max(y, minY); yy < Math.min(y + largo, maxY + 1); yy++) {
                                 secs[(yy - minY) >> 4].setBlockState(lx, (yy - minY) & 15, lz, s, false);
+                                // (el ancla de un barco: su entidad ya, para que el cliente la tenga y dibuje el barco;
+                                // las demas, como los arcones, se hacen solas la primera vez que hacen falta)
+                                if (s.getBlock() instanceof com.darkcraft.bloques.Barco b)
+                                    chunk.setBlockEntity(b.newBlockEntity(new net.minecraft.core.BlockPos(x, yy, z), s));
+                            }
                         }
                         y += largo;
                     }

@@ -108,6 +108,9 @@ public final class Lejanos {
             String r = m > 0 ? com.darkcraft.bloques.Voxeles.ranuras(id)[m] : null;
             return r != null ? ns + r : "minecraft:air";
         }
+        // (los barcos, parte 10w: el ancla y la luz no se ven; el casco invisible, de lejos, como la madera del casco)
+        if (id.equals("barco") || id.equals("casco_luz")) return "minecraft:air";
+        if (id.startsWith("casco")) return ns + "madera_negra";
         for (String pre : new String[]{"hierba_alta", "espigas", "cardo", "hiedra", "liana", "antorcha", "vela", "cadena",
                 "telarana", "alfombra", "barrotes", "reja", "puerta", "candelabro", "aplique", "arana", "jaula", "brasero",
                 "calavera", "monton_huesos", "estatua_", "tapiz", "estandarte", "banco", "altar", "jergon", "flores", "helecho"})

@@ -101,6 +101,7 @@ public final class Bloques {
         OBJETOS.register(bus);
         PESTANAS.register(bus);
         Contenedores.registrar(bus);
+        Barcos.registrar(bus);
     }
 
     private static BlockBehaviour.Properties props(CatalogoBloques.Material m) {
