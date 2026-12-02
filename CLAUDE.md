@@ -1399,7 +1399,10 @@ Craft al arrancar (`arranque/Ajustes`, parte 10b).
   "OK" al final de `informe.txt`) y un cliente (`ClientCiTest`, el juego de verdad con portablemc: abre ese mundo, monta el
   muestrario en lo alto, en el mar, saca las capturas `cliente_bq..` y recorre los miradores, `cliente_mapa..`; informe
   `informe_cliente.txt`) y sube una release `build-N`. La prueba del cliente tarda mas con el terreno (con el juego por
-  software, a pocos fotogramas por segundo, los ticks van mas despacio). Con `[publicar]` en el mensaje del commit
+  software, a pocos fotogramas por segundo, los ticks van mas despacio). **El servidor de la prueba va con 10 GB**
+  (`-Xmx10G`, desde la parte 10z: con 8 iba justo —Distant Horizons tambien hace la lejania en el servidor— y en la build
+  112 tardo 16 minutos en soltar los chunks del Paramo; cada linea `[CI] tras ...` de `server_vanilla.log` dice lo que
+  tarda en soltarlos y la memoria). Con `[publicar]` en el mensaje del commit
   es la *latest* (la que instala el usuario); sin el es "en desarrollo". **En el plan completo el shader se enciende una sola
   vez** (al final: Luz Áurea, la prisión y los sitios con Luz Áurea; `ClientCiTest.SHADER_SUELTO`): cada recarga del pack hace
   que el juego por software (llvmpipe) lo compile todo otra vez y a la quinta se caía (SIGSEGV en libgallium, builds 56 y 59).
