@@ -37,7 +37,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **507 materiales, 1007 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p y los de las casas de la 10q), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **509 materiales, 1014 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p, los de las casas de la 10q y la piedra labrada y las tallas de la catedral de la 10t), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -1040,7 +1040,7 @@ misma version con todo" (con lo de la build 53).
   columnas al azar, bloque a bloque; el fuego del faro; lo que pone; sin bloques de Minecraft); cliente, `cliente_sitio<NN>_
   puerto_faro`, `_faro_noche`, `_pantalan` y `_puestos` (`-f plan=sitios:puerto`). Verlo sin el juego: el terreno con
   `ProbarTerreno volumen` y la obra encima, con `tools/estructuras/vista.py`.
-- **La Ciudad Portuaria: la ciudad baja (parte 10q, 1-12-2026; respuestas 33 a 38 del formulario de 50)**. **Los bloques**
+- **La Ciudad Portuaria: la ciudad baja (parte 10q, 1-12-2026; respuestas 25, 27, 32 y 45 del formulario de 50)**. **Los bloques**
   (`tools/bloques/casas.py`, con color continuo): las maderas pintadas de azul, verde y rojo (`madera_azul/_verde/_roja`:
   bloque, escalera, losa, valla, puerta y trampilla: las puertas y los postigos), el entramado con la tornapunta al otro lado
   (`entramado_puerto_contra`, la figura `contra` de `ciudad.entramado`), **la ventana emplomada** (`ventana_puerto`: un adorno
@@ -1075,7 +1075,7 @@ misma version con todo" (con lo de la build 53).
   `_dormitorio` y de noche `_calle_noche`, `_casas_noche` y `_tejados_noche` (en los sitios del puerto las ventanas se ponen
   como tocan con `Ventana.actualizarAlrededor`). Verla sin el juego: el terreno con `ProbarTerreno volumen` y las dos obras
   encima con `tools/estructuras/vista.py`.
-- **La Ciudad Portuaria: las gradas (parte 10r, 2-12-2026; respuestas 33 y 34 del formulario de 50: "las casas que suben por
+- **La Ciudad Portuaria: las gradas (parte 10r, 2-12-2026; respuestas 25 y 27 del formulario de 50: "las casas que suben por
   la ladera, como en la imagen")**: `tools/estructuras/gradas.py` (obra `puerto_gradas`, despues de `puerto_ciudad`) sobre las
   once gradas de `mapa/Puerto` (de 82 a 237, de 15 en 15): en cada una la fila de casas al borde (`Casa` con `base` —la altura
   de su grada—, `cara` al oeste, a la calle de la grada, y `vista_atras`: la fachada de atras, la que se ve desde el mar, con
@@ -1088,7 +1088,7 @@ misma version con todo" (con lo de la build 53).
   y nunca pone una ventana detras de la escalera de mano (iba agarrada a ella). Pruebas: servidor, `Puerto 10r: ...` (la obra
   en el mundo en 8 chunks, chimeneas, escalones, farolas, ventanas y estandartes en la obra, sin bloques de Minecraft);
   cliente, `cliente_sitio<NN>_puerto_gradas_casas`, `_gradas_calle`, `_gradas_escalera` y `_gradas_noche`.
-- **La Ciudad Portuaria: la ciudad alta, al sur del rio (parte 10s, 2-12-2026; respuestas 39 a 41 y 48 del formulario de 50:
+- **La Ciudad Portuaria: la ciudad alta, al sur del rio (parte 10s, 2-12-2026; respuestas 25, 29 y 48 del formulario de 50:
   "la ciudad alta de piedra con muchas torres, tejados de pizarra azul en punta, banderas", "el arbol aureo en una plaza")**:
   `tools/estructuras/ciudad_alta.py` (obra `puerto_alta`) en lo alto, sobre el acantilado verde, de la garganta del rio hacia
   el sur, todo medido desde el borde del acantilado (`dB`): **el mirador** (el pretil en el borde, el paseo enlosado con bancos
@@ -1105,6 +1105,62 @@ misma version con todo" (con lo de la build 53).
   servidor, `Puerto 10s: ...` (la obra en el mundo en 8 chunks, chimeneas, gallardetes, bancos, farolas, ventanas y
   estandartes en la obra, la corteza del arbol aureo en su chunk —que la obra no lo pise— y sin bloques de Minecraft); cliente,
   `cliente_sitio<NN>_puerto_alta_mirador`, `_alta_vista`, `_alta_plaza`, `_alta_avenida` y `_alta_noche`.
+- **La Ciudad Portuaria: la catedral (parte 10t, 2-12-2026; respuestas 25 y 26 del formulario de 50: "la catedral", "con un
+  nivel de detalle extremo")**: `tools/estructuras/catedral_puerto.py` (obra `puerto_catedral`, despues de `puerto_alta`) al
+  oeste de la plaza del arbol aureo, con la fachada de cara a el (al este) en el eje de la avenida (z = -3640) y el suelo en
+  252; las medidas como las de la Prision (`catedral.py`) pero girada un cuarto de vuelta (dx de lado a lado, + al sur; dz
+  desde la cara de la fachada hacia dentro, + al oeste: `CatedralPuerto.W`, `girar_props`, `libre`, `en_muro`). La piedra
+  tallada es la familia nueva **`talla_puerto`** (`talla.FAMILIAS`: 1 la piedra labrada de la ciudad —`sillar_puerto_liso`,
+  nueva, `ciudad.t_sillar_puerto_liso`, con arco y cornisa—, 2 el sillar, 3 el musgoso, 4 la pizarra azul, 5 el hierro, 6 el
+  oro, 7 el marmol de las estatuas, 8 el bronce y **de 10 a 14 las vidrieras**); las piezas de la Prision se reutilizan
+  (portadas, torrecillas, coronas, arbotantes, hornacinas, estatuas, campanas: con otra familia salen con la piedra clara).
+  **Las tallas con vidrio**: `elementos.ventana(..., vidrio={...})` y `roseton(..., vidrio=True)` ponen vidrieras en lo
+  abierto (en el plano de la traceria: `colores_vidriera`, como las de Chartres: el fondo, la orla por dentro del borde y
+  medallones cada dos bloques —asi las filas del medio se siguen repitiendo—); en el catalogo, `translucidas` (las ranuras de
+  vidrio) va a cada modelo de la talla y `client/bloques/ModeloTalla` las pone en su propia capa translucida (un
+  `CompositeModel` con la capa de la piedra y la del vidrio: la cara de la piedra que da al vidrio se pinta; la del vidrio que
+  da a la piedra o a otro vidrio, no). Lo que hay: dos torres de 13 x 13 (portadas de los lados, ventanas altas con vidrieras,
+  el campanario abierto con dos campanas, lancetas, la cornisa con su parapeto, torrecillas con coronas en las esquinas) con
+  **agujas de pizarra azul talladas** (`aguja`: piramides que se cierran un bloque cada 8 filas —las piezas se repiten cada 8
+  y la aguja mas pequena son las mismas piezas que lo de arriba de la grande—, aristas de piedra con cardinas, cuatro
+  lucarnas y el remate de oro); la portada mayor con su parteluz y su estatua, la galeria de cinco estatuas, el roseton de
+  vidrieras y el hastial; la nave de seis tramos (arcada, triforio ciego, claristorio, ventanas de dos luces con vidrieras,
+  contrafuertes con pinaculos y un arbotante en cada uno, cornisas con parapeto, tejados de pizarra azul tallados); el crucero
+  con sus testeros (portada, roseton y hastial) y la **linterna** (17 x 17, hueca: sus vidrieras, por encima de los
+  caballetes de los tejados, alumbran el crucero) con su aguja; el coro de tres tramos y la cabecera plana con la gran ventana
+  de tres luces (9 x 25); por dentro, bovedas con fajones y baquetones, el ajedrezado de marmol, el mosaico del crucero,
+  bancos, la alfombra roja, aranas doradas, tapices, apliques, la pila del agua bendita, el pulpito (tallado), las capillas
+  de los brazos y el presbiterio con sus gradas, el altar dorado, candelabros, el trono, el atril y el incensario; delante,
+  el atrio con la escalinata a la plaza. Unas 2.500 piezas (~200.000 caras en el juego: vigilar cuantas se anaden; cada
+  diseno en cada orientacion son piezas distintas). Pruebas: servidor, `Puerto 10t: ...` (la obra en el mundo en 6 chunks, lo
+  que hay en ella, el suelo de la nave y sin bloques de Minecraft); cliente, `cliente_sitio<NN>_puerto_catedral`, `_lado`,
+  `_nave`, `_roseton`, `_crucero` y `_noche` (`-f plan=sitios:catedral`). Verla sin el juego: `catedral_puerto.py --vistas
+  carpeta [--solo 1,2]`.
+- **La Ciudad Portuaria: el castillo (parte 10u, 2-12-2026; respuestas 25 y 28 del formulario de 50: "el castillo de muchas
+  torres", "enorme y con interiores")**: `tools/estructuras/castillo.py` (obra `puerto_castillo`, despues de
+  `puerto_catedral`; el script hace antes la catedral, asi las piezas de `talla_puerto` no cambian de numero, y guarda las dos
+  obras y la familia: **si solo cambia el castillo, los ficheros de la catedral y de la familia salen iguales por dentro** —el
+  gzip cambia la fecha: devolverlos con `git checkout --`—) en el cerro del castillo (`Puerto.CASTILLO_*`: la cima en 297,
+  `S`), sobre la garganta del rio. **La muralla** por el borde del cerro (de 2,5 a 5,5 del borde: el adarve de losas a 312,
+  almenas, escaleras en talud por dentro y saeteras) con torres redondas cada ~34 (`Torre` de `torres.py`; si una quedaria
+  sobre el cantil, se mete hacia dentro: `torre`); **la puerta del sur** (dos torres gordas, el paso abovedado con las caras
+  de piedra labrada, las puertas abiertas, el rastrillo levantado, el escudo y dos estandartes, y la cuesta con escalones y
+  pretil que baja por la ladera); **el portillo del oeste** (con su puerta de hierro). **El alcazar**, al este tras **el muro
+  de dentro** (con su puerta entre dos torres): **la torre del homenaje** (21 x 21, muros de 3, pisos cada 8 con la escalera
+  de mano, la sala del senor —la chimenea, la mesa con sus sillas y el trono, tapices, la arana—, el dormitorio, la cornisa
+  volada con almenas, cuatro garitas y la linterna con su piramide de pizarra azul y el gallardete) y **el palacio** sobre el
+  cantil (tres pisos: el gran salon de doble altura —el estrado con el trono dorado, mesas largas, tapices, estandartes,
+  chimeneas y aranas doradas—, la cocina, las despensas y los dormitorios; pilastras, impostas, la cornisa, el tejado de
+  pizarra con lucarnas, chimeneas en los muros, torres en las esquinas y la escalera de fuera a la puerta del salon); **el
+  patio de honor** (enlosado, la fuente, cuatro parterres con setos, bancos y farolas). **El patio de armas**: **la capilla**
+  (las ventanas con vidrieras de la catedral —las mismas piezas, `cortes`—, contrafuertes, la portada, un roseton de bloques,
+  la espadana con su campana, el altar, bancos y aranas), **los cuarteles**, **las cuadras** y **la herreria** (`nave`), los
+  caminos, el pozo, la liza, robles, el abrevadero, fardos, lena, barriles, armaduras de practica, dianas, un huerto de trigo y
+  bancos de piedra. Unos 162.000 bloques y 29 torres; ninguna pieza nueva (las tallas de la capilla son las de la catedral).
+  Pruebas: servidor, `Puerto 10u: ...` (la obra en el mundo en 6 chunks, lo que hay en ella —gallardetes, ventanas, camas,
+  tronos...— y sin bloques de Minecraft en el chunk del gran salon y en el de la torre del homenaje); cliente,
+  `cliente_sitio<NN>_puerto_castillo_mar`, `_puerta`, `_patio`, `_honor`, `_salon`, `_homenaje`, `_capilla` y `_noche`
+  (`-f plan=sitios:castillo`). Verlo sin el juego: `castillo.py --vistas carpeta [--solo 1,2]`.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

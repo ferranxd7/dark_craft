@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **02-12-2026, 01:35**.
+Última actualización: **02-12-2026, 03:40**.
 
 ---
 
@@ -19,14 +19,14 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~31 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria: el terreno, el puerto, la ciudad baja, las gradas y la ciudad alta) |
+| 3 | Las obras (estructuras) | 20 % | ~35 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria: el terreno, el puerto, la ciudad baja, las gradas, la ciudad alta, la catedral y el castillo) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
 | 9 | Amigos y final | 3 % | 0 % |
-| | **Total** | 100 % | **~39 %** |
+| | **Total** | 100 % | **~40 %** |
 
 ---
 
@@ -67,9 +67,16 @@ de empezar** con los cambios nuevos.
 - ✅ La ciudad alta, al sur del río: unas 470 casas de piedra y unas 100 torres redondas con el tejado cónico de pizarra azul
   y su gallardete; el mirador sobre el acantilado con bancos, farolas y cuatro atalayas; las calles, la avenida y la plaza
   del árbol áureo con su jardín, el murete, bancos y farolas (build 101).
-- 🔧 La catedral (con vidrieras de colores y agujas de pizarra azul talladas).
-- 🔧 El castillo enorme de muchas torres, con interiores.
-- ⬜ Las murallas y las puertas de la ciudad.
+- ✅ La catedral, al oeste de la plaza del árbol áureo y de cara a él: dos torres con agujas de pizarra azul talladas, la
+  portada con su parteluz, la galería de estatuas, rosetones y ventanas con vidrieras de colores, la nave con arbotantes,
+  el crucero con su linterna, el coro y la gran ventana de la cabecera; por dentro bóvedas, el suelo de mármol en
+  ajedrez, bancos, arañas doradas, tapices, el púlpito, las capillas y el altar dorado (build 104).
+- ✅ El castillo, en el cerro sobre la garganta del río: la muralla con 29 torres de tejado cónico y gallardete, la puerta
+  del sur con su cuesta y el portillo del oeste; la torre del homenaje (la sala del señor, el dormitorio, las garitas y la
+  linterna) y el palacio (el gran salón con el trono dorado, las mesas largas, tapices, chimeneas y arañas; la cocina, las
+  despensas y los dormitorios) con el patio de honor; el patio de armas con la capilla de vidrieras, los cuarteles, las
+  cuadras, la herrería, el pozo, la liza, robles, armaduras de práctica, dianas y un huerto (build 104).
+- 🔧 Las murallas y las puertas de la ciudad, y los dos puentes de la garganta del río.
 - ✅ Muchas cascadas por los acantilados (16 y la del río), con agua que cae animada, blanca de espuma, y su sonido (build 93).
 - ✅ Banderas y gallardetes con el árbol áureo en azul que ondean (estandartes en las casas y gallardetes en los hastiales y
   en el faro) (build 99).
@@ -284,4 +291,6 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 01-12-2026 | builds 94-98 (pruebas) | La Ciudad Portuaria: el puerto, la ciudad baja, las gradas y la ciudad alta; la prueba del servidor suelta los chunks entre prueba y prueba (se quedaba sin memoria al guardar). |
 | 02-12-2026 | **build 99** | Partes 10p y 10q: la Ciudad Portuaria: el puerto (muelle, pantalanes, puestos del pescado, el faro) y la ciudad baja (unas 660 casas de entramado amuebladas, ventanas que se encienden de noche, chimeneas con humo, glicinias, tiendas y tabernas, la plaza del mercado); estandartes y gallardetes que ondean. |
 | 02-12-2026 | build 100 (prueba) | La catedral de la Ciudad Portuaria (los sitios de la catedral). |
-| 02-12-2026 | **build 101** | Partes 10r y 10s: la Ciudad Portuaria: las gradas (unas 330 casas que suben por la ladera, con las fachadas de atrás hacia el mar, calles, farolas y escaleras de piedra) y la ciudad alta al sur del río (unas 470 casas de piedra, unas 100 torres redondas con el tejado cónico de pizarra azul, el mirador con cuatro atalayas y la plaza del árbol áureo). **La última publicada.** |
+| 02-12-2026 | **build 101** | Partes 10r y 10s: la Ciudad Portuaria: las gradas (unas 330 casas que suben por la ladera, con las fachadas de atrás hacia el mar, calles, farolas y escaleras de piedra) y la ciudad alta al sur del río (unas 470 casas de piedra, unas 100 torres redondas con el tejado cónico de pizarra azul, el mirador con cuatro atalayas y la plaza del árbol áureo). |
+| 02-12-2026 | builds 102-103 (pruebas) | El castillo; las murallas, las puertas y los puentes. |
+| 02-12-2026 | **build 104** | Partes 10t y 10u: la Ciudad Portuaria: la catedral (dos torres con agujas talladas, rosetones y ventanas con vidrieras de colores, la nave con arbotantes, la linterna; por dentro bóvedas, mármol en ajedrez, arañas doradas y el altar) y el castillo (la muralla con 29 torres, la puerta del sur, la torre del homenaje, el palacio con el gran salón, el patio de honor, el patio de armas con la capilla, los cuarteles, las cuadras y la herrería). **La última publicada.** |

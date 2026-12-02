@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "darkcraft:block/sillar_puerto_liso",
+    "top": "darkcraft:block/sillar_puerto_liso",
+    "side": "darkcraft:block/sillar_puerto_liso"
+  }
+}

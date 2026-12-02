@@ -1,4 +1,4 @@
-"""Las gradas de la Ciudad Portuaria (parte 10r; respuestas 33 y 34 del formulario de 50: "las casas que suben por la ladera,
+"""Las gradas de la Ciudad Portuaria (parte 10r; respuestas 25 y 27 del formulario de 50: "las casas que suben por la ladera,
 como en la imagen"): las once gradas de `mapa/Puerto.java` (terrazas de 15 en 15, de 82 a 237, al norte del rio, entre la
 tira y lo alto), cada una con su fila de casas al borde (`casas.py`: dan a la calle de la grada y la fachada de atras, con
 todas sus ventanas, postigos y flores, se ve desde el mar), la calle empedrada entre las casas y el muro de la grada de arriba,

@@ -20,7 +20,8 @@ public final class ObrasDatos {
 
     /** Las obras que hay (por su nombre de fichero). */
     public static final String[] NOMBRES = {"prision_carcava", "puente_carcava", "puerto_muelles", "puerto_ciudad", "puerto_gradas",
-            "puerto_alta"};
+            "puerto_alta", "puerto_catedral",
+            "puerto_castillo"};
 
     /** Una obra: su caja, su paleta y sus columnas. */
     public static final class Obra {

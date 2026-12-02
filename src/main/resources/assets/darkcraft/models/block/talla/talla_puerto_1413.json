@@ -1,0 +1,28 @@
+{
+  "loader": "darkcraft:talla",
+  "familia": "talla_puerto",
+  "pieza": 1413,
+  "textures": {
+    "1": "darkcraft:block/sillar_puerto_liso",
+    "2": "darkcraft:block/sillar_puerto",
+    "3": "darkcraft:block/sillar_puerto_musgoso",
+    "4": "darkcraft:block/pizarra_azul",
+    "5": "darkcraft:block/planchas_hierro",
+    "6": "darkcraft:block/oro_gastado",
+    "7": "darkcraft:block/estatua_marmol",
+    "8": "darkcraft:block/bronce",
+    "10": "darkcraft:block/vidriera_azul",
+    "11": "darkcraft:block/vidriera_roja",
+    "12": "darkcraft:block/vidriera_ambar",
+    "13": "darkcraft:block/vidriera_violeta",
+    "14": "darkcraft:block/vidriera_verde",
+    "particle": "darkcraft:block/sillar_puerto_liso"
+  },
+  "translucidas": [
+    10,
+    11,
+    12,
+    13,
+    14
+  ]
+}

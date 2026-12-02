@@ -1,4 +1,4 @@
-"""Las casas de la ciudad baja de la Ciudad Portuaria (parte 10q; respuestas 33 a 38 del formulario de 50: "casas de entramado
+"""Las casas de la ciudad baja de la Ciudad Portuaria (parte 10q; respuestas 25, 27, 32 y 45 del formulario de 50: "casas de entramado
 como en la imagen, amuebladas por dentro", "glicinias y flores", "chimeneas con humo", "faroles y ventanas encendidas de
 noche", "tiendas con su letrero"; y "con un nivel de detalle extremo, que cuadre todo bien").
 

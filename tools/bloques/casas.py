@@ -1,4 +1,4 @@
-"""El pintor de lo de las casas de la ciudad baja (parte 10q; respuestas 33 a 38 del formulario de 50: "casas de entramado
+"""El pintor de lo de las casas de la ciudad baja (parte 10q; respuestas 25, 27, 32 y 45 del formulario de 50: "casas de entramado
 amuebladas por dentro", "glicinias y flores en las ventanas", "chimeneas con humo", "faroles y ventanas encendidas de noche",
 "letreros de las tiendas"; y "con un nivel de detalle extremo"). Con color continuo, como el resto de la ciudad (`ciudad.py`):
 
