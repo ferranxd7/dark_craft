@@ -35,6 +35,7 @@ public final class CiTest {
                 log.println("Mapa 9a: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] mapa 9a", t);
             }
+            soltar(lvl, "mapa 9a");
             try {
                 simas9f(lvl, log);
                 tiempo9g(lvl, log);
@@ -43,54 +44,77 @@ public final class CiTest {
                 log.println("Simas 9f: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] simas 9f", t);
             }
+            soltar(lvl, "simas 9f");
             try {
                 cienaga9k(lvl, log);
             } catch (Throwable t) {
                 log.println("Cienaga 10c: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] cienaga 10c", t);
             }
+            soltar(lvl, "cienaga 10c");
             try {
                 cienaga10n(lvl, log);
             } catch (Throwable t) {
                 log.println("Cienaga 10n: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] cienaga 10n", t);
             }
+            soltar(lvl, "cienaga 10n");
             try {
                 puerto10o(lvl, log);
             } catch (Throwable t) {
                 log.println("Puerto 10o: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] puerto 10o", t);
             }
+            soltar(lvl, "puerto 10o");
             try {
                 puerto10p(lvl, log);
             } catch (Throwable t) {
                 log.println("Puerto 10p: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] puerto 10p", t);
             }
+            soltar(lvl, "puerto 10p");
             try {
                 puerto10q(lvl, log);
             } catch (Throwable t) {
                 log.println("Puerto 10q: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] puerto 10q", t);
             }
+            soltar(lvl, "puerto 10q");
+            try {
+                puerto10r(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10r: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10r", t);
+            }
+            soltar(lvl, "puerto 10r");
+            try {
+                puerto10s(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10s: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10s", t);
+            }
+            soltar(lvl, "puerto 10s");
             try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] grieta 10g", t);
             }
+            soltar(lvl, "grieta 10g");
             try {
                 yermo10h(lvl, log);
             } catch (Throwable t) {
                 log.println("Yermo 10h: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] yermo 10h", t);
             }
+            soltar(lvl, "yermo 10h");
             try {
                 paramo10j(lvl, log);
             } catch (Throwable t) {
                 log.println("Paramo 10j: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] paramo 10j", t);
             }
+            soltar(lvl, "paramo 10j");
             try {
                 lejania9d(log);
             } catch (Throwable t) {
@@ -104,6 +128,33 @@ public final class CiTest {
         } finally {
             server.halt(false);
         }
+    }
+
+    /**
+     * Suelta los chunks que han cargado las pruebas: sin jugadores ni tickets que los sujeten, en unas vueltas del
+     * ServerChunkCache (quitar los tickets caducados, guardarlos y descargarlos) se van casi todos. Si no, se quedan todos en la
+     * memoria hasta el final y el servidor se quedaba sin memoria al guardar el mundo (builds 92 y 97). Apunta en el registro
+     * cuantos quedan y la memoria.
+     */
+    private static void soltar(ServerLevel lvl, String tras) {
+        net.minecraft.server.level.ServerChunkCache cs = lvl.getChunkSource();
+        int antes = cs.getLoadedChunksCount();
+        long t0 = System.currentTimeMillis();
+        for (int i = 0; i < 60; i++) {
+            while (cs.pollTask()) {
+                // las tareas pendientes del hilo del servidor (las de los chunks)
+            }
+            cs.tick(() -> true, false);
+            if (i > 4 && cs.getLoadedChunksCount() == 0) break;
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException e) {
+                break;
+            }
+        }
+        Runtime rt = Runtime.getRuntime();
+        DarkCraftMod.LOGGER.info("[CI] tras {}: chunks {} -> {} en {} ms; memoria {} MB", tras, antes, cs.getLoadedChunksCount(),
+                System.currentTimeMillis() - t0, (rt.totalMemory() - rt.freeMemory()) >> 20);
     }
 
     /**
@@ -876,6 +927,112 @@ public final class CiTest {
         log.println(sb);
     }
 
+    /**
+     * Las gradas (parte 10r): la obra en el mundo igual que en su fichero (en 8 chunks), lo que hay en ella (las casas —una
+     * chimenea cada una—, los escalones de las escaleras, las farolas y las ventanas) y que no haya bloques de Minecraft en dos
+     * chunks de las gradas.
+     */
+    private static void puerto10r(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.ObrasDatos.Obra o = null;
+        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+            if (ob.nombre.equals("puerto_gradas")) o = ob;
+        if (o == null) {
+            log.println("Puerto 10r: no esta la obra puerto_gradas; mal 1");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Puerto 10r:");
+        int mal = 0;
+        int[] cmp = obraEnMundo(lvl, o, 8, 12, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        String[] claves = {"remate_chimenea", "sillar_puerto_escalera", "farola", "ventana_puerto", "estandarte_puerto"};
+        int[] t = new int[2 * 4096];
+        for (int x = o.x0; x < o.x0 + o.sx; x++)
+            for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                int n = o.tramos(x, z, t);
+                for (int k = 0; k < n; k++) {
+                    String e = o.paleta[t[2 * k + 1]];
+                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
+                    for (String c : claves) if (id.equals("darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
+                }
+            }
+        if (cuenta.getOrDefault("remate_chimenea", 0) < 250 || cuenta.getOrDefault("sillar_puerto_escalera", 0) < 150) mal++;
+        sb.append(" en la obra ").append(cuenta).append(";");
+        int mc = 0;
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int[] ch : new int[][]{{10995 >> 4, -4110 >> 4}, {10930 >> 4, -4080 >> 4}}) {
+            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++)
+                    for (int yy = 60; yy < 280; yy++) {
+                        net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
+                        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
+                        if (ns.equals("minecraft") && !s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                    }
+        }
+        if (mc > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        log.println(sb);
+    }
+
+    /**
+     * La ciudad alta (parte 10s): la obra en el mundo igual que en su fichero (en 8 chunks), lo que hay en ella (las casas —una
+     * chimenea cada una—, las torres —un gallardete o un remate cada una—, bancos y farolas), el arbol aureo de la plaza entero
+     * (la corteza de su tronco en su chunk) y que no haya bloques de Minecraft en dos chunks de la ciudad.
+     */
+    private static void puerto10s(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.ObrasDatos.Obra o = null;
+        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+            if (ob.nombre.equals("puerto_alta")) o = ob;
+        if (o == null) {
+            log.println("Puerto 10s: no esta la obra puerto_alta; mal 1");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Puerto 10s:");
+        int mal = 0;
+        int[] cmp = obraEnMundo(lvl, o, 8, 13, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        String[] claves = {"remate_chimenea", "gallardete", "banco_roble", "farola", "ventana_puerto", "estandarte_puerto"};
+        int[] t = new int[2 * 4096];
+        for (int x = o.x0; x < o.x0 + o.sx; x++)
+            for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                int n = o.tramos(x, z, t);
+                for (int k = 0; k < n; k++) {
+                    String e = o.paleta[t[2 * k + 1]];
+                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
+                    for (String c : claves) if (id.equals("darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
+                }
+            }
+        if (cuenta.getOrDefault("remate_chimenea", 0) < 350 || cuenta.getOrDefault("gallardete", 0) < 60) mal++;
+        sb.append(" en la obra ").append(cuenta).append(";");
+        // el arbol aureo de la plaza: la corteza en su chunk
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        net.minecraft.world.level.block.Block corteza = com.darkcraft.bloques.Bloques.de("corteza_aureo");
+        int ca = 0;
+        net.minecraft.world.level.chunk.LevelChunk la = lvl.getChunk(10840 >> 4, -3640 >> 4);
+        for (int lx = 0; lx < 16; lx++)
+            for (int lz = 0; lz < 16; lz++)
+                for (int yy = 240; yy < 330; yy++)
+                    if (la.getBlockState(q.set((10840 >> 4) * 16 + lx, yy, (-3640 >> 4) * 16 + lz)).is(corteza)) ca++;
+        if (ca < 200) mal++;
+        sb.append(" la corteza del arbol aureo en su chunk: ").append(ca).append(";");
+        int mc = 0;
+        for (int[] ch : new int[][]{{10970 >> 4, -3700 >> 4}, {10900 >> 4, -3560 >> 4}}) {
+            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++)
+                    for (int yy = 230; yy < 320; yy++) {
+                        net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
+                        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
+                        if (ns.equals("minecraft") && !s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                    }
+        }
+        if (mc > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        log.println(sb);
+    }
+
     private static void puerto10p(ServerLevel lvl, PrintWriter log) {
         com.darkcraft.mapa.ObrasDatos.Obra o = null;
         for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
@@ -946,14 +1103,19 @@ public final class CiTest {
         int tira = 0, tiraMal = 0, gradas = 0, gradasMal = 0;
         String primeroMal = "";
         java.util.Map<Integer, Integer> porGrada = new java.util.TreeMap<>();
+        java.util.Set<Integer> conObra = new java.util.TreeSet<>();
         for (int z = -4150; z <= -3400; z += 25)
             for (int x = 10820; x <= 11240; x += 7) {
                 com.darkcraft.mapa.Terreno.Columna c = T.columna(x, z);
                 if (c.puerto != com.darkcraft.mapa.Puerto.P_TIRA && c.puerto != com.darkcraft.mapa.Puerto.P_GRADA) continue;
                 if (c.cauce || c.poza || c.agua > c.yTop + 1) continue;
-                if (obraEncima(x, z, com.darkcraft.mapa.Puerto.TIRA - 1)) continue;
                 int esperado = c.puerto == com.darkcraft.mapa.Puerto.P_TIRA ? com.darkcraft.mapa.Puerto.TIRA
                         : com.darkcraft.mapa.Puerto.GRADAS[c.grada - 1];
+                // (con una obra encima —una casa, una farola, una escalera— no se mira: el suelo de la obra, las calles, si)
+                if (obraEncima(x, z, esperado - 1)) {
+                    if (c.puerto == com.darkcraft.mapa.Puerto.P_GRADA) conObra.add(c.grada);
+                    continue;
+                }
                 lvl.getChunk(x >> 4, z >> 4);
                 // (el suelo: lo primero macizo bajando desde 12 por encima de donde tiene que estar; encima puede haber una
                 // planta, y muy arriba, la rama de un arbol de lo alto del acantilado)
@@ -977,10 +1139,13 @@ public final class CiTest {
                     porGrada.merge(c.grada, 1, Integer::sum);
                 }
             }
-        if (tiraMal > 0 || gradasMal > 0 || tira < 50 || porGrada.size() < 9) mal++;
+        java.util.Set<Integer> vistas = new java.util.TreeSet<>(porGrada.keySet());
+        vistas.addAll(conObra);
+        if (tiraMal > 0 || gradasMal > 0 || tira < 50 || vistas.size() < 9) mal++;
         sb.append(" la tira ").append(tira - tiraMal).append("/").append(tira).append(" a ").append(com.darkcraft.mapa.Puerto.TIRA)
                 .append(", las gradas ").append(gradas - gradasMal).append("/").append(gradas).append(" a su altura (")
-                .append(porGrada.size()).append(" de ").append(com.darkcraft.mapa.Puerto.GRADAS.length).append(" vistas)")
+                .append(vistas.size()).append(" de ").append(com.darkcraft.mapa.Puerto.GRADAS.length).append(" vistas, ")
+                .append(conObra.size()).append(" con casas encima)")
                 .append(primeroMal).append(";");
         // lo alto: el cerro del castillo y los acantilados del norte y del sur (lo mas alto a 40 del frente)
         com.darkcraft.mapa.Terreno.Columna cc = T.columna((int) com.darkcraft.mapa.Puerto.CASTILLO_X, (int) com.darkcraft.mapa.Puerto.CASTILLO_Z);

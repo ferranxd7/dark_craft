@@ -46,7 +46,8 @@ Y0, SY = 44, 80
 class Terreno:
     """El terreno del puerto, columna a columna (de `ProbarTerreno puerto`, guardado aqui en `puerto_terreno.npz`): `y` la
     cima (el bloque de arriba), `agua` el primero sin agua (MAR si hay mar: el agua hasta 63), `p` lo que es
-    (`Puerto.P_*`), `fl` las banderas (cauce, cae, poza) y `d` lo lejos del frente (+ tierra adentro)."""
+    (`Puerto.P_*`), `g` la grada (0 la tira, 1 a 11, 12 lo alto), `fl` las banderas (cauce, cae, poza) y `d` lo lejos del
+    frente (+ tierra adentro)."""
 
     def __init__(self, ruta=TERRENO):
         if ruta.endswith(".gz"):
@@ -59,6 +60,7 @@ class Terreno:
             self.y = a["y"].T.astype(int)
             self.agua = a["a"].T.astype(int)
             self.p = a["p"].T.astype(int)
+            self.g = a["g"].T.astype(int)
             self.fl = a["fl"].T.astype(int)
             self.d = a["d"].T.astype(float)
             self.zf = a["zf"].T.astype(float)
@@ -68,6 +70,7 @@ class Terreno:
             self.y = a["y"].astype(int)
             self.agua = a["agua"].astype(int)
             self.p = a["p"].astype(int)
+            self.g = a["g"].astype(int) if "g" in a else np.zeros_like(self.p)
             self.fl = a["fl"].astype(int)
             self.d = a["d"].astype(float) / 8.0
             self.zf = a["zf"].astype(float)
@@ -76,7 +79,7 @@ class Terreno:
     def guardar(self, ruta=TERRENO):
         """Lo guarda compacto (la d en octavos de bloque)."""
         np.savez_compressed(ruta, origen=np.array([self.x0, self.z0]), y=self.y.astype(np.int16), agua=self.agua.astype(np.int16),
-                            p=self.p.astype(np.int8), fl=self.fl.astype(np.uint8),
+                            p=self.p.astype(np.int8), g=self.g.astype(np.int8), fl=self.fl.astype(np.uint8),
                             d=np.clip(np.round(self.d * 8), -32000, 32000).astype(np.int16),
                             zf=np.round(self.zf).astype(np.int16))
 
