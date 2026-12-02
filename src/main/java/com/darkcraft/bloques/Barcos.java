@@ -29,7 +29,7 @@ public final class Barcos {
     private Barcos() {}
 
     /** Los disenos (el numero de cada uno es la propiedad {@code diseno} del ancla). */
-    public static final String[] DISENOS = {"galeon", "carabela", "barca", "bote"};
+    public static final String[] DISENOS = {"galeon", "carabela", "barca", "bote", "galeon_armando"};
 
     public static final DeferredRegister<Block> BLOQUES = DeferredRegister.create(ForgeRegistries.BLOCKS, DarkCraftMod.MODID);
     public static final DeferredRegister<BlockEntityType<?>> ENTIDADES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, DarkCraftMod.MODID);

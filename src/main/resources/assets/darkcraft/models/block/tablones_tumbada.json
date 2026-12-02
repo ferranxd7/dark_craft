@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "darkcraft:block/tablones_tapa",
+    "side": "darkcraft:block/tablones_lado"
+  }
+}

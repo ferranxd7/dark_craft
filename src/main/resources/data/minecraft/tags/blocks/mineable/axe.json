@@ -285,6 +285,8 @@
     "darkcraft:letrero_taberna",
     "darkcraft:letrero_pescaderia",
     "darkcraft:letrero_panaderia",
-    "darkcraft:letrero_herreria"
+    "darkcraft:letrero_herreria",
+    "darkcraft:cuerda_tendida",
+    "darkcraft:tablones"
   ]
 }

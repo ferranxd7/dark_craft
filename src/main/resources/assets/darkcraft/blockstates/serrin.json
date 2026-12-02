@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/serrin"
+      },
+      {
+        "model": "darkcraft:block/serrin",
+        "y": 90
+      },
+      {
+        "model": "darkcraft:block/serrin",
+        "y": 180
+      },
+      {
+        "model": "darkcraft:block/serrin",
+        "y": 270
+      }
+    ]
+  }
+}

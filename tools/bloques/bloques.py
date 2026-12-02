@@ -39,6 +39,7 @@ import acantilado as Ac  # noqa: E402
 import desierto as Ds  # noqa: E402
 import ciudad as Ci  # noqa: E402
 import casas as Cs  # noqa: E402
+import atarazana as At  # noqa: E402
 import math  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -2641,6 +2642,19 @@ MATERIALES = [
                             5: "planchas_hierro", 6: "oro_gastado", 7: "estatua_marmol", 8: "bronce", 10: "vidriera_azul",
                             11: "vidriera_roja", 12: "vidriera_ambar", 13: "vidriera_violeta", 14: "vidriera_verde"},
       translucidas=(10, 11, 12, 13, 14)),
+    # ---- parte 10x (la Ciudad Portuaria: el astillero; respuesta 26 del formulario de 50: "el astillero", y "con un nivel de
+    # detalle extremo"): la cuerda tendida (la cordeleria, las gruas y los andamios), el serrin del suelo de las naves, la lona
+    # extendida de la veleria y las pilas de tablones del patio de la madera (`atarazana.py`)
+    M("cuerda_tendida", "Cuerda tendida", "Stretched Rope",
+      lambda s, b: {"": At.cuerda_tendida(s), "item/": At.cuerda_tendida_objeto(s)}, formas="Z", sonido="WOOL",
+      mapa="COLOR_BROWN", semilla=2041, dureza=0.8, herramienta="axe", variantes=1),
+    M("serrin", "Serrín", "Sawdust", lambda s, b: At.serrin(s, b), formas="A", sonido="SAND", mapa="SAND", semilla=2042,
+      dureza=0.1, herramienta="hoe", variantes=1),
+    M("lona", "Lona extendida", "Spread Sailcloth", lambda s, b: At.lona(s, b), formas="A", sonido="WOOL",
+      mapa="TERRACOTTA_WHITE", semilla=2043, dureza=0.1, herramienta="hoe", variantes=1),
+    M("tablones", "Pila de tablones", "Stack of Planks", None, formas="C", sonido="WOOD", mapa="WOOD", semilla=2044,
+      dureza=2.0, herramienta="axe", lado=lambda s: RAMPAS["m_roble"].pintar(At.tablones_lado(s), 0.6),
+      tapa=lambda s: RAMPAS["m_roble"].pintar(At.tablones_tapa(s), 0.6)),
 ]
 # (la corteza de la palmera, pintada a mano: no la de las especies de la parte 8e)
 POR_ID_10I = {m["id"]: m for m in MATERIALES}

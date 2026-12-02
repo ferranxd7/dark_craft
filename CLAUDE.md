@@ -1218,6 +1218,40 @@ misma version con todo" (con lo de la build 53).
   el mundo, la entidad del ancla del primer galeon, el casco bajo su cubierta, la bodega seca y sin bloques de Minecraft);
   cliente, `cliente_sitio<NN>_puerto_barcos_galeon`, `_bahia`, `_cubierta`, `_galeon_sur`, `_barca`, `_carabela` y `_noche`
   (`-f plan=sitios:barcos`). Verlos sin el juego: `barcos.py --vistas carpeta` (los palos, cuerdas y velas, como bloques).
+- **La Ciudad Portuaria: el astillero (parte 10x, 2-12-2026; respuestas 25 y 26 del formulario de 50: "el astillero", "con un
+  nivel de detalle extremo")**: `tools/estructuras/astillero.py` (obra `puerto_astillero`, despues de `puerto_barcos`) en la tira
+  de al pie de los acantilados del norte (el tramo del astillero de `mapa/Puerto`; el terreno, de `astillero_terreno.npz`: de
+  `ProbarTerreno puerto ... 10500 11300 -5200 -4400`), que **no pisa nada de la obra del puerto** (10p: `Astillero.ajeno`, en
+  `pon`; lo que pone bloques por su cuenta, como las torres, va por `_Mascara`). La costa, recta en diagonal, se hace **en dientes
+  de sierra**: cinco bandas de 26 (`ZA`, `PASO`; la calle de 7 al norte y la nave de 19) y cada una tierra hasta `xe` (lo mas al
+  este de la costa en su banda: lo que era mar se rellena de piedra desde el fondo, el paramento). **Las atarazanas**: cinco
+  naves de piedra en bateria escalonada (80 de largo y 17 de ancho por dentro, muros de 67 a 81) con su zocalo, contrafuertes
+  cada 8 con ventanas de barrotes entre ellos, la imposta, la cornisa, el tejado de pizarra azul a 1 por 1 con el entablado de
+  madera por dentro (escaleras del reves) y las cerchas (tirante, pendolon y pares) con faroles; el hastial del mar con el arco
+  apuntado de 15 de luz (sale el barco con sus castillos) y el escudo; el de tierra con el porton de dos hojas (bandas de
+  hierro, el postigo), el oculo y el escudo. **Las gradas**: de cada nave una rampa de losas con las dos anguilas de madera
+  que baja 1 cada 3 hasta 55, maciza hasta el fondo (lo de debajo del agua, anegado). **Los barcos en obra** (`ETAPAS`, con la
+  forma del casco de `barcos.Casco`, la popa al mar): la quilla con la roda y el codaste y tres cuadernas; el esqueleto de
+  cuadernas cada 2 con las vagras; el forro hasta la linea del agua; el casco forrado con los baos y parte de la cubierta; y
+  el galeon acabado (los bloques del diseno, sin palos); con picaderos, anguilas, puntales y andamios (postes, tablones y la
+  escala). Dentro, troncos, tablones y vigas contra los muros, un tronco en caballetes, la plantilla de una cuaderna trazada
+  en el suelo, bancos, barriles, el caldero de la brea y serrin. **Las gruas de rueda** (`grua`: la plataforma, la rueda de pisar
+  de lado al brazo, el caballete, el mastil, el brazo con su tornapunta y la cuerda con la carga) en la calle de cada banda, con
+  el brazo sobre la darsena. **El dique de armamento** al sur de la ultima nave (68 de largo) con **el galeon que se apareja**
+  (el diseno nuevo `galeon_armando` de `barcos.py`: `galeon(velas=False)`, los palos y la jarcia sin velas; el 4 de
+  `Barcos.DISENOS`; lo dibuja el cliente meciendose) y la grua grande de arbolar. Y en el patio: **la cordeleria** (92 de
+  largo, abierta por los lados, la rueda del cordelero, caballetes y las cuerdas tendidas), **la veleria** (arriba las velas
+  extendidas), **el aserradero** en la poza de la cascada del norte (la rueda de agua con sus paletas en un canal que sale de
+  la poza y dentro la sierra con su bastidor, el carro con el tronco y el serrin), **la herreria de las anclas** en la poza del
+  sur (el martinete con su rueda, la fragua con la chimenea, yunques y anclas), dos **almacenes**, la **casa del maestro**, **el
+  patio de la madera** (pilas de troncos, tablones y vigas y fosos de aserrar), **la puerta del astillero** (la muralla del
+  acantilado al agua con el paso del muelle entre dos torres) y farolas. **Bloques nuevos** (`tools/bloques/atarazana.py`): la
+  cuerda tendida (forma Z, en el reparto de la cadena del juego), el serrin y la lona extendida (alfombras, forma A) y la pila
+  de tablones (columna). Pruebas: servidor, `Puerto 10x: ...` (la obra en el mundo en 6 chunks, lo que hay en ella, el ancla
+  del galeon del dique —el diseno sin velas y su entidad—, el agua del canal del aserradero y sin bloques de Minecraft en el
+  chunk de la nave del medio y en el de la rueda); cliente, `cliente_sitio<NN>_puerto_astillero_mar`, `_grada`, `_nave`,
+  `_esqueleto`, `_galeon`, `_grua`, `_serreria`, `_cordeleria`, `_veleria`, `_puerta` y `_noche` (`-f plan=sitios:astillero`).
+  Verlo sin el juego: `astillero.py --vistas carpeta [--solo 1,2]` (sin los barcos que dibuja el cliente).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

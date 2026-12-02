@@ -1067,6 +1067,20 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_barcos_barca", 11228, 68.6, -4129.5, 11238, 64.5, -4124, 6000));
         l.add(new VistaS("puerto_barcos_carabela", 11196, 68.6, -3698.5, 11179, 71, -3707, 6000));
         l.add(new VistaS("puerto_barcos_noche", 11274, 69.6, -4127.5, 11248, 72, -4138, 18000));
+        // (parte 10x) el astillero: la bateria de las atarazanas desde el mar, una grada con su arco, dentro de dos naves (el
+        // casco forrado a medias y el esqueleto de cuadernas), el galeon que se apareja en el dique, una grua de rueda, la rueda
+        // del aserradero, la cordeleria, la veleria, la puerta y de noche
+        l.add(new VistaS("puerto_astillero_mar", 10960, 85, -4900, 10840, 74, -4860, 6000));
+        l.add(new VistaS("puerto_astillero_grada", 10872, 70, -4832, 10829, 72, -4840, 6000));
+        l.add(new VistaS("puerto_astillero_nave", 10736.5, 69.6, -4866.5, 10790, 73, -4860, 6000));
+        l.add(new VistaS("puerto_astillero_esqueleto", 10745.5, 72.6, -4882.5, 10755, 70, -4888, 6000));
+        l.add(new VistaS("puerto_astillero_galeon", 10930, 72, -4803, 10903, 75, -4786, 6000));
+        l.add(new VistaS("puerto_astillero_grua", 10812, 70, -4869, 10794, 74, -4877, 6000));
+        l.add(new VistaS("puerto_astillero_serreria", 10716, 71, -4812, 10704, 69, -4824, 6000));
+        l.add(new VistaS("puerto_astillero_cordeleria", 10775.5, 70.4, -4767.5, 10850, 68, -4768, 6000));
+        l.add(new VistaS("puerto_astillero_veleria", 10790.5, 74.6, -4784.5, 10830, 73, -4782, 6000));
+        l.add(new VistaS("puerto_astillero_puerta", 11090, 74, -4580, 11110, 72, -4556, 6000));
+        l.add(new VistaS("puerto_astillero_noche", 10960, 85, -4900, 10840, 74, -4860, 18000));
         return l.toArray(new VistaS[0]);
     }
 

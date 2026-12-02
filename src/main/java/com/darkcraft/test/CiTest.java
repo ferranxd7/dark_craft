@@ -123,6 +123,13 @@ public final class CiTest {
             }
             soltar(lvl, "puerto 10w");
             try {
+                puerto10x(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10x: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10x", t);
+            }
+            soltar(lvl, "puerto 10x");
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -1063,6 +1070,75 @@ public final class CiTest {
                     String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s2.getBlock()).getNamespace();
                     if (ns.equals("minecraft") && !s2.isAir() && !s2.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
                 }
+        if (mc > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        log.println(sb);
+    }
+
+    /**
+     * El astillero (parte 10x): la obra en el mundo igual que en su fichero (en 6 chunks), lo que hay en ella (las cinco naves
+     * con sus barcos a medio hacer, las gruas, la cordeleria, la veleria, el aserradero, la herreria, los almacenes, el patio
+     * de la madera y la puerta), el ancla del galeon que se apareja en el dique (con su entidad y el diseno sin velas), el agua
+     * del canal del aserradero y que no haya bloques de Minecraft (salvo el agua) en el chunk de la nave del medio y en el de la
+     * rueda del aserradero.
+     */
+    private static void puerto10x(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.ObrasDatos.Obra o = null;
+        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+            if (ob.nombre.equals("puerto_astillero")) o = ob;
+        if (o == null) {
+            log.println("Puerto 10x: no esta la obra puerto_astillero; mal 1");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Puerto 10x:");
+        int mal = 0;
+        int[] cmp = obraEnMundo(lvl, o, 6, 19, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 50) mal++;
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        String[] claves = {"tablones", "serrin", "cuerda_tendida", "lona", "farola", "ventana_puerto", "viga_roble",
+                "pizarra_azul", "barco[", "tronco_roble", "madera_roble_valla", "escudo_pared"};
+        int[] t = new int[2 * 4096];
+        for (int x = o.x0; x < o.x0 + o.sx; x++)
+            for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                int n = o.tramos(x, z, t);
+                for (int k = 0; k < n; k++) {
+                    String e = o.paleta[t[2 * k + 1]];
+                    for (String c : claves)
+                        if (e.startsWith("darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
+                }
+            }
+        sb.append(" en la obra ").append(cuenta).append(";");
+        if (cuenta.getOrDefault("tablones", 0) < 200 || cuenta.getOrDefault("serrin", 0) < 300
+                || cuenta.getOrDefault("cuerda_tendida", 0) < 150 || cuenta.getOrDefault("lona", 0) < 200
+                || cuenta.getOrDefault("farola", 0) < 15 || cuenta.getOrDefault("barco[", 0) != 1) mal++;
+        // el galeon que se apareja: el ancla (con el diseno sin velas) con su entidad
+        net.minecraft.core.BlockPos ancla = new net.minecraft.core.BlockPos(10903, 66, -4785);
+        lvl.getChunk(ancla.getX() >> 4, ancla.getZ() >> 4);
+        net.minecraft.world.level.block.state.BlockState st = lvl.getBlockState(ancla);
+        boolean entidad = lvl.getChunkAt(ancla).getBlockEntity(ancla,
+                net.minecraft.world.level.chunk.LevelChunk.EntityCreationType.CHECK) instanceof com.darkcraft.bloques.BarcoEntidad;
+        boolean armando = st.getBlock() instanceof com.darkcraft.bloques.Barco
+                && com.darkcraft.bloques.Barcos.DISENOS[st.getValue(com.darkcraft.bloques.Barco.DISENO)].equals("galeon_armando");
+        sb.append(" el ancla del galeon del dique: ").append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()))
+                .append(armando ? " (sin velas)" : " (NO ES EL GALEON SIN VELAS)").append(entidad ? " con su entidad" : " SIN entidad")
+                .append(";");
+        if (!armando || !entidad) mal++;
+        // el canal del aserradero, con agua
+        boolean canal = lvl.getFluidState(new net.minecraft.core.BlockPos(10702, 66, -4822)).is(net.minecraft.tags.FluidTags.WATER);
+        sb.append(canal ? " el canal del aserradero con agua;" : " el canal del aserradero SIN AGUA;");
+        if (!canal) mal++;
+        int mc = 0;
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int[] ch : new int[][]{{10780 >> 4, -4862 >> 4}, {10704 >> 4, -4824 >> 4}}) {
+            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++)
+                    for (int yy = 50; yy < 110; yy++) {
+                        net.minecraft.world.level.block.state.BlockState s2 = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
+                        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s2.getBlock()).getNamespace();
+                        if (ns.equals("minecraft") && !s2.isAir() && !s2.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                    }
+        }
         if (mc > 0) mal++;
         sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
         log.println(sb);

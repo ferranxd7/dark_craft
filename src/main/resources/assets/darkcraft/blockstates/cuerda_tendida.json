@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "darkcraft:block/cuerda_tendida",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "darkcraft:block/cuerda_tendida"
+    },
+    "axis=z": {
+      "model": "darkcraft:block/cuerda_tendida",
+      "x": 90
+    }
+  }
+}

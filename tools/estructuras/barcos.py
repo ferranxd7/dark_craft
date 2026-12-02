@@ -27,7 +27,7 @@ from obra import Obra, SALIDA, texto  # noqa: E402
 RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
 BARCOS = os.path.join(RAIZ, "src", "main", "resources", "darkcraft", "barcos")
 ASSETS = os.path.join(RAIZ, "src", "main", "resources", "assets", "darkcraft")
-DISENOS = ("galeon", "carabela", "barca", "bote")       # el orden de Barcos.DISENOS (la propiedad diseno del ancla)
+DISENOS = ("galeon", "carabela", "barca", "bote", "galeon_armando")   # el orden de Barcos.DISENOS (la propiedad diseno)
 VIGA = "darkcraft:block/viga_negra_lado"
 CUERDA = "darkcraft:block/cuerda_trenzada"
 LONA = "darkcraft:block/lino"
@@ -174,12 +174,13 @@ def hacer_casco(d, c, alto, pintura, ancho_franja=(-2,), material="madera_negra"
     return dentro
 
 
-def galeon():
+def galeon(velas=True):
     """El galeon: 36 de largo y 11 de manga, el castillo de proa, la toldilla de dos pisos a popa con la galeria de
     ventanas y sus faroles, tres palos (trinquete, mayor y mesana), velas cuadras en los dos de delante (la mayor y la
     gavia) y latina en la mesana, el baupres, la jarcia, la franja azul con las portas cerradas, el oro de las molduras, el
-    mascaron y el ancla."""
-    d = Diseno("galeon", -8, -8, -21, 17, 30, 41)
+    mascaron y el ancla. Sin `velas`, el galeon que se esta aparejando en el astillero (parte 10x): los palos, las vergas y
+    la jarcia, sin las velas ni sus escotas."""
+    d = Diseno("galeon" if velas else "galeon_armando", -8, -8, -21, 17, 30, 41)
     d.mece = (1.4, 0.45, 0.07, 8.0)
     agua, quilla = -3.1, -7.0
     c = Casco(manga=5.7, proa=-14.5, popa=16.5, agua=agua, quilla=quilla, lanzamiento=4.5, recoge=0.085)
@@ -313,19 +314,22 @@ def galeon():
                 zv = zm + 0.5 - 0.55
                 d.palo((0.5 - mv, yv + 0.5, zv), (0.5 + mv, yv + 0.5, zv), 0.2)
                 ab = mv * 0.86
-                d.vela((0.5 - mv + 0.3, yv + 0.3, zv - 0.25), (0.5 + mv - 0.3, yv + 0.3, zv - 0.25),
-                       (0.5 - ab, ybajo, zv - 0.25), (0.5 + ab, ybajo, zv - 0.25), 1.3 if mv > 7 else 0.9, (0, 0, -1))
+                if velas:
+                    d.vela((0.5 - mv + 0.3, yv + 0.3, zv - 0.25), (0.5 + mv - 0.3, yv + 0.3, zv - 0.25),
+                           (0.5 - ab, ybajo, zv - 0.25), (0.5 + ab, ybajo, zv - 0.25), 1.3 if mv > 7 else 0.9, (0, 0, -1))
                 # las brazas: de los penoles de la verga a popa, a la borda
                 for s in (-1, 1):
                     d.cuerda((0.5 + s * mv, yv + 0.5, zv), (0.5 + s * 4.2, 1.0, zm + 6.5))
                     # las escotas: de los puños de abajo de la vela a la borda
-                    d.cuerda((0.5 + s * ab, ybajo, zv - 0.25), (0.5 + s * 4.6, 1.0, zm + 2.5))
+                    if velas:
+                        d.cuerda((0.5 + s * ab, ybajo, zv - 0.25), (0.5 + s * 4.6, 1.0, zm + 2.5))
         else:
             # la mesana: la entena latina y su vela de tres puntas, de lado
             a, b = (0.5, ycub + 4.0, zm + 6.0), (0.5, ytope - 1.0, zm - 5.0)
             d.palo(a, b, 0.17)
-            d.vela((a[0] + 0.25, b[1] - 0.2, b[2] + 0.4), (a[0] + 0.25, b[1] - 0.2, b[2] + 0.4),
-                   (a[0] + 0.25, a[1] + 0.2, a[2] - 0.4), (0.75, ycub + 1.8, zm + 5.5), 0.8, (1, 0, 0))
+            if velas:
+                d.vela((a[0] + 0.25, b[1] - 0.2, b[2] + 0.4), (a[0] + 0.25, b[1] - 0.2, b[2] + 0.4),
+                       (a[0] + 0.25, a[1] + 0.2, a[2] - 0.4), (0.75, ycub + 1.8, zm + 5.5), 0.8, (1, 0, 0))
     # la obenquedura: tres obenques por banda en cada palo, de la mesa de guarnicion (fuera de la borda) a la cabeza del
     # palo, con sus flechates (las cuerdas de lado que hacen la escala)
     for (zm, ycub, ycofa, ytope, verga, verga2) in palos:
@@ -357,7 +361,8 @@ def galeon():
     d.cuerda((0.5, 15.0, 10.5), (0.5, 13.5, -0.5))      # estay de la mesana
     # la cebadera: una vela pequena bajo el baupres
     d.palo((-3.0, 4.2, -23.5), (4.0, 4.2, -23.5), 0.14)
-    d.vela((-2.6, 4.0, -23.4), (3.6, 4.0, -23.4), (-2.2, 0.8, -23.4), (3.2, 0.8, -23.4), 0.6, (0, 0, -1))
+    if velas:
+        d.vela((-2.6, 4.0, -23.4), (3.6, 4.0, -23.4), (-2.2, 0.8, -23.4), (3.2, 0.8, -23.4), 0.6, (0, 0, -1))
     d.costado = 5
     d.borda = 0
     d.pivote = (0.5, agua, 0.5)
@@ -532,7 +537,7 @@ def carabela():
     return d
 
 
-HACER = {"galeon": galeon, "carabela": carabela, "barca": barca, "bote": bote}
+HACER = {"galeon": galeon, "carabela": carabela, "barca": barca, "bote": bote, "galeon_armando": lambda: galeon(False)}
 
 
 # ------------------------------------------------------------------------------------------------- los bloques invisibles

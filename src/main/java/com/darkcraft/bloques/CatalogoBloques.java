@@ -526,6 +526,10 @@ public final class CatalogoBloques {
             new Material("letrero_panaderia", "%", SoundType.WOOD, MapColor.COLOR_GREEN, 1.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "pn", new double[]{7.0, 3.0, 1.5, 9.0, 16.0, 16.0}),
             new Material("letrero_herreria", "%", SoundType.WOOD, MapColor.COLOR_BLACK, 1.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "pn", new double[]{7.0, 3.0, 1.5, 9.0, 16.0, 16.0}),
             new Material("sillar_puerto_liso", "BELM^=", SoundType.STONE, MapColor.SAND, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
-            new Material("talla_puerto", "*", SoundType.STONE, MapColor.SAND, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "2535", null)
+            new Material("talla_puerto", "*", SoundType.STONE, MapColor.SAND, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "2535", null),
+            new Material("cuerda_tendida", "Z", SoundType.WOOL, MapColor.COLOR_BROWN, 0.8F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
+            new Material("serrin", "A", SoundType.SAND, MapColor.SAND, 0.1F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
+            new Material("lona", "A", SoundType.WOOL, MapColor.TERRACOTTA_WHITE, 0.1F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null),
+            new Material("tablones", "C", SoundType.WOOD, MapColor.WOOD, 2.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", null)
     };
 }
