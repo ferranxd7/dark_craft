@@ -728,20 +728,28 @@ def galeon(velas=True):
             if fila == 1 and k_ == n // 2:
                 continue
             ventana_popa(M, cx, y0, zp, paso * 0.6, alto)
-    # el escudo de la ciudad en medio de la fila de arriba: el arbol aureo de oro sobre azul, con su marco
-    def escudo(X, Y, Z):
-        dx, dy = np.abs(X - 0.5), Y - 3.35
-        return (dx <= 0.62) & (dy >= 0) & (dy <= 1.9) & ((dy >= 0.55) | (dx * dx / 0.384 + (dy - 0.55) ** 2 / 0.3 <= 1))
-    M.forma((-0.3, 1.3, 3.3, 5.3, zp, zp + 2 * T), escudo, "oro")
-    M.forma((-0.3, 1.3, 3.3, 5.3, zp + T, zp + 2 * T),
-            lambda X, Y, Z: (np.abs(X - 0.5) <= 0.5) & (Y >= 3.5) & (Y <= 5.12)
-            & ((Y >= 3.9) | ((X - 0.5) ** 2 / 0.25 + (Y - 3.9) ** 2 / 0.16 <= 1)), "azul")
-    M.forma((-0.3, 1.3, 3.3, 5.3, zp + T, zp + 3 * T),
-            lambda X, Y, Z: ((np.abs(X - 0.5) <= T / 2 + 0.01) & (Y >= 3.6) & (Y < 4.6))
-            | (((X - 0.5) ** 2 / 0.14 + (Y - 4.6) ** 2 / 0.06 <= 1) & (Y >= 4.45))
-            | ((np.abs(Y - 3.62) < T) & (np.abs(X - 0.5) < 0.25)), "oro_tallado")
-    M.forma((-0.4, 1.4, 5.15, 5.6, zp, zp + 2 * T),
-            lambda X, Y, Z: (np.abs(X - 0.5) <= 0.4) & (Y < 5.15 + 0.4 - np.abs(np.sin((X - 0.5) * 7.8)) * 0.25), "oro")
+    # el escudo de la ciudad en medio de la fila de arriba: el campo azul hundido, la orla de oro que sale, el arbol aureo
+    # de oro en relieve y la corona encima
+    def escudo(X, Y, Z, e=0.0):
+        dx, dy = np.abs(X - 0.5), Y - 3.45
+        w = 0.66 - e
+        return (dx <= w) & (dy >= e) & (dy <= 1.95 - e) & ((dy >= 0.62) | (dx * dx / (w * w) + (dy - 0.62) ** 2 / 0.38 <= 1))
+    M.forma((-0.4, 1.4, 3.3, 5.5, zp, zp + 3 * T), lambda X, Y, Z: escudo(X, Y, Z), "oro")
+    M.forma((-0.4, 1.4, 3.3, 5.5, zp + T, zp + 3 * T), lambda X, Y, Z: escudo(X, Y, Z, 2 * T), "azul")
+    M.forma((-0.4, 1.4, 3.3, 5.5, zp + 2 * T, zp + 3 * T), lambda X, Y, Z: escudo(X, Y, Z, 2 * T), None)
+
+    def arbol(X, Y, Z):
+        tronco = (np.abs(X - 0.5) <= T * (1.0 + (Y < 3.9) * 0.6)) & (Y >= 3.72) & (Y < 4.55)
+        raiz = (np.abs(Y - 3.75) < T * 0.6) & (np.abs(X - 0.5) <= 0.32)
+        copa = np.zeros_like(tronco)
+        for (bx, by, br) in ((0.5, 4.78, 0.3), (0.28, 4.6, 0.19), (0.72, 4.6, 0.19), (0.38, 4.95, 0.17), (0.62, 4.95, 0.17)):
+            copa = copa | ((X - bx) ** 2 + (Y - by) ** 2 <= br * br)
+        return tronco | raiz | copa
+    M.forma((-0.2, 1.2, 3.6, 5.3, zp + T, zp + 3 * T), arbol, "oro")
+    M.forma((-0.2, 1.2, 4.6, 5.3, zp + 2 * T, zp + 3 * T),
+            lambda X, Y, Z: arbol(X, Y, Z) & ((np.floor(X * RES) + np.floor(Y * RES)) % 3 == 0), "oro_tallado")
+    M.forma((-0.1, 1.1, 5.35, 5.85, zp, zp + 2 * T),
+            lambda X, Y, Z: (np.abs(X - 0.5) <= 0.42) & (Y < 5.42 + 0.36 * (np.abs(np.sin((X - 0.5) * 9.0)) > 0.55)), "oro")
     # el balcon de la galeria (a la altura del alcazar): el suelo, las mensulas de oro y los balaustres
     hwb = F.ancho(3.5, zp - 0.01)
     M.caja(0.5 - hwb, 2.75, zp, 0.5 + hwb, 3.0, zp + 0.625, "negro_x")
