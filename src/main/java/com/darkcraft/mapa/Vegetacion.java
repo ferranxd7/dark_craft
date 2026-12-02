@@ -7,10 +7,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.VineBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -599,6 +602,8 @@ public final class Vegetacion {
             // (parte 10o) en la Ciudad Portuaria, solo en lo alto (la tira, las gradas y los fondos son para las calles y las
             // casas; en las repisas de los acantilados, los suyos: abajo)
             if (c.puerto != Puerto.NADA && c.puerto != Puerto.P_ALTO) continue;
+            // (parte 10z) en los campos, solo en los prados (los olivos, los frutales y los robles de los linderos, abajo)
+            if (c.campo != Campos.NADA && c.campo != Campos.PRADO) continue;
             boolean charca = charca(c);
             if (!sirve(c, 0.7) && !charca) continue;
             int x = cx * 16 + lx, z = cz * 16 + lz, y = c.yTop + 1;
@@ -616,6 +621,8 @@ public final class Vegetacion {
             if (sirve(c, 0.5) && !ArbolesAureos.get().cerca(cx * 16 + lx, cz * 16 + lz, 10))
                 seta(L, r, cx * 16 + lx, c.yTop + 1, cz * 16 + lz, 6 + r.nextInt(9));
         }
+        // 1b) los campos de la Ciudad Portuaria (parte 10z): las cercas, lo que crece, los olivos y frutales y los almiares
+        campos(L, r, cols, cx, cz);
         // 2) las plantas y lo que flota en el agua
         for (int k = 0; k < 256; k++) {
             Terreno.Columna c = cols[k];
@@ -682,6 +689,157 @@ public final class Vegetacion {
                 palmera(L, new SplittableRandom((long) pa[5]), x, c.yTop + 1, z, (int) pa[2], pa[3], pa[4]);
             }
         L.unir();
+    }
+
+    /**
+     * Los campos de la Ciudad Portuaria (parte 10z; {@link Campos}, que el terreno ya ha mirado en cada columna): en los linderos
+     * la cerca de la parcela (un muro de piedra seca, un seto de una o dos de alto o una valla; la cancela donde toca y, en
+     * algunas esquinas, un roble en lugar de la cerca) y dentro lo de cada cultivo: trigo con amapolas, cebada, lino en flor,
+     * flores doradas, las hileras de la huerta, las vinas en espaldera (postes cada 5, el alambre de cuerda y las cepas), las
+     * malas hierbas del barbecho, los olivos y los frutales en marco real y un almiar en medio de los prados. Al final, los muros,
+     * las vallas y las cancelas se unen con lo de al lado (tambien con lo de los chunks de al lado: se vuelven a mirar).
+     */
+    private static void campos(Lienzo L, SplittableRandom r, Terreno.Columna[] cols, int cx, int cz) {
+        List<BlockPos> cercas = null;
+        for (int k = 0; k < 256; k++) {
+            Terreno.Columna c = cols[k];
+            if (c.campo == Campos.NADA || c.agua > c.yTop + 1 || c.encima != Terreno.AIRE) continue;
+            int x = cx * 16 + (k & 15), z = cz * 16 + (k >> 4), y = c.yTop + 1;
+            if (!L.aire(x, y, z)) continue;
+            if (c.lindero != Campos.DENTRO) {
+                // un roble en algunas esquinas, en la linea de la cerca
+                if (c.lindero == Campos.LINDERO && c.campoEsquina < 2.2 && Terreno.azar(x, 40, z, 13) < 0.3
+                        && !ArbolesAureos.get().cerca(x, z, 8)) {
+                    redondo(L, ROBLE, r, x, y, z, 9 + r.nextInt(6) + Lejanos.MAS_ALTO, 1.0, 1.0);
+                    continue;
+                }
+                BlockState s;
+                if (c.lindero == Campos.CANCELA)
+                    s = b("madera_roble_cancela").setValue(FenceGateBlock.FACING, c.muroEnZ ? Direction.EAST : Direction.NORTH);
+                else if (c.cerca == Campos.MURO) s = b("piedra_rio_muro");
+                else if (c.cerca == Campos.VALLA) s = b("madera_roble_valla");
+                else s = b("hojas_roble");
+                if (L.pon(x, y, z, s, 0)) {
+                    if (c.cerca == Campos.SETO && c.lindero == Campos.LINDERO) {
+                        if (Terreno.azar(x, 41, z, 13) < 0.55) L.pon(x, y + 1, z, b("hojas_roble"), 0);
+                    } else {
+                        if (cercas == null) cercas = new ArrayList<>();
+                        cercas.add(new BlockPos(x, y, z));
+                    }
+                }
+                continue;
+            }
+            int fila = c.filasX ? Math.floorMod(z, 60) : Math.floorMod(x, 60);
+            int largo = c.filasX ? x : z;
+            double u = r.nextDouble();
+            String id = null;
+            switch (c.campo) {
+                case Campos.TRIGO -> id = u < 0.93 ? "espigas" : (u < 0.965 ? "flores_sangre" : "flores_prado");
+                case Campos.CEBADA -> id = u < 0.92 ? "hierba_alta_dorada" : null;
+                case Campos.LINO -> id = u < 0.84 ? "flores_azules" : (u < 0.9 ? "hierba_alta_verde" : null);
+                case Campos.FLORES -> id = u < 0.8 ? "flores_oro" : (u < 0.9 ? "hierba_alta_verde" : null);
+                case Campos.HUERTA -> {
+                    if (fila % 4 != 3 && u < 0.88) id = new String[]{"trebol", "helecho", "espigas", "trebol"}[(fila / 4) % 4];
+                }
+                case Campos.BARBECHO -> {
+                    if (u < 0.12) id = u < 0.05 ? "hierba_alta_marchita" : (u < 0.09 ? "cardo" : "flores_prado");
+                }
+                case Campos.VINA -> {
+                    if (fila % 3 == 1) {
+                        if (Math.floorMod(largo, 5) == 0) {
+                            if (L.pon(x, y, z, b("madera_roble_valla"), 0)) {
+                                L.pon(x, y + 1, z, b("madera_roble_valla"), 0);
+                                if (cercas == null) cercas = new ArrayList<>();
+                                cercas.add(new BlockPos(x, y, z));
+                                cercas.add(new BlockPos(x, y + 1, z));
+                            }
+                        } else {
+                            L.pon(x, y, z, b(u < 0.75 ? "racimo_roble" : "hojas_roble"), 0);
+                            L.pon(x, y + 1, z, b("cuerda_tendida").setValue(RotatedPillarBlock.AXIS,
+                                    c.filasX ? Direction.Axis.X : Direction.Axis.Z), 0);
+                        }
+                    }
+                }
+                case Campos.OLIVAR, Campos.FRUTALES -> {
+                    int paso = c.campo == Campos.OLIVAR ? 7 : 6;
+                    if (Math.floorMod(x, paso) == 3 && Math.floorMod(z, paso) == 3 && c.campoBorde > 4.5) {
+                        if (c.campo == Campos.OLIVAR) olivo(L, r, x, y, z);
+                        else frutal(L, r, x, y, z);
+                    }
+                }
+                case Campos.BOSQUE -> {
+                    // los bosquetes: robles y algun fresno bastante juntos (no junto a la cerca)
+                    if (Terreno.azar(x, 43, z, 13) < 0.024 && c.campoBorde > 3.5 && !ArbolesAureos.get().cerca(x, z, 8))
+                        redondo(L, Terreno.azar(x, 44, z, 13) < 0.75 ? ROBLE : FRESNO, r, x, y, z, 9 + r.nextInt(7) + Lejanos.MAS_ALTO,
+                                1.0, 1.0);
+                    else if (u < 0.05) id = u < 0.025 ? "helecho" : "flores_prado";
+                }
+                case Campos.PRADO -> {
+                    // un almiar en medio de cada prado (en su semilla) y, a veces, otro
+                    if ((int) Math.floor(c.campoSx) == x && (int) Math.floor(c.campoSz) == z && Terreno.azar(x, 42, z, 13) < 0.7)
+                        almiar(L, x, y, z);
+                }
+                default -> { }
+            }
+            if (id != null) L.pon(x, y, z, b(id), 0);
+        }
+        // los muros, las vallas y las cancelas, unidos con lo de al lado (y lo de al lado con ellos)
+        if (cercas != null) {
+            BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+            for (BlockPos p : cercas)
+                for (int d = -1; d < 4; d++) {
+                    if (d < 0) q.set(p);
+                    else q.set(p.getX() + (d == 0 ? 1 : d == 1 ? -1 : 0), p.getY(), p.getZ() + (d == 2 ? 1 : d == 3 ? -1 : 0));
+                    if (!L.dentro(q.getX(), q.getY(), q.getZ())) continue;
+                    BlockState s = L.n.getBlockState(q);
+                    if (s.getBlock() instanceof WallBlock || s.getBlock() instanceof FenceBlock || s.getBlock() instanceof FenceGateBlock) {
+                        BlockState u = Block.updateFromNeighbourShapes(s, L.n, q);
+                        if (u != s) L.n.setBlock(q, u, 2);
+                    }
+                }
+        }
+    }
+
+    /** Un olivo: el tronco corto y torcido de fresno y la copa ancha y gris verdosa de hojas de sauce. */
+    private static void olivo(Lienzo L, SplittableRandom r, int x, int y, int z) {
+        L.pon(x, y, z, tronco(FRESNO, Direction.Axis.Y), 2);
+        int dx = r.nextInt(3) - 1, dz = r.nextInt(3) - 1;
+        L.pon(x + dx, y + 1, z + dz, tronco(FRESNO, Direction.Axis.Y), 2);
+        L.pon(x, y + 1, z, tronco(FRESNO, Direction.Axis.Y), 2);
+        double cxx = x + dx * 0.5, czz = z + dz * 0.5;
+        for (int ax = -3; ax <= 3; ax++)
+            for (int ay = 0; ay <= 2; ay++)
+                for (int az = -3; az <= 3; az++) {
+                    double d = Math.sqrt(Math.pow(x + ax - cxx, 2) + Math.pow((ay - 0.6) * 1.7, 2) + Math.pow(z + az - czz, 2))
+                            + 0.6 * (Terreno.azar(x + ax, y + ay, z + az, 14) - 0.5);
+                    if (d <= 2.5) L.pon(x + ax, y + 2 + ay, z + az, b("hojas_sauce"), 0);
+                    else if (d <= 3.1 && r.nextDouble() < 0.35) L.pon(x + ax, y + 2 + ay, z + az, b("racimo_sauce"), 0);
+                }
+    }
+
+    /** Un manzano: el tronco corto, la copa redonda de hojas de roble y racimos alrededor. */
+    private static void frutal(Lienzo L, SplittableRandom r, int x, int y, int z) {
+        int alto = 2 + r.nextInt(2);
+        for (int dy = 0; dy < alto; dy++) L.pon(x, y + dy, z, tronco(ROBLE, Direction.Axis.Y), 2);
+        int yc = y + alto;
+        for (int dx = -3; dx <= 3; dx++)
+            for (int dy = -1; dy <= 2; dy++)
+                for (int dz = -3; dz <= 3; dz++) {
+                    double d = Math.sqrt(dx * dx + Math.pow(dy * 1.35, 2) + dz * dz) + 0.5 * (Terreno.azar(x + dx, yc + dy, z + dz, 15) - 0.5);
+                    if (d <= 2.3) L.pon(x + dx, yc + dy, z + dz, b("hojas_roble"), 0);
+                    else if (d <= 3.0 && dy >= 0 && r.nextDouble() < 0.4) L.pon(x + dx, yc + dy, z + dz, b("racimo_roble"), 0);
+                }
+    }
+
+    /** Un almiar: fardos de paja en cono, con el palo en medio. */
+    private static void almiar(Lienzo L, int x, int y, int z) {
+        BlockState f = b("fardo_paja").setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
+        double[] rad = {1.6, 1.2, 0.6};
+        for (int dy = 0; dy < 3; dy++)
+            for (int dx = -2; dx <= 2; dx++)
+                for (int dz = -2; dz <= 2; dz++)
+                    if (Math.hypot(dx, dz) <= rad[dy]) L.pon(x + dx, y + dy, z + dz, f, 0);
+        L.pon(x, y + 3, z, b("madera_roble_valla"), 0);
     }
 
     /**
