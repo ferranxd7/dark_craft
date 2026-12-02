@@ -1161,6 +1161,63 @@ misma version con todo" (con lo de la build 53).
   tronos...— y sin bloques de Minecraft en el chunk del gran salon y en el de la torre del homenaje); cliente,
   `cliente_sitio<NN>_puerto_castillo_mar`, `_puerta`, `_patio`, `_honor`, `_salon`, `_homenaje`, `_capilla` y `_noche`
   (`-f plan=sitios:castillo`). Verlo sin el juego: `castillo.py --vistas carpeta [--solo 1,2]`.
+- **La Ciudad Portuaria: las murallas, las puertas y los puentes (parte 10v, 2-12-2026; respuestas 26 y 47 del formulario de 50:
+  "las murallas y las puertas", "el rio cruza la ciudad con puentes")**: `tools/estructuras/murallas.py` (obra
+  `puerto_murallas`, despues de `puerto_castillo`; **no pisa nada de las obras de antes**: `AJENAS`, las gradas, la ciudad
+  alta, la catedral y el castillo, leidas de sus ficheros —`leer_obra`—: si cambian, volver a pasarla) en lo alto: **la
+  muralla del norte** (`NORTE`: de la torre del noreste del castillo baja por la ladera del cerro y sigue por z = -4290 hasta
+  el acantilado) y **la del sur** (`SUR`: del borde de la garganta al sur por x = 10668, al oeste de la catedral, y al este por
+  z = -3382 hasta el acantilado del sur). La muralla (`Lienzo`: para cada columna, lo lejos a lo largo `s` y el desvio hacia
+  fuera `o` del tramo mas cercano —fuera es lo contrario de `CENTRO`—; el adarve en cada s, lo mas alto del terreno de la
+  seccion + 11, con escalones de 1 —escaleras en el adarve—): el cuerpo de 5 de sillar, el adarve de losas, la cornisa que sale
+  por fuera (`_cornisa` mirando fuera: su vuelo esta arriba) con el pretil y las almenas encima (dos merlones con albardilla y
+  un hueco), el murete de dentro, el talud de dos hiladas por fuera y musgo abajo; escaleras de subida por dentro
+  (`escalera_subida`, con su pretil). **Torres** cada ~48 (`torres_de`; la mitad fuera, macizas hasta el adarve, que las cruza
+  por un paso de 2: las celdas con -1,6 < o <= 0,4; dos pisos con ventanas, saeteras de barrotes, la escalera de mano, un farol
+  colgado y el cono de pizarra azul con su gallardete o almenas; 33 en total). **Las puertas del oeste y del sur** (`puerta`:
+  el cuerpo de 13 x 13 mas alto que el adarve con su cornisa y almenas, el paso abovedado de 5 x 8 con las caras de piedra
+  labrada, las puertas abiertas, el rastrillo levantado, el escudo y dos estandartes por fuera, faroles por dentro, la sala de
+  encima con su escalera al tejado y dos torres gordas por fuera, `torre_puerta`; la muralla deja su hueco: `huecos`). **Los
+  puentes de la garganta** (`puente`, en x = 10802 —el del castillo— y 10958, de borde a borde: `bordes_garganta`): 9 de ancho,
+  un arco de medio punto que nace en las paredes de la garganta (la clave 5 por debajo del tablero, a 251), la parte de abajo
+  con losas donde la curva lo pide, la rosca de piedra labrada que sale un bloque de las caras, la cornisa, el tablero de
+  adoquines con su pretil, farolas y estandartes. **Los caminos** (`camino`: enlosados sobre el terreno): de la cuesta del
+  castillo al puente y del puente a las calles de la ciudad alta; **el paseo del borde de la garganta** del uno al otro (a 7
+  del borde, con su pretil, bancos y farolas: `paseo`, `bancos_paseo`); de las puertas a la ciudad alta y hacia fuera. Unos
+  155.000 bloques. Pruebas: servidor, `Puerto 10v: ...` (la obra en el mundo en 6 chunks, lo que hay en ella, el tablero de los
+  dos puentes y el hueco de debajo del arco, sin bloques de Minecraft en el chunk de la puerta del oeste y en el del puente);
+  cliente, `cliente_sitio<NN>_puerto_murallas_oeste`, `_oeste_dentro`, `_sur`, `_adarve`, `_puente`, `_puente_tablero`,
+  `_garganta`, `_norte` y `_noche` (`-f plan=sitios:murallas`). Verlas sin el juego: `murallas.py --vistas carpeta`.
+- **La Ciudad Portuaria: los barcos (parte 10w, 2-12-2026; respuestas 33 a 36 del formulario de 50: "unos 10 barcos, galeones y
+  barcas", "que se mecen amarrados", "que se pueda subir")**: un barco son dos cosas. **Lo que se ve** lo dibuja el cliente
+  meciendose: el **ancla** (`bloques/Barco`, el bloque `darkcraft:barco[diseno, facing]`: invisible, sin choque, con su
+  entidad `BarcoEntidad`; la caja de dibujo es todo el barco) en la cubierta, y `client/bloques/RenderBarco` (un
+  `BlockEntityRenderer`, asi lo ven los shaders y la sombra) dibuja el barco de su diseno (`Barcos.DISENOS`: galeon,
+  carabela, barca, bote) girado hacia la proa y meciendose (balanceo, cabeceo y vaiven alrededor del pivote, la linea del
+  agua; cada uno con su fase): los bloques del diseno pasados a caras una vez (las de sus modelos, sin las que tapa otro
+  bloque del barco; capas solida, recortada y translucida con las hojas de entidades del atlas de bloques) con la luz de
+  cada cara mirada cada segundo en el mundo (la de la celda de delante de la cara y la de encima), y lo del `.txt`: los
+  **palos** (cajas largas con la textura de las vigas: masteleros, vergas, el baupres), las **cuerdas** (dos planos finos
+  cruzados: obenques con sus flechates, estays, brazas, escotas) y las **velas** (una rejilla de bloque en bloque con el
+  lino que se hincha por el medio y abajo y respira un poco). Las mallas se rehacen al recargar los modelos
+  (`ModelEvent.BakingCompleted`). **Lo que se pisa**, quieto: el **casco invisible** (`bloques/Casco`: `casco` entero —tapa:
+  asi el agua de al lado no pinta sus caras—, `casco_losa`, `casco_escalera` y `casco_luz`, la luz de los faroles) donde el
+  diseno tiene algo con choque, y aire en lo hueco (la bodega no se llena de agua); el vaiven es de 1 a 3 grados: los pies casi
+  no se separan de la cubierta que se ve. Sin objetos ni pestana (`Barcos`, su propio registro). **El generador crea la
+  entidad del ancla** (`Estructuras.pintar`: si no, el cliente no la tendria y no dibujaria el barco; las de los arcones se
+  siguen haciendo solas). Los disenos (`tools/estructuras/barcos.py`, `Diseno`: una obra pequena con el ancla en (0, 0, 0),
+  la proa al norte y estribor al este; `Casco`: la forma —la proa afilada y lanzada, la popa con su espejo, la panza redonda
+  con escaleras del reves en el pantoque y el recogimiento de arriba—, `hacer_casco`): **el galeon** (36 de largo, el castillo
+  de proa y la toldilla de dos pisos con la galeria de ventanas, el estandarte y los faroles; azul con molduras de oro y las
+  portas rojas; tres palos, cuatro velas cuadras, la latina de la mesana y la cebadera, el mascaron de oro y las anclas), **la
+  carabela** (26, roja, tres latinas y una cuadra), **la barca** (11, verde, una latina, cajas de pescado y remos) y **el bote**
+  (7, rojo, con sus remos); se guardan en `darkcraft/barcos/<nombre>.bin` y `.txt`. **Los amarres** (`AMARRES`, la obra
+  `puerto_barcos`, despues de todas): once barcos junto a los pantalanes (de la obra del puerto, `raices`), con la proa al
+  mar, el costado a dos del pantalan y una pasarela de tablas de la orilla del pantalan a la borda. En la lejania, el casco
+  invisible es madera negra (`Lejanos.lejano`). Pruebas: servidor, `Puerto 10w: ...` (los disenos, las 11 anclas, la obra en
+  el mundo, la entidad del ancla del primer galeon, el casco bajo su cubierta, la bodega seca y sin bloques de Minecraft);
+  cliente, `cliente_sitio<NN>_puerto_barcos_galeon`, `_bahia`, `_cubierta`, `_galeon_sur`, `_barca`, `_carabela` y `_noche`
+  (`-f plan=sitios:barcos`). Verlos sin el juego: `barcos.py --vistas carpeta` (los palos, cuerdas y velas, como bloques).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

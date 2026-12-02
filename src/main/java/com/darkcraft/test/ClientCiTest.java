@@ -1046,6 +1046,27 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_homenaje", 10846, 315.6, -4236, 10840, 316, -4244, 6000));
         l.add(new VistaS("puerto_castillo_capilla", 10726, 299.6, -4226, 10756, 303, -4226, 6000));
         l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10830, 322, -4190, 18000));
+        // (parte 10v) las murallas, las puertas y los puentes de la garganta: la puerta del oeste por fuera y por dentro, la del
+        // sur, el adarve, el puente del castillo de lado y por encima, el del este desde el fondo de la garganta, la muralla del
+        // norte por fuera (sube hasta el castillo) y la puerta del oeste de noche
+        l.add(new VistaS("puerto_murallas_oeste", 10626, suelo(10626, -3524, 1.6), -3524, 10668, 262, -3500, 6000));
+        l.add(new VistaS("puerto_murallas_oeste_dentro", 10704, suelo(10704, -3489, 1.6), -3489, 10668, 262, -3500, 6000));
+        l.add(new VistaS("puerto_murallas_sur", 10964, suelo(10964, -3348, 1.6), -3348, 10950, 262, -3382, 6000));
+        l.add(new VistaS("puerto_murallas_adarve", 10669.5, 261.6, -3436.5, 10668.5, 262, -3600, 6000));
+        l.add(new VistaS("puerto_murallas_puente", 10850, 250, -3942, 10802, 238, -3954, 6000));
+        l.add(new VistaS("puerto_murallas_puente_tablero", 10802.5, 253.6, -3984.5, 10802.5, 253, -3900, 6000));
+        l.add(new VistaS("puerto_murallas_garganta", 10935, 183, -3905, 10958, 246, -3905, 6000));
+        l.add(new VistaS("puerto_murallas_norte", 11030, 266, -4345, 10950, 275, -4285, 6000));
+        l.add(new VistaS("puerto_murallas_noche", 10626, suelo(10626, -3524, 1.6), -3524, 10668, 262, -3500, 18000));
+        // (parte 10w) los barcos amarrados: el galeon desde su pantalan y desde la bahia, en su cubierta, el otro galeon, una
+        // barca y un bote, una carabela y de noche (los barcos se mecen: el ancla dibuja el barco entero)
+        l.add(new VistaS("puerto_barcos_galeon", 11274, 69.6, -4127.5, 11248, 72, -4138, 6000));
+        l.add(new VistaS("puerto_barcos_bahia", 11312, 78, -4108, 11240, 70, -4136, 6000));
+        l.add(new VistaS("puerto_barcos_cubierta", 11252.5, 67.6, -4140.5, 11262, 77, -4136, 6000));
+        l.add(new VistaS("puerto_barcos_galeon_sur", 11204, 69.6, -3836.5, 11184, 72, -3848, 6000));
+        l.add(new VistaS("puerto_barcos_barca", 11228, 68.6, -4129.5, 11238, 64.5, -4124, 6000));
+        l.add(new VistaS("puerto_barcos_carabela", 11196, 68.6, -3698.5, 11179, 71, -3707, 6000));
+        l.add(new VistaS("puerto_barcos_noche", 11274, 69.6, -4127.5, 11248, 72, -4138, 18000));
         return l.toArray(new VistaS[0]);
     }
 

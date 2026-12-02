@@ -36,6 +36,18 @@ public final class ClienteBloques {
         e.register("talla", ModeloTalla.CARGADOR);
     }
 
+    /** Los barcos (parte 10w): su ancla dibuja el barco entero. */
+    @SubscribeEvent
+    public static void alRegistrarDibujos(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers e) {
+        e.registerBlockEntityRenderer(com.darkcraft.bloques.Barcos.ENTIDAD.get(), RenderBarco::new);
+    }
+
+    /** Tras recargar los modelos, las mallas de los barcos se vuelven a hacer. */
+    @SubscribeEvent
+    public static void alHornear(ModelEvent.BakingCompleted e) {
+        RenderBarco.olvidar();
+    }
+
     @SubscribeEvent
     public static void alPreparar(FMLClientSetupEvent e) {
         e.enqueueWork(() -> MenuScreens.register(Contenedores.MENU_ARCON.get(), PantallaArcon::new));

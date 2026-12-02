@@ -109,6 +109,20 @@ public final class CiTest {
             }
             soltar(lvl, "puerto 10u");
             try {
+                puerto10v(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10v: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10v", t);
+            }
+            soltar(lvl, "puerto 10v");
+            try {
+                puerto10w(lvl, log);
+            } catch (Throwable t) {
+                log.println("Puerto 10w: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] puerto 10w", t);
+            }
+            soltar(lvl, "puerto 10w");
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -982,6 +996,133 @@ public final class CiTest {
                         net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
                         String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace();
                         if (ns.equals("minecraft") && !s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                    }
+        }
+        if (mc > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        log.println(sb);
+    }
+
+    /**
+     * Los barcos (parte 10w): los disenos se leen (los cuatro), la obra de los amarres tiene sus 11 anclas, en el mundo el ancla
+     * del primer galeon tiene su entidad (la que hace que el cliente dibuje el barco), el casco invisible esta debajo de su
+     * cubierta (y no hay agua en la bodega) y no hay bloques de Minecraft (salvo el agua) en su chunk.
+     */
+    private static void puerto10w(ServerLevel lvl, PrintWriter log) {
+        StringBuilder sb = new StringBuilder("Puerto 10w:");
+        int mal = 0;
+        int disenos = 0;
+        for (String n : com.darkcraft.bloques.Barcos.DISENOS)
+            if (com.darkcraft.mapa.ObrasDatos.leerRuta("/darkcraft/barcos/" + n + ".bin") != null) disenos++;
+        if (disenos != com.darkcraft.bloques.Barcos.DISENOS.length) mal++;
+        sb.append(" disenos ").append(disenos).append("/").append(com.darkcraft.bloques.Barcos.DISENOS.length).append(";");
+        com.darkcraft.mapa.ObrasDatos.Obra o = null;
+        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+            if (ob.nombre.equals("puerto_barcos")) o = ob;
+        if (o == null) {
+            log.println(sb.append(" no esta la obra puerto_barcos; mal ").append(mal + 1));
+            return;
+        }
+        int anclas = 0, cascos = 0;
+        int[] t = new int[2 * 4096];
+        for (int x = o.x0; x < o.x0 + o.sx; x++)
+            for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                int n = o.tramos(x, z, t);
+                for (int k = 0; k < n; k++) {
+                    String e = o.paleta[t[2 * k + 1]];
+                    if (e.startsWith("darkcraft:barco[")) anclas += t[2 * k];
+                    if (e.startsWith("darkcraft:casco")) cascos += t[2 * k];
+                }
+            }
+        if (anclas != 11 || cascos < 2000) mal++;
+        sb.append(" en la obra: anclas ").append(anclas).append(", casco ").append(cascos).append(";");
+        int[] cmp = obraEnMundo(lvl, o, 4, 17, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 50) mal++;
+        // el primer galeon: el ancla con su entidad, el casco bajo la cubierta y la bodega sin agua
+        net.minecraft.core.BlockPos ancla = new net.minecraft.core.BlockPos(11248, 66, -4138);
+        lvl.getChunk(ancla.getX() >> 4, ancla.getZ() >> 4);
+        net.minecraft.world.level.block.state.BlockState st = lvl.getBlockState(ancla);
+        // la entidad del ancla: la que pone el generador queda a veces guardada (si el chunk a medio hacer se guardo) y el
+        // juego la saca cuando el chunk pasa a tener ticks (antes de mandarlo al cliente); CHECK la saca igual (IMMEDIATE la
+        // crearia aunque no estuviera)
+        boolean entidad = lvl.getChunkAt(ancla).getBlockEntity(ancla,
+                net.minecraft.world.level.chunk.LevelChunk.EntityCreationType.CHECK) instanceof com.darkcraft.bloques.BarcoEntidad;
+        String debajo = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(ancla.below()).getBlock()).toString();
+        boolean seca = !lvl.getFluidState(ancla.below(4)).is(net.minecraft.tags.FluidTags.WATER);
+        sb.append(" el ancla del galeon: ").append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()))
+                .append(entidad ? " con su entidad" : " SIN entidad").append(", debajo ").append(debajo)
+                .append(seca ? ", la bodega seca" : ", la bodega CON AGUA").append(";");
+        if (!(st.getBlock() instanceof com.darkcraft.bloques.Barco) || !entidad || !debajo.equals("darkcraft:casco") || !seca) mal++;
+        int mc = 0;
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ancla.getX() >> 4, ancla.getZ() >> 4);
+        for (int lx = 0; lx < 16; lx++)
+            for (int lz = 0; lz < 16; lz++)
+                for (int yy = 50; yy < 100; yy++) {
+                    net.minecraft.world.level.block.state.BlockState s2 = lc.getBlockState(q.set(lc.getPos().x * 16 + lx, yy, lc.getPos().z * 16 + lz));
+                    String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s2.getBlock()).getNamespace();
+                    if (ns.equals("minecraft") && !s2.isAir() && !s2.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                }
+        if (mc > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        log.println(sb);
+    }
+
+    /**
+     * Las murallas, las puertas y los puentes (parte 10v): la obra en el mundo igual que en su fichero (en 6 chunks), lo que hay
+     * en ella (las torres con su gallardete, las farolas, las puertas, los escudos, los bancos del paseo), el tablero de los dos
+     * puentes en el mundo (adoquines a 251 en medio, aire debajo del arco) y que no haya bloques de Minecraft (salvo el agua del
+     * rio) en el chunk de la puerta del oeste y en el del puente del castillo.
+     */
+    private static void puerto10v(ServerLevel lvl, PrintWriter log) {
+        com.darkcraft.mapa.ObrasDatos.Obra o = null;
+        for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+            if (ob.nombre.equals("puerto_murallas")) o = ob;
+        if (o == null) {
+            log.println("Puerto 10v: no esta la obra puerto_murallas; mal 1");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Puerto 10v:");
+        int mal = 0;
+        int[] cmp = obraEnMundo(lvl, o, 6, 16, sb);
+        if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        String[] claves = {"gallardete", "farola", "madera_negra_puerta", "escudo_pared", "banco_roble", "adoquin_puerto",
+                "sillar_puerto_cornisa", "estandarte_puerto", "losas_puerto"};
+        int[] t = new int[2 * 4096];
+        for (int x = o.x0; x < o.x0 + o.sx; x++)
+            for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                int n = o.tramos(x, z, t);
+                for (int k = 0; k < n; k++) {
+                    String e = o.paleta[t[2 * k + 1]];
+                    String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
+                    for (String c : claves)
+                        if (id.equals("darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
+                }
+            }
+        if (cuenta.getOrDefault("gallardete", 0) < 25 || cuenta.getOrDefault("farola", 0) < 20
+                || cuenta.getOrDefault("madera_negra_puerta", 0) < 8 || cuenta.getOrDefault("escudo_pared", 0) < 2
+                || cuenta.getOrDefault("adoquin_puerto", 0) < 2000) mal++;
+        sb.append(" en la obra ").append(cuenta).append(";");
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int[] pu : new int[][]{{10802, -3954}, {10958, -3905}}) {
+            lvl.getChunk(pu[0] >> 4, pu[1] >> 4);
+            String tablero = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
+                    lvl.getBlockState(q.set(pu[0], 251, pu[1])).getBlock()).toString();
+            boolean hueco = lvl.getBlockState(q.set(pu[0], 225, pu[1])).isAir();
+            sb.append(" el puente de ").append(pu[0]).append(": ").append(tablero).append(hueco ? ", hueco debajo" : ", SIN hueco")
+                    .append(";");
+            if (!tablero.equals("darkcraft:adoquin_puerto") || !hueco) mal++;
+        }
+        int mc = 0;
+        for (int[] ch : new int[][]{{10668 >> 4, -3500 >> 4}, {10802 >> 4, -3954 >> 4}}) {
+            net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++)
+                    for (int yy = 160; yy < 320; yy++) {
+                        net.minecraft.world.level.block.state.BlockState st = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
+                        String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getNamespace();
+                        if (ns.equals("minecraft") && !st.isAir() && !st.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
                     }
         }
         if (mc > 0) mal++;
