@@ -486,24 +486,51 @@ def verga(M, cx, y, cz, medio, r=0.14):
         M.caja(cx + s * medio * 0.98 - T, y - r, cz - T, cx + s * medio * 0.98 + T, y + r, cz + T, "hierro")
 
 
+LEON = (
+    "......MMMM......",
+    "....MMMMMMMM....",
+    "...MMMMMMMMMM...",
+    "..MMMHHHHHMMMM..",
+    ".MMHHHHHHHHMMMM.",
+    "NHHEHHHHHHHMMMMM",
+    "NNHHHHHHHHHMMMMM",
+    "NNHHHHHHHHMMMMMM",
+    ".DHHHHHHHMMMMMM.",
+    "..DDHHHHHBBBBBB.",
+    "...DDHHBBBBBBBB.",
+    ".....PBBBBBBBBB.",
+    "....PPPBBBBBBBB.",
+    "...PPPPBBBBBBB..",
+    "..PPP..BBBBBBB..",
+    ".......BBBBBB...",
+)
+GRUESO = {"M": (0.34, "oro_tallado"), "H": (0.22, "oro"), "N": (0.11, "oro"), "E": (0.23, "negro"), "D": (0.14, "oro"),
+          "B": (0.25, "oro"), "P": (0.09, "oro")}
+
+
 def mascaron(M, cx, y, z):
-    """El mascaron: un leon de oro (el cuerpo echado hacia delante, las patas, la melena tallada, el hocico, los ojos y la
-    corona) sobre la punta del tajamar; z, lo de atras del leon."""
-    M.elipsoide((cx, y + 0.45, z - 0.3), (0.27, 0.42, 0.32), "oro")
-    for s in (-1, 1):
-        M.barra((cx + s * 0.14, y + 0.7, z - 0.45), (cx + s * 0.15, y + 0.3, z - 0.82), 0.075, "oro")
-        M.elipsoide((cx + s * 0.15, y + 0.27, z - 0.86), (0.08, 0.06, 0.09), "oro")
-    M.elipsoide((cx, y + 0.98, z - 0.55), (0.34, 0.33, 0.3), "oro_tallado")
-    M.elipsoide((cx, y + 0.98, z - 0.7), (0.22, 0.22, 0.2), "oro")
-    M.elipsoide((cx, y + 0.9, z - 0.88), (0.11, 0.09, 0.1), "oro")
-    M.caja(cx - 0.06, y + 0.8, z - 0.97, cx + 0.06, y + 0.84, z - 0.85, "negro")
-    for s in (-1, 1):
-        M.caja(cx + s * 0.1 - T / 2, y + 1.02, z - 0.92, cx + s * 0.1 + T / 2, y + 1.08, z - 0.86, "negro")
-    M.cilindro(cx, z - 0.62, y + 1.24, y + 1.36, 0.16, mat="oro", octo=False)
+    """El mascaron: un leon de oro de perfil (pixel a pixel, `LEON`: la melena tallada, la cabeza, el hocico, los ojos, la
+    boca, el pecho y las garras; cada parte con su grueso) mirando adelante (-z); (y, z): la esquina de abajo de atras."""
+    filas = len(LEON)
+    for r, fila in enumerate(LEON):
+        for c, ch in enumerate(fila):
+            if ch == ".":
+                continue
+            g, mat = GRUESO[ch]
+            zz = z - (c + 1) * T + (len(fila) - 0) * 0 - (0 if True else 0)
+            zz = z - len(fila) * T + c * T
+            yy = y + (filas - 1 - r) * T
+            if ch == "P":
+                for s in (-1, 1):
+                    M.caja(cx + s * 0.15 - g, yy, zz, cx + s * 0.15 + g, yy + T, zz + T, mat)
+            else:
+                M.caja(cx - g, yy, zz, cx + g, yy + T, zz + T, mat)
+    # la corona
+    M.cilindro(cx, z - len(LEON[0]) * T + 6 * T, y + filas * T, y + filas * T + 0.12, 0.17, mat="oro", octo=False)
     for ang in range(0, 360, 72):
         a = math.radians(ang)
-        px, pz = cx + 0.15 * math.cos(a), z - 0.62 + 0.15 * math.sin(a)
-        M.caja(px - T / 2, y + 1.36, pz - T / 2, px + T / 2, y + 1.48, pz + T / 2, "oro")
+        px, pz = cx + 0.15 * math.cos(a), z - len(LEON[0]) * T + 6 * T + 0.15 * math.sin(a)
+        M.caja(px - T / 2, y + filas * T + 0.12, pz - T / 2, px + T / 2, y + filas * T + 0.26, pz + T / 2, "oro")
 
 
 def escotilla(M, x0, z0, x1, z1, y=0.0):
@@ -644,9 +671,9 @@ def galeon(velas=True):
     dentro, forma = hacer_casco(M, F, cubierta, borda, franjas)
     sobresale(M, dentro, -2.25, -2.0, "cinta")
     sobresale(M, dentro, -0.75, -0.5, "cinta")
-    sobresale(M, dentro, 0.75, 1.0, "oro", zmax=ALCAZAR)
-    sobresale(M, dentro, 2.75, 3.0, "oro")
-    sobresale(M, dentro, 5.75, 6.0, "oro", zmin=TOLDILLA - 1)
+    sobresale(M, dentro, 0.875, 1.0, "oro", zmax=ALCAZAR)
+    sobresale(M, dentro, 2.875, 3.0, "oro")
+    sobresale(M, dentro, 5.875, 6.0, "oro", zmin=TOLDILLA - 1)
     # la quilla, la roda y el codaste
     M.forma((0.3, 0.7, quilla - 0.375, 4.0, -21, F.popa + 0.3),
             lambda X, Y, Z: (np.abs(X - 0.5) <= 0.125) & (
@@ -751,31 +778,41 @@ def galeon(velas=True):
         M.cilindro(xc, zc, 6.6, 7.2, 0.08, mat="oro")
     # --- la proa: el tajamar, el espolon con su enjaretado y sus barandas, el mascaron; las serviolas con las anclas
     zs_ = float(F.z_proa(np.array(3.0)))          # la roda arriba (-19)
-    LARGO = 4.6
+    LARGO = 4.4
     zt = zs_ - LARGO                                # la punta del espolon
-    M.forma((0.3, 0.7, -3.2, 2.3, zt - 0.2, zs_ + 0.6),
+
+    def y_taja(Z):                                  # el canto de abajo del tajamar: de la flotacion a la punta
+        return -2.8 + 4.3 * np.clip((zs_ - Z) / LARGO, 0, 1) ** 1.6
+    M.forma((0.3, 0.7, -3.2, 2.0, zt - 0.2, zs_ + 0.6),
             lambda X, Y, Z: (np.abs(X - 0.5) <= 0.125) & (Z <= zs_ + 0.5) & (Z >= zt)
-            & (Y < 2.0) & (Y >= -2.6 + 4.1 * np.clip((zs_ - Z) / LARGO, 0, 1) ** 1.5), "negro")
-    M.forma((0.2, 0.8, -3.2, 2.3, zt - 0.2, zs_ + 0.6),
-            lambda X, Y, Z: (np.abs(X - 0.5) <= 0.19) & (Z >= zt) & (Z <= zs_ + 0.5)
-            & (np.abs(Y - (-2.6 + 4.1 * np.clip((zs_ - Z) / LARGO, 0, 1) ** 1.5)) < 0.13), "oro")
+            & (Y >= y_taja(Z)) & (Y < np.minimum(y_taja(Z) + 0.75, 2.0)), "negro")
+    M.forma((0.3, 0.7, -3.2, 2.0, zt - 0.2, zs_ + 0.6),
+            lambda X, Y, Z: (np.abs(X - 0.5) <= 0.125) & (Z <= zs_ + 0.5) & (Z >= zt)
+            & (np.abs(Y - (y_taja(Z) + 0.06)) < 0.07), "oro")
+    # las curvas que sujetan el espolon (dos a cada lado del tajamar)
+    for f_ in (0.35, 0.7):
+        zz = zs_ - LARGO * f_
+        M.forma((0.2, 0.8, -3.0, 2.0, zz - 0.15, zz + 0.15),
+                lambda X, Y, Z, zz=zz: (np.abs(X - 0.5) <= 0.19) & (Y >= y_taja(zz) + 0.4) & (Y < 1.75), "negro")
 
     def espolon(X, Y, Z):
         t = np.clip((zs_ - Z) / LARGO, 0, 1)
-        return (np.abs(X - 0.5) <= 1.55 * (1 - t) + 0.25) & (Z >= zt + 0.3) & (Z <= zs_ + 0.4)
-    M.forma((-1.5, 2.5, 1.75, 2.25, zt, zs_ + 0.5), lambda X, Y, Z: espolon(X, Y, Z) & (Y < 2.0), "negro_x")
-    M.forma((-1.5, 2.5, 2.0, 2.25, zt, zs_ + 0.5), lambda X, Y, Z: espolon(X, Y, Z), "roble")
-    M.forma((-1.5, 2.5, 2.0, 2.25, zt, zs_ + 0.5),
-            lambda X, Y, Z: espolon(X, Y, Z) & (np.floor(X * RES).astype(int) % 3 == 1)
-            & (np.floor(Z * RES).astype(int) % 3 == 1), None)
+        return (np.abs(X - 0.5) <= 1.05 * (1 - t) + 0.2) & (Z >= zt + 0.25) & (Z <= zs_ + 0.4)
+    M.forma((-1.0, 2.0, 1.75, 2.0, zt, zs_ + 0.5), espolon, "negro_x")
+    M.forma((-1.0, 2.0, 2.0, 2.125, zt, zs_ + 0.5),
+            lambda X, Y, Z: espolon(X, Y, Z) & (np.floor(Z * RES).astype(int) % 2 == 0), "roble_x")
+    # las barandas del espolon (lisas: dos palos a cada lado, el de arriba dorado) y sus candeleros
     for s in (-1, 1):
-        M.barra((0.5 + s * 1.75, 3.6, zs_ + 0.4), (0.5 + s * 0.35, 2.55, zt + 0.5), 0.07, "oro")
-        M.barra((0.5 + s * 1.75, 2.9, zs_ + 0.4), (0.5 + s * 0.35, 2.25, zt + 0.5), 0.06, "negro")
-        for f in (0.3, 0.6):
-            p = (0.5 + s * (1.75 - 1.4 * f), 3.6 - 1.05 * f, zs_ + 0.4 - (LARGO - 0.1) * f)
-            M.barra((p[0], 2.25, p[2]), p, 0.05, "negro")
-    # el mascaron: un leon de oro con su corona, sobre la punta del tajamar, mirando adelante
-    mascaron(M, 0.5, 1.55, zt - 0.05)
+        a_ = (0.5 + s * 1.2, 3.55, zs_ + 0.3)
+        b_ = (0.5 + s * 0.28, 2.6, zt + 0.35)
+        M.palo(a_, b_, 0.06, "darkcraft:block/oro_liso")
+        M.palo((0.5 + s * 1.2, 2.85, zs_ + 0.3), (0.5 + s * 0.28, 2.3, zt + 0.35), 0.05, "darkcraft:barco/tablas_negras")
+        for f_ in (0.33, 0.66):
+            p_ = tuple(a_[c] + (b_[c] - a_[c]) * f_ for c in range(3))
+            M.caja(p_[0] - T / 2 - 0.04, 2.125, p_[2] - T / 2 - 0.04, p_[0] + T / 2 + 0.04, p_[1], p_[2] + T / 2 + 0.04,
+                   "negro_y")
+    # el mascaron: un leon de oro en la punta, sobre el tajamar, mirando adelante
+    mascaron(M, 0.5, 1.2, zt + 0.15)
     for s in (-1, 1):
         hwc = F.ancho(3.5, -15.0)
         xc = 0.5 + s * (hwc + 0.7)
@@ -1636,7 +1673,9 @@ def a_blender(M, base_url, detalle=0, coleccion=None, dx=0.0):
         col.objects.link(ob2)
         return ob2
 
-    tubo(M.nombre + "_palos", [(a, c, r) for (a, c, r, tex) in M.palos], 8, material("palo", VIGA))
+    for tex in sorted({p[3] for p in M.palos}):
+        tubo(M.nombre + "_palos_" + tex.split("/")[-1], [(a, c, r) for (a, c, r, tx) in M.palos if tx == tex], 8,
+             material("palo_" + tex.split("/")[-1], tex))
     det_max = 2 if detalle == 0 else (1 if detalle == 1 else 0)
     tubo(M.nombre + "_cuerdas", [(a, c, r) for (a, c, r, tex, d) in M.cuerdas if d <= det_max], 4,
          material("cuerda", CUERDA))
