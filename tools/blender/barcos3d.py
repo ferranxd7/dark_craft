@@ -45,17 +45,17 @@ EJES = {0: (2, 1), 1: (2, 1), 2: (2, 0), 3: (2, 0), 4: (0, 1), 5: (0, 1)}       
 # los materiales: nombre -> (textura, capa —0 solido, 1 recorte, 2 translucido—, reluce, veta, veta de la textura)
 # la veta: el eje del mundo que sigue la veta de la madera (o None); la de la textura: "u" (tablas tumbadas) o "v" (de pie)
 MAT = {
-    "casco": ("darkcraft:block/madera_negra", 0, 0, "z", "u"),
-    "relleno": ("darkcraft:block/madera_negra", 0, 0, "z", "u"),
-    "cinta": ("darkcraft:block/madera_caoba", 0, 0, "z", "u"),
-    "cubierta": ("darkcraft:block/madera_gris", 0, 0, "z", "u"),
-    "azul": ("darkcraft:block/madera_azul", 0, 0, "z", "u"),
-    "rojo": ("darkcraft:block/madera_roja", 0, 0, "z", "u"),
-    "verde": ("darkcraft:block/madera_verde", 0, 0, "z", "u"),
-    "negro": ("darkcraft:block/madera_negra", 0, 0, "z", "u"),
-    "negro_x": ("darkcraft:block/madera_negra", 0, 0, "x", "u"),
-    "negro_y": ("darkcraft:block/madera_negra", 0, 0, "y", "u"),
-    "negro_z": ("darkcraft:block/madera_negra", 0, 0, "z", "u"),
+    "casco": ("darkcraft:barco/tablas_negras", 0, 0, "z", "u"),
+    "relleno": ("darkcraft:barco/tablas_negras", 0, 0, "z", "u"),
+    "cinta": ("darkcraft:barco/tablas_cinta", 0, 0, "z", "u"),
+    "cubierta": ("darkcraft:barco/tablas_cubierta", 0, 0, "z", "u"),
+    "azul": ("darkcraft:barco/tablas_azules", 0, 0, "z", "u"),
+    "rojo": ("darkcraft:barco/tablas_rojas", 0, 0, "z", "u"),
+    "verde": ("darkcraft:barco/tablas_verdes", 0, 0, "z", "u"),
+    "negro": ("darkcraft:barco/tablas_negras", 0, 0, "z", "u"),
+    "negro_x": ("darkcraft:barco/tablas_negras", 0, 0, "x", "u"),
+    "negro_y": ("darkcraft:barco/tablas_negras", 0, 0, "y", "u"),
+    "negro_z": ("darkcraft:barco/tablas_negras", 0, 0, "z", "u"),
     "roble": ("darkcraft:block/madera_roble", 0, 0, "z", "u"),
     "roble_x": ("darkcraft:block/madera_roble", 0, 0, "x", "u"),
     "roble_y": ("darkcraft:block/madera_roble", 0, 0, "y", "u"),
@@ -289,12 +289,15 @@ def hacer_casco(M, F, cubierta, borda, franjas, interior="rojo", q=4):
     return dentro, forma
 
 
-def sobresale(M, forma, y0, y1, mat, zmin=-1e9, zmax=1e9):
-    """Un voxel por fuera de la forma (en x) entre y0 e y1: las cintas y las molduras."""
-    fuera = np.zeros_like(forma)
-    fuera[1:, :, :] |= forma[:-1, :, :]
-    fuera[:-1, :, :] |= forma[1:, :, :]
-    fuera &= ~forma
+def sobresale(M, dentro, y0, y1, mat, zmin=-1e9, zmax=1e9):
+    """Un voxel por fuera del casco (por todo el contorno, tambien en la proa y en la popa) entre y0 e y1 y solo donde hay
+    casco a esa altura: las cintas y las molduras."""
+    fuera = np.zeros_like(dentro)
+    fuera[1:, :, :] |= dentro[:-1, :, :]
+    fuera[:-1, :, :] |= dentro[1:, :, :]
+    fuera[:, :, 1:] |= dentro[:, :, :-1]
+    fuera[:, :, :-1] |= dentro[:, :, 1:]
+    fuera &= ~dentro
     M.pon(fuera & (M.Y >= y0) & (M.Y < y1) & (M.Z >= zmin) & (M.Z < zmax) & (M.v == 0), mat)
 
 
@@ -484,15 +487,23 @@ def verga(M, cx, y, cz, medio, r=0.14):
 
 
 def mascaron(M, cx, y, z):
-    """El mascaron: un leon de oro rampante (la melena, la cabeza con las fauces, el pecho y las garras)."""
-    M.elipsoide((cx, y, z), (0.32, 0.6, 0.42), "oro")
-    M.elipsoide((cx, y + 0.7, z - 0.15), (0.42, 0.38, 0.4), "oro_tallado")
-    M.elipsoide((cx, y + 0.65, z - 0.42), (0.26, 0.24, 0.26), "oro")
-    M.elipsoide((cx, y + 0.55, z - 0.62), (0.16, 0.12, 0.14), "oro")
-    M.caja(cx - 0.1, y + 0.47, z - 0.72, cx + 0.1, y + 0.52, z - 0.55, "negro")
+    """El mascaron: un leon de oro (el cuerpo echado hacia delante, las patas, la melena tallada, el hocico, los ojos y la
+    corona) sobre la punta del tajamar; z, lo de atras del leon."""
+    M.elipsoide((cx, y + 0.45, z - 0.3), (0.27, 0.42, 0.32), "oro")
     for s in (-1, 1):
-        M.elipsoide((cx + s * 0.18, y + 0.15, z - 0.38), (0.08, 0.26, 0.09), "oro")
-        M.elipsoide((cx + s * 0.12, y + 0.72, z - 0.6), (0.04, 0.04, 0.03), "negro")
+        M.barra((cx + s * 0.14, y + 0.7, z - 0.45), (cx + s * 0.15, y + 0.3, z - 0.82), 0.075, "oro")
+        M.elipsoide((cx + s * 0.15, y + 0.27, z - 0.86), (0.08, 0.06, 0.09), "oro")
+    M.elipsoide((cx, y + 0.98, z - 0.55), (0.34, 0.33, 0.3), "oro_tallado")
+    M.elipsoide((cx, y + 0.98, z - 0.7), (0.22, 0.22, 0.2), "oro")
+    M.elipsoide((cx, y + 0.9, z - 0.88), (0.11, 0.09, 0.1), "oro")
+    M.caja(cx - 0.06, y + 0.8, z - 0.97, cx + 0.06, y + 0.84, z - 0.85, "negro")
+    for s in (-1, 1):
+        M.caja(cx + s * 0.1 - T / 2, y + 1.02, z - 0.92, cx + s * 0.1 + T / 2, y + 1.08, z - 0.86, "negro")
+    M.cilindro(cx, z - 0.62, y + 1.24, y + 1.36, 0.16, mat="oro", octo=False)
+    for ang in range(0, 360, 72):
+        a = math.radians(ang)
+        px, pz = cx + 0.15 * math.cos(a), z - 0.62 + 0.15 * math.sin(a)
+        M.caja(px - T / 2, y + 1.36, pz - T / 2, px + T / 2, y + 1.48, pz + T / 2, "oro")
 
 
 def escotilla(M, x0, z0, x1, z1, y=0.0):
@@ -631,11 +642,11 @@ def galeon(velas=True):
 
     franjas = [(-2.25, -2.0, "cinta"), (-2.0, -0.75, "azul"), (-0.75, -0.5, "cinta"), (-0.5, 30, "azul")]
     dentro, forma = hacer_casco(M, F, cubierta, borda, franjas)
-    sobresale(M, forma, -2.25, -2.0, "cinta")
-    sobresale(M, forma, -0.75, -0.5, "cinta")
-    sobresale(M, forma, 0.75, 1.0, "oro", zmax=ALCAZAR)
-    sobresale(M, forma, 2.75, 3.0, "oro")
-    sobresale(M, forma, 5.75, 6.0, "oro", zmin=TOLDILLA - 1)
+    sobresale(M, dentro, -2.25, -2.0, "cinta")
+    sobresale(M, dentro, -0.75, -0.5, "cinta")
+    sobresale(M, dentro, 0.75, 1.0, "oro", zmax=ALCAZAR)
+    sobresale(M, dentro, 2.75, 3.0, "oro")
+    sobresale(M, dentro, 5.75, 6.0, "oro", zmin=TOLDILLA - 1)
     # la quilla, la roda y el codaste
     M.forma((0.3, 0.7, quilla - 0.375, 4.0, -21, F.popa + 0.3),
             lambda X, Y, Z: (np.abs(X - 0.5) <= 0.125) & (
@@ -738,17 +749,33 @@ def galeon(velas=True):
             M.caja(xv - (T if s < 0 else -T) * 0, 4.4, zz, xv + T, 4.4 + T, zz + 0.5, "oro")
         M.elipsoide((xc, 6.0, zc), (0.4, 0.7, 1.0), "oro", solo_arriba=6.0)
         M.cilindro(xc, zc, 6.6, 7.2, 0.08, mat="oro")
-    # --- la proa: el espolon con su enjaretado y sus barandas, el mascaron; las serviolas con las anclas
-    zb3 = F.ancho(3.0, -18.9) and float(F.z_proa(np.array(3.0)))
-    for k_ in range(12):
-        zz = zb3 - 0.25 * k_
-        ancho = 1.05 * (1 - k_ / 13)
-        M.caja(0.5 - ancho, 2.5 - 0.08 * k_, zz - 0.25, 0.5 + ancho, 2.75 - 0.08 * k_, zz, "negro_x")
+    # --- la proa: el tajamar, el espolon con su enjaretado y sus barandas, el mascaron; las serviolas con las anclas
+    zs_ = float(F.z_proa(np.array(3.0)))          # la roda arriba (-19)
+    LARGO = 4.6
+    zt = zs_ - LARGO                                # la punta del espolon
+    M.forma((0.3, 0.7, -3.2, 2.3, zt - 0.2, zs_ + 0.6),
+            lambda X, Y, Z: (np.abs(X - 0.5) <= 0.125) & (Z <= zs_ + 0.5) & (Z >= zt)
+            & (Y < 2.0) & (Y >= -2.6 + 4.1 * np.clip((zs_ - Z) / LARGO, 0, 1) ** 1.5), "negro")
+    M.forma((0.2, 0.8, -3.2, 2.3, zt - 0.2, zs_ + 0.6),
+            lambda X, Y, Z: (np.abs(X - 0.5) <= 0.19) & (Z >= zt) & (Z <= zs_ + 0.5)
+            & (np.abs(Y - (-2.6 + 4.1 * np.clip((zs_ - Z) / LARGO, 0, 1) ** 1.5)) < 0.13), "oro")
+
+    def espolon(X, Y, Z):
+        t = np.clip((zs_ - Z) / LARGO, 0, 1)
+        return (np.abs(X - 0.5) <= 1.55 * (1 - t) + 0.25) & (Z >= zt + 0.3) & (Z <= zs_ + 0.4)
+    M.forma((-1.5, 2.5, 1.75, 2.25, zt, zs_ + 0.5), lambda X, Y, Z: espolon(X, Y, Z) & (Y < 2.0), "negro_x")
+    M.forma((-1.5, 2.5, 2.0, 2.25, zt, zs_ + 0.5), lambda X, Y, Z: espolon(X, Y, Z), "roble")
+    M.forma((-1.5, 2.5, 2.0, 2.25, zt, zs_ + 0.5),
+            lambda X, Y, Z: espolon(X, Y, Z) & (np.floor(X * RES).astype(int) % 3 == 1)
+            & (np.floor(Z * RES).astype(int) % 3 == 1), None)
     for s in (-1, 1):
-        M.barra((0.5 + s * 1.0, 3.3, zb3), (0.5 + s * 0.15, 2.3, zb3 - 3.0), 0.06, "oro")
-        M.barra((0.5 + s * 1.0, 2.75, zb3), (0.5 + s * 0.15, 1.8, zb3 - 3.0), 0.05, "negro")
-    M.barra((0.5, 0.0, zb3 + 0.3), (0.5, 2.2, zb3 - 2.9), 0.15, "negro")
-    mascaron(M, 0.5, 1.6, zb3 - 3.0)
+        M.barra((0.5 + s * 1.75, 3.6, zs_ + 0.4), (0.5 + s * 0.35, 2.55, zt + 0.5), 0.07, "oro")
+        M.barra((0.5 + s * 1.75, 2.9, zs_ + 0.4), (0.5 + s * 0.35, 2.25, zt + 0.5), 0.06, "negro")
+        for f in (0.3, 0.6):
+            p = (0.5 + s * (1.75 - 1.4 * f), 3.6 - 1.05 * f, zs_ + 0.4 - (LARGO - 0.1) * f)
+            M.barra((p[0], 2.25, p[2]), p, 0.05, "negro")
+    # el mascaron: un leon de oro con su corona, sobre la punta del tajamar, mirando adelante
+    mascaron(M, 0.5, 1.55, zt - 0.05)
     for s in (-1, 1):
         hwc = F.ancho(3.5, -15.0)
         xc = 0.5 + s * (hwc + 0.7)
@@ -861,10 +888,10 @@ def carabela(velas=True):
 
     franjas = [(-1.75, -1.5, "cinta"), (-1.5, -0.5, "rojo"), (-0.5, -0.25, "cinta"), (-0.25, 30, "rojo")]
     dentro, forma = hacer_casco(M, F, cubierta, borda, franjas, interior="negro")
-    sobresale(M, forma, -1.75, -1.5, "cinta")
-    sobresale(M, forma, -0.5, -0.25, "cinta")
-    sobresale(M, forma, 0.75, 1.0, "cinta", zmax=TOLDILLA)
-    sobresale(M, forma, 2.75, 3.0, "oro", zmin=TOLDILLA - 1)
+    sobresale(M, dentro, -1.75, -1.5, "cinta")
+    sobresale(M, dentro, -0.5, -0.25, "cinta")
+    sobresale(M, dentro, 0.75, 1.0, "cinta", zmax=TOLDILLA)
+    sobresale(M, dentro, 2.75, 3.0, "oro", zmin=TOLDILLA - 1)
     M.forma((0.3, 0.7, quilla - 0.375, 3.0, -15, F.popa + 0.3),
             lambda X, Y, Z: (np.abs(X - 0.5) <= 0.125) & (
                 ((Y < quilla + 0.25) & (Z >= F.proa) & (Z < F.popa))
@@ -983,8 +1010,8 @@ def barca():
 
     franjas = [(-0.6, -0.4, "cinta"), (-0.4, 30, "verde")]
     dentro, forma = hacer_casco(M, F, cubierta, borda, franjas, interior="roble")
-    sobresale(M, forma, -0.6, -0.4, "cinta")
-    sobresale(M, forma, 0.75, 1.0, "cinta")
+    sobresale(M, dentro, -0.6, -0.4, "cinta")
+    sobresale(M, dentro, 0.75, 1.0, "cinta")
     M.forma((0.3, 0.7, quilla - 0.25, 1.6, -7, F.popa + 0.3),
             lambda X, Y, Z: (np.abs(X - 0.5) <= 0.1) & (
                 ((Y < quilla + 0.2) & (Z >= F.proa) & (Z < F.popa))
@@ -1043,7 +1070,7 @@ def bote():
 
     franjas = [(-0.5, -0.375, "cinta"), (-0.375, 30, "rojo")]
     dentro, forma = hacer_casco(M, F, cubierta, borda, franjas, interior="roble")
-    sobresale(M, forma, 0.25, 0.5, "cinta")
+    sobresale(M, dentro, 0.25, 0.5, "cinta")
     M.forma((0.35, 0.65, quilla - 0.2, 0.9, -5, F.popa + 0.2),
             lambda X, Y, Z: (np.abs(X - 0.5) <= 0.08) & (
                 ((Y < quilla + 0.15) & (Z >= F.proa) & (Z < F.popa))
@@ -1065,7 +1092,7 @@ HACER = {"galeon": galeon, "carabela": carabela, "barca": barca, "bote": bote, "
 
 
 # ------------------------------------------------------------------------------------------------------------- las texturas
-def texturas_velas():
+def texturas():
     """Las texturas propias de las velas (`textures/barco/`): el escudo de la mayor del galeon (el arbol aureo de oro en un
     circulo azul con su orla), la cruz roja de las latinas de la carabela y los remiendos de la barca; 128 x 128, con
     transparencia: van encima del lino."""
@@ -1127,7 +1154,93 @@ def texturas_velas():
         puntada = borde & ((np.floor(xx + yy).astype(int) % 4) < 2)
         img[puntada, :3] = (80, 66, 50)
     Image.fromarray(img, "RGBA").save(os.path.join(carpeta, "vela_remiendo.png"))
+    tablas(carpeta)
     return carpeta
+
+
+def _ruido(rng, n, escalas=((8, 0.5), (16, 0.3), (32, 0.2))):
+    """Ruido suave que se repite (la suma de unas octavas de valor al azar, interpoladas en el toro)."""
+    out = np.zeros((n, n))
+    for (k, peso) in escalas:
+        g = rng.random((k, k))
+        yy, xx = np.mgrid[0:n, 0:n] * (k / n)
+        x0, y0 = np.floor(xx).astype(int), np.floor(yy).astype(int)
+        fx, fy = xx - x0, yy - y0
+        fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+        a, b = g[y0 % k, x0 % k], g[y0 % k, (x0 + 1) % k]
+        c, d = g[(y0 + 1) % k, x0 % k], g[(y0 + 1) % k, (x0 + 1) % k]
+        out += peso * (a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy)
+    return out
+
+
+TABLAS = {
+    # nombre: (color, color de la madera bajo la pintura o None, tablas por bloque, juntas por tabla, desgaste)
+    "tablas_negras": ((46, 38, 33), None, 4, 1, 0.0),
+    "tablas_cinta": ((70, 48, 34), None, 2, 1, 0.0),
+    "tablas_cubierta": ((116, 104, 90), None, 4, 1, 0.0),
+    "tablas_azules": ((52, 84, 140), (96, 74, 52), 4, 1, 0.10),
+    "tablas_rojas": ((132, 40, 34), (96, 70, 50), 4, 1, 0.08),
+    "tablas_verdes": ((46, 96, 66), (96, 74, 52), 4, 1, 0.12),
+}
+
+
+def tablas(carpeta):
+    """Las tablas de los barcos (128 x 128, `textures/barco/`): tracas largas a lo largo del barco —pocas juntas, en sitios
+    distintos en cada fila—, la veta, las costuras calafateadas entre tablas con su canto de luz, los clavos de madera junto
+    a las juntas y, en las pintadas, la pintura gastada por donde asoma la madera."""
+    from PIL import Image
+    N = 128
+    for nombre, (color, madera, filas, juntas, desgaste) in TABLAS.items():
+        rng = np.random.default_rng(abs(hash(nombre)) % (2 ** 32))
+        alto = N // filas
+        yy, xx = np.mgrid[0:N, 0:N]
+        fila = yy // alto
+        dentro_y = yy % alto
+        veta = _ruido(rng, N, ((4, 0.4), (32, 0.3), (64, 0.3)))
+        veta_fina = rng.random((N, N))
+        # la veta tumbada: vetas largas a lo largo de x (cada fila de pixeles con su valor, que cambia despacio)
+        k = N // 16
+        g = rng.random((N, k))
+        xs = np.arange(N) / 16
+        i0 = np.floor(xs).astype(int) % k
+        f = xs - np.floor(xs)
+        lineas = g[:, i0] * (1 - f) + g[:, (i0 + 1) % k] * f
+        lineas = 0.6 * lineas + 0.4 * np.roll(lineas, 1, axis=0)
+        tono = np.ones((N, N))
+        for r in range(filas):
+            tono[fila == r] = 1 + rng.uniform(-0.07, 0.07)
+        luz = tono * (0.84 + 0.10 * veta + 0.10 * lineas + 0.03 * (veta_fina - 0.5))
+        col = np.zeros((N, N, 3))
+        for c in range(3):
+            col[..., c] = color[c] * luz
+        if madera is not None:
+            gasto = _ruido(rng, N, ((8, 0.6), (32, 0.4)))
+            borde = (dentro_y < 3) | (dentro_y > alto - 4)
+            asoma = (gasto > 0.74 - desgaste * (1.5 * borde)) & (veta_fina > 0.25)
+            for c in range(3):
+                col[..., c] = np.where(asoma, madera[c] * (0.9 + 0.15 * veta), col[..., c])
+        # la costura de arriba de cada tabla (oscura) y el canto de luz de debajo
+        costura = dentro_y == 0
+        canto = dentro_y == 1
+        col[costura] *= 0.42
+        col[canto] *= 1.12
+        sombra = dentro_y == alto - 1
+        col[sombra] *= 0.85
+        # las juntas: una (o mas) por tabla y fila, en sitios distintos; con dos clavos de madera a cada lado
+        for r in range(filas):
+            for j in range(juntas):
+                x0 = int((rng.random() * N + j * N / juntas)) % N
+                m = (fila == r) & (xx == x0)
+                col[m] *= 0.45
+                m2 = (fila == r) & (xx == (x0 + 1) % N)
+                col[m2] *= 1.08
+                for dx in (-3, 4):
+                    for fy in (0.3, 0.7):
+                        cy = r * alto + int(alto * fy)
+                        cx = (x0 + dx) % N
+                        col[cy:cy + 2, cx:cx + 2] *= 0.6
+        img = np.clip(col, 0, 255).astype(np.uint8)
+        Image.fromarray(img, "RGB").save(os.path.join(carpeta, nombre + ".png"))
 
 
 # ---------------------------------------------------------------------------------------------------------------- los detalles
@@ -1402,7 +1515,8 @@ def a_blender(M, base_url, detalle=0, coleccion=None, dx=0.0):
     def imagen(tex):
         ns, path = tex.split(":")
         url = f"{base_url}/{path}.png"
-        local = os.path.join(cache, path.replace("/", "__") + ".png")
+        import hashlib
+        local = os.path.join(cache, hashlib.md5(url.encode()).hexdigest()[:10] + "_" + path.replace("/", "__") + ".png")
         if not os.path.exists(local):
             with urllib.request.urlopen(url) as r, open(local, "wb") as f:
                 f.write(r.read())
@@ -1566,7 +1680,7 @@ def main():
     args = sys.argv[1:]
     solo = args[args.index("--solo") + 1].split(",") if "--solo" in args else list(DISENOS)
     if "--texturas" in args:
-        print("texturas en", texturas_velas())
+        print("texturas en", texturas())
     for n in solo:
         t = time.time()
         M = HACER[n]()
