@@ -292,8 +292,8 @@ def jabali(colmillos=True):
         H("cola", "cuerpo", (0, 9, 16.5), C((-0.5, 0, -5), (1, 1, 5), "j_cola"), C((-1, -0.5, -6.5), (2, 2, 2), "j_borla")),
         H("pata_di", "cuerpo", (3, -6, 8), C((-1.5, -1.5, -8), (3, 3, 8), "j_pata")),
         H("pata_dd", "cuerpo", (-3, -6, 8), C((-1.5, -1.5, -8), (3, 3, 8), "j_pata")),
-        H("pata_ti", "cuerpo", (3, 6, 8), C((-2, -2, -3), (4, 4.5, 4.5), "j_muslo"), C((-1.5, -1, -8), (3, 3, 6), "j_pata")),
-        H("pata_td", "cuerpo", (-3, 6, 8), C((-2, -2, -3), (4, 4.5, 4.5), "j_muslo"), C((-1.5, -1, -8), (3, 3, 6), "j_pata")),
+        H("pata_ti", "cuerpo", (3, 6, 8), C((-2, -2, -2), (4, 4.5, 5), "j_muslo"), C((-1.5, -1, -8), (3, 3, 6), "j_pata")),
+        H("pata_td", "cuerpo", (-3, 6, 8), C((-2, -2, -2), (4, 4.5, 5), "j_muslo"), C((-1.5, -1, -8), (3, 3, 6), "j_pata")),
     ]
     if colmillos:
         hs.insert(5, H("colmillo_izq", "hocico", (2.5, -19, 11), C((-0.5, -0.5, -0.5), (1, 1, 3), "j_colmillo"),
