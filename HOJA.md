@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **02-12-2026, 03:40**.
+Última actualización: **02-12-2026, 02:40**.
 
 ---
 
@@ -19,14 +19,14 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~35 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria: el terreno, el puerto, la ciudad baja, las gradas, la ciudad alta, la catedral y el castillo) |
+| 3 | Las obras (estructuras) | 20 % | ~38 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria: el terreno, el puerto, la ciudad baja, las gradas, la ciudad alta, la catedral, el castillo, las murallas y los barcos) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
 | 9 | Amigos y final | 3 % | 0 % |
-| | **Total** | 100 % | **~40 %** |
+| | **Total** | 100 % | **~41 %** |
 
 ---
 
@@ -60,7 +60,11 @@ de empezar** con los cambios nuevos.
   chimeneas con humo, glicinias y faroles; amuebladas por dentro (mesa, sillas, velas, estanterías, camas, arcones, cuadros,
   el desván); las tiendas y tabernas del muelle con su escaparate, toldo y letrero; la calle mayor, la plaza del mercado con
   su fuente y sus puestos, pozos, farolas y los huertos de atrás (build 99).
-- ⬜ Unos 10 barcos (galeones de velas y barcas) que se mecen amarrados y a los que se puede subir; el astillero.
+- ✅ Once barcos que se mecen amarrados a los pantalanes y a los que se puede subir: dos galeones (36 de largo, castillos,
+  la galería de popa, tres palos, velas cuadras y latina, la jarcia), dos carabelas, cuatro barcas de pesca y tres botes;
+  cada uno con su pasarela (build 106).
+- 🔧 El astillero: las atarazanas (cinco naves de piedra con un barco a medio hacer en cada una), las gradas que bajan al
+  agua, las grúas de rueda, los talleres y la madera.
 - ✅ Las gradas: unas 330 casas en las once gradas, cada una de cara a la calle de su grada y con la fachada de atrás
   (ventanas, postigos y flores) hacia el mar; las calles empedradas, el pretil, farolas y escaleras de piedra de grada en
   grada (build 101).
@@ -76,7 +80,11 @@ de empezar** con los cambios nuevos.
   linterna) y el palacio (el gran salón con el trono dorado, las mesas largas, tapices, chimeneas y arañas; la cocina, las
   despensas y los dormitorios) con el patio de honor; el patio de armas con la capilla de vidrieras, los cuarteles, las
   cuadras, la herrería, el pozo, la liza, robles, armaduras de práctica, dianas y un huerto (build 104).
-- 🔧 Las murallas y las puertas de la ciudad, y los dos puentes de la garganta del río.
+- ✅ Las murallas de la ciudad (la del norte, desde el castillo hasta el acantilado, y la del sur, de la garganta al
+  acantilado del sur), con su adarve en escalones, almenas y 33 torres de tejado cónico y gallardete; las puertas del
+  oeste y del sur (dos torres gordas, el paso abovedado, el rastrillo, el escudo y los estandartes); los dos puentes de
+  la garganta del río (un arco de borde a borde, el pretil, farolas y estandartes) y el paseo del borde de la garganta con
+  bancos y farolas (build 106).
 - ✅ Muchas cascadas por los acantilados (16 y la del río), con agua que cae animada, blanca de espuma, y su sonido (build 93).
 - ✅ Banderas y gallardetes con el árbol áureo en azul que ondean (estandartes en las casas y gallardetes en los hastiales y
   en el faro) (build 99).
