@@ -37,7 +37,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **509 materiales, 1014 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p, los de las casas de la 10q y la piedra labrada y las tallas de la catedral de la 10t), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **513 materiales, 1018 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p, los de las casas de la 10q, la piedra labrada y las tallas de la catedral de la 10t y la cuerda, el serrin, la lona y los tablones del astillero de la 10x), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -1245,12 +1245,20 @@ misma version con todo" (con lo de la build 53).
   la poza y dentro la sierra con su bastidor, el carro con el tronco y el serrin), **la herreria de las anclas** en la poza del
   sur (el martinete con su rueda, la fragua con la chimenea, yunques y anclas), dos **almacenes**, la **casa del maestro**, **el
   patio de la madera** (pilas de troncos, tablones y vigas y fosos de aserrar), **la puerta del astillero** (la muralla del
-  acantilado al agua con el paso del muelle entre dos torres) y farolas. **Bloques nuevos** (`tools/bloques/atarazana.py`): la
+  acantilado al agua con el paso del muelle entre dos torres) y farolas. **El barrio de los pescadores** (`pescadores.py`, en la
+  misma obra, en la punta del noroeste): la calle de canto rodado con dos filas de casas (`casas.Casa` enlucidas o de piedra, de
+  una o dos plantas, amuebladas, con redes colgadas en las fachadas), la plazuela con el pozo y la cruz, la ermita con su
+  espadana (la campana cuelga de una cadena bajo el arco), la ribera con tendederos de redes, bancos y genero, el varadero (la
+  rampa que baja al agua desde 6 antes de la orilla, con muretes y el agua hasta el nivel del mar; una barca subida y un bote
+  en caballetes: los bloques de sus disenos, quietos, `estampar`), el ahumadero con su chimenea y el embarcadero de madera con
+  dos barcas y dos botes amarrados (los dibuja el cliente meciendose). **Bloques nuevos** (`tools/bloques/atarazana.py`): la
   cuerda tendida (forma Z, en el reparto de la cadena del juego), el serrin y la lona extendida (alfombras, forma A) y la pila
   de tablones (columna). Pruebas: servidor, `Puerto 10x: ...` (la obra en el mundo en 6 chunks, lo que hay en ella, el ancla
   del galeon del dique —el diseno sin velas y su entidad—, el agua del canal del aserradero y sin bloques de Minecraft en el
-  chunk de la nave del medio y en el de la rueda); cliente, `cliente_sitio<NN>_puerto_astillero_mar`, `_grada`, `_nave`,
-  `_esqueleto`, `_galeon`, `_grua`, `_serreria`, `_cordeleria`, `_veleria`, `_puerta` y `_noche` (`-f plan=sitios:astillero`).
+  chunk de la nave del medio y en el de la rueda; las cinco anclas, la campana y las redes); cliente,
+  `cliente_sitio<NN>_puerto_astillero_mar`, `_grada`, `_nave`, `_esqueleto`, `_galeon`, `_grua`, `_serreria`, `_cordeleria`,
+  `_veleria`, `_puerta`, `_noche` y `_pescadores` (y `_calle`, `_ermita`, `_varadero`, `_embarcadero`, `_noche`)
+  (`-f plan=sitios:astillero`).
   Verlo sin el juego: `astillero.py --vistas carpeta [--solo 1,2]` (sin los barcos que dibuja el cliente).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
