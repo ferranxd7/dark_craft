@@ -19,7 +19,7 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~40 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria: el terreno, el puerto, la ciudad baja, las gradas, la ciudad alta, la catedral, el castillo, las murallas, los barcos y el astillero) |
+| 3 | Las obras (estructuras) | 20 % | ~41 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria: el terreno, el puerto, la ciudad baja, las gradas, la ciudad alta, la catedral, el castillo, las murallas, los barcos, el astillero y los campos y aldeas de detrás de la ciudad) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
@@ -69,10 +69,12 @@ de empezar** con los cambios nuevos.
   que se apareja, la cordelería, la velería, el aserradero y la herrería de las anclas con sus ruedas de agua, almacenes,
   la casa del maestro, el patio de la madera y la puerta; y el barrio de los pescadores (casas con redes, la plazuela, la
   ermita, el varadero, el ahumadero y el embarcadero con barcas que se mecen) (build 109).
-- 🔧 El resto de la región: campos y aldeas en lo alto, detrás de la ciudad: el arrabal de la puerta del oeste (la calle, la
-  plaza con la iglesia, el campanario y el cementerio), una granja, una hilera de molinos de viento sobre la garganta, la
-  aldea del molino, el puente de la garganta y la aldea del norte con su ermita; campos de trigo, cebada, viñas, olivares,
-  huertas y prados con almiares, cercados de piedra seca, setos y vallas.
+- ✅ Los campos y las aldeas de lo alto, detrás de la ciudad: el arrabal de la puerta del oeste (la calle, la plaza con la
+  iglesia, el campanario y el cementerio, el mesón), una granja, cuatro molinos de viento sobre la garganta, la aldea del
+  molino con su fuente, el puente de la garganta y la aldea del norte con su ermita; campos de trigo, cebada, viñas, olivares,
+  huertas y prados con almiares, cercados de piedra seca, setos y vallas (build 111).
+- 🔧 El resto de la región (unos 21 km²): los campos en mosaico por toda ella (cada parcela con su cultivo, su cerca y su
+  cancela, sendas, bosquetes, olivares y viñas, también vistos de lejos) y cuatro aldeas más tierra adentro.
 - ✅ Las gradas: unas 330 casas en las once gradas, cada una de cara a la calle de su grada y con la fachada de atrás
   (ventanas, postigos y flores) hacia el mar; las calles empedradas, el pretil, farolas y escaleras de piedra de grada en
   grada (build 101).
@@ -313,4 +315,6 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 02-12-2026 | build 105 (prueba) | Los barcos (los sitios de los barcos). |
 | 02-12-2026 | **build 106** | Partes 10v y 10w: la Ciudad Portuaria: las murallas (33 torres, las puertas del oeste y del sur, los dos puentes de la garganta y el paseo del borde) y once barcos que se mecen amarrados a los pantalanes y a los que se puede subir. |
 | 02-12-2026 | builds 107-108 (pruebas) | El astillero y el barrio de los pescadores (los sitios del astillero). |
-| 02-12-2026 | **build 109** | Parte 10x: la Ciudad Portuaria: el astillero (cinco atarazanas con un barco a medio hacer en cada una, las gradas, las grúas de rueda, el dique con el galeón que se apareja, la cordelería, la velería, el aserradero, la herrería de las anclas y el patio de la madera) y el barrio de los pescadores; en la prueba completa, los sitios de uno en tres. **La última publicada.** |
+| 02-12-2026 | **build 109** | Parte 10x: la Ciudad Portuaria: el astillero (cinco atarazanas con un barco a medio hacer en cada una, las gradas, las grúas de rueda, el dique con el galeón que se apareja, la cordelería, la velería, el aserradero, la herrería de las anclas y el patio de la madera) y el barrio de los pescadores; en la prueba completa, los sitios de uno en tres. |
+| 02-12-2026 | build 110 (prueba) | Los campos y las aldeas de detrás de la ciudad (los sitios de los campos). |
+| 02-12-2026 | **build 111** | Parte 10y: la Ciudad Portuaria: los campos y las aldeas de lo alto, detrás de la ciudad (el arrabal de la puerta del oeste con su iglesia, el campanario y el cementerio, una granja, cuatro molinos de viento sobre la garganta, la aldea del molino, el puente de la garganta y la aldea del norte con su ermita; campos de trigo, cebada, viñas, olivares, huertas y prados, cercados de piedra seca, setos y vallas). **La última publicada.** |
