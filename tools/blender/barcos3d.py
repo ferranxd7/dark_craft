@@ -38,7 +38,7 @@ except NameError:                 # dentro de Blender (exec): no hay __file__
     AQUI = os.getcwd()
 RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
 BARCOS = os.path.join(RAIZ, "src", "main", "resources", "darkcraft", "barcos")
-DISENOS = ("galeon", "carabela", "barca", "bote", "galeon_armando")   # el orden de Barcos.DISENOS
+DISENOS = ("galeon", "carabela", "barca", "bote", "galeon_armando", "galeon_obra")   # el orden de Barcos.DISENOS
 LADOS = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))   # +x, -x, +y, -y, +z, -z
 EJES = {0: (2, 1), 1: (2, 1), 2: (2, 0), 3: (2, 0), 4: (0, 1), 5: (0, 1)}       # los ejes (u, v) de la cara de cada lado
 
@@ -646,14 +646,14 @@ def jarcia_palo(M, F, zc, yb, ytope_bajo, ytope, r_cofa, lado_n=5, cerca=True):
 
 
 # -------------------------------------------------------------------------------------------------------------- el galeon
-def galeon(velas=True):
+def galeon(velas=True, palos=True):
     """El galeon (38 de largo, 11 de manga): el castillo de proa con el espolon y el mascaron, el combes con la escotilla de
     enjaretado y el bote, el cabrestante, la campana y las escaleras; el alcazar con la rueda y la toldilla con la galeria de
     popa (dos filas de ventanas con su arco, el balcon de balaustres, el escudo de la ciudad, los tres faroles y las dos
     garitas); la franja azul con las portas (unas abiertas, con su canon), las cintas, la borda roja por dentro; tres palos
     con sus cofas y vergas, el baupres, velas cuadras, la latina de la mesana y la cebadera, la jarcia, las anclas y las
-    banderas. Sin `velas`, el que se apareja en el astillero."""
-    M = Modelo("galeon" if velas else "galeon_armando", -9, 10, -8, 26, -29, 21)
+    banderas. Sin `velas`, el que se apareja en el astillero; sin `palos`, el casco acabado en la grada (a falta de arbolar)."""
+    M = Modelo("galeon" if velas else ("galeon_armando" if palos else "galeon_obra"), -9, 10, -8, 26, -29, 21)
     M.mece = (1.4, 0.45, 0.07, 8.0)
     M.pivote = (0.5, -3.1, 0.5)
     M.tope = 8
@@ -828,6 +828,18 @@ def galeon(velas=True):
         ancla(M, xc, 3.2, -15.0)
     # --- los palos (con sus zunchos de cuerda), las cofas y las vergas
     PALOS = ((-8.0, 0.0, 13.0, 20.0, 0.36, 1.1), (1.5, 0.0, 15.0, 23.0, 0.42, 1.3), (10.0, 3.0, 13.5, 18.0, 0.28, 0.9))
+    if not palos:
+        # el casco en la grada: las fogonaduras tapadas con su encerado, sin palos ni jarcia; lo de la cubierta igual
+        for (zc, ypie, ycofa, ytope, r, rc) in PALOS:
+            M.cilindro(0.5, zc, ypie, ypie + 0.25, r + 0.2, mat="lona")
+        escotilla(M, -0.75, -5.75, 1.75, -2.25)
+        escotilla(M, -0.5, 3.0, 1.5, 4.25)
+        cabrestante(M, 0.5, 5.6)
+        bitas(M, 0.5, -9.7)
+        campana(M, 0.5, 3.0, -12.4)
+        rueda(M, 0.5, 3.0, 8.8)
+        M.borda, M.costado = 1, 5
+        return M
     for (zc, ypie, ycofa, ytope, r, rc) in PALOS:
         M.cilindro(0.5, zc, ypie - 0.25, ycofa + 0.6, r, r * 0.78)
         M.cilindro(0.5, zc, ycofa - 0.4, ytope, r * 0.6, r * 0.32)
@@ -1133,7 +1145,8 @@ def bote():
     return M
 
 
-HACER = {"galeon": galeon, "carabela": carabela, "barca": barca, "bote": bote, "galeon_armando": lambda: galeon(False)}
+HACER = {"galeon": galeon, "carabela": carabela, "barca": barca, "bote": bote, "galeon_armando": lambda: galeon(False),
+         "galeon_obra": lambda: galeon(False, False)}
 
 
 # ------------------------------------------------------------------------------------------------------------- las texturas

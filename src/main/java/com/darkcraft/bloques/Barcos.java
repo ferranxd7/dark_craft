@@ -29,7 +29,56 @@ public final class Barcos {
     private Barcos() {}
 
     /** Los disenos (el numero de cada uno es la propiedad {@code diseno} del ancla). */
-    public static final String[] DISENOS = {"galeon", "carabela", "barca", "bote", "galeon_armando"};
+    public static final String[] DISENOS = {"galeon", "carabela", "barca", "bote", "galeon_armando", "galeon_obra"};
+
+    /**
+     * Las rutas de los barcos que navegan (parte 11a: "alguno navegando"): elipses en el mar de delante del puerto, en
+     * coordenadas del mundo. {@code cx, cz}: el centro; {@code a, b}: los radios (de este a oeste y de norte a sur, antes de
+     * girar); {@code giro}: lo que se gira la elipse (radianes); {@code vel}: bloques por segundo; {@code sentido}: 1 o -1;
+     * {@code fase}: donde empieza; {@code escora}: lo que se tumba de lado con el viento (grados).
+     */
+    public record Ruta(double cx, double cz, double a, double b, double giro, double vel, int sentido, double fase,
+                       float escora) {
+        /** La vuelta entera (Ramanujan) en segundos. */
+        public double periodo() {
+            double p = Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)));
+            return p / vel;
+        }
+
+        /** El segundo en que el barco pasa por el angulo {@code th} de la elipse (para las pruebas). */
+        public double segundoEn(double th) {
+            double v = (th - fase) / (2 * Math.PI * sentido);
+            return (v - Math.floor(v)) * periodo();
+        }
+
+        /** Donde esta el barco en el segundo {@code t}: {x, z, hacia donde va x, hacia donde va z (unitario)}. */
+        public double[] en(double t) {
+            double th = sentido * 2 * Math.PI * t / periodo() + fase;
+            double ex = a * Math.cos(th), ez = b * Math.sin(th);
+            double tx = -a * Math.sin(th) * sentido, tz = b * Math.cos(th) * sentido;
+            double c = Math.cos(giro), s = Math.sin(giro);
+            double x = cx + ex * c - ez * s, z = cz + ex * s + ez * c;
+            double hx = tx * c - tz * s, hz = tx * s + tz * c;
+            double n = Math.sqrt(hx * hx + hz * hz);
+            return new double[]{x, z, hx / n, hz / n};
+        }
+    }
+
+    /** Las rutas (la 0, ninguna): la carabela que entra y sale de la bocana, el galeon de fuera y la barca que pesca cerca de
+     * la costa del sur. En el mar hondo (16 o mas) de delante del puerto, lejos del rompeolas, de los pantalanes y unas de
+     * otras. */
+    public static final Ruta[] RUTAS = {
+            null,
+            new Ruta(11540, -3900, 80, 260, 0.0, 2.6, 1, 0.0, 3.5F),
+            new Ruta(11820, -3800, 150, 420, 0.0, 2.3, -1, 1.7, 2.5F),
+            new Ruta(11520, -3450, 50, 120, 0.0, 1.5, 1, 4.1, 4.0F),
+    };
+
+    /** La altura del agua del mar (lo de arriba del agua): el pivote de los barcos que navegan va ahi. */
+    public static final double AGUA = 62.9;
+
+    /** (las pruebas) si no es negativo, el reloj de los barcos que navegan se queda en este segundo. */
+    public static volatile double pruebaSegundos = -1;
 
     public static final DeferredRegister<Block> BLOQUES = DeferredRegister.create(ForgeRegistries.BLOCKS, DarkCraftMod.MODID);
     public static final DeferredRegister<BlockEntityType<?>> ENTIDADES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, DarkCraftMod.MODID);
@@ -43,6 +92,8 @@ public final class Barcos {
     public static final RegistryObject<Block> BARCO = BLOQUES.register("barco",
             () -> new Barco(props().noCollission().noOcclusion()));
     public static final RegistryObject<Block> CASCO = BLOQUES.register("casco", () -> new Casco(props()));
+    /** El casco de los barcos en tierra (parte 11a): no tapa las caras de lo de al lado ni la luz. */
+    public static final RegistryObject<Block> CASCO_SECO = BLOQUES.register("casco_seco", () -> new Casco(props().noOcclusion()));
     public static final RegistryObject<Block> CASCO_LOSA = BLOQUES.register("casco_losa", () -> new Casco.Losa(props()));
     public static final RegistryObject<Block> CASCO_ESCALERA = BLOQUES.register("casco_escalera",
             () -> new Casco.Escalera(props().noOcclusion()));

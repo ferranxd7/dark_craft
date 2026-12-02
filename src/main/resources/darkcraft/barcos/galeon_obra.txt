@@ -1,0 +1,7 @@
+# galeon_obra: lo que el cliente dibuja aparte de los voxeles (tools/blender/barcos3d.py)
+pivote 0.500 -3.100 0.500
+mece 1.400 0.450 0.070 8.000
+palo -0.700 3.550 -18.700 0.220 2.600 -23.050 0.060 darkcraft:block/oro_liso
+palo -0.700 2.850 -18.700 0.220 2.300 -23.050 0.050 darkcraft:barco/tablas_negras
+palo 1.700 3.550 -18.700 0.780 2.600 -23.050 0.060 darkcraft:block/oro_liso
+palo 1.700 2.850 -18.700 0.780 2.300 -23.050 0.050 darkcraft:barco/tablas_negras

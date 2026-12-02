@@ -21,6 +21,8 @@ def props_de(bid):
                 a, b = kv.split("=")
                 out.setdefault(a, set()).add(b)
     else:
+        if not any("when" in p for p in d["multipart"]):
+            return None if False else {"*": set()}     # (un multipart sin condiciones: vale cualquier propiedad)
         for p in d["multipart"]:
             w = p.get("when", {})
             ws = w.get("OR", [w]) if "OR" in w else [w]
@@ -53,6 +55,8 @@ for ruta in sys.argv[1:]:
         pr = props_de(bid)
         if pr is None:
             print("FALTA EL BLOQUE:", e); malos += 1; continue
+        if "*" in pr:
+            continue
         if resto:
             for kv in resto.rstrip("]").split(","):
                 a, v = kv.split("=")

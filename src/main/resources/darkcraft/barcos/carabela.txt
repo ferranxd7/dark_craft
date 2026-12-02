@@ -1,26 +1,231 @@
-# carabela: lo que dibuja el cliente aparte de los bloques (barcos.py)
-pivote 0.500 -3.100 0.500
-mece 1.900 0.600 0.080 6.800
-palo 0.500 -6.000 -7.500 0.500 15.000 -7.500 0.280 darkcraft:block/viga_negra_lado
-palo -5.000 12.500 -7.950 6.000 12.500 -7.950 0.170 darkcraft:block/viga_negra_lado
-palo 0.500 -6.000 -0.500 0.500 19.000 -0.500 0.280 darkcraft:block/viga_negra_lado
-palo 0.500 2.000 5.500 0.500 20.000 -7.500 0.140 darkcraft:block/viga_negra_lado
-palo 0.500 -6.000 9.500 0.500 14.000 9.500 0.280 darkcraft:block/viga_negra_lado
-palo 0.500 5.000 15.500 0.500 15.000 2.500 0.140 darkcraft:block/viga_negra_lado
-palo 0.500 1.800 -12.000 0.500 5.600 -18.500 0.200 darkcraft:block/viga_negra_lado
-cuerda -2.621 1.000 -8.400 0.200 12.500 -7.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda -2.621 1.000 -6.600 0.200 12.500 -7.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda 3.621 1.000 -8.400 0.800 12.500 -7.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda 3.621 1.000 -6.600 0.800 12.500 -7.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda -3.188 1.000 -1.400 0.200 16.500 -0.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda -3.188 1.000 0.400 0.200 16.500 -0.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda 4.188 1.000 -1.400 0.800 16.500 -0.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda 4.188 1.000 0.400 0.800 16.500 -0.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda -2.760 4.000 8.600 0.200 11.500 9.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda -2.760 4.000 10.400 0.200 11.500 9.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda 3.760 4.000 8.600 0.800 11.500 9.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda 3.760 4.000 10.400 0.800 11.500 9.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda 0.500 13.000 -7.500 0.500 5.200 -17.500 0.035 darkcraft:block/cuerda_trenzada
-vela -4.700 12.300 -8.150 5.700 12.300 -8.150 -4.175 1.000 -8.150 5.175 1.000 -8.150 1.000 0.000 0.000 -1.000 darkcraft:block/lino
-vela 0.750 19.800 -7.100 0.750 19.800 -7.100 0.750 2.200 5.100 0.750 0.800 4.500 0.900 1.000 0.000 0.000 darkcraft:block/lino
-vela 0.750 14.800 2.900 0.750 14.800 2.900 0.750 5.200 15.100 0.750 3.800 14.500 0.900 1.000 0.000 0.000 darkcraft:block/lino
+# carabela: lo que el cliente dibuja aparte de los voxeles (tools/blender/barcos3d.py)
+pivote 0.500 -2.600 0.500
+mece 1.700 0.550 0.080 7.000
+palo 0.500 2.000 -9.000 0.500 6.200 -18.500 0.200 darkcraft:block/viga_negra_lado
+palo 0.500 3.000 -4.400 0.500 15.800 6.600 0.120 darkcraft:block/viga_negra_lado
+palo 0.500 6.000 4.400 0.500 13.600 11.800 0.100 darkcraft:block/viga_negra_lado
+cuerda -3.372 1.120 -6.325 0.200 9.000 -5.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda -3.372 1.120 -5.775 0.200 9.000 -5.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda -3.372 1.120 -5.225 0.200 9.000 -5.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda -3.372 1.120 -4.675 0.200 9.000 -5.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda -3.122 1.672 -6.267 -3.122 1.672 -5.756 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.926 2.105 -6.222 -2.926 2.105 -5.741 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.729 2.538 -6.176 -2.729 2.538 -5.726 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.533 2.972 -6.131 -2.533 2.972 -5.710 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.336 3.405 -6.086 -2.336 3.405 -5.695 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.140 3.839 -6.040 -2.140 3.839 -5.680 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.943 4.272 -5.995 -1.943 4.272 -5.665 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.747 4.705 -5.950 -1.747 4.705 -5.650 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.550 5.139 -5.904 -1.550 5.139 -5.635 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.354 5.572 -5.859 -1.354 5.572 -5.620 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.157 6.006 -5.814 -1.157 6.006 -5.604 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.961 6.439 -5.768 -0.961 6.439 -5.589 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.764 6.872 -5.723 -0.764 6.872 -5.574 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.568 7.306 -5.677 -0.568 7.306 -5.559 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.372 7.739 -5.632 -0.372 7.739 -5.544 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -3.122 1.672 -5.756 -3.122 1.672 -5.244 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.926 2.105 -5.741 -2.926 2.105 -5.259 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.729 2.538 -5.726 -2.729 2.538 -5.274 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.533 2.972 -5.710 -2.533 2.972 -5.290 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.336 3.405 -5.695 -2.336 3.405 -5.305 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.140 3.839 -5.680 -2.140 3.839 -5.320 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.943 4.272 -5.665 -1.943 4.272 -5.335 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.747 4.705 -5.650 -1.747 4.705 -5.350 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.550 5.139 -5.635 -1.550 5.139 -5.365 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.354 5.572 -5.620 -1.354 5.572 -5.380 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.157 6.006 -5.604 -1.157 6.006 -5.396 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.961 6.439 -5.589 -0.961 6.439 -5.411 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.764 6.872 -5.574 -0.764 6.872 -5.426 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.568 7.306 -5.559 -0.568 7.306 -5.441 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.372 7.739 -5.544 -0.372 7.739 -5.456 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -3.122 1.672 -5.244 -3.122 1.672 -4.733 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.926 2.105 -5.259 -2.926 2.105 -4.778 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.729 2.538 -5.274 -2.729 2.538 -4.824 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.533 2.972 -5.290 -2.533 2.972 -4.869 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.336 3.405 -5.305 -2.336 3.405 -4.914 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.140 3.839 -5.320 -2.140 3.839 -4.960 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.943 4.272 -5.335 -1.943 4.272 -5.005 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.747 4.705 -5.350 -1.747 4.705 -5.050 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.550 5.139 -5.365 -1.550 5.139 -5.096 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.354 5.572 -5.380 -1.354 5.572 -5.141 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.157 6.006 -5.396 -1.157 6.006 -5.186 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.961 6.439 -5.411 -0.961 6.439 -5.232 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.764 6.872 -5.426 -0.764 6.872 -5.277 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.568 7.306 -5.441 -0.568 7.306 -5.323 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.372 7.739 -5.456 -0.372 7.739 -5.368 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.200 9.600 -5.950 0.380 13.500 -5.500 0.025 darkcraft:block/cuerda_trenzada 1
+cuerda -0.200 9.600 -5.050 0.380 13.500 -5.500 0.025 darkcraft:block/cuerda_trenzada 1
+cuerda 4.372 1.120 -6.325 0.800 9.000 -5.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda 4.372 1.120 -5.775 0.800 9.000 -5.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda 4.372 1.120 -5.225 0.800 9.000 -5.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda 4.372 1.120 -4.675 0.800 9.000 -5.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda 4.122 1.672 -6.267 4.122 1.672 -5.756 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.926 2.105 -6.222 3.926 2.105 -5.741 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.729 2.538 -6.176 3.729 2.538 -5.726 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.533 2.972 -6.131 3.533 2.972 -5.710 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.336 3.405 -6.086 3.336 3.405 -5.695 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.140 3.839 -6.040 3.140 3.839 -5.680 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.943 4.272 -5.995 2.943 4.272 -5.665 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.747 4.705 -5.950 2.747 4.705 -5.650 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.550 5.139 -5.904 2.550 5.139 -5.635 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.354 5.572 -5.859 2.354 5.572 -5.620 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.157 6.006 -5.814 2.157 6.006 -5.604 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.961 6.439 -5.768 1.961 6.439 -5.589 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.764 6.872 -5.723 1.764 6.872 -5.574 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.568 7.306 -5.677 1.568 7.306 -5.559 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.372 7.739 -5.632 1.372 7.739 -5.544 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 4.122 1.672 -5.756 4.122 1.672 -5.244 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.926 2.105 -5.741 3.926 2.105 -5.259 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.729 2.538 -5.726 3.729 2.538 -5.274 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.533 2.972 -5.710 3.533 2.972 -5.290 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.336 3.405 -5.695 3.336 3.405 -5.305 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.140 3.839 -5.680 3.140 3.839 -5.320 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.943 4.272 -5.665 2.943 4.272 -5.335 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.747 4.705 -5.650 2.747 4.705 -5.350 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.550 5.139 -5.635 2.550 5.139 -5.365 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.354 5.572 -5.620 2.354 5.572 -5.380 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.157 6.006 -5.604 2.157 6.006 -5.396 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.961 6.439 -5.589 1.961 6.439 -5.411 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.764 6.872 -5.574 1.764 6.872 -5.426 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.568 7.306 -5.559 1.568 7.306 -5.441 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.372 7.739 -5.544 1.372 7.739 -5.456 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 4.122 1.672 -5.244 4.122 1.672 -4.733 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.926 2.105 -5.259 3.926 2.105 -4.778 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.729 2.538 -5.274 3.729 2.538 -4.824 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.533 2.972 -5.290 3.533 2.972 -4.869 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.336 3.405 -5.305 3.336 3.405 -4.914 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.140 3.839 -5.320 3.140 3.839 -4.960 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.943 4.272 -5.335 2.943 4.272 -5.005 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.747 4.705 -5.350 2.747 4.705 -5.050 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.550 5.139 -5.365 2.550 5.139 -5.096 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.354 5.572 -5.380 2.354 5.572 -5.141 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.157 6.006 -5.396 2.157 6.006 -5.186 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.961 6.439 -5.411 1.961 6.439 -5.232 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.764 6.872 -5.426 1.764 6.872 -5.277 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.568 7.306 -5.441 1.568 7.306 -5.323 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.372 7.739 -5.456 1.372 7.739 -5.368 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.200 9.600 -5.950 0.620 13.500 -5.500 0.025 darkcraft:block/cuerda_trenzada 1
+cuerda 1.200 9.600 -5.050 0.620 13.500 -5.500 0.025 darkcraft:block/cuerda_trenzada 1
+cuerda -3.500 1.120 -0.325 0.200 10.500 0.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda -3.500 1.120 0.225 0.200 10.500 0.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda -3.500 1.120 0.775 0.200 10.500 0.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda -3.500 1.120 1.325 0.200 10.500 0.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda -3.241 1.777 -0.267 -3.241 1.777 0.244 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -3.038 2.292 -0.222 -3.038 2.292 0.259 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.834 2.808 -0.177 -2.834 2.808 0.274 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.631 3.324 -0.131 -2.631 3.324 0.290 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.427 3.840 -0.086 -2.427 3.840 0.305 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.224 4.356 -0.040 -2.224 4.356 0.320 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.020 4.872 0.005 -2.020 4.872 0.335 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.817 5.388 0.050 -1.817 5.388 0.350 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.613 5.904 0.096 -1.613 5.904 0.365 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.409 6.420 0.141 -1.409 6.420 0.380 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.206 6.936 0.186 -1.206 6.936 0.395 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.002 7.452 0.232 -1.002 7.452 0.411 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.799 7.967 0.277 -0.799 7.967 0.426 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.596 8.483 0.323 -0.596 8.483 0.441 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.392 8.999 0.368 -0.392 8.999 0.456 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -3.241 1.777 0.244 -3.241 1.777 0.756 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -3.038 2.292 0.259 -3.038 2.292 0.741 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.834 2.808 0.274 -2.834 2.808 0.726 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.631 3.324 0.290 -2.631 3.324 0.710 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.427 3.840 0.305 -2.427 3.840 0.695 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.224 4.356 0.320 -2.224 4.356 0.680 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.020 4.872 0.335 -2.020 4.872 0.665 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.817 5.388 0.350 -1.817 5.388 0.650 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.613 5.904 0.365 -1.613 5.904 0.635 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.409 6.420 0.380 -1.409 6.420 0.620 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.206 6.936 0.395 -1.206 6.936 0.605 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.002 7.452 0.411 -1.002 7.452 0.589 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.799 7.967 0.426 -0.799 7.967 0.574 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.596 8.483 0.441 -0.596 8.483 0.559 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.392 8.999 0.456 -0.392 8.999 0.544 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -3.241 1.777 0.756 -3.241 1.777 1.267 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -3.038 2.292 0.741 -3.038 2.292 1.222 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.834 2.808 0.726 -2.834 2.808 1.177 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.631 3.324 0.710 -2.631 3.324 1.131 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.427 3.840 0.695 -2.427 3.840 1.086 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.224 4.356 0.680 -2.224 4.356 1.040 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -2.020 4.872 0.665 -2.020 4.872 0.995 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.817 5.388 0.650 -1.817 5.388 0.950 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.613 5.904 0.635 -1.613 5.904 0.904 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.409 6.420 0.620 -1.409 6.420 0.859 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.206 6.936 0.605 -1.206 6.936 0.814 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -1.002 7.452 0.589 -1.002 7.452 0.768 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.799 7.967 0.574 -0.799 7.967 0.723 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.596 8.483 0.559 -0.596 8.483 0.677 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.392 8.999 0.544 -0.392 8.999 0.632 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda -0.250 11.100 0.050 0.380 15.500 0.500 0.025 darkcraft:block/cuerda_trenzada 1
+cuerda -0.250 11.100 0.950 0.380 15.500 0.500 0.025 darkcraft:block/cuerda_trenzada 1
+cuerda 4.500 1.120 -0.325 0.800 10.500 0.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda 4.500 1.120 0.225 0.800 10.500 0.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda 4.500 1.120 0.775 0.800 10.500 0.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda 4.500 1.120 1.325 0.800 10.500 0.500 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda 4.241 1.777 -0.267 4.241 1.777 0.244 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 4.037 2.292 -0.222 4.037 2.292 0.259 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.834 2.808 -0.177 3.834 2.808 0.274 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.631 3.324 -0.131 3.631 3.324 0.290 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.427 3.840 -0.086 3.427 3.840 0.305 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.224 4.356 -0.040 3.224 4.356 0.320 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.020 4.872 0.005 3.020 4.872 0.335 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.817 5.388 0.050 2.817 5.388 0.350 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.613 5.904 0.096 2.613 5.904 0.365 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.409 6.420 0.141 2.409 6.420 0.380 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.206 6.936 0.186 2.206 6.936 0.395 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.002 7.452 0.232 2.002 7.452 0.411 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.799 7.967 0.277 1.799 7.967 0.426 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.596 8.483 0.323 1.596 8.483 0.441 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.392 8.999 0.368 1.392 8.999 0.456 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 4.241 1.777 0.244 4.241 1.777 0.756 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 4.037 2.292 0.259 4.037 2.292 0.741 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.834 2.808 0.274 3.834 2.808 0.726 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.631 3.324 0.290 3.631 3.324 0.710 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.427 3.840 0.305 3.427 3.840 0.695 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.224 4.356 0.320 3.224 4.356 0.680 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.020 4.872 0.335 3.020 4.872 0.665 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.817 5.388 0.350 2.817 5.388 0.650 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.613 5.904 0.365 2.613 5.904 0.635 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.409 6.420 0.380 2.409 6.420 0.620 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.206 6.936 0.395 2.206 6.936 0.605 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.002 7.452 0.411 2.002 7.452 0.589 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.799 7.967 0.426 1.799 7.967 0.574 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.596 8.483 0.441 1.596 8.483 0.559 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.392 8.999 0.456 1.392 8.999 0.544 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 4.241 1.777 0.756 4.241 1.777 1.267 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 4.037 2.292 0.741 4.037 2.292 1.222 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.834 2.808 0.726 3.834 2.808 1.177 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.631 3.324 0.710 3.631 3.324 1.131 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.427 3.840 0.695 3.427 3.840 1.086 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.224 4.356 0.680 3.224 4.356 1.040 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 3.020 4.872 0.665 3.020 4.872 0.995 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.817 5.388 0.650 2.817 5.388 0.950 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.613 5.904 0.635 2.613 5.904 0.904 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.409 6.420 0.620 2.409 6.420 0.859 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.206 6.936 0.605 2.206 6.936 0.814 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 2.002 7.452 0.589 2.002 7.452 0.768 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.799 7.967 0.574 1.799 7.967 0.723 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.596 8.483 0.559 1.596 8.483 0.677 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.392 8.999 0.544 1.392 8.999 0.632 0.018 darkcraft:block/cuerda_trenzada 2
+cuerda 1.250 11.100 0.050 0.620 15.500 0.500 0.025 darkcraft:block/cuerda_trenzada 1
+cuerda 1.250 11.100 0.950 0.620 15.500 0.500 0.025 darkcraft:block/cuerda_trenzada 1
+cuerda -2.799 4.120 6.950 0.300 11.000 7.500 0.030 darkcraft:block/cuerda_trenzada 0
+cuerda -2.799 4.120 7.500 0.300 11.000 7.500 0.030 darkcraft:block/cuerda_trenzada 0
+cuerda -2.799 4.120 8.050 0.300 11.000 7.500 0.030 darkcraft:block/cuerda_trenzada 0
+cuerda 3.799 4.120 6.950 0.700 11.000 7.500 0.030 darkcraft:block/cuerda_trenzada 0
+cuerda 3.799 4.120 7.500 0.700 11.000 7.500 0.030 darkcraft:block/cuerda_trenzada 0
+cuerda 3.799 4.120 8.050 0.700 11.000 7.500 0.030 darkcraft:block/cuerda_trenzada 0
+cuerda 0.500 10.600 0.300 0.500 0.400 -5.000 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda 0.500 9.400 -5.800 0.500 4.800 -15.000 0.035 darkcraft:block/cuerda_trenzada 0
+cuerda 0.500 14.200 -5.600 0.500 6.000 -18.200 0.025 darkcraft:block/cuerda_trenzada 0
+cuerda 0.500 12.000 7.500 0.500 15.800 0.700 0.025 darkcraft:block/cuerda_trenzada 1
+cuerda -3.850 2.400 -6.220 -2.800 0.900 -2.500 0.022 darkcraft:block/cuerda_trenzada 1
+cuerda 4.850 2.400 -6.220 3.800 0.900 -2.500 0.022 darkcraft:block/cuerda_trenzada 1
+cuerda -2.450 9.400 -6.220 -2.800 0.900 -2.500 0.022 darkcraft:block/cuerda_trenzada 1
+cuerda 3.450 9.400 -6.220 3.800 0.900 -2.500 0.022 darkcraft:block/cuerda_trenzada 1
+vela -3.700 8.500 -6.020 4.700 8.500 -6.020 -3.850 2.400 -6.220 4.850 2.400 -6.220 1.200 0.000 0.000 -1.000 darkcraft:block/lino 0 -
+vela -2.300 13.300 -6.020 3.300 13.300 -6.020 -2.450 9.400 -6.220 3.450 9.400 -6.220 1.200 0.000 0.000 -1.000 darkcraft:block/lino 0 -
+vela 0.500 3.400 -4.000 0.500 15.500 6.400 0.500 3.200 -3.800 0.500 1.400 6.200 1.000 1.000 0.000 0.000 darkcraft:block/lino 0 darkcraft:barco/vela_cruz
+vela 0.500 6.300 4.700 0.500 13.400 11.700 0.500 6.200 4.900 0.500 4.400 11.600 0.800 1.000 0.000 0.000 darkcraft:block/lino 0 darkcraft:barco/vela_cruz
+vela 0.500 14.650 -5.500 0.500 14.550 -2.900 0.500 14.200 -5.500 0.500 14.400 -2.900 0.000 1.000 0.000 0.000 darkcraft:block/gallardete_puerto 1 -
+vela 0.500 16.650 0.500 0.500 16.550 3.100 0.500 16.200 0.500 0.500 16.400 3.100 0.000 1.000 0.000 0.000 darkcraft:block/gallardete_puerto 1 -
+vela 0.500 12.650 7.500 0.500 12.550 10.100 0.500 12.200 7.500 0.500 12.400 10.100 0.000 1.000 0.000 0.000 darkcraft:block/gallardete_puerto 1 -

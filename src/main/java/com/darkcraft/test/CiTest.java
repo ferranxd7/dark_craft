@@ -1025,18 +1025,62 @@ public final class CiTest {
     }
 
     /**
-     * Los barcos (parte 10w): los disenos se leen (los cuatro), la obra de los amarres tiene sus 11 anclas, en el mundo el ancla
+     * Los barcos (partes 10w y 11a): los disenos estan (el {@code .barco} de cada uno, "DCB2" con sus tres detalles, y su
+     * {@code .txt}), la obra de los amarres tiene sus 12 anclas (9 amarrados y 3 que navegan, con su ruta), en el mundo el ancla
      * del primer galeon tiene su entidad (la que hace que el cliente dibuje el barco), el casco invisible esta debajo de su
-     * cubierta (y no hay agua en la bodega) y no hay bloques de Minecraft (salvo el agua) en su chunk.
+     * cubierta (y no hay agua en la bodega), las rutas van por agua honda y no hay bloques de Minecraft (salvo el agua) en su
+     * chunk.
      */
     private static void puerto10w(ServerLevel lvl, PrintWriter log) {
         StringBuilder sb = new StringBuilder("Puerto 10w:");
         int mal = 0;
         int disenos = 0;
-        for (String n : com.darkcraft.bloques.Barcos.DISENOS)
-            if (com.darkcraft.mapa.ObrasDatos.leerRuta("/darkcraft/barcos/" + n + ".bin") != null) disenos++;
+        StringBuilder caras = new StringBuilder();
+        for (String n : com.darkcraft.bloques.Barcos.DISENOS) {
+            try (java.io.InputStream in0 = CiTest.class.getResourceAsStream("/darkcraft/barcos/" + n + ".barco");
+                 java.io.InputStream tx = CiTest.class.getResourceAsStream("/darkcraft/barcos/" + n + ".txt")) {
+                if (in0 == null || tx == null) continue;
+                java.io.DataInputStream in = new java.io.DataInputStream(new java.util.zip.GZIPInputStream(in0));
+                byte[] magia = new byte[4];
+                in.readFully(magia);
+                if (!new String(magia, java.nio.charset.StandardCharsets.US_ASCII).equals("DCB2")) continue;
+                for (int i = 0; i < 6; i++) in.readInt();
+                int np = in.readUnsignedShort();
+                for (int i = 0; i < np; i++) {
+                    in.readUTF();
+                    in.readUTF();
+                    in.readInt();
+                }
+                int nl = in.readUnsignedByte();
+                caras.append(" ").append(n).append(" ");
+                for (int l = 0; l < nl; l++) {
+                    in.readInt();
+                    int nq = in.readInt();
+                    in.skipNBytes(12L * nq);
+                    caras.append(l > 0 ? "/" : "").append(nq);
+                }
+                if (nl == 3) disenos++;
+            } catch (Exception e) {
+                caras.append(" ").append(n).append(" ROTO (").append(e).append(")");
+            }
+        }
         if (disenos != com.darkcraft.bloques.Barcos.DISENOS.length) mal++;
-        sb.append(" disenos ").append(disenos).append("/").append(com.darkcraft.bloques.Barcos.DISENOS.length).append(";");
+        sb.append(" disenos ").append(disenos).append("/").append(com.darkcraft.bloques.Barcos.DISENOS.length)
+                .append(" (caras de cerca/media/lejos:").append(caras).append(");");
+        // las rutas de los que navegan: en agua honda en toda la vuelta (cada 10 bloques)
+        int secos = 0, puntos = 0;
+        for (com.darkcraft.bloques.Barcos.Ruta r : com.darkcraft.bloques.Barcos.RUTAS) {
+            if (r == null) continue;
+            double per = r.periodo();
+            for (double tt = 0; tt < per; tt += 10 / r.vel()) {
+                double[] e = r.en(tt);
+                // (con el terreno del generador: sin cargar los chunks de toda la vuelta)
+                puntos++;
+                if (com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(e[0]), (int) Math.floor(e[1])).yTop > 50) secos++;
+            }
+        }
+        sb.append(" rutas: ").append(puntos).append(" puntos, sin agua honda ").append(secos).append(";");
+        if (secos > 0 || puntos < 100) mal++;
         com.darkcraft.mapa.ObrasDatos.Obra o = null;
         for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
             if (ob.nombre.equals("puerto_barcos")) o = ob;
@@ -1044,23 +1088,27 @@ public final class CiTest {
             log.println(sb.append(" no esta la obra puerto_barcos; mal ").append(mal + 1));
             return;
         }
-        int anclas = 0, cascos = 0;
+        int anclas = 0, cascos = 0, navegan = 0;
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
                 int n = o.tramos(x, z, t);
                 for (int k = 0; k < n; k++) {
                     String e = o.paleta[t[2 * k + 1]];
-                    if (e.startsWith("darkcraft:barco[")) anclas += t[2 * k];
+                    if (e.startsWith("darkcraft:barco[")) {
+                        anclas += t[2 * k];
+                        if (!e.contains("ruta=0")) navegan += t[2 * k];
+                    }
                     if (e.startsWith("darkcraft:casco")) cascos += t[2 * k];
                 }
             }
-        if (anclas != 11 || cascos < 2000) mal++;
-        sb.append(" en la obra: anclas ").append(anclas).append(", casco ").append(cascos).append(";");
+        if (anclas != 12 || navegan != 3 || cascos < 2000) mal++;
+        sb.append(" en la obra: anclas ").append(anclas).append(" (navegan ").append(navegan).append("), casco ").append(cascos)
+                .append(";");
         int[] cmp = obraEnMundo(lvl, o, 4, 17, sb);
         if (cmp[2] < cmp[1] || cmp[0] < 50) mal++;
         // el primer galeon: el ancla con su entidad, el casco bajo la cubierta y la bodega sin agua
-        net.minecraft.core.BlockPos ancla = new net.minecraft.core.BlockPos(11248, 66, -4138);
+        net.minecraft.core.BlockPos ancla = new net.minecraft.core.BlockPos(11248, 66, -4139);
         lvl.getChunk(ancla.getX() >> 4, ancla.getZ() >> 4);
         net.minecraft.world.level.block.state.BlockState st = lvl.getBlockState(ancla);
         // la entidad del ancla: la que pone el generador queda a veces guardada (si el chunk a medio hacer se guardo) y el
@@ -1092,7 +1140,7 @@ public final class CiTest {
     /**
      * El astillero (parte 10x): la obra en el mundo igual que en su fichero (en 6 chunks), lo que hay en ella (las cinco naves
      * con sus barcos a medio hacer, las gruas, la cordeleria, la veleria, el aserradero, la herreria, los almacenes, el patio
-     * de la madera, la puerta y el barrio de los pescadores: las cinco anclas —el galeon del dique y las barcas y botes del
+     * de la madera, la puerta y el barrio de los pescadores: las ocho anclas —el galeon del dique, el de la grada, la barca y el bote en tierra y las barcas y botes del
      * embarcadero—, la campana de la ermita y las redes), el ancla del galeon que se apareja en el dique (con su entidad y el diseno sin velas), el agua
      * del canal del aserradero y que no haya bloques de Minecraft (salvo el agua) en el chunk de la nave del medio y en el de la
      * rueda del aserradero.
@@ -1125,7 +1173,7 @@ public final class CiTest {
         sb.append(" en la obra ").append(cuenta).append(";");
         if (cuenta.getOrDefault("tablones", 0) < 200 || cuenta.getOrDefault("serrin", 0) < 300
                 || cuenta.getOrDefault("cuerda_tendida", 0) < 150 || cuenta.getOrDefault("lona", 0) < 200
-                || cuenta.getOrDefault("farola", 0) < 15 || cuenta.getOrDefault("barco[", 0) != 5
+                || cuenta.getOrDefault("farola", 0) < 15 || cuenta.getOrDefault("barco[", 0) != 8
                 || cuenta.getOrDefault("campana", 0) < 1 || cuenta.getOrDefault("red_colgada", 0) < 10) mal++;
         // el galeon que se apareja: el ancla (con el diseno sin velas) con su entidad
         net.minecraft.core.BlockPos ancla = new net.minecraft.core.BlockPos(10903, 66, -4785);

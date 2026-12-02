@@ -242,44 +242,29 @@ class Pescadores:
                         for y in range(yt - 2, SUELO + 1):
                             self.pon(x, y, z, "sillar_puerto")
         # la barca subida en lo llano (los bloques del diseno, sin palo), la proa a tierra, con sus calzos
-        d = barcos.barca()
         xb = x_mar - 14
-        self.estampar(d, xb, SUELO + 1 + 3, zc, "west")
+        self.estampar("barca", xb, SUELO + 1 + 3, zc, "west")
         for dx in (-3, 0, 3):
             for dz in (-2, 2):
                 if a.libre(xb + dx, SUELO + 1, zc + dz):
                     self.pon(xb + dx, SUELO + 1, zc + dz, "madera_roble_losa", type="bottom")
         # el bote en sus caballetes, al norte del varadero (en la ribera)
-        b = barcos.bote()
         xt, zt = x_ini + 2, z0 - 8
         for dz in (-2, 2):
             for dx in (-1, 1):
                 self.pon(xt + dx, SUELO + 1, zt + dz, "madera_roble_valla")
             self.pon(xt, SUELO + 1, zt + dz, "madera_roble_losa", type="top")
-        self.estampar(b, xt, SUELO + 1 + 4, zt, "south")
+        self.estampar("bote", xt, SUELO + 4, zt, "south")
 
-    def estampar(self, d, ax, ay, az, proa):
-        """Los bloques de un diseno de barcos.py puestos tal cual (quieto: un barco en tierra), sin el casco invisible."""
+    def estampar(self, nombre, ax, ay, az, proa):
+        """Un barco en tierra (parte 11a): su ancla quieta (lo dibuja el cliente, sin mecerse) y el casco invisible para
+        subirse (sin aire dentro)."""
+        barcos.poner_barco(self.o, nombre, ax, ay, az, proa, quieto=True, en_tierra=True)
+        celdas, _ = barcos.casco(nombre)
         g = barcos.GIROS[proa]
-        od = d.o
-        for x in range(od.x0, od.x0 + od.sx):
-            for z in range(od.z0, od.z0 + od.sz):
-                for y in range(od.y0, min(od.y0 + od.sy, 4)):
-                    e = od.que(x, y, z)
-                    if e in ("#nada", "minecraft:air") or "casco" in e or "gallardete" in e or "barco" in e:
-                        continue
-                    wx, wz = g(x, z)
-                    bl, props = e.split("[")[0], {}
-                    if "[" in e:
-                        props = dict(p.split("=") for p in e[e.index("[") + 1:-1].split(","))
-                    if "facing" in props:
-                        props["facing"] = barcos.GIRO_FACING[proa][props["facing"]]
-                    if "axis" in props and props["axis"] in ("x", "z") and proa in ("east", "west"):
-                        props["axis"] = "z" if props["axis"] == "x" else "x"
-                    if "waterlogged" in props:
-                        props["waterlogged"] = "false"
-                    self.pon(ax + wx, ay + y, az + wz, bl, **props)
-                    self.a.ocupado.add((ax + wx, az + wz))
+        for (x, y, z) in celdas:
+            wx, wz = g(x, z)
+            self.a.ocupado.add((ax + wx, az + wz))
 
     def embarcadero(self):
         """El embarcadero de los pescadores: de madera gris sobre pilotes, 4 de ancho y 30 de largo, con norays, una farola en
@@ -310,8 +295,7 @@ class Pescadores:
         puestos = (("barca", x0 + 9, z0 - 4), ("bote", x0 + 22, z0 - 3), ("barca", x0 + 12, z1 + 4), ("bote", x0 + 24, z1 + 3))
         self.amarres = []
         for (nombre, ax, az) in puestos:
-            d = barcos.HACER[nombre]()
-            barcos.poner_barco(self.o, d, ax, 64, az, "east", barcos.DISENOS.index(nombre))
+            barcos.poner_barco(self.o, nombre, ax, 64, az, "east")
             self.amarres.append((nombre, ax, 64, az))
 
     def ahumadero(self):

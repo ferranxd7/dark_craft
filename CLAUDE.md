@@ -1313,6 +1313,38 @@ misma version con todo" (con lo de la build 53).
   bloques de Minecraft; y las cuatro aldeas en el mundo, lo que hay en ellas y la campana de cada una); cliente,
   `cliente_sitio<NN>_puerto_campos_mosaico`, `_trigo`, `_olivar`, `_vina`, `_bosquete`, `_tarde` y `_aldea_vado`,
   `_aldea_*_plaza`. Desde arriba sin el juego: `ProbarTerreno trozo salida.png x z lado` (con `Campos` en el `javac`).
+- **La Ciudad Portuaria, rehecha (desde el 2-12-2026 por la tarde; el formulario de 40, ver `PLAN.md`)**. **Parte 11a, los
+  barcos nuevos** ("hechos en Blender pero estilo Minecraft", "nada de ventanas levitando ni vallas sin sentido", "meciendose
+  y alguno navegando", "solo la cubierta", "unos 11", "maximo detalle"): `tools/blender/barcos3d.py` hace cada barco como un
+  **modelo de voxeles de 1/8 de bloque** (`Modelo`: la rejilla con la paleta `MAT` —textura, capa, si reluce y la veta: el eje
+  que sigue la veta de la madera—; el casco con `Forma`, a 1/4 de bloque y a 1/2 bajo el agua, con su piel pintada en franjas,
+  las cintas que sobresalen por todo el contorno, la borda roja por dentro y la cubierta de tablas; las piezas: portas —la
+  mitad abiertas con su canon—, puertas y ventanucos metidos en los mamparos, ventanas de la galeria con su arco, balaustradas
+  torneadas, el escudo de popa, faroles, garitas, el espolon con su enjaretado, el mascaron pixel a pixel —`LEON`—, mesas de
+  guarnicion con vigotas, cofas, vergas, anclas, el bote, cabrestante, campana, rueda...) y lo de aparte como en la 10w (palos
+  inclinados, cuerdas con su detalle —0 siempre, 1 a media distancia, 2 de cerca: los flechates—, velas y banderas; las velas
+  pueden llevar un emblema encima: `textures/barco/vela_*.png`). Las texturas propias en `textures/barco/` (`texturas()`: las
+  tablas largas de los cascos —negras, cinta, cubierta, azules, rojas y verdes con la pintura gastada—, el oro viejo y los
+  emblemas). `python3 tools/blender/barcos3d.py --guardar [--texturas] [--solo galeon,...]` escribe en
+  `darkcraft/barcos/`: `<nombre>.barco` (gzip, "DCB2": la caja, la paleta y las caras ya juntadas en tres detalles —1/8, 1/4 y
+  1/2 de bloque; rectangulos del mismo material de hasta 4 bloques, `caras()`—), `.txt` y `.casco` (el casco invisible, celda
+  a celda: `casco`, `losa`, `escalera` con hacia donde sube, `luz` y `aire`). Los disenos: `galeon`, `carabela`, `barca`,
+  `bote`, `galeon_armando` (sin velas) y `galeon_obra` (sin palos, en la grada del astillero) —el orden de `Barcos.DISENOS`—.
+  **En Blender**: `a_blender(M, base_url)` arma el barco con sus texturas (bajadas de GitHub, de un commit: asi no hay cache) y
+  sirve para revisarlo con vistas. **En el juego**: `client/bloques/RenderBarco` lee el `.barco` y dibuja cada material con su
+  **textura suelta que se repite** (`client/bloques/TexturaBarco`: fuera del atlas, con mipmaps; las uv son las del mundo) con
+  el detalle segun la distancia (56 y 140; uno menos en la sombra de los shaders) y la luz de cada vertice de la celda de
+  delante de su cara (si esta dentro del casco invisible, la de al lado: lee el `.casco`), mirada cada segundo; las banderas,
+  del atlas (animadas). El ancla (`Barco`) tiene ahora `quieto` (no se mece: en tierra) y `ruta` (1 a 3: navega por
+  `Barcos.RUTAS`, elipses en el mar hondo de delante del puerto; el ancla, enterrada en el fondo a x 11400 —el cliente solo
+  dibuja el barco si tiene cargado el chunk del ancla—; se tumba un poco con el viento; `Barcos.pruebaSegundos` para las
+  pruebas). `casco_seco`: el casco de los barcos en tierra (no tapa lo de al lado). `tools/estructuras/barcos.py` ya solo pone
+  los barcos (`poner_barco(o, nombre, ax, ay, az, proa, quieto=, ruta=, en_tierra=)`, del `.casco`), los 9 amarrados con su
+  pasarela (por las filas `PASARELA` del barco, sin mesas de guarnicion) y las 3 anclas de los que navegan (`NAVEGAN`): la obra
+  `puerto_barcos`; el astillero pone el `galeon_obra` en la grada y los pescadores la barca y el bote en tierra, quietos.
+  Pruebas: servidor, `Puerto 10w: ...` (los `.barco` con sus tres detalles, las rutas por agua honda, 12 anclas —3 navegan—,
+  el casco del primer galeon) y `Puerto 10x` (8 anclas en el astillero); cliente, `cliente_sitio<NN>_puerto_barcos_*`
+  (`-f plan=sitios:barcos`: tambien los que navegan, el de la grada, el del varadero, la proa y la popa).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

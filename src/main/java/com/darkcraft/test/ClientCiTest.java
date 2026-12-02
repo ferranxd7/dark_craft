@@ -1081,6 +1081,15 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_barcos_barca", 11228, 68.6, -4129.5, 11238, 64.5, -4124, 6000));
         l.add(new VistaS("puerto_barcos_carabela", 11196, 68.6, -3698.5, 11179, 71, -3707, 6000));
         l.add(new VistaS("puerto_barcos_noche", 11274, 69.6, -4127.5, 11248, 72, -4138, 18000));
+        // (parte 11a) los que navegan (con el reloj de los barcos parado donde pasan mas cerca de su ancla: la barca, la
+        // carabela y el galeon de fuera), el galeon de la grada del astillero y la barca del varadero (quietos)
+        l.add(new VistaS("puerto_barcos_navega_barca", 11440, 69, -3425, 11470, 65, -3450, 6000));
+        l.add(new VistaS("puerto_barcos_navega_carabela", 11428, 70, -3866, 11460, 67, -3900, 6000));
+        l.add(new VistaS("puerto_barcos_navega_galeon", 11560, 74, -3770, 11670, 70, -3800, 6000));
+        l.add(new VistaS("puerto_barcos_obra", 10790, 73, -4813, 10830, 69, -4819, 6000));
+        l.add(new VistaS("puerto_barcos_varadero", 10675, 72, -4995, 10650, 66, -4982, 6000));
+        l.add(new VistaS("puerto_barcos_proa", 11290, 70, -4134, 11270, 69, -4139, 6000));
+        l.add(new VistaS("puerto_barcos_popa", 11222, 70, -4146, 11231, 70, -4139, 6000));
         // (parte 10x) el astillero: la bateria de las atarazanas desde el mar, una grada con su arco, dentro de dos naves (el
         // casco forrado a medias y el esqueleto de cuadernas), el galeon que se apareja en el dique, una grua de rueda, la rueda
         // del aserradero, la cordeleria, la veleria, la puerta y de noche
@@ -1253,6 +1262,16 @@ public final class ClientCiTest {
                                 (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
                         log("  sitios: el arbol en " + b.getX() + "," + b.getY() + "," + b.getZ());
                     }));
+                // (parte 11a) los barcos que navegan: el reloj de los barcos, donde su barco pasa mas cerca del ancla
+                if (v.nombre().startsWith("puerto_barcos_navega")) {
+                    int r = v.nombre().endsWith("carabela") ? 1 : v.nombre().endsWith("galeon") ? 2 : 3;
+                    atTicks(t + 10, "Sitios: el reloj de los barcos", m -> {
+                        com.darkcraft.bloques.Barcos.pruebaSegundos = com.darkcraft.bloques.Barcos.RUTAS[r].segundoEn(Math.PI);
+                        log("  sitios: el reloj de los barcos en " + (int) com.darkcraft.bloques.Barcos.pruebaSegundos + " s (ruta "
+                                + r + ")");
+                    });
+                    atTicks(t + 805, "Sitios: el reloj de los barcos otra vez", m -> com.darkcraft.bloques.Barcos.pruebaSegundos = -1);
+                }
                 // (parte 10q) las ventanas de alrededor, como tocan a esa hora (con los ticks al azar tardan un par de minutos)
                 if (v.nombre().startsWith("puerto"))
                     for (int tt : new int[]{t + 420, t + 760})

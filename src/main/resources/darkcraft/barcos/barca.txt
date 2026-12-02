@@ -1,11 +1,10 @@
-# barca: lo que dibuja el cliente aparte de los bloques (barcos.py)
-pivote 0.500 -1.100 0.500
-mece 2.600 1.100 0.090 5.500
-palo 0.500 -2.000 -0.500 0.500 9.000 -0.500 0.170 darkcraft:block/viga_negra_lado
-palo 0.500 0.600 4.200 0.500 9.600 -4.000 0.100 darkcraft:block/viga_negra_lado
-palo -1.100 0.250 -3.500 -1.400 0.250 4.000 0.060 darkcraft:block/viga_negra_lado
-palo 2.100 0.250 -3.500 2.400 0.250 4.000 0.060 darkcraft:block/viga_negra_lado
-cuerda -1.600 0.200 -1.000 0.500 8.000 -0.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda 2.600 0.200 -1.000 0.500 8.000 -0.500 0.035 darkcraft:block/cuerda_trenzada
-cuerda 0.500 8.200 -0.500 0.500 0.400 -5.300 0.035 darkcraft:block/cuerda_trenzada
-vela 0.750 9.400 -3.700 0.750 9.400 -3.700 0.750 0.800 3.900 0.750 -0.200 3.400 0.550 1.000 0.000 0.000 darkcraft:block/lino
+# barca: lo que el cliente dibuja aparte de los voxeles (tools/blender/barcos3d.py)
+pivote 0.500 -1.200 0.500
+mece 2.400 0.800 0.100 5.500
+palo 0.500 1.600 -3.600 0.500 9.000 3.400 0.080 darkcraft:block/viga_negra_lado
+cuerda -1.100 0.900 -0.650 0.400 6.800 -0.650 0.025 darkcraft:block/cuerda_trenzada 0
+cuerda 2.100 0.900 -0.650 0.600 6.800 -0.650 0.025 darkcraft:block/cuerda_trenzada 0
+cuerda 0.500 7.200 -0.650 0.500 1.000 -4.500 0.025 darkcraft:block/cuerda_trenzada 0
+cuerda 0.500 1.400 3.900 1.900 0.900 3.400 0.020 darkcraft:block/cuerda_trenzada 1
+vela 0.500 2.000 -3.200 0.500 8.700 3.100 0.500 1.900 -3.000 0.500 1.400 3.900 0.800 1.000 0.000 0.000 darkcraft:block/lino 0 darkcraft:barco/vela_remiendo
+vela 0.500 7.600 -0.650 0.500 7.550 1.600 0.500 7.250 -0.650 0.500 7.400 1.600 0.000 1.000 0.000 0.000 darkcraft:block/gallardete_puerto 1 -

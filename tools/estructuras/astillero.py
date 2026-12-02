@@ -528,25 +528,9 @@ class Astillero:
                     self.pon(x, y, z, "madera_roble_losa", type="top")
 
     def galeon_acabado(self, b, ax, ay, az):
-        """El galeon acabado, a falta de arbolar: el casco del diseno (sin los palos, ni las cuerdas ni las velas)."""
-        d = barcos.galeon()
-        od = d.o
-        g = barcos.GIROS["west"]
-        for x in range(od.x0, od.x0 + od.sx):
-            for z in range(od.z0, od.z0 + od.sz):
-                for y in range(od.y0, min(od.y0 + od.sy, 8)):
-                    e = od.que(x, y, z)
-                    if e in ("#nada", "minecraft:air") or "gallardete" in e or "casco" in e or "barco" in e:
-                        continue
-                    wx, wz = g(x, z)
-                    bl, props = e.split("[")[0], {}
-                    if "[" in e:
-                        props = dict(p.split("=") for p in e[e.index("[") + 1:-1].split(","))
-                    if "facing" in props:
-                        props["facing"] = barcos.GIRO_FACING["west"][props["facing"]]
-                    if "axis" in props and props["axis"] in ("x", "z"):
-                        props["axis"] = "z" if props["axis"] == "x" else "x"
-                    self.pon(ax + wx, ay + y, az + wz, bl, **props)
+        """El galeon acabado, a falta de arbolar (parte 11a: el diseno `galeon_obra` de barcos3d.py, el casco sin palos):
+        su ancla, quieta, y el casco invisible para subirse (sin aire dentro: esta en tierra)."""
+        barcos.poner_barco(self.o, "galeon_obra", ax, ay, az, "west", quieto=True, en_tierra=True)
 
     def andamios(self, c, W, ay):
         """Los andamios a los dos costados: postes cada 4, tablones a dos alturas hasta el casco y una escala de mano por
@@ -861,9 +845,8 @@ class Astillero:
         for x in range(xa + 2, xb, 16):
             self.pon(x, SUELO + 1, z0 + 4, "farola")
         # el galeon: la proa al mar (al este), el costado a 2 del dique
-        d = barcos.galeon(False)
         self.galeon_ancla = (b.xe + 45, SUELO, z1 + 7)
-        barcos.poner_barco(self.o, d, *self.galeon_ancla, "east", barcos.DISENOS.index("galeon_armando"))
+        barcos.poner_barco(self.o, "galeon_armando", *self.galeon_ancla, "east")
         # la pasarela: tablones del dique a la borda
         ax, ay, az = self.galeon_ancla
         for z in range(z1 + 1, az - 3):
