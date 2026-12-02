@@ -137,6 +137,13 @@ public final class CiTest {
             }
             soltar(lvl, "puerto 10y");
             try {
+                campos10z(lvl, log);
+            } catch (Throwable t) {
+                log.println("Campos 10z: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] campos 10z", t);
+            }
+            soltar(lvl, "campos 10z");
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -1154,6 +1161,110 @@ public final class CiTest {
     }
 
     /**
+     * Los campos de toda la Ciudad Portuaria (parte 10z): en 6 x 6 chunks tierra adentro (alrededor de 8000, -4200), lo que dice
+     * {@code Campos} por el terreno (cuantas columnas son de un campo y de que, los linderos) contra lo que hay en el mundo: los
+     * muros de piedra seca donde tocan (y unidos con lo de al lado), las cancelas, lo que crece, los olivos y los almiares, y que
+     * no haya bloques de Minecraft; y las cuatro aldeas de tierra adentro (cada obra en el mundo, lo que hay en ellas y la
+     * campana de su iglesia).
+     */
+    private static void campos10z(ServerLevel lvl, PrintWriter log) {
+        StringBuilder sb = new StringBuilder("Campos 10z:");
+        int mal = 0;
+        com.darkcraft.mapa.Terreno T = com.darkcraft.mapa.Terreno.get();
+        com.darkcraft.mapa.Terreno.Columna[] cols = new com.darkcraft.mapa.Terreno.Columna[256];
+        int campo = 0, muros = 0, murosBien = 0, unidos = 0, cancelas = 0, cultivos = 0, conCultivo = 0, olivos = 0, fardos = 0, mc = 0;
+        java.util.Map<String, Integer> tipos = new java.util.TreeMap<>();
+        java.util.Set<String> crece = java.util.Set.of("darkcraft:espigas", "darkcraft:hierba_alta_dorada", "darkcraft:flores_azules",
+                "darkcraft:flores_oro", "darkcraft:trebol", "darkcraft:helecho", "darkcraft:racimo_roble", "darkcraft:hojas_roble",
+                "darkcraft:madera_roble_valla", "darkcraft:flores_sangre", "darkcraft:flores_prado");
+        net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+        int cx0 = (8000 >> 4) - 3, cz0 = (-4200 >> 4) - 3;
+        for (int cz = cz0; cz < cz0 + 6; cz++)
+            for (int cx = cx0; cx < cx0 + 6; cx++) {
+                net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(cx, cz);
+                T.chunk(cx, cz, cols);
+                for (int k = 0; k < 256; k++) {
+                    com.darkcraft.mapa.Terreno.Columna c = cols[k];
+                    int x = cx * 16 + (k & 15), z = cz * 16 + (k >> 4), y = c.yTop + 1;
+                    net.minecraft.world.level.block.state.BlockState s = lc.getBlockState(q.set(x, y, z));
+                    String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString();
+                    if (c.campo != com.darkcraft.mapa.Campos.NADA) {
+                        campo++;
+                        tipos.merge(com.darkcraft.mapa.Campos.NOMBRES[c.campo], 1, Integer::sum);
+                        if (c.lindero == com.darkcraft.mapa.Campos.LINDERO && c.cerca == com.darkcraft.mapa.Campos.MURO) {
+                            muros++;
+                            if (s.getBlock() instanceof net.minecraft.world.level.block.WallBlock) {
+                                murosBien++;
+                                if (s.getValue(net.minecraft.world.level.block.WallBlock.NORTH_WALL) != net.minecraft.world.level.block.state.properties.WallSide.NONE
+                                        || s.getValue(net.minecraft.world.level.block.WallBlock.SOUTH_WALL) != net.minecraft.world.level.block.state.properties.WallSide.NONE
+                                        || s.getValue(net.minecraft.world.level.block.WallBlock.EAST_WALL) != net.minecraft.world.level.block.state.properties.WallSide.NONE
+                                        || s.getValue(net.minecraft.world.level.block.WallBlock.WEST_WALL) != net.minecraft.world.level.block.state.properties.WallSide.NONE)
+                                    unidos++;
+                            }
+                        }
+                        if (c.lindero == com.darkcraft.mapa.Campos.CANCELA && s.getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock)
+                            cancelas++;
+                        if (c.lindero == com.darkcraft.mapa.Campos.DENTRO && com.darkcraft.mapa.Campos.labrado(c.campo)
+                                && c.campo != com.darkcraft.mapa.Campos.ARADO && c.campo != com.darkcraft.mapa.Campos.BARBECHO) {
+                            conCultivo++;
+                            if (crece.contains(id)) cultivos++;
+                        }
+                    }
+                    for (int yy = c.yTop - 2; yy < c.yTop + 14; yy++) {
+                        net.minecraft.world.level.block.state.BlockState s2 = lc.getBlockState(q.set(x, yy, z));
+                        if (s2.isAir()) continue;
+                        String id2 = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s2.getBlock()).toString();
+                        if (id2.equals("darkcraft:tronco_ceniza")) olivos++;
+                        else if (id2.equals("darkcraft:fardo_paja")) fardos++;
+                        else if (id2.startsWith("minecraft:") && !s2.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
+                    }
+                }
+            }
+        sb.append(" en 6 x 6 chunks junto a 8000,-4200: ").append(campo).append(" columnas de campos ").append(tipos)
+                .append("; muros ").append(murosBien).append("/").append(muros).append(" (unidos ").append(unidos).append(")")
+                .append(", cancelas ").append(cancelas).append(", lo que crece ").append(cultivos).append("/").append(conCultivo)
+                .append(", troncos de olivo ").append(olivos).append(", fardos ").append(fardos).append(";");
+        if (campo < 3000 || tipos.size() < 5 || murosBien < 0.8 * muros || muros < 50 || unidos < 0.9 * murosBien
+                || cultivos < 0.6 * conCultivo) mal++;
+        if (mc > 0) mal++;
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        // las aldeas de tierra adentro: cada obra en el mundo (en 2 chunks), lo que hay en ellas y la campana de cada iglesia
+        int aldeas = 0;
+        java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
+        int[] t = new int[2 * 4096];
+        for (com.darkcraft.mapa.ObrasDatos.Obra o : com.darkcraft.mapa.ObrasDatos.todas()) {
+            if (!o.nombre.startsWith("puerto_campos_aldea")) continue;
+            aldeas++;
+            sb.append(" ").append(o.nombre.substring(20)).append(":");
+            int[] cmp = obraEnMundo(lvl, o, 2, 40 + aldeas, sb);
+            if (cmp[2] < cmp[1] || cmp[0] < 50) mal++;
+            for (int x = o.x0; x < o.x0 + o.sx; x++)
+                for (int z = o.z0; z < o.z0 + o.sz; z++) {
+                    int n = o.tramos(x, z, t);
+                    for (int k = 0; k < n; k++) {
+                        String e = o.paleta[t[2 * k + 1]];
+                        for (String c : new String[]{"campana", "fuente", "remate_chimenea", "ventana_puerto", "lapida", "espigas"})
+                            if (e.startsWith("darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
+                    }
+                }
+            soltar(lvl, "campos 10z " + o.nombre);
+        }
+        sb.append(" en las aldeas ").append(cuenta).append(";");
+        if (aldeas != 4 || cuenta.getOrDefault("campana", 0) != 4 || cuenta.getOrDefault("fuente", 0) != 2
+                || cuenta.getOrDefault("remate_chimenea", 0) < 100 || cuenta.getOrDefault("ventana_puerto", 0) < 1000
+                || cuenta.getOrDefault("espigas", 0) < 5000) mal++;
+        for (int[] e : new int[][]{{8279, 207, -4408}, {6982, 192, -3400}, {8179, 208, -2108}, {9582, 271, -5650}}) {
+            net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(e[0], e[1], e[2]);
+            lvl.getChunk(p.getX() >> 4, p.getZ() >> 4);
+            String hay = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(p).getBlock()).toString();
+            sb.append(" la campana en ").append(e[0]).append(",").append(e[1]).append(",").append(e[2]).append(": ").append(hay).append(";");
+            if (!hay.equals("darkcraft:campana")) mal++;
+        }
+        sb.append(" mal ").append(mal);
+        log.println(sb);
+    }
+
+    /**
      * Los campos y las aldeas (parte 10y): las tres obras en el mundo igual que en su fichero (en 3 chunks cada una), lo que hay
      * en ellas (los cuatro molinos, las dos campanas, la fuente, los campos de trigo y cebada, los muros de piedra seca y las
      * cancelas, las vinas, los olivos, las casas con sus ventanas y chimeneas, las lapidas), la piedra del molino y la campana
@@ -1170,7 +1281,7 @@ public final class CiTest {
         int[] t = new int[2 * 4096];
         int obras = 0;
         for (com.darkcraft.mapa.ObrasDatos.Obra o : com.darkcraft.mapa.ObrasDatos.todas()) {
-            if (!o.nombre.startsWith("puerto_campos")) continue;
+            if (!o.nombre.startsWith("puerto_campos") || o.nombre.startsWith("puerto_campos_aldea")) continue;
             obras++;
             sb.append(" ").append(o.nombre.substring(14)).append(":");
             int[] cmp = obraEnMundo(lvl, o, 3, 23 + obras, sb);

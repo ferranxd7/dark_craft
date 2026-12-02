@@ -1023,10 +1023,10 @@ public final class ClientCiTest {
         // (parte 10r) las gradas: desde los huertos de detras de la ciudad baja, una calle de la quinta grada, una escalera de la
         // cuarta a la quinta y de noche
         // (desde encima de la ciudad baja: a ras de la tira la camara quedaba dentro de un frutal de los huertos, build 98)
-        l.add(new VistaS("puerto_gradas_casas", 11120, 112, -4060, 11000, 170, -4110, 6000));
+        l.add(new VistaS("puerto_gradas_casas", 11200, 190, -4000, 11000, 170, -4110, 6000));
         l.add(new VistaS("puerto_gradas_calle", 10990, 145.2, -4128, 10992, 147, -4090, 6000));
         l.add(new VistaS("puerto_gradas_escalera", 10988, 129.6, -4012, 10982, 137, -4036, 6000));
-        l.add(new VistaS("puerto_gradas_noche", 11120, 112, -4060, 11000, 170, -4110, 18000));
+        l.add(new VistaS("puerto_gradas_noche", 11200, 190, -4000, 11000, 170, -4110, 18000));
         // (parte 10s) la ciudad alta: desde el mirador hacia el puerto, desde arriba, la plaza del arbol aureo, la avenida del
         // arbol y de noche
         // (de pie en el paseo, mirando al norte a lo largo del pretil: el mar, la garganta y, al otro lado, las gradas y el castillo)
@@ -1112,6 +1112,20 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_campos_aldea_norte", 10078, 259, -5158, 10050, 258, -5173, 6000));
         l.add(new VistaS("puerto_campos_campos", 10560, 330, -3300, 10420, 245, -3480, 6000));
         l.add(new VistaS("puerto_campos_noche", 10527.5, 251, -3501.5, 10470, 258, -3503, 18000));
+        // (parte 10z) los campos de toda la region, tierra adentro (alrededor de 8000, -4200): el mosaico desde arriba, el trigo,
+        // el olivar, la vina, el bosquete y los campos al atardecer
+        l.add(new VistaS("puerto_campos_mosaico", 8150, 300, -4350, 7980, 185, -4180, 6000));
+        l.add(new VistaS("puerto_campos_trigo", 8000.5, 184, -4232.5, 8006, 183, -4190, 6000));
+        l.add(new VistaS("puerto_campos_olivar", 8000.5, 187, -4255.5, 8020, 183, -4298, 6000));
+        l.add(new VistaS("puerto_campos_vina", 8112.5, 188, -4222.5, 8144, 186, -4183, 6000));
+        l.add(new VistaS("puerto_campos_bosquete", 8001.5, 190, -4196.5, 8030, 186, -4158, 6000));
+        l.add(new VistaS("puerto_campos_tarde", 8150, 230, -4300, 7980, 185, -4180, 11500));
+        // las aldeas de tierra adentro: la del vado desde arriba y la plaza de cada una
+        l.add(new VistaS("puerto_campos_aldea_vado", 8420, 290, -4520, 8300, 186, -4400, 6000));
+        l.add(new VistaS("puerto_campos_aldea_vado_plaza", 8314.5, 188, -4400.5, 8270, 194, -4402, 6000));
+        l.add(new VistaS("puerto_campos_aldea_oeste_plaza", 7014.5, 178, -3400.5, 6970, 184, -3402, 6000));
+        l.add(new VistaS("puerto_campos_aldea_sur_plaza", 8214.5, 188, -2100.5, 8170, 194, -2102, 6000));
+        l.add(new VistaS("puerto_campos_aldea_alta_plaza", 9614.5, 257, -5650.5, 9570, 263, -5652, 18000));
         return l.toArray(new VistaS[0]);
     }
 

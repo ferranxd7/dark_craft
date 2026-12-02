@@ -430,6 +430,15 @@ public final class Terreno {
         public boolean orilla, cauce, camino;
         /** Si es uno de los charcos de la cienaga (parte 10c). */
         public boolean charco;
+        /**
+         * Los campos de la Ciudad Portuaria (parte 10z): el cultivo de la parcela ({@link Campos#NADA}: la columna no es de un
+         * campo), lo que es en ella ({@link Campos#DENTRO}, {@link Campos#LINDERO} o {@link Campos#CANCELA}), la cerca del
+         * lindero, si las hileras van de oeste a este, si el lindero va de norte a sur, lo lejos del lindero y de la esquina y
+         * la semilla de la parcela.
+         */
+        public int campo, lindero, cerca;
+        public boolean filasX, muroEnZ;
+        public double campoBorde, campoEsquina, campoSx, campoSz;
         /** El oasis del Yermo de Arena (parte 10i): 0 nada, 1 la orilla y la hierba de alrededor, 2 el agua. */
         public int oasis;
         /**
@@ -1270,6 +1279,8 @@ public final class Terreno {
         c.capas = 0;
         c.helada = false;
         c.camino = false;
+        c.campo = Campos.NADA;
+        c.lindero = Campos.DENTRO;
         c.estratos = 0;
         c.estratoDesvio = 2.5 * rTer.en(x / 90.0, z / 90.0);
         // lo de debajo: el fondo del mundo, la roca oscura y la roca gris
@@ -1430,6 +1441,44 @@ public final class Terreno {
                     else if (r == iYermo) arriba = g < 0.3 ? GRAVA : ARENA_DORADA_LISA;
                     suelo = TIERRA;
                     c.camino = true;
+                }
+            }
+            // (parte 10z) los campos de la Ciudad Portuaria: tierra adentro, el mosaico de parcelas de Campos (no en la ciudad, los
+            // acantilados, los caminos, las orillas, lo empinado, cerca de los rios, en las obras ni junto al arbol aureo pequeno);
+            // lo labrado, de tierra (asi el mosaico se ve tambien de lejos); las cercas y lo que crece los pone la vegetacion
+            c.campo = Campos.NADA;
+            if (r == iPuerto && !playa && !c.camino && !c.orilla && pend < 0.55 && expuesto <= 3 && (arriba == p[0] || arriba == p[1])
+                    && c.pesos[iPuerto] > 0.7 && (c.puerto == Puerto.NADA || c.puerto == Puerto.P_ALTO) && yTop > MAR + 6
+                    && c.rioD > c.rioAncho / 2 + 10 && !ObrasDatos.enCaja(c.x, c.z, 6) && !ArbolesAureos.get().cerca(c.x, c.z, 45)) {
+                Campos.Parcela q = new Campos.Parcela();
+                Campos.en(c.x, c.z, q);
+                // las sendas entre los campos (tierra pisada con algo de grava; sin cerca ni nada encima)
+                double ds = Campos.senda(c.x + 0.5, c.z + 0.5);
+                if (ds < 1.35) {
+                    q.tipo = Campos.NADA;
+                    arriba = azar(c.x, 13, c.z, 10) < 0.22 ? GRAVA : TIERRA;
+                    suelo = TIERRA;
+                }
+                c.campo = q.tipo;
+                c.lindero = q.tipo == Campos.NADA ? Campos.DENTRO : q.lugar;
+                c.cerca = q.cerca;
+                c.filasX = q.filasX;
+                c.muroEnZ = q.muroEnZ;
+                c.campoBorde = q.borde;
+                c.campoEsquina = q.esquina;
+                c.campoSx = q.sx;
+                c.campoSz = q.sz;
+                if (q.lugar == Campos.DENTRO) {
+                    int fila = q.filasX ? Math.floorMod(c.z, 60) : Math.floorMod(c.x, 60);
+                    switch (q.tipo) {
+                        case Campos.TRIGO, Campos.CEBADA, Campos.LINO, Campos.FLORES -> arriba = TIERRA;
+                        case Campos.HUERTA -> arriba = fila % 4 == 3 ? TIERRA_SECA : TIERRA;
+                        case Campos.VINA -> arriba = fila % 3 == 1 ? TIERRA : TIERRA_SECA;
+                        case Campos.ARADO -> arriba = fila % 2 == 0 ? TIERRA : TIERRA_SECA;
+                        case Campos.BARBECHO -> arriba = par + 0.25 * (azar(c.x, 12, c.z, 10) - 0.5) > -0.12 ? TIERRA_SECA : TIERRA;
+                        default -> { }
+                    }
+                    if (arriba == TIERRA || arriba == TIERRA_SECA) suelo = TIERRA;
                 }
             }
             // la cienaga (parte 10c): ya no hay suelo encharcado (la lamina de agua de la parte 9k); alrededor de los charcos, la

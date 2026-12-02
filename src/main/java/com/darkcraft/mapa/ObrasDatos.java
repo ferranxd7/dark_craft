@@ -22,7 +22,8 @@ public final class ObrasDatos {
     public static final String[] NOMBRES = {"prision_carcava", "puente_carcava", "puerto_muelles", "puerto_ciudad", "puerto_gradas",
             "puerto_alta", "puerto_catedral",
             "puerto_castillo", "puerto_murallas", "puerto_barcos",
-            "puerto_astillero", "puerto_campos_oeste", "puerto_campos_molinos", "puerto_campos_norte"};
+            "puerto_astillero", "puerto_campos_oeste", "puerto_campos_molinos", "puerto_campos_norte",
+            "puerto_campos_aldea_vado", "puerto_campos_aldea_oeste", "puerto_campos_aldea_sur", "puerto_campos_aldea_alta"};
 
     /** Una obra: su caja, su paleta y sus columnas. */
     public static final class Obra {
@@ -159,6 +160,13 @@ public final class ObrasDatos {
         byte[] b = new byte[n];
         d.get(b);
         return new String(b, StandardCharsets.UTF_8);
+    }
+
+    /** Si (x, z) cae en la caja de alguna obra (con un margen), ponga algo ahi o no (para los campos de la parte 10z). */
+    public static boolean enCaja(int x, int z, int margen) {
+        for (Obra o : todas())
+            if (x >= o.x0 - margen && x < o.x0 + o.sx + margen && z >= o.z0 - margen && z < o.z0 + o.sz + margen) return true;
+        return false;
     }
 
     /**

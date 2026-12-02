@@ -485,6 +485,9 @@ public final class Lejanos {
     static double bosqueDe(Terreno.Columna c) {
         // (parte 10o) en la Ciudad Portuaria, solo en lo alto (como en Vegetacion)
         if (c.puerto != Puerto.NADA && c.puerto != Puerto.P_ALTO) return 0;
+        // (parte 10z) en los campos, solo en los prados (como en Vegetacion) y, mas, en los bosquetes
+        if (c.campo == Campos.BOSQUE) return 0.5;
+        if (c.campo != Campos.NADA && c.campo != Campos.PRADO) return 0;
         return (c.morvos == 1 || c.morvos == 2) && !c.repisa && c.yTop > Terreno.MAR + 24 ? 0.45 : c.bosque;
     }
 

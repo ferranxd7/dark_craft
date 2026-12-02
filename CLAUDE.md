@@ -689,7 +689,7 @@ nieve y las rocas (no el barro, la turba ni el lodo); se ponen a mano (no las po
   `cliente_prision<NN>_mar_sur`. Para ver los charcos desde arriba sin el juego hay herramientas de un rato en `/tmp` (no se
   guardan): con `Terreno.chunk` y `Columna.charco`.
 - **Probarlo sin el juego** (`tools/mapa/java/ProbarTerreno.java`): `javac -d /tmp/pt
-  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos,Grieta,Huesos,Rocas,ArbolesAureos,Morvos,Puerto}.java
+  src/main/java/com/darkcraft/mapa/{Ruido,Mapa,Lineas,Terreno,DatosContinente,DibujoMapa,ArbolAureo,Lejanos,Simas,ObrasDatos,Grieta,Huesos,Rocas,ArbolesAureos,Morvos,Puerto,Campos}.java
   src/main/java/com/darkcraft/bloques/Voxeles.java tools/mapa/java/ProbarTerreno.java` y `java -cp
   /tmp/pt:src/main/resources ProbarTerreno general|trozo|alturas|tiempo|lejos|corte|silueta|region ...` (desde la raiz; con
   los recursos en el classpath para las obras);
@@ -1274,14 +1274,43 @@ misma version con todo" (con lo de la build 53).
   `puerto_campos_norte` (el puente de la garganta en x 10150, un arco rebajado de borde a borde con la rosca, la cornisa, el
   pretil, la cruz y farolas, y la aldea del norte con la ermita de espadana). Los campos (`Area.campo`): cercados por un muro
   de piedra seca, un seto o una valla que siguen tambien los caminos y lo de alrededor (los de al lado comparten la cerca) con
-  la cancela hacia la aldea; de trigo con amapolas, cebada, barbecho, arados, huertas, vinas en espaldera, olivares (de
-  fresno), frutales y prados con almiares; robles sueltos, y las plantas del prado en lo demas. `Area.Y` es la cima de cada
+  la cancela hacia la aldea; de trigo con amapolas, cebada, barbecho, arados, huertas, vinas en espaldera, olivares (el
+  tronco de fresno y las hojas de sauce), frutales, lino en flor, flores doradas y prados con almiares y chozos; robles sueltos, y las plantas del prado en lo demas. `Area.Y` es la cima de cada
   columna (las plazas la allanan y lo de despues la ve allanada). **La vegetacion del mundo, cerca de los campos**: su margen
   es 4 y no 24 (`ObrasDatos.Obra.margen`): ponen sus propias plantas y arboles hasta el borde de su caja y con 24 quedaba
   alrededor una franja pelada. Pruebas: servidor, `Puerto 10y: ...` (las tres obras en el mundo en 3 chunks cada una, lo que
   hay en ellas, la piedra de un molino, la campana, el tablero y el hueco del puente, sin bloques de Minecraft en el chunk de
   la plaza y en el de un molino); cliente, `cliente_sitio<NN>_puerto_campos_*` (`-f plan=sitios:campos`). Verlo sin el juego:
   `campos.py --vistas carpeta [--solo 1,2]`.
+- **La Ciudad Portuaria: los campos de toda la region (parte 10z, 2-12-2026; respuesta 23: "el resto de la region: campos y
+  aldeas"; la region tiene unos 21 km2, de x 5.475 a 11.275)**: `mapa/Campos` (solo Java): tierra adentro, un mosaico de
+  parcelas —las celdas de Voronoi de unas semillas sobre una rejilla de 60 movidas al azar—, cada una con su cultivo
+  (`REPARTO`: trigo, cebada, barbecho, arado, prado, olivar, vina, lino, flores, huerta, frutales y bosquete) y cada lindero
+  con su cerca (muro de piedra seca, seto o valla: la sale del par de parcelas, asi es la misma de los dos lados; el lindero
+  son las columnas de la parcela de clave mas baja que tocan otra, tambien en diagonal: una linea que siempre se toca por los
+  lados) con una cancela donde pasa por el punto medio de las dos semillas; y las sendas, las lineas del cero de dos ruidos de
+  720 (`senda`: lo lejos de la linea, el ruido entre su gradiente). `Terreno.materiales` lo mira en cada columna de la region
+  (no en la ciudad, los acantilados, los caminos, las orillas, lo empinado —pendiente 0,55—, cerca de los rios, en las cajas de
+  las obras —`ObrasDatos.enCaja`, con 6 de margen— ni junto a los arboles aureos pequenos) y lo apunta en la columna
+  (`campo`, `lindero`, `cerca`, `filasX`, `muroEnZ`, `campoBorde`, `campoEsquina`, `campoSx/Sz`); lo labrado lleva la tierra
+  (hileras de tierra y tierra cuarteada en el arado, la huerta y la vina; manchas en el barbecho), asi el mosaico se ve tambien
+  de lejos; las sendas, tierra con grava. `Vegetacion.campos` pone las cercas (y en algunas esquinas un roble), lo que crece
+  (espigas con amapolas, hierba dorada, lino, flores doradas, las hileras de la huerta, las vinas en espaldera, malas
+  hierbas), los olivos y frutales en marco real (`olivo`, `frutal`), los bosquetes de robles y fresnos y un almiar en medio de
+  los prados; despues une los muros, las vallas y las cancelas con lo de al lado (`Block.updateFromNeighbourShapes`, tambien
+  los de los chunks de al lado). En los campos no salen los arboles de la region (salvo en los prados), tampoco en la lejania
+  (`Lejanos.bosqueDe`; en los bosquetes, 0,5). **Las aldeas de tierra adentro** (`campos.py`, `Aldea` y `ALDEAS`: cuatro obras
+  `puerto_campos_aldea_*` de 340 x 340 —el vado, junto al Rio de Morvos, la del oeste, la del sur y la alta, al norte—; el
+  terreno de las cuatro, de `aldeas_terreno.npz`, que junta `guardar_terrenos_aldeas` de `ProbarTerreno puerto` en sus cajas;
+  tierra adentro `p` es 0 y `Area.alto` lo acepta, salvo el cauce y la orilla): la calle mayor de norte a sur que sigue como
+  camino hasta el borde de la caja, la plaza allanada con la fuente o el pozo, el crucero, bancos y farolas, la iglesia de cara
+  a la plaza con su campanario (o la espadana) y el cementerio, unas 66 casas con sus huertos (el meson, la herreria y la
+  panaderia), dos granjas y los campos de alrededor como un mosaico de parcelas (`Area.parcelas`: Voronoi como los de fuera,
+  con `cultivar`, lo de `campo` en unas celdas cualesquiera). Pruebas: servidor, `Campos 10z: ...` (en 6 x 6 chunks junto a
+  8000, -4200: las columnas de cada cultivo, los muros donde tocan y unidos, las cancelas, lo que crece, olivos, fardos y sin
+  bloques de Minecraft; y las cuatro aldeas en el mundo, lo que hay en ellas y la campana de cada una); cliente,
+  `cliente_sitio<NN>_puerto_campos_mosaico`, `_trigo`, `_olivar`, `_vina`, `_bosquete`, `_tarde` y `_aldea_vado`,
+  `_aldea_*_plaza`. Desde arriba sin el juego: `ProbarTerreno trozo salida.png x z lado` (con `Campos` en el `javac`).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).
@@ -1370,7 +1399,10 @@ Craft al arrancar (`arranque/Ajustes`, parte 10b).
   "OK" al final de `informe.txt`) y un cliente (`ClientCiTest`, el juego de verdad con portablemc: abre ese mundo, monta el
   muestrario en lo alto, en el mar, saca las capturas `cliente_bq..` y recorre los miradores, `cliente_mapa..`; informe
   `informe_cliente.txt`) y sube una release `build-N`. La prueba del cliente tarda mas con el terreno (con el juego por
-  software, a pocos fotogramas por segundo, los ticks van mas despacio). Con `[publicar]` en el mensaje del commit
+  software, a pocos fotogramas por segundo, los ticks van mas despacio). **El servidor de la prueba va con 10 GB**
+  (`-Xmx10G`, desde la parte 10z: con 8 iba justo —Distant Horizons tambien hace la lejania en el servidor— y en la build
+  112 tardo 16 minutos en soltar los chunks del Paramo; cada linea `[CI] tras ...` de `server_vanilla.log` dice lo que
+  tarda en soltarlos y la memoria). Con `[publicar]` en el mensaje del commit
   es la *latest* (la que instala el usuario); sin el es "en desarrollo". **En el plan completo el shader se enciende una sola
   vez** (al final: Luz Áurea, la prisión y los sitios con Luz Áurea; `ClientCiTest.SHADER_SUELTO`): cada recarga del pack hace
   que el juego por software (llvmpipe) lo compile todo otra vez y a la quinta se caía (SIGSEGV en libgallium, builds 56 y 59).

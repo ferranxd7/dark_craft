@@ -86,9 +86,13 @@ class Area:
         return int(self.t.p[x - self.t.x0, z - self.t.z0])
 
     def alto(self, x, z):
-        """Si la columna es de lo alto (tierra firme y sin agua: ni la garganta ni el acantilado)."""
-        return (self.dentro(x, z) and self.tipo(x, z) == P_ALTO
-                and self.t.agua[x - self.t.x0, z - self.t.z0] <= self.y(x, z) + 1)
+        """Si la columna es de lo alto (tierra firme y sin agua: ni la garganta ni el acantilado; tierra adentro, fuera de lo
+        que mira `mapa/Puerto`, tambien, salvo el cauce y la orilla de los rios)."""
+        if not self.dentro(x, z):
+            return False
+        i, j = x - self.t.x0, z - self.t.z0
+        return (int(self.t.p[i, j]) in (P_ALTO, 0) and self.t.agua[i, j] <= self.t.y[i, j] + 1
+                and not (int(self.t.fl[i, j]) & 33))
 
     def pon(self, x, y, z, b, **p):
         self.o.poner(x, y, z, b, **p)
@@ -324,7 +328,7 @@ class Area:
             self.marcar(x - 1, z - 1, x + 1, z + 1)
 
     def olivo(self, x, z):
-        """Un olivo: el tronco corto y torcido de fresno y la copa ancha y gris de hojas de fresno."""
+        """Un olivo: el tronco corto y torcido de fresno y la copa ancha, gris verdosa, de hojas de sauce (estrechas)."""
         r = self.rng
         g = self.y(x, z)
         self.pon(x, g + 1, z, "tronco_ceniza", axis="y")
@@ -338,9 +342,9 @@ class Area:
                     xx, zz = x + ax, z + az
                     d = math.sqrt((xx - cx) ** 2 + ((ay - 0.6) * 1.7) ** 2 + (zz - cz) ** 2) + 0.6 * self.ruido(xx, zz, 1.3, ay)
                     if d <= 2.5 and self.libre(xx, yc + ay, zz):
-                        self.pon(xx, yc + ay, zz, "hojas_ceniza")
+                        self.pon(xx, yc + ay, zz, "hojas_sauce")
                     elif d <= 3.1 and r.random() < 0.35 and self.libre(xx, yc + ay, zz):
-                        self.pon(xx, yc + ay, zz, "racimo_ceniza")
+                        self.pon(xx, yc + ay, zz, "racimo_sauce")
 
     def roble(self, x, z):
         """Un roble de campo: el tronco de 5 a 7, cuatro ramas y la copa ancha e irregular."""
@@ -402,11 +406,17 @@ class Area:
         comparten), con la cancela del lado que da a `centro`. Los tipos: `trigo` (espigas con alguna amapola), `cebada`
         (hierba dorada), `barbecho` (rastrojo y malas hierbas), `arado` (los surcos de la reja), `huerta` (bancales de
         berzas y helechos con sus sendas), `vina` (hileras en espaldera: postes, el alambre de cuerda y las cepas),
-        `olivar` y `frutales` (en marco real) y `prado` (hierba y flores, con almiares)."""
-        r = self.rng
+        `olivar` y `frutales` (en marco real), `lino` (en flor, azul), `flores` (doradas) y `prado` (hierba y flores, con
+        almiares y a veces un chozo de pastor)."""
         celdas = [(x, z) for x in range(xa, xb + 1) for z in range(za, zb + 1) if self.alto(x, z) and not self.ocup(x, z)]
         if len(celdas) < 0.4 * (xb - xa + 1) * (zb - za + 1):
             return False
+        return self.cultivar(celdas, xa, za, xb, zb, tipo, cerca, centro)
+
+    def cultivar(self, celdas, xa, za, xb, zb, tipo, cerca, centro=None):
+        """Lo de `campo` en unas celdas cualesquiera (xa..xb, za..zb: lo que ocupan; las hileras, a lo largo de su lado
+        largo)."""
+        r = self.rng
         dentro = set(celdas)
 
         def fuera(x, z):
@@ -464,6 +474,14 @@ class Area:
                         self.pon(x, g + 2, z, "cuerda_tendida", axis="x" if largo_x else "z")
                 else:
                     self.pon(x, g, z, "tierra_seca" if i % 3 == 0 else "tierra")
+            elif tipo == "lino":
+                self.pon(x, g, z, "tierra")
+                if q < 0.9:
+                    self.pon(x, g + 1, z, "flores_azules" if q < 0.84 else "hierba_alta_verde")
+            elif tipo == "flores":
+                self.pon(x, g, z, "tierra")
+                if q < 0.9:
+                    self.pon(x, g + 1, z, "flores_oro" if q < 0.8 else "hierba_alta_verde")
             elif tipo == "prado":
                 if q < 0.4:
                     self.pon(x, g + 1, z, r.choice(PLANTAS))
@@ -487,6 +505,11 @@ class Area:
                 x, z = r.randint(xa + 4, xb - 4), r.randint(za + 4, zb - 4)
                 if all((x + dx, z + dz) in dentro for dx in (-2, 2) for dz in (-2, 2)):
                     self.almiar(x, z)
+            if len(celdas) > 3000 and r.random() < 0.6:
+                x, z = r.randint(xa + 6, xb - 6), r.randint(za + 6, zb - 6)
+                if all((x + dx, z + dz) in dentro and (x + dx, z + dz) not in bordes
+                       for dx in range(-3, 4) for dz in range(-3, 4)):
+                    self.chozo(x, z, hacia(centro[0] - x, centro[1] - z) if centro else "south")
         # la cancela: en un tramo recto de la cerca, del lado que da a `centro`
         if centro and bordes:
             cand = []
@@ -504,6 +527,44 @@ class Area:
                     self.pon(x, self.y(x, z) + 2, z, "minecraft:air")
         return True
 
+    def parcelas(self, paso=50, centro=None, tipos=None):
+        """Los campos de todo lo que queda libre de la caja como un mosaico de parcelas (las celdas de Voronoi de unas semillas
+        sobre una rejilla de `paso`, movidas al azar: como los campos de `mapa/Campos` de alrededor), cada una con su cultivo y
+        su cerca (las de al lado comparten la cerca)."""
+        r = self.rng
+        tipos = tipos or ("trigo", "trigo", "trigo", "cebada", "barbecho", "arado", "prado", "prado", "prado", "olivar", "vina",
+                          "huerta", "frutales", "lino", "flores")
+        sem = []
+        for i in range(self.X0 - paso, self.X1 + paso, paso):
+            for j in range(self.Z0 - paso, self.Z1 + paso, paso):
+                sem.append((i + paso * (0.1 + 0.8 * r.random()), j + paso * (0.1 + 0.8 * r.random())))
+        sem = np.array(sem)
+        xs = np.arange(self.X0, self.X1 + 1) + 0.5
+        zs = np.arange(self.Z0, self.Z1 + 1) + 0.5
+        X, Z = np.meshgrid(xs, zs, indexing="ij")
+        best = np.full(X.shape, 1e18)
+        dueno = np.zeros(X.shape, int)
+        for k, (sx, sz) in enumerate(sem):
+            d = (X - sx) ** 2 + (Z - sz) ** 2
+            m = d < best
+            best[m] = d[m]
+            dueno[m] = k
+        libres = {}
+        for i in range(X.shape[0]):
+            for j in range(X.shape[1]):
+                x, z = self.X0 + i, self.Z0 + j
+                if not self.ocupado[i, j] and self.alto(x, z):
+                    libres.setdefault(int(dueno[i, j]), []).append((x, z))
+        for k in sorted(libres, key=lambda k: (sem[k][0], sem[k][1])):
+            celdas = libres[k]
+            if len(celdas) < 120:
+                continue
+            xa, xb = min(c[0] for c in celdas), max(c[0] for c in celdas)
+            za, zb = min(c[1] for c in celdas), max(c[1] for c in celdas)
+            tipo = r.choice(tipos)
+            cerca = "valla" if tipo in ("vina", "huerta") else r.choice(["muro", "muro", "seto"])
+            self.cultivar(celdas, xa, za, xb, zb, tipo, cerca, centro)
+
     def almiar(self, x, z):
         """Un almiar: fardos de paja apilados en cono, con un palo en medio."""
         g = self.y(x, z)
@@ -513,6 +574,28 @@ class Area:
                     if math.hypot(dx, dz) <= rad and self.alto(x + dx, z + dz):
                         self.pon(x + dx, max(g, self.y(x + dx, z + dz)) + dy, z + dz, "fardo_paja", axis="y")
         self.pon(x, g + 4, z, "madera_roble_valla")
+
+    def chozo(self, x, z, puerta="south"):
+        """Un chozo de pastor: la choza redonda de piedra seca (radio 2,5, falsa cupula de hiladas que se cierran) con la
+        puerta baja y una losa encima."""
+        cols = [(x + dx, z + dz) for dx in range(-3, 4) for dz in range(-3, 4) if math.hypot(dx, dz) <= 2.6]
+        g = self.maximo(cols)
+        self.cimientos(cols, g, "piedra_rio")
+        for (xx, zz) in cols:
+            d = math.hypot(xx - x, zz - z)
+            for k in range(1, 6):
+                rad = 2.6 - 0.42 * max(0, k - 2)
+                if d <= rad and (d > rad - 1.05 or k == 5):
+                    self.pon(xx, g + k, zz, "piedra_rio")
+                elif d <= rad:
+                    self.pon(xx, g + k, zz, "minecraft:air")
+        self.pon(x, g + 6, z, "losas_pizarra_losa", type="bottom")
+        dx, dz = DIRS[puerta]
+        for k in (1, 2):
+            for yy in (g + 1, g + 2):
+                self.pon(x + dx * k, yy, z + dz * k, "minecraft:air")
+        self.pon(x - dx, g + 1, z - dz, "fardo_paja", axis="y")
+        self.marcar(x - 3, z - 3, x + 3, z + 3)
 
     def plantas(self, densidad=0.12):
         """Las plantas del prado en lo que queda libre (en los chunks de las obras la vegetacion del mundo no pone nada)."""
@@ -575,7 +658,10 @@ class Area:
         self.sitios.setdefault("fuente", (x, g, z))
 
     def crucero(self, x, z, mira="east"):
-        """Un crucero: la cruz de piedra sobre su pedestal y tres gradas."""
+        """Un crucero: la cruz de piedra sobre su pedestal y tres gradas (solo donde cabe)."""
+        if not self.libre_area(x - 2, z - 2, x + 2, z + 2) and not all(
+                self.alto(x + dx, z + dz) for dx in range(-2, 3) for dz in range(-2, 3)):
+            return
         cols = [(x + dx, z + dz) for dx in range(-2, 3) for dz in range(-2, 3)]
         g = self.maximo(cols)
         self.cimientos(cols, g)
@@ -1178,6 +1264,8 @@ class Oeste(Area):
         self.camino([(cx, -3340), (10470, -3290), (10330, -3240), (10262, -3246)], ancho=3, poste=70)
         self.camino([(cx, -3660), (10496, -3740)], ancho=3)
         self.granja(10256, -3250)
+        self.crucero(10512, -3334, mira="south")
+        self.crucero(10632, -3510, mira="east")
         # los campos
         c = (10503, -3500)
         campos = (
@@ -1189,9 +1277,9 @@ class Oeste(Area):
             (10540, -3493, 10620, -3440, "vina", "valla"), (10540, -3436, 10620, -3360, "barbecho", "muro"),
             (10540, -3340, 10640, -3250, "olivar", "muro"), (10540, -3244, 10640, -3140, "trigo", "muro"),
             (10400, -3330, 10490, -3300, "huerta", "valla"), (10380, -3220, 10500, -3140, "cebada", "muro"),
-            (10196, -3330, 10300, -3270, "trigo", "muro"), (10170, -3220, 10236, -3150, "prado", "seto"),
+            (10196, -3330, 10300, -3270, "lino", "muro"), (10170, -3220, 10236, -3150, "prado", "seto"),
             (10290, -3220, 10372, -3150, "barbecho", "muro"), (10240, -3460, 10316, -3360, "frutales", "seto"),
-            (10170, -3460, 10234, -3350, "cebada", "muro"), (10170, -3700, 10316, -3600, "prado", "seto"),
+            (10170, -3460, 10234, -3350, "flores", "seto"), (10170, -3700, 10316, -3600, "prado", "seto"),
             (10170, -3594, 10316, -3470, "trigo", "muro"),
         )
         for (xa, za, xb, zb, tipo, cerca) in campos:
@@ -1218,6 +1306,7 @@ class Molinos(Area):
         self.camino([(cx, -4176), (cx, -4446)], ancho=5, centro="piedra_rio", orilla="piedra_rio")
         self.camino([(cx, -4446), (cx, -4471)], ancho=3)
         self.plaza(*self.PLAZA)
+        self.crucero(10298, -4166, mira="south")
         self.fuente(10299, -4310)
         self.crucero(10279, -4310, mira="east")
         for (x, z, f) in ((10295, -4319, "east"), (10303, -4319, "east"), (10295, -4301, "east"), (10303, -4301, "east")):
@@ -1247,10 +1336,10 @@ class Molinos(Area):
             (10318, -4440, 10400, -4364, "trigo", "muro"), (10318, -4358, 10400, -4300, "prado", "seto"),
             (10318, -4294, 10400, -4220, "vina", "valla"), (10318, -4214, 10404, -4150, "arado", "muro"),
             (10160, -4140, 10250, -4060, "olivar", "muro"), (10260, -4084, 10330, -4010, "trigo", "muro"),
-            (10160, -4050, 10250, -3970, "barbecho", "muro"), (10340, -4060, 10404, -3990, "cebada", "muro"),
+            (10160, -4050, 10250, -3970, "barbecho", "muro"), (10340, -4060, 10404, -3990, "flores", "muro"),
             (10160, -3960, 10250, -3870, "prado", "seto"), (10260, -3990, 10350, -3900, "olivar", "muro"),
             (10160, -3860, 10250, -3750, "trigo", "muro"), (10260, -3890, 10360, -3800, "vina", "valla"),
-            (10260, -3790, 10380, -3750, "cebada", "muro"), (10380, -3960, 10440, -3880, "trigo", "muro"),
+            (10260, -3790, 10380, -3750, "lino", "muro"), (10380, -3960, 10440, -3880, "trigo", "muro"),
             (10484, -3870, 10556, -3790, "prado", "seto"), (10404, -3830, 10460, -3750, "barbecho", "muro"),
         )
         for (xa, za, xb, zb, tipo, cerca) in campos:
@@ -1296,6 +1385,7 @@ class Norte(Area):
         self.camino([(10289.5, -4471), (10262, -4560), (10205, -4700), (b, -4800), (b, zs + 4.5)], ancho=3, poste=70)
         self.camino([(b, zn - 4.5), (b, zn - 24), (10100, -4990), (cx, -5030), (cx, -5040)], ancho=3, poste=70)
         self.camino([(cx, -5040), (cx, -5306)], ancho=5, centro="piedra_rio", orilla="piedra_rio")
+        self.crucero(10160, -4830, mira="south")
         self.plaza(*self.PLAZA)
         self.iglesia(10040, -5176, 18, 7, mira="east", torre=False)
         self.pozo(10085, -5170)
@@ -1316,11 +1406,11 @@ class Norte(Area):
             (9990, -5220, 10034, -5150, "barbecho", "muro"), (9990, -5144, 10050, -5060, "huerta", "valla"),
             (10180, -5300, 10260, -5200, "prado", "seto"), (10180, -5194, 10260, -5100, "cebada", "muro"),
             (10180, -5094, 10260, -5000, "olivar", "muro"), (10270, -5250, 10350, -5150, "trigo", "muro"),
-            (10270, -5144, 10350, -5040, "arado", "muro"), (9960, -5040, 10050, -4990, "prado", "seto"),
+            (10270, -5144, 10350, -5040, "lino", "muro"), (9960, -5040, 10050, -4990, "prado", "seto"),
             (10196, -4990, 10300, -4930, "cebada", "muro"),
             (10214, -4720, 10290, -4640, "trigo", "muro"), (10100, -4760, 10180, -4680, "barbecho", "muro"),
             (10300, -4620, 10356, -4520, "olivar", "muro"), (10180, -4630, 10250, -4560, "prado", "seto"),
-            (9990, -4820, 10090, -4740, "trigo", "muro"), (9990, -4730, 10090, -4640, "vina", "valla"),
+            (9990, -4820, 10090, -4740, "flores", "muro"), (9990, -4730, 10090, -4640, "vina", "valla"),
         )
         for (xa, za, xb, zb, tipo, cerca) in campos:
             self.campo(xa, za, xb, zb, tipo, cerca, centro=c)
@@ -1328,6 +1418,105 @@ class Norte(Area):
         self.plantas()
         self.o.unir()
         return self.o
+
+
+class Aldea(Area):
+    """Una aldea de tierra adentro (parte 10z): la calle de norte a sur que cruza la caja, la plaza en medio con la fuente (o el
+    pozo) y el crucero, la iglesia de cara a la plaza (con su campanario o su espadana y el cementerio), las dos filas de casas
+    de la calle con sus huertos, la calle del este, dos granjas, los campos de alrededor, robles y las plantas del prado."""
+
+    def __init__(self, t, nombre, cx, cz, semilla, torre=True, fuente=True, mira="east"):
+        lado = (t.w - 1) // 2 - 2
+        y0 = int(t.y.min()) - 12
+        super().__init__(t, nombre, cx - lado, cz - lado, cx + lado, cz + lado, y0, int(t.y.max()) + 52, semilla)
+        self.CX, self.CZ = cx, cz
+        self.torre, self.con_fuente, self.mira = torre, fuente, mira
+
+    def hacer(self):
+        r = self.rng
+        CX, CZ = self.CX, self.CZ
+        c = CX + 0.5
+        # la calle mayor (de norte a sur) y, por fuera de las casas, el camino que sigue hasta el borde de la caja; y el camino
+        # del este (sale de la plaza)
+        self.camino([(c, self.Z0 + 26), (c, self.Z1 - 26)], ancho=5, centro="piedra_rio", orilla="piedra_rio")
+        self.camino([(c, self.Z0 + 1), (c, self.Z0 + 26)], ancho=3, poste=40)
+        self.camino([(c, self.Z1 - 26), (c, self.Z1 - 1)], ancho=3, poste=40)
+        self.camino([(CX + 17.5, CZ + 0.5), (self.X1 - 1, CZ + 0.5)], ancho=3, poste=60)
+        self.plaza(CX - 16, CZ - 12, CX + 16, CZ + 12)
+        # la iglesia al oeste de la plaza, de cara a ella
+        largo, ancho = (24, 9) if self.torre else (18, 7)
+        self.iglesia(CX - 18 - largo + 1, CZ - ancho // 2, largo, ancho, mira="east", torre=self.torre)
+        if self.con_fuente:
+            self.fuente(CX + 9, CZ + 6)
+        else:
+            self.pozo(CX + 9, CZ + 6)
+        self.crucero(CX + 9, CZ - 7, mira="west")
+        for (x, z, f) in ((CX + 14, CZ - 3, "north"), (CX + 14, CZ + 3, "north"), (CX - 13, CZ - 10, "east"), (CX - 13, CZ + 10, "east")):
+            self.banco(x, z, f)
+        for (x, z) in ((CX - 15, CZ - 11), (CX - 15, CZ + 11), (CX + 15, CZ - 11), (CX + 15, CZ + 11), (CX + 3, CZ)):
+            self.farola(x, z)
+        self.sitios["plaza"] = (CX + 14, self.y(CX + 14, CZ) + 2, CZ)
+        # las casas de la calle mayor (con el meson, la herreria y la panaderia) y sus huertos
+        self.fila("east", CX - 3, self.Z0 + 14, CZ - 14)
+        self.fila("east", CX - 3, CZ + 14, self.Z1 - 14)
+        self.fila("west", CX + 3, self.Z0 + 14, CZ - 14, tiendas=("taberna",))
+        self.fila("west", CX + 3, CZ + 14, self.Z1 - 14, tiendas=("herreria", "panaderia"))
+        # dos granjas, donde quepan
+        hechas = 0
+        for (gx, gz) in ((CX - 95, CZ + 70), (CX + 90, CZ - 75), (CX - 90, CZ - 80), (CX + 95, CZ + 65)):
+            if hechas >= 2:
+                break
+            if self.granja(gx, gz) is not None:
+                hechas += 1
+        # los campos de alrededor: un mosaico de parcelas en todo lo que queda (como el de los campos de fuera de la caja)
+        self.parcelas(paso=52, centro=(CX, CZ))
+        self.robles(cada=45, prob=0.5)
+        self.plantas()
+        self.o.unir()
+        return self.o
+
+
+# las aldeas de tierra adentro (parte 10z): nombre, centro, semilla, campanario (o espadana), fuente (o pozo); el terreno de
+# cada una, de `aldeas_terreno.npz` (de `ProbarTerreno puerto ...` en su caja de 340 x 340)
+ALDEAS = (
+    ("puerto_campos_aldea_vado", 8300, -4400, 2311, True, True),
+    ("puerto_campos_aldea_oeste", 7000, -3400, 2312, False, False),
+    ("puerto_campos_aldea_sur", 8200, -2100, 2313, True, False),
+    ("puerto_campos_aldea_alta", 9600, -5650, 2314, False, True),
+)
+TERRENO_ALDEAS = os.path.join(AQUI, "aldeas_terreno.npz")
+
+
+def terrenos_aldeas():
+    """El terreno de cada aldea (de `aldeas_terreno.npz`: los cuatro trozos, uno detras de otro)."""
+    a = np.load(TERRENO_ALDEAS)
+    out = []
+    for k in range(len(ALDEAS)):
+        t = Terreno.__new__(Terreno)
+        t.x0, t.z0 = int(a["origen%d" % k][0]), int(a["origen%d" % k][1])
+        t.y = a["y%d" % k].astype(int)
+        t.agua = a["agua%d" % k].astype(int)
+        t.p = a["p%d" % k].astype(int)
+        t.g = np.zeros_like(t.p)
+        t.fl = a["fl%d" % k].astype(int)
+        t.d = np.zeros(t.y.shape)
+        t.zf = np.zeros(t.y.shape)
+        t.w, t.h = t.y.shape
+        out.append(t)
+    return out
+
+
+def guardar_terrenos_aldeas(rutas):
+    """Junta los trozos de `ProbarTerreno puerto` de las aldeas (en el orden de ALDEAS) en `aldeas_terreno.npz`."""
+    datos = {}
+    for k, ruta in enumerate(rutas):
+        t = Terreno(ruta)
+        datos["origen%d" % k] = np.array([t.x0, t.z0])
+        datos["y%d" % k] = t.y.astype(np.int16)
+        datos["agua%d" % k] = t.agua.astype(np.int16)
+        datos["p%d" % k] = t.p.astype(np.int8)
+        datos["fl%d" % k] = t.fl.astype(np.uint8)
+    np.savez_compressed(TERRENO_ALDEAS, **datos)
 
 
 VISTAS = {
@@ -1350,6 +1539,9 @@ def main():
     t0 = time.time()
     t = Terreno(TERRENO)
     areas = [Oeste(t), Molinos(t), Norte(t)]
+    if os.path.exists(TERRENO_ALDEAS):
+        for (nombre, cx, cz, semilla, torre, fuente), ta in zip(ALDEAS, terrenos_aldeas()):
+            areas.append(Aldea(ta, nombre, cx, cz, semilla, torre=torre, fuente=fuente))
     for a in areas:
         a.hacer()
         print(a.nombre, "bloques", a.o.cuantos(), "estados", len(a.o.paleta), "casas", len(a.casas), "sitios", a.sitios,
@@ -1386,7 +1578,7 @@ def dibujar(areas, d, vistas):
                 g = a.y(x, z)
                 for yy in range(g - (14 if a.tipo(x, z) != P_ALTO else 2), g + 1):
                     if v.dentro(x, yy, z) and v.get(x, yy, z) == 0:
-                        v.poner(x, yy, z, hi if (yy == g and a.tipo(x, z) == P_ALTO) else ro)
+                        v.poner(x, yy, z, hi if (yy == g and a.tipo(x, z) in (P_ALTO, 0)) else ro)
                 w = int(t.agua[x - t.x0, z - t.z0])
                 if w > g + 1 and v.dentro(x, w - 1, z) and v.get(x, w - 1, z) == 0:
                     v.poner(x, w - 1, z, lo)
