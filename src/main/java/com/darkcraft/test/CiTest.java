@@ -116,7 +116,7 @@ public final class CiTest {
             try {
                 puerto10u(lvl, log);
             } catch (Throwable t) {
-                log.println("Castillo 12h1: ERROR " + t);
+                log.println("Castillo 12h: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] puerto 10u", t);
             }
             soltar(lvl, "puerto 10u");
@@ -1985,16 +1985,17 @@ public final class CiTest {
         for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
             if (ob.nombre.equals("puerto_castillo")) o = ob;
         if (o == null) {
-            log.println("Castillo 12h1: no esta la obra puerto_castillo; mal 1");
+            log.println("Castillo 12h: no esta la obra puerto_castillo; mal 1");
             return;
         }
-        StringBuilder sb = new StringBuilder("Castillo 12h1:");
+        StringBuilder sb = new StringBuilder("Castillo 12h:");
         int mal = 0;
         int[] cmp = obraEnMundo(lvl, o, 6, 15, sb);
         if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
         String[] claves = {"gallardete", "estandarte_puerto", "vidrio_emplomado_panel", "ventana_alta_abajo", "reja_forjada",
-                "estatua_caballero", "brasero", "escudo_pared", "gargola_piedra", "puerta_iglesia", "minecraft:water"};
+                "estatua_caballero", "brasero", "escudo_pared", "gargola_piedra", "puerta_iglesia", "minecraft:water",
+                "puerta_herrada_negra", "trono_oro", "antorcha_pared", "columna_palida", "losas_puerto_escalera"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
@@ -2009,7 +2010,9 @@ public final class CiTest {
             }
         if (cuenta.getOrDefault("gallardete", 0) < 30 || cuenta.getOrDefault("estandarte_puerto", 0) < 120
                 || cuenta.getOrDefault("vidrio_emplomado_panel", 0) < 1000 || cuenta.getOrDefault("estatua_caballero", 0) < 8
-                || cuenta.getOrDefault("reja_forjada", 0) < 10 || cuenta.getOrDefault("minecraft:water", 0) < 2000) mal++;
+                || cuenta.getOrDefault("reja_forjada", 0) < 10 || cuenta.getOrDefault("minecraft:water", 0) < 2000
+                || cuenta.getOrDefault("puerta_herrada_negra", 0) < 200 || cuenta.getOrDefault("trono_oro", 0) != 1
+                || cuenta.getOrDefault("antorcha_pared", 0) < 100) mal++;
         sb.append(" en la obra ").append(cuenta).append(";");
         // en el mundo: el asta de la gran torre, el tablero del Puente Mayor, el agua del foso del anejo y el fondo del foso seco
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
@@ -2018,8 +2021,11 @@ public final class CiTest {
         String asta = que.apply(new int[]{10776, 517, -4228});
         String tablero = que.apply(new int[]{10621, 255, -4185}), encima = que.apply(new int[]{10621, 256, -4185});
         String foso = que.apply(new int[]{10500, 248, -4353}), seco = que.apply(new int[]{10760, 245, -4350});
+        // (parte 12h2) el trono en su estrado y el suelo de la sala del trono
+        String trono = que.apply(new int[]{10826, 309, -4242}), suelo = que.apply(new int[]{10805, 305, -4242});
         if (!asta.equals("gallardete") || !tablero.equals("losas_puerto") || !encima.equals("air") || !foso.equals("water")
-                || !seco.equals("air")) mal++;
+                || !seco.equals("air") || !trono.equals("trono_oro") || !suelo.equals("suelo_ajedrez")) mal++;
+        sb.append(" el trono: ").append(trono).append(" (suelo ").append(suelo).append(");");
         sb.append(" el asta de la gran torre (517): ").append(asta).append(", el tablero del Puente Mayor: ").append(tablero)
                 .append(" (encima ").append(encima).append("), el foso del anejo: ").append(foso).append(", el foso seco: ")
                 .append(seco).append(";");

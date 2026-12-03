@@ -1611,7 +1611,7 @@ misma version con todo" (con lo de la build 53).
   `ProbarTerreno puerto ... 10200 11300 -4700 -3700`; tambien lo lee `flotantes.py`). `Linea` (una muralla a lo largo de una
   linea quebrada, cerrada o no: s, o —+ fuera, lejos de un punto de dentro— y el adarve fijo o siguiendo el terreno en escalones
   de 1; la seccion centrada en la linea, asi las torres de las esquinas casan con el adarve). **El cerro**: la muralla de dentro
-  (`DENTRO`, 16 tramos por el borde de lo alto, el adarve a 318; una torre en cada esquina, redondas de 7 y cuadradas de 13 con
+  (`DENTRO`, 16 tramos por el borde de lo alto, el adarve a 322 —desde la 12h2; antes 318—; una torre en cada esquina, redondas de 7 y cuadradas de 13 con
   garitas una si y otra no, con pasos del adarve hacia los dos tramos; la puerta del oeste en un entrante, entre dos torres de 50
   de alto, y la del sur), el cuerpo principal (`CUERPO`, 61 x 81, nueve pisos de 8 alrededor del claustro, hasta la azotea a 369:
   contrafuertes cada 8, ventanas de tres luces —dos lancetas de vidrio emplomado con su `_arco` y el parteluz— en cada piso, una
@@ -1630,7 +1630,7 @@ misma version con todo" (con lo de la build 53).
   tajamares, otros tres arcos abajo que las atan, la rosca de piedra labrada, el pretil con braseros y estandartes), **la
   escalinata del oeste** (`escalinata`: tramos de 7 y rellanos de 3, de 15 de ancho, cortada en la ladera con sus muros de
   contencion; en cada rellano dos estatuas de caballero y braseros) y la del sur (de 11, con el camino desde la puerta de
-  fuera), y **el Puente Cubierto** (de la torre del anejo a la del noroeste de dentro, a 310: la galeria con ventanas altas, la
+  fuera), y **el Puente Cubierto** (de la torre del anejo a la del noroeste de dentro, a 314: la galeria con ventanas altas, la
   azotea almenada, estandartes, sobre cuatro arcos y tres pilas, la de la garganta atada a sus paredes con otro arco). Lo de
   dentro va en las partes que vienen (12h2 el cuerpo por dentro, 12h3 el coliseo, el anejo y el patio de armas, 12h4 los
   sotanos y 12h5 lo de cada sala). Con el castillo nuevo: los molinos de `campos.py` van al sur del anejo (y `campos.py --obras
@@ -1640,6 +1640,27 @@ misma version con todo" (con lo de la build 53).
   Mayor, el agua del foso, el foso seco y sin bloques de Minecraft en el chunk de la gran torre y en el del Puente Mayor);
   cliente, `cliente_sitio<NN>_puerto_castillo_*` (`-f plan=sitios:castillo`). Verlo sin el juego: `castillo.py --vistas carpeta
   [--solo 1,2]` (unos 4 minutos).
+  **Parte 12h2, el cuerpo principal por dentro** (el plano en `PLAN.md`, "La parte 12h2"): `tools/estructuras/castillo_dentro.py`
+  (`dentro(c)`, lo llama `Castillo.hacer` despues de la gran torre). **La sala del trono** (jefe 2) en la mitad norte del
+  claustro (31 x 23, de la planta 1 a 344: el suelo ajedrezado, dos filas de pilares de marmol, la galeria del norte a 321 —se
+  entra desde el pasillo del ala del norte en la planta 3— con su baranda, las ventanas de tres luces al claustro, el estrado de
+  tres gradas con el trono dorado al este, braseros y estandartes, la alfombra roja, aranas colgadas de cadenas y la entrada
+  grande del oeste desde el pasillo de la planta 1; encima, el desvan y la azotea; debajo, la cripta de pilares abierta al
+  claustro, que queda en la mitad sur). **Las alas**, piso a piso: el pasillo de 3 del lado del claustro con antorchas y los
+  cuartos de 5 del lado de fuera con sus puertas herradas (de 8 en las del norte y del sur, de 7 en las del oeste y del este);
+  los vestibulos de las esquinas, abiertos. Las salas grandes: **el gran salon** (ala del norte, plantas 1 y 2) y **la
+  biblioteca** (ala del sur, plantas 3 y 4, con la galeria del lado de fuera y su escalera), con aranas; **la tesoreria** (ala
+  del este, planta 1, con la puerta de reja) y **la sala de guardia** (ala del oeste, planta baja, dos cuartos juntos). **Las
+  escaleras de caracol** (`caracol`: el machon y ocho peldanos por vuelta, una vuelta por piso, el rellano de cada piso en el
+  mismo lado) en las cuatro torres de las esquinas (hasta 385; de cada rellano un paso de 3 al vestibulo de la esquina) y en
+  la gran torre (de la planta baja a la azotea de 505); **la escalera grande** del vestibulo de la gran torre a la planta 1 (4
+  de ancho junto al pasillo, con su baranda y antorchas). **Tres puentes cubiertos entre torres** (`puente_cubierto`): de la
+  torre del nordeste del cuerpo a la del nordeste de la muralla de dentro (a 337) y de la gran torre a las del noroeste y del
+  suroeste del cuerpo (a 385, sobre la azotea). Para que los pisos casen, el adarve de la muralla de dentro esta a 322 y el
+  Puente Cubierto a 314 (los suelos cada 8 desde 297). Muebles, decoracion y luz de cada sala, en la 12h5. Pruebas: servidor,
+  la misma linea `Castillo 12h: ...` (tambien las puertas, el trono y el suelo de la sala); cliente,
+  `cliente_sitio<NN>_puerto_castillo_trono`, `_trono_estrado`, `_salon`, `_pasillo`, `_biblioteca`, `_escalera`, `_caracol` y
+  `_puentes`.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).
