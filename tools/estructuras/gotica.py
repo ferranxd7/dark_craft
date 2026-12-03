@@ -237,7 +237,7 @@ class Casa:
     def __init__(self, o, mv, ox, oz, cara, W, F, S, tipo, rng, plantas=3, sotano=False, piedra="gris", arriba="piedra",
                  tejado="v", hastial="escalonado", pizarra="pizarra_negra", postigos="verde", puerta="puerta_herrada",
                  doble=False, libres=(False, False, True), torrecilla=None, buhardillas=0, ruina=0, suelo=None,
-                 madera=None, voladizo=None):
+                 madera=None, voladizo=None, ajeno=None, reclamar=None):
         assert W % 2 == 0 and F % 2 == 0, (W, F)
         self.o, self.mv = o, mv
         self.m = Marco(ox, oz, cara)
@@ -259,8 +259,13 @@ class Casa:
         self.ruina = ruina
         self.suelo = suelo
         self.madera = madera or MADERAS[int(rng.integers(0, 2))]
+        # (parte 12b) las columnas de fuera de la casa que son de otra (su solar o el alero que ya ha puesto otra): el tejado
+        # no vuela sobre ellas; y lo que vuela de esta, se apunta (`reclamar`)
+        self.ajeno = ajeno or (lambda x, z: False)
+        self.reclamar = reclamar or (lambda x, z: None)
         self.semilla = float(rng.uniform(0, 1000))
         self.vol = (1 if arriba == "entramado" else 0) if voladizo is None else voladizo
+        self.vf = -1 if self.vol else 0              # la fila de la fachada de arriba (con el voladizo, sale 1)
         # los pisos: la y de cada forjado (el suelo de cada planta) y el de arriba del todo (el del desvan)
         self.piso = [S]
         for k in range(1, plantas + 1):
@@ -547,6 +552,12 @@ class Casa:
                                  axis="x" if DIRS[self.d("der")][0] else "z")
                     else:
                         self.pon(a, v, y, self.madera)
+            if k >= 1 and self.vol:
+                # (parte 12b) con el voladizo, la fila de la fachada de abajo (v = 0) es parte de los cuartos de arriba: su
+                # suelo (en la primera planta lo es la ultima hilada de la pared de abajo)
+                for a in range(1, W - 1):
+                    if self.libre_en(a, 0, y):
+                        self.pon(a, 0, y, self.madera)
             # la imposta: entre planta y planta, una hilada de piedra labrada en las paredes de piedra
             if 1 <= k <= self.n and self.arriba == "piedra":
                 for a in range(0, W):
@@ -854,7 +865,7 @@ class Casa:
                     tj.volumen(s0, -1, s0 + 6, 4, "v")
                     self.buhardillas.append(s0)
         else:
-            v0, v1 = (0, F) if esc else (-1, F + 1)
+            v0, v1 = (self.vf, F) if esc else (-1, F + 1)
             tj.volumen(-1, v0, W + 1, v1, "v")
             self.buhardillas = []
         self.poner_tejado(tj, esc)
@@ -864,13 +875,27 @@ class Casa:
         pz = self.pizarra
         rel = self.pd["relleno"] if self.arriba == "piedra" else "cal"
         muro_relleno = {"carcava": "carcava", "sillar": "sillar_puerto", "cal": "enlucido_puerto", "madera": "madera_negra"}[rel]
+        izq, der, atras = self.libres
+        vf = self.vf
         for (a, v) in sorted(tj.celdas()):
             p = tj.pieza(a, v)
             if p is None:
                 continue
             forma, facing, base = p
-            en_muro = (0 <= a <= W - 1 and 0 <= v <= F - 1) and (a in (0, W - 1) or v in (0, F - 1))
-            if esc and ((self.tipo_tejado == "a" and a in (0, W - 1)) or (self.tipo_tejado == "v" and v in (0, F - 1))):
+            # (parte 12b) con el voladizo, la fachada de arriba esta en v = -1: ahi va el muro bajo la placa (antes iba en
+            # v = 0 y la buhardilla y el hastial quedaban metidos uno, con un escalon delante: "buhardillas sin apoyo")
+            dentro = 0 <= a <= W - 1 and vf <= v <= F - 1
+            if not dentro:
+                # (parte 12b) el alero no vuela sobre la casa de al lado (los lados pegados, sin alero) ni donde ya vuela el
+                # de otra: si no, los dos tejados se pisaban y quedaban trozos de placa sueltos
+                if (a < 0 and not izq) or (a > W - 1 and not der) or (v > F - 1 and not atras):
+                    continue
+                x, z = self.xz(a, v)
+                if self.ajeno(x, z):
+                    continue
+                self.reclamar(x, z)
+            en_muro = dentro and (a in (0, W - 1) or v in (vf, F - 1))
+            if esc and ((self.tipo_tejado == "a" and a in (0, W - 1)) or (self.tipo_tejado == "v" and v in (vf, F - 1))):
                 # el hastial escalonado: la pared sube por encima de la placa
                 continue
             for k, nivel in ((-1, 0), (0, 1), (1, 2)):
@@ -938,7 +963,7 @@ class Casa:
         """En el hastial de cada buhardilla, dos ventanas emplomadas juntas sobre el alero."""
         for s0 in getattr(self, "buhardillas", []):
             for a in (s0 + 2, s0 + 3):
-                self.pon(a, 0, self.cima_muro + 2, "ventana_rombos", facing=self.d("fuera"), encendida="false")
+                self.pon(a, self.vf, self.cima_muro + 2, "ventana_rombos", facing=self.d("fuera"), encendida="false")
 
     def hastiales_escalonados(self, tj):
         """Las paredes de los hastiales por encima del tejado, en escalones de dos (cada escalon, dos columnas) con su
@@ -946,9 +971,9 @@ class Casa:
         W, F = self.W, self.F
         lab = self.pd["labrada"]
         if self.tipo_tejado == "a":
-            filas = [(a, v) for a in (0, W - 1) for v in range(0, F)]
+            filas = [(a, v) for a in (0, W - 1) for v in range(self.vf, F)]
         else:
-            filas = [(a, v) for v in (0, F - 1) for a in range(0, W)]
+            filas = [(a, v) for v in (self.vf, F - 1) for a in range(0, W)]
         for (a, v) in filas:
             # un escalon por columna: uno por encima de lo mas alto de la placa en esa columna (2 por columna)
             vm = min(v, F - 1 - v) if self.tipo_tejado == "a" else min(a, W - 1 - a)
@@ -1571,7 +1596,7 @@ class Casa:
                  and self._aire(c, yt) and q.alto.get(c, q.y) <= yt]
         for _ in range(int(r.integers(0, 3))):
             c = self._azar(junto)
-            if c and self._aire(c, yt):
+            if c and self._aire(c, yt) and not self._aire(c, yt + 1):     # (12b: con el techo encima, no un hueco)
                 self.pon(c[0], c[1], yt, "telarana_colgante")
         for c in sorted(q.celdas):
             if c in q.ocup or not self._aire(c, q.y):
@@ -1615,7 +1640,7 @@ class Casa:
         for c in sorted(cel - q.ocup):
             h = alto[c]
             top = y + h - 1
-            if h >= 3 and self.r.random() < 0.12:
+            if h >= 3 and self.r.random() < 0.12 and self._aire(c, top) and not self._aire(c, top + 1):
                 self.pon(c[0], c[1], top, "telarana_colgante")
             if self._aire(c, y) and self.r.random() < 0.55:
                 self.pon(c[0], c[1], y, "polvo")

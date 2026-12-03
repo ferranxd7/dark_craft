@@ -526,6 +526,10 @@ class Murallas:
                     borde = abs(a) == 6 or abs(b) == 6
                     if y <= S:
                         self.pon(x, y, z, P)
+                    elif y <= S + 10 and abs(a) >= 3:
+                        # (parte 12b) los lados del paso, macizos hasta la sala de encima: la boveda se apoya en ellos (antes
+                        # el cuerpo era hueco y la boveda del paso quedaba en el aire, con dos cuartos oscuros a los lados)
+                        self.pon(x, y, z, P)
                     elif y < top:
                         self.pon(x, y, z, P if borde else "minecraft:air")
                     elif y == top:
@@ -572,6 +576,13 @@ class Murallas:
             x, z = W(0, b)
             self.pon(x, S + 9, z, "minecraft:air")
             self.pon(x, S + 10, z, P)
+            # (12b) el relleno de encima de la boveda, hasta la sala
+            for a in (-2, -1, 1, 2):
+                x2, z2 = W(a, b)
+                self.pon(x2, S + 10, z2, P)
+            for a in (-2, 2):
+                x2, z2 = W(a, b)
+                self.pon(x2, S + 9, z2, P)
             # la sala de encima del paso: el suelo a S + 11
             for a in range(-5, 6):
                 x, z = W(a, b)
@@ -903,6 +914,9 @@ def main():
     t = Terreno(TERRENO)
     mu = Murallas(t)
     o = mu.hacer()
+    import flotantes as Fl
+    Fl.asentar(o, Fl.cimas_de(t, o), apoyos=[Fl.obra_de_bin(n) for n in ("puerto_gradas", "puerto_alta", "puerto_catedral",
+                                                                         "puerto_castillo")])   # (parte 12b)
     print("murallas: bloques", o.cuantos(), "estados", len(o.paleta), "torres", len(mu.torres), "%.1f s" % (time.time() - t0))
     if "--vistas" in args:
         from vista import Vista

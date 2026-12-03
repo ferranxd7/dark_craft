@@ -572,7 +572,10 @@ class Area:
             for dx in range(-2, 3):
                 for dz in range(-2, 3):
                     if math.hypot(dx, dz) <= rad and self.alto(x + dx, z + dz):
-                        self.pon(x + dx, max(g, self.y(x + dx, z + dz)) + dy, z + dz, "fardo_paja", axis="y")
+                        # (parte 12b) en cuesta, los fardos de debajo hasta el suelo (antes quedaban en el aire)
+                        yc = self.y(x + dx, z + dz)
+                        for yy in range(yc + 1, max(g, yc) + dy + 1):
+                            self.pon(x + dx, yy, z + dz, "fardo_paja", axis="y")
         self.pon(x, g + 4, z, "madera_roble_valla")
 
     def chozo(self, x, z, puerta="south"):
@@ -581,14 +584,15 @@ class Area:
         cols = [(x + dx, z + dz) for dx in range(-3, 4) for dz in range(-3, 4) if math.hypot(dx, dz) <= 2.6]
         g = self.maximo(cols)
         self.cimientos(cols, g, "piedra_rio")
-        for (xx, zz) in cols:
-            d = math.hypot(xx - x, zz - z)
-            for k in range(1, 6):
-                rad = 2.6 - 0.42 * max(0, k - 2)
-                if d <= rad and (d > rad - 1.05 or k == 5):
-                    self.pon(xx, g + k, zz, "piedra_rio")
-                elif d <= rad:
-                    self.pon(xx, g + k, zz, "minecraft:air")
+        # (parte 12b) cada hilada: lo que cae dentro de su radio, y hueco lo que tiene sus ocho vecinos dentro (asi la pared
+        # es un anillo unido por las caras y cada hilada se apoya en la de abajo; antes quedaban huecos en diagonal y la
+        # cupula suelta)
+        for k in range(1, 6):
+            rad = 2.6 - 0.42 * max(0, k - 2)
+            dentro = {(xx, zz) for (xx, zz) in cols if math.hypot(xx - x, zz - z) <= rad}
+            for (xx, zz) in dentro:
+                hueco = k < 5 and all((xx + ex, zz + ez) in dentro for ex in (-1, 0, 1) for ez in (-1, 0, 1))
+                self.pon(xx, g + k, zz, "minecraft:air" if hueco else "piedra_rio")
         self.pon(x, g + 6, z, "losas_pizarra_losa", type="bottom")
         dx, dz = DIRS[puerta]
         for k in (1, 2):
@@ -935,13 +939,16 @@ class Area:
                     for z in range(z0 - 1, z1 + 2):
                         ax, az = x + 0.5 - cx, z + 0.5 - cz
                         m = max(abs(ax), abs(az))
+                        # (parte 12b) cada escalon: abajo el anillo de bloques y encima el de escaleras que suben hacia
+                        # dentro, todo macizo por dentro: el escalon de arriba se apoya en el de abajo (antes cada piso
+                        # quedaba suelto y entre uno y otro se veia una ranura)
                         if rr - 1.0 < m <= rr:
                             f = ("east" if ax < 0 else "west") if abs(ax) >= abs(az) else ("south" if az < 0 else "north")
-                            if dy == 0:
+                            if dy == 1:
                                 self.pon(x, y, z, "pizarra_azul_escalera", facing=f, half="bottom", shape="straight")
                             else:
                                 self.pon(x, y, z, "pizarra_azul")
-                        elif m <= rr - 1.0 and dy == 0:
+                        elif m <= rr - 1.0:
                             self.pon(x, y, z, "pizarra_azul")
             k += 1
         ya = top + 2 * k
@@ -1138,8 +1145,15 @@ class Area:
             if not self.dentro(xx, zz) or yy <= self.y(xx, zz):
                 if self.dentro(xx, zz):
                     self.pon(xx, self.y(xx, zz) + 1, zz, "madera_roble_valla")
+                    # (12b) y hasta el palo que baja (asi el poste y el palo se tocan)
+                    for y2 in range(self.y(xx, zz) + 2, yy + 2):
+                        self.pon(xx, y2, zz, "viga_roble", axis="y")
                 break
+            # (parte 12b) el palo en escalera de dos de alto: cada trozo toca al siguiente por una cara (en diagonal de uno
+            # en uno, cada viga quedaba suelta en el aire)
             self.pon(xx, yy, zz, "viga_roble", axis="x" if dx else "z")
+            if k > 0:
+                self.pon(xx, yy + 1, zz, "viga_roble", axis="x" if dx else "z")
         self.sitios.setdefault("molino", (x, S, z))
         return S
 
@@ -1542,8 +1556,10 @@ def main():
     if os.path.exists(TERRENO_ALDEAS):
         for (nombre, cx, cz, semilla, torre, fuente), ta in zip(ALDEAS, terrenos_aldeas()):
             areas.append(Aldea(ta, nombre, cx, cz, semilla, torre=torre, fuente=fuente))
+    import flotantes as Fl
     for a in areas:
         a.hacer()
+        Fl.asentar(a.o, Fl.cimas_de(a.t, a.o))        # (parte 12b: nada flotando)
         print(a.nombre, "bloques", a.o.cuantos(), "estados", len(a.o.paleta), "casas", len(a.casas), "sitios", a.sitios,
               "%.1f s" % (time.time() - t0))
     if "--guardar" in args:

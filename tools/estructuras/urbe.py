@@ -128,6 +128,7 @@ class Urbe:
         self.casas = []
         self.lotes = []
         self.dueno = np.full((w, h), -1, np.int32)          # la casa de cada celda
+        self.techo = np.full((w, h), -1, np.int32)          # la casa cuyo alero vuela sobre cada celda (fuera de su solar)
         self.base = np.ones((w, h), bool)                   # donde se puede hacer algo (lo pone el barrio)
         self.ajeno = np.zeros((w, h), bool)
         for nombre_aj in ajenas:
@@ -412,8 +413,19 @@ class Urbe:
                 kw["torrecilla"] = "der" if libres[1] else None
             if kw.get("torrecilla") == "der" and not libres[1]:
                 kw["torrecilla"] = None
+            def ajeno(x, z, n=n):
+                if not self.dentro(x, z):
+                    return True
+                i, j = self.i(x, z)
+                return ((self.uso[i, j] == CASA and self.dueno[i, j] != n) or self.techo[i, j] not in (-1, n)
+                        or self.ajeno[i, j])
+
+            def reclamar(x, z, n=n):
+                if self.dentro(x, z):
+                    i, j = self.i(x, z)
+                    self.techo[i, j] = n
             c = G.Casa(self.o, self.mv, lote["ox"], lote["oz"], lote["cara"], lote["W"], lote["F"], S, lote["tipo"], self.r,
-                       plantas=lote["plantas"], libres=libres, suelo=self.ter, **kw)
+                       plantas=lote["plantas"], libres=libres, suelo=self.ter, ajeno=ajeno, reclamar=reclamar, **kw)
             c.hacer()
             c.lote = lote
             self.casas.append(c)
@@ -536,6 +548,7 @@ class Urbe:
         rad = 2.4 if especie == "frutal" else 3.6
         s = r.random() * 9
         R_ = int(rad) + 2
+        puestas, racimos = set(), set()
         for dx in range(-R_, R_ + 1):
             for dy in range(-2, 4):
                 for dz in range(-R_, R_ + 1):
@@ -545,8 +558,29 @@ class Urbe:
                         continue
                     if d <= rad:
                         self.pon(xx, yy, zz, hojas)
+                        puestas.add((xx, yy, zz))
                     elif d <= rad + 0.8 and dy >= -1 and r.random() < 0.35:
                         self.pon(xx, yy, zz, racimo)
+                        racimos.add((xx, yy, zz))
+        # (parte 12b) lo de la copa que no se toca con el resto (el ruido deja alguna isla de hojas o un racimo suelto) fuera:
+        # las hojas unidas por las caras desde lo que toca el tronco, los racimos por una arista o un pico
+        unidas = set()
+        pila = [p_ for p_ in puestas if abs(p_[0] - x) + abs(p_[2] - z) <= 1 and p_[1] <= g + alto + 1]
+        while pila:
+            p_ = pila.pop()
+            if p_ in unidas:
+                continue
+            unidas.add(p_)
+            for (ex, ey, ez) in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+                q_ = (p_[0] + ex, p_[1] + ey, p_[2] + ez)
+                if q_ in puestas and q_ not in unidas:
+                    pila.append(q_)
+        for p_ in puestas - unidas:
+            self.pon(*p_, "minecraft:air")
+        for p_ in racimos:
+            if not any((p_[0] + ex, p_[1] + ey, p_[2] + ez) in unidas for ex in (-1, 0, 1) for ey in (-1, 0, 1)
+                       for ez in (-1, 0, 1)):
+                self.pon(*p_, "minecraft:air")
         if especie != "frutal":
             for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 if r.random() < 0.7:
@@ -909,6 +943,8 @@ def pasadizos(u, prob=0.6):
             for y in range(S + 1, S + 4):
                 u.pon(x, y, z, "minecraft:air")
             for y in range(S + 4 + filas, tope + 1):
+                if "_tejado[" in u.que(x, y, z) or "_chapitel[" in u.que(x, y, z):
+                    continue       # (parte 12b: el alero que vuela sobre el paso se queda entero)
                 u.pon(x, y, z, piedras[int(r.integers(0, len(piedras)))] if y < tope else ca.pd["labrada"])
             i, j = u.i(x, z)
             u.uso[i, j] = PLAZA

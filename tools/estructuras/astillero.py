@@ -491,7 +491,11 @@ class Astillero:
                         dentro.add((dx, dy, dz))
 
         def borde(dx, dy, dz):
-            return any((dx + a, dy + bb, dz) not in dentro for a, bb in ((1, 0), (-1, 0), (0, -1))) or dy == top
+            # (parte 12b: con las diagonales, el borde de la seccion queda unido por las caras: las cuadernas y el forro en
+            # los pantoques y bajo la regala eran escalones que solo se tocaban por una arista; lo de encima de la cubierta
+            # no cuenta)
+            return dy == top or any((dx + a, dy + bb, dz) not in dentro
+                                    for a in (-1, 0, 1) for bb in (-1, 0, 1) if (a or bb) and dy + bb <= top)
 
         def borde3(dx, dy, dz):
             return borde(dx, dy, dz) or (dx, dy, dz - 1) not in dentro or (dx, dy, dz + 1) not in dentro
@@ -576,12 +580,15 @@ class Astillero:
                 self.pon(x, S + 1, z, "madera_roble_losa", type="bottom")
                 self.ocupado.add((x, z))
         yc = S + 5
+        # (parte 12b) la llanta, un anillo unido por las caras (con 2,6 a 3,6 quedaban trozos tocandose solo por una arista,
+        # sueltos en el aire)
+        llanta = anillo(2.6, 3.6)
         for u in range(-4, 5):
             for v in range(-4, 5):
                 rr = math.hypot(u, v)
                 for w in (-1, 0, 1):
                     x, y, z = cx + px * u + dx * w, yc + v, cz + pz * u + dz * w
-                    if 2.6 <= rr <= 3.6:
+                    if (u, v) in llanta:
                         self.pon(x, y, z, "madera_roble")
                     elif w != 0 and 0.5 < rr < 2.6 and (u == 0 or v == 0):
                         self.pon(x, y, z, "viga_roble", axis="y" if u == 0 else ("x" if px else "z"))
@@ -600,6 +607,10 @@ class Astillero:
         for k in range(1, 5):
             self.pon(mx + dx * k, yb - 5 + k, mz + dz * k, "madera_roble_escalera", facing=OPUESTO[hacia], half="top",
                      shape="straight")
+            if k >= 2:
+                # (parte 12b) la tornapunta en escalera: cada peldano con su viga al lado (en diagonal de uno en uno, cada
+                # trozo quedaba suelto en el aire)
+                self.pon(mx + dx * (k - 1), yb - 5 + k, mz + dz * (k - 1), "viga_roble", axis="x" if dx else "z")
         ex, ez = mx + dx * brazo, mz + dz * brazo
         self.pon(ex, yb + 1, ez, "madera_roble_losa", type="bottom")
         self.pon(mx, yb + 1, mz, "madera_roble_losa", type="bottom")
@@ -711,6 +722,7 @@ class Astillero:
     def rueda(self, cx, cy, cz, eje, r=4, paletas=True, gruesa=2):
         """Una rueda vertical de madera: la llanta (de `gruesa` de ancho), los radios en cruz y en aspa, el cubo y, si
         `paletas`, las paletas de una rueda de agua (trampillas abiertas que salen de la llanta). `eje`: "x" o "z"."""
+        llanta = anillo(r - 0.6, r + 0.5)
         for u in range(-r - 2, r + 3):
             for v in range(-r - 2, r + 3):
                 d = math.hypot(u, v)
@@ -720,7 +732,7 @@ class Astillero:
                     else:
                         x, z = cx + u, cz + w
                     y = cy + v
-                    if r - 0.6 <= d <= r + 0.5:
+                    if (u, v) in llanta:
                         self.pon(x, y, z, "madera_roble")
                     elif d < r - 0.6 and d > 0.5 and (u == 0 or v == 0 or abs(abs(u) - abs(v)) < 0.5):
                         if u == 0:
@@ -853,6 +865,8 @@ class Astillero:
         ax, ay, az = self.galeon_ancla
         _, info = barcos.casco("galeon_armando")
         zs = [z for z in range(z1 + 1, az - 3) if all(self.libre(x, SUELO + 1, z) for x in (ax - 4, ax - 3))]
+        if ay + info["borda"] >= barcos.PIE + 1:
+            zs = [z1] + zs          # (parte 12b: por encima del muelle, empieza encima de su orilla)
         barcos.pasarela(self.pon, (ax - 4, ax - 3), zs, ay + info["borda"], hacia="south")
         # la grua grande de arbolar, en el dique entre el palo mayor y el trinquete
         self.grua(ax + 6, z0 + 4, "south", alto=26, brazo=7, carga="barril", cuerda=14)
@@ -1263,6 +1277,9 @@ class Astillero:
         self.puerta_astillero()
         self.farolas()
         self.o.unir()
+        # (parte 12b) nada flotando: lo que cuelga sin techo sube con su cadena y lo suelto se quita
+        import flotantes as Fl
+        Fl.asentar(self.o, Fl.cimas_de(self.t, self.o), apoyos=[Fl.obra_de_bin("puerto_muelles")])
         return self.o
 
 
@@ -1280,6 +1297,19 @@ class _Mascara:
 
     def get(self, x, y, z):
         return self.a.o.get(x, y, z)
+
+
+def anillo(r0, r1, n=None):
+    """Las celdas (u, v) de un anillo de radios r0 a r1 unido por las caras: donde dos celdas solo se tocan por una arista, la
+    de fuera de las dos que faltan."""
+    n = n or int(math.ceil(r1)) + 1
+    c = {(u, v) for u in range(-n, n + 1) for v in range(-n, n + 1) if r0 <= math.hypot(u, v) <= r1}
+    for (u, v) in sorted(c):
+        for (du, dv) in ((1, 1), (1, -1)):
+            if (u + du, v + dv) in c and (u + du, v) not in c and (u, v + dv) not in c:
+                a, b = (u + du, v), (u, v + dv)
+                c.add(a if math.hypot(*a) >= math.hypot(*b) else b)
+    return c
 
 
 def _dir(a, b):

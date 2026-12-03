@@ -534,6 +534,8 @@ def main():
     t = Terreno()
     p = Puerto(t)
     o = p.hacer()
+    import flotantes as Fl
+    Fl.asentar(o, Fl.cimas_de(t, o))          # (parte 12b: nada flotando)
     print("bloques:", o.cuantos(), "paleta:", len(o.paleta))
     if "--vistas" not in sys.argv:
         print(o.guardar())

@@ -277,8 +277,10 @@ def amarres():
         ax = x_ini + dx
         poner_barco(o, nombre, ax, ay, az, "east")
         z_borde = az - lado * cost
-        pasarela(o.poner, (ax - PASARELA[0], ax - PASARELA[1]), range(min(zc + lado * 3, z_borde - lado),
-                                                                max(zc + lado * 3, z_borde - lado) + 1),
+        # (parte 12b) si la pasarela va por encima del tablero, empieza encima de su orilla (si no, quedaba en el aire)
+        z_ini = zc + lado * (2 if ay + info["borda"] >= PIE + 1 else 3)
+        pasarela(o.poner, (ax - PASARELA[0], ax - PASARELA[1]), range(min(z_ini, z_borde - lado),
+                                                                max(z_ini, z_borde - lado) + 1),
                  ay + info["borda"], hacia="north" if lado < 0 else "south")
         puestos.append((nombre, ax, ay, az))
     for (nombre, ruta, (ax, ay, az)) in NAVEGAN:
@@ -291,6 +293,9 @@ def amarres():
 def main():
     args = sys.argv[1:]
     o, puestos = amarres()
+    import flotantes as Fl
+    from puerto import Terreno
+    Fl.asentar(o, Fl.cimas_de(Terreno(), o), apoyos=[Fl.obra_de_bin("puerto_muelles")])     # (parte 12b)
     for p in puestos:
         print("barco", p)
     print("el casco encima de algo:", len(CHOQUES), CHOQUES[:6])
