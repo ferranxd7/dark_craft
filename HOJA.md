@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **03-12-2026, 01:50**.
+Última actualización: **03-12-2026, 03:30**.
 
 ---
 
@@ -58,6 +58,9 @@ de empezar** con los cambios nuevos.
   gaviotas en picado y atacan a quien les hace daño; jabalíes en grupos (con sus rayones) que hozan, huyen de la gente y
   embisten si se les ataca (los machos viejos, siempre). Se pueden cazar (plumas, carne y cuero) y tienen sus sonidos
   (build 123).
+- ✅ Las puertas de las iglesias, de madera oscura tallada (nogal con el relieve marcado, herrajes y anillas): la catedral, la
+  capilla del castillo, las iglesias y ermitas de los campos y de las aldeas y la de los pescadores; y tapados los huecos
+  de encima y de los lados de algunas, por los que se veía el interior (build 127).
 
 **Lo siguiente de la fase 3**
 - ⬜ Los Prados de Velmora (sus obras): el formulario corto, ahora que la Ciudad Portuaria está acabada.
@@ -359,3 +362,5 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 03-12-2026 | **build 117** | Partes 11a y 11b: los barcos nuevos (vóxeles de 1/8 de bloque con texturas propias, nueve amarrados que se mecen y tres que navegan) y los bloques de las casas nuevas (tejados lisos, chapiteles, vallas de troncos, puertas herradas, ventanas, muebles, telarañas, polvo y el carro). |
 | 03-12-2026 | builds 118-122 (pruebas) | Las casas góticas y la ciudad nueva, las murallas de la ciudad, la muralla de la región y los animales. |
 | 03-12-2026 | **build 123** | Partes 11c a 11h: las casas góticas y la ciudad nueva, las murallas de la ciudad más bonitas, la muralla de toda la región con sus caminos y los animales (gaviotas, águilas y jabalíes). Publicándose. |
+| 03-12-2026 | builds 124 a 126 | Pruebas de los animales y de las puertas de las iglesias (sin publicar). |
+| 03-12-2026 | **build 127** | Parte 11i: las puertas de las iglesias, de madera oscura tallada, y sin huecos alrededor. Publicándose. |
