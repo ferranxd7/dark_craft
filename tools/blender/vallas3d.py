@@ -435,39 +435,42 @@ def lado_tablas(k):
 
 # ---------------------------------------------------------------- la cancela
 def hoja_cancela(P, x_bisagra, x_centro, y0, abierta, muro=False):
-    """Una hoja de la cancela de x_bisagra (junto al poste) a x_centro: dos largueros, dos montantes, la tabla en diagonal,
-    los pernios y (en la de la derecha) el pasador; abierta, girada 90 grados hacia dentro (z +) sobre la bisagra."""
+    """Una hoja de la cancela de x_bisagra (junto al poste) a x_centro, como las de las fincas: el montante de la bisagra y el
+    del cierre (de 1,5), tres largueros (abajo, en medio y arriba) y la tornapunta en diagonal por fuera (del pie de la
+    bisagra a lo alto del cierre: asi no se descuelga), los pernios de hierro por fuera en los largueros de arriba y de abajo
+    con sus clavos y, en la de la derecha, el pasador; abierta, girada 90 grados hacia dentro (z +) sobre la bisagra."""
     Q = Pieza()
     s = 1 if x_centro > x_bisagra else -1
     xa, xb = min(x_bisagra, x_centro), max(x_bisagra, x_centro)
-    # los montantes (de 2 de ancho y 2 de grueso) y los largueros (de 2 de alto)
-    caja(Q, (xa, y0 + 1, 7), (xa + 2, y0 + 10, 9), "madera")
-    caja(Q, (xb - 2, y0 + 1, 7), (xb, y0 + 10, 9), "madera")
-    caja(Q, (xa + 2, y0 + 1, 7.25), (xb - 2, y0 + 3, 8.75), "madera", caras="udns")
-    caja(Q, (xa + 2, y0 + 7, 7.25), (xb - 2, y0 + 9, 8.75), "madera", caras="udns")
-    # la tabla en diagonal (de abajo en la bisagra a arriba en el centro), por fuera (z de 6,5 a 7,25)
-    xm0, xm1 = xa + 1.5, xb - 1.5
-    yb0, yb1 = y0 + 2.2, y0 + 8.0
-    if s < 0:
-        x_lo, x_hi = xm1, xm0
-    else:
-        x_lo, x_hi = xm0, xm1
-    largo = math.hypot(x_hi - x_lo, yb1 - yb0)
-    ang = math.degrees(math.atan2(yb1 - yb0, x_hi - x_lo))
-    medio = ((x_lo + x_hi) / 2, (yb0 + yb1) / 2, 6.9)
+    za, zb = 7.25, 8.75                      # lo grueso de la hoja
+    # los montantes (de 1,5) y los largueros (de 1,5 de alto, entre los montantes)
+    caja(Q, (xa, y0 + 1, za), (xa + 1.5, y0 + 10, zb), "madera")
+    caja(Q, (xb - 1.5, y0 + 1, za), (xb, y0 + 10, zb), "madera")
+    for ya in (y0 + 1.5, y0 + 5.0, y0 + 8.0):
+        caja(Q, (xa + 1.5, ya, za + 0.15), (xb - 1.5, ya + 1.5, zb - 0.15), "madera", caras="udns")
+    # la tornapunta por fuera (z de 6,6 a 7,25): del pie de la bisagra a lo alto del cierre
+    xh = x_bisagra + s * 1.5                 # junto al montante de la bisagra
+    xc = x_centro - s * 1.5                  # junto al del cierre
+    p0 = (xh, y0 + 2.2)
+    p1 = (xc, y0 + 8.8)
+    largo = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+    ang = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
+    medio = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 6.9)
     D = Pieza()
-    caja(D, (medio[0] - largo / 2, medio[1] - 0.8, 6.55), (medio[0] + largo / 2, medio[1] + 0.8, 7.25), "madera",
-         caras="nud" + "ew")
+    caja(D, (medio[0] - largo / 2, medio[1] - 0.55, 6.6), (medio[0] + largo / 2, medio[1] + 0.55, za), "madera",
+         caras="nudew")
     Q.extender(D, rot("Z", ang, medio))
-    # los pernios: dos tiras de hierro por fuera, en los largueros, desde el montante de la bisagra
-    for yy in (y0 + 2, y0 + 8):
+    # los pernios: tiras de hierro por fuera, en los largueros de abajo y de arriba, desde la bisagra hasta la mitad, con
+    # dos clavos
+    for ya in (y0 + 2.25, y0 + 8.75):
         if s > 0:
-            caja(Q, (xa, yy - 0.5, 6.7), (xa + 4.2, yy + 0.5, 7.0), "clavo", caras="nsewud")
+            caja(Q, (xa - 0.3, ya - 0.35, 6.85), (xa + 3.6, ya + 0.35, za), "clavo", caras="nsewud")
         else:
-            caja(Q, (xb - 4.2, yy - 0.5, 6.7), (xb, yy + 0.5, 7.0), "clavo", caras="nsewud")
-    # el pasador (en la hoja de la derecha, la que tiene la bisagra a la derecha)
+            caja(Q, (xb - 3.6, ya - 0.35, 6.85), (xb + 0.3, ya + 0.35, za), "clavo", caras="nsewud")
+    # el pasador (en la hoja de la derecha): una barra de hierro que pasa a la otra hoja
     if s < 0:
-        caja(Q, (xa - 0.6, y0 + 5.2, 6.6), (xa + 2.4, y0 + 5.9, 7.0), "clavo")
+        caja(Q, (xa - 1.2, y0 + 5.4, 6.8), (xa + 1.3, y0 + 6.0, za), "clavo")
+        caja(Q, (xa + 0.9, y0 + 5.0, 6.6), (xa + 1.3, y0 + 6.4, 6.8), "clavo")
     if abierta:
         m = rot("Y", -90 * s, (x_bisagra, 0, 8))
         Q = girada(Q, m)
