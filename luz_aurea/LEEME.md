@@ -154,3 +154,25 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   baja encendida (`darkcraft:ventana_puerto:encendida=true`) en la familia de la luz naranja (10040) y apagada en la del vidrio
   transparente (10080); las farolas y los faroles de pared, en la de la luz dorada (10036). El script ya quita tambien las
   entradas con estado (`darkcraft:id:prop=valor`) antes de volver a ponerlas.
+
+- **Parte 12e (3-12-2026; el formulario de 60: "nubes gris oscuro de tormenta", "llovizna fina la mitad del rato", "sin
+  niebla")**: **el estilo 9, el de la Ciudad Portuaria, ya no es claro**: cubierto del todo (Dark Craft suma lo de la ciudad a
+  lo cubierto que pasa en `velo_datos_b.w`), las nubes de un gris oscuro de tormenta sin nada morado (`nubes_color`
+  0,40/0,42/0,45 y `nubes_oscuro` 0,78), el sol tapado y la luz del suelo apagada y fria, con su dia y su noche (de noche, casi
+  negro, sin estrellas ni luna). La niebla, quitada como antes. La llovizna la pinta Dark Craft (`Tiempo`, con la hora propia
+  de la ciudad: `Tormentas.llovizna`) y el programa de la lluvia la dibuja sin mirar `rainStrength`.
+
+- **Parte 12f (3-12-2026; el formulario de 60: "los cielos no cuadran en las zonas", "mal en todas", "los Prados, tarde
+  dorada", el resto "míralo tú")**: **cada región con su cielo**. Con Velo 3 (`#if VELO >= 3`, `VELO_3`), el estilo ya no se
+  mezcla en el shader: lo pasa Dark Craft ya mezclado con los pesos de alrededor en doce uniforms, `velo_estilo_0` a
+  `velo_estilo_11` (`velo_estilo_actual()` en `include/velo/cielos.glsl`; lo que es cada número está allí y en
+  `CielosRegion` de Dark Craft; `velo_estilo_11.w` vale 1 si Dark Craft lo ha escrito: si no, el cielo de Photon sin
+  cambios). La tabla de los diez estilos queda para un Velo de antes (`#ifndef VELO_3`). El estilo tiene cinco cosas más
+  que antes salían de los pesos de los estilos: `tinte_suelo` (cuánto menos se tiñe la luz del suelo con el color del cielo),
+  `niebla_manana` (cuánto menos niebla de la mañana: `velo_niebla_manana()`, en `include/weather/fog.glsl`), `remolino` (el
+  del Páramo), `mar` (la niebla y el fondo oscuro del mar) y `cienaga` (su niebla baja). La hora del cielo también la mezcla
+  Dark Craft (cada región la suya: la tarde dorada de los Prados a 0,20, la mañana de Hondaraíz, Aurelia, Lithar y los
+  Brezales, el mediodía de los Ecos, Ferrogrís y el Páramo...; Velo, `HORA_FIJA`). Lo oscuro de `velo_datos_c.x`, ya solo
+  en la isla de Cárcava (antes, también los Prados).
+  Y de noche con el cielo cubierto (la Ciudad Portuaria, que tiene su día y su noche), lo espeso de las nubes casi tan claro
+  como el cielo de detrás (`velo_nubes`): en la build 133 salían manchas negras por todo el cielo de la noche.

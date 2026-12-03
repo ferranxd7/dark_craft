@@ -1373,6 +1373,8 @@ class Molinos(Area):
 
     def hacer(self):
         cx = self.CALLE
+        # (parte 12h) el anejo del castillo, en la otra orilla de la garganta (con su foso): nada de lo de aqui por ahi
+        self.marcar(10424, -4380, 10660, -4062)
         # el camino: del arrabal por la loma a la aldea, y la calle de la aldea hasta el norte (sigue en puerto_campos_norte)
         self.camino([(10496, -3740), (10468, -3830), (10420, -3960), (10340, -4090), (cx, -4176)], ancho=3, poste=70)
         self.camino([(cx, -4176), (cx, -4446)], ancho=5, centro="piedra_rio", orilla="piedra_rio")
@@ -1392,8 +1394,12 @@ class Molinos(Area):
         self.fila("west", 10292, -4296, -4182)
         self.fila("east", 10271, -4322, -4298, tiendas=("panaderia", "herreria"), huerto=True)
         self.fila("west", 10307, -4322, -4298, tiendas=("taberna",), huerto=True)
-        # los molinos en lo alto, sobre la garganta, y sus sendas hasta el camino
-        sitios = self.cimas(10420, -4250, 10546, -3880, 4, 52)
+        # el camino de la Gran Puerta del anejo del castillo (parte 12h: sale de puerto_castillo) a la calle de la aldea,
+        # entre la vina y el arado
+        self.camino([(10405.5, -4216.5), (cx, -4216.5)], ancho=3, poste=70)
+        # los molinos en lo alto, sobre la garganta, y sus sendas hasta el camino (desde la parte 12h, al sur del anejo del
+        # castillo)
+        sitios = self.cimas(10420, -4030, 10566, -3880, 4, 40)
         for (x, z) in sorted(sitios, key=lambda p: p[1]):
             S = self.molino(x, z, aspas="west")
             self.camino([(x + 0.5, z + 5.5), (x + 0.5, z + 12.5), (x - 14.5, z + 22.5)], ancho=2, centro="tierra")
@@ -1614,6 +1620,10 @@ def main():
     if os.path.exists(TERRENO_ALDEAS):
         for (nombre, cx, cz, semilla, torre, fuente), ta in zip(ALDEAS, terrenos_aldeas()):
             areas.append(Aldea(ta, nombre, cx, cz, semilla, torre=torre, fuente=fuente))
+    if "--obras" in args:
+        # (solo las obras que llevan en el nombre alguno de estos trozos: `--obras molinos,norte`)
+        trozos = args[args.index("--obras") + 1].split(",")
+        areas = [a for a in areas if any(tr in a.nombre for tr in trozos)]
     import flotantes as Fl
     import entradas as En
     for a in areas:

@@ -75,7 +75,7 @@ class Terreno:
 
     def __init__(self):
         self.trozos = []
-        for f in ("astillero_terreno", "campos_terreno", "alto_terreno", "puerto_terreno"):
+        for f in ("castillo_terreno", "astillero_terreno", "campos_terreno", "alto_terreno", "puerto_terreno"):
             d = np.load(os.path.join(AQUI, f + ".npz"))
             self.trozos.append((int(d["origen"][0]), int(d["origen"][1]), d["y"]))
         d = np.load(os.path.join(AQUI, "aldeas_terreno.npz"))

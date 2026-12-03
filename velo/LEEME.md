@@ -36,3 +36,8 @@ ANTLR 4 y JCPP (anarres).
 - 30-11-2026, Dark Craft (parte 10h, el Yermo de Arena): **dos uniforms más**, `velo_datos_e` y `velo_datos_f`
   (`Velo.DATOS` pasa de 16 a 24 números; `Velo.VERSION` 2): lo del desierto (cuánto Yermo hay alrededor, para su cielo
   y su calima).
+- 3-12-2026, Dark Craft (parte 12f, los cielos de cada región): **Velo 3** (`Velo.VERSION` 3): **el estilo de cielo ya
+  mezclado** (`Velo.ESTILO`, 48 números, y las uniforms `velo_estilo_0` a `velo_estilo_11`: cada región de Dark Craft tiene
+  el suyo y Dark Craft los mezcla con sus pesos antes de pasarlos; así el shader no tiene que mezclar estilos en cada
+  píxel) y **la hora del cielo ya mezclada** (`Velo.HORA_FIJA` y `Velo.PESO_HORA`): si Dark Craft la pone, `anguloCielo`
+  va hacia ella por el camino más corto, con su peso, en lugar de mirar la hora de cada estilo (`Velo.HORA`).

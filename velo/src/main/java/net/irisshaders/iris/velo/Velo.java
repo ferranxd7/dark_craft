@@ -15,7 +15,7 @@ public final class Velo {
 	private Velo() {}
 
 	/** La version de lo que se pasa (si cambia lo que significa cada numero, sube). */
-	public static final int VERSION = 2;
+	public static final int VERSION = 3;
 
 	/**
 	 * Los pesos de los estilos de cielo alrededor de la camara (de 0 a 1; suman 1), mezclados a unos 200 bloques y cambiando
@@ -43,6 +43,19 @@ public final class Velo {
 		java.util.Arrays.fill(HORA, Float.NaN);
 	}
 
+	/**
+	 * (version 3, 3-12-2026) El estilo de cielo de alrededor ya mezclado (48 numeros, de 4 en 4: {@code velo_estilo_0} a
+	 * {@code velo_estilo_11}): cada region de Dark Craft tiene el suyo y Dark Craft los mezcla con sus pesos; lo que significa
+	 * cada numero lo dicen Dark Craft y su shader (ver {@code LEEME.md} de Luz Aurea). Todo 0 si no lo escribe nadie.
+	 */
+	public static final float[] ESTILO = new float[48];
+
+	/**
+	 * (version 3) La hora del cielo de alrededor ya mezclada (como {@link #HORA}; NaN: la del reloj) y cuanto pesa (0 a 1): si
+	 * Dark Craft la pone, va en lugar de la de cada estilo ({@link #HORA}).
+	 */
+	public static volatile float HORA_FIJA = Float.NaN, PESO_HORA = 0;
+
 	/** Si Dark Craft ha escrito algo (los shaders lo ven como {@code velo_activo}). */
 	public static volatile boolean activo;
 
@@ -52,6 +65,14 @@ public final class Velo {
 	 */
 	public static float anguloCielo(float real) {
 		if (!activo) return real;
+		float hf = HORA_FIJA, pf = PESO_HORA;
+		if (!Float.isNaN(hf) && pf > 0) {
+			// (version 3) la hora ya mezclada: por el camino mas corto, con su peso
+			float d = hf - real;
+			d -= Math.round(d);
+			float a = real + d * Math.min(pf, 1);
+			return a - (float) Math.floor(a);
+		}
 		float a = real;
 		for (int i = 0; i < HORA.length; i++) {
 			float h = HORA[i], w = CIELO[i];

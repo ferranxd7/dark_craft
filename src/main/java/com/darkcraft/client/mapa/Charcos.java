@@ -52,12 +52,14 @@ public final class Charcos {
         if (!Lejania.shadersEnUso()) niebla(nivel, cam, r, p, cuantas);
     }
 
-    /** La lluvia en el agua y en el suelo encharcado: ondas. */
+    /** La lluvia en el agua y en el suelo encharcado: ondas (y, desde la parte 12e, la llovizna de la Ciudad Portuaria). */
     private static void lluvia(ClientLevel nivel, Vec3 cam, RandomSource r, BlockPos.MutableBlockPos p, float cuantas) {
         float lluvia = nivel.getRainLevel(1.0F);
-        if (lluvia < 0.05F) return;
+        // (la llovizna del puerto, con su hora propia: las ondas, menos que con la lluvia)
+        float llovizna = com.darkcraft.mapa.Tormentas.llovizna(nivel.getGameTime()) * 0.6F;
+        if (lluvia < 0.05F && llovizna < 0.05F) return;
         // la mitad desde la parte 10e: la lluvia lleva la mitad de gotas
-        int n = Math.round(20 * lluvia * cuantas);
+        int n = Math.round(20 * Math.max(lluvia, llovizna) * cuantas);
         for (int i = 0; i < n; i++) {
             double x = cam.x + (r.nextDouble() - 0.5) * 32, z = cam.z + (r.nextDouble() - 0.5) * 32;
             int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
@@ -73,7 +75,11 @@ public final class Charcos {
                 y = arriba - 1 + f.getHeight(nivel, p) + 0.006;
             }
             p.set(ix, arriba, iz);
-            if (!nivel.isRainingAt(p)) continue;
+            if (!nivel.isRainingAt(p)) {
+                // (la llovizna de la Ciudad Portuaria: alli el juego no llueve nunca; con su fuerza)
+                if (llovizna < 0.05F || r.nextFloat() > llovizna / Math.max(lluvia, llovizna)
+                        || !"puerto".equals(AireRegiones.regionEn(nivel, p))) continue;
+            } else if (r.nextFloat() > lluvia / Math.max(lluvia, llovizna)) continue;
             nivel.addParticle(Aire.tipo("anillo"), x, y, z, 0, 0, 0);
             anillos++;
         }

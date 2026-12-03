@@ -147,8 +147,11 @@ def tablones(semilla, ancho=16, largos=(36, 64), varia=0.06, base=0.55, borde=No
     return L
 
 
-def viga_lado(semilla, base=0.55, n=N):
-    """La cara de una viga escuadrada: vetas a lo largo (en vertical), fendas, marcas de azuela y las aristas."""
+def viga_lado(semilla, base=0.55, n=N, aristas=True, agujeros=0.0, cuarteado=0.0, azuela=True):
+    """La cara de una viga escuadrada: vetas a lo largo (en vertical), fendas, marcas de azuela y las aristas. Sin `aristas`
+    ni `azuela`, la madera de los postes y largueros de las vallas (parte 12g: sus caras cogen trozos de la textura y la
+    arista se veria como una raya, y las marcas de azuela, en algo tan fino, como hiladas de ladrillo); `agujeros`, la podrida
+    (huecos oscuros a lo largo de la veta); `cuarteado`, la quemada (escamas de carbon estiradas a lo largo de la veta)."""
     rng = np.random.default_rng(semilla)
     L = Lienzo(n)
     veta = ruido_estirado(semilla + 1, 32, 2, octavas=2)
@@ -157,7 +160,7 @@ def viga_lado(semilla, base=0.55, n=N):
     L.v = base + 0.14 * (veta - 0.5) + 0.07 * (veta2 - 0.5) + 0.04 * (fino - 0.5)
     L.piedra[:] = 0
     # marcas de azuela: franjas horizontales suaves
-    for y in range(0, n, 7 * E):
+    for y in range(0, n, 7 * E) if azuela else ():
         L.v[y:y + E, :] += 0.04
         L.v[(y + E) % n:(y + E) % n + E, :] -= 0.02
     # fendas (grietas a lo largo de la veta)
@@ -172,16 +175,47 @@ def viga_lado(semilla, base=0.55, n=N):
             L.v[yy, x + 1] += 0.04
             if rng.random() < 0.08:
                 x += 1 if rng.random() < 0.5 else -1
-    # las aristas: la de la izquierda a la luz, la de la derecha en sombra
-    L.v[:, 0:E] += 0.14
-    L.v[:, E:2 * E] += 0.05
-    L.v[:, n - E:] -= 0.18
-    L.v[:, n - 2 * E:n - E] -= 0.06
+    if agujeros > 0:
+        # la podrida: huecos oscuros estirados a lo largo de la veta, con el borde algo mas claro (la madera blanda)
+        for _ in range(int(3 + 5 * agujeros)):
+            cx, cy = rng.uniform(0, n), rng.uniform(0, n)
+            rx, ry = (0.8 + rng.random() * 1.4) * E, (2.5 + rng.random() * 5.0) * E
+            ys, xs = np.mgrid[0:n, 0:n] + 0.5
+            dx = (xs - cx + n / 2) % n - n / 2
+            dy = (ys - cy + n / 2) % n - n / 2
+            d = (dx / rx) ** 2 + (dy / ry) ** 2
+            L.v = np.where(d < 1, 0.07, np.where(d < 1.6, L.v + 0.05, L.v))
+    if cuarteado > 0:
+        # la quemada: escamas de carbon estiradas a lo largo de la veta (Voronoi con la distancia de arriba abajo a la mitad)
+        pts = rng.uniform(0, n, (int(150 * cuarteado), 2))
+        ys, xs = np.mgrid[0:n, 0:n] + 0.5
+        d1 = np.full((n, n), 1e9)
+        d2 = np.full((n, n), 1e9)
+        for sx, sy in pts:
+            dx = np.abs(xs - sx)
+            dx = np.minimum(dx, n - dx)
+            dy = np.abs(ys - sy)
+            dy = np.minimum(dy, n - dy) * 0.42
+            d = np.sqrt(dx * dx + dy * dy)
+            menor = d < d1
+            d2 = np.where(menor, d1, np.minimum(d2, d))
+            d1 = np.where(menor, d, d1)
+        filo = (d2 - d1) < 0.7 * E
+        L.v = np.where(filo, L.v - 0.13, L.v)
+        h = np.clip((d2 - d1) / (2.5 * E), 0, 1)
+        L.v = np.where(~filo, L.v + 0.07 * np.clip(P.luz_de(h) * 2.5, -1, 1), L.v)
+    if aristas:
+        # las aristas: la de la izquierda a la luz, la de la derecha en sombra
+        L.v[:, 0:E] += 0.14
+        L.v[:, E:2 * E] += 0.05
+        L.v[:, n - E:] -= 0.18
+        L.v[:, n - 2 * E:n - E] -= 0.06
     return L
 
 
-def viga_tapa(semilla, base=0.55, n=N):
-    """La testa de una viga: anillos alrededor de la medula (algo descentrada), grietas radiales y el bisel del borde."""
+def viga_tapa(semilla, base=0.55, n=N, grieta=0.12, grietas=3):
+    """La testa de una viga: anillos alrededor de la medula (algo descentrada), grietas radiales (`grietas`, del valor
+    `grieta`) y el bisel del borde."""
     rng = np.random.default_rng(semilla)
     L = Lienzo(n)
     ys, xs = np.mgrid[0:n, 0:n] + 0.5
@@ -192,11 +226,11 @@ def viga_tapa(semilla, base=0.55, n=N):
     L.v = base + 0.07 * anillos + 0.05 * (ruido(semilla + 2, base=16, octavas=2) - 0.5) - 0.004 * r
     L.piedra[:] = 0
     a = np.arctan2(ys - cy, xs - cx)
-    for _ in range(3):
+    for _ in range(grietas):
         ang = rng.uniform(-math.pi, math.pi)
         largo = rng.uniform(10, 26)
-        grieta = (np.abs(np.angle(np.exp(1j * (a - ang)))) < 0.9 / np.maximum(r, 1)) & (r < largo)
-        L.v = np.where(grieta, 0.12, L.v)
+        raja = (np.abs(np.angle(np.exp(1j * (a - ang)))) < 0.9 / np.maximum(r, 1)) & (r < largo)
+        L.v = np.where(raja, grieta, L.v)
     L.v = np.where(r < 1.5, base - 0.12, L.v)
     L.v[0:E, :] += 0.12
     L.v[:, 0:E] += 0.12

@@ -68,7 +68,8 @@ public final class Cielo {
     private static final Map<String, Region> REGIONES = new HashMap<>();
 
     static {
-        REGIONES.put("prados", new Region(0, 0, 0, 1.0F, 0.25F, 1.1F, 0xFFE2A8, 1.0F, 0xF4F2FF));
+        // (parte 12f: la tarde dorada, el sol bajo, grande y dorado y la bruma dorada que sube del horizonte)
+        REGIONES.put("prados", new Region(0, 0, 0, 1.0F, 0.42F, 1.3F, 0xFFC878, 1.0F, 0xF4F2FF));
         REGIONES.put("hondaraiz", new Region(0, 0, 0, 0.6F, 0.55F, 1.0F, 0xFFF0C8, 1.0F, 0xE8F0E8));
         REGIONES.put("ecos", new Region(0, 0, 0, 0.8F, 0.5F, 0.95F, 0xFFFFF4, 1.0F, 0xF0F0F0));
         REGIONES.put("aurelia", new Region(0, 0, 0, 1.2F, 0.35F, 1.0F, 0xFFF4E0, 2.3F, 0xC8DCFF));
@@ -86,20 +87,19 @@ public final class Cielo {
         REGIONES.put("escarcha", new Region(1.0F, 0, 0, 1.6F, 0.25F, 0.9F, 0xF8FCFF, 1.4F, 0xE0ECFF));
         REGIONES.put("dientes", new Region(0.5F, 0, 0, 2.0F, 0.15F, 0.85F, 0xFFFFFF, 1.2F, 0xF4F8FF));
         REGIONES.put("paramo", new Region(0, 1.0F, 0, 0.5F, 0.45F, 1.1F, 0xFF6848, 1.5F, 0xFF5A48));
-        // (parte 10o) la Ciudad Portuaria: el cielo despejado, con poca bruma, un sol blanco y, de noche, muchas estrellas
-        REGIONES.put("puerto", new Region(0, 0, 0, 1.3F, 0.12F, 1.1F, 0xFFFAEC, 1.1F, 0xF2F6FF));
+        // (parte 12e, 3-12-2026: la Ciudad Portuaria, "nubes gris oscuro de tormenta": cubierto del todo, sin sol, luna ni
+        // estrellas, y el gris del horizonte que sube; antes, despejado)
+        REGIONES.put("puerto", new Region(0, 0, 0, 0F, 0.5F, 0F, 0xFFFAEC, 0F, 0xF2F6FF));
         REGIONES.put("vael", new Region(0, 0, 1.0F, 1.4F, 0.3F, 0.9F, 0xFFB0C8, 1.9F, 0xE8D8FF));
         REGIONES.put("cienaga", new Region(0, 0, 0, 0.5F, 0.55F, 1.0F, 0xF4F8E0, 1.1F, 0xD8F0D0));
         REGIONES.put("brezales", new Region(0, 0, 0, 0.9F, 0.6F, 0.95F, 0xFFE8F0, 1.1F, 0xF0E8FF));
         REGIONES.put("mar", new Region(0, 0, 0, 1.0F, 0.4F, 1.0F, 0xFFF4E0, 1.1F, 0xF0F4FF));
     }
 
-    /** Las regiones que estan siempre a mediodia, tambien sin shaders (parte 10m, 1-12-2026: el Paramo, "nada de noche"). */
-    private static final java.util.Set<String> MEDIODIA = java.util.Set.of("paramo");
-
     // lo de ahora (mezclado y cambiando despacio) y a lo que va: aurora, remolino, anochecer, estrellas, bruma, sol (tamano,
-    // r, g, b), luna (tamano, r, g, b) y lo de siempre a mediodia
-    private static final int P = 14;
+    // r, g, b) y luna (tamano, r, g, b). (La hora del cielo de cada region —la del Paramo, siempre a mediodia, desde la parte
+    // 10m; la de todas, desde la 12f— la lleva Tiempo: tambien la luz y la niebla van con ella)
+    private static final int P = 13;
     private static final float[] ahora = new float[P], objetivo = new float[P];
     private static boolean empezado;
     private static long ultimaMuestra = Long.MIN_VALUE, ultimoMs;
@@ -142,7 +142,6 @@ public final class Cielo {
             String id = nivel.getBiome(p).unwrapKey().map(k -> k.location().getPath()).orElse("");
             id = AireRegiones.deRegion(id);
             vector(REGIONES.getOrDefault(id, NORMAL), v);
-            v[13] = MEDIODIA.contains(id) ? 1 : 0;
             float w = i < 0 ? 2 : 1;
             for (int k = 0; k < P; k++) objetivo[k] += v[k] * w;
             suma += w;
@@ -161,28 +160,6 @@ public final class Cielo {
             }
             vista = v0;
         }
-    }
-
-    /**
-     * La hora del cielo (como {@code getTimeOfDay}: 0 mediodia, 0,5 medianoche) movida hacia mediodia con el peso de lo que
-     * esta siempre a mediodia alrededor (por el camino corto, como Velo).
-     */
-    static float horaDelCielo(float real, float mediodia) {
-        if (!(mediodia > 0)) return real;
-        float d = -real;
-        d -= Math.round(d);
-        float a = real + d * Math.min(mediodia, 1);
-        return a - (float) Math.floor(a);
-    }
-
-    /** Lo que se esta ahora siempre a mediodia alrededor de la camara (0 a 1; para {@link Tiempo}). */
-    public static float mediodiaAhora() {
-        return empezado ? ahora[13] : 0;
-    }
-
-    /** El color del cielo a mediodia en el sitio de la camara (el del bioma, a plena luz). */
-    static Vec3 colorMediodia(ClientLevel nivel, Vec3 cam) {
-        return Vec3.fromRGB24(nivel.getBiome(BlockPos.containing(cam)).value().getSkyColor());
     }
 
     /** Pinta el cielo; false si no (con shaders, con niebla espesa, dentro de la lava...): entonces lo pinta el juego. */
@@ -222,10 +199,10 @@ public final class Cielo {
         float[] fog = RenderSystem.getShaderFogColor();
         Vec3 c = nivel.getSkyColor(cam, parcial);
         float lluvia = nivel.getRainLevel(parcial);
-        // la hora del cielo: la del mundo o, en lo que esta siempre a mediodia (el Paramo), mediodia (como Velo con los shaders)
-        float mediodia = ahora[13];
-        float tiempo = horaDelCielo(nivel.getTimeOfDay(parcial), mediodia);
-        if (mediodia > 0.001F) c = c.lerp(colorMediodia(nivel, cam), mediodia);
+        // la hora del cielo: la de cada region (parte 12f: la misma que con Luz Áurea; las demas, la del reloj), como Velo con
+        // los shaders, y el color del cielo del bioma a esa hora
+        float tiempo = Tiempo.horaCielo(nivel.getTimeOfDay(parcial)), pesoHora = Tiempo.pesoHora();
+        if (pesoHora > 0.001F) c = c.lerp(Tiempo.colorCieloEnHora(nivel, cam, Tiempo.horaFija(), parcial), pesoHora);
         float dia = Mth.clamp(Mth.cos(tiempo * Mth.TWO_PI) * 2 + 0.5F, 0, 1);
         // (las estrellas, con la cuenta del juego sobre esa hora)
         float brilloEstrellas = Mth.clamp(1.0F - (Mth.cos(tiempo * Mth.TWO_PI) * 2.0F + 0.25F), 0, 1);

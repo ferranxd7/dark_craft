@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **03-12-2026, 20:40**.
+Última actualización: **03-12-2026, 23:50**.
 
 ---
 
@@ -19,14 +19,14 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~50 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
+| 3 | Las obras (estructuras) | 20 % | ~53 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
 | 9 | Amigos y final | 3 % | 0 % |
-| | **Total** | 100 % | **~43 %** |
+| | **Total** | 100 % | **~44 %** |
 
 ---
 
@@ -46,10 +46,24 @@ de empezar** con los cambios nuevos.
 - ✅ Los animales donde tocan: las gaviotas solo por la orilla, los muelles y los barcos (se posan solo en los muelles y los
   barcos), las águilas delante de los acantilados (sin posarse) y los jabalíes en los bosques; nunca en la ciudad ni en el
   castillo (build 135).
-- ⬜ El tiempo de la Ciudad Portuaria: nubes gris oscuro de tormenta y llovizna fina la mitad del rato, sin niebla.
-- ⬜ El cielo de cada región (la tarde dorada de los Prados y el suyo en cada una, con Luz Áurea y sin shaders).
-- ⬜ Las vallas y demás cosas hechas en Blender.
-- ⬜ El castillo nuevo, gigante, a los dos lados de la garganta (en varias partes).
+- ✅ El tiempo de la Ciudad Portuaria: nubes gris oscuro de tormenta y llovizna fina la mitad del rato (a ratos de 8
+  minutos, la misma en todos los jugadores), sin niebla y sin truenos (build 140).
+- ✅ El cielo de cada región: la tarde dorada de los Prados (el sol bajo al oeste, el cielo azul cálido arriba y dorado abajo)
+  y el suyo en cada una (Hondaraiz verde tamizado, los Ecos pálido y cubierto, Aurelia con la luna de día, Céfiro blanco y
+  ventoso, el Altiplano de oro, Ferrogris de hierro, los Brezales con niebla malva...), con Luz Áurea y sin shaders, y el paso
+  de una a otra suave en unos 200 bloques (build 140).
+- ✅ Las vallas y demás cosas hechas en Blender con el estilo del mod: la valla de troncos torcidos con cuerdas, clavos y
+  tablas rotas, las vallas de tablas de cada madera (uno encima de otro hacen un palo seguido), la cancela de finca, y los
+  objetos redondos de las casas (las velas derretidas, el candelabro, la jarra con las copas, las vasijas, el barril tumbado
+  en su burro y el pan y el queso) (build 140).
+- 🔶 El castillo nuevo, gigante, a los dos lados de la garganta (en varias partes):
+  - ✅ 1.ª parte, por fuera: las dos murallas con sus torres (redondas y cuadradas con garitas), el foso seco al norte y el
+    foso con agua alrededor del anejo, el anejo de la otra orilla con la Gran Puerta, el Puente Mayor sobre la garganta (tres
+    arcos sobre pilas que salen del río), las dos escalinatas con estatuas y braseros, el Puente Cubierto entre torres, el
+    cuerpo principal de nueve pisos alrededor del claustro y la gran torre (220 sobre el cerro); azoteas con almenas y muchos
+    estandartes; las ventanas no se encienden (está abandonado). Los molinos, un poco más al sur (build 140).
+  - ⬜ 2.ª, el cuerpo principal por dentro; 3.ª, el coliseo, el anejo y el patio de armas; 4.ª, los sótanos, las mazmorras,
+    las criptas y los pasadizos; 5.ª, lo de cada sala.
 
 **Lo siguiente**
 - ⬜ Los enemigos de la Ciudad Portuaria (con su formulario).
@@ -387,4 +401,9 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 03-12-2026 | builds 118-122 (pruebas) | Las casas góticas y la ciudad nueva, las murallas de la ciudad, la muralla de la región y los animales. |
 | 03-12-2026 | **build 123** | Partes 11c a 11h: las casas góticas y la ciudad nueva, las murallas de la ciudad más bonitas, la muralla de toda la región con sus caminos y los animales (gaviotas, águilas y jabalíes). Publicada a las 04:38. |
 | 03-12-2026 | builds 124 a 126 y 128 | Pruebas de los animales y de las puertas de las iglesias (sin publicar). |
-| 03-12-2026 | **build 127** | Parte 11i: las puertas de las iglesias, de madera oscura tallada, y sin huecos alrededor. Publicada a las 06:02 (la última publicada). |
+| 03-12-2026 | **build 127** | Parte 11i: las puertas de las iglesias, de madera oscura tallada, y sin huecos alrededor. Publicada a las 06:02. |
+| 03-12-2026 | — | Pedido arreglar lo roto y el castillo nuevo. Formulario interactivo de 60 preguntas (las respuestas, en `PLAN.md`). |
+| 03-12-2026 | builds 128 a 134 (pruebas) | El agua de los barcos, nada levitando, las entradas, los animales, el tiempo del puerto y los cielos. |
+| 03-12-2026 | **build 135** | Partes 12a a 12d: el agua alrededor de los barcos, nada levitando (0 en todas las obras), las entradas bien hechas (0 mal) y los animales donde tocan. Publicada a las 23:35. |
+| 03-12-2026 | builds 136 a 139 (pruebas) | Las vallas y los objetos hechos en Blender, los cielos y el castillo nuevo por fuera. |
+| 03-12-2026 | **build 140** | Partes 12e a 12h1: el tiempo de la Ciudad Portuaria, el cielo de cada región, las vallas y los objetos hechos en Blender y el castillo nuevo por fuera (la 1.ª parte). Se publica cuando pase su prueba (la última publicada). |

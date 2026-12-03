@@ -584,13 +584,16 @@ public final class ClientCiTest {
             new VistaL("ecos_manana", -4700, 2300, 70, -4700, 2900, 10f, 23700),
             new VistaL("ecos_mediodia", -4700, 2300, 70, -4700, 2900, 10f, 6000),
             new VistaL("vael_suelo", 3700, -1500, 0.2, 3900, -1300, 4f, 6000),
-            new VistaL("prados_hacia_el_sol", -6500, 6300, 30, -4000, 6300, -12f, 6000),
+            // (parte 12f: la tarde dorada de los Prados, el sol al oeste)
+            new VistaL("prados_hacia_el_sol", -6500, 6300, 30, -9000, 6300, -12f, 6000),
             new VistaL("prados_medianoche", Double.NaN, 0, 2, 0, 0, -8f, 18000),
-            new VistaL("prados_luna_de_dia", -6500, 6300, 30, -9000, 7600, -30f, 18000),
+            // (parte 12f: la luna grande y fria de dia, en Aurelia; antes, en los Prados)
+            new VistaL("aurelia_luna_de_dia", -7200, 60, 22, -7900, 440, -24f, 18000),
             new VistaL("hondaraiz_medianoche", 300, 9520, 130, 600, -1800, -6f, 18000),
             // el cielo cubierto de la tormenta violeta (29-11-2026 por la noche): con lluvia y un relampago, la isla de la
             // prision y el mar a la altura del puente (a medianoche: tiene que ser de manana)
-            new VistaL("prados_lluvia_relampago", -6500, 6300, 30, -4000, 6300, -12f, 6000),
+            // (parte 12f: los relampagos, en el mar y la isla; los Prados ya no tienen la tormenta)
+            new VistaL("isla_lluvia_relampago", -8250, 8250, 30, -7820, 7920, -12f, 6000),
             new VistaL("isla_prision", -8250, 8250, 30, -7820, 7920, -6f, 6000),
             new VistaL("mar_puente", -8060, 8105, 82, -7820, 7920, -4f, 18000),
             // 30-11-2026: la tormenta de arena del Yermo y el mar que acaba en la niebla (desde la isla, hacia el sur: el final
@@ -940,6 +943,24 @@ public final class ClientCiTest {
     }
 
     /** Lo alto del suelo en (x, z) (con el agua) mas {@code alto}. */
+    /**
+     * Desde (mx, mz), sobre el mar delante de un acantilado, hacia (x, z), en tierra: el borde de lo alto (la primera columna a
+     * 200 o mas), uno y medio hacia tierra y 4 por encima: {x, y, z}; si no lo encuentra, (x, z) a 1,6 del suelo.
+     */
+    private static double[] bordeAcantilado(double mx, double mz, double x, double z) {
+        double dx = x - mx, dz = z - mz, l = Math.hypot(dx, dz);
+        dx /= l;
+        dz /= l;
+        for (double s = 0; s < l + 40; s += 0.5) {
+            double px = mx + dx * s, pz = mz + dz * s;
+            if (com.darkcraft.mapa.Terreno.cima(com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(px), (int) Math.floor(pz))) >= 200) {
+                double qx = px + dx * 1.5, qz = pz + dz * 1.5;
+                return new double[]{qx, suelo(qx, qz, 4), qz};
+            }
+        }
+        return new double[]{x, suelo(x, z, 1.6), z};
+    }
+
     private static double suelo(double x, double z, double alto) {
         return com.darkcraft.mapa.Terreno.cima(com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(x), (int) Math.floor(z)))
                 + 1 + alto;
@@ -1201,18 +1222,29 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_catedral_noche", 10796, suelo(10796, -3586, 1.6), -3586, 10782, 292, -3640, 18000));
         // (parte 10u) el castillo: desde las gradas y el mar, la puerta del sur desde la cuesta, el patio de armas, el patio de
         // honor, el gran salon, la sala del senor en la torre del homenaje, la capilla y de noche
-        l.add(new VistaS("puerto_castillo_mar", 11010, 330, -4090, 10830, 322, -4190, 6000));
-        l.add(new VistaS("puerto_castillo_puerta", 10802.5, 284.6, -4054.5, 10802.5, 304, -4071, 6000));
-        l.add(new VistaS("puerto_castillo_patio", 10765, 299.6, -4135, 10800, 315, -4220, 6000));
-        l.add(new VistaS("puerto_castillo_honor", 10808, 299.6, -4150, 10840, 318, -4200, 6000));
-        l.add(new VistaS("puerto_castillo_salon", 10841, 307.6, -4158, 10841, 309, -4196, 6000));
-        l.add(new VistaS("puerto_castillo_homenaje", 10846, 315.6, -4236, 10840, 316, -4244, 6000));
-        l.add(new VistaS("puerto_castillo_capilla", 10726, 299.6, -4226, 10756, 303, -4226, 6000));
-        l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10830, 322, -4190, 18000));
+        // (parte 12h1) el castillo nuevo por fuera: desde la otra orilla del sur, la puerta del sur de la muralla de fuera (desde
+        // el puente de la ciudad), la escalinata del sur, el Puente Mayor desde la puerta del anejo, desde el fondo de la garganta,
+        // la escalinata del oeste, el patio de armas con el cuerpo y la gran torre, la gran torre hacia arriba, el Puente
+        // Cubierto, el anejo con su Gran Puerta y su foso, el foso seco, el adarve de la muralla de dentro, desde el mar y de
+        // noche
+        l.add(new VistaS("puerto_castillo_sur", 10790, 262, -3925, 10790, 340, -4150, 6000));
+        l.add(new VistaS("puerto_castillo_puerta_sur", 10802.5, 252, -3966, 10802.5, 262, -3990, 6000));
+        l.add(new VistaS("puerto_castillo_escalinata_sur", 10802.5, 252, -4006, 10802.5, 286, -4070, 6000));
+        l.add(new VistaS("puerto_castillo_puente_mayor", 10600.5, 256, -4185.5, 10660, 268, -4185.5, 6000));
+        // (en la build 139 la de la garganta quedo dentro de su pared y la de la escalinata dentro del segundo peldano)
+        l.add(new VistaS("puerto_castillo_garganta", 10640.5, 179, -4126.5, 10622.5, 236, -4185.5, 6000));
+        l.add(new VistaS("puerto_castillo_escalinata", 10649.5, 256, -4185.5, 10712, 292, -4185.5, 6000));
+        l.add(new VistaS("puerto_castillo_patio", 10735, 298, -4165, 10776, 360, -4228, 6000));
+        l.add(new VistaS("puerto_castillo_gran_torre", 10742, 298, -4228, 10776, 470, -4228, 6000));
+        l.add(new VistaS("puerto_castillo_cubierto", 10655, 254, -4302, 10630, 300, -4262, 6000));
+        l.add(new VistaS("puerto_castillo_anejo", 10405, 256, -4232, 10446, 266, -4217, 6000));
+        l.add(new VistaS("puerto_castillo_foso", 10690, 255, -4362, 10760, 250, -4350, 6000));
+        l.add(new VistaS("puerto_castillo_adarve", 10755.5, 318, -4282, 10790.5, 318, -4287, 6000));
+        l.add(new VistaS("puerto_castillo_mar", 11010, 330, -4090, 10800, 360, -4200, 6000));
+        l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10800, 360, -4200, 18000));
         // (parte 11i) las puertas de madera tallada de las iglesias, de cerca: la portada mayor de la catedral, la de la capilla del
         // castillo, la de la iglesia del arrabal del oeste y la de la ermita de los pescadores (`-f plan=sitios:puertas`)
         l.add(new VistaS("puerto_puertas_catedral", 10789.5, 253.7, -3638.5, 10781.5, 253.4, -3640.5, 6000));
-        l.add(new VistaS("puerto_puertas_capilla", 10717.5, 299.7, -4224.5, 10725.5, 299.2, -4226, 6000));
         l.add(new VistaS("puerto_puertas_iglesia", 10490.5, 252.7, -3500.5, 10484.5, 252.2, -3502, 6000));
         l.add(new VistaS("puerto_puertas_ermita", 10606.5, 68.6, -5025.5, 10604, 68.4, -5032, 6000));
         // (parte 12c) las entradas: el rellano y los peldanos delante de la portada de la catedral, de la iglesia del arrabal,
@@ -1224,6 +1256,13 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_entrada_muralla_sur", 10950.5, suelo(10950, -3398, 1.6), -3397.5, 10950.5, 256.5, -3382, 6000));
         // (la puerta de atras de una casa del arrabal, con la cancela del huerto delante)
         l.add(new VistaS("puerto_entrada_huerto", 10486.5, suelo(10486, -3401, 1.6), -3400.5, 10492.5, 251, -3400.5, 6000));
+        // (parte 12e) el tiempo de la ciudad: cubierto de nubes gris oscuro de tormenta y, a ratos, la llovizna fina (en estas
+        // capturas, puesta: Tormentas.pruebaLlovizna; en las demas del puerto, sin llovizna): desde el muelle hacia el mercado y
+        // hacia la bahia con los barcos, desde el mirador de la ciudad alta (sin llovizna) y de noche
+        l.add(new VistaS("puerto_tiempo_llovizna", 11150, ti + 2.6, -3700, 11085, 128, -3925, 6000));
+        l.add(new VistaS("puerto_tiempo_llovizna_bahia", 11168, ti + 2.6, -3712, 11240, 70, -3700, 6000));
+        l.add(new VistaS("puerto_tiempo_cielo", 11033.3, suelo(11033.3, -3693.8, 1.6), -3693.8, 11030, 240, -3800, 6000));
+        l.add(new VistaS("puerto_tiempo_llovizna_noche", 11136.5, ti + 2.6, -3690.5, 11116.5, 69, -3705.5, 18000));
         // (parte 10v) las murallas, las puertas y los puentes de la garganta: la puerta del oeste por fuera y por dentro, la del
         // sur, el adarve, el puente del castillo de lado y por encima, el del este desde el fondo de la garganta, la muralla del
         // norte por fuera (sube hasta el castillo) y la puerta del oeste de noche
@@ -1289,8 +1328,9 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_campos_iglesia_dentro", 10482.5, 251, -3502.5, 10462, 253, -3502.5, 6000));
         l.add(new VistaS("puerto_campos_cementerio", 10490, 262, -3478, 10472, 251, -3491, 6000));
         l.add(new VistaS("puerto_campos_granja", 10285, 248, -3272, 10245, 236, -3245, 6000));
-        l.add(new VistaS("puerto_campos_molinos", 10478, 268, -4072, 10510, 265, -4094, 6000));
-        l.add(new VistaS("puerto_campos_molinos_garganta", 10600, 285, -4150, 10515, 266, -4140, 6000));
+        // (desde la parte 12h, los molinos estan al sur del anejo del castillo)
+        l.add(new VistaS("puerto_campos_molinos", 10496, 266, -3990, 10531, 262, -4030, 6000));
+        l.add(new VistaS("puerto_campos_molinos_garganta", 10610, 275, -3990, 10530, 262, -3985, 6000));
         l.add(new VistaS("puerto_campos_aldea_molino", 10312, 261, -4294, 10299, 257, -4310, 6000));
         l.add(new VistaS("puerto_campos_puente", 10205, 236, -4866, 10150, 240, -4862, 6000));
         l.add(new VistaS("puerto_campos_puente_tablero", 10150.5, 251, -4892, 10150.5, 252, -4840, 6000));
@@ -1320,9 +1360,128 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_fauna_gaviotas_vuelo", 11168, ti + 2.6, -3712, 11205, mar + 16, -3712, 6000));
         l.add(new VistaS("puerto_fauna_jabalies", 8030.5, suelo(8030.5, -4198.5, 2.5), -4198.5, 8030.5, suelo(8030.5, -4183.5, 0.3), -4183.5, 6000));
         l.add(new VistaS("puerto_fauna_viejo", 8030.5, suelo(8030.5, -4176.5, 0.5), -4176.5, 8030.5, suelo(8030.5, -4182.5, 0.2), -4182.5, 6000));
-        l.add(new VistaS("puerto_fauna_aguila", 10469.1, suelo(10469.1, -5206.2, 1.6), -5206.2, 10507.2, 232, -5237.0, 6000));
+        // (desde la parte 12f, la camara en el borde mismo del acantilado: en la build 132, unos metros atras, el campo de lo
+        // alto tapaba lo de delante de la pared y no se veian las aguilas)
+        double[] borde = bordeAcantilado(10507.2, -5237.0, 10469.1, -5206.2);
+        // (parte 12g: el aguila, a 14 de la camara y algo por debajo: a 50, en la build 136, era un punto en la niebla)
+        double adx = 10507.2 - borde[0], adz = -5237.0 - borde[2], adl = Math.hypot(adx, adz);
+        l.add(new VistaS("puerto_fauna_aguila", borde[0], borde[1], borde[2], borde[0] + adx / adl * 14, borde[1] - 4,
+                borde[2] + adz / adl * 14, 6000));
         l.add(new VistaS("puerto_fauna_aguila_vuelo", 10534.6, mar + 5.5, -5259.1, 10503.4, 112, -5233.9, 6000));
+        // (parte 12f) el cielo de cada region, sin shaders y con Luz Áurea: desde un mirador de cada una hacia donde se ve mas
+        // cielo (los Prados hacia el sol de la tarde, al oeste, y hacia el arbol; Hondaraiz entre los troncos, hacia el sol de la
+        // manana; Aurelia hacia su luna de dia), con el reloj a mediodia (las de hora fija, a la suya; los Prados tambien a
+        // medianoche: tiene que salir la misma tarde)
+        Object[][] cielos = {
+                // (los Prados, por encima de las copas: en la build 134 la camara quedo dentro de un arbol; y no muy alta: a 70, en la
+                // build 137, todo lo que se veia del suelo quedaba a mas de 120, en la niebla del borde de lo que se dibuja —12
+                // chunks en la prueba, sin la lejania—)
+                {"prados", -6500, 6300, 26, -9000, 30, 6300, 6000}, {"prados_arbol", -6500, 6300, 26, 600, 300, -1800, 6000},
+                {"prados_medianoche", -6500, 6300, 26, -9000, 30, 6300, 18000},
+                {"hondaraiz", 300, 9500, 2, 1300, 70, 9500, 6000}, {"ecos", -4700, 2300, 70, -4700, 80, 2900, 6000},
+                {"aurelia", -7200, 60, 22, -7900, 560, 440, 6000}, {"sauceluto", -8610, -4300, 14, -8610, 50, -4600, 6000},
+                {"cefiro", -9400, 3000, 90, -11000, 80, 3200, 6000}, {"altiplano", -1800, -2000, 4, 600, 300, -1800, 6000},
+                {"lithar", -3500, -4000, 4, -3900, 60, -4600, 6000}, {"ferrogris", -1200, -5600, 4, 1000, 250, -8000, 6000},
+                {"brezales", 1500, 5000, 5, 2300, 60, 6000, 6000}, {"corazon", 820, -1560, 25, 600, 300, -1800, 6000},
+                {"paramo", 6600, 1800, 12, 7600, 100, 1800, 6000}, {"vael", 3800, -1400, 24, 4800, 100, -1400, 6000},
+                {"escarcha", 7700, -8120, 20, 7700, 200, -9200, 6000}, {"cumbres", 2500, -7100, 160, 2600, 260, -7600, 6000},
+                {"dientes", 0, -10700, 50, 0, 60, -11300, 6000}, {"fragua", -6000, -7000, 30, -6000, 200, -7600, 6000},
+                {"cienaga", 7000, 6400, 4, 7800, 60, 7200, 6000}, {"yermo", -9400, -7800, 2, -8400, 60, -7800, 6000}};
+        for (Object[] c : cielos) {
+            double x = ((Number) c[1]).doubleValue(), z = ((Number) c[2]).doubleValue(), y = suelo(x, z, ((Number) c[3]).doubleValue());
+            l.add(new VistaS("cielo_" + c[0], x, y, z, ((Number) c[4]).doubleValue(), y + ((Number) c[5]).doubleValue(),
+                    ((Number) c[6]).doubleValue(), ((Number) c[7]).intValue()));
+        }
+        // (el mar, lejos de la isla de Carcava: al sur de Hondaraiz, sobre el agua, mirando al oeste)
+        l.add(new VistaS("cielo_mar", -1500, 80, 11600, -2500, 110, 11600, 6000));
+        // (parte 12g) lo hecho en Blender: el muestrario en el aire sobre el mar (lo pone muestraBlender antes de la primera
+        // captura): las vallas y las cancelas de lejos, de cerca la de troncos, las cancelas y el palo, y los objetos redondos de
+        // las casas en una mesa y en el suelo; y lo de verdad: la cerca de una huerta con su cancela en la aldea del vado, la de
+        // troncos en un jardin de la ciudad alta y dos cuartos de casas de la ciudad alta con los objetos nuevos
+        l.add(new VistaS("blender_vallas", MV_X + 16.5, MV_Y + 7, MV_Z + 17.5, MV_X + 6, MV_Y, MV_Z + 5, 6000));
+        // (las de cerca, de pie en el suelo del muestrario: la camara a 1,62 por encima de los pies; la mira, desde los pies)
+        l.add(new VistaS("blender_vallas_troncos", MV_X + 2.6, MV_Y, MV_Z + 2.2, MV_X + 2.4, MV_Y - 1.0, MV_Z + 0.5, 6000));
+        l.add(new VistaS("blender_cancela", MV_X + 3.5, MV_Y, MV_Z + 9.6, MV_X + 3.5, MV_Y - 1.1, MV_Z + 7.5, 6000));
+        l.add(new VistaS("blender_cancela_abierta", MV_X + 6.2, MV_Y, MV_Z + 9.6, MV_X + 7.5, MV_Y - 1.0, MV_Z + 7.6, 6000));
+        l.add(new VistaS("blender_palo", MV_X + 13.6, MV_Y, MV_Z + 9.0, MV_X + 11.5, MV_Y, MV_Z + 7.5, 6000));
+        l.add(new VistaS("blender_objetos", MV_X + 5, MV_Y, MV_Z + 18.0, MV_X + 5, MV_Y - 1.2, MV_Z + 14.5, 6000));
+        l.add(new VistaS("blender_objetos_mesa", MV_X + 1.5, MV_Y, MV_Z + 15.8, MV_X + 1.5, MV_Y - 0.4, MV_Z + 14.5, 6000));
+        l.add(new VistaS("blender_objetos_noche", MV_X + 1.5, MV_Y, MV_Z + 15.8, MV_X + 1.5, MV_Y - 0.4, MV_Z + 14.5, 18000));
+        l.add(new VistaS("blender_barril", MV_X + 8.5, MV_Y, MV_Z + 16.5, MV_X + 8.0, MV_Y - 1.0, MV_Z + 14.5, 6000));
+        l.add(new VistaS("blender_vallas_aldea", 8266, 192, -4322, 8275, 188, -4329, 6000));
+        l.add(new VistaS("blender_vallas_jardin", 10850, 254.5, -3519, 10842, 251.5, -3518, 6000));
+        l.add(new VistaS("blender_casa_cuarto", 11025.5, 255.4, -3514.5, 11028.5, 254.3, -3514.5, 6000));
+        l.add(new VistaS("blender_casa_cuarto2", 11025.5, 249.4, -3730.5, 11022.5, 248.3, -3733.5, 6000));
         return l.toArray(new VistaS[0]);
+    }
+
+    /** Donde va el muestrario de lo hecho en Blender (parte 12g): en el aire, sobre el mar al sur de Hondaraiz. */
+    private static final int MV_X = -1700, MV_Y = 200, MV_Z = 11650;
+    private static boolean muestraPuesta;
+
+    /**
+     * El muestrario de lo hecho en Blender (parte 12g), una vez: sobre un suelo de hierba, la valla de troncos (una fila con una
+     * esquina) y la de troncos muerta, la de roble viejo con una cancela cerrada y otra abierta, las de madera negra, gris,
+     * caoba y azul de dos en dos, tres postes de roble uno encima de otro (un palo: las espalderas, el pozo) y una cancela de
+     * madera gris entre dos muros (en el muro, mas baja), unidas con lo de al lado como al ponerlas a mano; y los objetos
+     * redondos de las casas: las velas derretidas, el candelabro, la jarra con las copas y la comida en cuatro mesas, y las
+     * vasijas y dos barriles tumbados en el suelo.
+     */
+    private static void muestraBlender(ServerLevel lvl) {
+        if (muestraPuesta) return;
+        muestraPuesta = true;
+        java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b =
+                id -> com.darkcraft.bloques.Bloques.de(id).defaultBlockState();
+        List<BlockPos> unir = new ArrayList<>();
+        java.util.function.BiConsumer<BlockPos, net.minecraft.world.level.block.state.BlockState> pon = (q, st) -> {
+            lvl.setBlock(q, st, 2);
+            unir.add(q);
+        };
+        net.minecraft.world.level.block.state.BlockState hierba = b.apply("hierba_verde");
+        for (int x = MV_X - 2; x <= MV_X + 15; x++)
+            for (int z = MV_Z - 2; z <= MV_Z + 17; z++)
+                lvl.setBlock(new BlockPos(x, MV_Y - 1, z), hierba, 2);
+        for (int i = 0; i <= 6; i++) pon.accept(new BlockPos(MV_X + i, MV_Y, MV_Z), b.apply("valla_troncos"));
+        for (int k = 1; k <= 2; k++) pon.accept(new BlockPos(MV_X + 6, MV_Y, MV_Z + k), b.apply("valla_troncos"));
+        for (int i = 0; i <= 5; i++) pon.accept(new BlockPos(MV_X + i, MV_Y, MV_Z + 4), b.apply("valla_troncos_muerta"));
+        for (int i = 0; i <= 9; i++) {
+            BlockPos q = new BlockPos(MV_X + i, MV_Y, MV_Z + 7);
+            if (i == 3 || i == 7)
+                pon.accept(q, b.apply("madera_roble_cancela")
+                        .setValue(net.minecraft.world.level.block.FenceGateBlock.FACING, net.minecraft.core.Direction.SOUTH)
+                        .setValue(net.minecraft.world.level.block.FenceGateBlock.OPEN, i == 7));
+            else pon.accept(q, b.apply("madera_roble_valla"));
+        }
+        String[] maderas = {"madera_negra", "madera_gris", "madera_caoba", "madera_azul"};
+        for (int k = 0; k < maderas.length; k++)
+            for (int i = 0; i < 2; i++) pon.accept(new BlockPos(MV_X + 3 * k + i, MV_Y, MV_Z + 10), b.apply(maderas[k] + "_valla"));
+        for (int y = 0; y < 3; y++) pon.accept(new BlockPos(MV_X + 11, MV_Y + y, MV_Z + 7), b.apply("madera_roble_valla"));
+        pon.accept(new BlockPos(MV_X + 12, MV_Y, MV_Z + 4), b.apply("sillar_gris_muro"));
+        pon.accept(new BlockPos(MV_X + 14, MV_Y, MV_Z + 4), b.apply("sillar_gris_muro"));
+        pon.accept(new BlockPos(MV_X + 13, MV_Y, MV_Z + 4), b.apply("madera_gris_cancela")
+                .setValue(net.minecraft.world.level.block.FenceGateBlock.FACING, net.minecraft.core.Direction.SOUTH));
+        for (BlockPos q : unir)
+            lvl.setBlock(q, net.minecraft.world.level.block.Block.updateFromNeighbourShapes(lvl.getBlockState(q), lvl, q), 2);
+        // los objetos redondos: en cuatro mesas y en el suelo, mirando al sur (a la camara)
+        String[] enMesa = {"velas_derretidas", "candelabro_mesa", "jarra_copas", "comida_mesa"};
+        for (int i = 0; i < enMesa.length; i++) {
+            lvl.setBlock(new BlockPos(MV_X + i, MV_Y, MV_Z + 14), b.apply("mesa_roble"), 2);
+            lvl.setBlock(new BlockPos(MV_X + i, MV_Y + 1, MV_Z + 14), mirando(b.apply(enMesa[i]), net.minecraft.core.Direction.SOUTH), 2);
+        }
+        lvl.setBlock(new BlockPos(MV_X + 5, MV_Y, MV_Z + 14), mirando(b.apply("vasijas"), net.minecraft.core.Direction.SOUTH), 2);
+        lvl.setBlock(new BlockPos(MV_X + 7, MV_Y, MV_Z + 14), mirando(b.apply("barril_tumbado"), net.minecraft.core.Direction.SOUTH), 2);
+        lvl.setBlock(new BlockPos(MV_X + 9, MV_Y, MV_Z + 14), mirando(b.apply("barril_tumbado"), net.minecraft.core.Direction.EAST), 2);
+        net.minecraft.world.level.block.state.BlockState c = lvl.getBlockState(new BlockPos(MV_X + 13, MV_Y, MV_Z + 4));
+        log("  sitios: el muestrario de lo hecho en Blender, " + unir.size() + " vallas y cancelas y 7 objetos; la valla de troncos "
+                + "del medio " + lvl.getBlockState(new BlockPos(MV_X + 3, MV_Y, MV_Z)) + "; la cancela entre los muros " + c
+                + "; las velas " + lvl.getBlockState(new BlockPos(MV_X, MV_Y + 1, MV_Z + 14)));
+    }
+
+    /** El estado mirando hacia `d` (si mira a algun lado). */
+    private static net.minecraft.world.level.block.state.BlockState mirando(net.minecraft.world.level.block.state.BlockState s,
+                                                                         net.minecraft.core.Direction d) {
+        return s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)
+                ? s.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, d) : s;
     }
 
     /** El bloque del tronco ({@code darkcraft:<id>}) mas cercano a p en los chunks ya cargados (a 72 como mucho), o null. */
@@ -1414,6 +1573,8 @@ public final class ClientCiTest {
                 final int n = i + 1;
                 atTicks(t, "Sitios: " + v.nombre(), m -> server(m, sp -> {
                     com.darkcraft.client.mapa.TormentaArena.prueba = v.arena();
+                    // (parte 12e) la llovizna de la Ciudad Portuaria: puesta en las capturas del tiempo y quitada en las demas
+                    com.darkcraft.mapa.Tormentas.pruebaLlovizna = v.nombre().contains("llovizna") ? 1F : 0F;
                     ServerLevel lvl = sp.serverLevel();
                     double dx = v.mx() - v.x(), dy = v.my() - v.y(), dz = v.mz() - v.z();
                     float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
@@ -1465,6 +1626,11 @@ public final class ClientCiTest {
                     });
                     atTicks(t + 805, "Sitios: el reloj de los barcos otra vez", m -> com.darkcraft.bloques.Barcos.pruebaSegundos = -1);
                 }
+                // (parte 12g) el muestrario de lo hecho en Blender: una vez, con la camara ya alli (asi se generan los chunks de
+                // alrededor)
+                if (v.nombre().startsWith("blender") && !v.nombre().contains("aldea") && !v.nombre().contains("jardin")
+                        && !v.nombre().contains("casa"))
+                    atTicks(t + 300, "Sitios: lo hecho en Blender", m -> server(m, sp -> muestraBlender(sp.serverLevel())));
                 // (parte 10q) las ventanas de alrededor, como tocan a esa hora (con los ticks al azar tardan un par de minutos)
                 if (v.nombre().startsWith("puerto"))
                     for (int tt : new int[]{t + 420, t + 760})
@@ -1486,8 +1652,11 @@ public final class ClientCiTest {
                             + com.darkcraft.client.mapa.TormentaArena.estado()
                             + (v.nombre().startsWith("cienaga") || v.nombre().startsWith("puerto")
                             ? "; " + com.darkcraft.client.mapa.BrumaMorvos.estado() : "")
-                            + (v.nombre().startsWith("puerto") ? "; " + com.darkcraft.client.mapa.AireRegiones.gaviotas()
+                            + (v.nombre().startsWith("puerto") ? "; " + com.darkcraft.client.mapa.Tiempo.estado() + "; "
+                            + com.darkcraft.client.mapa.AireRegiones.gaviotas()
                             + "; animales en el cliente: " + (m.level == null ? "-" : com.darkcraft.client.fauna.ClienteFauna.contar(m.level)) : "")
+                            // (parte 12f) el cielo de cada region: lo de Tiempo (la hora del cielo sin shaders, la luz, la niebla)
+                            + (v.nombre().startsWith("cielo") ? "; " + com.darkcraft.client.mapa.Tiempo.estado() : "")
                             + "; fps " + fps + "; " + memoria(m));
                     shot(m, String.format(java.util.Locale.ROOT, "cliente_sitio%02d_%s%s", n, v.nombre(), luz ? "_luz" : ""));
                 });
@@ -1497,6 +1666,7 @@ public final class ClientCiTest {
         atTicks(t, "Sitios: sin shaders otra vez", m -> {
             server(m, sp -> quitarFauna());
             com.darkcraft.client.mapa.TormentaArena.prueba = -1;
+            com.darkcraft.mapa.Tormentas.pruebaLlovizna = -1;
             if (Lejania.hayOculus()) log("  sitios: " + Lejania.shaders(false));
         });
         return t + 20;

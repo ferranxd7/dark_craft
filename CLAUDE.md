@@ -1147,31 +1147,8 @@ misma version con todo" (con lo de la build 53).
   que hay en ella, el suelo de la nave y sin bloques de Minecraft); cliente, `cliente_sitio<NN>_puerto_catedral`, `_lado`,
   `_nave`, `_roseton`, `_crucero` y `_noche` (`-f plan=sitios:catedral`). Verla sin el juego: `catedral_puerto.py --vistas
   carpeta [--solo 1,2]`.
-- **La Ciudad Portuaria: el castillo (parte 10u, 2-12-2026; respuestas 25 y 28 del formulario de 50: "el castillo de muchas
-  torres", "enorme y con interiores")**: `tools/estructuras/castillo.py` (obra `puerto_castillo`, despues de
-  `puerto_catedral`; el script hace antes la catedral, asi las piezas de `talla_puerto` no cambian de numero, y guarda las dos
-  obras y la familia: **si solo cambia el castillo, los ficheros de la catedral y de la familia salen iguales por dentro** —el
-  gzip cambia la fecha: devolverlos con `git checkout --`—) en el cerro del castillo (`Puerto.CASTILLO_*`: la cima en 297,
-  `S`), sobre la garganta del rio. **La muralla** por el borde del cerro (de 2,5 a 5,5 del borde: el adarve de losas a 312,
-  almenas, escaleras en talud por dentro y saeteras) con torres redondas cada ~34 (`Torre` de `torres.py`; si una quedaria
-  sobre el cantil, se mete hacia dentro: `torre`); **la puerta del sur** (dos torres gordas, el paso abovedado con las caras
-  de piedra labrada, las puertas abiertas, el rastrillo levantado, el escudo y dos estandartes, y la cuesta con escalones y
-  pretil que baja por la ladera); **el portillo del oeste** (con su puerta de hierro). **El alcazar**, al este tras **el muro
-  de dentro** (con su puerta entre dos torres): **la torre del homenaje** (21 x 21, muros de 3, pisos cada 8 con la escalera
-  de mano, la sala del senor —la chimenea, la mesa con sus sillas y el trono, tapices, la arana—, el dormitorio, la cornisa
-  volada con almenas, cuatro garitas y la linterna con su piramide de pizarra azul y el gallardete) y **el palacio** sobre el
-  cantil (tres pisos: el gran salon de doble altura —el estrado con el trono dorado, mesas largas, tapices, estandartes,
-  chimeneas y aranas doradas—, la cocina, las despensas y los dormitorios; pilastras, impostas, la cornisa, el tejado de
-  pizarra con lucarnas, chimeneas en los muros, torres en las esquinas y la escalera de fuera a la puerta del salon); **el
-  patio de honor** (enlosado, la fuente, cuatro parterres con setos, bancos y farolas). **El patio de armas**: **la capilla**
-  (las ventanas con vidrieras de la catedral —las mismas piezas, `cortes`—, contrafuertes, la portada, un roseton de bloques,
-  la espadana con su campana, el altar, bancos y aranas), **los cuarteles**, **las cuadras** y **la herreria** (`nave`), los
-  caminos, el pozo, la liza, robles, el abrevadero, fardos, lena, barriles, armaduras de practica, dianas, un huerto de trigo y
-  bancos de piedra. Unos 162.000 bloques y 29 torres; ninguna pieza nueva (las tallas de la capilla son las de la catedral).
-  Pruebas: servidor, `Puerto 10u: ...` (la obra en el mundo en 6 chunks, lo que hay en ella —gallardetes, ventanas, camas,
-  tronos...— y sin bloques de Minecraft en el chunk del gran salon y en el de la torre del homenaje); cliente,
-  `cliente_sitio<NN>_puerto_castillo_mar`, `_puerta`, `_patio`, `_honor`, `_salon`, `_homenaje`, `_capilla` y `_noche`
-  (`-f plan=sitios:castillo`). Verlo sin el juego: `castillo.py --vistas carpeta [--solo 1,2]`.
+- **La Ciudad Portuaria: el castillo (parte 10u, 2-12-2026)**: el de la 10u (en el cerro, con el alcazar, el palacio y la
+  capilla) se rehizo entero en la parte 12h (ver abajo, "12h1"); `castillo.py` es el nuevo.
 - **La Ciudad Portuaria: las murallas, las puertas y los puentes (parte 10v, 2-12-2026; respuestas 26 y 47 del formulario de 50:
   "las murallas y las puertas", "el rio cruza la ciudad con puentes")**: `tools/estructuras/murallas.py` (obra
   `puerto_murallas`, despues de `puerto_castillo`; **no pisa nada de las obras de antes**: `AJENAS`, las gradas, la ciudad
@@ -1501,7 +1478,7 @@ misma version con todo" (con lo de la build 53).
   `_ermita`.
   El plan `sitios:` acepta varios trozos con "+" (`-f plan=sitios:puertas+fauna_viejo`; con comas no: portablemc parte por
   ellas los argumentos de Java).
-- **Arreglar lo roto (partes 12a a 12d, 3-12-2026; el formulario de 60, ver `PLAN.md`)**. **12a, el agua de los barcos**: el
+- **Arreglar lo roto (partes 12a a 12f, 3-12-2026; el formulario de 60, ver `PLAN.md`)**. **12a, el agua de los barcos**: el
   casco invisible bajo el agua va anegado (`Casco` con `waterlogged`) y sin tapar (`noOcclusion`: si no, el agua de al lado no
   pintaba sus caras y se veia "un rectangulo raro" alrededor del barco); la linea de flotacion en la superficie del mar
   (`Barcos.AGUA` 63,9; el ancla, `barcos.altura_ancla`); las pasarelas sin escalones de un bloque (`barcos.pasarela`: losa o
@@ -1552,6 +1529,117 @@ misma version con todo" (con lo de la build 53).
   bosquete de los campos —el de (8030, -4159), buscado fuera del juego con `Campos` y `Terreno`— y en la ciudad alta y el
   castillo: ninguno); cliente, `cliente_sitio<NN>_puerto_fauna_*` (las gaviotas posadas en lo del muelle mas cercano, los
   jabalies en el bosquete y las aguilas delante del acantilado del norte, desde lo alto y desde el mar).
+  **12e, el tiempo de la Ciudad Portuaria** (respuestas 15 a 18: "nubes gris oscuro de tormenta", "llueve el 50 %", "llovizna
+  fina", "sin niebla"; lo de la 10o, despejado y sin lluvia, ya no vale): **la llovizna**, con su hora propia
+  (`Tormentas.llovizna(t)`: ratos de 8 minutos —`RATO`—, en la mitad al azar llovizna con su fuerza de 0,65 a 1, entra y se va
+  en un minuto —`ENTRA`— y sigue sin parar si el rato de al lado tambien; sale de la hora del mundo: la misma en el servidor y
+  en los clientes; `pruebaLlovizna` la fija); el juego no llueve alli nunca (los biomas sin lluvia): la pinta `Tiempo` (la
+  `LLOVIZNA` en las columnas del puerto con su fuerza, `delPuerto`), sin espesar la niebla, y `Charcos` pone sus ondas en el
+  agua. **El cielo**: los biomas del puerto, la bahia, su mar y las cascadas con el cielo gris oscuro (`0x5a616a`) y la
+  niebla gris (`exportar.py`; solo `escribir_datos()`), sin shaders sin sol, luna ni estrellas (`Cielo`) y la luz apagada y
+  fria (`Tiempo.luzDe`); con Luz Áurea, el estilo 9 cubierto del todo (`CieloVelo` suma lo de la ciudad a lo cubierto,
+  `velo_datos_b.w`) con las nubes gris oscuro de tormenta, con su dia y su noche (ver `luz_aurea/LEEME.md`). Sin truenos.
+  Pruebas: servidor, `Tiempo 12e: ...` (lo que llovizna en 400 ratos, cerca de la mitad, los tramos y el bioma); cliente,
+  `cliente_sitio<NN>_puerto_tiempo_*` (con la llovizna puesta: desde el muelle, hacia la bahia y de noche; y el cielo desde el
+  mirador; en las demas capturas del puerto, sin llovizna).
+  **12f, el cielo de cada region** (respuestas 1 a 14: "los cielos no cuadran en las zonas", "en los Prados un cielo verde con
+  niebla", "mal en todas", los Prados "tarde dorada", el resto "miralo tu", el paso "suave en unos 200 bloques"): hasta la 12f
+  once regiones tenian la tormenta violeta de Luz Áurea; ahora **cada region su cielo** en `client/mapa/CielosRegion` (los
+  colores del cielo de dia y de noche, el halo, la luz del sol y de la luna, las nubes y su color, lo cubierto, las estrellas,
+  la luna de dia, el tiempo de las nubes, la niebla de la manana y **la hora del cielo**: los Prados, la tarde dorada con el sol
+  bajo al oeste, 0,20; Hondaraiz, verde tamizado y niebla por la manana; los Ecos, palido y cubierto a mediodia; Aurelia, bruma
+  azul y la luna de dia; Sauceluto, gris y cubierto; Cefiro, blanco y ventoso; el Altiplano, otono de oro; Lithar, frio y
+  blanco; Ferrogris, gris de hierro casi cubierto; los Brezales, niebla malva; y lo de siempre del Corazon, el Paramo, la noche
+  azul de la nieve, Vael, Fragua, la Cienaga, el Yermo, la Ciudad Portuaria y el mar; NaN, la del reloj). **Con Luz Áurea**
+  (Velo 3: `Velo.ESTILO`, 48 numeros, y `HORA_FIJA` / `PESO_HORA`): `CieloVelo` mezcla las regiones de alrededor (la camara
+  doble y ocho a 100; lo de un chunk que el cliente no tiene no cuenta; sin nada, la tormenta) con `CielosRegion.mezclar` y
+  `hora` (la media en el circulo, por el camino corto) y Velo se lo pasa al shader (`velo_estilo_0..11`; ver
+  `luz_aurea/LEEME.md`); los relampagos, segun `rayos` (el mar, algo en Sauceluto y Ferrogris); lo oscuro, solo en la isla de
+  Carcava (los sitios del mar junto a ella). **Sin shaders**, la misma hora: `Tiempo` la mezcla (nueve sitios a 120, cada 10
+  ticks) y la usan el cielo pintado (`Tiempo.horaCielo`, el color del cielo del bioma a esa hora), la luz (el `getSkyDarken`
+  de esa hora con la lluvia; las de siempre de noche o al anochecer, con una luz minima de noche de luna: `luzMinima` 0,6) y
+  el color de la niebla (`colorNieblaEnHora`); el `MEDIODIA` del Paramo de la 10m va con esto. **Los colores del bioma** (los
+  que ven los demas shaders): los Prados, el cielo azul calido y la niebla dorada (`exportar.py`, `escribir_datos()`).
+  Pruebas: servidor, `Cielos 12f: ...` (cada region con su cielo, mezclas sin nada roto, la hora de dos a medias, la region y
+  su hora en catorce sitios del mundo y el bioma de los Prados); cliente, `cliente_sitio<NN>_cielo_<region>[_luz]` (las 20
+  regiones y el mar, sin shaders y con Luz Áurea; `-f plan=sitios:cielo_`) y en el plan del shader la tarde de los Prados
+  hacia el sol, la luna de dia de Aurelia y los relampagos en la isla.
+  **12g, las vallas hechas en Blender** (respuesta 60: "gasta Blender para hacer las vallas y demas cosas"; las de la 11b, 24 y
+  25: "de troncos torcidos", "con cuerdas, clavos y tablas rotas"; el estilo: "basandose en el Minecraft, no ultra realista"):
+  `tools/blender/vallas3d.py`. La geometria es pura (`CODIGO_GEOMETRIA`: math, random y Vector / Matrix; caras de 3 o 4 puntos
+  —y algun poligono convexo— con sus uv 1:1 con las texturas, en pixeles del juego, x este, y arriba, z sur): en el Blender del
+  usuario se arma con `mathutils` (`--codigo <url_base>`: la escena `DC_vallas`, un objeto `dc_<modelo>` por modelo y un
+  material por hueco de textura, con las texturas del repositorio de un commit; para revisarlo con vistas) y aqui con
+  `_Vector` / `_Matrix` (`--guardar [--solo ...]` escribe `tools/blender/vallas/<modelo>.json` sin Blender: las mismas caras
+  que se ven alli —se comprobo contra lo exportado—; lo de mas de 4 puntos, en triangulos; la cara de corte, `c`, si esta en una
+  cara del bloque). Los modelos: la de troncos (`troncos_poste_0..2`: el tronco de ocho caras torcido, mas gordo abajo, con
+  nudo, munon y la testa en bisel; `troncos_lado_0..2`: varas redondas que se tuercen —en el borde del bloque, siempre en el
+  mismo sitio— atadas con cuerda, con una tabla clavada o una tabla rota), la de tablas de cada madera (`tablas_poste_0..1`:
+  cuadrado de 4 con los cantos matados y **la cabeza plana**: uno encima de otro hacen un palo seguido —las espalderas, el pozo,
+  el enrejado de los molinos—; `tablas_lado_0..1`: dos largueros con los cantos matados y la clavija; el 1, combado) y la
+  cancela (`cancela`, `_abierta`, `_muro`, `_muro_abierta`: la de finca, montantes, tres largueros, la tornapunta, pernios y el
+  pasador; abierta hacia el sur como la del juego). `bloques.py` los pone en modelos del cargador `darkcraft:poligonos`
+  (`valla_caras`, `media_vuelta`, `modelo_poligonos`, `estado_valla_blender`: el poste y cada lado al azar, el lado escrito al
+  norte y girado como en el juego; **las puntas de los lados sin cara de corte**: con una valla de otra forma al lado quedaria un
+  agujero; el objeto, el poste con dos lados, y como se ve en la mano, como las del juego): `valla_troncos[_muerta]` (la tabla,
+  `madera_gris_poste` / `madera_podrida_poste`) y la valla y la cancela de las 13 maderas (`madera`: `<id>_poste`, la veta a lo
+  largo sin aristas ni marcas de azuela —`madera.viga_lado(aristas=False, azuela=False)`, la podrida con agujeros y la quemada
+  con escamas estiradas—; `madera_tapa`: `<id>_poste_tapa`; los herrajes, `hierro_forjado`). Los estados de la cancela, sin
+  uvlock. `ver_modelo.py` gira los de `poligonos` con el estado y dibuja sus triangulos. **Lo comun** de lo hecho en Blender,
+  en `tools/blender/modelos3d.py` (`BASE`: `Pieza`, `cara_hacia`, `tubo` —con `transporte`, el marco que menos gira, para lo
+  que se dobla de tumbado a vertical: si no, las caras se cruzan—, `caja`, `torno` —lo redondo: un perfil que da la vuelta,
+  entero o con un trozo cortado; la u repartida en las veces de la textura que mas se acercan a lo que mide—, `esfera`,
+  `llama` —el hueco `llama` va sin sombra: `"s": 0` en el JSON, `ModeloPoligonos` lo pinta sin sombra como las llamas de caja—
+  y `prisma`; `_Vector` / `_Matrix`, `caras_de`, `guardar` y `BLENDER` / `codigo_blender`, lo que arma los modelos en el
+  Blender del usuario). **Los objetos redondos de las casas** (`tools/blender/objetos3d.py`, `--guardar` → `objetos/*.json`,
+  `--codigo` para Blender, la escena `DC_objetos`): las velas derretidas (el plato, el charco, tres velas con la boca hundida,
+  chorretones, mecha y llama), el candelabro de mesa (pie abombado, tallo torneado, brazos en curva, platillos y velas), la
+  jarra con dos copas (la jarra de barro con el vino dentro, el pico y el asa; las copas de oro con su nudo y el vino), las
+  vasijas (anfora con asas, tinaja y cantaro con tapon de corcho), el barril tumbado (duelas abombadas, aros, tapas en el
+  jable, tapon y espita, en su burro con la cuna redonda) y la comida (la tabla, la hogaza, el queso con su cuna cortada, el
+  cuchillo y dos manzanas): `rustico.modelos` les pone esas caras (`objetos_blender`) en lugar de las cajas (la forma de
+  chocar es la de siempre). **Pocas caras** (de 150 a 260 cada uno: hay unos 8.000 en las casas de la ciudad). Pruebas: cliente,
+  `cliente_sitio<NN>_blender_*` (`-f plan=sitios:blender`): el muestrario en el aire sobre el mar al sur de Hondaraiz
+  (`ClientCiTest.muestraBlender`, en (-1700, 200, 11950): las vallas de troncos, la de roble con una cancela cerrada y otra
+  abierta, cuatro maderas, tres postes uno encima de otro y una cancela entre dos muros; los objetos en cuatro mesas y en el
+  suelo), de cerca y de noche, las vallas de verdad en la aldea del vado y en un jardin de la ciudad alta y dos cuartos de casas
+  de la ciudad alta.
+  **Parte 12h1, el castillo nuevo por fuera** (respuestas 29 a 51 del formulario de 60 y el plano de `PLAN.md`, "El castillo
+  nuevo: el plano": "gigante, a los dos lados de la garganta, con puentes", "mezcla de Stormveil, Leyndell y Anor Londo",
+  "azoteas con almenas", "muchos estandartes", "dos murallas, foso seco y foso con agua"): `tools/estructuras/castillo.py`
+  (obra `puerto_castillo`, sin tallas: la familia `talla_puerto` no cambia; el terreno, de `castillo_terreno.npz`, recortado de
+  `ProbarTerreno puerto ... 10200 11300 -4700 -3700`; tambien lo lee `flotantes.py`). `Linea` (una muralla a lo largo de una
+  linea quebrada, cerrada o no: s, o —+ fuera, lejos de un punto de dentro— y el adarve fijo o siguiendo el terreno en escalones
+  de 1; la seccion centrada en la linea, asi las torres de las esquinas casan con el adarve). **El cerro**: la muralla de dentro
+  (`DENTRO`, 16 tramos por el borde de lo alto, el adarve a 318; una torre en cada esquina, redondas de 7 y cuadradas de 13 con
+  garitas una si y otra no, con pasos del adarve hacia los dos tramos; la puerta del oeste en un entrante, entre dos torres de 50
+  de alto, y la del sur), el cuerpo principal (`CUERPO`, 61 x 81, nueve pisos de 8 alrededor del claustro, hasta la azotea a 369:
+  contrafuertes cada 8, ventanas de tres luces —dos lancetas de vidrio emplomado con su `_arco` y el parteluz— en cada piso, una
+  imposta en cada suelo, los matacanes y el pretil almenado, estandartes y una torre redonda en cada esquina hasta 397) y la
+  gran torre (`TORRE`, 21 x 21 delante de la fachada del oeste: cuatro cuerpos de 21, 19, 17 y 13 hasta 505, cada uno con su
+  azotea almenada, garitas en las esquinas, gargolas y contrafuertes abajo, la portada grande del oeste con su puerta de madera
+  y el postigo —`puerta_iglesia`—, la linterna y el asta: el gallardete a 517, 220 sobre el cerro). **La muralla de fuera**
+  (`FUERA`, de la torre del nordeste de la de dentro por el norte, el borde de la garganta y el sur hasta la del sureste; el
+  adarve a 13 del terreno; siete torres) con **el foso seco** delante por el norte (`fosos`: 10 de ancho y 8 de hondo, la
+  escarpa y la contraescarpa de piedra; lo que se excava cambia la cima de la columna, `mod`) y sus puertas: la del oeste (la
+  del Puente Mayor) y la del sur (en el puente de la ciudad de murallas.py: su cara del sur a zn - 1 y el suelo al del tablero,
+  `puente_garganta`). **El anejo** (`ANEJO`, en la otra orilla): su muralla con diez torres, la Gran Puerta al oeste (con su
+  puente sobre el foso y el tramo levadizo de madera; el camino sigue a la aldea del molino entre la vina y el arado, en
+  `campos.py`) y la del este, y **el foso con agua** al oeste, al norte y al sur (a 9 de la garganta como poco, cerrado de piedra).
+  **El Puente Mayor** (a 256, tres arcos apuntados con la clave a 251 sobre dos pilas desde el fondo de la garganta con
+  tajamares, otros tres arcos abajo que las atan, la rosca de piedra labrada, el pretil con braseros y estandartes), **la
+  escalinata del oeste** (`escalinata`: tramos de 7 y rellanos de 3, de 15 de ancho, cortada en la ladera con sus muros de
+  contencion; en cada rellano dos estatuas de caballero y braseros) y la del sur (de 11, con el camino desde la puerta de
+  fuera), y **el Puente Cubierto** (de la torre del anejo a la del noroeste de dentro, a 310: la galeria con ventanas altas, la
+  azotea almenada, estandartes, sobre cuatro arcos y tres pilas, la de la garganta atada a sus paredes con otro arco). Lo de
+  dentro va en las partes que vienen (12h2 el cuerpo por dentro, 12h3 el coliseo, el anejo y el patio de armas, 12h4 los
+  sotanos y 12h5 lo de cada sala). Con el castillo nuevo: los molinos de `campos.py` van al sur del anejo (y `campos.py --obras
+  molinos` saca solo esa obra) y la muralla del norte de la ciudad (`murallas.py`, `NORTE`) sale de la torre del nordeste de la
+  de fuera; el camino del puente al castillo ya no esta y el paseo de la garganta empieza en la esquina del sureste. Pruebas:
+  servidor, `Castillo 12h1: ...` (la obra en el mundo, lo que hay en ella, el asta de la gran torre a 517, el tablero del Puente
+  Mayor, el agua del foso, el foso seco y sin bloques de Minecraft en el chunk de la gran torre y en el del Puente Mayor);
+  cliente, `cliente_sitio<NN>_puerto_castillo_*` (`-f plan=sitios:castillo`). Verlo sin el juego: `castillo.py --vistas carpeta
+  [--solo 1,2]` (unos 4 minutos).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

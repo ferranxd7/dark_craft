@@ -504,3 +504,46 @@ ciudad (gris oscuro de tormenta, llovizna fina la mitad del rato, sin niebla), 1
 con Luz Áurea, sin shaders y con los colores del bioma que usan los demas shaders), 12g las vallas y demas cosas hechas en
 Blender y 12h el castillo nuevo (en varias partes). Despues, **los enemigos de la Ciudad Portuaria** (con su formulario) y la
 siguiente region, entera: estructuras, enemigos y ambientacion.
+
+### El castillo nuevo: el plano (3-12-2026 por la noche, para la parte 12h)
+
+Lo que pidio (respuestas 29 a 51): **gigante, a los dos lados de la garganta, con puentes**; la torre mas alta, **220 sobre el
+cerro**; **mezcla de Stormveil, Leyndell y Anor Londo**; **entero pero abandonado**; **38 torres**; **unas 90 salas** (trono,
+banquetes, capilla, biblioteca, dormitorios de nobles, mazmorras y calabozos, criptas y catacumbas, tesoreria, guardia y
+cuarteles, claustro con jardin); **9 pisos** el cuerpo principal y **2 sotanos**; las zonas de los jefes (**cuatro**): el patio de
+armas grande, la sala del trono, la arena o coliseo (y una cuarta); por dentro **todo** (pasillos largos con antorchas,
+caracoles en las torres, puentes cubiertos entre torres, caminos por lo alto de las murallas, pasadizos secretos y atajos que se
+abren desde un lado); la decoracion y la luz segun la sala; **se entra por los puentes de la garganta**; **dos murallas, una
+dentro de otra, foso seco y foso con agua**; los tejados, **azoteas con almenas**; **muchos** estandartes; y el pasadizo de la
+llave (mas adelante).
+
+El sitio (el terreno de `ProbarTerreno puerto`): el cerro del castillo, llano a 297 (radio ~100, en (10800, -4180)); a su
+alrededor lo alto, a 250-258; la garganta del Rio de Hiel (el agua a 178, unos 50 de ancho y 75 de hondo) lo rodea por el
+oeste y el sur; al este, las gradas que bajan al mar; al norte, lo alto. Lo que hay: el castillo de la 10u (se rehace entero),
+la muralla del norte de la ciudad (sale de su torre del noreste), los dos puentes de la garganta al sur (10v: la entrada desde
+la ciudad alta) y, en la orilla del oeste, los cuatro molinos de los campos (se iran algo al sur).
+
+El plano:
+- **El cerro** (el castillo de dentro): **la muralla de dentro** por el borde de lo alto, con unas 14 torres; dentro, **el gran
+  patio de armas** (jefe 1) tras la puerta del oeste; **el cuerpo principal** (al este, unos 80 x 60, nueve pisos de 8: hasta
+  ~370, con contrafuertes, ventanas goticas y azoteas con almenas) alrededor del **claustro con su jardin**; **la gran torre**
+  (21 x 21 que se va estrechando, hasta 517: 220 sobre el cerro) en su esquina; **la capilla** al sur del patio; los dos
+  sotanos, las mazmorras y calabozos, y debajo, en la roca del cerro, las criptas y las catacumbas (y la puerta de la llave).
+- **La muralla de fuera**, al pie del cerro: por el oeste y el sur va por el borde de la garganta (el foso con agua es el
+  rio); por el norte, con **el foso seco** delante; con sus torres y la puerta del sur (la de los puentes de la ciudad).
+- **La otra orilla, el anejo del oeste** (de x 10405 a 10545 y de z -4290 a -4060): su muralla con **la Gran Puerta** al oeste
+  (la de los caminos de fuera), **el foso con agua** alrededor, **el coliseo** (jefe 3) con sus gradas, los cuarteles y la sala
+  de guardia, y unas 8 torres.
+- **Los puentes**: **el Puente Mayor**, de la puerta del este del anejo al pie del cerro (unos 85 de largo, a 256, con arcos de
+  pilas desde el fondo de la garganta; jefe 4), y una **escalinata** a lo Leyndell que sube del pie del cerro a la puerta de la
+  muralla de dentro; y **el Puente Cubierto**, arriba, de una torre del anejo a una de la muralla de dentro (a ~300, una galeria
+  con su tejado y ventanas).
+- Las 38 torres: unas 14 en la muralla de dentro, 6 en la de fuera, 8 en el anejo, 4 en las esquinas del cuerpo principal, la
+  gran torre, 3 de las puertas y 2 de los puentes.
+
+Por partes (cada una publicada): **12h1** el terreno (los fosos), las dos murallas con sus torres y puertas, los puentes, el
+anejo por fuera y el cuerpo principal y la gran torre por fuera (con sus pisos: nada flotando); **12h2** el cuerpo principal por
+dentro (las salas, los pasillos con antorchas, los caracoles, los puentes cubiertos entre torres); **12h3** el coliseo, el anejo
+por dentro y el patio de armas; **12h4** los sotanos, las mazmorras, las criptas y catacumbas, los pasadizos secretos y los
+atajos; **12h5** lo de cada sala (decoracion, luz, abandonado: polvo, telaranas y lo roto) y los muebles nuevos hechos en
+Blender (tronos, aranas, candelabros...).

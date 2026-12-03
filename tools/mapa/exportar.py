@@ -40,8 +40,9 @@ ALTO_MIN, ALTO = -64, 2096      # el mundo: de -64 a 2.031
 # PLAN.md, "Los cielos de cada region"): cielo, niebla, niebla bajo el agua, temperatura (por debajo de 0,15 nieva),
 # cuanto llueve y si llueve (o nieva) alguna vez.
 CLIMA = {
-    # (30-11-2026: el cielo de los Prados "bastante mas oscuro"; el de la cienaga, "bastante mas claro")
-    "prados":    dict(cielo=0x6a86a8, niebla=0xb4aa94, agua_niebla=0x0e1a22, temp=0.7, lluvia=0.5),
+    # (30-11-2026: el cielo de la cienaga, "bastante mas claro"; parte 12f, 3-12-2026: los Prados, "tarde dorada": el cielo
+    # azul calido y la niebla dorada de la tarde —el 30-11 se oscurecio: "bastante mas oscuro"—)
+    "prados":    dict(cielo=0x7898c8, niebla=0xe6c48e, agua_niebla=0x0e1a22, temp=0.7, lluvia=0.5),
     "hondaraiz": dict(cielo=0x7fa0b4, niebla=0x9cb496, agua_niebla=0x0b1612, temp=0.6, lluvia=0.9),
     "ecos":      dict(cielo=0xa6b0b8, niebla=0xc8c8c0, agua_niebla=0x10161c, temp=0.6, lluvia=0.4),
     "aurelia":   dict(cielo=0x7fb0e8, niebla=0xb8d0e8, agua_niebla=0x0c1c2a, temp=0.7, lluvia=0.6),
@@ -58,8 +59,10 @@ CLIMA = {
     "escarcha":  dict(cielo=0x90b8e8, niebla=0xc8dcf0, agua_niebla=0x162230, temp=-0.5, lluvia=0.5),
     # (parte 10m, 1-12-2026: "la luz roja mucho menos intensa", el cielo "rojo mas suave" y "que no llueva")
     "paramo":    dict(cielo=0xa87870, niebla=0xc29884, agua_niebla=0x1c0c0a, temp=0.9, lluvia=0.0, llueve=False),
-    # (parte 10o) la Ciudad Portuaria: el cielo azul despejado, la niebla clara del mar, nunca llueve
-    "puerto":    dict(cielo=0x6ea6ec, niebla=0xc4dcf2, agua_niebla=0x0c3040, temp=1.0, lluvia=0.0, llueve=False),
+    # (parte 10o) la Ciudad Portuaria (desde la parte 12e, 3-12-2026: "nubes gris oscuro de tormenta", "sin niebla"): el cielo
+    # gris oscuro y la niebla gris; el juego no llueve alli nunca: la llovizna, la mitad del rato, la pinta Dark Craft con su hora
+    # propia (Tormentas.llovizna)
+    "puerto":    dict(cielo=0x5a616a, niebla=0x878e96, agua_niebla=0x0c3040, temp=1.0, lluvia=0.0, llueve=False),
     "vael":      dict(cielo=0x5a4a8a, niebla=0x6a5a90, agua_niebla=0x0c0c1c, temp=0.5, lluvia=0.4),
     "cienaga":   dict(cielo=0x9eac8e, niebla=0xb2ba9a, agua_niebla=0x101808, temp=0.9, lluvia=0.95),
     "brezales":  dict(cielo=0x9a90a8, niebla=0xb8a8b8, agua_niebla=0x12121a, temp=0.5, lluvia=0.7),
@@ -80,15 +83,15 @@ CASCADA_B = dict(id="cascada", nombre="Cascada", en="Waterfall", agua=0xdcebf0,
                  cielo=0x9eac8e, niebla=0xb2ba9a, agua_niebla=0x101808, temp=0.9, lluvia=0.95)
 # (parte 10o) el mar de delante de la Ciudad Portuaria (respuestas 39 y 40: "turquesa en la orilla, azul intenso lejos",
 # "limpio hasta el horizonte, sin niebla"): la bahia (hasta 230 de la costa) y, mas afuera, su mar; para el cielo y el tiempo
-# son de la ciudad (sin la bruma del Mar de la Bruma) y nunca llueve
+# son de la ciudad (sin la bruma del Mar de la Bruma; desde la parte 12e, su cielo gris de tormenta) y el juego no llueve
 BAHIA_B = dict(id="bahia", nombre="Bahía del Puerto", en="Harbour Bay", agua=0x2fc4c8,
-               cielo=0x6ea6ec, niebla=0xc4dcf2, agua_niebla=0x0e5560, temp=1.0, lluvia=0.0, llueve=False)
+               cielo=0x5a616a, niebla=0x878e96, agua_niebla=0x0e5560, temp=1.0, lluvia=0.0, llueve=False)
 ALTAMAR_B = dict(id="altamar", nombre="Mar del Puerto", en="Port Sea", agua=0x1f6fd0,
-                 cielo=0x6ea6ec, niebla=0xc4dcf2, agua_niebla=0x0a3060, temp=1.0, lluvia=0.0, llueve=False)
+                 cielo=0x5a616a, niebla=0x878e96, agua_niebla=0x0a3060, temp=1.0, lluvia=0.0, llueve=False)
 # (parte 10o) el aire de alrededor de las cascadas de la Ciudad Portuaria (en 3D, como las de la cienaga): el agua que cae,
 # blanca (como en la imagen), con el cielo de la ciudad
 CASCADA_PUERTO_B = dict(id="cascada_puerto", nombre="Cascada", en="Waterfall", agua=0xe4f2f4,
-                        cielo=0x6ea6ec, niebla=0xc4dcf2, agua_niebla=0x0e5560, temp=1.0, lluvia=0.0, llueve=False)
+                        cielo=0x5a616a, niebla=0x878e96, agua_niebla=0x0e5560, temp=1.0, lluvia=0.0, llueve=False)
 # las cuevas de las Simas de Umbria (bioma en 3D: solo dentro de las cuevas): niebla oscura azulada
 SIMAS_B = dict(id="simas", nombre="Simas de Umbría", en="Umbria Chasms", agua=0x1a2a3a,
                cielo=0x101828, niebla=0x141a2c, agua_niebla=0x060a12, temp=0.5, lluvia=0.0, llueve=False)

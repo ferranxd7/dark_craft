@@ -44,6 +44,18 @@ public final class CiTest {
                 log.println("Simas 9f: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] simas 9f", t);
             }
+            try {
+                tiempo12e(lvl, log);
+            } catch (Throwable t) {
+                log.println("Tiempo 12e: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] tiempo 12e", t);
+            }
+            try {
+                cielos12f(lvl, log);
+            } catch (Throwable t) {
+                log.println("Cielos 12f: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] cielos 12f", t);
+            }
             soltar(lvl, "simas 9f");
             try {
                 cienaga9k(lvl, log);
@@ -104,7 +116,7 @@ public final class CiTest {
             try {
                 puerto10u(lvl, log);
             } catch (Throwable t) {
-                log.println("Puerto 10u: ERROR " + t);
+                log.println("Castillo 12h1: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] puerto 10u", t);
             }
             soltar(lvl, "puerto 10u");
@@ -1096,6 +1108,102 @@ public final class CiTest {
      * bioma sale de su linea de las nieves) y los rayos de las tormentas secas (en el Yermo si; en los Prados y en la Ciudad
      * Portuaria no).
      */
+    /**
+     * (parte 12e) La llovizna de la Ciudad Portuaria: con su hora propia (Tormentas.llovizna), en 400 ratos de 8 minutos, lo que
+     * llovizna (tiene que ser cerca de la mitad), la fuerza media, los tramos seguidos mas largos con y sin llovizna y que cambia
+     * despacio (lo mas que cambia de un tick al siguiente); y el bioma del puerto, sin la lluvia del juego.
+     */
+    private static void tiempo12e(ServerLevel lvl, PrintWriter log) {
+        StringBuilder sb = new StringBuilder("Tiempo 12e:");
+        long total = 0, con = 0, tramo = 0, maxCon = 0, maxSin = 0;
+        double suma = 0, salto = 0, antes = com.darkcraft.mapa.Tormentas.llovizna(0);
+        boolean llovia = antes > 0;
+        for (long t = 0; t < 400L * com.darkcraft.mapa.Tormentas.RATO; t += 20) {
+            float f = com.darkcraft.mapa.Tormentas.llovizna(t);
+            total++;
+            boolean llueve = f > 0;
+            if (llueve) {
+                con++;
+                suma += f;
+            }
+            if (llueve == llovia) tramo += 20;
+            else {
+                if (llovia) maxCon = Math.max(maxCon, tramo);
+                else maxSin = Math.max(maxSin, tramo);
+                tramo = 20;
+                llovia = llueve;
+            }
+            salto = Math.max(salto, Math.abs(f - antes) / 20.0);
+            antes = f;
+        }
+        sb.append(String.format(java.util.Locale.ROOT, " llovizna el %.0f %% del rato (fuerza media %.2f), lo mas largo seguido: con %.0f "
+                + "min y sin %.0f min, lo mas que cambia en un tick %.4f;", 100.0 * con / total, con > 0 ? suma / con : 0, maxCon / 1200.0,
+                maxSin / 1200.0, salto));
+        net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(11150, 70, -3700);
+        lvl.getChunk(p);
+        net.minecraft.world.level.biome.Biome b = lvl.getBiome(p).value();
+        sb.append(" el bioma del puerto: ").append(lvl.getBiome(p).unwrapKey().map(k -> k.location().toString()).orElse("?"))
+                .append(", lluvia del juego ").append(b.hasPrecipitation()).append(String.format(java.util.Locale.ROOT, ", cielo %06x, niebla %06x",
+                        b.getSkyColor(), b.getFogColor()));
+        log.println(sb);
+    }
+
+    /**
+     * Los cielos de cada region (parte 12f): que cada region tenga el suyo, que las mezclas no den nada roto (ni NaN ni un cielo
+     * a 0; sin nada alrededor, la tormenta), la hora de la mezcla de dos (por el camino corto) y, en el mundo, el bioma y su
+     * cielo en unos sitios (la region que sale y su hora).
+     */
+    private static void cielos12f(ServerLevel lvl, PrintWriter log) {
+        StringBuilder sb = new StringBuilder("Cielos 12f:");
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        for (com.darkcraft.mapa.DatosContinente.Region r : com.darkcraft.mapa.DatosContinente.REGIONES) ids.add(r.id());
+        ids.add("mar");
+        ids.add("dientes");
+        int conocidas = 0, rotas = 0;
+        StringBuilder sin = new StringBuilder();
+        float[] o = new float[48], h = new float[2];
+        for (String id : ids) {
+            if (com.darkcraft.client.mapa.CielosRegion.conocida(id)) conocidas++;
+            else sin.append(' ').append(id);
+            com.darkcraft.client.mapa.CielosRegion.mezclar(java.util.Map.of(id, 1F), o);
+            boolean mal = o[47] != 1 || !(o[3] > 0.2F) || !(o[23] > 0.5F);
+            for (float v : o) if (Float.isNaN(v) || Float.isInfinite(v)) mal = true;
+            if (mal) rotas++;
+        }
+        sb.append(String.format(java.util.Locale.ROOT, " %d de %d regiones con su cielo%s, rotas %d;", conocidas, ids.size(),
+                sin.length() > 0 ? " (sin el suyo:" + sin + ")" : "", rotas));
+        com.darkcraft.client.mapa.CielosRegion.mezclar(java.util.Map.of(), o);
+        sb.append(String.format(java.util.Locale.ROOT, " sin nada alrededor: sol %.2f, cubierto %.2f;", o[3], o[38]));
+        java.util.Map<String, Float> dos = java.util.Map.of("prados", 0.5F, "hondaraiz", 0.5F);
+        com.darkcraft.client.mapa.CielosRegion.hora(dos, h);
+        sb.append(String.format(java.util.Locale.ROOT, " la hora de los Prados (%.3f) y Hondaraiz (%.3f) a medias: %.3f (peso %.2f);",
+                com.darkcraft.client.mapa.CielosRegion.horaDe("prados"), com.darkcraft.client.mapa.CielosRegion.horaDe("hondaraiz"), h[0], h[1]));
+        com.darkcraft.client.mapa.CielosRegion.hora(java.util.Map.of("corazon", 1F), h);
+        sb.append(String.format(java.util.Locale.ROOT, " la del Corazon: %s (peso %.2f);", Float.isNaN(h[0]) ? "la del reloj" : String.format(
+                java.util.Locale.ROOT, "%.3f", h[0]), h[1]));
+        int[][] sitios = {{-6500, 6300}, {300, 9500}, {-4700, 2300}, {-7200, 60}, {-8610, -4300}, {-9400, 3000}, {-1800, -2000},
+                {-3500, -4000}, {-1200, -5600}, {1500, 5000}, {6600, 1800}, {3800, -1400}, {7700, -8120}, {-1500, 11800}};
+        sb.append(" en el mundo:");
+        for (int[] q : sitios) {
+            int y = Math.max(64, com.darkcraft.mapa.Terreno.cima(com.darkcraft.mapa.Terreno.get().columna(q[0], q[1])) + 2);
+            net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(q[0], y, q[1]);
+            String b = lvl.getBiome(p).unwrapKey().map(k -> k.location().getPath()).orElse("?");
+            // (lo de AireRegiones.deRegion, que es del cliente)
+            String reg = switch (b) {
+                case "pantano_sangre" -> "paramo";
+                case "cascada" -> "cienaga";
+                case "bahia", "altamar", "cascada_puerto" -> "puerto";
+                default -> b;
+            };
+            float hr = com.darkcraft.client.mapa.CielosRegion.horaDe(reg);
+            sb.append(' ').append(reg).append(com.darkcraft.client.mapa.CielosRegion.conocida(reg) ? "" : "(?)")
+                    .append(Float.isNaN(hr) ? "/reloj" : String.format(java.util.Locale.ROOT, "/%.3f", hr));
+        }
+        net.minecraft.world.level.biome.Biome pr = lvl.getBiome(new net.minecraft.core.BlockPos(-6500, 90, 6300)).value();
+        sb.append(String.format(java.util.Locale.ROOT, "; el bioma de los Prados: cielo %06x, niebla %06x", pr.getSkyColor(), pr.getFogColor()));
+        log.println(sb);
+    }
+
     private static void tiempo9g(ServerLevel lvl, PrintWriter log) {
         Object[][] sitios = {
                 {"prados", -4200, 5000, 120, "RAIN"}, {"altiplano", -1400, -2600, 450, "RAIN"},
@@ -1776,7 +1884,7 @@ public final class CiTest {
                 || cuenta.getOrDefault("ventana_puerto", 0) < 1000 || cuenta.getOrDefault("remate_chimenea", 0) < 50
                 || cuenta.getOrDefault("lapida", 0) < 10 || cuenta.getOrDefault("farola", 0) < 12) mal++;
         // la piedra de un molino, la campana del campanario del arrabal y el puente de la garganta, en el mundo
-        String[][] sitios = {{"10513", "257", "-4094", "darkcraft:rueda_molino"}, {"10481", "269", "-3510", "darkcraft:campana"},
+        String[][] sitios = {{"10531", "254", "-4030", "darkcraft:rueda_molino"}, {"10481", "269", "-3510", "darkcraft:campana"},
                 {"10150", "250", "-4868", "darkcraft:grava"}, {"10150", "240", "-4868", "minecraft:air"}};
         for (String[] e : sitios) {
             net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(Integer.parseInt(e[0]), Integer.parseInt(e[1]),
@@ -1788,7 +1896,7 @@ public final class CiTest {
         }
         int mc = 0;
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
-        for (int[] ch : new int[][]{{10510 >> 4, -3500 >> 4}, {10513 >> 4, -4094 >> 4}}) {
+        for (int[] ch : new int[][]{{10510 >> 4, -3500 >> 4}, {10531 >> 4, -4030 >> 4}}) {
             net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
             for (int lx = 0; lx < 16; lx++)
                 for (int lz = 0; lz < 16; lz++)
@@ -1866,25 +1974,27 @@ public final class CiTest {
     }
 
     /**
-     * El castillo (parte 10u): la obra en el mundo igual que en su fichero (en 6 chunks), lo que hay en ella (las torres —un
-     * gallardete o un remate cada una—, las ventanas, las camas, los tronos, las puertas, la capilla con sus tallas) y que no
-     * haya bloques de Minecraft (salvo el agua del abrevadero) en el chunk del gran salon y en el de la torre del homenaje.
+     * El castillo nuevo (parte 12h1; la funcion se sigue llamando como la del de la 10u): la obra en el mundo igual que en su
+     * fichero (en 6 chunks), lo que hay en ella (un gallardete en cada torre, estandartes, vidrieras, ventanas, el rastrillo,
+     * las estatuas de las escalinatas, braseros y el agua del foso del anejo), en el mundo el asta de lo alto de la gran torre
+     * (a 517), el tablero del Puente Mayor, el agua del foso, el fondo del foso seco y que no haya bloques de Minecraft (salvo el
+     * agua) en el chunk de la gran torre y en el del Puente Mayor.
      */
     private static void puerto10u(ServerLevel lvl, PrintWriter log) {
         com.darkcraft.mapa.ObrasDatos.Obra o = null;
         for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
             if (ob.nombre.equals("puerto_castillo")) o = ob;
         if (o == null) {
-            log.println("Puerto 10u: no esta la obra puerto_castillo; mal 1");
+            log.println("Castillo 12h1: no esta la obra puerto_castillo; mal 1");
             return;
         }
-        StringBuilder sb = new StringBuilder("Puerto 10u:");
+        StringBuilder sb = new StringBuilder("Castillo 12h1:");
         int mal = 0;
         int[] cmp = obraEnMundo(lvl, o, 6, 15, sb);
         if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
-        String[] claves = {"gallardete", "ventana_puerto", "cama_", "trono_", "madera_negra_puerta", "puerta_iglesia", "talla_puerto",
-                "arana_oro", "estandarte_puerto", "armadura", "remate_chimenea", "tronco_roble"};
+        String[] claves = {"gallardete", "estandarte_puerto", "vidrio_emplomado_panel", "ventana_alta_abajo", "reja_forjada",
+                "estatua_caballero", "brasero", "escudo_pared", "gargola_piedra", "puerta_iglesia", "minecraft:water"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
@@ -1893,22 +2003,32 @@ public final class CiTest {
                     String e = o.paleta[t[2 * k + 1]];
                     String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
                     for (String c : claves) {
-                        boolean es = c.endsWith("_") ? id.startsWith("darkcraft:" + c) : id.equals("darkcraft:" + c);
-                        if (es) cuenta.merge(c, t[2 * k], Integer::sum);
+                        if (id.equals(c.contains(":") ? c : "darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
                     }
                 }
             }
-        if (cuenta.getOrDefault("gallardete", 0) < 20 || cuenta.getOrDefault("ventana_puerto", 0) < 300
-                || cuenta.getOrDefault("cama_", 0) < 20 || cuenta.getOrDefault("trono_", 0) < 2
-                || cuenta.getOrDefault("puerta_iglesia", 0) < 4) mal++;
+        if (cuenta.getOrDefault("gallardete", 0) < 30 || cuenta.getOrDefault("estandarte_puerto", 0) < 120
+                || cuenta.getOrDefault("vidrio_emplomado_panel", 0) < 1000 || cuenta.getOrDefault("estatua_caballero", 0) < 8
+                || cuenta.getOrDefault("reja_forjada", 0) < 10 || cuenta.getOrDefault("minecraft:water", 0) < 2000) mal++;
         sb.append(" en la obra ").append(cuenta).append(";");
-        int mc = 0;
+        // en el mundo: el asta de la gran torre, el tablero del Puente Mayor, el agua del foso del anejo y el fondo del foso seco
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
-        for (int[] ch : new int[][]{{10841 >> 4, -4176 >> 4}, {10844 >> 4, -4240 >> 4}}) {
+        java.util.function.Function<int[], String> que = p -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
+                lvl.getBlockState(q.set(p[0], p[1], p[2])).getBlock()).getPath();
+        String asta = que.apply(new int[]{10776, 517, -4228});
+        String tablero = que.apply(new int[]{10621, 255, -4185}), encima = que.apply(new int[]{10621, 256, -4185});
+        String foso = que.apply(new int[]{10500, 248, -4353}), seco = que.apply(new int[]{10760, 245, -4350});
+        if (!asta.equals("gallardete") || !tablero.equals("losas_puerto") || !encima.equals("air") || !foso.equals("water")
+                || !seco.equals("air")) mal++;
+        sb.append(" el asta de la gran torre (517): ").append(asta).append(", el tablero del Puente Mayor: ").append(tablero)
+                .append(" (encima ").append(encima).append("), el foso del anejo: ").append(foso).append(", el foso seco: ")
+                .append(seco).append(";");
+        int mc = 0;
+        for (int[] ch : new int[][]{{10776 >> 4, -4228 >> 4, 280, 520}, {10621 >> 4, -4185 >> 4, 170, 300}}) {
             net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
             for (int lx = 0; lx < 16; lx++)
                 for (int lz = 0; lz < 16; lz++)
-                    for (int yy = 280; yy < 420; yy++) {
+                    for (int yy = ch[2]; yy < ch[3]; yy++) {
                         net.minecraft.world.level.block.state.BlockState st = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
                         String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getNamespace();
                         if (ns.equals("minecraft") && !st.isAir() && !st.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;

@@ -97,6 +97,9 @@ public final class ParticulasAire {
                 remove();
                 return;
             }
+            // (parte 12g: de noche se van —en tres segundos se apagan—; las puestas de dia seguian volando de noche y con Luz
+            // Áurea se veian como siluetas negras contra el cielo: build 136)
+            if (lifetime - age > 60 && level.getStarBrightness(1.0F) > 0.12F) lifetime = age + 60;
             ang += vel;
             cx += AireRegiones.vientoX() * 0.006;
             cz += AireRegiones.vientoZ() * 0.006;

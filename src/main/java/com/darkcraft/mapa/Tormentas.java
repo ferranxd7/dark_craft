@@ -52,6 +52,50 @@ public final class Tormentas {
         } else if (nivel.getGameTime() % 3 == 0) d.setRainTime(d.getRainTime() + 1);
     }
 
+    // ------------------------------------------------------------------ la llovizna de la Ciudad Portuaria (parte 12e)
+
+    /** Lo largo de cada rato de la llovizna de la Ciudad Portuaria (ticks: 8 minutos) y lo que tarda en entrar o irse (1). */
+    public static final int RATO = 9600, ENTRA = 1200;
+    /** Para las pruebas: la llovizna fija (de 0 a 1; negativo: la de la hora). */
+    public static float pruebaLlovizna = -1;
+
+    /**
+     * (parte 12e, 3-12-2026, el formulario de 60: "llueve el 50 % del rato", "llovizna fina") La llovizna de la Ciudad Portuaria,
+     * de 0 a 1, a la hora {@code t} del mundo (ticks; sale de la hora, asi es la misma en el servidor y en todos los clientes y no
+     * depende del tiempo del juego, que es de todo el mapa): ratos de 8 minutos; en la mitad, al azar, llovizna, cada rato con su
+     * fuerza (de 0,65 a 1); entra y se va en un minuto (si el rato de al lado tambien llovizna, sigue sin parar).
+     */
+    public static float llovizna(double t) {
+        if (pruebaLlovizna >= 0) return Math.min(1F, pruebaLlovizna);
+        long k = (long) Math.floor(t / RATO);
+        if (!llueve(k)) return 0F;
+        double dentro = t - (double) k * RATO;
+        double f = 1;
+        if (!llueve(k - 1)) f = Math.min(f, suave(dentro / ENTRA));
+        if (!llueve(k + 1)) f = Math.min(f, suave((RATO - dentro) / ENTRA));
+        return (float) (f * (0.65 + 0.35 * azar(k, 2)));
+    }
+
+    /** Si en el rato k llovizna (la mitad, al azar). */
+    public static boolean llueve(long k) {
+        return azar(k, 1) < 0.5;
+    }
+
+    private static double suave(double x) {
+        x = Math.max(0, Math.min(1, x));
+        return x * x * (3 - 2 * x);
+    }
+
+    private static double azar(long k, int sal) {
+        long h = k * 0x9E3779B97F4A7C15L + sal * 0xC2B2AE3D27D4EB4FL + 0x165667B19E3779F9L;
+        h ^= h >>> 33;
+        h *= 0xFF51AFD7ED558CCDL;
+        h ^= h >>> 33;
+        h *= 0xC4CEB9FE1A85EC53L;
+        h ^= h >>> 33;
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
     /** Un rayo seco en (x, z), si alli hay tormentas secas y el chunk esta cargado; true si cae. */
     public static boolean rayo(ServerLevel nivel, int x, int z) {
         if (!nivel.hasChunk(x >> 4, z >> 4)) return false;
