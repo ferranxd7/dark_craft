@@ -68,7 +68,7 @@ class Hueso:
 
 class Anim:
     """Una animacion: largo (s), si se repite, y por hueso sus claves: {"rot": [(fotograma, (ex, ey, ez))],
-    "pos": [(fotograma, (x, y, z))]} (grados XZY y pixeles, ejes de Blender)."""
+    "pos": [(fotograma, (x, y, z))], "esc": [(fotograma, (sx, sy, sz))]} (grados XZY, pixeles y escalas, ejes de Blender)."""
 
     def __init__(self, largo, bucle=True):
         self.largo = largo
@@ -81,6 +81,11 @@ class Anim:
 
     def pos(self, hueso, *claves):
         self.canales.setdefault(hueso, {})["pos"] = [(int(f), tuple(float(v) for v in e)) for f, e in claves]
+        return self
+
+    def esc(self, hueso, *claves):
+        """La escala de la pieza (sus ejes, ejes de Blender; 1 = como es)."""
+        self.canales.setdefault(hueso, {})["esc"] = [(int(f), tuple(float(v) for v in e)) for f, e in claves]
         return self
 
 
@@ -261,6 +266,9 @@ def aguila():
     # posada: las alas recogidas, mira alrededor y a veces se sacude
     a = Anim(5.0)
     lados(a, "ala_izq", "ala_der", [(0, PLEGADA), (60, PLEGADA), (66, (-80, -6, 80)), (72, PLEGADA), (100, PLEGADA)])
+    # la mano recogida bajo el brazo: mas corta a lo largo (asi las primarias llegan a la punta de la cola y no la pasan)
+    for p in ("punta_izq", "punta_der"):
+        a.esc(p, (0, (0.5, 1, 1)), (100, (0.5, 1, 1)))
     a.rot("cabeza", (0, (0, 0, 0)), (16, (0, 0, 34)), (36, (0, 0, 34)), (52, (-4, 0, -30)), (78, (-4, 0, -30)), (100, (0, 0, 0)))
     a.rot("cuerpo", (0, (-4, 0, 0)), (60, (-4, 0, 0)), (64, (-4, 6, 0)), (68, (-4, -6, 0)), (72, (-4, 0, 0)), (100, (-4, 0, 0)))
     a.rot("cola", (0, (-6, 0, 0)), (50, (-2, 0, 0)), (100, (-6, 0, 0)))
@@ -879,6 +887,7 @@ for an, A in D["anims"].items():
     for pb in rig.pose.bones:
         pb.rotation_euler = (0, 0, 0)
         pb.location = (0, 0, 0)
+        pb.scale = (1, 1, 1)
     for hb, ch in A["canales"].items():
         pb = rig.pose.bones[hb]
         for f, v in ch.get("rot", []):
@@ -887,6 +896,9 @@ for an, A in D["anims"].items():
         for f, v in ch.get("pos", []):
             pb.location = [x / 16 for x in v]
             pb.keyframe_insert("location", frame=f)
+        for f, v in ch.get("esc", []):
+            pb.scale = list(v)
+            pb.keyframe_insert("scale", frame=f)
     for fc in getattr(act, "fcurves", []):
         for k in fc.keyframe_points:
             k.interpolation = "BEZIER"
@@ -934,7 +946,7 @@ for act in bpy.data.actions:
         if not p.startswith('pose.bones["'):
             continue
         hb = p.split('"')[1]
-        k = "rot" if p.endswith("rotation_euler") else ("pos" if p.endswith("location") else None)
+        k = "rot" if p.endswith("rotation_euler") else ("pos" if p.endswith("location") else ("esc" if p.endswith("scale") else None))
         if k is None:
             continue
         vals = [fc.evaluate(f) for f in range(nf + 1)]
@@ -945,9 +957,11 @@ for act in bpy.data.actions:
         for k, comps in ch.items():
             filas = []
             for f in range(nf + 1):
-                v = [comps[i][f] if comps[i] is not None else 0.0 for i in range(3)]
+                v = [comps[i][f] if comps[i] is not None else (1.0 if k == "esc" else 0.0) for i in range(3)]
                 if k == "rot":
                     v = [round(math.degrees(x), 3) for x in v]
+                elif k == "esc":
+                    v = [round(x, 4) for x in v]
                 else:
                     v = [round(x * 16, 4) for x in v]
                 filas.append(v)
@@ -966,8 +980,8 @@ def codigo_exportar(nombre):
 
 def importar(nombre, ruta_json, salida=None):
     """Lo que ha salido de Blender, en los ejes del juego: los huesos (su pivote relativo al padre y sus cubos, con la uv de
-    la caja), y las animaciones (por hueso: los giros (xRot, yRot, zRot) en grados y las posiciones en pixeles, un valor por
-    tick). Las piezas de este modelo no tienen giro de reposo: el giro de cada fotograma es el de la pieza."""
+    la caja), y las animaciones (por hueso: los giros (xRot, yRot, zRot) en grados, las posiciones en pixeles y las escalas, un
+    valor por tick). Las piezas de este modelo no tienen giro de reposo: el giro de cada fotograma es el de la pieza."""
     M = MODELOS[nombre]()
     B = json.load(open(ruta_json))
     piv = {n: v["pivote"] for n, v in B["huesos"].items()}
@@ -1003,8 +1017,13 @@ def importar(nombre, ruta_json, salida=None):
                 r["rot"] = [[round(ex, 3), round(-ez, 3), round(ey, 3)] for ex, ey, ez in ch["rot"]]
             if "pos" in ch:
                 r["pos"] = [[round(x, 4), round(-z, 4), round(y, 4)] for x, y, z in ch["pos"]]
-            # lo que no cambia y vale 0, fuera
+            esc = None
+            if "esc" in ch:
+                esc = [[round(x, 4), round(z, 4), round(y, 4)] for x, y, z in ch["esc"]]
+            # lo que no cambia y vale 0 (la escala, 1), fuera
             r = {k: v for k, v in r.items() if any(abs(c) > 1e-4 for fila in v for c in fila)}
+            if esc and any(abs(c - 1) > 1e-4 for fila in esc for c in fila):
+                r["esc"] = esc
             if r:
                 canales[hb] = r
         anims[an] = dict(largo=A["largo"], bucle=A["bucle"], canales=canales)
