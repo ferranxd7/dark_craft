@@ -26,7 +26,7 @@ Los modelos:
 Los objetos (el inventario) los arma `bloques.py` con estas piezas.
 
 La geometria es pura (`CODIGO_GEOMETRIA`: solo math, random y Vector / Matrix): en Blender va con los de `mathutils` y
-fuera con `_Vector` / `_Matrix` de aqui, asi las caras que se guardan son las mismas que se ven en Blender (se comprobo:
+fuera con `_Vector` / `_Matrix` de `modelos3d`, asi las caras que se guardan son las mismas que se ven en Blender (se comprobo:
 mismas caras que lo exportado de Blender).
 
 Uso: `python3 tools/blender/vallas3d.py --codigo <url_base> > /tmp/x.py` (el codigo para Blender: se ejecuta alli y se
@@ -39,6 +39,9 @@ import os
 import sys
 import zlib
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import modelos3d as M3  # noqa: E402
+
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(AQUI, "vallas")
 
@@ -48,132 +51,8 @@ TEXTURAS_VER = {
     "clavo": "hierro_forjado", "madera": "viga_roble_lado", "madera_tapa": "viga_roble_tapa",
 }
 
-# La geometria (pura: solo math, random y Vector / Matrix de mathutils; fuera de Blender, con `_Vector` / `_Matrix`)
+# La geometria de las vallas (pura: solo math, random y Vector / Matrix; con las ayudas de `modelos3d.BASE` delante)
 CODIGO_GEOMETRIA = r'''
-# ---------------------------------------------------------------- lo que se arma: caras con su hueco y sus uv
-class Pieza:
-    """Las caras de un modelo, en pixeles del juego (x este, y arriba, z sur): cada una con sus puntos (en el orden que da la
-    normal hacia fuera), sus uv (en pixeles de la textura, v hacia abajo, como en el juego) y su hueco."""
-    def __init__(self):
-        self.caras = []
-
-    def cara(self, pts, uvs, hueco):
-        self.caras.append(([Vector(p) for p in pts], [tuple(u) for u in uvs], hueco))
-
-    def extender(self, otra, m=None):
-        for pts, uvs, h in otra.caras:
-            self.caras.append(([m @ p if m is not None else p.copy() for p in pts], list(uvs), h))
-
-def _normal(pts):
-    n = Vector((0, 0, 0))
-    for i in range(len(pts)):
-        a, b = pts[i], pts[(i + 1) % len(pts)]
-        n.x += (a.y - b.y) * (a.z + b.z)
-        n.y += (a.z - b.z) * (a.x + b.x)
-        n.z += (a.x - b.x) * (a.y + b.y)
-    return n.normalized() if n.length > 1e-9 else n
-
-def cara_hacia(P, pts, uvs, hueco, fuera):
-    """Una cara con su normal hacia `fuera` (si no, al reves)."""
-    if _normal([Vector(p) for p in pts]).dot(Vector(fuera)) < 0:
-        pts = list(reversed(pts))
-        uvs = list(reversed(uvs))
-    P.cara(pts, uvs, hueco)
-
-def ruido1(sem, t):
-    """Un ruido suave de una variable (suma de senos con fases de la semilla), de -1 a 1."""
-    r = random.Random(sem)
-    s = 0.0
-    for k in (1.0, 2.3, 4.1):
-        s += math.sin(t * k * 0.55 + r.uniform(0, 6.283)) / k
-    return s / 1.6
-
-# ---------------------------------------------------------------- un tubo (troncos, varas)
-def tubo(P, eje, radios, lados, giro0, giros, hueco, u0=0.0, v_de=None, tapa_ini=None, tapa_fin=None, dir_eje=None,
-         uv_tapa=None, mover=None):
-    """Un tubo de `lados` caras a lo largo de `eje` (puntos), con `radios[i]` y el giro `giros[i]` (radianes) en cada uno;
-    las caras van dando la vuelta con el giro (la corteza se tuerce). `v_de(i)`: la v de cada anillo (en pixeles); la u, la
-    vuelta (de u0 en adelante, el ancho de cada cara el de su lado). `tapa_ini` / `tapa_fin`: el hueco de las tapas (o None:
-    abierto). Los anillos van en el plano perpendicular a `dir_eje` (si no, al tramo). `mover(i, j, p)`: el punto j del anillo
-    i, cambiado (la testa en bisel). La u de la vuelta entera, como mucho de u0 a 16 (el juego no deja salir de la textura).
-    Devuelve los anillos."""
-    anillos = []
-    n = len(eje)
-    for i in range(n):
-        if dir_eje is not None:
-            d = Vector(dir_eje).normalized()
-        else:
-            a = eje[max(0, i - 1)]
-            b = eje[min(n - 1, i + 1)]
-            d = (Vector(b) - Vector(a)).normalized()
-        ref = Vector((0, 1, 0)) if abs(d.y) < 0.9 else Vector((1, 0, 0))
-        e1 = ref.cross(d).normalized()
-        e2 = d.cross(e1).normalized()
-        c = Vector(eje[i])
-        an = []
-        for j in range(lados):
-            ang = giro0 + giros[i] + 2 * math.pi * j / lados
-            q = c + (e1 * math.cos(ang) + e2 * math.sin(ang)) * radios[i]
-            an.append(mover(i, j, q) if mover else q)
-        anillos.append(an)
-    # las caras de los lados: la u de cada lado (el ancho del lado, en el radio de en medio)
-    rm = sum(radios) / len(radios)
-    w = min(2 * math.pi * rm / lados, (16.0 - u0) / lados)
-    for i in range(n - 1):
-        va = v_de(i) if v_de else 0.0
-        vb = v_de(i + 1) if v_de else 0.0
-        for j in range(lados):
-            j2 = (j + 1) % lados
-            ua, ub = u0 + j * w, u0 + (j + 1) * w
-            pts = [anillos[i][j], anillos[i][j2], anillos[i + 1][j2], anillos[i + 1][j]]
-            uvs = [(ua, va), (ub, va), (ub, vb), (ua, vb)]
-            centro = (Vector(eje[i]) + Vector(eje[i + 1])) / 2
-            fuera = (pts[0] + pts[1] + pts[2] + pts[3]) / 4 - centro
-            cara_hacia(P, pts, uvs, hueco, fuera)
-    for tapa, i, signo in ((tapa_ini, 0, -1), (tapa_fin, n - 1, 1)):
-        if tapa is None:
-            continue
-        c = Vector(eje[i])
-        d = (Vector(eje[min(n - 1, i + 1)]) - Vector(eje[max(0, i - 1)])).normalized() * signo
-        pts = anillos[i]
-        if uv_tapa is not None:
-            uvs = [uv_tapa(p, c) for p in pts]
-        else:
-            uvs = [(8 + (p - c).x, 8 + (p - c).z) for p in pts]
-        cara_hacia(P, pts, uvs, tapa, d)
-    return anillos
-
-def caja(P, a, b, hueco, caras="nsewud", uvs=None):
-    """Una caja de a a b (pixeles) con sus uv como las del juego (las de cada cara, de su sitio en el bloque)."""
-    (x0, y0, z0), (x1, y1, z1) = a, b
-    if "n" in caras:
-        cara_hacia(P, [(x1, y0, z0), (x0, y0, z0), (x0, y1, z0), (x1, y1, z0)],
-                   [(16 - x1, 16 - y0), (16 - x0, 16 - y0), (16 - x0, 16 - y1), (16 - x1, 16 - y1)], hueco, (0, 0, -1))
-    if "s" in caras:
-        cara_hacia(P, [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)],
-                   [(x0, 16 - y0), (x1, 16 - y0), (x1, 16 - y1), (x0, 16 - y1)], hueco, (0, 0, 1))
-    if "w" in caras:
-        cara_hacia(P, [(x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)],
-                   [(z0, 16 - y0), (z1, 16 - y0), (z1, 16 - y1), (z0, 16 - y1)], hueco, (-1, 0, 0))
-    if "e" in caras:
-        cara_hacia(P, [(x1, y0, z1), (x1, y0, z0), (x1, y1, z0), (x1, y1, z1)],
-                   [(16 - z1, 16 - y0), (16 - z0, 16 - y0), (16 - z0, 16 - y1), (16 - z1, 16 - y1)], hueco, (1, 0, 0))
-    if "u" in caras:
-        cara_hacia(P, [(x0, y1, z1), (x1, y1, z1), (x1, y1, z0), (x0, y1, z0)],
-                   [(x0, z1), (x1, z1), (x1, z0), (x0, z0)], hueco, (0, 1, 0))
-    if "d" in caras:
-        cara_hacia(P, [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)],
-                   [(x0, 16 - z0), (x1, 16 - z0), (x1, 16 - z1), (x0, 16 - z1)], hueco, (0, -1, 0))
-
-def girada(P, m):
-    Q = Pieza()
-    Q.extender(P, m)
-    return Q
-
-def rot(eje, grados, centro):
-    c = Vector(centro)
-    return Matrix.Translation(c) @ Matrix.Rotation(math.radians(grados), 4, eje) @ Matrix.Translation(-c)
-
 # ---------------------------------------------------------------- la valla de troncos
 def poste_tronco(sem, alto=16.0, grueso=2.15, lados=8):
     """El poste: un tronco torcido de ocho caras (mas gordo abajo), un nudo, un munon de rama y la testa en bisel."""
@@ -663,149 +542,22 @@ def codigo(url_base, nombres=None):
     """El codigo para Blender (las texturas de ver, de `url_base` + nombre + .png)."""
     tex = {h: TEXTURAS_VER[h] for h in TEXTURAS_VER}
     return ("URL = " + repr(url_base) + "\nTEXTURAS = " + repr(tex) + "\nNOMBRES = " + repr(nombres) + "\n"
-            + CODIGO_BLENDER.replace("__GEOMETRIA__", CODIGO_GEOMETRIA))
+            + CODIGO_BLENDER.replace("__GEOMETRIA__", M3.BASE + CODIGO_GEOMETRIA))
 
 
-# ------------------------------------------------------------------ fuera de Blender: la misma geometria
-class _Vector:
-    """Lo de `mathutils.Vector` que usa la geometria (para hacer fuera de Blender las mismas caras que se ven en el)."""
-    __slots__ = ("x", "y", "z")
-
-    def __init__(self, v=(0.0, 0.0, 0.0)):
-        self.x, self.y, self.z = float(v[0]), float(v[1]), float(v[2])
-
-    def __iter__(self):
-        return iter((self.x, self.y, self.z))
-
-    def __getitem__(self, i):
-        return (self.x, self.y, self.z)[i]
-
-    def __len__(self):
-        return 3
-
-    def __add__(self, o):
-        return _Vector((self.x + o[0], self.y + o[1], self.z + o[2]))
-
-    def __sub__(self, o):
-        return _Vector((self.x - o[0], self.y - o[1], self.z - o[2]))
-
-    def __mul__(self, k):
-        return _Vector((self.x * k, self.y * k, self.z * k))
-
-    __rmul__ = __mul__
-
-    def __truediv__(self, k):
-        return _Vector((self.x / k, self.y / k, self.z / k))
-
-    def __neg__(self):
-        return _Vector((-self.x, -self.y, -self.z))
-
-    def dot(self, o):
-        return self.x * o[0] + self.y * o[1] + self.z * o[2]
-
-    def cross(self, o):
-        return _Vector((self.y * o[2] - self.z * o[1], self.z * o[0] - self.x * o[2], self.x * o[1] - self.y * o[0]))
-
-    @property
-    def length(self):
-        return (self.x * self.x + self.y * self.y + self.z * self.z) ** 0.5
-
-    def normalized(self):
-        n = self.length
-        return _Vector((self.x / n, self.y / n, self.z / n)) if n > 0 else _Vector((0, 0, 0))
-
-    def lerp(self, o, t):
-        return _Vector((self.x + (o[0] - self.x) * t, self.y + (o[1] - self.y) * t, self.z + (o[2] - self.z) * t))
-
-    def copy(self):
-        return _Vector((self.x, self.y, self.z))
-
-
-class _Matrix:
-    """Lo de `mathutils.Matrix` que usa la geometria: 4 x 4, traslacion, giro por un eje, @ (con otra o con un punto)."""
-
-    def __init__(self, m):
-        self.m = m
-
-    @staticmethod
-    def Translation(v):
-        return _Matrix([[1, 0, 0, v[0]], [0, 1, 0, v[1]], [0, 0, 1, v[2]], [0, 0, 0, 1]])
-
-    @staticmethod
-    def Rotation(ang, n, eje):
-        import math
-        c, s = math.cos(ang), math.sin(ang)
-        if eje == "X":
-            r = [[1, 0, 0], [0, c, -s], [0, s, c]]
-        elif eje == "Y":
-            r = [[c, 0, s], [0, 1, 0], [-s, 0, c]]
-        else:
-            r = [[c, -s, 0], [s, c, 0], [0, 0, 1]]
-        return _Matrix([r[0] + [0], r[1] + [0], r[2] + [0], [0, 0, 0, 1]])
-
-    def __matmul__(self, o):
-        a = self.m
-        if isinstance(o, _Matrix):
-            b = o.m
-            return _Matrix([[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)])
-        x, y, z = o[0], o[1], o[2]
-        return _Vector([a[i][0] * x + a[i][1] * y + a[i][2] * z + a[i][3] for i in range(3)])
-
-
+# ------------------------------------------------------------------ fuera de Blender: la misma geometria (`modelos3d`)
 def geometria():
     """Los modelos (las caras de cada uno, `MODELOS`) hechos con la geometria de Blender fuera de el."""
-    ns = {"Vector": _Vector, "Matrix": _Matrix}
-    exec("import math, random\n" + CODIGO_GEOMETRIA, ns)
-    return ns
-
-
-def caras_de(P, ns):
-    """Las caras de una pieza como las exporta Blender: los puntos redondeados a 4 decimales (como los vertices de la malla),
-    las uv, la normal (la de los puntos) y lo de mas de 4 puntos en triangulos; sin las que no tienen 3 puntos distintos."""
-    out = []
-    for pts, uvs, h in P.caras:
-        q = [(round(p.x, 4), round(p.y, 4), round(p.z, 4)) for p in pts]
-        if len(set(q)) < 3:
-            continue
-        n = ns["_normal"]([_Vector(v) for v in q])
-        idx = list(range(len(q)))
-        trozos = [idx] if len(q) <= 4 else [[0, i, i + 1] for i in range(1, len(q) - 1)]
-        for t in trozos:
-            c = {"t": h, "p": [list(q[i]) for i in t], "uv": [[round(uvs[i][0], 4), round(uvs[i][1], 4)] for i in t],
-                 "n": [round(n.x, 4), round(n.y, 4), round(n.z, 4)]}
-            corte = _cara_de_corte(c)
-            if corte:
-                c["c"] = corte
-            out.append(c)
-    return out
+    return M3.geometria(CODIGO_GEOMETRIA)
 
 
 def guardar(nombres=None):
     """Escribe `vallas/<modelo>.json` de cada modelo (o de los de `nombres`), con la misma geometria que se ve en Blender."""
-    ns = geometria()
-    os.makedirs(SALIDA, exist_ok=True)
-    for nombre, fn in ns["MODELOS"].items():
-        if nombres and nombre not in nombres:
-            continue
-        caras = caras_de(fn(), ns)
-        with open(os.path.join(SALIDA, nombre + ".json"), "w") as f:
-            json.dump({"modelo": nombre, "caras": caras}, f, separators=(",", ":"))
-        print(nombre, len(caras), "caras")
+    M3.guardar(CODIGO_GEOMETRIA, SALIDA, nombres)
 
 
 def codigo_exportar(nombres=None):
     return "NOMBRES = " + repr(nombres) + "\n" + CODIGO_EXPORTAR
-
-
-def _cara_de_corte(c):
-    """Si la cara esta en una cara del bloque (todos sus puntos en ella) y mira hacia fuera: su nombre (el juego la quita si
-    el vecino la tapa)."""
-    p, n = c["p"], c["n"]
-    for eje, val, nom, sig in ((0, 0, "west", -1), (0, 16, "east", 1), (1, 0, "down", -1), (1, 16, "up", 1),
-                               (2, 0, "north", -1), (2, 16, "south", 1)):
-        if all(abs(q[eje] - val) < 1e-3 for q in p) and n[eje] * sig > 0.99:
-            return nom
-    return None
 
 
 def importar(texto_o_fichero):
@@ -820,7 +572,7 @@ def importar(texto_o_fichero):
     os.makedirs(SALIDA, exist_ok=True)
     for nombre, caras in datos.items():
         for c in caras:
-            corte = _cara_de_corte(c)
+            corte = M3.cara_de_corte(c)
             if corte:
                 c["c"] = corte
         with open(os.path.join(SALIDA, nombre + ".json"), "w") as f:

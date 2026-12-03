@@ -18,7 +18,9 @@ rotas", "las puertas de las iglesias de madera oscura tallada").
   estante de pared, las velas derretidas, el candelabro de mesa, los libros, el mapa, la comida, la jarra con las copas, las
   vasijas, el barril tumbado en su burro y el soporte de armas.
 """
+import json
 import math
+import os
 
 import numpy as np
 
@@ -732,7 +734,28 @@ def modelos(H):
             f["uv"] = [0, 0, 16, 14]
     M["telarana_colgante"] = dict(t={"web": "telarana_hilos", "particle": "telarana_hilos"}, els=els,
                                   cajas=[(2, 2, 2, 14, 16, 14)], opc="n")
+    # (parte 12g) los redondos, hechos en Blender (`tools/blender/objetos3d.py`): sus caras en lugar de las cajas (la forma
+    # para chocar, `cajas`, es la de siempre)
+    for bid, caras in objetos_blender().items():
+        if bid in M:
+            M[bid] = dict(M[bid], els=[], caras=caras)
+            if bid == "comida_mesa":
+                M[bid]["t"] = dict(M[bid]["t"], m="madera_negra")
     return M
+
+
+OBJETOS_BLENDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "blender", "objetos")
+
+
+def objetos_blender():
+    """Las caras de los objetos hechos en Blender (parte 12g: `tools/blender/objetos3d.py --guardar`), por id."""
+    out = {}
+    if os.path.isdir(OBJETOS_BLENDER):
+        for f in sorted(os.listdir(OBJETOS_BLENDER)):
+            if f.endswith(".json"):
+                with open(os.path.join(OBJETOS_BLENDER, f)) as fh:
+                    out[f[:-5]] = json.load(fh)["caras"]
+    return out
 
 
 def dobles(H):

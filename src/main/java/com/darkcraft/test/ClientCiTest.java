@@ -1358,15 +1358,16 @@ public final class ClientCiTest {
         // manana; Aurelia hacia su luna de dia), con el reloj a mediodia (las de hora fija, a la suya; los Prados tambien a
         // medianoche: tiene que salir la misma tarde)
         Object[][] cielos = {
-                {"prados", -6500, 6300, 30, -9000, 60, 6300, 6000}, {"prados_arbol", -6500, 6300, 30, 600, 300, -1800, 6000},
-                {"prados_medianoche", -6500, 6300, 30, -9000, 60, 6300, 18000},
+                // (los Prados, por encima de las copas: en la build 134 la camara quedo dentro de un arbol)
+                {"prados", -6500, 6300, 70, -9000, 40, 6300, 6000}, {"prados_arbol", -6500, 6300, 70, 600, 300, -1800, 6000},
+                {"prados_medianoche", -6500, 6300, 70, -9000, 40, 6300, 18000},
                 {"hondaraiz", 300, 9500, 2, 1300, 70, 9500, 6000}, {"ecos", -4700, 2300, 70, -4700, 80, 2900, 6000},
                 {"aurelia", -7200, 60, 22, -7900, 560, 440, 6000}, {"sauceluto", -8610, -4300, 14, -8610, 50, -4600, 6000},
                 {"cefiro", -9400, 3000, 90, -11000, 80, 3200, 6000}, {"altiplano", -1800, -2000, 4, 600, 300, -1800, 6000},
                 {"lithar", -3500, -4000, 4, -3900, 60, -4600, 6000}, {"ferrogris", -1200, -5600, 4, 1000, 250, -8000, 6000},
                 {"brezales", 1500, 5000, 5, 2300, 60, 6000, 6000}, {"corazon", 820, -1560, 25, 600, 300, -1800, 6000},
                 {"paramo", 6600, 1800, 12, 7600, 100, 1800, 6000}, {"vael", 3800, -1400, 24, 4800, 100, -1400, 6000},
-                {"escarcha", 7700, -8120, 20, 7700, 200, -9200, 6000}, {"cumbres", 2500, -7100, 70, 2600, 100, -7600, 6000},
+                {"escarcha", 7700, -8120, 20, 7700, 200, -9200, 6000}, {"cumbres", 2500, -7100, 160, 2600, 260, -7600, 6000},
                 {"dientes", 0, -10700, 50, 0, 60, -11300, 6000}, {"fragua", -6000, -7000, 30, -6000, 200, -7600, 6000},
                 {"cienaga", 7000, 6400, 4, 7800, 60, 7200, 6000}, {"yermo", -9400, -7800, 2, -8400, 60, -7800, 6000}};
         for (Object[] c : cielos) {
@@ -1376,31 +1377,39 @@ public final class ClientCiTest {
         }
         // (el mar, lejos de la isla de Carcava: al sur de Hondaraiz, sobre el agua, mirando al oeste)
         l.add(new VistaS("cielo_mar", -1500, 80, 11600, -2500, 110, 11600, 6000));
-        // (parte 12g) las vallas y las cancelas hechas en Blender: su muestrario en el aire sobre el mar (lo pone vallasMuestra
-        // antes de la primera captura), de lejos, de cerca la de troncos y las cancelas; y las de verdad, en la aldea del vado (la
-        // cerca de una huerta con su cancela) y en un jardin de la ciudad alta (la de troncos)
-        l.add(new VistaS("vallas_muestra", MV_X + 16.5, MV_Y + 7, MV_Z + 17.5, MV_X + 6, MV_Y, MV_Z + 5, 6000));
-        l.add(new VistaS("vallas_muestra_troncos", MV_X + 3.5, MV_Y + 1.7, MV_Z + 2.9, MV_X + 3, MV_Y + 0.9, MV_Z + 0.5, 6000));
-        l.add(new VistaS("vallas_muestra_cancela", MV_X + 5.5, MV_Y + 2.0, MV_Z + 9.7, MV_X + 5, MV_Y + 0.7, MV_Z + 7.5, 6000));
-        l.add(new VistaS("vallas_muestra_palo", MV_X + 15.5, MV_Y + 2.5, MV_Z + 8.5, MV_X + 11.5, MV_Y + 1.2, MV_Z + 6, 6000));
-        l.add(new VistaS("vallas_aldea", 8266, 192, -4322, 8275, 188, -4329, 6000));
-        l.add(new VistaS("vallas_jardin", 10850, 254.5, -3519, 10842, 251.5, -3518, 6000));
+        // (parte 12g) lo hecho en Blender: el muestrario en el aire sobre el mar (lo pone muestraBlender antes de la primera
+        // captura): las vallas y las cancelas de lejos, de cerca la de troncos, las cancelas y el palo, y los objetos redondos de
+        // las casas en una mesa y en el suelo; y lo de verdad: la cerca de una huerta con su cancela en la aldea del vado, la de
+        // troncos en un jardin de la ciudad alta y dos cuartos de casas de la ciudad alta con los objetos nuevos
+        l.add(new VistaS("blender_vallas", MV_X + 16.5, MV_Y + 7, MV_Z + 17.5, MV_X + 6, MV_Y, MV_Z + 5, 6000));
+        l.add(new VistaS("blender_vallas_troncos", MV_X + 3.5, MV_Y + 1.7, MV_Z + 2.9, MV_X + 3, MV_Y + 0.9, MV_Z + 0.5, 6000));
+        l.add(new VistaS("blender_cancela", MV_X + 5.5, MV_Y + 2.0, MV_Z + 9.7, MV_X + 5, MV_Y + 0.7, MV_Z + 7.5, 6000));
+        l.add(new VistaS("blender_palo", MV_X + 15.5, MV_Y + 2.5, MV_Z + 8.5, MV_X + 11.5, MV_Y + 1.2, MV_Z + 6, 6000));
+        l.add(new VistaS("blender_objetos", MV_X + 5, MV_Y + 3.2, MV_Z + 19.5, MV_X + 5, MV_Y + 0.6, MV_Z + 14.5, 6000));
+        l.add(new VistaS("blender_objetos_mesa", MV_X + 2.0, MV_Y + 2.1, MV_Z + 16.4, MV_X + 1.8, MV_Y + 1.15, MV_Z + 14.5, 6000));
+        l.add(new VistaS("blender_objetos_noche", MV_X + 2.0, MV_Y + 2.1, MV_Z + 16.4, MV_X + 1.8, MV_Y + 1.15, MV_Z + 14.5, 18000));
+        l.add(new VistaS("blender_vallas_aldea", 8266, 192, -4322, 8275, 188, -4329, 6000));
+        l.add(new VistaS("blender_vallas_jardin", 10850, 254.5, -3519, 10842, 251.5, -3518, 6000));
+        l.add(new VistaS("blender_casa_cuarto", 11025.5, 255.4, -3514.5, 11028.5, 254.3, -3514.5, 6000));
+        l.add(new VistaS("blender_casa_cuarto2", 11025.5, 249.4, -3730.5, 11022.5, 248.3, -3733.5, 6000));
         return l.toArray(new VistaS[0]);
     }
 
-    /** Donde va el muestrario de las vallas (parte 12g): en el aire, sobre el mar al sur de Hondaraiz. */
+    /** Donde va el muestrario de lo hecho en Blender (parte 12g): en el aire, sobre el mar al sur de Hondaraiz. */
     private static final int MV_X = -1700, MV_Y = 200, MV_Z = 11950;
-    private static boolean vallasPuestas;
+    private static boolean muestraPuesta;
 
     /**
-     * El muestrario de las vallas y las cancelas hechas en Blender (parte 12g), una vez: sobre un suelo de hierba, la de troncos
-     * (una fila con una esquina) y la de troncos muerta, la de roble viejo con una cancela cerrada y otra abierta, las de madera
-     * negra, gris, caoba y azul de dos en dos, tres postes de roble uno encima de otro (un palo: las espalderas, el pozo) y una
-     * cancela de madera gris entre dos muros (en el muro, mas baja); unidas con lo de al lado como al ponerlas a mano.
+     * El muestrario de lo hecho en Blender (parte 12g), una vez: sobre un suelo de hierba, la valla de troncos (una fila con una
+     * esquina) y la de troncos muerta, la de roble viejo con una cancela cerrada y otra abierta, las de madera negra, gris,
+     * caoba y azul de dos en dos, tres postes de roble uno encima de otro (un palo: las espalderas, el pozo) y una cancela de
+     * madera gris entre dos muros (en el muro, mas baja), unidas con lo de al lado como al ponerlas a mano; y los objetos
+     * redondos de las casas: las velas derretidas, el candelabro, la jarra con las copas y la comida en cuatro mesas, y las
+     * vasijas y dos barriles tumbados en el suelo.
      */
-    private static void vallasMuestra(ServerLevel lvl) {
-        if (vallasPuestas) return;
-        vallasPuestas = true;
+    private static void muestraBlender(ServerLevel lvl) {
+        if (muestraPuesta) return;
+        muestraPuesta = true;
         java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b =
                 id -> com.darkcraft.bloques.Bloques.de(id).defaultBlockState();
         List<BlockPos> unir = new ArrayList<>();
@@ -1410,7 +1419,7 @@ public final class ClientCiTest {
         };
         net.minecraft.world.level.block.state.BlockState hierba = b.apply("hierba_verde");
         for (int x = MV_X - 2; x <= MV_X + 15; x++)
-            for (int z = MV_Z - 2; z <= MV_Z + 13; z++)
+            for (int z = MV_Z - 2; z <= MV_Z + 17; z++)
                 lvl.setBlock(new BlockPos(x, MV_Y - 1, z), hierba, 2);
         for (int i = 0; i <= 6; i++) pon.accept(new BlockPos(MV_X + i, MV_Y, MV_Z), b.apply("valla_troncos"));
         for (int k = 1; k <= 2; k++) pon.accept(new BlockPos(MV_X + 6, MV_Y, MV_Z + k), b.apply("valla_troncos"));
@@ -1433,9 +1442,26 @@ public final class ClientCiTest {
                 .setValue(net.minecraft.world.level.block.FenceGateBlock.FACING, net.minecraft.core.Direction.SOUTH));
         for (BlockPos q : unir)
             lvl.setBlock(q, net.minecraft.world.level.block.Block.updateFromNeighbourShapes(lvl.getBlockState(q), lvl, q), 2);
+        // los objetos redondos: en cuatro mesas y en el suelo, mirando al sur (a la camara)
+        String[] enMesa = {"velas_derretidas", "candelabro_mesa", "jarra_copas", "comida_mesa"};
+        for (int i = 0; i < enMesa.length; i++) {
+            lvl.setBlock(new BlockPos(MV_X + i, MV_Y, MV_Z + 14), b.apply("mesa_roble"), 2);
+            lvl.setBlock(new BlockPos(MV_X + i, MV_Y + 1, MV_Z + 14), mirando(b.apply(enMesa[i]), net.minecraft.core.Direction.SOUTH), 2);
+        }
+        lvl.setBlock(new BlockPos(MV_X + 5, MV_Y, MV_Z + 14), mirando(b.apply("vasijas"), net.minecraft.core.Direction.SOUTH), 2);
+        lvl.setBlock(new BlockPos(MV_X + 7, MV_Y, MV_Z + 14), mirando(b.apply("barril_tumbado"), net.minecraft.core.Direction.SOUTH), 2);
+        lvl.setBlock(new BlockPos(MV_X + 9, MV_Y, MV_Z + 14), mirando(b.apply("barril_tumbado"), net.minecraft.core.Direction.EAST), 2);
         net.minecraft.world.level.block.state.BlockState c = lvl.getBlockState(new BlockPos(MV_X + 13, MV_Y, MV_Z + 4));
-        log("  sitios: el muestrario de las vallas, " + unir.size() + " bloques; la valla de troncos del medio "
-                + lvl.getBlockState(new BlockPos(MV_X + 3, MV_Y, MV_Z)) + "; la cancela entre los muros " + c);
+        log("  sitios: el muestrario de lo hecho en Blender, " + unir.size() + " vallas y cancelas y 7 objetos; la valla de troncos "
+                + "del medio " + lvl.getBlockState(new BlockPos(MV_X + 3, MV_Y, MV_Z)) + "; la cancela entre los muros " + c
+                + "; las velas " + lvl.getBlockState(new BlockPos(MV_X, MV_Y + 1, MV_Z + 14)));
+    }
+
+    /** El estado mirando hacia `d` (si mira a algun lado). */
+    private static net.minecraft.world.level.block.state.BlockState mirando(net.minecraft.world.level.block.state.BlockState s,
+                                                                         net.minecraft.core.Direction d) {
+        return s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)
+                ? s.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, d) : s;
     }
 
     /** El bloque del tronco ({@code darkcraft:<id>}) mas cercano a p en los chunks ya cargados (a 72 como mucho), o null. */
@@ -1580,9 +1606,11 @@ public final class ClientCiTest {
                     });
                     atTicks(t + 805, "Sitios: el reloj de los barcos otra vez", m -> com.darkcraft.bloques.Barcos.pruebaSegundos = -1);
                 }
-                // (parte 12g) el muestrario de las vallas: una vez, con la camara ya alli (asi se generan los chunks de alrededor)
-                if (v.nombre().startsWith("vallas_muestra"))
-                    atTicks(t + 300, "Sitios: las vallas", m -> server(m, sp -> vallasMuestra(sp.serverLevel())));
+                // (parte 12g) el muestrario de lo hecho en Blender: una vez, con la camara ya alli (asi se generan los chunks de
+                // alrededor)
+                if (v.nombre().startsWith("blender") && !v.nombre().contains("aldea") && !v.nombre().contains("jardin")
+                        && !v.nombre().contains("casa"))
+                    atTicks(t + 300, "Sitios: lo hecho en Blender", m -> server(m, sp -> muestraBlender(sp.serverLevel())));
                 // (parte 10q) las ventanas de alrededor, como tocan a esa hora (con los ticks al azar tardan un par de minutos)
                 if (v.nombre().startsWith("puerto"))
                     for (int tt : new int[]{t + 420, t + 760})

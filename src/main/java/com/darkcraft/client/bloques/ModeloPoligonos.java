@@ -30,14 +30,16 @@ import java.util.function.Function;
  * Un modelo de caras sueltas (parte 11b: los tejados lisos y los chapiteles, {@code tools/bloques/tejados.py}): el cargador
  * {@code darkcraft:poligonos} (lo registra {@link ClienteBloques}). En el JSON, {@code "caras"}: cada una con {@code "t"} (la
  * textura, sin #), {@code "p"} (3 o 4 puntos en 1/16, ya en su orden hacia fuera), {@code "uv"} (los suyos, en 0..16),
- * {@code "n"} (la normal) y, si esta en una cara del bloque, {@code "c"} (la cara: el juego la quita cuando el vecino la
- * tapa). Todo lo calcula {@code tejados.py} (tambien el giro de cada estado: aqui solo se aplica el del modelo, si lo hay).
+ * {@code "n"} (la normal), si esta en una cara del bloque, {@code "c"} (la cara: el juego la quita cuando el vecino la
+ * tapa) y, si va sin sombra (las llamas, como las de los modelos de caja con {@code "shade": false}), {@code "s": 0}. Todo lo
+ * calcula {@code tejados.py} o lo hecho en Blender ({@code tools/blender}, parte 12g: las vallas y los objetos); el giro del
+ * estado se aplica aqui.
  */
 public final class ModeloPoligonos implements IUnbakedGeometry<ModeloPoligonos> {
     public static final IGeometryLoader<ModeloPoligonos> CARGADOR =
             (json, ctx) -> new ModeloPoligonos(GsonHelper.getAsJsonArray(json, "caras"));
 
-    private record Cara(String textura, float[][] puntos, float[][] uv, float[] normal, Direction corte) {}
+    private record Cara(String textura, float[][] puntos, float[][] uv, float[] normal, Direction corte, boolean sombra) {}
 
     private final List<Cara> caras = new ArrayList<>();
 
@@ -56,7 +58,8 @@ public final class ModeloPoligonos implements IUnbakedGeometry<ModeloPoligonos> 
             }
             float[] nn = {n.get(0).getAsFloat(), n.get(1).getAsFloat(), n.get(2).getAsFloat()};
             Direction corte = o.has("c") ? Direction.byName(o.get("c").getAsString()) : null;
-            caras.add(new Cara(GsonHelper.getAsString(o, "t"), pts, uvs, nn, corte));
+            boolean sombra = !o.has("s") || o.get("s").getAsInt() != 0;
+            caras.add(new Cara(GsonHelper.getAsString(o, "t"), pts, uvs, nn, corte, sombra));
         }
     }
 
@@ -85,7 +88,7 @@ public final class ModeloPoligonos implements IUnbakedGeometry<ModeloPoligonos> 
             q.setSprite(tex);
             q.setDirection(direccion(n));
             q.setTintIndex(-1);
-            q.setShade(true);
+            q.setShade(c.sombra());
             q.setHasAmbientOcclusion(true);
             for (int k = 0; k < 4; k++) {
                 int i = Math.min(k, p.length - 1);   // (el triangulo, con el ultimo punto repetido)

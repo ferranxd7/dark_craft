@@ -234,6 +234,8 @@ class Escena:
                 luz = _LUZ["up"] if nn[1] > 0 else _LUZ["down"]
             else:
                 luz = _LUZ["east"] if abs(nn[0]) > abs(nn[2]) else _LUZ["north"]
+            if c.get("s", 1) == 0:
+                luz = 1.0
             self.quads.append((P, uvs, textura("#" + c["t"], texs), luz))
 
     def _rampa(self, pos, forma, texs, rx, ry):

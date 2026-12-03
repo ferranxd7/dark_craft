@@ -1608,11 +1608,25 @@ misma version con todo" (con lo de la build 53).
   `madera_gris_poste` / `madera_podrida_poste`) y la valla y la cancela de las 13 maderas (`madera`: `<id>_poste`, la veta a lo
   largo sin aristas ni marcas de azuela —`madera.viga_lado(aristas=False, azuela=False)`, la podrida con agujeros y la quemada
   con escamas estiradas—; `madera_tapa`: `<id>_poste_tapa`; los herrajes, `hierro_forjado`). Los estados de la cancela, sin
-  uvlock. `ver_modelo.py` gira los de `poligonos` con el estado y dibuja sus triangulos. Pruebas: cliente,
-  `cliente_sitio<NN>_vallas_*` (`-f plan=sitios:vallas`): el muestrario en el aire sobre el mar al sur de Hondaraiz
-  (`ClientCiTest.vallasMuestra`, en (-1700, 200, 11950): las de troncos, la de roble con una cancela cerrada y otra abierta,
-  cuatro maderas, tres postes uno encima de otro y una cancela entre dos muros), de cerca, y las de verdad en la aldea del vado
-  y en un jardin de la ciudad alta.
+  uvlock. `ver_modelo.py` gira los de `poligonos` con el estado y dibuja sus triangulos. **Lo comun** de lo hecho en Blender,
+  en `tools/blender/modelos3d.py` (`BASE`: `Pieza`, `cara_hacia`, `tubo` —con `transporte`, el marco que menos gira, para lo
+  que se dobla de tumbado a vertical: si no, las caras se cruzan—, `caja`, `torno` —lo redondo: un perfil que da la vuelta,
+  entero o con un trozo cortado; la u repartida en las veces de la textura que mas se acercan a lo que mide—, `esfera`,
+  `llama` —el hueco `llama` va sin sombra: `"s": 0` en el JSON, `ModeloPoligonos` lo pinta sin sombra como las llamas de caja—
+  y `prisma`; `_Vector` / `_Matrix`, `caras_de`, `guardar` y `BLENDER` / `codigo_blender`, lo que arma los modelos en el
+  Blender del usuario). **Los objetos redondos de las casas** (`tools/blender/objetos3d.py`, `--guardar` → `objetos/*.json`,
+  `--codigo` para Blender, la escena `DC_objetos`): las velas derretidas (el plato, el charco, tres velas con la boca hundida,
+  chorretones, mecha y llama), el candelabro de mesa (pie abombado, tallo torneado, brazos en curva, platillos y velas), la
+  jarra con dos copas (la jarra de barro con el vino dentro, el pico y el asa; las copas de oro con su nudo y el vino), las
+  vasijas (anfora con asas, tinaja y cantaro con tapon de corcho), el barril tumbado (duelas abombadas, aros, tapas en el
+  jable, tapon y espita, en su burro con la cuna redonda) y la comida (la tabla, la hogaza, el queso con su cuna cortada, el
+  cuchillo y dos manzanas): `rustico.modelos` les pone esas caras (`objetos_blender`) en lugar de las cajas (la forma de
+  chocar es la de siempre). **Pocas caras** (de 150 a 260 cada uno: hay unos 8.000 en las casas de la ciudad). Pruebas: cliente,
+  `cliente_sitio<NN>_blender_*` (`-f plan=sitios:blender`): el muestrario en el aire sobre el mar al sur de Hondaraiz
+  (`ClientCiTest.muestraBlender`, en (-1700, 200, 11950): las vallas de troncos, la de roble con una cancela cerrada y otra
+  abierta, cuatro maderas, tres postes uno encima de otro y una cancela entre dos muros; los objetos en cuatro mesas y en el
+  suelo), de cerca y de noche, las vallas de verdad en la aldea del vado y en un jardin de la ciudad alta y dos cuartos de casas
+  de la ciudad alta.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).
