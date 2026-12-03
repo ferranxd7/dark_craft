@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **03-12-2026, 04:45**.
+Última actualización: **03-12-2026, 14:15**.
 
 ---
 
@@ -363,4 +363,4 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 03-12-2026 | builds 118-122 (pruebas) | Las casas góticas y la ciudad nueva, las murallas de la ciudad, la muralla de la región y los animales. |
 | 03-12-2026 | **build 123** | Partes 11c a 11h: las casas góticas y la ciudad nueva, las murallas de la ciudad más bonitas, la muralla de toda la región con sus caminos y los animales (gaviotas, águilas y jabalíes). Publicada a las 04:38. |
 | 03-12-2026 | builds 124 a 126 y 128 | Pruebas de los animales y de las puertas de las iglesias (sin publicar). |
-| 03-12-2026 | **build 127** | Parte 11i: las puertas de las iglesias, de madera oscura tallada, y sin huecos alrededor. Publicándose. |
+| 03-12-2026 | **build 127** | Parte 11i: las puertas de las iglesias, de madera oscura tallada, y sin huecos alrededor. Publicada a las 06:02 (la última publicada). |
