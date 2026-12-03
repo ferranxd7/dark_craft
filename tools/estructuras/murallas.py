@@ -47,7 +47,8 @@ P = "sillar_puerto"
 L = "sillar_puerto_liso"
 ALTO = 11                     # el adarve (el bloque de losas) a ALTO - 1 del suelo; se anda a ALTO
 CENTRO = (10950.0, -3800.0)   # un sitio de dentro de la ciudad (para saber hacia donde es fuera)
-NORTE = [(10870.5, -4253.5), (10896.5, -4286.5), (11222.5, -4290.5)]
+# (desde la parte 12h, de la torre del nordeste de la muralla de fuera del castillo nuevo)
+NORTE = [(10893.5, -4316.5), (10920.5, -4291.5), (11222.5, -4290.5)]
 SUR = [(10668.5, -4030.5), (10668.5, -3420.5), (10690.5, -3382.5), (11096.5, -3382.5)]
 PUERTA_OESTE = (10668, -3500)       # en la muralla del sur, el tramo del oeste (el paso, de este a oeste)
 PUERTA_SUR = (10950, -3382)         # el paso, de norte a sur
@@ -850,11 +851,11 @@ class Murallas:
         zn1, zs1, yd1 = self.puente(PUENTES[0])
         zn2, zs2, yd2 = self.puente(PUENTES[1])
         bx1, bx2 = PUENTES
-        self.camino([(bx1 + 0.5, RAMPA_CASTILLO[1] + 1.5), (bx1 + 0.5, zn1 - 2.5)], ancho=7, farolas=16)
+        # (desde la parte 12h, del puente del castillo se entra derecho a la puerta del sur de su muralla de fuera)
         self.camino([(bx1 + 0.5, zs1 + 2.5), (bx1 + 0.5, -3856.5)], ancho=7, farolas=16)
         self.camino([(bx2 + 0.5, zs2 + 2.5), (bx2 + 0.5, -3856.5)], ancho=7, farolas=16)
         # el paseo del borde de la garganta: del camino del castillo al puente del este, a 7 del borde
-        paseo = self.paseo(bx1 + 4, bx2 - 4)
+        paseo = self.paseo(10868, bx2 - 4)       # (parte 12h: desde la esquina del sureste de la muralla del castillo)
         self.camino(paseo, ancho=5, pretil="der", farolas=18)
         self.camino([(bx2 + 0.5, paseo[-1][1]), (bx2 + 0.5, zn2 - 2.5)], ancho=7)
         self.bancos_paseo(paseo)

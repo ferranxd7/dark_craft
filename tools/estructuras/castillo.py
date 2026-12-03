@@ -1,1342 +1,1483 @@
-"""El castillo de la Ciudad Portuaria (parte 10u; respuestas 25, 28 y 29 del formulario de 50: "castillo de muchas torres",
-"enorme y con interiores", "los colores como la imagen", y "con un nivel de detalle extremo"): en lo alto del cerro del castillo
-(el llano de `mapa/Puerto`, a 297, unos 190 x 220, con el cantil de 60 sobre las gradas al este), de la piedra clara de la
-ciudad y con los tejados de pizarra azul en punta:
+"""El castillo de la Ciudad Portuaria, rehecho (parte 12h; respuestas 29 a 51 del formulario de 60, ver `PLAN.md`, "El
+castillo nuevo: el plano"): **gigante, a los dos lados de la garganta del Rio de Hiel, con puentes**, mezcla de Stormveil,
+Leyndell y Anor Londo, entero pero abandonado, con los tejados en azoteas con almenas y muchos estandartes.
 
-- **la muralla** que sigue el borde del cerro (tres de grueso y dieciseis de alto, el zocalo en talud, saeteras, el adarve con
-  sus almenas) con **torres redondas** cada treinta y tantos pasos (con el tejado conico y su gallardete, o almenadas), que se
-  entran desde el adarve;
-- **la puerta** al sur (hacia el rio y la ciudad alta): dos torres gordas, el paso abovedado con el rastrillo y las puertas, y
-  la cuesta enlosada que baja del cerro; y un portillo al oeste;
-- **el alcazar** al este, sobre el cantil: **la torre del homenaje** (21 x 21, de sesenta y tantos de alto, con garitas en las
-  esquinas, almenas y una torre linterna con su chapitel), **el palacio** a lo largo del cantil (tres pisos, el gran salon de
-  dos alturas con sus ventanas al mar, chimeneas con humo, las torres de las esquinas) y el muro de dentro con su puerta y el
-  patio de honor (la fuente, los arriates);
-- **el patio de armas**: la capilla gotica (con las ventanas de vidrieras de la catedral: las mismas piezas), los cuarteles,
-  las cuadras, la herreria, el pozo, la liza y los huertos;
-- **por dentro**, todo amueblado: el gran salon (las mesas largas, los bancos, el estrado con el trono, estandartes, tapices,
-  las chimeneas, las aranas), las salas de la torre del homenaje (la armeria, la sala del senor, el dormitorio, la biblioteca),
-  la cocina, las despensas, los dormitorios del palacio, los cuarteles (literas y arcones), las cuadras (paja y pesebres) y la
-  herreria (yunque, la fragua con su fuego).
+Lo de la parte 12h1 (por fuera; lo de dentro va en las partes que vienen):
+
+- **el cerro** (llano a 297): **la muralla de dentro** por el borde de lo alto (14 tramos rectos con una torre en cada
+  esquina, redondas y cuadradas una si y otra no; el adarve a 318), **la puerta del oeste** (la de la escalinata) y **la del
+  sur** (la de la cuesta de la ciudad), **el cuerpo principal** (61 x 81, nueve pisos de 8 alrededor del claustro, hasta la
+  azotea a 369, con contrafuertes, ventanas goticas de tres luces, impostas y una torre redonda en cada esquina) y **la gran
+  torre** (21 x 21 delante de su fachada del oeste, en cuatro cuerpos que se van estrechando, hasta 517: 220 sobre el cerro);
+- **la muralla de fuera**, al pie del cerro, por el borde de la garganta (el foso con agua es el rio) y por el norte con **el
+  foso seco** delante; sus torres, **la puerta del oeste** (la del Puente Mayor) y **la del sur** (la del puente de la ciudad);
+- **el anejo del oeste**, en la otra orilla: su muralla con ocho torres, **la Gran Puerta** al oeste (la del camino de los
+  molinos) con su puente sobre **el foso con agua**, que lo rodea, y la puerta del este;
+- **el Puente Mayor** (del anejo al pie del cerro, a 256, tres arcos sobre pilas que salen del fondo de la garganta y otros
+  tres mas abajo), **la escalinata** (a lo Leyndell: del Puente Mayor a la puerta de la muralla de dentro, con rellanos,
+  estatuas y braseros) y **el Puente Cubierto** (de una torre del anejo a una de la muralla de dentro, a 306: una galeria con
+  sus ventanas y su azotea almenada sobre arcos).
 
     python3 tools/estructuras/castillo.py [--vistas carpeta [--solo 1,2]] [--guardar]
 
-Escribe `darkcraft/estructuras/puerto_castillo.bin` (y otra vez la catedral y las piezas de `talla_puerto`, que comparten: la
-catedral va primero, asi sus piezas no cambian de numero); despues, `tools/bloques/bloques.py` para los modelos de las piezas.
+Escribe `darkcraft/estructuras/puerto_castillo.bin` (sin tallas: la familia `talla_puerto` no cambia). El terreno, de
+`castillo_terreno.npz` (de `ProbarTerreno puerto ... 10200 11300 -4700 -3700`, recortado).
 """
 import math
 import os
 import sys
+import time
 
 import numpy as np
-from scipy import ndimage
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
-import talla as T  # noqa: E402
-import elementos as E  # noqa: E402
-import catedral_puerto as CP  # noqa: E402
 from obra import Obra  # noqa: E402
 from puerto import Terreno  # noqa: E402
-from torres import Torre, OPUESTO, hacia  # noqa: E402
+from torres import OPUESTO, hacia  # noqa: E402
 
-TERRENO = os.path.join(AQUI, "alto_terreno.npz")
-X0, Z0, SX, SZ = 10684, -4302, 214, 302
-Y0, SY = 236, 180
+TERRENO = os.path.join(AQUI, "castillo_terreno.npz")
+X0, Z0, SX, SZ = 10384, -4372, 532, 412
+Y0, SY = 168, 362
 S = 297                      # la cima del cerro (lo de encima, 298, es lo primero que es aire)
 P = "sillar_puerto"
-H_MURALLA = 312              # el adarve (se pisa a 313)
-# el alcazar
-KEEP = (10834, -4250, 21)    # la torre del homenaje: esquina del noroeste (x, z) y lado
-PALACIO = (10834, 10848, -4229, -4124)   # x0, x1, z0, z1 del palacio (el ala del este, sobre el cantil)
-MURO_IN = 10802              # el muro de dentro (la x de su cara de fuera)
-PUERTA_S = 10802             # la x de en medio de la puerta del sur
-CAPILLA = (10724, -4232)     # la capilla: la esquina del noroeste de su nave (x, z), al este su cabecera
-PORTILLO_Z = -4176           # el portillo del oeste (z de en medio)
+L = "sillar_puerto_liso"
+CENTRO = (10790.0, -4183.0)  # un sitio del cerro (para saber hacia donde es fuera)
+ANEJO_C = (10520.0, -4215.0)
+
+# la muralla de dentro: un poligono por el borde de lo alto (una torre en cada esquina)
+DENTRO = [(10712, -4258), (10745, -4280), (10790, -4287), (10835, -4277), (10868, -4262), (10856, -4222),
+          (10852, -4180), (10850, -4140), (10855, -4095), (10830, -4080), (10770, -4084), (10726, -4100),
+          (10703, -4140), (10717, -4165), (10717, -4205), (10702, -4228)]
+YA_DENTRO = 318              # el adarve de dentro (se anda a 318; las losas, a 317)
+# la muralla de fuera: de la torre del nordeste de la de dentro, por el norte (con el foso seco), el borde de la garganta y
+# el sur, hasta la torre del sureste de la de dentro
+FUERA = [(10868, -4262), (10893, -4316), (10845, -4336), (10760, -4338), (10680, -4336), (10619, -4330),
+         (10619, -4290), (10625, -4255), (10633, -4225), (10646, -4185), (10657, -4155), (10668, -4125),
+         (10679, -4095), (10699, -4062), (10722, -4036), (10745, -4015), (10770, -3998), (10790, -3989),
+         (10816, -3980), (10845, -3971), (10858, -4010), (10858, -4060), (10855, -4095)]
+ALTO_FUERA = 13
+# el anejo del oeste
+ANEJO = [(10446, -4342), (10565, -4342), (10566, -4300), (10571, -4262), (10579, -4225), (10592, -4185),
+         (10606, -4150), (10619, -4112), (10626, -4088), (10446, -4088)]
+ALTO_ANEJO = 13
+GRAN_PUERTA_Z = -4217        # la Gran Puerta del anejo (al oeste: el camino de los molinos, entre los campos)
+# el Puente Mayor y la escalinata
+PM_Z = -4185                 # el eje del Puente Mayor (de oeste a este)
+DECK = 256                   # donde se anda en el Puente Mayor (el tablero, a 255)
+PM_X0, PM_X1 = 10597, 10645  # de la puerta del este del anejo a la del oeste de la muralla de fuera
+# el Puente Cubierto
+PC_Z = -4260
+PC_Y = 306                   # donde se anda en la galeria (el suelo, a 305)
+# el cuerpo principal y la gran torre
+CUERPO = (10782, 10842, -4268, -4188)          # x0, x1, z0, z1
+CLAUSTRO = (10797, 10827, -4253, -4203)
+Y_AZOTEA = 369                                 # el suelo de la azotea del cuerpo
+TORRE = (10766, 10786, -4238, -4218)           # la gran torre (21 x 21)
+PUERTA_SUR_X = 10802                           # la puerta del sur de las dos murallas (la del puente de la ciudad)
+
+
+def ruido(x, y, z):
+    h = ((int(x) * 73856093) ^ (int(y) * 19349663) ^ (int(z) * 83492791)) & 0xFFFFFF
+    return ((h * 2654435761) & 0xFFFFFF) / float(0xFFFFFF)
+
+
+class Linea:
+    """Un tramo de muralla a lo largo de una linea quebrada (cerrada o no): para cada columna de alrededor, lo lejos a lo
+    largo (`s`), el desvio hacia fuera (`o`, + fuera: lejos de `dentro`) y el tramo; el adarve (`ya`: donde se anda) en
+    cada s, fijo o siguiendo el terreno (lo mas alto de la seccion + `alto`) en escalones de 1."""
+
+    def __init__(self, c, pts, dentro, cerrada=False, alto=13, ya_fijo=None, margen=20):
+        self.c = c
+        pts = [np.array(p, float) + 0.5 for p in pts]
+        if cerrada:
+            pts = pts + [pts[0]]
+        self.cerrada = cerrada
+        segs, s0 = [], 0.0
+        for a, b in zip(pts[:-1], pts[1:]):
+            d = b - a
+            ln = float(np.hypot(*d))
+            u = d / ln
+            n = np.array([u[1], -u[0]])
+            if np.dot((a + b) / 2 - np.array(dentro), n) < 0:
+                n = -n
+            segs.append((a, u, n, ln, s0))
+            s0 += ln
+        self.segs, self.largo = segs, s0
+        xs, zs = [p[0] for p in pts], [p[1] for p in pts]
+        self.x0, self.x1 = int(min(xs)) - margen, int(max(xs)) + margen
+        self.z0, self.z1 = int(min(zs)) - margen, int(max(zs)) + margen
+        gx, gz = np.meshgrid(np.arange(self.x0, self.x1 + 1) + 0.5, np.arange(self.z0, self.z1 + 1) + 0.5, indexing="ij")
+        best = np.full(gx.shape, 1e9)
+        Sg, O, K, T = np.zeros(gx.shape), np.zeros(gx.shape), np.zeros(gx.shape, int), np.zeros(gx.shape)
+        for k, (a, u, n, ln, s0) in enumerate(segs):
+            rx, rz = gx - a[0], gz - a[1]
+            tt = np.clip(rx * u[0] + rz * u[1], 0, ln)
+            qx, qz = a[0] + u[0] * tt, a[1] + u[1] * tt
+            dist = np.hypot(gx - qx, gz - qz)
+            o = (gx - qx) * n[0] + (gz - qz) * n[1]
+            mejor = dist < best - 1e-9
+            best = np.where(mejor, dist, best)
+            Sg = np.where(mejor, s0 + tt, Sg)
+            O = np.where(mejor, o, O)
+            K = np.where(mejor, k, K)
+            T = np.where(mejor, tt, T)
+        self.dist, self.S, self.O, self.K, self.T = best, Sg, O, K, T
+        ns = int(math.ceil(self.largo)) + 2
+        if ya_fijo is not None:
+            self.ya = np.full(ns, ya_fijo)
+        else:
+            g = np.full(ns, -1)
+            for i in range(gx.shape[0]):
+                for j in range(gx.shape[1]):
+                    if -5.5 <= O[i, j] <= 1.0 and best[i, j] <= 5.6:
+                        si = int(Sg[i, j])
+                        g[si] = max(g[si], c.cima(self.x0 + i, self.z0 + j))
+            for i in range(ns):
+                if g[i] < 0:
+                    g[i] = g[i - 1] if i else max(g)
+            ya = np.array([max(g[max(0, i - 4):i + 5]) for i in range(ns)]) + alto
+            for i in range(1, ns):
+                ya[i] = max(ya[i], ya[i - 1] - 1)
+            for i in range(ns - 2, -1, -1):
+                ya[i] = max(ya[i], ya[i + 1] - 1)
+            self.ya = ya
+
+    def columnas(self, omin, omax):
+        """(x, z, s, o, k) de las columnas de la seccion (sin abanicos en las puntas de una linea abierta)."""
+        for i in range(self.S.shape[0]):
+            for j in range(self.S.shape[1]):
+                o = self.O[i, j]
+                if omin < o <= omax and self.dist[i, j] <= max(abs(omin), abs(omax)) + 0.01:
+                    k = self.K[i, j]
+                    a, u, n, ln, s0 = self.segs[k]
+                    t = self.T[i, j]
+                    if not self.cerrada and ((t <= 0.01 and k == 0) or (t >= ln - 0.01 and k == len(self.segs) - 1)):
+                        continue
+                    yield self.x0 + i, self.z0 + j, self.S[i, j], o, k
+
+    def y(self, s):
+        return int(self.ya[int(min(max(s, 0), len(self.ya) - 1))])
+
+    def fuera(self, k):
+        n = self.segs[k][2]
+        return hacia(n[0], n[1])
+
+    def punto(self, s, o=0.0):
+        """(x, z, fuera, a lo largo) en s y o."""
+        for a, u, n, ln, s0 in self.segs:
+            if s <= s0 + ln:
+                p = a + u * (s - s0) + n * o
+                return float(p[0]), float(p[1]), hacia(n[0], n[1]), hacia(u[0], u[1])
+        a, u, n, ln, s0 = self.segs[-1]
+        p = a + u * (s - s0) + n * o
+        return float(p[0]), float(p[1]), hacia(n[0], n[1]), hacia(u[0], u[1])
+
+    def s_de(self, p):
+        best, sb = 1e9, 0.0
+        for a, u, n, ln, s0 in self.segs:
+            q = np.array(p, float) + 0.5 - a
+            t = float(np.clip(np.dot(q, u), 0, ln))
+            d = float(np.hypot(*(q - u * t)))
+            if d < best:
+                best, sb = d, s0 + t
+        return sb
+
+    def esquinas(self):
+        """Lo lejos de cada esquina (las de en medio; en una cerrada, todas)."""
+        out = [s0 for (_, _, _, _, s0) in self.segs]
+        return out if self.cerrada else out[1:]
 
 
 class Castillo:
-    def __init__(self, t, fam):
+    def __init__(self, t):
         self.t = t
         self.o = Obra("puerto_castillo", X0, Y0, Z0, SX, SY, SZ)
-        self.fam = fam
-        self.m = T.MundoVox(self.o, fam)
-        self.rng = np.random.default_rng(4040)
-        self.torres = []
-        # el cerro: lo que esta a 296 o mas, y la distancia al borde
-        self.M = np.zeros((SX, SZ), bool)
-        self.Y = np.zeros((SX, SZ), int)
-        for i in range(SX):
-            for k in range(SZ):
-                x, z = X0 + i, Z0 + k
-                y = self.cima(x, z)
-                self.Y[i, k] = y
-                self.M[i, k] = y >= 296
-        self.dist = ndimage.distance_transform_edt(self.M)
-        self.ocupado = np.zeros((SX, SZ), bool)
+        self.rng = np.random.default_rng(1212)
+        self.mod = {}          # (x, z) -> la cima nueva (los fosos, lo que se corta)
+        self.huecos = []       # (x0, z0, x1, z1): donde las murallas no van (las puertas)
+        self.torres = []       # (cx, cz, radio): para no poner contrafuertes ni estandartes encima
+        self.sitios = {}
+        import murallas as MU
+        self.gradas = MU.leer_obra("puerto_gradas")
 
     # ------------------------------------------------------------------------------------------- ayudas
-    def cima(self, x, z):
+    def cima0(self, x, z):
         i, k = x - self.t.x0, z - self.t.z0
-        if 0 <= i < self.t.w and 0 <= k < self.t.h:
+        if 0 <= i < self.t.y.shape[0] and 0 <= k < self.t.y.shape[1]:
             return int(self.t.y[i, k])
-        return 200
+        return 250
 
-    def d(self, x, z):
-        i, k = x - X0, z - Z0
-        if 0 <= i < SX and 0 <= k < SZ:
-            return float(self.dist[i, k])
-        return 0.0
+    def cima(self, x, z):
+        m = self.mod.get((x, z))
+        return m if m is not None else self.cima0(x, z)
 
-    def pon(self, x, y, z, b, **props):
-        self.m.bloque(x, y, z, b, **props)
+    def tipo(self, x, z):
+        i, k = x - self.t.x0, z - self.t.z0
+        if 0 <= i < self.t.p.shape[0] and 0 <= k < self.t.p.shape[1]:
+            return int(self.t.p[i, k])
+        return 0
 
-    def caja(self, x0, y0, z0, x1, y1, z1, b, **props):
-        self.m.caja(x0, y0, z0, x1, y1, z1, b, **props)
+    def agua(self, x, z):
+        i, k = x - self.t.x0, z - self.t.z0
+        if 0 <= i < self.t.y.shape[0] and 0 <= k < self.t.y.shape[1]:
+            return int(self.t.agua[i, k])
+        return -64
+
+    def ajeno(self, x, y, z):
+        (x0, y0, z0), v = self.gradas
+        i, j, k = x - x0, y - y0, z - z0
+        return 0 <= i < v.shape[0] and 0 <= j < v.shape[1] and 0 <= k < v.shape[2] and v[i, j, k] != 0
+
+    def pon(self, x, y, z, b, **p):
+        if self.ajeno(x, y, z):
+            return
+        if b == P and not p:
+            b = self.tono(x, y, z)
+        self.o.poner(x, y, z, b, **p)
+
+    def get(self, x, y, z):
+        return self.o.que(x, y, z) if self.o.dentro(x, y, z) else "#nada"
+
+    def vacio(self, x, y, z):
+        return self.get(x, y, z) in ("#nada", "minecraft:air")
+
+    def caja(self, x0, y0, z0, x1, y1, z1, b, **p):
+        for x in range(min(x0, x1), max(x0, x1) + 1):
+            for z in range(min(z0, z1), max(z0, z1) + 1):
+                for y in range(min(y0, y1), max(y0, y1) + 1):
+                    self.pon(x, y, z, b, **p)
 
     def aire(self, x0, y0, z0, x1, y1, z1):
         self.caja(x0, y0, z0, x1, y1, z1, "minecraft:air")
 
-    def cimientos(self, x, z, hasta):
-        """Rellena de sillar del terreno hasta `hasta` (incluido)."""
+    def cimiento(self, x, z, hasta, b=P):
         for y in range(self.cima(x, z) + 1, hasta + 1):
-            self.pon(x, y, z, P)
+            self.pon(x, y, z, b)
 
-    def piedra(self, x, y, z):
-        r = self.rng.random()
-        if y < S + 3 and r < 0.25 - (y - S) * 0.07:
-            return "sillar_puerto_musgoso"
-        return P
+    def tono(self, x, y, z):
+        """La piedra del castillo: el sillar claro de la ciudad, a manchas grandes con el sucio, el gris, el de Carcava y el
+        musgoso (piedras repuestas y lo que ha ensuciado el tiempo: viejo y abandonado), con pocas piedras sueltas de otro tono
+        (con muchas, de lejos parecia un tablero de ajedrez) y mas musgo abajo."""
+        import gotica as G
+        n = G._ruido3(x * 0.045 + 7.3, y * 0.06, z * 0.045)
+        m = G._ruido3(x * 0.11 + 1.7, y * 0.13 + 4.1, z * 0.11)
+        u = ruido(x, y, z)
+        if n < 0.28:
+            base = "sillar_puerto_musgoso" if m < 0.45 else "sillar_puerto"
+        elif n < 0.62:
+            base = "sillar_puerto"
+        elif n < 0.8:
+            base = "carcava" if m < 0.5 else "sillar_puerto"
+        else:
+            base = "sillar_gris" if m < 0.55 else "carcava_sucia"
+        if u < 0.06:
+            return ("carcava_sucia", "sillar_gris", "sillar_puerto_musgoso", "carcava")[int(u * 66) % 4]
+        return base
 
-    def muro(self, x0, y0, z0, x1, y1, z1):
-        for x in range(min(x0, x1), max(x0, x1) + 1):
-            for z in range(min(z0, z1), max(z0, z1) + 1):
-                for y in range(min(y0, y1), max(y0, y1) + 1):
-                    self.pon(x, y, z, self.piedra(x, y, z))
+    def en_hueco(self, x, z):
+        return any(a <= x <= c and b <= z <= d for (a, b, c, d) in self.huecos)
 
-    def marca(self, x0, z0, x1, z1):
-        for x in range(min(x0, x1), max(x0, x1) + 1):
-            for z in range(min(z0, z1), max(z0, z1) + 1):
-                i, k = x - X0, z - Z0
-                if 0 <= i < SX and 0 <= k < SZ:
-                    self.ocupado[i, k] = True
-
-    def en_alcazar(self, x, z, m=1):
-        """Si (x, z) cae en la torre del homenaje o en el palacio (con m de margen)."""
-        k0, kz0, n = KEEP
-        xa, xb, za, zb = PALACIO
-        return (k0 - m <= x <= k0 + n - 1 + m and kz0 - m <= z <= kz0 + n - 1 + m) or (xa - m <= x <= xb + m and za - m <= z <= zb + m)
-
-    def torre(self, x, z, radio, alto, techo="cono", base=S, bandera=True, cimiento=True):
-        if cimiento:
-            # (que no cuelgue sobre el cantil: se mete hacia dentro hasta que todo lo de debajo esta a poca altura)
-            for _ in range(10):
-                mx = mz = 0
-                for dx in range(-7, 8):
-                    for dz in range(-7, 8):
-                        if math.hypot(dx, dz) < radio + 0.6 and self.cima(x + dx, z + dz) < base - 6:
-                            mx += dx
-                            mz += dz
-                if mx == 0 and mz == 0:
-                    break
-                x -= int(np.sign(mx))
-                z -= int(np.sign(mz))
-        tw = Torre(self.o, x, z, base, radio, alto, np.random.default_rng(int(self.rng.integers(1 << 30))), techo=techo,
-                   cimiento=self.cima if cimiento else None, bandera=bandera)
-        tw.hacer()
-        self.torres.append(tw)
-        R = int(math.ceil(radio)) + 1
-        self.marca(x - R, z - R, x + R, z + R)
-        return tw
-
-    def ventana(self, x, y, z, cara, alto=2):
-        """Una ventana emplomada de `alto` (las de las casas: se encienden de noche) en la cara de fuera de un muro."""
-        for k in range(alto):
-            self.pon(x, y + k, z, "ventana_puerto", facing=cara, encendida="false")
-
-    def hueco(self, x, y, z, cara, alto=2):
-        """El derrame de dentro de una ventana (la celda de detras, abierta) con el alfeizar de losa."""
-        for k in range(alto):
-            self.pon(x, y + k, z, "minecraft:air")
-
-    def hacer(self):
-        self.muralla()
-        self.puerta_sur()
-        self.portillo_oeste()
-        self.torre_homenaje()
-        self.palacio()
-        self.muro_dentro()
-        self.capilla()
-        self.cuarteles()
-        self.cuadras()
-        self.herreria()
-        self.patio_armas()
-        self.vida_patio()
-        n = self.m.volcar()
-        self.entradas_torres()
-        print("castillo: torres", len(self.torres), "tallas", n)
-        self.o.unir()
-        return self.o
+    def cerca_torre(self, x, z, d):
+        return any((x - tx) ** 2 + (z - tz) ** 2 < (d + r) ** 2 for (tx, tz, r) in self.torres)
 
     # ------------------------------------------------------------------------------------------- la muralla
-    def muralla(self):
-        """La muralla por el borde del cerro: la banda de 2,5 a 5,5 del borde (tres de grueso), del terreno al adarve; el zocalo
-        en talud por fuera, saeteras, el adarve de losas y las almenas por fuera (merlones y huecos uno si y otro no, con su
-        albardilla); las torres redondas en el eje del muro cada 34 o 36 pasos."""
-        D = self.dist
-        banda = (D >= 2.5) & (D < 5.5) & self.M
-        fuera = (D >= 2.5) & (D < 3.5) & self.M
-        # (el palacio y la torre del homenaje hacen de muralla en el cantil)
-        for i, k in zip(*np.nonzero(banda)):
-            x, z = X0 + i, Z0 + k
-            if self.en_alcazar(x, z, 1):
+    def muralla(self, m, grueso=5, foso=None):
+        """El lienzo: el cuerpo (de `grueso`), el adarve de losas con el murete de dentro, por fuera la cornisa con el pretil y
+        las almenas, saeteras con barrotes, el talud de tres escalones, contrafuertes cada 12 que acaban en talud,
+        estandartes cada 30 y la hiedra que cuelga. `foso`: (o0, o1, fondo) la zanja de fuera (el foso seco)."""
+        for x, z, s, o, k in m.columnas(-3.0, 7.0):
+            if self.en_hueco(x, z):
                 continue
-            self.cimientos(x, z, S)
-            for y in range(S + 1, H_MURALLA + 1):
-                self.pon(x, y, z, self.piedra(x, y, z))
-            if fuera[i, k]:
-                # las almenas: merlon (sillar y albardilla) o hueco (pretil bajo)
-                ang = math.atan2(z + 4180, x - 10776)
-                paso = int((ang + math.pi) / (2 * math.pi) * 660)
-                if paso % 3 != 0:
-                    self.pon(x, H_MURALLA + 1, z, P)
-                    self.pon(x, H_MURALLA + 2, z, f"{P}_losa", type="bottom")
+            g = self.cima(x, z)
+            ya = m.y(s)
+            fuera = m.fuera(k)
+            dentro = OPUESTO[fuera]
+            a, u, n, ln, s0 = m.segs[k]
+            recto = abs(u[0]) < 0.08 or abs(u[1]) < 0.08
+            si = int(math.floor(s))
+            if o <= 2.0:
+                for y in range(g + 1, ya - 1):
+                    self.pon(x, y, z, P)
+                self.pon(x, ya - 1, z, "losas_puerto")
+                if o <= -2.0:
+                    self.pon(x, ya, z, f"{P}_muro")
+                    self.pon(x, ya + 1, z, "minecraft:air")
                 else:
-                    self.pon(x, H_MURALLA + 1, z, f"{P}_muro")
+                    sube = m.y(s + 1) > ya or m.y(s - 1) > ya
+                    if sube:
+                        ds = 1 if m.y(s + 1) > ya else -1
+                        uu = u * ds
+                        self.pon(x, ya, z, "losas_puerto_escalera", facing=hacia(uu[0], uu[1]), half="bottom",
+                                 shape="straight")
+                    else:
+                        self.pon(x, ya, z, "minecraft:air")
+                    for y in range(ya + 1, ya + 4):
+                        self.pon(x, y, z, "minecraft:air")
+                # las saeteras: en la cara de fuera (la fila de o 0), cada 7, dos de alto con barrotes
+                if 1.0 < o <= 2.0 and si % 7 == 3 and recto and ya - g > 9 and not self.cerca_torre(x, z, 3):
+                    for y in (ya - 6, ya - 5):
+                        self.pon(x, y, z, "barrotes")
+            elif o <= 3.0:
+                # la cornisa que sale, el pretil y las almenas (dos de alto con su albardilla: merlon, hueco, merlon)
+                for y in range(g + 1, ya - 1):
+                    self.pon(x, y, z, P)
+                self.pon(x, ya - 1, z, f"{L}_cornisa", facing=fuera)
+                self.pon(x, ya, z, P)
+                if si % 3 != 2:
+                    self.pon(x, ya + 1, z, P)
+                    self.pon(x, ya + 2, z, f"{L}_losa", type="bottom")
+                else:
+                    self.pon(x, ya + 1, z, "minecraft:air")
             else:
-                self.pon(x, H_MURALLA, z, "losas_puerto")
-        # el zocalo en talud: la celda de fuera de la banda, a la altura del cerro
-        talud = (D >= 1.5) & (D < 2.5) & self.M
-        for i, k in zip(*np.nonzero(talud)):
-            x, z = X0 + i, Z0 + k
-            if self.en_alcazar(x, z, 1):
-                continue
-            # hacia fuera: donde la distancia baja
-            gx = D[min(i + 1, SX - 1), k] - D[max(i - 1, 0), k]
-            gz = D[i, min(k + 1, SZ - 1)] - D[i, max(k - 1, 0)]
-            self.cimientos(x, z, S)
-            self.pon(x, S + 1, z, f"{P}_escalera", facing=hacia(gx, gz), half="bottom", shape="straight")
-        # las torres: en el eje de la banda (distancia 4), repartidas por el angulo alrededor del centro
-        eje = (D >= 3.6) & (D < 4.4) & self.M
-        pts = [(X0 + i, Z0 + k) for i, k in zip(*np.nonzero(eje))]
-        cx, cz = 10776.0, -4180.0
-        pts.sort(key=lambda p: math.atan2(p[1] - cz, p[0] - cx))
-        elegidos = []
-        largo = 0.0
-        ultimo = None
-        for p in pts:
-            if ultimo is not None:
-                largo += math.hypot(p[0] - ultimo[0], p[1] - ultimo[1]) if math.hypot(p[0] - ultimo[0], p[1] - ultimo[1]) < 6 else 0
-            ultimo = p
-            if not elegidos or largo >= 34:
-                elegidos.append(p)
-                largo = 0.0
-        for j, (x, z) in enumerate(elegidos):
-            r = float(self.rng.choice([4.2, 4.6, 5.0]))
-            if any(self.en_alcazar(x + dx, z + dz, 2) for dx in (-6, 0, 6) for dz in (-6, 0, 6)):
-                continue
-            if abs(x - PUERTA_S) < 18 and z > -4100:
-                continue
-            if abs(z - PORTILLO_Z) < 9 and x < 10712:
-                continue
-            # (que no cuelgue sobre el cantil: se mete hacia dentro hasta que todo lo de debajo esta a poca altura)
-            for _ in range(8):
-                malo = None
-                for dx in range(-6, 7):
-                    for dz in range(-6, 7):
-                        if math.hypot(dx, dz) < r + 0.5 and self.cima(x + dx, z + dz) < S - 6:
-                            malo = (dx, dz)
-                if malo is None:
-                    break
-                x -= int(np.sign(malo[0]))
-                z -= int(np.sign(malo[1]))
-            alto = int(self.rng.integers(26, 34))
-            self.torre(x, z, r, alto, techo="cono" if self.rng.random() < 0.8 else "almenas")
-        # saeteras en la cara de fuera: una cada seis pasos a lo largo, a media altura
-        for i, k in zip(*np.nonzero(fuera)):
-            x, z = X0 + i, Z0 + k
-            if self.en_alcazar(x, z, 1) or self.ocupado[i, k]:
-                continue
-            if (x * 7 + z * 13) % 11 == 0:
-                for y in (S + 8, S + 9):
-                    self.pon(x, y, z, "minecraft:air")
-
-    def entradas_torres(self):
-        """Las puertas del adarve a las torres: donde el adarve toca el muro de una torre, un hueco de dos de alto."""
-        for tw in self.torres:
-            if tw.S != S:
-                continue
-            for x, z, r in tw.celdas(tw.R + 0.6):
-                if not (tw.R - 0.9 <= r < tw.R + 0.5):
+                # contrafuertes (cada 12, de 2, que salen 3 y acaban en talud) y el talud de abajo (tres escalones)
+                cf = recto and si % 12 < 2 and not self.cerca_torre(x, z, 6.0) and o <= 6.0
+                if cf:
+                    tope = ya - 4 if o <= 4.0 else (ya - 7 if o <= 5.0 else ya - 10)
+                    if tope > g + 1:
+                        for y in range(g + 1, tope):
+                            self.pon(x, y, z, P)
+                        self.pon(x, tope, z, f"{P}_escalera", facing=dentro, half="bottom", shape="straight")
                     continue
-                for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    xx, zz = x + dx, z + dz
-                    rr = math.hypot(xx + 0.5 - tw.cx, zz + 0.5 - tw.cz)
-                    if rr < tw.R + 0.5:
+                h = 6 if o <= 4.0 else (4 if o <= 5.0 else (2 if o <= 6.0 else 0))
+                if not recto:
+                    h = max(0, h - 2)
+                if h > 0:
+                    for y in range(g + 1, g + h):
+                        self.pon(x, y, z, P)
+                    self.pon(x, g + h, z, f"{P}_escalera", facing=dentro, half="bottom", shape="straight")
+                # en la cara: estandartes y hiedra (la fila de junto a la muralla)
+                if o <= 4.0 and recto and ya - g > 10:
+                    if si % 30 == 15 and not self.cerca_torre(x, z, 7.0):
+                        self.pon(x, ya - 4, z, "estandarte_puerto", facing=fuera)
+                    elif ruido(x, 7, z) < 0.06 and si % 30 not in (14, 15, 16):
+                        largo = int(3 + ruido(x, 8, z) * 9)
+                        for y in range(ya - 2, max(g + h, ya - 2 - largo), -1):
+                            if self.vacio(x, y, z):
+                                self.pon(x, y, z, "hiedra", **{dentro: "true"})
+
+    # ------------------------------------------------------------------------------------------- las torres
+    def pisos_de(self, base, top, nivel):
+        """Los suelos de una torre: cada 8 desde `nivel` (el suelo del adarve que la cruza), entre base y top."""
+        out = []
+        y = nivel
+        while y > base + 4:
+            out.append(y)
+            y -= 8
+        y = nivel + 8
+        while y < top - 4:
+            out.append(y)
+            y += 8
+        return sorted(out)
+
+    def torre_redonda(self, cx, cz, R, top, base=None, nivel=None, pasos=(), banderas=2, matacanes=True):
+        """Una torre redonda: el zocalo en talud hasta el terreno, el cilindro (dos de grueso), una imposta de piedra labrada en
+        cada suelo, saeteras y ventanas altas, los suelos de losas cada 8 (con su hueco y la escalera de mano), los pasos del
+        adarve (`pasos`: (y, direccion a lo largo)), los matacanes (la cornisa que sale bajo el pretil), el pretil almenado
+        de la azotea, estandartes y el asta con el gallardete."""
+        fx, fz = cx + 0.5, cz + 0.5
+        base = base if base is not None else min(self.cima(int(fx + dx), int(fz + dz)) for dx in (-R, 0, R) for dz in (-R, 0, R))
+        nivel = nivel if nivel is not None else base + 8
+        pisos = self.pisos_de(base, top, nivel)
+        self.torres.append((cx, cz, R))
+        Ri = int(math.ceil(R)) + 4
+        for dx in range(-Ri, Ri + 1):
+            for dz in range(-Ri, Ri + 1):
+                x, z = cx + dx, cz + dz
+                r = math.hypot(x + 0.5 - fx, z + 0.5 - fz)
+                g = self.cima(x, z)
+                ang = math.atan2(z + 0.5 - fz, x + 0.5 - fx)
+                cara = hacia(math.cos(ang), math.sin(ang))
+                if r < R + 0.5:
+                    for y in range(g + 1, base + 1):
+                        self.pon(x, y, z, P)
+                    if r >= R - 1.5:
+                        for y in range(base + 1, top):
+                            self.pon(x, y, z, L if (y - nivel) % 8 == 0 or y == base + 1 else P)
+                    else:
+                        # (por dentro, nada por debajo del terreno: si la torre baja por la ladera, lo de dentro se llena)
+                        if g <= base:
+                            self.pon(x, base, z, "losas_puerto")
+                        for y in range(base + 1, top):
+                            if y <= g:
+                                self.pon(x, y, z, P)
+                            else:
+                                self.pon(x, y, z, "losas_puerto" if y in pisos else "minecraft:air")
+                    self.pon(x, top, z, "losas_puerto" if r < R - 0.5 else P)
+                    for y in range(top + 1, top + 4):
+                        if r < R - 0.5:
+                            self.pon(x, y, z, "minecraft:air")
+                elif r < R + 2.4:
+                    # el zocalo en talud (que sale 2: escalones) y, arriba, los matacanes y el pretil que vuela 1
+                    h = 4 if r < R + 1.5 else 2
+                    if base - g < 1 and r >= R + 1.5:
+                        h = 1
+                    for y in range(g + 1, max(g + 1, base - 6 + h)):
+                        self.pon(x, y, z, P)
+                    if base - 6 + h > g:
+                        self.pon(x, base - 6 + h, z, f"{P}_escalera", facing=OPUESTO[cara], half="bottom", shape="straight")
+                    else:
+                        for y in range(g + 1, g + h):
+                            self.pon(x, y, z, P)
+                        self.pon(x, g + h, z, f"{P}_escalera", facing=OPUESTO[cara], half="bottom", shape="straight")
+                    if matacanes and r < R + 1.5:
+                        self.pon(x, top - 1, z, f"{L}_cornisa", facing=cara)
+                        self.pon(x, top, z, P)
+                        if int((ang + math.pi) / (2 * math.pi) * max(10, int(R * 5))) % 2 == 0:
+                            self.pon(x, top + 1, z, P)
+                            self.pon(x, top + 2, z, f"{L}_losa", type="bottom")
+                if not matacanes and R - 1.5 <= r < R + 0.5:
+                    if int((ang + math.pi) / (2 * math.pi) * max(10, int(R * 5))) % 2 == 0:
+                        self.pon(x, top + 1, z, P)
+                        self.pon(x, top + 2, z, f"{L}_losa", type="bottom")
+        # la escalera de mano por los huecos de los suelos (contra la pared del este) y su hueco en cada suelo
+        xe = int(math.floor(fx + R - 2.6))
+        gl = self.cima(xe, cz)
+        for y in range(max(base, gl) + 1, top + 1):
+            self.pon(xe, y, cz, "escalera_mano_roble", facing="west")
+        # los pasos del adarve: dos de ancho y tres de alto de lado a lado, con el suelo
+        for (yp, d) in pasos:
+            ux, uz = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[d]
+            for t in range(0, Ri + 1):
+                for w in (0, 1):
+                    x = cx + ux * t + (0 if ux else w)
+                    z = cz + uz * t + (w if ux else 0)
+                    if math.hypot(x + 0.5 - fx, z + 0.5 - fz) < R + 0.5:
+                        self.pon(x, yp - 1, z, "losas_puerto")
+                        for y in range(yp, yp + 3):
+                            self.pon(x, y, z, "minecraft:air")
+        # ventanas: saeteras con barrotes abajo y ventanas altas arriba, a los cuatro vientos, un piso si y otro no
+        for j, y in enumerate([p + 3 for p in pisos] + [base + 3]):
+            if y + 1 >= top - 1:
+                continue
+            for (ux, uz) in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                if (j + (1 if ux else 0)) % 2:
+                    continue
+                cara = hacia(ux, uz)
+                x = int(math.floor(fx + ux * (R - 0.5)))
+                z = int(math.floor(fz + uz * (R - 0.5)))
+                if any(abs(y - yp) < 4 and d == cara for (yp, d) in pasos):
+                    continue
+                if y > nivel + 4:
+                    self.pon(x, y, z, "ventana_alta_abajo", facing=cara, encendida="false")
+                    self.pon(x, y + 1, z, "ventana_alta_arriba", facing=cara, encendida="false")
+                    self.pon(x - ux, y, z - uz, "minecraft:air")
+                    self.pon(x - ux, y + 1, z - uz, "minecraft:air")
+                else:
+                    self.pon(x, y, z, "barrotes")
+                    self.pon(x, y + 1, z, "barrotes")
+        # estandartes en la cara de fuera, bajo los matacanes
+        if banderas:
+            dx, dz = fx - CENTRO[0], fz - CENTRO[1]
+            ang = math.atan2(dz, dx)
+            for k in range(banderas):
+                a = ang + (k - (banderas - 1) / 2) * 0.9
+                bx = int(math.floor(fx + math.cos(a) * (R + 0.5)))
+                bz = int(math.floor(fz + math.sin(a) * (R + 0.5)))
+                if self.vacio(bx, top - 4, bz):
+                    self.pon(bx, top - 4, bz, "estandarte_puerto", facing=hacia(math.cos(a), math.sin(a)))
+        # el asta con el gallardete
+        for y in range(top + 1, top + 4):
+            self.pon(cx, y, cz, "madera_negra_valla")
+        self.pon(cx, top + 4, cz, "gallardete", facing="north")
+        return pisos
+
+    def torre_cuadrada(self, xa, za, W, top, base=None, nivel=None, pasos=(), banderas=True, garitas=True):
+        """Una torre cuadrada de lado W: el zocalo en talud, los muros (dos de grueso) con pilastras en las esquinas, una
+        imposta de piedra labrada en cada suelo, ventanas, los suelos cada 8, los matacanes y el pretil almenado de la azotea,
+        las garitas redondas voladas en las esquinas, los estandartes y el asta."""
+        xb, zb = xa + W - 1, za + W - 1
+        cx, cz = xa + W // 2, za + W // 2
+        base = base if base is not None else min(self.cima(x, z) for x in (xa, cx, xb) for z in (za, cz, zb))
+        nivel = nivel if nivel is not None else base + 8
+        pisos = self.pisos_de(base, top, nivel)
+        self.torres.append((cx, cz, W / 2.0 + 0.7))
+        for x in range(xa - 3, xb + 4):
+            for z in range(za - 3, zb + 4):
+                g = self.cima(x, z)
+                dentro_t = xa <= x <= xb and za <= z <= zb
+                if dentro_t:
+                    for y in range(g + 1, base + 1):
+                        self.pon(x, y, z, P)
+                    muro = x in (xa, xa + 1, xb - 1, xb) or z in (za, za + 1, zb - 1, zb)
+                    esquina = (x in (xa, xb) and z in (za, zb))
+                    if not muro and g <= base:
+                        self.pon(x, base, z, "losas_puerto")
+                    for y in range(base + 1, top):
+                        if muro or y <= g:
+                            self.pon(x, y, z, L if muro and ((y - nivel) % 8 == 0 or esquina or y == base + 1) else P)
+                        else:
+                            self.pon(x, y, z, "losas_puerto" if y in pisos else "minecraft:air")
+                    self.pon(x, top, z, "losas_puerto" if not (x in (xa, xb) or z in (za, zb)) else P)
+                    if not (x in (xa, xb) or z in (za, zb)):
+                        for y in range(top + 1, top + 4):
+                            self.pon(x, y, z, "minecraft:air")
+                    continue
+                # fuera: el zocalo en talud y, arriba, los matacanes con el pretil que vuela 1
+                ex = 0 if xa <= x <= xb else (xa - x if x < xa else x - xb)
+                ez = 0 if za <= z <= zb else (za - z if z < za else z - zb)
+                e = max(ex, ez)
+                cara = hacia((1 if x > xb else (-1 if x < xa else 0)), (1 if z > zb else (-1 if z < za else 0))) \
+                    if (ex == 0 or ez == 0) else None
+                if e <= 2 and cara:
+                    h = 5 if e == 1 else 3
+                    for y in range(g + 1, max(g + 1, base - 5 + h)):
+                        self.pon(x, y, z, P)
+                    yy = max(g + 1, base - 5 + h)
+                    self.pon(x, yy, z, f"{P}_escalera", facing=OPUESTO[cara], half="bottom", shape="straight")
+                if e == 1 and cara:
+                    self.pon(x, top - 1, z, f"{L}_cornisa", facing=cara)
+                    self.pon(x, top, z, P)
+                    t = x if ez else z
+                    if t % 2 == 0:
+                        self.pon(x, top + 1, z, P)
+                        self.pon(x, top + 2, z, f"{L}_losa", type="bottom")
+        # las garitas: torrecillas redondas voladas en las cuatro esquinas, con su pretil
+        if garitas:
+            for (gx, gz) in ((xa, za), (xb, za), (xa, zb), (xb, zb)):
+                for dx in range(-2, 3):
+                    for dz in range(-2, 3):
+                        r = math.hypot(dx, dz)
+                        if r > 2.3:
+                            continue
+                        x, z = gx + dx, gz + dz
+                        ang = math.atan2(dz, dx)
+                        cara = hacia(math.cos(ang), math.sin(ang))
+                        self.pon(x, top - 2, z, f"{L}_cornisa", facing=cara) if r > 1.2 else self.pon(x, top - 2, z, L)
+                        self.pon(x, top - 1, z, P if r > 1.2 else L)
+                        self.pon(x, top, z, P if r > 1.2 else "losas_puerto")
+                        for y in range(top + 1, top + 4):
+                            self.pon(x, y, z, (P if r > 1.2 else "minecraft:air"))
+                        if r > 1.2:
+                            self.pon(x, top + 4, z, f"{L}_losa", type="bottom")
+                        if r <= 1.2:
+                            self.pon(x, top + 1, z, "minecraft:air")
+                # la mirilla de la garita y el paso desde la azotea
+                ix, iz = (1 if gx == xa else -1), (1 if gz == za else -1)
+                self.pon(gx - ix * 2, top + 2, gz, "barrotes")
+                self.pon(gx, top + 2, gz - iz * 2, "barrotes")
+                for y in (top + 1, top + 2):
+                    self.pon(gx + ix, y, gz + iz, "minecraft:air")
+                    self.pon(gx + ix, y, gz, "minecraft:air")
+                    self.pon(gx, y, gz + iz, "minecraft:air")
+        # la escalera de mano por los huecos de los suelos
+        xe, ze = xb - 2, cz
+        for y in range(max(base, self.cima(xe, ze)) + 1, top + 1):
+            self.pon(xe, y, ze, "escalera_mano_roble", facing="west")
+        # los pasos del adarve
+        for (yp, d) in pasos:
+            ux, uz = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[d]
+            for t in range(0, W // 2 + 2):
+                for w in (0, 1):
+                    x = cx + ux * t + (0 if ux else w)
+                    z = cz + uz * t + (w if ux else 0)
+                    self.pon(x, yp - 1, z, "losas_puerto")
+                    for y in range(yp, yp + 3):
+                        self.pon(x, y, z, "minecraft:air")
+        # ventanas en las cuatro caras: una o dos por piso (altas arriba, saeteras abajo)
+        for j, y in enumerate([p + 3 for p in pisos] + [base + 3]):
+            if y + 1 >= top - 1:
+                continue
+            for cara in ("north", "south", "east", "west"):
+                cols = [cx - 2, cx + 2] if W >= 11 else [cx]
+                for c in cols:
+                    if cara in ("north", "south"):
+                        x, z = c, (za if cara == "north" else zb)
+                        xi, zi = x, z + (1 if cara == "north" else -1)
+                    else:
+                        x, z = (xa if cara == "west" else xb), c
+                        xi, zi = x + (1 if cara == "west" else -1), z
+                    if any(abs(y - yp) < 4 and d == cara for (yp, d) in pasos):
                         continue
-                    if self.o.que(xx, H_MURALLA, zz) == "darkcraft:losas_puerto":
-                        self.pon(x, H_MURALLA + 1, z, "minecraft:air")
-                        self.pon(x, H_MURALLA + 2, z, "minecraft:air")
-                        self.pon(x, H_MURALLA, z, "madera_roble")
-                        break
+                    if (x, z) == (xe, ze) or (xi, zi) == (xe, ze):
+                        continue
+                    if y > nivel + 4:
+                        self.pon(x, y, z, "ventana_alta_abajo", facing=cara, encendida="false")
+                        self.pon(x, y + 1, z, "ventana_alta_arriba", facing=cara, encendida="false")
+                    else:
+                        self.pon(x, y, z, "barrotes")
+                        self.pon(x, y + 1, z, "barrotes")
+                    self.pon(xi, y, zi, "minecraft:air")
+                    self.pon(xi, y + 1, zi, "minecraft:air")
+        # estandartes en las caras de fuera y el asta
+        if banderas:
+            for cara in ("north", "south", "east", "west"):
+                if cara in ("north", "south"):
+                    x, z = cx, (za - 1 if cara == "north" else zb + 1)
+                    vx, vz = 0, (-1 if cara == "north" else 1)
+                else:
+                    x, z = (xa - 1 if cara == "west" else xb + 1), cz
+                    vx, vz = (-1 if cara == "west" else 1), 0
+                if (x + 0.5 - CENTRO[0]) * vx + (z + 0.5 - CENTRO[1]) * vz > 0 and self.vacio(x, top - 4, z):
+                    self.pon(x, top - 4, z, "estandarte_puerto", facing=cara)
+        for y in range(top + 1, top + 4):
+            self.pon(cx, y, cz, "madera_negra_valla")
+        self.pon(cx, top + 4, cz, "gallardete", facing="north")
+        return pisos
 
     # ------------------------------------------------------------------------------------------- las puertas
-    def puerta_sur(self):
-        """La puerta del sur: dos torres gordas (radio 5,5) a los lados del paso, el cuerpo de encima con su sala y almenas, el
-        paso de 5 de ancho y 8 de alto abovedado, las puertas de madera abiertas, el rastrillo levantado y la cuesta enlosada que
-        baja del cerro hacia el rio."""
-        x = PUERTA_S
-        # el borde del sur, en esa x
-        zb = max(z for z in range(-4110, -4060) if self.d(x, z) >= 1)
-        z0, z1 = zb - 14, zb - 2          # el cuerpo de la puerta (de norte a sur)
-        for (tx) in (x - 8, x + 8):
-            self.torre(tx, zb - 4, 5.5, 38, techo="cono")
-        # el cuerpo: de x - 5 a x + 5, muros y la sala de encima
-        self.muro(x - 5, S + 1, z0, x + 5, S + 22, z1)
-        self.aire(x - 4, S + 13, z0 + 1, x + 4, S + 21, z1 - 1)
-        self.caja(x - 4, S + 12, z0 + 1, x + 4, S + 12, z1 - 1, "madera_negra")
-        # el paso
-        self.aire(x - 2, S + 1, z0, x + 2, S + 8, z1)
-        for xx in range(x - 2, x + 3):
-            for z in range(z0, z1 + 1):
-                self.pon(xx, S, z, "adoquin_puerto")
-            # la boveda: escalones del reves en los lados de arriba
-        for z in range(z0, z1 + 1):
-            self.pon(x - 2, S + 8, z, f"{P}_escalera", facing="west", half="top", shape="straight")
-            self.pon(x + 2, S + 8, z, f"{P}_escalera", facing="east", half="top", shape="straight")
-            self.pon(x - 1, S + 9, z, f"{P}_escalera", facing="west", half="top", shape="straight")
-            self.pon(x + 1, S + 9, z, f"{P}_escalera", facing="east", half="top", shape="straight")
-            self.pon(x, S + 9, z, "minecraft:air")
-            self.pon(x, S + 10, z, P)
-        # las caras de la puerta: el arco de piedra labrada (fuera y dentro)
-        for z in (z1 + 1, z0 - 1):
-            for xx in range(x - 3, x + 4):
-                for y in range(S + 1, S + 12):
-                    if abs(xx - x) == 3 or y >= S + 10:
-                        self.pon(xx, y, z, "sillar_puerto_liso")
-            self.pon(x - 2, S + 9, z, "sillar_puerto_liso_escalera", facing="west", half="top", shape="straight")
-            self.pon(x + 2, S + 9, z, "sillar_puerto_liso_escalera", facing="east", half="top", shape="straight")
-            self.pon(x - 1, S + 10, z, "sillar_puerto_liso_escalera", facing="west", half="top", shape="straight")
-            self.pon(x + 1, S + 10, z, "sillar_puerto_liso_escalera", facing="east", half="top", shape="straight")
-            self.pon(x - 2, S + 8, z, "minecraft:air")
-            self.pon(x + 2, S + 8, z, "minecraft:air")
-            for xx in range(x - 1, x + 2):
-                self.pon(xx, S + 9, z, "minecraft:air")
-        # el rastrillo, levantado: los barrotes en lo alto del paso (en la ranura de en medio)
-        zr = (z0 + z1) // 2
-        for xx in range(x - 2, x + 3):
-            self.pon(xx, S + 8 if abs(xx - x) < 2 else S + 7, zr, "barrotes")
-        # las puertas de madera, abiertas contra los lados (dos hojas de dos)
-        for xx, bis in ((x - 2, "left"), (x + 2, "right")):
-            for dy, mitad in ((1, "lower"), (2, "upper")):
-                self.pon(xx, S + dy, zr - 2, "madera_negra_puerta", facing="south", half=mitad, hinge=bis, open="true",
-                         powered="false")
-        # el escudo de la ciudad y dos estandartes encima del arco de fuera
-        self.pon(x, S + 11, z1 + 2, "escudo_pared", facing="south")      # (12b: contra la cara del arco; a S + 13 no habia pared)
-        for xx in (x - 3, x + 3):
-            self.pon(xx, S + 15, z1 + 2, "estandarte_puerto", facing="south")
-        # las almenas del cuerpo
-        for xx in range(x - 5, x + 6):
-            for z in (z0, z1):
-                self.pon(xx, S + 23, z, P if (xx + z) % 2 else f"{P}_muro")
-        for z in range(z0, z1 + 1):
-            for xx in (x - 5, x + 5):
-                self.pon(xx, S + 23, z, P if (xx + z) % 2 else f"{P}_muro")
-        self.caja(x - 4, S + 22, z0 + 1, x + 4, S + 22, z1 - 1, "losas_puerto")
-        # faroles a los lados del paso, por dentro
-        for xx in (x - 3, x + 3):
-            self.pon(xx, S + 5, z0 - 2, "farol_pared", facing="north")
-        self.marca(x - 6, z0 - 1, x + 6, z1 + 1)
-        # la cuesta: de la puerta hacia el sur, bajando por la ladera (adoquines; escalones donde baja mas de uno)
-        y_prev = S
-        for z in range(z1 + 2, z1 + 70):
-            ys = [self.cima(xx, z) for xx in range(x - 3, x + 4)]
-            yt = max(ys)
-            yt = min(yt, y_prev)
-            if yt < y_prev - 1:
-                yt = y_prev - 1
-            for xx in range(x - 3, x + 4):
-                self.cimientos(xx, z, yt - 1)
-                if abs(xx - x) == 3:
-                    self.pon(xx, yt, z, P)
-                    self.pon(xx, yt + 1, z, f"{P}_muro")
-                elif yt < y_prev:
-                    self.pon(xx, yt, z, f"{P}_escalera", facing="north", half="bottom", shape="straight")
-                    self.pon(xx, yt - 1, z, P)
-                else:
-                    self.pon(xx, yt, z, "adoquin_puerto")
-                for y in range(yt + 1, yt + 5):
-                    if abs(xx - x) < 3:
-                        self.pon(xx, y, z, "minecraft:air")
-            y_prev = yt
-            if yt <= max(self.cima(x, z + 1), self.cima(x, z + 2)) and z > z1 + 6:
-                break
+    def puerta(self, cx, cz, fuera, piso, top, ancho=7, alto=10, prof=13, W=15, torres=5):
+        """Una puerta de muralla: el cuerpo (W a lo largo de la muralla y `prof` a lo largo del paso, del terreno a `top`),
+        el paso de `ancho` x `alto` (el suelo, el bloque `piso`) con su arco apuntado de escalones y las caras de piedra
+        labrada, las hojas abiertas contra las caras, el rastrillo levantado, el escudo y los estandartes por fuera, los
+        faroles por dentro, saeteras, los matacanes y el pretil almenado de la azotea; y `torres` (el radio) dos torres
+        redondas a los lados por fuera."""
+        fx, fz = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[fuera]
+        lx, lz = -fz, fx
+        hw, hb, ha = W // 2, prof // 2, ancho // 2
+        dentro = OPUESTO[fuera]
+        izq, der = hacia(-lx, -lz), hacia(lx, lz)
 
-    def portillo_oeste(self):
-        """El portillo del oeste: un paso de 3 de ancho por la muralla, con su arco y una puerta de hierro, hacia el llano."""
-        z = PORTILLO_Z
-        xs = [x for x in range(10690, 10730) if 2.5 <= self.d(x, z) < 5.5]
-        if not xs:
-            return
-        for x in xs:
-            self.aire(x, S + 1, z - 1, x, S + 4, z + 1)
-            self.pon(x, S, z, "adoquin_puerto")
-        xo = min(xs)
-        self.pon(xo, S + 1, z, "porton_hierro", facing="west", half="lower", hinge="left", open="false", powered="false")
-        self.pon(xo, S + 2, z, "porton_hierro", facing="west", half="upper", hinge="left", open="false", powered="false")
-        for dz in (-1, 1):
-            self.pon(xo, S + 1, z + dz, P)
-            self.pon(xo, S + 2, z + dz, P)
-        for x in xs:
-            self.pon(x, S + 4, z - 1, f"{P}_escalera", facing="north", half="top", shape="straight")
-            self.pon(x, S + 4, z + 1, f"{P}_escalera", facing="south", half="top", shape="straight")
+        def w(a, b):
+            return cx + lx * a + fx * b, cz + lz * a + fz * b
 
-    # ------------------------------------------------------------------------------------------- el alcazar
-    def torre_homenaje(self):
-        """La torre del homenaje: 21 x 21, muros de 3, ocho pisos de 8 (el bajo, la armeria, la sala del senor con su
-        chimenea, el dormitorio, la biblioteca, la sala de guardia y dos mas), ventanas emplomadas en las cuatro caras, la
-        escalera de mano por todos los pisos, la cornisa sobre canes con almenas, garitas redondas en las esquinas con su
-        cono y la linterna de en medio (9 x 9) con su chapitel de pizarra y el gallardete."""
-        x0, z0, n = KEEP
-        x1, z1 = x0 + n - 1, z0 + n - 1
-        top = S + 64
-        for x in range(x0, x1 + 1):
-            for z in range(z0, z1 + 1):
-                self.cimientos(x, z, S)
-                borde = min(x - x0, x1 - x, z - z0, z1 - z)
-                for y in range(S + 1, top + 1):
-                    if borde < 3:
-                        self.pon(x, y, z, self.piedra(x, y, z))
-                    elif (y - S) % 8 == 0:
-                        self.pon(x, y, z, "madera_roble")
-                    else:
+        xs = [w(a, b)[0] for a in (-hw, hw) for b in (-hb, hb)]
+        zs = [w(a, b)[1] for a in (-hw, hw) for b in (-hb, hb)]
+        self.huecos.append((min(xs), min(zs), max(xs), max(zs)))
+
+        def abierto(a, y):
+            """Si (a, y) cae en el hueco del paso (el arco apuntado: las tres filas de arriba se estrechan)."""
+            k = y - piso
+            if k < 1 or abs(a) > ha:
+                return False
+            if k <= alto - 3:
+                return True
+            return abs(a) <= ha - (k - (alto - 3))
+
+        for a in range(-hw, hw + 1):
+            for b in range(-hb, hb + 1):
+                x, z = w(a, b)
+                g = self.cima(x, z)
+                for y in range(g + 1, piso + 1):
+                    self.pon(x, y, z, P)
+                self.pon(x, piso, z, "losas_puerto" if abs(a) <= ha else P)
+                for y in range(piso + 1, top):
+                    if abierto(a, y):
                         self.pon(x, y, z, "minecraft:air")
-                self.pon(x, S, z, P if borde < 3 else "losas_puerto")
-        self.marca(x0 - 1, z0 - 1, x1 + 1, z1 + 1)
-        # el zocalo en talud
-        for x in range(x0 - 1, x1 + 2):
-            for z in range(z0 - 1, z1 + 2):
-                if x0 <= x <= x1 and z0 <= z <= z1:
-                    continue
-                f = "west" if x < x0 else "east" if x > x1 else "north" if z < z0 else "south"
-                self.cimientos(x, z, S)
-                self.pon(x, S + 1, z, f"{P}_escalera", facing=OPUESTO[f], half="bottom", shape="straight")
-        # las ventanas: dos en cada cara por piso (de dos de alto, con el derrame)
-        cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
-        for k in range(1, 8):
-            y = S + 8 * k + 3
-            for off in (-4, 4):
-                self.ventana(cx + off, y, z0, "north")
-                self.hueco(cx + off, y, z0 + 1, "north")
-                self.hueco(cx + off, y, z0 + 2, "north")
-                self.ventana(cx + off, y, z1, "south")
-                self.hueco(cx + off, y, z1 - 1, "south")
-                self.hueco(cx + off, y, z1 - 2, "south")
-                self.ventana(x0, y, cz + off, "west")
-                self.hueco(x0 + 1, y, cz + off, "west")
-                self.hueco(x0 + 2, y, cz + off, "west")
-                self.ventana(x1, y, cz + off, "east")
-                self.hueco(x1 - 1, y, cz + off, "east")
-                self.hueco(x1 - 2, y, cz + off, "east")
-        # la puerta (al oeste, al patio) con su escalinata
-        for dy, mitad in ((1, "lower"), (2, "upper")):
-            self.pon(x0, S + dy, cz, "madera_negra_puerta", facing="west", half=mitad, hinge="left", open="false",
-                     powered="false")
-            self.pon(x0 + 1, S + dy, cz, "minecraft:air")
-            self.pon(x0 + 2, S + dy, cz, "minecraft:air")
-        self.pon(x0, S + 3, cz, "sillar_puerto_liso_arco", facing="west")
-        self.pon(x0 - 1, S + 4, cz, "escudo_pared", facing="west")
-        # la escalera de mano: en el rincon del noreste, por todos los pisos
-        for y in range(S + 1, top):
-            self.pon(x1 - 3, y, z0 + 3, "escalera_mano_roble", facing="west")
-        # la cornisa sobre canes, el adarve y las almenas
-        for x in range(x0 - 1, x1 + 2):
-            for z in range(z0 - 1, z1 + 2):
-                fuera = x in (x0 - 1, x1 + 1) or z in (z0 - 1, z1 + 1)
-                if fuera:
-                    f = "west" if x < x0 else "east" if x > x1 else "north" if z < z0 else "south"
-                    self.pon(x, top - 1, z, f"{P}_escalera", facing=OPUESTO[f], half="top", shape="straight")
-                    self.pon(x, top, z, P)
-                    self.pon(x, top + 1, z, P if (x + z) % 2 else f"{P}_muro")
-                    if (x + z) % 2:
-                        self.pon(x, top + 2, z, f"{P}_losa", type="bottom")
-                else:
-                    self.pon(x, top, z, "losas_puerto")
-        # las garitas de las esquinas: torrecillas redondas (de las que salen del adarve) con su cono
-        for (gx, gz) in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
-            self.torre(gx, gz, 2.6, 9, techo="cono", base=top, bandera=False, cimiento=False)
-        # la linterna de en medio con su chapitel
-        lx0, lz0 = cx - 4, cz - 4
-        for x in range(lx0, lx0 + 9):
-            for z in range(lz0, lz0 + 9):
-                borde = min(x - lx0, lx0 + 8 - x, z - lz0, lz0 + 8 - z)
-                for y in range(top + 1, top + 13):
-                    self.pon(x, y, z, P if borde == 0 else "minecraft:air")
-        for y in (top + 4, top + 8):
-            for off in (-2, 2):
-                self.ventana(cx + off, y, lz0, "north")
-                self.ventana(cx + off, y, lz0 + 8, "south")
-                self.ventana(lx0, y, cz + off, "west")
-                self.ventana(lx0 + 8, y, cz + off, "east")
-        for k in range(0, 6):
-            for x in range(lx0 - 1 + k, lx0 + 10 - k):
-                for z in range(lz0 - 1 + k, lz0 + 10 - k):
-                    borde = min(x - (lx0 - 1 + k), lx0 + 9 - k - x, z - (lz0 - 1 + k), lz0 + 9 - k - z)
-                    for dy in range(3):
-                        y = top + 13 + 3 * k + dy
-                        if borde == 0 and dy == 0:
-                            f = hacia(x - cx, z - cz)
-                            self.pon(x, y, z, "pizarra_azul_escalera", facing=OPUESTO[f], half="bottom", shape="straight")
+                    elif abierto(a + 1, y) or abierto(a - 1, y):
+                        # el borde del hueco: en las filas del arco, el escalon del reves; en las de abajo, labrada
+                        k = y - piso
+                        if k > alto - 3:
+                            lado = izq if a < 0 else der
+                            self.pon(x, y, z, f"{L}_escalera", facing=lado, half="top", shape="straight")
                         else:
-                            self.pon(x, y, z, "pizarra_azul")
-        yp = top + 13 + 18
-        self.pon(cx, yp, cz, "pizarra_azul")
-        self.pon(cx, yp + 1, cz, "sillar_puerto_muro")
-        self.pon(cx, yp + 2, cz, "gallardete", facing="north")
-        self.amueblar_homenaje(x0, z0, x1, z1)
+                            self.pon(x, y, z, L)
+                    elif abierto(a, y - 1):
+                        self.pon(x, y, z, L)
+                    else:
+                        self.pon(x, y, z, L if (b in (-hb, hb) and (abs(a) == hw or y == top - 1)) else P)
+                self.pon(x, top, z, "losas_puerto" if abs(a) < hw and abs(b) < hb else P)
+                for y in range(top + 1, top + 4):
+                    if abs(a) < hw and abs(b) < hb:
+                        self.pon(x, y, z, "minecraft:air")
+        # el pretil volado de la azotea con sus matacanes
+        for a in range(-hw - 1, hw + 2):
+            for b in range(-hb - 1, hb + 2):
+                if abs(a) <= hw and abs(b) <= hb:
+                    continue
+                x, z = w(a, b)
+                cara = hacia(lx * (a if abs(a) > hw else 0) + fx * (b if abs(b) > hb else 0),
+                             lz * (a if abs(a) > hw else 0) + fz * (b if abs(b) > hb else 0))
+                self.pon(x, top - 1, z, f"{L}_cornisa", facing=cara)
+                self.pon(x, top, z, P)
+                if (a + b) % 2 == 0:
+                    self.pon(x, top + 1, z, P)
+                    self.pon(x, top + 2, z, f"{L}_losa", type="bottom")
+        # el rastrillo levantado (asoma por arriba del hueco, junto a la cara de fuera) y las hojas abiertas (por dentro)
+        for a in range(-ha, ha + 1):
+            x, z = w(a, hb - 2)
+            for y in range(piso + alto - 1, piso + alto + 2):
+                if abierto(a, y):
+                    self.pon(x, y, z, "reja_forjada")
+        for lado in (-1, 1):
+            for b in range(-hb + 1, -hb + 4):
+                x, z = w(lado * ha, b)
+                for y in range(piso + 1, piso + alto - 3):
+                    if (y - piso) % 4 == 2:
+                        self.pon(x, y, z, "viga_negra", axis="x" if fx else "z")
+                    else:
+                        self.pon(x, y, z, "madera_negra")
+        # por fuera: el escudo encima del arco, dos estandartes y saeteras; por dentro: faroles
+        x, z = w(0, hb + 1)
+        self.pon(x, piso + alto + 3, z, "escudo_pared", facing=fuera)
+        for lado in (-1, 1):
+            x, z = w(lado * (ha + 3), hb + 1)
+            self.pon(x, piso + alto + 1, z, "estandarte_puerto", facing=fuera)
+            x, z = w(lado * (ha + 3), hb)
+            for y in (piso + alto + 6, piso + alto + 7):
+                if y < top - 2:
+                    self.pon(x, y, z, "barrotes")
+            x, z = w(lado * (ha + 2), -hb - 1)
+            self.pon(x, piso + 4, z, "farol_pared", facing=dentro)
+        # las torres de los lados
+        if torres:
+            for lado in (-1, 1):
+                tx, tz = w(lado * (hw + torres - 1), hb - torres + 2)
+                self.torre_redonda(tx, tz, torres, top + 6, base=None, nivel=piso + 8, banderas=1)
+        return w
 
-    def amueblar_homenaje(self, x0, z0, x1, z1):
-        """Lo de dentro de la torre del homenaje, piso a piso."""
-        cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
-        a0, a1, b0, b1 = x0 + 3, x1 - 3, z0 + 3, z1 - 3      # lo de dentro: 15 x 15
-        r = self.rng
-        # el bajo: el almacen (barriles, cajas, sacos)
-        y = S + 1
-        for x in range(a0, a1 + 1, 2):
-            self.pon(x, y, b0, "barril", axis="y")
-            self.pon(x, y, b1, "caja" if x % 4 else "barril_viejo", **({} if x % 4 else {"axis": "y"}))
-        for z in range(b0 + 2, b1 - 1, 3):
-            self.pon(a0, y, z, "sacos", facing="east")
-        self.pon(cx, y + 6, cz, "farol", hanging="true", waterlogged="false")
-        # 1: la armeria
-        y = S + 9
-        for z in range(b0, b1 + 1, 3):
-            self.pon(a0, y, z, "armero", facing="east")
-            self.pon(a1, y, z, "armadura", facing="west")
-        for x in range(a0 + 2, a1 - 1, 4):
-            self.pon(x, y + 2, b0, "espadas_pared", facing="south")
-        self.pon(cx, y, cz, "mesa_roble")
-        self.pon(cx, y + 1, cz, "yelmo_suelo", facing="north")
-        self.pon(cx, y + 6, cz, "arana")
-        # 2: la sala del senor: la chimenea, la mesa, sillas, tapices, la alfombra
-        y = S + 17
-        for x in range(cx - 2, cx + 3):
-            self.pon(x, y, b0, P)
-            self.pon(x, y + 3, b0, f"{P}_cornisa", facing="south")
-        self.pon(cx, y, b0, "hoguera")
-        for x in range(cx - 1, cx + 2):
-            self.pon(x, y + 1, b0, "minecraft:air")
-            self.pon(x, y + 2, b0, "minecraft:air")
-        for x in range(cx - 3, cx + 4):
-            for z in range(cz - 2, cz + 3):
-                self.pon(x, y, z, "alfombra_roja")
-        for z in range(cz - 1, cz + 2):
-            self.pon(cx, y, z, "mesa_caoba")
-            self.pon(cx - 1, y, z, "silla_caoba", facing="east")
-            self.pon(cx + 1, y, z, "silla_caoba", facing="west")
-        self.pon(cx, y + 1, cz, "candelabro_oro", facing="north")
-        self.pon(cx, y, cz + 2, "trono_piedra", facing="north")
-        for x in (a0, a1):
-            for z in range(cz - 3, cz + 4):
-                for dy in range(2, 6):
-                    self.pon(x, y + dy, z, "tapiz_rojo" if x == a0 else "tapiz_azul", facing="east" if x == a0 else "west")
-        self.pon(cx, y + 6, cz, "arana_oro")
-        # 3: el dormitorio: la cama, el arcon, la alacena, la mesa con el tintero, el espejo
-        y = S + 25
-        self.pon(cx, y, b1 - 1, "cama_negra", facing="south", part="foot")
-        self.pon(cx, y, b1, "cama_negra", facing="south", part="head")
-        self.pon(cx, y, b1 - 2, "arcon_roble", facing="north", abierto="false", brilla="false")
-        for x in range(cx - 2, cx + 3):
-            for z in range(cz - 2, cz + 3):
-                self.pon(x, y, z, "piel_oso" if (x, z) == (cx, cz) else "alfombra_azul")
-        self.pon(a0, y, cz, "alacena_negra", facing="east")
-        self.pon(a1, y, cz - 2, "mesa_negra")
-        self.pon(a1, y + 1, cz - 2, "tintero", facing="west")
-        self.pon(a1 - 1, y, cz - 2, "silla_negra", facing="east")
-        self.pon(a1, y + 2, cz + 2, "espejo", facing="west")
-        self.pon(cx, y + 6, cz, "arana_oro")
-        # 4: la biblioteca
-        y = S + 33
-        for z in range(b0, b1 + 1):
-            for dy in range(0, 4):
-                self.pon(a0, y + dy, z, "estanteria_caoba")
-                self.pon(a1, y + dy, z, "estanteria_caoba")
-        for x in range(a0 + 1, a1, 2):
-            for dy in range(0, 4):
-                self.pon(x, y + dy, b0, "estanteria_caoba")
-        self.pon(cx, y, cz, "atril", facing="north")
-        self.pon(cx - 3, y, cz + 2, "mesa_caoba")
-        self.pon(cx - 3, y + 1, cz + 2, "libros", cuantos="3")
-        self.pon(cx - 3, y, cz + 3, "silla_caoba", facing="north")
-        self.pon(cx + 3, y, cz + 2, "mesa_caoba")
-        self.pon(cx + 3, y + 1, cz + 2, "pergaminos", facing="north")
-        self.pon(cx, y + 6, cz, "arana_oro")
-        # 5: la sala de guardia
-        y = S + 41
-        for z in range(b0, b1 + 1, 3):
-            self.pon(a0, y, z, "jergon", facing="east")
-            self.pon(a1, y, z, "arcon_hierro", facing="west", abierto="false", brilla="false")
-        self.pon(cx, y, cz, "mesa_roble")
-        for dz in (-1, 1):
-            self.pon(cx, y, cz + dz, "taburete_roble")
-        self.pon(cx, y + 1, cz, "vela_blanca", velas="2")
-        # 6 y 7: el mirador (vacio, con faroles) y la sala alta
-        for y in (S + 49, S + 57):
-            self.pon(cx, y + 6, cz, "farol", hanging="true", waterlogged="false")
-            for x in (a0, a1):
-                self.pon(x, y, cz, "banco_roble", facing="east" if x == a0 else "west")
-        _ = r
+    # ------------------------------------------------------------------------------------------- la escalinata
+    def escalinata(self, x0, z0, d, ancho, y0, y1, tramo=7, rellano=3, abajo=2, arriba=3, estatuas=True):
+        """Una escalinata recta a lo Leyndell: de (x0, z0) —la primera celda, en medio— hacia `d`, de `ancho`, de y0 (donde se
+        anda) a y1; tramos de `tramo` peldanos y rellanos de `rellano`, el relleno de piedra hasta el terreno y lo de encima
+        cortado; a los lados el murete con su pretil (o el muro de contencion donde corta la ladera); en cada rellano dos
+        estatuas de cara a la escalera y braseros en los pretiles."""
+        ux, uz = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[d]
+        lx, lz = -uz, ux
+        celdas, t, y = [], 0, y0
+        for _ in range(abajo):
+            celdas.append((t, y, "r", 0)); t += 1
+        nr = 0
+        while y < y1:
+            for _ in range(min(tramo, y1 - y)):
+                y += 1
+                celdas.append((t, y, "s", 0)); t += 1
+            if y < y1:
+                nr += 1
+                for j in range(rellano):
+                    celdas.append((t, y, "r", nr if j == rellano // 2 else -1)); t += 1
+        for _ in range(arriba):
+            celdas.append((t, y1, "r", 0)); t += 1
+        hw = ancho // 2
+        for (t, y, kind, marca) in celdas:
+            for l in range(-hw - 1, hw + 2):
+                x, z = x0 + ux * t + lx * l, z0 + uz * t + lz * l
+                g = self.cima(x, z)
+                if abs(l) <= hw:
+                    for yy in range(g + 1, y - 1):
+                        self.pon(x, yy, z, P)
+                    if kind == "s":
+                        self.pon(x, y - 1, z, "losas_puerto_escalera", facing=d, half="bottom", shape="straight")
+                    else:
+                        self.pon(x, y - 1, z, "losas_puerto")
+                    for yy in range(y, max(y + 4, g + 1) + 1):
+                        self.pon(x, yy, z, "minecraft:air")
+                    if marca > 0 and estatuas and abs(l) == hw:
+                        self.pon(x, y, z, "estatua_caballero", facing=hacia(-lx * l, -lz * l))
+                else:
+                    tope = max(g, y - 1)
+                    for yy in range(min(g + 1, y - 1), tope + 1):
+                        self.pon(x, yy, z, P)
+                    if kind == "s":
+                        self.pon(x, tope + 1, z, f"{L}_muro")
+                    else:
+                        self.pon(x, tope + 1, z, L)
+                        if marca == -1 and t % 2 == 0:
+                            self.pon(x, tope + 2, z, "brasero")
+                    for yy in range(tope + 2 + (1 if marca == -1 and t % 2 == 0 and kind == "r" else 0), tope + 4):
+                        if self.get(x, yy, z) == "#nada":
+                            self.pon(x, yy, z, "minecraft:air")
+        return t
 
-    def palacio(self):
-        """El palacio: el ala del este, a lo largo del cantil, de 17 de fondo y unos 100 de largo; tres pisos (7, 14 y 7: el
-        de en medio, el gran salon de dos alturas en el centro y las antecamaras a los lados), ventanas emplomadas al mar y al
-        patio, la cornisa, el tejado de pizarra azul a 2 por 1 con lucarnas y chimeneas con humo, torres redondas en las dos
-        esquinas del sur y del cantil; por dentro, la cocina y las despensas abajo, el gran salon con el estrado, y arriba los
-        dormitorios."""
-        xa, xb, za, zb = PALACIO
-        y1, y2, y3, ytop = S + 8, S + 22, S + 30, S + 31
+    # ------------------------------------------------------------------------------------------- los arcos
+    @staticmethod
+    def arco(x, a, b, clave, k=0.9):
+        """La y del intrados de un arco apuntado de a a b (celdas abiertas) con la clave a `clave`: lo que esta por debajo
+        es hueco (por debajo de los arranques, todo)."""
+        w = b - a + 1
+        hw = w / 2.0
+        c = (a + b + 1) / 2.0
+        R = k * w
+        ys = clave - math.sqrt(max(0.0, R * R - (R - hw) ** 2))
+        dx = abs(x + 0.5 - c)
+        dist = (R - hw) + dx
+        if dist >= R:
+            return ys
+        return ys + math.sqrt(R * R - dist * dist)
+
+    def puente_mayor(self):
+        """El Puente Mayor: de la puerta del este del anejo a la del oeste de la muralla de fuera, a DECK, de 13 entre
+        pretiles: tres arcos apuntados (la clave a 251) sobre dos pilas que salen del fondo de la garganta con sus
+        tajamares, otros tres arcos mas abajo que las atan, la rosca de piedra labrada, la cornisa, el pretil con braseros y
+        estandartes en las caras."""
+        z0 = PM_Z
+        vanos = ((10600, 10607), (10612, 10628), (10633, 10639))
+        bajos = ((10600, 10607), (10612, 10628), (10633, 10639))
+        for x in range(PM_X0, PM_X1 + 1):
+            vano = next((v for v in vanos if v[0] <= x <= v[1]), None)
+            for dz in range(-7, 8):
+                z = z0 + dz
+                g = self.cima(x, z)
+                if vano:
+                    yi = int(math.ceil(self.arco(x, vano[0], vano[1], 251.0)))
+                else:
+                    yi = g + 1
+                for y in range(max(yi, g + 1), DECK - 1):
+                    cara = abs(dz) == 7
+                    self.pon(x, y, z, L if (cara and vano and y <= yi + 1) else P)
+                if abs(dz) <= 6:
+                    self.pon(x, DECK - 1, z, "losas_puerto")
+                    for y in range(DECK, DECK + 4):
+                        self.pon(x, y, z, "minecraft:air")
+                else:
+                    self.pon(x, DECK - 1, z, P)
+                    brasero = (x - PM_X0) % 8 == 4
+                    self.pon(x, DECK, z, P)
+                    if brasero:
+                        self.pon(x, DECK + 1, z, L)
+                        self.pon(x, DECK + 2, z, "brasero")
+                    else:
+                        self.pon(x, DECK + 1, z, f"{L}_losa", type="bottom")
+                # el arco de abajo (las ata entre si y con las paredes de la garganta)
+                vb = next((v for v in bajos if v[0] <= x <= v[1]), None)
+                if vb and abs(dz) <= 5:
+                    yb = int(math.ceil(self.arco(x, vb[0], vb[1], 214.0)))
+                    for y in range(max(yb, g + 1), yb + 4):
+                        self.pon(x, y, z, L if y == yb else P)
+            for lado in (-1, 1):
+                z = z0 + lado * 8
+                self.pon(x, DECK - 2, z, f"{L}_cornisa", facing="north" if lado < 0 else "south")
+                if (x - PM_X0) % 12 == 6:
+                    self.pon(x, DECK - 5, z, "estandarte_puerto", facing="north" if lado < 0 else "south")
+        # los tajamares de las pilas (aguas arriba y abajo), con su sombrerete
+        for (xa, xb) in ((10608, 10611), (10629, 10632)):
+            for lado in (-1, 1):
+                for k in (8, 9, 10):
+                    for x in range(xa + (k - 8), xb - (k - 8) + 1):
+                        z = z0 + lado * k
+                        g = self.cima(x, z)
+                        for y in range(g + 1, 196):
+                            self.pon(x, y, z, P)
+                        self.pon(x, 196, z, f"{P}_escalera", facing="south" if lado < 0 else "north", half="bottom",
+                                 shape="straight")
+        self.sitios["puente_mayor"] = ((PM_X0 + PM_X1) // 2, DECK, PM_Z)
+
+    def puente_cubierto(self):
+        """El Puente Cubierto: de la torre del anejo a la de la esquina del noroeste de la muralla de dentro, a PC_Y: una
+        galeria de 5 por dentro con sus ventanas altas, la azotea almenada con sus matacanes y estandartes, sobre cuatro arcos
+        apuntados y tres pilas (la de la garganta, desde el agua, atada a las paredes con otro arco)."""
+        z0, fl = PC_Z, PC_Y - 1
+        xa, xb = 10579, 10705
+        pilas = ((10596, 10599), (10638, 10641), (10668, 10671))
+        vanos = ((10579, 10595), (10600, 10637), (10642, 10667), (10672, 10705))
         for x in range(xa, xb + 1):
-            for z in range(za, zb + 1):
-                self.cimientos(x, z, S)
-                borde = min(x - xa, xb - x, z - za, zb - z)
-                for y in range(S + 1, ytop + 1):
-                    if borde < 2:
-                        self.pon(x, y, z, self.piedra(x, y, z))
-                    elif y in (y1, y2, y3):
-                        self.pon(x, y, z, "madera_roble")
+            vano = next((v for v in vanos if v[0] <= x <= v[1]), None)
+            for dz in range(-4, 5):
+                z = z0 + dz
+                g = self.cima(x, z)
+                if abs(dz) <= 3:
+                    if vano:
+                        yi = int(math.ceil(self.arco(x, vano[0], vano[1], fl - 4.0, k=0.85)))
                     else:
-                        self.pon(x, y, z, "minecraft:air")
-                self.pon(x, S, z, P if borde < 2 else "losas_puerto")
-        self.marca(xa - 1, za - 1, xb + 1, zb + 1)
-        # (el zocalo en talud por el lado del cantil)
-        for z in range(za, zb + 1):
-            self.cimientos(xb + 1, z, S)
-            self.pon(xb + 1, S + 1, z, f"{P}_escalera", facing="west", half="bottom", shape="straight")
-        # las ventanas: abajo pequenas (de 2), en el salon altas (2 + 2, con la imposta en medio), arriba de 2
-        zs_salon = range(za + 30, zb - 29)
-        for z in range(za + 3, zb - 2, 4):
-            salon = z in zs_salon
-            for (xw, xi, cara) in ((xb, xb - 1, "east"), (xa, xa + 1, "west")):
-                self.ventana(xw, S + 3, z, cara)
-                self.hueco(xi, S + 3, z, cara)
-                if salon:
-                    for y in (y1 + 3, y1 + 7):
-                        self.ventana(xw, y, z, cara, alto=3)
-                        self.hueco(xi, y, z, cara, alto=3)
+                        yi = g + 1
+                    for y in range(max(yi, g + 1), fl):
+                        self.pon(x, y, z, L if (abs(dz) == 3 and vano and y <= yi + 1) else P)
+                    self.pon(x, fl, z, "losas_puerto" if abs(dz) <= 2 else P)
+                    for y in range(fl + 1, fl + 7):
+                        if abs(dz) <= 2:
+                            self.pon(x, y, z, "minecraft:air")
+                        else:
+                            self.pon(x, y, z, L if y == fl + 1 or y == fl + 6 else P)
+                    self.pon(x, fl + 7, z, "losas_puerto" if abs(dz) <= 2 else P)
+                    if abs(dz) <= 2:
+                        for y in range(fl + 8, fl + 11):
+                            self.pon(x, y, z, "minecraft:air")
                 else:
-                    self.ventana(xw, y1 + 4, z, cara)
-                    self.hueco(xi, y1 + 4, z, cara)
-                    self.ventana(xw, y1 + 10, z, cara)
-                    self.hueco(xi, y1 + 10, z, cara)
-                self.ventana(xw, y2 + 3, z, cara)
-                self.hueco(xi, y2 + 3, z, cara)
-        # el salon de dos alturas: sin el suelo de la sala de en medio (y1 + 7)
-        # (las salas de los lados del piso de en medio, con su techo bajo a y1 + 7)
-        for z in range(za + 2, zb - 1):
-            if z in zs_salon:
-                continue
-            for x in range(xa + 2, xb - 1):
-                self.pon(x, y1 + 7, z, "madera_roble")
-        # las paredes de dentro: los tabiques entre las salas (los dos del salon y uno mas a cada lado), con su puerta en cada
-        # piso
-        for zt in (za + 14, za + 29, zb - 29, zb - 14):
-            for x in range(xa + 2, xb - 1):
-                for y in range(S + 1, y3):
-                    if y in (y1, y2, y1 + 7):
-                        continue
-                    self.pon(x, y, zt, "enlucido_puerto")
-            for y0 in (S + 1, y1 + 1, y1 + 8, y2 + 1):
-                for dy in (0, 1):
-                    self.pon((xa + xb) // 2, y0 + dy, zt, "minecraft:air")
-        # las impostas de cada piso (losas que salen) y las pilastras de piedra labrada entre las ventanas, al patio y al mar
-        for yi in (y1, y2):
-            for z in range(za - 1, zb + 2):
-                for xw in (xa - 1, xb + 1):
-                    if self.o.que(xw, yi, z) in ("#nada", "minecraft:air"):
-                        self.pon(xw, yi, z, f"{P}_losa", type="top")
-        for z in range(za + 1, zb, 4):
-            for (xw, f) in ((xa - 1, "west"), (xb + 1, "east")):
-                for y in range(S + 1, ytop):
-                    if y in (y1, y2):
-                        continue
-                    if self.o.que(xw, y, z) in ("#nada", "minecraft:air"):
-                        self.pon(xw, y, z, "sillar_puerto_liso_muro")
-                self.pon(xw, S + 1, z, "sillar_puerto_liso")
-        # la cornisa y el pretil, el tejado a dos aguas con lucarnas y chimeneas
-        ancho = xb - xa + 1
-        for z in range(za - 1, zb + 2):
-            for x in range(xa - 1, xb + 2):
-                fuera = x in (xa - 1, xb + 1) or z in (za - 1, zb + 1)
-                if fuera:
-                    self.pon(x, ytop, z, f"{P}_losa", type="top")
-        mid = (xa + xb) / 2.0
-        for z in range(za, zb + 1):
-            for x in range(xa, xb + 1):
-                e = (ancho / 2.0) - abs(x - mid)
-                h = int(math.floor(e * 2))
-                if abs(x - mid) < 0.6:
-                    self.pon(x, ytop + h, z, "pizarra_azul_losa", type="bottom")
-                    self.pon(x, ytop + h - 1, z, "pizarra_azul")
-                else:
-                    self.pon(x, ytop + h, z, "pizarra_azul_escalera", facing="east" if x < mid else "west", half="bottom",
-                             shape="straight")
-                    if h >= 1:
-                        self.pon(x, ytop + h - 1, z, "pizarra_azul")
-        # los hastiales de los extremos: de piedra (rellenan el triangulo)
-        for z in (za, zb):
-            for x in range(xa, xb + 1):
-                e = (ancho / 2.0) - abs(x - mid)
-                for y in range(ytop + 1, ytop + int(math.floor(e * 2)) - 1):
-                    self.pon(x, y, z, P)
-        # lucarnas (al mar y al patio) y chimeneas
-        for z in range(za + 6, zb - 4, 12):
-            for (xl, cara) in ((xb - 2, "east"), (xa + 2, "west")):
-                yb = ytop + 4
-                self.pon(xl, yb, z, "ventana_puerto", facing=cara, encendida="false")
-                self.pon(xl, yb + 1, z, "ventana_puerto", facing=cara, encendida="false")
-                for dz in (-1, 1):
-                    for dy in range(0, 3):
-                        self.pon(xl, yb + dy, z + dz, P)
-                self.pon(xl, yb + 2, z, P)
-                self.pon(xl, yb + 3, z, "pizarra_azul_losa", type="bottom")
-                for dz in (-1, 1):
-                    self.pon(xl, yb + 3, z + dz, "pizarra_azul_escalera", facing="north" if dz > 0 else "south",
-                             half="bottom", shape="straight")
-        for k, z in enumerate(range(za + 12, zb - 6, 18)):
-            xc = xa + 1 if k % 2 == 0 else xb - 1
-            yc = ytop + 11
-            for y in range(ytop + 1, yc + 1):
-                self.pon(xc, y, z, "ladrillo_cocido")
-                self.pon(xc, y, z + 1, "ladrillo_cocido")
-            self.pon(xc, yc + 1, z, "remate_chimenea")
-            self.pon(xc, yc + 1, z + 1, "remate_chimenea")
-        # las torres redondas de las esquinas del sur (al cantil y al patio)
-        self.torre(xb, zb, 4.0, 36, techo="cono")
-        self.torre(xa, zb, 3.6, 34, techo="cono")
-        # la entrada del patio al palacio: la puerta grande al gran salon (por la escalera de fuera) y la de abajo
-        zc = (za + zb) // 2
-        for dz, bis in ((-1, "left"), (0, "right")):
-            for dy, mitad in ((1, "lower"), (2, "upper")):
-                self.pon(xa, S + dy, zc + dz, "madera_negra_puerta", facing="west", half=mitad, hinge=bis, open="false",
-                         powered="false")
-                self.pon(xa + 1, S + dy, zc + dz, "minecraft:air")
-        # la escalinata de fuera al salon (del patio al piso de en medio), pegada a la fachada del patio
-        for k in range(0, 8):
-            z = zc + 6 + k
-            for x in (xa - 1, xa - 2, xa - 3):
-                self.cimientos(x, z, S)
-                for y in range(S + 1, S + 1 + k):
-                    self.pon(x, y, z, P)
-                self.pon(x, S + 1 + k, z, f"{P}_escalera", facing="south", half="bottom", shape="straight")
-            self.pon(xa - 4, S + 1 + k, z, P)
-            self.pon(xa - 4, S + 2 + k, z, f"{P}_muro")
-        z_top = zc + 14
-        for z in range(z_top, z_top + 3):
-            for x in (xa - 1, xa - 2, xa - 3):
-                for y in range(S + 1, y1 + 1):
-                    self.pon(x, y, z, P)
-        for dy, mitad in ((1, "lower"), (2, "upper")):
-            self.pon(xa, y1 + dy, z_top + 1, "madera_negra_puerta", facing="west", half=mitad, hinge="left", open="false",
-                     powered="false")
-            self.pon(xa + 1, y1 + dy, z_top + 1, "minecraft:air")
-        self.amueblar_palacio(xa, xb, za, zb, y1, y2, zs_salon)
-
-    def firme(self, x, y, z):
-        """Si en (x, y, z) hay piedra (para colgar algo delante)."""
-        q = self.o.que(x, y, z)
-        return q.startswith("darkcraft:sillar_puerto") and "[" not in q or q in ("darkcraft:enlucido_puerto",)
-
-    def amueblar_palacio(self, xa, xb, za, zb, y1, y2, zs_salon):
-        """El gran salon (las mesas largas con bancos, el estrado con el trono, estandartes y el tapiz, dos chimeneas, aranas,
-        tapices, la alfombra), la cocina y las despensas abajo, y los dormitorios arriba."""
-        a0, a1 = xa + 2, xb - 2
-        s0, s1 = zs_salon.start, zs_salon.stop - 1
-        cxs = (a0 + a1) // 2
-        y = y1 + 1
-        # la alfombra y las mesas largas a los lados, con bancos, velas y calices
-        for z in range(s0 + 5, s1 - 3):
-            self.pon(cxs, y, z, "alfombra_roja")
-            for xm in (cxs - 3, cxs + 3):
-                self.pon(xm, y, z, "mesa_roble")
-                self.pon(xm - 1, y, z, "banco_roble", facing="east")
-                self.pon(xm + 1, y, z, "banco_roble", facing="west")
-                if z % 4 == 0:
-                    self.pon(xm, y + 1, z, "vela_blanca", velas="3")
-                elif z % 4 == 2:
-                    self.pon(xm, y + 1, z, "caliz")
-        # el estrado al norte del salon: tres de fondo y uno de media altura delante, el trono dorado y dos sillas
-        for dz in range(0, 4):
-            for x in range(a0, a1 + 1):
-                if dz < 3:
-                    self.pon(x, y, s0 + dz, "sillar_puerto_liso")
-                else:
-                    self.pon(x, y, s0 + dz, "sillar_puerto_liso_losa", type="bottom")
-        self.pon(cxs, y + 1, s0 + 1, "trono_oro", facing="south")
-        for dx in (-2, 2):
-            self.pon(cxs + dx, y + 1, s0 + 1, "silla_caoba", facing="south")
-        # detras del trono, el tapiz dorado y los estandartes de la ciudad (contra el tabique del norte del salon)
-        for dx in range(-1, 2):
-            for dy in range(2, 8):
-                self.pon(cxs + dx, y + dy, s0, "tapiz_dorado", facing="south")
-        for dx in (-4, 4):
-            self.pon(cxs + dx, y + 6, s0, "estandarte_puerto", facing="south")
-        # las chimeneas en el muro del patio: los lados de piedra, el fuego, la repisa y la campana encima
-        for zc in (s0 + 12, s1 - 10):
-            for z in (zc - 2, zc + 2):
-                for dy in range(0, 4):
-                    self.pon(a0, y + dy, z, P)
-            for z in range(zc - 1, zc + 2):
-                for dy in range(1, 3):
-                    self.pon(a0, y + dy, z, "minecraft:air")
-                self.pon(a0, y, z, "sillar_puerto_liso")
-            self.pon(a0, y + 1, zc, "hoguera")
-            for z in range(zc - 2, zc + 3):
-                self.pon(a0, y + 3, z, f"{P}_cornisa", facing="east")
-                for dy in range(4, 7):
-                    self.pon(a0, y + dy, z, P)
-        # aranas colgadas del techo del salon y tapices entre las ventanas del lado del mar
-        for z in range(s0 + 6, s1 - 2, 8):
-            for dy in range(9, 13):
-                self.pon(cxs, y + dy, z, "cadena_oro", axis="y")
-            self.pon(cxs, y + 8, z, "arana_oro")
-        for z in range(s0 + 5, s1, 2):
-            if all(self.firme(a1 + 1, y + dy, z) for dy in range(7, 11)):
-                for dy in range(7, 11):
-                    self.pon(a1, y + dy, z, "tapiz_azul", facing="west")
-        # la cocina (abajo, al sur): fogones, la mesa grande, barriles, sacos, alacenas
-        y = S + 1
-        for z in range(zb - 12, zb - 2):
-            if z % 4 == 0:
-                self.pon(a1, y, z, "caldero")
-            else:
-                self.pon(a1, y, z, "barril", axis="y")
-        for z in range(zb - 11, zb - 5):
-            self.pon(cxs, y, z, "mesa_roble")
-            if z % 2 == 0:
-                self.pon(cxs, y + 1, z, "cesta", facing="north")
-        self.pon(a0, y, zb - 8, "hoguera")
-        for z in (zb - 12, zb - 4):
-            self.pon(a0, y, z, "alacena_roble", facing="east")
-        for z in range(zb - 12, zb - 3, 2):
-            self.pon(cxs + 2, y, z, "sacos", facing="west")
-        # las despensas (abajo, al norte)
-        for z in range(za + 3, za + 12, 2):
-            self.pon(a0, y, z, "barril_viejo", axis="y")
-            self.pon(a1, y, z, "caja_vieja")
-        # los dormitorios (arriba): una cama con su arcon cada 7, la alacena, la mesa con su vela y la alfombra
-        y = y2 + 1
-        for z in range(za + 4, zb - 3, 7):
-            self.pon(a1 - 1, y, z, "cama_roble", facing="east", part="foot")
-            self.pon(a1, y, z, "cama_roble", facing="east", part="head")
-            self.pon(a1 - 2, y, z, "arcon_roble", facing="west", abierto="false", brilla="false")
-            self.pon(a0, y, z, "alacena_roble", facing="east")
-            self.pon(a0, y, z + 2, "mesa_roble")
-            self.pon(a0, y + 1, z + 2, "vela_blanca", velas="1")
-            self.pon(cxs, y, z + 1, "alfombra_azul")
-        # la escalera de mano de piso a piso (en el extremo del norte, contra el muro)
-        for yy in range(S + 1, y2 + 6):
-            self.pon(a1, yy, za + 2, "escalera_mano_roble", facing="south")
-
-    def muro_dentro(self):
-        """El muro del alcazar (al oeste y al sur del patio de honor): dos de grueso y catorce de alto con su adarve y almenas,
-        la puerta de dentro (con su arco, el escudo y dos torres pequenas) y el patio de honor (losas, la fuente en medio,
-        arriates de flores y setos, bancos y farolas)."""
-        x0 = MURO_IN
-        za, zb = PALACIO[2] - 22, PALACIO[3]
-        top = S + 14
-        # el muro del oeste (x0 - 1 .. x0) de za a zb, y el del sur (zb - 1 .. zb) de x0 al palacio
-        for z in range(za, zb + 1):
-            for x in (x0 - 1, x0):
-                self.cimientos(x, z, S)
-                for y in range(S + 1, top + 1):
-                    self.pon(x, y, z, self.piedra(x, y, z))
-                self.pon(x, top + 1, z, P if (z + x) % 2 else f"{P}_muro")
-        for x in range(x0, PALACIO[0]):
-            for z in (zb - 1, zb):
-                self.cimientos(x, z, S)
-                for y in range(S + 1, top + 1):
-                    self.pon(x, y, z, self.piedra(x, y, z))
-                self.pon(x, top + 1, z, P if (z + x) % 2 else f"{P}_muro")
-        # el muro del norte del alcazar, de la torre del homenaje al muro del oeste
-        for x in range(x0, KEEP[0]):
-            for z in (za, za + 1):
-                self.cimientos(x, z, S)
-                for y in range(S + 1, top + 1):
-                    self.pon(x, y, z, self.piedra(x, y, z))
-                self.pon(x, top + 1, z, P if (z + x) % 2 else f"{P}_muro")
-        self.marca(x0 - 2, za - 1, PALACIO[0], zb + 1)
-        # la puerta de dentro (en medio del muro del oeste) y sus torres
-        zc = (za + zb) // 2
-        for z in range(zc - 2, zc + 3):
-            for x in (x0 - 1, x0):
-                for y in range(S + 1, S + 7):
-                    self.pon(x, y, z, "minecraft:air")
-                self.pon(x, S, z, "adoquin_puerto")
-        for z in (zc - 2, zc + 2):
-            self.pon(x0 - 1, S + 6, z, f"{P}_escalera", facing="north" if z < zc else "south", half="top", shape="straight")
-        self.pon(x0 - 2, S + 8, zc, "escudo_pared", facing="west")
-        for z in (zc - 6, zc + 6):
-            self.torre(x0 - 1, z, 3.2, 22, techo="cono")
-        # el patio de honor: losas, la fuente, arriates, bancos y farolas
-        for x in range(x0 + 1, PALACIO[0]):
-            for z in range(za + 2, zb - 1):
-                if self.o.que(x, S + 1, z) not in ("#nada", "minecraft:air"):
-                    continue
-                self.pon(x, S, z, "losas_puerto")
-        fx, fz = (x0 + PALACIO[0]) // 2, zc
-        self.pon(fx, S + 1, fz, "fuente")
-        for dx in range(-3, 4):
-            for dz in range(-3, 4):
-                if max(abs(dx), abs(dz)) == 3:
-                    self.pon(fx + dx, S + 1, fz + dz, f"{P}_losa", type="bottom")
-        for (ax, az) in ((fx - 8, zc - 20), (fx + 8, zc - 20), (fx - 8, zc + 20), (fx + 8, zc + 20)):
-            for dx in range(-3, 4):
+                    # el pretil volado de la azotea, con sus matacanes y almenas
+                    cara = "north" if dz < 0 else "south"
+                    self.pon(x, fl + 6, z, f"{L}_cornisa", facing=cara)
+                    self.pon(x, fl + 7, z, P)
+                    if x % 3 != 2:
+                        self.pon(x, fl + 8, z, P)
+                        self.pon(x, fl + 9, z, f"{L}_losa", type="bottom")
+                    else:
+                        self.pon(x, fl + 8, z, "minecraft:air")
+                    # bajo la galeria, la cornisa de la imposta
+                    self.pon(x, fl, z, f"{L}_cornisa", facing=cara)
+            # las ventanas, cada 4, a los dos lados (y un estandarte entre cada dos)
+            if (x - xa) % 4 == 2 and xa + 2 <= x <= xb - 2:
+                for lado, cara in ((-3, "north"), (3, "south")):
+                    self.pon(x, fl + 2, z0 + lado, "ventana_alta_abajo", facing=cara, encendida="false")
+                    self.pon(x, fl + 3, z0 + lado, "ventana_alta_arriba", facing=cara, encendida="false")
+            elif (x - xa) % 16 == 8:
+                for lado, cara in ((-4, "north"), (4, "south")):
+                    self.pon(x, fl + 4, z0 + lado, "estandarte_puerto", facing=cara)
+        # las pilas, mas anchas abajo, y el arco que ata la de la garganta a sus paredes
+        for (pa, pb) in pilas:
+            for x in range(pa - 1, pb + 2):
                 for dz in range(-5, 6):
-                    borde = max(abs(dx) == 3, abs(dz) == 5)
-                    if borde:
-                        self.pon(ax + dx, S + 1, az + dz, "hojas_roble")
-                    else:
-                        self.pon(ax + dx, S, az + dz, "hierba_verde")
-                        r = self.rng.random()
-                        if r < 0.45:
-                            self.pon(ax + dx, S + 1, az + dz, str(self.rng.choice(
-                                ["flores_prado", "flores_oro", "flores_sangre", "trebol"])))
-        for z in range(za + 6, zb - 4, 10):
-            self.pon(x0 + 2, S + 1, z, "banco_roble", facing="east")
-            self.pon(x0 + 2, S + 1, z + 5, "farola")
+                    z = z0 + dz
+                    g = self.cima(x, z)
+                    if pa <= x <= pb and abs(dz) <= 3:
+                        continue
+                    alto = 270 if (abs(dz) <= 4 and pa - 1 <= x <= pb + 1) else 0
+                    if abs(dz) == 5 or x in (pa - 1, pb + 1):
+                        alto = min(alto, 262) if alto else 0
+                    for y in range(g + 1, alto):
+                        self.pon(x, y, z, P)
+                    if alto > g + 1:
+                        f = hacia(x - (pa + pb) / 2.0 if x in (pa - 1, pb + 1) else 0, dz if abs(dz) >= 4 else 0)
+                        self.pon(x, alto, z, f"{P}_escalera", facing=OPUESTO[f], half="bottom", shape="straight")
+        for (va, vb) in ((10579, 10595), (10600, 10619)):
+            for x in range(va, vb + 1):
+                for dz in range(-3, 4):
+                    z = z0 + dz
+                    g = self.cima(x, z)
+                    yb = int(math.ceil(self.arco(x, va, vb, 232.0)))
+                    for y in range(max(yb, g + 1), yb + 4):
+                        self.pon(x, y, z, L if y == yb else P)
+        # las puertas de las torres de los dos extremos
+        for x in (10576, 10577, 10578, 10706, 10707):
+            for dz in (-1, 0, 1):
+                self.pon(x, fl, z0 + dz, "losas_puerto")
+                for y in range(fl + 1, fl + 4):
+                    self.pon(x, y, z0 + dz, "minecraft:air")
+        self.sitios["puente_cubierto"] = (10620, PC_Y, PC_Z)
 
-    # ------------------------------------------------------------------------------------------- el patio de armas
-    def capilla(self):
-        """La capilla (gotica, de 13 x 33, la cabecera al este): los muros con contrafuertes, ventanas de dos luces con
-        vidrieras (las de la catedral: las mismas piezas), la portada al oeste con su arco, el roseton pequeno de bloques, el
-        tejado de pizarra azul, la espadana con su campana; dentro, el altar, bancos, velas, la alfombra y aranas."""
-        x0, z0 = CAPILLA
-        x1, z1 = x0 + 32, z0 + 12
-        top = S + 14
-        for x in range(x0, x1 + 1):
-            for z in range(z0, z1 + 1):
-                self.cimientos(x, z, S)
-                borde = min(x - x0, x1 - x, z - z0, z1 - z)
-                for y in range(S + 1, top + 1):
-                    self.pon(x, y, z, self.piedra(x, y, z) if borde < 2 else "minecraft:air")
-                self.pon(x, S, z, P if borde < 2 else "suelo_ajedrez")
-        self.marca(x0 - 3, z0 - 3, x1 + 3, z1 + 3)
-        # las ventanas de los costados: las de la nave lateral de la catedral (lienzo de 5 x 11, la ventana de 3 x 9) en los
-        # tramos de 7 (los muros miran al norte y al sur: las mismas piezas)
-        baja = self.cortes.get(("v3", 9)) if hasattr(self, "cortes") else None
-        if baja is None:
-            baja = E.ventana(3, 9, grosor=2, luces=2, vidrio=CP.V_NAVE)
-        for xw in range(x0 + 4, x1 - 4, 7):
-            # norte: la cara de fuera en z0 (el lienzo mira al norte), sur: en z1
-            self.m.pieza(baja, (xw, S + 2, z0 - 1), "north")
-            self.m.pieza(baja, (xw, S + 2, z1 - 1), "south")
-        # los contrafuertes entre las ventanas
-        for xc in range(x0 + 2, x1, 7):
-            for z, f in ((z0 - 1, "north"), (z1 + 1, "south")):
-                for y in range(S + 1, top - 2):
-                    self.pon(xc, y, z, P)
-                self.pon(xc, top - 2, z, f"{P}_escalera", facing=OPUESTO[f], half="bottom", shape="straight")
-                self.cimientos(xc, z, S)
-        # la portada al oeste: el arco de piedra labrada, la puerta doble (de madera tallada, la de las iglesias) y el roseton
-        # de bloques encima
-        zc = (z0 + z1) // 2
-        for z in range(zc - 1, zc + 2):
-            for y in range(S + 1, S + 5):
-                self.pon(x0, y, z, "minecraft:air")
-                self.pon(x0 + 1, y, z, "minecraft:air")
-        for dz, bis in ((-1, "left"), (1, "right")):
-            for dy, mitad in ((1, "lower"), (2, "upper")):
-                self.pon(x0 + 1, S + dy, zc + dz, "puerta_iglesia", facing="west", half=mitad, hinge=bis, open="false",
-                         powered="false")
-        # el parteluz, de piedra entera (parte 11i: era un muro, mas estrecho, y a sus lados se veia la capilla por dentro)
-        self.pon(x0 + 1, S + 1, zc, "sillar_puerto_liso")
-        self.pon(x0 + 1, S + 2, zc, "sillar_puerto_liso")
-        # el timpano encima de las puertas (parte 11i: estaba hueco y por encima de las hojas se veia la capilla por dentro)
-        for z in range(zc - 1, zc + 2):
-            for y in (S + 3, S + 4):
-                self.pon(x0 + 1, y, z, "sillar_puerto_liso")
-        for z in range(zc - 2, zc + 3):
-            self.pon(x0 - 1, S + 5, z, "sillar_puerto_liso_cornisa", facing="west")
-        for dz in range(-2, 3):
-            for dy in range(-2, 3):
-                if dz * dz + dy * dy <= 5:
-                    self.pon(x0, S + 9 + dy, zc + dz, "vidriera_roja_panel" if dz * dz + dy * dy <= 1 else "vidriera_azul_panel")
-                    self.pon(x0 + 1, S + 9 + dy, zc + dz, "minecraft:air")
-        # el hastial de los dos lados (oeste y este) y el tejado a dos aguas (2:1)
-        ancho = z1 - z0 + 1
-        mid = (z0 + z1) / 2.0
-        for x in range(x0, x1 + 1):
-            for z in range(z0 - 1, z1 + 2):
-                e = (ancho / 2.0 + 1) - abs(z - mid)
-                h = int(math.floor(e * 2))
-                if h <= 0:
-                    continue
-                for y in range(top + 1, top + h):
-                    self.pon(x, y, z, P if x in (x0, x1) else "minecraft:air")
-                if abs(z - mid) < 0.6:
-                    self.pon(x, top + h, z, "pizarra_azul_losa", type="bottom")
-                else:
-                    self.pon(x, top + h, z, "pizarra_azul_escalera", facing="south" if z < mid else "north", half="bottom",
-                             shape="straight")
-                    self.pon(x, top + h - 1, z, "pizarra_azul")
-        # la espadana (al oeste) con la campana
-        for y in range(top + 15, top + 21):
-            for z in (zc - 1, zc + 1):
-                self.pon(x0, y, z, P)
-        self.pon(x0, top + 21, zc, P)
-        self.pon(x0, top + 22, zc, "sillar_puerto_muro")
-        self.pon(x0, top + 20, zc, "campana", facing="west")
-        self.pon(x0, top + 21, zc - 1, f"{P}_escalera", facing="south", half="bottom", shape="straight")
-        self.pon(x0, top + 21, zc + 1, f"{P}_escalera", facing="north", half="bottom", shape="straight")
-        # dentro: el altar, bancos, la alfombra, velas y aranas
-        for z in range(z0 + 2, z1 - 1):
-            self.pon(x1 - 3, S + 1, z, "sillar_puerto_liso")
-        self.pon(x1 - 3, S + 2, zc, "altar_piedra", facing="west")
-        for dz in (-2, 2):
-            self.pon(x1 - 3, S + 2, zc + dz, "candelabro_oro", facing="west")
-        self.pon(x1 - 2, S + 4, zc, "tapiz_dorado", facing="west")
-        for x in range(x0 + 3, x1 - 5):
-            self.pon(x, S + 1, zc, "alfombra_roja")
-        for x in range(x0 + 4, x1 - 6, 2):
-            for z in list(range(z0 + 2, zc - 1)) + list(range(zc + 2, z1 - 1)):
-                self.pon(x, S + 1, z, "banco_roble", facing="east")
-        for x in (x0 + 9, x0 + 20):
-            for y in range(S + 9, top + 1):
-                self.pon(x, y, zc, "cadena_oro", axis="y")
-            self.pon(x, S + 8, zc, "arana_oro")
+    # ------------------------------------------------------------------------------------------- los fosos
+    def fosos(self):
+        """El foso seco al norte de la muralla de fuera (10 de ancho y 8 de hondo, con la escarpa y la contraescarpa de
+        piedra) y el foso con agua alrededor del anejo (al oeste, al norte y al sur: lo del este es la garganta)."""
+        from scipy import ndimage
+        # lo lejos de la garganta (lo que esta por debajo de 240)
+        w, h = self.t.y.shape
+        garg = self.t.y < 240
+        lejos_g = ndimage.distance_transform_edt(~garg)
 
-    def cuarteles(self):
-        """Los cuarteles (al norte del patio de armas, contra la muralla): una nave larga de piedra de dos pisos con literas
-        (camas), arcones, armeros, mesas y bancos; el tejado de pizarra."""
-        x0, z0, x1, z1 = 10745, -4262, 10795, -4250
-        self.nave(x0, z0, x1, z1, 2, "cuartel")
+        def lejos(x, z):
+            i, k = x - self.t.x0, z - self.t.z0
+            return float(lejos_g[i, k]) if 0 <= i < w and 0 <= k < h else 99.0
 
-    def cuadras(self):
-        """Las cuadras (al oeste): una nave de un piso con pesebres (fardos de paja), el pajar arriba y el abrevadero."""
-        x0, z0, x1, z1 = 10724, -4152, 10736, -4122
-        self.nave(x0, z0, x1, z1, 1, "cuadra")
-
-    def herreria(self):
-        """La herreria (al sur del patio de armas): la fragua con su fuego y el fuelle, el yunque, barriles de agua, el armero."""
-        x0, z0, x1, z1 = 10740, -4112, 10760, -4102
-        self.nave(x0, z0, x1, z1, 1, "herreria")
-
-    def nave(self, x0, z0, x1, z1, pisos, uso):
-        """Una nave de piedra (x0..x1, z0..z1) de `pisos` de 6 con el tejado a dos aguas de pizarra (el caballete a lo largo del
-        lado mas largo), ventanas, la puerta en medio del lado de dentro y lo de dentro segun el uso."""
-        largo_x = x1 - x0 >= z1 - z0
-        top = S + 6 * pisos
-        for x in range(x0, x1 + 1):
-            for z in range(z0, z1 + 1):
-                self.cimientos(x, z, S)
-                borde = min(x - x0, x1 - x, z - z0, z1 - z)
-                for y in range(S + 1, top + 1):
-                    if borde == 0:
-                        self.pon(x, y, z, self.piedra(x, y, z))
-                    elif (y - S) % 6 == 0:
-                        self.pon(x, y, z, "madera_roble")
+        def hacer(m, segs, o0, o1, hondo, agua):
+            celdas = {}
+            for x, z, s, o, k in m.columnas(o0, o1):
+                if k in segs and lejos(x, z) >= 9:
+                    celdas[(x, z)] = self.cima0(x, z)
+            if not celdas:
+                return
+            fondo = min(celdas.values()) - hondo
+            nivel = fondo + hondo - 2 if agua else None
+            borde = set()
+            for (x, z) in celdas:
+                for dx in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        q = (x + dx, z + dz)
+                        if q not in celdas:
+                            borde.add(q)
+            for (x, z), g in celdas.items():
+                self.pon(x, fondo, z, "grava" if agua else ("tierra" if ruido(x, 1, z) < 0.7 else "grava"))
+                for y in range(fondo + 1, g + 1):
+                    if agua and y <= nivel:
+                        self.pon(x, y, z, "minecraft:water")
                     else:
                         self.pon(x, y, z, "minecraft:air")
-                self.pon(x, S, z, P if borde == 0 else ("losas_puerto" if uso != "cuadra" else "tierra"))
-        self.marca(x0 - 1, z0 - 1, x1 + 1, z1 + 1)
-        # ventanas en los lados largos
-        if largo_x:
-            for x in range(x0 + 3, x1 - 2, 4):
-                for k in range(pisos):
-                    self.ventana(x, S + 6 * k + 3, z0, "north")
-                    self.ventana(x, S + 6 * k + 3, z1, "south")
-        else:
-            for z in range(z0 + 3, z1 - 2, 4):
-                for k in range(pisos):
-                    self.ventana(x0, S + 6 * k + 3, z, "west")
-                    self.ventana(x1, S + 6 * k + 3, z, "east")
-        # la puerta en medio del lado de dentro (al patio: el sur o el este)
-        if largo_x:
-            xc = (x0 + x1) // 2
-            for dy, mitad in ((1, "lower"), (2, "upper")):
-                self.pon(xc, S + dy, z1, "madera_negra_puerta", facing="south", half=mitad, hinge="left", open="false",
-                         powered="false")
-        else:
-            zc = (z0 + z1) // 2
-            for dz, bis in ((0, "left"), (1, "right")):
-                for dy, mitad in ((1, "lower"), (2, "upper")):
-                    self.pon(x1, S + dy, zc + dz, "madera_negra_puerta", facing="east", half=mitad, hinge=bis, open="false",
-                             powered="false")
-        # el tejado a dos aguas de 2:1 (por el lado corto) con los hastiales de piedra
-        if largo_x:
-            a0, a1, b0, b1 = z0 - 1, z1 + 1, x0, x1
-        else:
-            a0, a1, b0, b1 = x0 - 1, x1 + 1, z0, z1
-        ancho = a1 - a0 + 1
-        mid = (a0 + a1) / 2.0
-        for a in range(a0, a1 + 1):
-            e = ancho / 2.0 - abs(a - mid)
-            h = int(math.floor(e * 2)) if e > 0 else 0
-            for b in range(b0, b1 + 1):
-                x, z = (b, a) if largo_x else (a, b)
-                extremo = b in (b0, b1)
-                for y in range(top + 1, top + h):
-                    self.pon(x, y, z, P if extremo else "minecraft:air")
-                if abs(a - mid) < 0.6:
-                    self.pon(x, top + h, z, "pizarra_azul_losa", type="bottom")
-                else:
-                    f = (("south" if a < mid else "north") if largo_x else ("east" if a < mid else "west"))
-                    self.pon(x, top + max(h, 0), z, "pizarra_azul_escalera", facing=f, half="bottom", shape="straight")
-                    if h >= 1:
-                        self.pon(x, top + h - 1, z, "pizarra_azul" if not extremo else P)
-        # dentro
-        if uso == "cuartel":
-            for k in range(pisos):
-                y = S + 6 * k + 1
-                for x in range(x0 + 2, x1 - 1, 3):
-                    self.pon(x, y, z0 + 1, "cama_roble", facing="north", part="head")
-                    self.pon(x, y, z0 + 2, "cama_roble", facing="north", part="foot")
-                    self.pon(x + 1, y, z0 + 1, "arcon_roble", facing="south", abierto="false", brilla="false")
-                for x in range(x0 + 4, x1 - 3, 8):
-                    self.pon(x, y, z1 - 3, "mesa_roble")
-                    self.pon(x - 1, y, z1 - 3, "banco_roble", facing="east")
-                    self.pon(x + 1, y, z1 - 3, "banco_roble", facing="west")
-                    self.pon(x, y + 1, z1 - 3, "vela_blanca", velas="2")
-                    self.pon(x + 3, y, z1 - 1, "armero", facing="north")
-                self.pon((x0 + x1) // 2, y + 4, (z0 + z1) // 2, "farol", hanging="true", waterlogged="false")
-            for y in range(S + 1, top):
-                self.pon(x0 + 1, y, z1 - 1, "escalera_mano_roble", facing="east")
-        elif uso == "cuadra":
-            for z in range(z0 + 2, z1 - 1, 3):
-                self.pon(x0 + 1, S + 1, z, "fardo_paja", axis="y")
-                self.pon(x0 + 2, S + 1, z, "madera_roble_valla")
-                self.pon(x0 + 2, S + 1, z + 1, "madera_roble_valla")
-                self.pon(x0 + 1, S + 1, z + 1, "jergon", facing="east")
-            for z in range(z0 + 2, z1 - 1, 6):
-                self.pon(x1 - 1, S + 1, z, "barril", axis="y")
-            self.pon((x0 + x1) // 2, S + 5, (z0 + z1) // 2, "farol", hanging="true", waterlogged="false")
-        elif uso == "herreria":
-            xc, zc = (x0 + x1) // 2, (z0 + z1) // 2
-            for x in range(x0 + 1, x0 + 4):
-                for z in range(z0 + 1, z0 + 4):
-                    self.pon(x, S + 1, z, "ladrillo_cocido")
-            self.pon(x0 + 2, S + 2, z0 + 2, "brasero")
-            self.pon(xc, S + 1, zc, "yunque", facing="east")
-            self.pon(xc + 3, S + 1, z0 + 1, "barril", axis="y")
-            self.pon(xc + 4, S + 1, z0 + 1, "barril", axis="y")
-            self.pon(x1 - 1, S + 1, zc, "armero", facing="west")
-            self.pon(xc - 2, S + 1, z1 - 1, "mesa_roble")
-            self.pon(xc - 2, S + 2, z1 - 1, "lingotes", facing="east")
-            self.pon(xc, S + 5, zc, "farol", hanging="true", waterlogged="false")
+                self.mod[(x, z)] = fondo
+            for (x, z) in borde:
+                g = self.cima0(x, z)
+                for y in range(fondo - 1, g + 1):
+                    self.pon(x, y, z, P)
+                if agua:
+                    for y in range(g + 1, nivel + 2):
+                        self.pon(x, y, z, P)
+            return fondo, nivel
 
-    def patio_armas(self):
-        """El patio de armas: los caminos de adoquines (de la puerta del sur al alcazar y a la capilla, y al portillo), el pozo,
-        la liza (de arena, con una valla), los huertos, farolas, y hierba en lo demas."""
-        # los caminos
-        def camino(xa, za, xb, zb, ancho=2):
-            n = int(max(abs(xb - xa), abs(zb - za)))
-            for k in range(n + 1):
-                x = int(round(xa + (xb - xa) * k / max(n, 1)))
-                z = int(round(za + (zb - za) * k / max(n, 1)))
-                for dx in range(-ancho, ancho + 1):
-                    for dz in range(-ancho, ancho + 1):
-                        i, kk = x + dx - X0, z + dz - Z0
-                        if 0 <= i < SX and 0 <= kk < SZ and self.M[i, kk] and self.dist[i, kk] >= 5.5 \
-                                and not self.ocupado[i, kk]:
-                            self.pon(x + dx, S, z + dz, "adoquin_puerto")
-        zp = max(z for z in range(-4110, -4060) if self.d(PUERTA_S, z) >= 1) - 15
-        zg = (PALACIO[2] - 22 + PALACIO[3]) // 2          # la puerta del alcazar
-        zcap = CAPILLA[1] + 6                               # la puerta de la capilla
-        camino(PUERTA_S, zp, PUERTA_S, zg)
-        camino(PUERTA_S, zg, MURO_IN - 3, zg)
-        camino(PUERTA_S, PORTILLO_Z, 10718, PORTILLO_Z)
-        camino(10718, PORTILLO_Z, 10718, zcap)
-        camino(10718, zcap, CAPILLA[0] - 1, zcap, ancho=1)
-        camino(10718, PORTILLO_Z, 10700, PORTILLO_Z, ancho=1)
-        # el pozo
-        px, pz = 10780, -4204
-        for dx in range(-1, 2):
-            for dz in range(-1, 2):
-                self.pon(px + dx, S + 1, pz + dz, P if (dx, dz) != (0, 0) else "minecraft:air")
-        for (dx, dz) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-            self.pon(px + dx, S + 2, pz + dz, "madera_negra_valla")
-            self.pon(px + dx, S + 3, pz + dz, "madera_negra_valla")
-        for dx in range(-1, 2):
-            for dz in range(-1, 2):
-                self.pon(px + dx, S + 4, pz + dz, "pizarra_azul_losa", type="bottom")
-        self.pon(px, S + 3, pz, "cadena_hierro", axis="y")
-        self.marca(px - 2, pz - 2, px + 2, pz + 2)
-        # la liza: un rectangulo de arena con valla y dos postes con escudos
-        lx0, lz0, lx1, lz1 = 10735, -4210, 10765, -4196
-        for x in range(lx0, lx1 + 1):
-            for z in range(lz0, lz1 + 1):
-                borde = x in (lx0, lx1) or z in (lz0, lz1)
-                self.pon(x, S, z, "arena_palida")
-                if borde and not (z == (lz0 + lz1) // 2):
-                    self.pon(x, S + 1, z, "madera_roble_valla")
-        for x in (lx0 + 6, lx1 - 6):
-            self.pon(x, S + 1, (lz0 + lz1) // 2, "madera_roble_valla")
-            self.pon(x, S + 2, (lz0 + lz1) // 2, "escudo_roto", facing="east")
-        self.marca(lx0, lz0, lx1, lz1)
-        # farolas a lo largo del camino principal
-        for z in range(zp - 2, -4185, -12):
-            self.pon(PUERTA_S + 4, S + 1, z, "farola")
-        # hierba en lo demas del patio (lo libre, dentro de la muralla)
-        for i in range(SX):
-            for k in range(SZ):
-                if not self.M[i, k] or self.dist[i, k] < 5.5 or self.ocupado[i, k]:
-                    continue
-                x, z = X0 + i, Z0 + k
-                if self.o.que(x, S, z) != "#nada":
-                    continue
-                self.pon(x, S, z, "hierba_verde")
-                r = self.rng.random()
-                if r < 0.06:
-                    self.pon(x, S + 1, z, "hierba_alta_verde")
-                elif r < 0.075:
-                    self.pon(x, S + 1, z, str(self.rng.choice(["flores_prado", "trebol"])))
+        mf = Linea(self, FUERA, CENTRO, alto=ALTO_FUERA)
+        self.foso_seco = hacer(mf, {1, 2, 3, 4}, 6.0, 16.0, 8, False)
+        ma = Linea(self, ANEJO, ANEJO_C, cerrada=True, alto=ALTO_ANEJO)
+        self.foso_agua = hacer(ma, {0, 8, 9}, 6.0, 15.0, 5, True)
 
-
-    # ------------------------------------------------------------------------------------------- lo de la vida del patio
-    def libre_en(self, x, z, r=1):
-        """Si alrededor de (x, z) (r de lado) todo es patio libre (en el cerro, lejos de la muralla, sin nada encima)."""
-        for dx in range(-r, r + 1):
-            for dz in range(-r, r + 1):
-                i, k = x + dx - X0, z + dz - Z0
-                if not (0 <= i < SX and 0 <= k < SZ) or not self.M[i, k] or self.dist[i, k] < 7 or self.ocupado[i, k]:
-                    return False
-                if self.o.que(x + dx, S, z + dz) == "darkcraft:adoquin_puerto":
-                    return False
-                if self.o.que(x + dx, S + 1, z + dz) not in ("#nada", "minecraft:air", "darkcraft:hierba_alta_verde",
-                                                            "darkcraft:flores_prado", "darkcraft:trebol"):
-                    return False
-        return True
-
-    def arbol(self, x, z, alto=5):
-        """Un roble del patio: el tronco y una copa redonda de hojas con racimos en el borde, y hojarasca debajo."""
-        for y in range(S + 1, S + 1 + alto):
-            self.pon(x, y, z, "tronco_roble", axis="y")
-        cy = S + alto + 1
-        for dx in range(-3, 4):
-            for dy in range(-2, 3):
-                for dz in range(-3, 4):
-                    d = math.sqrt(dx * dx + (dy * 1.3) ** 2 + dz * dz)
-                    if d < 2.6 and (dx, dz) != (0, 0) or (dx, dz) == (0, 0) and dy >= 0:
-                        self.pon(x + dx, cy + dy, z + dz, "hojas_roble")
-                    elif d < 3.3 and self.rng.random() < 0.45:
-                        self.pon(x + dx, cy + dy, z + dz, "racimo_roble")
+    # ------------------------------------------------------------------------------------------- lo de arriba
+    def garita(self, gx, gz, top, ix, iz):
+        """Una garita redonda volada en una esquina (gx, gz) de una azotea a `top` (hacia dentro: ix, iz)."""
         for dx in range(-2, 3):
             for dz in range(-2, 3):
-                if (dx, dz) != (0, 0) and self.rng.random() < 0.5:
-                    self.pon(x + dx, S + 1, z + dz, "hojarasca_roble")
-        self.marca(x - 3, z - 3, x + 3, z + 3)
-
-    def vida_patio(self):
-        """Lo que da vida al patio de armas: robles, el abrevadero y los fardos de paja junto a las cuadras, la lena y los
-        barriles de la herreria, los muniecos de practica (armaduras) delante de los cuarteles, las dianas, el huerto de trigo y
-        unos bancos."""
-        r = self.rng
-        # robles, donde quepan
-        for (x, z) in ((10762, -4160), (10786, -4148), (10746, -4186), (10790, -4236), (10716, -4206), (10772, -4120),
-                       (10712, -4238), (10760, -4240), (10740, -4168), (10794, -4168)):
-            if self.libre_en(x, z, 3):
-                self.arbol(x, z, int(r.integers(4, 7)))
-        # junto a las cuadras: el abrevadero (de madera, con agua) y fardos de paja
-        ax, az = 10740, -4142
-        if self.libre_en(ax, az, 2):
-            for dz in range(-3, 4):
-                for dx in (-1, 0, 1):
-                    borde = abs(dx) == 1 or abs(dz) == 3
-                    self.pon(ax + dx, S + 1, az + dz, "madera_negra" if borde else "minecraft:water")
-            self.marca(ax - 1, az - 3, ax + 1, az + 3)
-        for (x, z, n) in ((10742, -4130, 3), (10744, -4128, 2), (10741, -4126, 1)):
-            if self.libre_en(x, z, 0):
-                for k in range(n):
-                    self.pon(x, S + 1 + k, z, "fardo_paja", axis="y" if k % 2 == 0 else "x")
-                self.marca(x, z, x, z)
-        # la lena y los barriles de la herreria
-        for (x, z) in ((10764, -4110), (10764, -4108), (10765, -4110), (10765, -4108)):
-            for k in range(2):
-                self.pon(x, S + 1 + k, z, "lena", axis="x")
-            self.marca(x, z, x, z)
-        for (x, z) in ((10738, -4100), (10737, -4100)):
-            if self.libre_en(x, z, 0):
-                self.pon(x, S + 1, z, "barril", axis="y")
-        # delante de los cuarteles: munecos de practica (armaduras) y armeros
-        for x in range(10752, 10792, 6):
-            z = -4244
-            if self.libre_en(x, z, 0):
-                self.pon(x, S + 1, z, "armadura", facing="south")
-                self.marca(x, z, x, z)
-        # las dianas (escudos rotos en postes) en el lado del oeste, mirando al este
-        for z in range(-4236, -4214, 5):
-            x = 10708
-            if self.libre_en(x, z, 0):
-                self.pon(x, S + 1, z, "madera_negra_valla")
-                self.pon(x, S + 2, z, "escudo_roto", facing="east")
-                self.marca(x, z, x, z)
-        # el huerto: surcos de trigo y de tierra entre la herreria y el camino de la puerta
-        for x in range(10768, 10792):
-            for z in range(-4132, -4114):
-                if not self.libre_en(x, z, 0):
+                r = math.hypot(dx, dz)
+                if r > 2.3:
                     continue
-                if (x - 10768) % 3 == 2:
-                    self.pon(x, S, z, "tierra")
+                x, z = gx + dx, gz + dz
+                ang = math.atan2(dz, dx)
+                cara = hacia(math.cos(ang), math.sin(ang))
+                if r > 1.2:
+                    self.pon(x, top - 2, z, f"{L}_cornisa", facing=cara)
+                    for y in range(top - 1, top + 4):
+                        self.pon(x, y, z, P)
+                    self.pon(x, top + 4, z, f"{L}_losa", type="bottom")
                 else:
-                    self.pon(x, S, z, "tierra")
-                    self.pon(x, S + 1, z, "espigas")
-                self.marca(x, z, x, z)
-        # bancos de piedra a lo largo del camino de la puerta
-        for z in range(-4110, -4170, -14):
-            for x in (PUERTA_S - 4, PUERTA_S + 4):
-                if self.libre_en(x, z, 0):
-                    self.pon(x, S + 1, z, f"{P}_losa", type="bottom")
+                    self.pon(x, top - 2, z, L)
+                    self.pon(x, top - 1, z, L)
+                    self.pon(x, top, z, "losas_puerto")
+                    for y in range(top + 1, top + 4):
+                        self.pon(x, y, z, "minecraft:air")
+        self.pon(gx - ix * 2, top + 2, gz, "barrotes")
+        self.pon(gx, top + 2, gz - iz * 2, "barrotes")
+        for y in (top + 1, top + 2):
+            for (dx, dz) in ((ix, iz), (ix, 0), (0, iz)):
+                self.pon(gx + dx, y, gz + dz, "minecraft:air")
+
+    def azotea(self, xa, xb, za, zb, top, saltar=lambda x, z: False):
+        """El pretil volado de una azotea rectangular (xa..xb, za..zb: lo de dentro del muro) a `top`: los matacanes (la
+        cornisa) debajo, el pretil y las almenas encima."""
+        for x in range(xa - 1, xb + 2):
+            for z in range(za - 1, zb + 2):
+                if xa <= x <= xb and za <= z <= zb:
+                    continue
+                if saltar(x, z):
+                    continue
+                vx = -1 if x < xa else (1 if x > xb else 0)
+                vz = -1 if z < za else (1 if z > zb else 0)
+                cara = hacia(vx, vz) if (vx == 0 or vz == 0) else hacia(vx, 0)
+                self.pon(x, top - 1, z, f"{L}_cornisa", facing=cara)
+                self.pon(x, top, z, P)
+                if (x + z) % 2 == 0:
+                    self.pon(x, top + 1, z, P)
+                    self.pon(x, top + 2, z, f"{L}_losa", type="bottom")
+
+    def ventanas(self, cara, fila, desde, hasta, pisos, centros, alto=4, grueso=3, triple=True):
+        """Ventanas goticas en una cara (cara: hacia donde mira; fila: la x o la z de la cara de fuera; desde..hasta: a lo
+        largo) en cada piso (el bloque del suelo): de tres luces (dos lancetas con su arco y el parteluz) o de una, con el
+        derrame por dentro."""
+        ux, uz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[cara]
+        for f in pisos:
+            for c in centros:
+                cols = (c - 1, c, c + 1) if triple else (c,)
+                for a in cols:
+                    if not desde <= a <= hasta:
+                        continue
+                    for y in range(f + 2, f + 3 + alto):
+                        if ux:
+                            x0_, z_ = fila, a
+                            pos = lambda d: (x0_ - ux * d, z_)
+                        else:
+                            x_, z0_ = a, fila
+                            pos = lambda d: (x_, z0_ - uz * d)
+                        x, z = pos(0)
+                        luz = (a != c) or not triple
+                        if y == f + 2 + alto:
+                            self.pon(x, y, z, f"{L}_arco" if luz else L, **({"facing": cara} if luz else {}))
+                        else:
+                            self.pon(x, y, z, "vidrio_emplomado_panel" if luz else L)
+                        for d in range(1, grueso):
+                            xx, zz = pos(d)
+                            self.pon(xx, y, zz, "minecraft:air")
+                    x, z = (fila, a) if ux else (a, fila)
+                    self.pon(x, f + 1, z, L)
+
+    def cuerpo(self):
+        """El cuerpo principal: nueve pisos de 8 (del suelo, a S, a la azotea, a Y_AZOTEA) alrededor del claustro, los muros
+        de fuera y los del claustro de tres de grueso, una imposta de piedra labrada en cada suelo, contrafuertes cada 8 con
+        su remate, las ventanas de tres luces entre ellos, los matacanes y el pretil almenado de la azotea, estandartes y una
+        torre redonda en cada esquina."""
+        x0, x1, z0, z1 = CUERPO
+        c0, c1, d0, d1 = CLAUSTRO
+        t0, t1, u0, u1 = TORRE
+        pisos = [S + 8 * k for k in range(1, 9)]
+        Ya = Y_AZOTEA
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if c0 <= x <= c1 and d0 <= z <= d1:
+                    continue
+                if t0 <= x <= t1 and u0 <= z <= u1:
+                    continue
+                ext = x <= x0 + 2 or x >= x1 - 2 or z <= z0 + 2 or z >= z1 - 2
+                inn = c0 - 3 <= x <= c1 + 3 and d0 - 3 <= z <= d1 + 3
+                g = self.cima(x, z)
+                for y in range(g + 1, S):
+                    self.pon(x, y, z, P)
+                self.pon(x, S, z, "losas_puerto")
+                esquina = (x in (x0, x1) and z in (z0, z1))
+                for y in range(S + 1, Ya):
+                    if ext or inn:
+                        self.pon(x, y, z, L if (y in pisos or esquina) else P)
+                    else:
+                        self.pon(x, y, z, "losas_puerto" if y in pisos else "minecraft:air")
+                self.pon(x, Ya, z, "losas_puerto")
+                for y in range(Ya + 1, Ya + 4):
+                    self.pon(x, y, z, "minecraft:air")
+        # el claustro: hierba con sus caminos en cruz y el pozo en medio (el jardin, en la parte 12h3)
+        for x in range(c0, c1 + 1):
+            for z in range(d0, d1 + 1):
+                cxm, czm = (c0 + c1) // 2, (d0 + d1) // 2
+                if abs(x - cxm) <= 1 or abs(z - czm) <= 1 or x in (c0, c1) or z in (d0, d1):
+                    self.pon(x, S, z, "losas_puerto")
+        # las caras de fuera: contrafuertes, ventanas e impostas (y las del claustro, sin contrafuertes)
+        fl = [S] + pisos
+        caras = (("north", z0, x0, x1), ("south", z1, x0, x1), ("west", x0, z0, z1), ("east", x1, z0, z1))
+        for cara, fila, a0, a1 in caras:
+            ux, uz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[cara]
+            centros = []
+            for a in range(a0 + 9, a1 - 8):
+                if (a - a0) % 8 == 4:
+                    centros.append(a)
+                if (a - a0) % 8 in (0, 1):
+                    # el contrafuerte: dos de ancho, sale 2 hasta el quinto piso y 1 hasta arriba, con remates en talud
+                    for d in (1, 2):
+                        x, z = (fila + ux * d, a) if ux else (a, fila + uz * d)
+                        if cara == "west" and u0 - 1 <= z <= u1 + 1:
+                            continue
+                        tope = S + 40 if d == 2 else Ya - 2
+                        for y in range(self.cima(x, z) + 1, tope):
+                            self.pon(x, y, z, P if (y - S) % 8 else L)
+                        self.pon(x, tope, z, f"{L}_escalera", facing=OPUESTO[cara], half="bottom", shape="straight")
+            if cara == "west":
+                centros = [c for c in centros if not u0 - 2 <= c <= u1 + 2]
+            self.ventanas(cara, fila, a0 + 8, a1 - 8, fl, centros)
+            # estandartes: en la cara, entre las ventanas, en el piso de arriba y en el quinto
+            for c in centros[1::2]:
+                for y in (Ya - 6, S + 38):
+                    x, z = (fila + ux, c + 4) if ux else (c + 4, fila + uz)
+                    if self.vacio(x, y, z) and self.vacio(x, y - 1, z):
+                        self.pon(x, y, z, "estandarte_puerto", facing=cara)
+        # las del claustro (miran hacia dentro del claustro)
+        for cara, fila, a0, a1 in (("south", d0 - 1, c0, c1), ("north", d1 + 1, c0, c1), ("east", c0 - 1, d0, d1),
+                                   ("west", c1 + 1, d0, d1)):
+            cent = [a for a in range(a0 + 3, a1 - 2) if (a - a0) % 6 == 3]
+            self.ventanas(cara, fila, a0, a1, fl, cent, alto=3)
+        # la azotea (sin el pretil donde estan la gran torre y las torres de las esquinas)
+        self.azotea(x0, x1, z0, z1, Ya, saltar=lambda x, z: (t0 - 1 <= x <= t1 + 1 and u0 - 1 <= z <= u1 + 1)
+                    or any(math.hypot(x - a, z - b) < 8 for (a, b) in ((x0, z0), (x1, z0), (x0, z1), (x1, z1))))
+        for (cx, cz, ix, iz) in ((c0 - 1, d0 - 1, 1, 1), (c1 + 1, d0 - 1, -1, 1), (c0 - 1, d1 + 1, 1, -1),
+                                 (c1 + 1, d1 + 1, -1, -1)):
+            pass
+        # el pretil del claustro (por dentro: un murete)
+        for x in range(c0, c1 + 1):
+            for z in (d0, d1):
+                self.pon(x, Ya + 1, z - (1 if z == d0 else -1), f"{L}_muro")
+        for z in range(d0, d1 + 1):
+            for x in (c0, c1):
+                self.pon(x - (1 if x == c0 else -1), Ya + 1, z, f"{L}_muro")
+        # las torres de las esquinas
+        for (cx, cz, d1_, d2_) in ((x0, z0, "east", "south"), (x1, z0, "west", "south"), (x0, z1, "east", "north"),
+                                   (x1, z1, "west", "north")):
+            self.torre_redonda(cx, cz, 7, Ya + 28, base=S, nivel=Ya, pasos=((Ya + 1, d1_), (Ya + 1, d2_)), banderas=2)
+
+    def gran_torre(self):
+        """La gran torre (21 x 21 delante de la fachada del oeste del cuerpo): cuatro cuerpos que se estrechan (a 369, 425,
+        473 y 505), cada uno con su azotea almenada, las garitas de sus esquinas, gargolas, ventanas de tres luces y de una,
+        contrafuertes en las esquinas del primero, estandartes en todas las caras, la portada grande del oeste con su puerta
+        y, arriba del todo, la linterna con el asta: hasta 517, 220 sobre el cerro."""
+        x0, x1, z0, z1 = TORRE
+        etapas = [(S, Y_AZOTEA, 0, 3), (Y_AZOTEA, 425, 1, 2), (425, 473, 2, 2), (473, 505, 4, 2)]
+        cz = (z0 + z1) // 2
+        cx = (x0 + x1) // 2
+        for n, (ya, yb, e, gr) in enumerate(etapas):
+            xa, xb, za, zb = x0 + e, x1 - e, z0 + e, z1 - e
+            for x in range(xa, xb + 1):
+                for z in range(za, zb + 1):
+                    muro = x < xa + gr or x > xb - gr or z < za + gr or z > zb - gr
+                    esquina = x in (xa, xb) and z in (za, zb)
+                    if n == 0:
+                        for y in range(self.cima(x, z) + 1, S):
+                            self.pon(x, y, z, P)
+                        self.pon(x, S, z, "losas_puerto")
+                    for y in range(ya + 1, yb):
+                        if muro:
+                            self.pon(x, y, z, L if ((y - S) % 8 == 0 or esquina) else P)
+                        else:
+                            self.pon(x, y, z, "losas_puerto" if (y - S) % 8 == 0 else "minecraft:air")
+                    self.pon(x, yb, z, "losas_puerto" if not muro else P)
+                    for y in range(yb + 1, yb + 4):
+                        self.pon(x, y, z, "minecraft:air")
+            # las ventanas de cada cara
+            pisos = [y for y in range(ya + (0 if n == 0 else 8) - (ya - S) % 8, yb - 6, 8) if y >= ya]
+            W = xb - xa + 1
+            off = [0, -6, 6] if W >= 17 else [0]
+            for cara, fila, a0, a1, mid in (("north", za, xa, xb, cx), ("south", zb, xa, xb, cx), ("west", xa, za, zb, cz),
+                                             ("east", xb, za, zb, cz)):
+                if cara == "east" and n == 0:
+                    continue
+                for o in off:
+                    pz = pisos if not (cara == "west" and n == 0 and o == 0) else [p for p in pisos if p >= S + 16]
+                    self.ventanas(cara, fila, a0 + 2, a1 - 2, pz, [mid + o], alto=4 if n < 2 else 3, grueso=gr,
+                                  triple=(o == 0 and W >= 13))
+                # estandartes: dos en cada cara, bajo la azotea de cada cuerpo
+                ux, uz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[cara]
+                for o in (-3, 3):
+                    x, z = (fila + ux, mid + o) if ux else (mid + o, fila + uz)
+                    if self.vacio(x, yb - 5, z) and self.vacio(x, yb - 6, z):
+                        self.pon(x, yb - 5, z, "estandarte_puerto", facing=cara)
+            # la azotea de cada cuerpo con sus garitas y gargolas
+            self.azotea(xa, xb, za, zb, yb)
+            for (gx, gz, ix, iz) in ((xa, za, 1, 1), (xb, za, -1, 1), (xa, zb, 1, -1), (xb, zb, -1, -1)):
+                self.garita(gx, gz, yb, ix, iz)
+                # (las gargolas, en las dos caras junto a la esquina, mirando hacia fuera)
+                self.pon(gx + ix * 4, yb - 4, gz - iz, "gargola_piedra", facing=hacia(0, -iz))
+                self.pon(gx - ix, yb - 4, gz + iz * 4, "gargola_piedra", facing=hacia(-ix, 0))
+            # la escalera de mano del cuerpo (contra la pared del sur, por dentro; la de caracol, en la parte 12h2)
+            for y in range((S if n == 0 else ya) + 1, yb + 1):
+                self.pon(cx + 2, y, zb - gr, "escalera_mano_roble", facing="north")
+            # contrafuertes en las esquinas del primer cuerpo (salen 2, con remates en talud)
+            if n == 0:
+                for (gx, gz, ix, iz) in ((xa, za, -1, -1), (xb, za, 1, -1), (xa, zb, -1, 1), (xb, zb, 1, 1)):
+                    for d in (1, 2):
+                        for (x, z) in ((gx + ix * d, gz), (gx, gz + iz * d), (gx + ix * d, gz + iz * d)):
+                            if ix > 0 and x > x1:     # (la cara del este es la del cuerpo)
+                                continue
+                            tope = yb - 6 - (8 if d == 2 else 0)
+                            for y in range(self.cima(x, z) + 1, tope):
+                                self.pon(x, y, z, P if (y - S) % 8 else L)
+                            f = hacia(ix if x != gx else 0, iz if z != gz else 0)
+                            self.pon(x, tope, z, f"{L}_escalera", facing=OPUESTO[f], half="bottom", shape="straight")
+        # la linterna de arriba: 5 x 5 con su pretil y el asta
+        top = etapas[-1][1]
+        for x in range(cx - 2, cx + 3):
+            for z in range(cz - 2, cz + 3):
+                borde = x in (cx - 2, cx + 2) or z in (cz - 2, cz + 2)
+                for y in range(top + 1, top + 8):
+                    self.pon(x, y, z, (L if (x in (cx - 2, cx + 2) and z in (cz - 2, cz + 2)) else P) if borde else "minecraft:air")
+                self.pon(x, top + 8, z, "losas_puerto" if not borde else P)
+        for (dx, dz, cara) in ((0, -2, "north"), (0, 2, "south"), (-2, 0, "west"), (2, 0, "east")):
+            self.pon(cx + dx, top + 4, cz + dz, "ventana_alta_abajo", facing=cara, encendida="false")
+            self.pon(cx + dx, top + 5, cz + dz, "ventana_alta_arriba", facing=cara, encendida="false")
+        self.pon(cx, top + 1, cz + 2, "minecraft:air")
+        self.pon(cx, top + 2, cz + 2, "minecraft:air")
+        self.azotea(cx - 2, cx + 2, cz - 2, cz + 2, top + 8)
+        for y in range(top + 9, top + 12):
+            self.pon(cx, y, cz, "madera_negra_valla")
+        self.pon(cx, top + 12, cz, "gallardete", facing="north")
+        for y in range(top + 1, top + 9):
+            self.pon(cx + 1, y, cz + 1, "escalera_mano_roble", facing="north")
+        # la portada grande del oeste: el arco apuntado de 7 x 12 en tres arquivoltas, la puerta de madera con su postigo
+        fila = x0
+        for k, (an, al) in enumerate(((9, 14), (7, 13), (5, 12))):
+            x = fila + k
+            ha = an // 2
+            for dz in range(-ha - 1, ha + 2):
+                for y in range(S + 1, S + al + 3):
+                    dentro_h = abs(dz) <= ha and (y - S <= al - 3 or abs(dz) <= ha - (y - S - (al - 3)))
+                    if dentro_h:
+                        if k < 2:
+                            self.pon(x, y, cz + dz, "minecraft:air")
+                        elif (y - S) % 4 == 2:
+                            self.pon(x, y, cz + dz, "viga_negra", axis="z")
+                        else:
+                            self.pon(x, y, cz + dz, "madera_negra")
+                    elif abs(dz) <= ha + 1:
+                        self.pon(x, y, cz + dz, L)
+        for dy, mitad in ((1, "lower"), (2, "upper")):
+            self.pon(fila + 2, S + dy, cz, "puerta_iglesia", facing="east", half=mitad, hinge="left", open="false",
+                     powered="false")
+        self.pon(fila - 1, S + 16, cz, "escudo_pared", facing="west")
+        for dz in (-6, 6):
+            self.pon(fila - 1, S + 13, cz + dz, "estandarte_puerto", facing="west")
+            self.pon(fila - 1, S + 5, cz + dz, "farol_pared", facing="west")
+        self.sitios["gran_torre"] = (cx, top + 9, cz)
+
+    # ------------------------------------------------------------------------------------------- todo
+    def puente_garganta(self, bx):
+        """Donde llega el puente de la ciudad (el de murallas.py, parte 10v): los dos bordes de la garganta en esa x y el
+        bloque del tablero (las mismas cuentas)."""
+        zs = [z for z in range(-4100, -3800) if self.tipo(bx, z) == 8]
+        za, zb = min(zs), max(zs)
+        zn = max(z for z in range(za - 30, za) if self.tipo(bx, z) == 4)
+        zs_ = min(z for z in range(zb + 1, zb + 30) if self.tipo(bx, z) == 4)
+        yd = max(self.cima0(x, z) for x in range(bx - 4, bx + 5) for z in (zn, zs_))
+        return zn, zs_, yd
+
+    def camino(self, pts, ancho, y=None, material="adoquin_puerto", pretil=False):
+        """Un camino enlosado sobre el terreno (o a la altura `y`, con relleno o cortando), de `ancho`."""
+        hw = ancho / 2.0
+        for a, b in zip(pts[:-1], pts[1:]):
+            a, b = np.array(a, float), np.array(b, float)
+            d = b - a
+            ln = float(np.hypot(*d))
+            u = d / ln
+            for i in range(int(min(a[0], b[0]) - hw - 2), int(max(a[0], b[0]) + hw + 3)):
+                for k in range(int(min(a[1], b[1]) - hw - 2), int(max(a[1], b[1]) + hw + 3)):
+                    q = np.array([i + 0.5, k + 0.5]) - a
+                    t = float(np.clip(np.dot(q, u), 0, ln))
+                    dd = float(np.hypot(*(q - u * t)))
+                    if dd > hw + 1.0:
+                        continue
+                    g = self.cima(i, k)
+                    yy = g if y is None else y - 1
+                    if dd <= hw:
+                        for h in range(g + 1, yy):
+                            self.pon(i, h, k, P)
+                        self.pon(i, yy, k, material)
+                        for h in range(yy + 1, max(yy + 4, g + 1) + 1):
+                            self.pon(i, h, k, "minecraft:air")
+                    elif pretil and y is not None:
+                        for h in range(min(g + 1, yy), yy + 1):
+                            self.pon(i, h, k, P)
+                        self.pon(i, yy + 1, k, f"{L}_muro")
+
+    def hacer(self):
+        t0 = time.time()
+        self.fosos()
+        print("fosos", self.foso_seco, self.foso_agua, "%.1f s" % (time.time() - t0))
+        mi = Linea(self, DENTRO, CENTRO, cerrada=True, ya_fijo=YA_DENTRO)
+        mf = Linea(self, FUERA, CENTRO, alto=ALTO_FUERA)
+        ma = Linea(self, ANEJO, ANEJO_C, cerrada=True, alto=ALTO_ANEJO)
+        zn, zs_, yd = self.puente_garganta(PUERTA_SUR_X)
+        z_gs = zn - 7                                        # la puerta del sur de fuera: su cara del sur, a zn - 1
+        z_gi = int(round(mi.punto(mi.s_de((PUERTA_SUR_X, -4082)))[1]))     # la del sur de dentro, en la linea
+        gx_ae = 10590                                        # la puerta del este del anejo
+        y_gp = max(self.cima0(10446 + dx, GRAN_PUERTA_Z + dz) for dx in range(-6, 7) for dz in range(-7, 8))
+        PUERTAS = [  # (cx, cz, fuera, piso, top, torres)
+            (10717, PM_Z, "west", S, 334, 0),
+            (PUERTA_SUR_X, z_gi, "south", S, 334, 5),
+            (10647, PM_Z, "west", DECK - 1, DECK + 22, 5),
+            (PUERTA_SUR_X, z_gs, "south", yd, yd + 23, 5),
+            (10446, GRAN_PUERTA_Z, "west", y_gp, y_gp + 24, 6),
+            (gx_ae, PM_Z, "east", DECK - 1, DECK + 22, 4),
+        ]
+        for (cx, cz, fuera, piso, top, tr) in PUERTAS:
+            fx, fz = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[fuera]
+            lx, lz = -fz, fx
+            xs = [cx + lx * a + fx * b for a in (-7, 7) for b in (-6, 6)]
+            zs = [cz + lz * a + fz * b for a in (-7, 7) for b in (-6, 6)]
+            self.huecos.append((min(xs), min(zs), max(xs), max(zs)))
+        # las torres (las de las esquinas de las murallas y algunas en medio): primero el plan (para los contrafuertes)
+        plan = []
+        for i, (x, z) in enumerate(DENTRO):
+            prev, nxt = DENTRO[i - 1], DENTRO[(i + 1) % len(DENTRO)]
+            redonda = i % 2 == 1 or i in (13, 14)
+            top = 350 if i in (13, 14) else (340 if redonda else 344)
+            plan.append(("dentro", x, z, redonda, top, [prev, nxt], mi))
+        for (x, z) in ((10893, -4316), (10760, -4338), (10619, -4330), (10633, -4225), (10699, -4062), (10845, -3971),
+                       (10858, -4060)):
+            i = FUERA.index((x, z)) if (x, z) in FUERA else None
+            vec = [FUERA[i - 1], FUERA[i + 1]]
+            plan.append(("fuera", x, z, (x, z) not in ((10619, -4330), (10845, -3971)), None, vec, mf))
+        for (x, z, red, vec) in ((10446, -4342, False, [(10446, -4300), (10500, -4342)]),
+                                 (10505, -4342, True, [(10446, -4342), (10565, -4342)]),
+                                 (10565, -4342, True, [(10505, -4342), (10566, -4300)]),
+                                 (10571, -4262, True, [(10566, -4300), (10579, -4225)]),
+                                 (10606, -4150, True, [(10592, -4185), (10619, -4112)]),
+                                 (10626, -4088, False, [(10619, -4112), (10536, -4088)]),
+                                 (10536, -4088, True, [(10626, -4088), (10446, -4088)]),
+                                 (10446, -4088, True, [(10536, -4088), (10446, -4150)]),
+                                 (10446, -4150, True, [(10446, -4088), (10446, -4210)]),
+                                 (10446, -4290, True, [(10446, -4230), (10446, -4342)])):
+            plan.append(("anejo", x, z, red, None, vec, ma))
+        for (q, x, z, red, top, vec, m) in plan:
+            self.torres.append((x, z, 7.0 if q == "dentro" else 6.0))
+        # las murallas
+        self.muralla(mi)
+        self.muralla(mf)
+        self.muralla(ma)
+        print("murallas", "%.1f s" % (time.time() - t0))
+        # las torres
+        for (q, x, z, red, top, vec, m) in plan:
+            s = m.s_de((x, z))
+            ya = m.y(s)
+            pasos = [(ya, hacia(v[0] - x, v[1] - z)) for v in vec]
+            if q == "dentro":
+                if red:
+                    self.torre_redonda(x, z, 7, top, base=S, nivel=ya - 1, pasos=pasos)
+                else:
+                    self.torre_cuadrada(x - 6, z - 6, 13, top, base=S, nivel=ya - 1, pasos=pasos)
+            else:
+                puente = (x, z) == (10571, -4262)
+                top = PC_Y + 14 if puente else ya + 12
+                nivel = PC_Y - 1 if puente else ya - 1
+                if red:
+                    self.torre_redonda(x, z, 7 if puente else 6, top, nivel=nivel, pasos=pasos)
+                else:
+                    self.torre_cuadrada(x - 5, z - 5, 11, top, nivel=nivel, pasos=pasos)
+        print("torres", len(self.torres), "%.1f s" % (time.time() - t0))
+        # las puertas
+        for (cx, cz, fuera, piso, top, tr) in PUERTAS:
+            self.puerta(cx, cz, fuera, piso, top, torres=tr)
+        # por dentro del anejo, de las dos puertas (mas altas que el suelo) bajan unos peldanos al patio
+        for (xf, d, sx_) in ((gx_ae - 7, "east", -1), (10446 + 7, "west", 1)):
+            yp = (DECK if d == "east" else y_gp + 1)
+            zc = PM_Z if d == "east" else GRAN_PUERTA_Z
+            g = min(self.cima(xf + sx_ * k, zc + dz) for k in range(0, 8) for dz in range(-3, 4))
+            n = yp - (g + 1)
+            if n > 0:
+                self.escalinata(xf + sx_ * n, zc, d, 7, g + 1, yp, tramo=9, rellano=2, abajo=1, arriba=0,
+                                estatuas=False)
+        # los puentes y las escalinatas
+        self.puente_mayor()
+        self.puente_cubierto()
+        self.escalinata(10654, PM_Z, "east", 15, DECK, S + 1, tramo=7, rellano=3, abajo=0, arriba=0)
+        n = (S + 1) - (yd + 1)
+        largo = n + 3 * ((n - 1) // 8)
+        z_pie = z_gi + 7 + largo - 1                       # el primer peldano de la del sur
+        self.camino([(PUERTA_SUR_X + 0.5, z_gs - 6.5), (PUERTA_SUR_X + 0.5, z_pie + 1.5)], 11, y=yd + 1)
+        self.escalinata(PUERTA_SUR_X, z_pie, "north", 11, yd + 1, S + 1, tramo=8, rellano=3, abajo=0, arriba=0)
+        # la Gran Puerta del anejo: el puente sobre el foso con su tramo levadizo de madera, y el camino de los molinos
+        yp = y_gp + 1
+        x_fuera = 10446 - 6
+        for x in range(x_fuera - 20, x_fuera):
+            for dz in range(-3, 4):
+                z = GRAN_PUERTA_Z + dz
+                g = self.cima(x, z)
+                madera = x_fuera - 12 <= x <= x_fuera - 6 and abs(dz) <= 2
+                for y in range(g + 1, yp - 1):
+                    if not madera:
+                        self.pon(x, y, z, P)
+                self.pon(x, yp - 1, z, ("madera_negra" if madera else ("losas_puerto" if abs(dz) <= 2 else P)))
+                if abs(dz) == 3:
+                    self.pon(x, yp, z, f"{L}_muro" if not madera else "cadena_hierro")
+                for y in range(yp + (1 if abs(dz) == 3 else 0), yp + 4):
+                    self.pon(x, y, z, "minecraft:air")
+        self.camino([(x_fuera - 20.5, GRAN_PUERTA_Z + 0.5), (10404.5, GRAN_PUERTA_Z + 0.5)], 5, material="adoquin_puerto")
+        # el cuerpo principal y la gran torre
+        self.cuerpo()
+        print("cuerpo", "%.1f s" % (time.time() - t0))
+        self.gran_torre()
+        print("gran torre", "%.1f s" % (time.time() - t0))
+        self.sitios.update({"puerta_oeste_dentro": (10717, S + 1, PM_Z), "puerta_sur_fuera": (PUERTA_SUR_X, yd + 1, z_gs),
+                            "puerta_sur_dentro": (PUERTA_SUR_X, S + 1, z_gi), "gran_puerta": (10446, y_gp + 1, GRAN_PUERTA_Z)})
+        self.o.unir()
+        return self.o
 
 
 def main():
     args = sys.argv[1:]
-    import time
     t0 = time.time()
     t = Terreno(TERRENO)
-    # la catedral primero (sus piezas, las primeras de la familia; asi no cambian de numero)
-    cat = CP.CatedralPuerto(t)
-    T.colocar.familias = {"talla_puerto": cat.fam}
-    oc = cat.hacer()
-    import flotantes as Fl
-    import entradas as En
-    En.arreglar(oc, Fl.cimas_de(t, oc))       # (parte 12c: las entradas de la catedral)
-    print("catedral: piezas", len(cat.fam.piezas), "%.1f s" % (time.time() - t0))
-    c = Castillo(t, cat.fam)
-    c.cortes = cat._cortes
+    c = Castillo(t)
     o = c.hacer()
     import flotantes as Fl
     import entradas as En
-    En.arreglar(o, Fl.cimas_de(t, o))         # (parte 12c: las entradas bien hechas)
-    Fl.asentar(o, Fl.cimas_de(t, o))          # (parte 12b: nada flotando)
-    print("castillo: bloques", o.cuantos(), "estados", len(o.paleta), "piezas", len(cat.fam.piezas), "%.1f s" % (time.time() - t0))
+    aps = [Fl.obra_de_bin(n) for n in ("puerto_gradas", "puerto_alta", "puerto_catedral")]
+    cim = Fl.cimas_de(t, o)
+    En.suavizar(o, cim, apoyos=aps)
+    En.arreglar(o, Fl.cimas_de(t, o), apoyos=aps)
+    Fl.asentar(o, Fl.cimas_de(t, o), apoyos=aps)
+    print("castillo: bloques", o.cuantos(), "estados", len(o.paleta), "torres", len(c.torres), "%.1f s" % (time.time() - t0))
+    for k, v in c.sitios.items():
+        print("  sitio", k, v)
+    if "--guardar" in args:
+        # (antes de las vistas: les pone la capa de arriba del terreno)
+        print(o.guardar())
     if "--vistas" in args:
         from vista import Vista
         d = args[args.index("--vistas") + 1]
         os.makedirs(d, exist_ok=True)
-        v = Vista(o, {"talla_puerto": cat.fam})
+        for x in range(o.x0, o.x0 + o.sx):
+            i = x - t.x0
+            if not 0 <= i < t.y.shape[0]:
+                continue
+            for z in range(o.z0, o.z0 + o.sz):
+                k = z - t.z0
+                if not 0 <= k < t.y.shape[1]:
+                    continue
+                yt = c.cima(x, z)
+                for y in range(yt - 2, yt + 1):
+                    if o.dentro(x, y, z) and o.get(x, y, z) == 0:
+                        o.poner(x, y, z, "hierba_verde" if y == yt else "caliza_acantilado")
+                ya = int(t.agua[i, k])
+                for y in range(yt + 1, ya):
+                    if o.dentro(x, y, z) and o.get(x, y, z) == 0:
+                        o.poner(x, y, z, "minecraft:water")
+        v = Vista(o, {})
         q = v.quads()
         print("caras:", len(q), "%.1f s" % (time.time() - t0))
         vistas = {
-            "1_desde_el_mar": ((11060, 330, -4100), (10800, 320, -4180)),
-            "2_puerta": ((10802, 300, -4030), (10802, 310, -4090)),
-            "3_arriba": ((10650, 420, -4360), (10790, 300, -4180)),
-            "4_patio_armas": ((10760, 300.6, -4130), (10800, 315, -4220)),
-            "5_patio_honor": ((10808, 299.6, -4150), (10840, 320, -4200)),
-            "6_salon": ((10846, 307.6, -4140), (10846, 312, -4200)),
-            "7_homenaje": ((10846, 315.6, -4236), (10840, 316, -4244)),
-            "8_capilla": ((10726, 299.6, -4226), (10756, 303, -4226)),
+            "1_sur": ((10790, 330, -3880), (10790, 340, -4150)),
+            "2_oeste": ((10450, 300, -4060), (10700, 300, -4230)),
+            "3_puente_mayor": ((10618, 232, -4128), (10620, 240, -4185)),
+            "4_escalinata": ((10662, 268, -4206), (10712, 300, -4182)),
+            "5_gran_torre": ((10690, 320, -4300), (10776, 420, -4228)),
+            "6_norte": ((10760, 300, -4440), (10760, 280, -4250)),
+            "7_cubierto": ((10620, 290, -4200), (10640, 310, -4260)),
+            "8_anejo": ((10380, 300, -4380), (10520, 260, -4210)),
+            "9_desde_arriba": ((10600, 600, -4000), (10720, 300, -4190)),
+            "10_foso": ((10560, 262, -4366), (10480, 250, -4342)),
+            "11_puerta_sur": ((10790, 258, -3955), (10802, 270, -4000)),
+            "12_cuerpo": ((10740, 310, -4300), (10800, 340, -4250)),
         }
         solo = args[args.index("--solo") + 1].split(",") if "--solo" in args else None
         for nombre, (cam, mira) in vistas.items():
             if solo and nombre.split("_")[0] not in solo:
                 continue
-            v.dibujar(os.path.join(d, nombre + ".png"), cam=cam, mira=mira, quads=q, fov=60, ancho=1280, alto=720,
-                      sol=(-0.45, 0.62, -0.62), niebla=700)
+            v.dibujar(os.path.join(d, nombre + ".png"), cam=cam, mira=mira, quads=q, fov=70, ancho=1280, alto=720,
+                      sol=(-0.45, 0.62, -0.62), niebla=1200)
             print(nombre, "%.1f s" % (time.time() - t0))
-    if "--guardar" in args:
-        print(oc.guardar())
-        print(o.guardar())
-        print(cat.fam.guardar())
     return c
 
 

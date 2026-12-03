@@ -1222,18 +1222,28 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_catedral_noche", 10796, suelo(10796, -3586, 1.6), -3586, 10782, 292, -3640, 18000));
         // (parte 10u) el castillo: desde las gradas y el mar, la puerta del sur desde la cuesta, el patio de armas, el patio de
         // honor, el gran salon, la sala del senor en la torre del homenaje, la capilla y de noche
-        l.add(new VistaS("puerto_castillo_mar", 11010, 330, -4090, 10830, 322, -4190, 6000));
-        l.add(new VistaS("puerto_castillo_puerta", 10802.5, 284.6, -4054.5, 10802.5, 304, -4071, 6000));
-        l.add(new VistaS("puerto_castillo_patio", 10765, 299.6, -4135, 10800, 315, -4220, 6000));
-        l.add(new VistaS("puerto_castillo_honor", 10808, 299.6, -4150, 10840, 318, -4200, 6000));
-        l.add(new VistaS("puerto_castillo_salon", 10841, 307.6, -4158, 10841, 309, -4196, 6000));
-        l.add(new VistaS("puerto_castillo_homenaje", 10846, 315.6, -4236, 10840, 316, -4244, 6000));
-        l.add(new VistaS("puerto_castillo_capilla", 10726, 299.6, -4226, 10756, 303, -4226, 6000));
-        l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10830, 322, -4190, 18000));
+        // (parte 12h1) el castillo nuevo por fuera: desde la otra orilla del sur, la puerta del sur de la muralla de fuera (desde
+        // el puente de la ciudad), la escalinata del sur, el Puente Mayor desde la puerta del anejo, desde el fondo de la garganta,
+        // la escalinata del oeste, el patio de armas con el cuerpo y la gran torre, la gran torre hacia arriba, el Puente
+        // Cubierto, el anejo con su Gran Puerta y su foso, el foso seco, el adarve de la muralla de dentro, desde el mar y de
+        // noche
+        l.add(new VistaS("puerto_castillo_sur", 10790, 262, -3925, 10790, 340, -4150, 6000));
+        l.add(new VistaS("puerto_castillo_puerta_sur", 10802.5, 252, -3966, 10802.5, 262, -3990, 6000));
+        l.add(new VistaS("puerto_castillo_escalinata_sur", 10802.5, 252, -4006, 10802.5, 286, -4070, 6000));
+        l.add(new VistaS("puerto_castillo_puente_mayor", 10600.5, 256, -4185.5, 10660, 268, -4185.5, 6000));
+        l.add(new VistaS("puerto_castillo_garganta", 10620.5, 179, -4128.5, 10620.5, 236, -4185.5, 6000));
+        l.add(new VistaS("puerto_castillo_escalinata", 10655.5, 256, -4185.5, 10712, 292, -4185.5, 6000));
+        l.add(new VistaS("puerto_castillo_patio", 10735, 298, -4165, 10776, 360, -4228, 6000));
+        l.add(new VistaS("puerto_castillo_gran_torre", 10742, 298, -4228, 10776, 470, -4228, 6000));
+        l.add(new VistaS("puerto_castillo_cubierto", 10655, 254, -4302, 10630, 300, -4262, 6000));
+        l.add(new VistaS("puerto_castillo_anejo", 10405, 256, -4232, 10446, 266, -4217, 6000));
+        l.add(new VistaS("puerto_castillo_foso", 10690, 255, -4362, 10760, 250, -4350, 6000));
+        l.add(new VistaS("puerto_castillo_adarve", 10755.5, 318, -4282, 10790.5, 318, -4287, 6000));
+        l.add(new VistaS("puerto_castillo_mar", 11010, 330, -4090, 10800, 360, -4200, 6000));
+        l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10800, 360, -4200, 18000));
         // (parte 11i) las puertas de madera tallada de las iglesias, de cerca: la portada mayor de la catedral, la de la capilla del
         // castillo, la de la iglesia del arrabal del oeste y la de la ermita de los pescadores (`-f plan=sitios:puertas`)
         l.add(new VistaS("puerto_puertas_catedral", 10789.5, 253.7, -3638.5, 10781.5, 253.4, -3640.5, 6000));
-        l.add(new VistaS("puerto_puertas_capilla", 10717.5, 299.7, -4224.5, 10725.5, 299.2, -4226, 6000));
         l.add(new VistaS("puerto_puertas_iglesia", 10490.5, 252.7, -3500.5, 10484.5, 252.2, -3502, 6000));
         l.add(new VistaS("puerto_puertas_ermita", 10606.5, 68.6, -5025.5, 10604, 68.4, -5032, 6000));
         // (parte 12c) las entradas: el rellano y los peldanos delante de la portada de la catedral, de la iglesia del arrabal,
@@ -1317,8 +1327,9 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_campos_iglesia_dentro", 10482.5, 251, -3502.5, 10462, 253, -3502.5, 6000));
         l.add(new VistaS("puerto_campos_cementerio", 10490, 262, -3478, 10472, 251, -3491, 6000));
         l.add(new VistaS("puerto_campos_granja", 10285, 248, -3272, 10245, 236, -3245, 6000));
-        l.add(new VistaS("puerto_campos_molinos", 10478, 268, -4072, 10510, 265, -4094, 6000));
-        l.add(new VistaS("puerto_campos_molinos_garganta", 10600, 285, -4150, 10515, 266, -4140, 6000));
+        // (desde la parte 12h, los molinos estan al sur del anejo del castillo)
+        l.add(new VistaS("puerto_campos_molinos", 10496, 266, -3990, 10531, 262, -4030, 6000));
+        l.add(new VistaS("puerto_campos_molinos_garganta", 10610, 275, -3990, 10530, 262, -3985, 6000));
         l.add(new VistaS("puerto_campos_aldea_molino", 10312, 261, -4294, 10299, 257, -4310, 6000));
         l.add(new VistaS("puerto_campos_puente", 10205, 236, -4866, 10150, 240, -4862, 6000));
         l.add(new VistaS("puerto_campos_puente_tablero", 10150.5, 251, -4892, 10150.5, 252, -4840, 6000));

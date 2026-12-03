@@ -116,7 +116,7 @@ public final class CiTest {
             try {
                 puerto10u(lvl, log);
             } catch (Throwable t) {
-                log.println("Puerto 10u: ERROR " + t);
+                log.println("Castillo 12h1: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] puerto 10u", t);
             }
             soltar(lvl, "puerto 10u");
@@ -1884,7 +1884,7 @@ public final class CiTest {
                 || cuenta.getOrDefault("ventana_puerto", 0) < 1000 || cuenta.getOrDefault("remate_chimenea", 0) < 50
                 || cuenta.getOrDefault("lapida", 0) < 10 || cuenta.getOrDefault("farola", 0) < 12) mal++;
         // la piedra de un molino, la campana del campanario del arrabal y el puente de la garganta, en el mundo
-        String[][] sitios = {{"10513", "257", "-4094", "darkcraft:rueda_molino"}, {"10481", "269", "-3510", "darkcraft:campana"},
+        String[][] sitios = {{"10531", "254", "-4030", "darkcraft:rueda_molino"}, {"10481", "269", "-3510", "darkcraft:campana"},
                 {"10150", "250", "-4868", "darkcraft:grava"}, {"10150", "240", "-4868", "minecraft:air"}};
         for (String[] e : sitios) {
             net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(Integer.parseInt(e[0]), Integer.parseInt(e[1]),
@@ -1896,7 +1896,7 @@ public final class CiTest {
         }
         int mc = 0;
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
-        for (int[] ch : new int[][]{{10510 >> 4, -3500 >> 4}, {10513 >> 4, -4094 >> 4}}) {
+        for (int[] ch : new int[][]{{10510 >> 4, -3500 >> 4}, {10531 >> 4, -4030 >> 4}}) {
             net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
             for (int lx = 0; lx < 16; lx++)
                 for (int lz = 0; lz < 16; lz++)
@@ -1974,25 +1974,27 @@ public final class CiTest {
     }
 
     /**
-     * El castillo (parte 10u): la obra en el mundo igual que en su fichero (en 6 chunks), lo que hay en ella (las torres —un
-     * gallardete o un remate cada una—, las ventanas, las camas, los tronos, las puertas, la capilla con sus tallas) y que no
-     * haya bloques de Minecraft (salvo el agua del abrevadero) en el chunk del gran salon y en el de la torre del homenaje.
+     * El castillo nuevo (parte 12h1; la funcion se sigue llamando como la del de la 10u): la obra en el mundo igual que en su
+     * fichero (en 6 chunks), lo que hay en ella (un gallardete en cada torre, estandartes, vidrieras, ventanas, el rastrillo,
+     * las estatuas de las escalinatas, braseros y el agua del foso del anejo), en el mundo el asta de lo alto de la gran torre
+     * (a 517), el tablero del Puente Mayor, el agua del foso, el fondo del foso seco y que no haya bloques de Minecraft (salvo el
+     * agua) en el chunk de la gran torre y en el del Puente Mayor.
      */
     private static void puerto10u(ServerLevel lvl, PrintWriter log) {
         com.darkcraft.mapa.ObrasDatos.Obra o = null;
         for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
             if (ob.nombre.equals("puerto_castillo")) o = ob;
         if (o == null) {
-            log.println("Puerto 10u: no esta la obra puerto_castillo; mal 1");
+            log.println("Castillo 12h1: no esta la obra puerto_castillo; mal 1");
             return;
         }
-        StringBuilder sb = new StringBuilder("Puerto 10u:");
+        StringBuilder sb = new StringBuilder("Castillo 12h1:");
         int mal = 0;
         int[] cmp = obraEnMundo(lvl, o, 6, 15, sb);
         if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
-        String[] claves = {"gallardete", "ventana_puerto", "cama_", "trono_", "madera_negra_puerta", "puerta_iglesia", "talla_puerto",
-                "arana_oro", "estandarte_puerto", "armadura", "remate_chimenea", "tronco_roble"};
+        String[] claves = {"gallardete", "estandarte_puerto", "vidrio_emplomado_panel", "ventana_alta_abajo", "reja_forjada",
+                "estatua_caballero", "brasero", "escudo_pared", "gargola_piedra", "puerta_iglesia", "minecraft:water"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
@@ -2001,22 +2003,32 @@ public final class CiTest {
                     String e = o.paleta[t[2 * k + 1]];
                     String id = e.contains("[") ? e.substring(0, e.indexOf('[')) : e;
                     for (String c : claves) {
-                        boolean es = c.endsWith("_") ? id.startsWith("darkcraft:" + c) : id.equals("darkcraft:" + c);
-                        if (es) cuenta.merge(c, t[2 * k], Integer::sum);
+                        if (id.equals(c.contains(":") ? c : "darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
                     }
                 }
             }
-        if (cuenta.getOrDefault("gallardete", 0) < 20 || cuenta.getOrDefault("ventana_puerto", 0) < 300
-                || cuenta.getOrDefault("cama_", 0) < 20 || cuenta.getOrDefault("trono_", 0) < 2
-                || cuenta.getOrDefault("puerta_iglesia", 0) < 4) mal++;
+        if (cuenta.getOrDefault("gallardete", 0) < 30 || cuenta.getOrDefault("estandarte_puerto", 0) < 120
+                || cuenta.getOrDefault("vidrio_emplomado_panel", 0) < 1000 || cuenta.getOrDefault("estatua_caballero", 0) < 8
+                || cuenta.getOrDefault("reja_forjada", 0) < 10 || cuenta.getOrDefault("minecraft:water", 0) < 2000) mal++;
         sb.append(" en la obra ").append(cuenta).append(";");
-        int mc = 0;
+        // en el mundo: el asta de la gran torre, el tablero del Puente Mayor, el agua del foso del anejo y el fondo del foso seco
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
-        for (int[] ch : new int[][]{{10841 >> 4, -4176 >> 4}, {10844 >> 4, -4240 >> 4}}) {
+        java.util.function.Function<int[], String> que = p -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
+                lvl.getBlockState(q.set(p[0], p[1], p[2])).getBlock()).getPath();
+        String asta = que.apply(new int[]{10776, 517, -4228});
+        String tablero = que.apply(new int[]{10621, 255, -4185}), encima = que.apply(new int[]{10621, 256, -4185});
+        String foso = que.apply(new int[]{10500, 248, -4353}), seco = que.apply(new int[]{10760, 245, -4350});
+        if (!asta.equals("gallardete") || !tablero.equals("losas_puerto") || !encima.equals("air") || !foso.equals("water")
+                || !seco.equals("air")) mal++;
+        sb.append(" el asta de la gran torre (517): ").append(asta).append(", el tablero del Puente Mayor: ").append(tablero)
+                .append(" (encima ").append(encima).append("), el foso del anejo: ").append(foso).append(", el foso seco: ")
+                .append(seco).append(";");
+        int mc = 0;
+        for (int[] ch : new int[][]{{10776 >> 4, -4228 >> 4, 280, 520}, {10621 >> 4, -4185 >> 4, 170, 300}}) {
             net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ch[0], ch[1]);
             for (int lx = 0; lx < 16; lx++)
                 for (int lz = 0; lz < 16; lz++)
-                    for (int yy = 280; yy < 420; yy++) {
+                    for (int yy = ch[2]; yy < ch[3]; yy++) {
                         net.minecraft.world.level.block.state.BlockState st = lc.getBlockState(q.set(ch[0] * 16 + lx, yy, ch[1] * 16 + lz));
                         String ns = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getNamespace();
                         if (ns.equals("minecraft") && !st.isAir() && !st.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;

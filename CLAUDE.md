@@ -1147,31 +1147,8 @@ misma version con todo" (con lo de la build 53).
   que hay en ella, el suelo de la nave y sin bloques de Minecraft); cliente, `cliente_sitio<NN>_puerto_catedral`, `_lado`,
   `_nave`, `_roseton`, `_crucero` y `_noche` (`-f plan=sitios:catedral`). Verla sin el juego: `catedral_puerto.py --vistas
   carpeta [--solo 1,2]`.
-- **La Ciudad Portuaria: el castillo (parte 10u, 2-12-2026; respuestas 25 y 28 del formulario de 50: "el castillo de muchas
-  torres", "enorme y con interiores")**: `tools/estructuras/castillo.py` (obra `puerto_castillo`, despues de
-  `puerto_catedral`; el script hace antes la catedral, asi las piezas de `talla_puerto` no cambian de numero, y guarda las dos
-  obras y la familia: **si solo cambia el castillo, los ficheros de la catedral y de la familia salen iguales por dentro** —el
-  gzip cambia la fecha: devolverlos con `git checkout --`—) en el cerro del castillo (`Puerto.CASTILLO_*`: la cima en 297,
-  `S`), sobre la garganta del rio. **La muralla** por el borde del cerro (de 2,5 a 5,5 del borde: el adarve de losas a 312,
-  almenas, escaleras en talud por dentro y saeteras) con torres redondas cada ~34 (`Torre` de `torres.py`; si una quedaria
-  sobre el cantil, se mete hacia dentro: `torre`); **la puerta del sur** (dos torres gordas, el paso abovedado con las caras
-  de piedra labrada, las puertas abiertas, el rastrillo levantado, el escudo y dos estandartes, y la cuesta con escalones y
-  pretil que baja por la ladera); **el portillo del oeste** (con su puerta de hierro). **El alcazar**, al este tras **el muro
-  de dentro** (con su puerta entre dos torres): **la torre del homenaje** (21 x 21, muros de 3, pisos cada 8 con la escalera
-  de mano, la sala del senor —la chimenea, la mesa con sus sillas y el trono, tapices, la arana—, el dormitorio, la cornisa
-  volada con almenas, cuatro garitas y la linterna con su piramide de pizarra azul y el gallardete) y **el palacio** sobre el
-  cantil (tres pisos: el gran salon de doble altura —el estrado con el trono dorado, mesas largas, tapices, estandartes,
-  chimeneas y aranas doradas—, la cocina, las despensas y los dormitorios; pilastras, impostas, la cornisa, el tejado de
-  pizarra con lucarnas, chimeneas en los muros, torres en las esquinas y la escalera de fuera a la puerta del salon); **el
-  patio de honor** (enlosado, la fuente, cuatro parterres con setos, bancos y farolas). **El patio de armas**: **la capilla**
-  (las ventanas con vidrieras de la catedral —las mismas piezas, `cortes`—, contrafuertes, la portada, un roseton de bloques,
-  la espadana con su campana, el altar, bancos y aranas), **los cuarteles**, **las cuadras** y **la herreria** (`nave`), los
-  caminos, el pozo, la liza, robles, el abrevadero, fardos, lena, barriles, armaduras de practica, dianas, un huerto de trigo y
-  bancos de piedra. Unos 162.000 bloques y 29 torres; ninguna pieza nueva (las tallas de la capilla son las de la catedral).
-  Pruebas: servidor, `Puerto 10u: ...` (la obra en el mundo en 6 chunks, lo que hay en ella —gallardetes, ventanas, camas,
-  tronos...— y sin bloques de Minecraft en el chunk del gran salon y en el de la torre del homenaje); cliente,
-  `cliente_sitio<NN>_puerto_castillo_mar`, `_puerta`, `_patio`, `_honor`, `_salon`, `_homenaje`, `_capilla` y `_noche`
-  (`-f plan=sitios:castillo`). Verlo sin el juego: `castillo.py --vistas carpeta [--solo 1,2]`.
+- **La Ciudad Portuaria: el castillo (parte 10u, 2-12-2026)**: el de la 10u (en el cerro, con el alcazar, el palacio y la
+  capilla) se rehizo entero en la parte 12h (ver abajo, "12h1"); `castillo.py` es el nuevo.
 - **La Ciudad Portuaria: las murallas, las puertas y los puentes (parte 10v, 2-12-2026; respuestas 26 y 47 del formulario de 50:
   "las murallas y las puertas", "el rio cruza la ciudad con puentes")**: `tools/estructuras/murallas.py` (obra
   `puerto_murallas`, despues de `puerto_castillo`; **no pisa nada de las obras de antes**: `AJENAS`, las gradas, la ciudad
@@ -1627,6 +1604,42 @@ misma version con todo" (con lo de la build 53).
   abierta, cuatro maderas, tres postes uno encima de otro y una cancela entre dos muros; los objetos en cuatro mesas y en el
   suelo), de cerca y de noche, las vallas de verdad en la aldea del vado y en un jardin de la ciudad alta y dos cuartos de casas
   de la ciudad alta.
+  **Parte 12h1, el castillo nuevo por fuera** (respuestas 29 a 51 del formulario de 60 y el plano de `PLAN.md`, "El castillo
+  nuevo: el plano": "gigante, a los dos lados de la garganta, con puentes", "mezcla de Stormveil, Leyndell y Anor Londo",
+  "azoteas con almenas", "muchos estandartes", "dos murallas, foso seco y foso con agua"): `tools/estructuras/castillo.py`
+  (obra `puerto_castillo`, sin tallas: la familia `talla_puerto` no cambia; el terreno, de `castillo_terreno.npz`, recortado de
+  `ProbarTerreno puerto ... 10200 11300 -4700 -3700`; tambien lo lee `flotantes.py`). `Linea` (una muralla a lo largo de una
+  linea quebrada, cerrada o no: s, o —+ fuera, lejos de un punto de dentro— y el adarve fijo o siguiendo el terreno en escalones
+  de 1; la seccion centrada en la linea, asi las torres de las esquinas casan con el adarve). **El cerro**: la muralla de dentro
+  (`DENTRO`, 16 tramos por el borde de lo alto, el adarve a 318; una torre en cada esquina, redondas de 7 y cuadradas de 13 con
+  garitas una si y otra no, con pasos del adarve hacia los dos tramos; la puerta del oeste en un entrante, entre dos torres de 50
+  de alto, y la del sur), el cuerpo principal (`CUERPO`, 61 x 81, nueve pisos de 8 alrededor del claustro, hasta la azotea a 369:
+  contrafuertes cada 8, ventanas de tres luces —dos lancetas de vidrio emplomado con su `_arco` y el parteluz— en cada piso, una
+  imposta en cada suelo, los matacanes y el pretil almenado, estandartes y una torre redonda en cada esquina hasta 397) y la
+  gran torre (`TORRE`, 21 x 21 delante de la fachada del oeste: cuatro cuerpos de 21, 19, 17 y 13 hasta 505, cada uno con su
+  azotea almenada, garitas en las esquinas, gargolas y contrafuertes abajo, la portada grande del oeste con su puerta de madera
+  y el postigo —`puerta_iglesia`—, la linterna y el asta: el gallardete a 517, 220 sobre el cerro). **La muralla de fuera**
+  (`FUERA`, de la torre del nordeste de la de dentro por el norte, el borde de la garganta y el sur hasta la del sureste; el
+  adarve a 13 del terreno; siete torres) con **el foso seco** delante por el norte (`fosos`: 10 de ancho y 8 de hondo, la
+  escarpa y la contraescarpa de piedra; lo que se excava cambia la cima de la columna, `mod`) y sus puertas: la del oeste (la
+  del Puente Mayor) y la del sur (en el puente de la ciudad de murallas.py: su cara del sur a zn - 1 y el suelo al del tablero,
+  `puente_garganta`). **El anejo** (`ANEJO`, en la otra orilla): su muralla con diez torres, la Gran Puerta al oeste (con su
+  puente sobre el foso y el tramo levadizo de madera; el camino sigue a la aldea del molino entre la vina y el arado, en
+  `campos.py`) y la del este, y **el foso con agua** al oeste, al norte y al sur (a 9 de la garganta como poco, cerrado de piedra).
+  **El Puente Mayor** (a 256, tres arcos apuntados con la clave a 251 sobre dos pilas desde el fondo de la garganta con
+  tajamares, otros tres arcos abajo que las atan, la rosca de piedra labrada, el pretil con braseros y estandartes), **la
+  escalinata del oeste** (`escalinata`: tramos de 7 y rellanos de 3, de 15 de ancho, cortada en la ladera con sus muros de
+  contencion; en cada rellano dos estatuas de caballero y braseros) y la del sur (de 11, con el camino desde la puerta de
+  fuera), y **el Puente Cubierto** (de la torre del anejo a la del noroeste de dentro, a 310: la galeria con ventanas altas, la
+  azotea almenada, estandartes, sobre cuatro arcos y tres pilas, la de la garganta atada a sus paredes con otro arco). Lo de
+  dentro va en las partes que vienen (12h2 el cuerpo por dentro, 12h3 el coliseo, el anejo y el patio de armas, 12h4 los
+  sotanos y 12h5 lo de cada sala). Con el castillo nuevo: los molinos de `campos.py` van al sur del anejo (y `campos.py --obras
+  molinos` saca solo esa obra) y la muralla del norte de la ciudad (`murallas.py`, `NORTE`) sale de la torre del nordeste de la
+  de fuera; el camino del puente al castillo ya no esta y el paseo de la garganta empieza en la esquina del sureste. Pruebas:
+  servidor, `Castillo 12h1: ...` (la obra en el mundo, lo que hay en ella, el asta de la gran torre a 517, el tablero del Puente
+  Mayor, el agua del foso, el foso seco y sin bloques de Minecraft en el chunk de la gran torre y en el del Puente Mayor);
+  cliente, `cliente_sitio<NN>_puerto_castillo_*` (`-f plan=sitios:castillo`). Verlo sin el juego: `castillo.py --vistas carpeta
+  [--solo 1,2]` (unos 4 minutos).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).
