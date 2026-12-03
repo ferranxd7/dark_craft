@@ -584,13 +584,16 @@ public final class ClientCiTest {
             new VistaL("ecos_manana", -4700, 2300, 70, -4700, 2900, 10f, 23700),
             new VistaL("ecos_mediodia", -4700, 2300, 70, -4700, 2900, 10f, 6000),
             new VistaL("vael_suelo", 3700, -1500, 0.2, 3900, -1300, 4f, 6000),
-            new VistaL("prados_hacia_el_sol", -6500, 6300, 30, -4000, 6300, -12f, 6000),
+            // (parte 12f: la tarde dorada de los Prados, el sol al oeste)
+            new VistaL("prados_hacia_el_sol", -6500, 6300, 30, -9000, 6300, -12f, 6000),
             new VistaL("prados_medianoche", Double.NaN, 0, 2, 0, 0, -8f, 18000),
-            new VistaL("prados_luna_de_dia", -6500, 6300, 30, -9000, 7600, -30f, 18000),
+            // (parte 12f: la luna grande y fria de dia, en Aurelia; antes, en los Prados)
+            new VistaL("aurelia_luna_de_dia", -7200, 60, 22, -7900, 440, -24f, 18000),
             new VistaL("hondaraiz_medianoche", 300, 9520, 130, 600, -1800, -6f, 18000),
             // el cielo cubierto de la tormenta violeta (29-11-2026 por la noche): con lluvia y un relampago, la isla de la
             // prision y el mar a la altura del puente (a medianoche: tiene que ser de manana)
-            new VistaL("prados_lluvia_relampago", -6500, 6300, 30, -4000, 6300, -12f, 6000),
+            // (parte 12f: los relampagos, en el mar y la isla; los Prados ya no tienen la tormenta)
+            new VistaL("isla_lluvia_relampago", -8250, 8250, 30, -7820, 7920, -12f, 6000),
             new VistaL("isla_prision", -8250, 8250, 30, -7820, 7920, -6f, 6000),
             new VistaL("mar_puente", -8060, 8105, 82, -7820, 7920, -4f, 18000),
             // 30-11-2026: la tormenta de arena del Yermo y el mar que acaba en la niebla (desde la isla, hacia el sur: el final
@@ -1329,6 +1332,29 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_fauna_viejo", 8030.5, suelo(8030.5, -4176.5, 0.5), -4176.5, 8030.5, suelo(8030.5, -4182.5, 0.2), -4182.5, 6000));
         l.add(new VistaS("puerto_fauna_aguila", 10469.1, suelo(10469.1, -5206.2, 1.6), -5206.2, 10507.2, 232, -5237.0, 6000));
         l.add(new VistaS("puerto_fauna_aguila_vuelo", 10534.6, mar + 5.5, -5259.1, 10503.4, 112, -5233.9, 6000));
+        // (parte 12f) el cielo de cada region, sin shaders y con Luz Áurea: desde un mirador de cada una hacia donde se ve mas
+        // cielo (los Prados hacia el sol de la tarde, al oeste, y hacia el arbol; Hondaraiz entre los troncos, hacia el sol de la
+        // manana; Aurelia hacia su luna de dia), con el reloj a mediodia (las de hora fija, a la suya; los Prados tambien a
+        // medianoche: tiene que salir la misma tarde)
+        Object[][] cielos = {
+                {"prados", -6500, 6300, 30, -9000, 60, 6300, 6000}, {"prados_arbol", -6500, 6300, 30, 600, 300, -1800, 6000},
+                {"prados_medianoche", -6500, 6300, 30, -9000, 60, 6300, 18000},
+                {"hondaraiz", 300, 9500, 2, 1300, 70, 9500, 6000}, {"ecos", -4700, 2300, 70, -4700, 80, 2900, 6000},
+                {"aurelia", -7200, 60, 22, -7900, 560, 440, 6000}, {"sauceluto", -8610, -4300, 14, -8610, 50, -4600, 6000},
+                {"cefiro", -9400, 3000, 90, -11000, 80, 3200, 6000}, {"altiplano", -1800, -2000, 4, 600, 300, -1800, 6000},
+                {"lithar", -3500, -4000, 4, -3900, 60, -4600, 6000}, {"ferrogris", -1200, -5600, 4, 1000, 250, -8000, 6000},
+                {"brezales", 1500, 5000, 5, 2300, 60, 6000, 6000}, {"corazon", 820, -1560, 25, 600, 300, -1800, 6000},
+                {"paramo", 6600, 1800, 12, 7600, 100, 1800, 6000}, {"vael", 3800, -1400, 24, 4800, 100, -1400, 6000},
+                {"escarcha", 7700, -8120, 20, 7700, 200, -9200, 6000}, {"cumbres", 2500, -7100, 70, 2600, 100, -7600, 6000},
+                {"dientes", 0, -10700, 50, 0, 60, -11300, 6000}, {"fragua", -6000, -7000, 30, -6000, 200, -7600, 6000},
+                {"cienaga", 7000, 6400, 4, 7800, 60, 7200, 6000}, {"yermo", -9400, -7800, 2, -8400, 60, -7800, 6000}};
+        for (Object[] c : cielos) {
+            double x = ((Number) c[1]).doubleValue(), z = ((Number) c[2]).doubleValue(), y = suelo(x, z, ((Number) c[3]).doubleValue());
+            l.add(new VistaS("cielo_" + c[0], x, y, z, ((Number) c[4]).doubleValue(), y + ((Number) c[5]).doubleValue(),
+                    ((Number) c[6]).doubleValue(), ((Number) c[7]).intValue()));
+        }
+        // (el mar, lejos de la isla de Carcava: al sur de Hondaraiz, sobre el agua, mirando al oeste)
+        l.add(new VistaS("cielo_mar", -1500, 80, 11600, -2500, 110, 11600, 6000));
         return l.toArray(new VistaS[0]);
     }
 
@@ -1498,6 +1524,8 @@ public final class ClientCiTest {
                             + (v.nombre().startsWith("puerto") ? "; " + com.darkcraft.client.mapa.Tiempo.estado() + "; "
                             + com.darkcraft.client.mapa.AireRegiones.gaviotas()
                             + "; animales en el cliente: " + (m.level == null ? "-" : com.darkcraft.client.fauna.ClienteFauna.contar(m.level)) : "")
+                            // (parte 12f) el cielo de cada region: lo de Tiempo (la hora del cielo sin shaders, la luz, la niebla)
+                            + (v.nombre().startsWith("cielo") ? "; " + com.darkcraft.client.mapa.Tiempo.estado() : "")
                             + "; fps " + fps + "; " + memoria(m));
                     shot(m, String.format(java.util.Locale.ROOT, "cliente_sitio%02d_%s%s", n, v.nombre(), luz ? "_luz" : ""));
                 });

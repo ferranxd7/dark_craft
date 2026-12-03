@@ -29,6 +29,13 @@
     ciudad; despejado hasta la parte 12e, desde entonces cubierto de nubes gris
     oscuro de tormenta)
 
+  Desde la parte 12f (Velo 3), cada region de las Tierras Veladas tiene el
+  suyo (los once que compartian la tormenta violeta, cada uno el suyo: la
+  tarde dorada de los Prados, la manana verde de Hondaraiz...): la tabla esta
+  en Dark Craft (CielosRegion), que los mezcla alrededor de la camara y los
+  pasa ya mezclados (velo_estilo_0 a velo_estilo_11, con la hora del cielo
+  ya mezclada en Velo); la tabla de aqui queda para un Velo de antes.
+
   Sin Velo (otro Iris u Oculus) o fuera de las Tierras Veladas, el cielo de
   Photon sin tocar.
 
@@ -43,12 +50,44 @@ uniform vec4 velo_cielo_a;
 uniform vec4 velo_cielo_b;
 uniform vec4 velo_datos_a; // x: el fondo del valle, y: el suelo bajo la camara, z: en las Simas, w: el relampago
 uniform vec4 velo_datos_b; // xyz: hacia donde esta el relampago
-uniform vec4 velo_datos_c; // x: lo oscuro del cielo de los Prados y de la isla de Carcava (0-1), y: la tormenta de arena del Yermo,
+uniform vec4 velo_datos_c; // x: lo oscuro del cielo de la isla de Carcava (0-1; hasta la parte 12f, tambien los Prados), y: la tormenta de arena del Yermo,
                            // z: el brillo de la estrella fugaz (0: ninguna), w: su color (0 dorada, 1 azul, 2 violeta)
 uniform vec4 velo_datos_d; // la estrella fugaz: xy la cabeza y zw la cola (acimut y altura, en radianes)
 uniform vec4 velo_datos_e; // (Velo 2, parte 10h) x: lo del Yermo de Arena alrededor (0-1), y: lo de dia que es (0-1),
                            // (parte 10o) z: lo de la Ciudad Portuaria alrededor (0-1)
+#if VELO >= 3
+// (Velo 3, parte 12f) el estilo de cielo de alrededor ya mezclado por Dark Craft (cada region con el suyo: CieloVelo); lo que
+// va en cada numero, en velo_estilo_actual
+uniform vec4 velo_estilo_0;
+uniform vec4 velo_estilo_1;
+uniform vec4 velo_estilo_2;
+uniform vec4 velo_estilo_3;
+uniform vec4 velo_estilo_4;
+uniform vec4 velo_estilo_5;
+uniform vec4 velo_estilo_6;
+uniform vec4 velo_estilo_7;
+uniform vec4 velo_estilo_8;
+uniform vec4 velo_estilo_9;
+uniform vec4 velo_estilo_10;
+uniform vec4 velo_estilo_11;
 #endif
+#endif
+
+// (Velo 3: el estilo ya mezclado; con el, la tabla de los estilos de abajo no se compila)
+#ifdef VELO
+#if VELO >= 3
+#define VELO_3
+#endif
+#endif
+
+// (Velo 3) si Dark Craft pasa el estilo ya mezclado
+bool velo_v3() {
+#ifdef VELO_3
+    return velo_activo != 0 && velo_estilo_11.w > 0.5;
+#else
+    return false;
+#endif
+}
 
 // El Yermo de Arena (parte 10h): cuanto hay alrededor de la camara (lo pasa Dark Craft en velo_datos_e.x; Velo 1 no lo tiene:
 // entonces, 0) y lo de dia que es (velo_datos_e.y)
@@ -109,8 +148,8 @@ void velo_pesos(out vec4 a, out vec4 b) {
     b = vec4(0.0);
 }
 
-// Lo oscuro del cielo de los Prados de Velmora y de la isla de Carcava (30-11-2026, el formulario: "bastante mas oscuro,
-// solo en los Prados y en la isla"): lo pasa Dark Craft ya mezclado alrededor de la camara (velo_datos_c.x)
+// Lo oscuro del cielo de la isla de Carcava (30-11-2026, el formulario: "bastante mas oscuro, solo en los Prados y en la isla";
+// desde la parte 12f, los Prados tienen su tarde dorada): lo pasa Dark Craft ya mezclado alrededor de la camara (velo_datos_c.x)
 float velo_oscuro_region() {
 #ifdef VELO
     if (velo_activo != 0) return clamp01(velo_datos_c.x);
@@ -119,6 +158,7 @@ float velo_oscuro_region() {
 }
 
 float velo_cuanto() {
+    if (velo_v3()) return 1.0;
     vec4 a, b;
     velo_pesos(a, b);
     return clamp01(dot(a, vec4(1.0)) + dot(b, vec4(1.0)));
@@ -149,8 +189,15 @@ struct Estilo {
     float estrellas_dia;   // estrellas encima del cielo de dia (0 ninguna)
     float luna_dia;        // la luna palida en el cielo de dia (0 no)
     vec3 tiempo;           // el tiempo para las nubes: temperatura, humedad, viento (0-1)
+    // (parte 12f; antes salian de los pesos de los estilos)
+    float tinte_suelo;     // cuanto menos se tine la luz del suelo con el color del cielo (la tormenta: 0,7)
+    float niebla_manana;   // cuanto menos niebla de la manana (la tormenta y el mar: 0,6)
+    float remolino;        // el remolino de nubes del Paramo (0-1)
+    float mar;             // lo del mar (la niebla baja y el fondo mas oscuro)
+    float cienaga;         // la niebla baja de la cienaga
 };
 
+#ifndef VELO_3
 Estilo velo_estilo(int i) {
     Estilo e;
     if (i == 0) {
@@ -450,18 +497,69 @@ void velo_sumar(inout Estilo t, Estilo e, float w) {
     t.luna_dia += e.luna_dia * w;
     t.tiempo += e.tiempo * w;
 }
+#endif // VELO_3
 
-// El estilo de ahora: la mezcla de los de alrededor (sin Velo, todo a 0: el cielo de Photon)
+// El estilo de ahora: la mezcla de los de alrededor (sin Velo, todo a 0: el cielo de Photon). Con Velo 3 (parte 12f), el que
+// pasa Dark Craft ya mezclado: cada region de las Tierras Veladas con el suyo
 Estilo velo_estilo_actual() {
+    Estilo t;
+#ifdef VELO_3
+    if (velo_v3()) {
+        t.cenit = velo_estilo_0.xyz;
+        t.brillo_sol = velo_estilo_0.w;
+        t.horizonte = velo_estilo_1.xyz;
+        t.brillo_luna = velo_estilo_1.w;
+        t.halo = velo_estilo_2.xyz;
+        t.noche = velo_estilo_2.w;
+        t.cenit_noche = velo_estilo_3.xyz;
+        t.ocaso = velo_estilo_3.w;
+        t.horizonte_noche = velo_estilo_4.xyz;
+        t.estrellas = velo_estilo_4.w;
+        t.sol = velo_estilo_5.xyz;
+        t.fuerza = velo_estilo_5.w;
+        t.luna = velo_estilo_6.xyz;
+        t.brillo_noche = velo_estilo_6.w;
+        t.nubes_color = velo_estilo_7.xyz;
+        t.brillo_dia = velo_estilo_7.w;
+        t.tiempo = velo_estilo_8.xyz;
+        t.halo_fuerza = velo_estilo_8.w;
+        t.nubes = velo_estilo_9.x;
+        t.nubes_oscuro = velo_estilo_9.y;
+        t.cubierto = velo_estilo_9.z;
+        t.estrellas_dia = velo_estilo_9.w;
+        t.luna_dia = velo_estilo_10.x;
+        t.tinte_suelo = velo_estilo_10.y;
+        t.niebla_manana = velo_estilo_10.z;
+        t.remolino = velo_estilo_10.w;
+        t.mar = velo_estilo_11.x;
+        t.cienaga = velo_estilo_11.y;
+        return t;
+    }
+    // sin Dark Craft (o fuera de las Tierras Veladas): el cielo de Photon, sin cambios
+    t.cenit = t.horizonte = t.halo = t.cenit_noche = t.horizonte_noche = vec3(0.0);
+    t.sol = t.luna = vec3(1.0);
+    t.tiempo = vec3(0.5);
+    t.nubes_color = vec3(0.0);
+    t.brillo_sol = t.brillo_luna = t.brillo_noche = t.brillo_dia = 1.0;
+    t.noche = t.ocaso = t.estrellas = t.fuerza = 0.0;
+    t.halo_fuerza = 0.35;
+    t.nubes = t.nubes_oscuro = t.cubierto = t.estrellas_dia = t.luna_dia = 0.0;
+    t.tinte_suelo = t.niebla_manana = t.remolino = t.mar = t.cienaga = 0.0;
+    return t;
+#else
     vec4 a, b;
     velo_pesos(a, b);
-    Estilo t;
     t.cenit = t.horizonte = t.halo = t.cenit_noche = t.horizonte_noche = vec3(0.0);
     t.sol = t.luna = t.tiempo = vec3(0.0);
     t.brillo_sol = t.brillo_luna = t.noche = t.ocaso = t.estrellas = t.fuerza = t.brillo_noche = t.brillo_dia = 0.0;
     t.halo_fuerza = t.nubes = t.estrellas_dia = t.luna_dia = 0.0;
     t.nubes_color = vec3(0.0);
     t.nubes_oscuro = t.cubierto = 0.0;
+    t.tinte_suelo = 0.7 * (a.x + 0.6 * b.w);
+    t.niebla_manana = 0.6 * (a.x + b.w);
+    t.remolino = a.z;
+    t.mar = b.w;
+    t.cienaga = b.z;
     if (a.x > 0.001) velo_sumar(t, velo_estilo(0), a.x);
     if (a.y > 0.001) velo_sumar(t, velo_estilo(1), a.y);
     if (a.z > 0.001) velo_sumar(t, velo_estilo(2), a.z);
@@ -487,6 +585,7 @@ Estilo velo_estilo_actual() {
     t.halo_fuerza += 0.35 * resto;
     t.tiempo += vec3(0.5) * resto;
     return t;
+#endif
 }
 
 // La luz del sol y de la luna de la region (multiplican la de Photon)
@@ -524,11 +623,7 @@ const vec3 velo_dir_ocaso = vec3(-0.966, -0.035, 0.256);
 vec3 velo_cielo(vec3 atmosfera, vec3 ray_dir, vec3 sun_dir) {
     Estilo e = velo_estilo_actual();
 #if defined PROGRAM_DEFERRED0
-    {
-        vec4 a, b;
-        velo_pesos(a, b);
-        e.fuerza -= 0.7 * (a.x + 0.6 * b.w);
-    }
+    e.fuerza -= e.tinte_suelo;
 #endif
     if (e.fuerza < 0.001) return atmosfera;
 
@@ -546,7 +641,7 @@ vec3 velo_cielo(vec3 atmosfera, vec3 ray_dir, vec3 sun_dir) {
     // con el cielo cubierto, parejo (sin la franja clara del horizonte bajo las nubes)
     contraste = mix(contraste, 0.8, clamp01(e.cubierto));
 
-    // lo claro que es: el de Photon; de noche, algo mas (cada region mantiene su color); en los Prados y la isla, mas oscuro
+    // lo claro que es: el de Photon; de noche, algo mas (cada region mantiene su color); en la isla de Carcava, mas oscuro
     float claro = L * mix(e.brillo_noche, e.brillo_dia, dia) * contraste * (1.0 - 0.4 * velo_oscuro_region());
 
     // siempre de noche: el dia se apaga hasta parecer de noche (con su azul)
@@ -578,9 +673,7 @@ vec3 velo_cielo(vec3 atmosfera, vec3 ray_dir, vec3 sun_dir) {
 // cabeza, mas cuanto mas cerca del centro (brazos en espiral), y todo el remolino da vueltas despacio. pos: la posicion
 // de la nube respecto de la camara (en horizontal, en metros); tiempo: world_age (segundos)
 vec2 velo_remolino(vec2 pos, float tiempo) {
-    vec4 a, b;
-    velo_pesos(a, b);
-    float w = a.z;
+    float w = velo_estilo_actual().remolino;
     if (w < 0.01) return pos;
     float r = length(pos);
     float giro = w * (2.8 * exp(-r / 8000.0) + 0.010 * tiempo);
@@ -648,7 +741,7 @@ vec3 velo_nubes(vec3 nubes, float t, vec3 ray_dir, vec3 sun_dir, vec3 atmosfera)
     color = mix(color, frio, 0.7);
 #endif
     float oscuro = (e.nubes_oscuro / max(w, 1e-3)) * (1.0 + 0.35 * cerca_sol);
-    // en los Prados y la isla de Carcava, las nubes bastante mas oscuras (y con ellas la luz que dan al suelo)
+    // en la isla de Carcava, las nubes bastante mas oscuras (y con ellas la luz que dan al suelo)
     oscuro *= 1.0 - 0.38 * velo_oscuro_region();
 #if defined PROGRAM_DEFERRED0
     oscuro *= 1.5; // con todo cubierto, casi toda la luz del suelo es la de las nubes: algo mas clara que como se ven
@@ -761,11 +854,9 @@ vec3 velo_meteoro(vec3 ray_dir, float L_cielo) {
 #endif
 }
 
-// Cuanto mar hay alrededor de la camara (el peso del estilo 7)
+// Cuanto mar hay alrededor de la camara (el peso del estilo 7; con Velo 3, lo del mar del estilo mezclado)
 float velo_mar() {
-    vec4 a, b;
-    velo_pesos(a, b);
-    return b.w;
+    return velo_estilo_actual().mar;
 }
 
 // El mar mas oscuro hacia el fondo (30-11-2026, el formulario del mar: "al fondo, niebla y el mar mas oscuro, para que no se
@@ -793,9 +884,12 @@ float velo_niebla_mar_lejos(vec3 scene_pos, float y) {
 
 // La niebla baja de la cienaga (todo el dia): lo que se suma a la densidad de la niebla de Mie
 float velo_niebla_cienaga() {
-    vec4 a, b;
-    velo_pesos(a, b);
-    return b.z;
+    return velo_estilo_actual().cienaga;
+}
+
+// Cuanto menos niebla de la manana (la tormenta violeta y el mar: siempre es por la manana)
+float velo_niebla_manana() {
+    return velo_estilo_actual().niebla_manana;
 }
 
 // El tiempo de la region para las nubes (temperatura, humedad, viento), y cuanto pesa sobre el de Photon

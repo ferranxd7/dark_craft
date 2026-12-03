@@ -50,6 +50,12 @@ public final class CiTest {
                 log.println("Tiempo 12e: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] tiempo 12e", t);
             }
+            try {
+                cielos12f(lvl, log);
+            } catch (Throwable t) {
+                log.println("Cielos 12f: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] cielos 12f", t);
+            }
             soltar(lvl, "simas 9f");
             try {
                 cienaga9k(lvl, log);
@@ -1139,6 +1145,62 @@ public final class CiTest {
         sb.append(" el bioma del puerto: ").append(lvl.getBiome(p).unwrapKey().map(k -> k.location().toString()).orElse("?"))
                 .append(", lluvia del juego ").append(b.hasPrecipitation()).append(String.format(java.util.Locale.ROOT, ", cielo %06x, niebla %06x",
                         b.getSkyColor(), b.getFogColor()));
+        log.println(sb);
+    }
+
+    /**
+     * Los cielos de cada region (parte 12f): que cada region tenga el suyo, que las mezclas no den nada roto (ni NaN ni un cielo
+     * a 0; sin nada alrededor, la tormenta), la hora de la mezcla de dos (por el camino corto) y, en el mundo, el bioma y su
+     * cielo en unos sitios (la region que sale y su hora).
+     */
+    private static void cielos12f(ServerLevel lvl, PrintWriter log) {
+        StringBuilder sb = new StringBuilder("Cielos 12f:");
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        for (com.darkcraft.mapa.DatosContinente.Region r : com.darkcraft.mapa.DatosContinente.REGIONES) ids.add(r.id());
+        ids.add("mar");
+        ids.add("dientes");
+        int conocidas = 0, rotas = 0;
+        StringBuilder sin = new StringBuilder();
+        float[] o = new float[48], h = new float[2];
+        for (String id : ids) {
+            if (com.darkcraft.client.mapa.CielosRegion.conocida(id)) conocidas++;
+            else sin.append(' ').append(id);
+            com.darkcraft.client.mapa.CielosRegion.mezclar(java.util.Map.of(id, 1F), o);
+            boolean mal = o[47] != 1 || !(o[3] > 0.2F) || !(o[23] > 0.5F);
+            for (float v : o) if (Float.isNaN(v) || Float.isInfinite(v)) mal = true;
+            if (mal) rotas++;
+        }
+        sb.append(String.format(java.util.Locale.ROOT, " %d de %d regiones con su cielo%s, rotas %d;", conocidas, ids.size(),
+                sin.length() > 0 ? " (sin el suyo:" + sin + ")" : "", rotas));
+        com.darkcraft.client.mapa.CielosRegion.mezclar(java.util.Map.of(), o);
+        sb.append(String.format(java.util.Locale.ROOT, " sin nada alrededor: sol %.2f, cubierto %.2f;", o[3], o[38]));
+        java.util.Map<String, Float> dos = java.util.Map.of("prados", 0.5F, "hondaraiz", 0.5F);
+        com.darkcraft.client.mapa.CielosRegion.hora(dos, h);
+        sb.append(String.format(java.util.Locale.ROOT, " la hora de los Prados (%.3f) y Hondaraiz (%.3f) a medias: %.3f (peso %.2f);",
+                com.darkcraft.client.mapa.CielosRegion.horaDe("prados"), com.darkcraft.client.mapa.CielosRegion.horaDe("hondaraiz"), h[0], h[1]));
+        com.darkcraft.client.mapa.CielosRegion.hora(java.util.Map.of("corazon", 1F), h);
+        sb.append(String.format(java.util.Locale.ROOT, " la del Corazon: %s (peso %.2f);", Float.isNaN(h[0]) ? "la del reloj" : String.format(
+                java.util.Locale.ROOT, "%.3f", h[0]), h[1]));
+        int[][] sitios = {{-6500, 6300}, {300, 9500}, {-4700, 2300}, {-7200, 60}, {-8610, -4300}, {-9400, 3000}, {-1800, -2000},
+                {-3500, -4000}, {-1200, -5600}, {1500, 5000}, {6600, 1800}, {3800, -1400}, {7700, -8120}, {-1500, 11800}};
+        sb.append(" en el mundo:");
+        for (int[] q : sitios) {
+            int y = Math.max(64, com.darkcraft.mapa.Terreno.cima(com.darkcraft.mapa.Terreno.get().columna(q[0], q[1])) + 2);
+            net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(q[0], y, q[1]);
+            String b = lvl.getBiome(p).unwrapKey().map(k -> k.location().getPath()).orElse("?");
+            // (lo de AireRegiones.deRegion, que es del cliente)
+            String reg = switch (b) {
+                case "pantano_sangre" -> "paramo";
+                case "cascada" -> "cienaga";
+                case "bahia", "altamar", "cascada_puerto" -> "puerto";
+                default -> b;
+            };
+            float hr = com.darkcraft.client.mapa.CielosRegion.horaDe(reg);
+            sb.append(' ').append(reg).append(com.darkcraft.client.mapa.CielosRegion.conocida(reg) ? "" : "(?)")
+                    .append(Float.isNaN(hr) ? "/reloj" : String.format(java.util.Locale.ROOT, "/%.3f", hr));
+        }
+        net.minecraft.world.level.biome.Biome pr = lvl.getBiome(new net.minecraft.core.BlockPos(-6500, 90, 6300)).value();
+        sb.append(String.format(java.util.Locale.ROOT, "; el bioma de los Prados: cielo %06x, niebla %06x", pr.getSkyColor(), pr.getFogColor()));
         log.println(sb);
     }
 

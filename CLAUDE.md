@@ -1501,7 +1501,7 @@ misma version con todo" (con lo de la build 53).
   `_ermita`.
   El plan `sitios:` acepta varios trozos con "+" (`-f plan=sitios:puertas+fauna_viejo`; con comas no: portablemc parte por
   ellas los argumentos de Java).
-- **Arreglar lo roto (partes 12a a 12e, 3-12-2026; el formulario de 60, ver `PLAN.md`)**. **12a, el agua de los barcos**: el
+- **Arreglar lo roto (partes 12a a 12f, 3-12-2026; el formulario de 60, ver `PLAN.md`)**. **12a, el agua de los barcos**: el
   casco invisible bajo el agua va anegado (`Casco` con `waterlogged`) y sin tapar (`noOcclusion`: si no, el agua de al lado no
   pintaba sus caras y se veia "un rectangulo raro" alrededor del barco); la linea de flotacion en la superficie del mar
   (`Barcos.AGUA` 63,9; el ancla, `barcos.altura_ancla`); las pasarelas sin escalones de un bloque (`barcos.pasarela`: losa o
@@ -1565,6 +1565,28 @@ misma version con todo" (con lo de la build 53).
   Pruebas: servidor, `Tiempo 12e: ...` (lo que llovizna en 400 ratos, cerca de la mitad, los tramos y el bioma); cliente,
   `cliente_sitio<NN>_puerto_tiempo_*` (con la llovizna puesta: desde el muelle, hacia la bahia y de noche; y el cielo desde el
   mirador; en las demas capturas del puerto, sin llovizna).
+  **12f, el cielo de cada region** (respuestas 1 a 14: "los cielos no cuadran en las zonas", "en los Prados un cielo verde con
+  niebla", "mal en todas", los Prados "tarde dorada", el resto "miralo tu", el paso "suave en unos 200 bloques"): hasta la 12f
+  once regiones tenian la tormenta violeta de Luz Áurea; ahora **cada region su cielo** en `client/mapa/CielosRegion` (los
+  colores del cielo de dia y de noche, el halo, la luz del sol y de la luna, las nubes y su color, lo cubierto, las estrellas,
+  la luna de dia, el tiempo de las nubes, la niebla de la manana y **la hora del cielo**: los Prados, la tarde dorada con el sol
+  bajo al oeste, 0,20; Hondaraiz, verde tamizado y niebla por la manana; los Ecos, palido y cubierto a mediodia; Aurelia, bruma
+  azul y la luna de dia; Sauceluto, gris y cubierto; Cefiro, blanco y ventoso; el Altiplano, otono de oro; Lithar, frio y
+  blanco; Ferrogris, gris de hierro casi cubierto; los Brezales, niebla malva; y lo de siempre del Corazon, el Paramo, la noche
+  azul de la nieve, Vael, Fragua, la Cienaga, el Yermo, la Ciudad Portuaria y el mar; NaN, la del reloj). **Con Luz Áurea**
+  (Velo 3: `Velo.ESTILO`, 48 numeros, y `HORA_FIJA` / `PESO_HORA`): `CieloVelo` mezcla las regiones de alrededor (la camara
+  doble y ocho a 100; lo de un chunk que el cliente no tiene no cuenta; sin nada, la tormenta) con `CielosRegion.mezclar` y
+  `hora` (la media en el circulo, por el camino corto) y Velo se lo pasa al shader (`velo_estilo_0..11`; ver
+  `luz_aurea/LEEME.md`); los relampagos, segun `rayos` (el mar, algo en Sauceluto y Ferrogris); lo oscuro, solo en la isla de
+  Carcava (los sitios del mar junto a ella). **Sin shaders**, la misma hora: `Tiempo` la mezcla (nueve sitios a 120, cada 10
+  ticks) y la usan el cielo pintado (`Tiempo.horaCielo`, el color del cielo del bioma a esa hora), la luz (el `getSkyDarken`
+  de esa hora con la lluvia; las de siempre de noche o al anochecer, con una luz minima de noche de luna: `luzMinima` 0,6) y
+  el color de la niebla (`colorNieblaEnHora`); el `MEDIODIA` del Paramo de la 10m va con esto. **Los colores del bioma** (los
+  que ven los demas shaders): los Prados, el cielo azul calido y la niebla dorada (`exportar.py`, `escribir_datos()`).
+  Pruebas: servidor, `Cielos 12f: ...` (cada region con su cielo, mezclas sin nada roto, la hora de dos a medias, la region y
+  su hora en catorce sitios del mundo y el bioma de los Prados); cliente, `cliente_sitio<NN>_cielo_<region>[_luz]` (las 20
+  regiones y el mar, sin shaders y con Luz Áurea; `-f plan=sitios:cielo_`) y en el plan del shader la tarde de los Prados
+  hacia el sol, la luna de dia de Aurelia y los relampagos en la isla.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

@@ -49,6 +49,10 @@ import java.util.Map;
  * <li><b>La luz</b> ({@link #luz}, desde {@link EfectosTierras#adjustLightmapColors}, sin shaders): la luz del cielo tenida
  * en cada region (violeta en Vael, roja en el Paramo y en Fragua, verdosa en la Cienaga, fria en la nieve) y, de noche, la
  * luz dorada del arbol en el Corazon Aureo.</li>
+ * <li><b>La hora del cielo</b> (parte 12f, sin shaders; con ellos la pone Velo): la de cada region, la misma que con Luz Áurea
+ * ({@link CielosRegion}: la tarde dorada de los Prados, la manana de Hondaraiz, el mediodia del Paramo, la noche azul de la
+ * nieve, el anochecer de Vael...; las demas, la del reloj), mezclada alrededor como el cielo: el cielo pintado
+ * ({@link Cielo}), la luz ({@link #luz}) y el color de la niebla ({@link #colorNiebla}) van con ella.</li>
  * </ul>
  * Si algo falla, la lluvia del juego ({@code roto}).
  */
@@ -289,14 +293,16 @@ public final class Tiempo {
     }
 
     /**
-     * El tinte de la luz del cielo de cada region (r, g, b), la luz de noche (cuanto de la luz dorada del arbol) y si esta
-     * siempre a mediodia (1: la luz del cielo, la de pleno dia aunque sea de noche).
+     * El tinte de la luz del cielo de cada region (r, g, b) y la luz de noche (cuanto de la luz dorada del arbol).
      */
     private static float[] luzDe(String r) {
         return switch (r) {
             case "vael" -> new float[]{0.80F, 0.72F, 1.0F, 0};
-            // (parte 10m, 1-12-2026: "la luz roja mucho menos intensa" y "nada de noche": siempre a mediodia)
-            case "paramo" -> new float[]{1.04F, 0.95F, 0.91F, 0, 1};
+            // (parte 12f: los Prados, la luz calida de la tarde dorada)
+            case "prados" -> new float[]{1.06F, 1.0F, 0.86F, 0};
+            // (parte 10m, 1-12-2026: "la luz roja mucho menos intensa"; "nada de noche": desde la parte 12f, con la hora del
+            // cielo de cada region, CielosRegion)
+            case "paramo" -> new float[]{1.04F, 0.95F, 0.91F, 0};
             case "fragua" -> new float[]{1.06F, 0.86F, 0.74F, 0};
             case "cienaga" -> new float[]{0.98F, 1.0F, 0.93F, 0};
             case "hondaraiz" -> new float[]{0.93F, 1.0F, 0.9F, 0};
@@ -312,10 +318,16 @@ public final class Tiempo {
         };
     }
 
-    // lo de ahora (cambia despacio): la niebla y el tinte (r, g, b, luz de noche, siempre a mediodia)
+    // lo de ahora (cambia despacio): la niebla y el tinte (r, g, b, luz de noche)
     private static float niebla = 1, nieblaObjetivo = 1;
-    private static final float[] tinte = {1, 1, 1, 0, 0}, tinteObjetivo = {1, 1, 1, 0, 0};
+    private static final float[] tinte = {1, 1, 1, 0}, tinteObjetivo = {1, 1, 1, 0};
     private static boolean empezado;
+    // (parte 12f) la hora del cielo de alrededor: el vector de la hora fija (coseno y seno, con lo que pesan las regiones de
+    // hora fija), lo minimo de la luz y, de la hora fija, la luz del cielo (como getSkyDarken, con la lluvia)
+    private static float horaX, horaZ, horaPeso, luzMinima;
+    private static final float[] horaObjetivo = new float[4];
+    private static float oscuroHora = 1;
+    private static long ultimaHora = Long.MIN_VALUE;
 
     @SubscribeEvent
     public static void alTick(TickEvent.ClientTickEvent e) {
@@ -342,17 +354,96 @@ public final class Tiempo {
         float[] l = luzDe(reg);
         java.util.Arrays.fill(tinteObjetivo, 0);
         System.arraycopy(l, 0, tinteObjetivo, 0, l.length);
-        // los Prados y la isla de Carcava, con el cielo bastante mas oscuro (30-11-2026): sin shaders, la luz del cielo tambien
-        float osc = Math.max("prados".equals(reg) ? 1F : 0F, CieloVelo.isla(cam.x, cam.z));
+        // la isla de Carcava, con el cielo bastante mas oscuro (30-11-2026): sin shaders, la luz del cielo tambien (hasta la
+        // parte 12f, tambien los Prados; desde entonces, su tarde dorada)
+        float osc = "mar".equals(reg) ? CieloVelo.isla(cam.x, cam.z) : 0F;
         for (int k = 0; k < 3; k++) tinteObjetivo[k] *= 1 - 0.2F * osc;
+        // (parte 12f) la hora del cielo de alrededor (cada 10 ticks)
+        horaDeAlrededor(nivel, cam);
         if (!empezado) {
             niebla = nieblaObjetivo;
             System.arraycopy(tinteObjetivo, 0, tinte, 0, tinte.length);
+            horaX = horaObjetivo[0];
+            horaZ = horaObjetivo[1];
+            horaPeso = horaObjetivo[2];
+            luzMinima = horaObjetivo[3];
             empezado = true;
         }
         // unos tres segundos para cambiar
         niebla += (nieblaObjetivo - niebla) * 0.02F;
         for (int k = 0; k < tinte.length; k++) tinte[k] += (tinteObjetivo[k] - tinte[k]) * 0.02F;
+        horaX += (horaObjetivo[0] - horaX) * 0.03F;
+        horaZ += (horaObjetivo[1] - horaZ) * 0.03F;
+        horaPeso += (horaObjetivo[2] - horaPeso) * 0.03F;
+        luzMinima += (horaObjetivo[3] - luzMinima) * 0.03F;
+        // la luz del cielo a la hora fija (como getSkyDarken del juego, con la lluvia), y lo minimo de la region
+        float hf = horaFija();
+        float f = Float.isNaN(hf) ? 1 : Mth.clamp(Mth.cos(hf * Mth.TWO_PI) * 2 + 0.2F, 0, 1);
+        f *= 1 - nivel.getRainLevel(1.0F) * 5 / 16F;
+        f *= 1 - nivel.getThunderLevel(1.0F) * 5 / 16F;
+        oscuroHora = Math.max(f * 0.8F + 0.2F, luzMinima);
+    }
+
+    /**
+     * La hora del cielo de alrededor (parte 12f; cada 10 ticks): el sitio de la camara (cuenta doble) y ocho a 120 bloques, como
+     * {@link Cielo}; cada region con su hora ({@link CielosRegion#horaDe}: las de la del reloj no tiran) y su luz minima. Lo de
+     * un chunk que el cliente no tiene no cuenta.
+     */
+    private static void horaDeAlrededor(ClientLevel nivel, Vec3 cam) {
+        long t = nivel.getGameTime();
+        if (t - ultimaHora < 10 && ultimaHora != Long.MIN_VALUE && empezado) return;
+        ultimaHora = t;
+        float x = 0, z = 0, fija = 0, minima = 0, suma = 0;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int i = -1; i < 8; i++) {
+            double px = cam.x, pz = cam.z;
+            if (i >= 0) {
+                px += Math.cos(i * Math.PI / 4) * 120;
+                pz += Math.sin(i * Math.PI / 4) * 120;
+            }
+            p.set(px, cam.y, pz);
+            String id = region(nivel, nivel.getBiome(p));
+            if (!CielosRegion.conocida(id)) continue;
+            float w = i < 0 ? 2 : 1;
+            suma += w;
+            float h = CielosRegion.horaDe(id);
+            if (!Float.isNaN(h)) {
+                x += (float) Math.cos(h * Math.PI * 2) * w;
+                z += (float) Math.sin(h * Math.PI * 2) * w;
+                fija += w;
+            }
+            minima += CielosRegion.luzMinimaDe(id) * w;
+        }
+        if (suma <= 0) return;
+        horaObjetivo[0] = x / suma;
+        horaObjetivo[1] = z / suma;
+        horaObjetivo[2] = fija / suma;
+        horaObjetivo[3] = minima / suma;
+    }
+
+    /** La hora fija del cielo de alrededor (como getTimeOfDay; NaN si ninguna): sin shaders (parte 12f). */
+    public static float horaFija() {
+        if (!empezado || horaPeso < 0.001F || horaX * horaX + horaZ * horaZ < 1e-8F) return Float.NaN;
+        float a = (float) (Math.atan2(horaZ, horaX) / (Math.PI * 2));
+        return a - (float) Math.floor(a);
+    }
+
+    /** Lo que pesa la hora fija alrededor (0: la del reloj; 1: la fija). */
+    public static float pesoHora() {
+        return Float.isNaN(horaFija()) ? 0 : Mth.clamp(horaPeso, 0, 1);
+    }
+
+    /**
+     * La hora del cielo (sin shaders; parte 12f): la del reloj movida hacia la fija de alrededor con su peso, por el camino corto
+     * (como Velo con los shaders).
+     */
+    public static float horaCielo(float real) {
+        float hf = horaFija(), w = pesoHora();
+        if (Float.isNaN(hf) || w <= 0) return real;
+        float d = hf - real;
+        d -= Math.round(d);
+        float a = real + d * w;
+        return a - (float) Math.floor(a);
     }
 
     /** La niebla de cada region (sin shaders: con ellos manda la suya); la del juego dentro del agua, ciego, etc. */
@@ -379,18 +470,20 @@ public final class Tiempo {
      */
     public static void luz(float oscuro, float cielo, int pixelCielo, Vector3f c) {
         if (!empezado) return;
-        float md = tinte[4];
-        if (md > 0.005F) {
-            // (parte 10m) siempre a mediodia: la luz del cielo de este pixel, la de pleno dia (el juego le ha sumado
-            // cielo * (0,65 oscuro + 0,35; lo mismo; 1) con cielo = brillo * (0,95 oscuro + 0,05); a mediodia, brillo en los tres)
-            float f1 = oscuro * 0.95F + 0.05F;
-            float brillo = f1 > 1e-4F ? cielo / f1 : 0;
-            float base = 0.65F * oscuro + 0.35F, k = 0.96F * md;
-            c.x += (brillo - base * cielo) * k;
-            c.y += (brillo - base * cielo) * k;
-            c.z += (brillo - cielo) * k;
-            cielo = Mth.lerp(md, cielo, brillo);
-            oscuro = Mth.lerp(md, oscuro, 1);
+        float ph = pesoHora();
+        if (ph > 0.005F) {
+            // (parte 12f; la 10m lo hacia solo con el mediodia del Paramo) la hora del cielo de la region: la luz del cielo de
+            // este pixel, la de esa hora (el juego le ha sumado cielo * (0,65 oscuro + 0,35; lo mismo; 1) con cielo = brillo *
+            // (0,95 oscuro + 0,05), y le quita el 4 %; a esa hora, lo mismo con su oscuro)
+            float ot = oscuroHora;
+            float f1 = oscuro * 0.95F + 0.05F, f1t = ot * 0.95F + 0.05F;
+            float brillo = f1 > 1e-4F ? cielo / f1 : 0, cieloT = brillo * f1t;
+            float base = 0.65F * oscuro + 0.35F, baseT = 0.65F * ot + 0.35F, k = 0.96F * ph;
+            c.x += (cieloT * baseT - cielo * base) * k;
+            c.y += (cieloT * baseT - cielo * base) * k;
+            c.z += (cieloT - cielo) * k;
+            cielo = Mth.lerp(ph, cielo, cieloT);
+            oscuro = Mth.lerp(ph, oscuro, ot);
         }
         float tr = tinte[0], tg = tinte[1], tb = tinte[2], noche = tinte[3];
         if (Math.abs(tr - 1) + Math.abs(tg - 1) + Math.abs(tb - 1) + noche < 0.005F) return;
@@ -409,22 +502,79 @@ public final class Tiempo {
     }
 
     /**
-     * El color de la niebla (y del horizonte del cielo pintado) en lo que esta siempre a mediodia (parte 10m, el Paramo): el de
-     * pleno dia aunque sea de noche (sin shaders; con ellos manda la suya).
+     * El color de la niebla (y del horizonte del cielo pintado) a la hora del cielo de la region (parte 12f; la 10m lo hacia
+     * con el mediodia del Paramo): el que pondria el juego a esa hora (sin shaders; con ellos manda la suya).
      */
     @SubscribeEvent
     public static void colorNiebla(ViewportEvent.ComputeFogColor e) {
-        float md = empezado ? tinte[4] : 0;
-        if (md < 0.005F) return;
+        float ph = empezado ? pesoHora() : 0;
+        if (ph < 0.005F) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !(mc.level.effects() instanceof EfectosTierras) || Lejania.shadersEnUso()) return;
+        ClientLevel nivel = mc.level;
+        if (nivel == null || !(nivel.effects() instanceof EfectosTierras) || Lejania.shadersEnUso()) return;
         if (e.getCamera().getFluidInCamera() != FogType.NONE) return;
-        Biome b = mc.level.getBiome(BlockPos.containing(e.getCamera().getPosition())).value();
-        Vec3 n = Vec3.fromRGB24(b.getFogColor()), c = Vec3.fromRGB24(b.getSkyColor());
-        // (a pleno dia el juego mezcla la niebla con algo del cielo, segun lo que se ve: un cuarto)
-        e.setRed(Mth.lerp(md, e.getRed(), (float) Mth.lerp(0.25, n.x, c.x)));
-        e.setGreen(Mth.lerp(md, e.getGreen(), (float) Mth.lerp(0.25, n.y, c.y)));
-        e.setBlue(Mth.lerp(md, e.getBlue(), (float) Mth.lerp(0.25, n.z, c.z)));
+        float[] n = colorNieblaEnHora(nivel, e.getCamera().getPosition(), horaFija(), (float) e.getPartialTick());
+        e.setRed(Mth.lerp(ph, e.getRed(), n[0]));
+        e.setGreen(Mth.lerp(ph, e.getGreen(), n[1]));
+        e.setBlue(Mth.lerp(ph, e.getBlue(), n[2]));
+    }
+
+    /** Lo claro del cielo a una hora como lo cuenta el juego (0 de noche, 1 de dia), con lo minimo de la region (sin shaders). */
+    static float brilloCielo(float hora) {
+        float b = Mth.clamp(Mth.cos(hora * Mth.TWO_PI) * 2 + 0.5F, 0, 1);
+        // (con la luz minima de la noche azul y de Vael, el cielo y la niebla algo mas claros: noche de luna)
+        return Math.max(b, Mth.clamp((luzMinima - 0.2F) / 0.8F, 0, 1) * 0.35F);
+    }
+
+    /**
+     * El color del cielo del bioma de la camara a una hora (como {@code ClientLevel.getSkyColor}: el del bioma por lo claro de
+     * esa hora, y la lluvia y la tormenta lo agrisan).
+     */
+    static Vec3 colorCieloEnHora(ClientLevel nivel, Vec3 cam, float hora, float parcial) {
+        Vec3 c = Vec3.fromRGB24(nivel.getBiome(BlockPos.containing(cam)).value().getSkyColor()).scale(brilloCielo(hora));
+        float r = (float) c.x, g = (float) c.y, b = (float) c.z;
+        float ll = nivel.getRainLevel(parcial);
+        if (ll > 0) {
+            float gris = (r * 0.3F + g * 0.59F + b * 0.11F) * 0.6F, k = 1 - ll * 0.75F;
+            r = r * k + gris * (1 - k);
+            g = g * k + gris * (1 - k);
+            b = b * k + gris * (1 - k);
+        }
+        float tr = nivel.getThunderLevel(parcial);
+        if (tr > 0) {
+            float gris = (r * 0.3F + g * 0.59F + b * 0.11F) * 0.2F, k = 1 - tr * 0.75F;
+            r = r * k + gris * (1 - k);
+            g = g * k + gris * (1 - k);
+            b = b * k + gris * (1 - k);
+        }
+        return new Vec3(r, g, b);
+    }
+
+    /**
+     * El color de la niebla a una hora (como {@code FogRenderer.setupColor} sin el ocaso: la niebla del bioma por lo claro de
+     * esa hora, con algo del cielo segun lo que se ve, y la lluvia y la tormenta la oscurecen).
+     */
+    static float[] colorNieblaEnHora(ClientLevel nivel, Vec3 cam, float hora, float parcial) {
+        float brillo = brilloCielo(hora);
+        Vec3 n = nivel.effects().getBrightnessDependentFogColor(
+                Vec3.fromRGB24(nivel.getBiome(BlockPos.containing(cam)).value().getFogColor()), brillo);
+        Vec3 c = colorCieloEnHora(nivel, cam, hora, parcial);
+        float vista = Minecraft.getInstance().options.getEffectiveRenderDistance();
+        float k = 1 - (float) Math.pow(0.25F + 0.75F * vista / 32F, 0.25);
+        float r = (float) (n.x + (c.x - n.x) * k), g = (float) (n.y + (c.y - n.y) * k), b = (float) (n.z + (c.z - n.z) * k);
+        float ll = nivel.getRainLevel(parcial);
+        if (ll > 0) {
+            r *= 1 - ll * 0.5F;
+            g *= 1 - ll * 0.5F;
+            b *= 1 - ll * 0.4F;
+        }
+        float tr = nivel.getThunderLevel(parcial);
+        if (tr > 0) {
+            r *= 1 - tr * 0.5F;
+            g *= 1 - tr * 0.5F;
+            b *= 1 - tr * 0.5F;
+        }
+        return new float[]{r, g, b};
     }
 
     /** Lo espesa que es ahora la niebla de la region (1 la de siempre); para la lejania de DH ({@link NieblaDH}). */
@@ -442,9 +592,9 @@ public final class Tiempo {
         String reg = region(nivel, h);
         Tipo t = tipo(reg, h.value().getPrecipitationAt(p), nivel.getThunderLevel(1.0F) > 0.5F);
         return String.format(java.util.Locale.ROOT, "%s: %s, lluvia %.2f, tormenta %.2f, llovizna del puerto %.2f, niebla %.2f, "
-                        + "tinte %.2f/%.2f/%.2f/%.2f%s",
+                        + "tinte %.2f/%.2f/%.2f/%.2f, hora del cielo %.3f (fija %.3f, peso %.2f, luz %.2f)%s",
                 reg, t == null ? "nada" : t.tex.getPath().replace("textures/environment/", "").replace(".png", ""),
                 nivel.getRainLevel(1.0F), nivel.getThunderLevel(1.0F), llovizna, niebla, tinte[0], tinte[1], tinte[2], tinte[3],
-                roto ? " (ROTO)" : "");
+                horaCielo(nivel.getTimeOfDay(1.0F)), horaFija(), pesoHora(), oscuroHora, roto ? " (ROTO)" : "");
     }
 }

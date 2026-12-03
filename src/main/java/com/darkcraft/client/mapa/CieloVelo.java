@@ -18,7 +18,7 @@ import java.util.Map;
  * Lo que Dark Craft le cuenta a Velo (el motor de shaders del mod, parte 9l) para Luz Áurea, el shader del mod: los pesos de
  * los estilos de cielo alrededor de la camara (cada region el suyo, como en Elden Ring; se mezclan a unos 200 bloques y
  * cambian despacio) y unos datos del sitio (la altura del fondo del valle y la del suelo, para la niebla de los valles; si se
- * esta en las Simas; lo oscuro del cielo de los Prados y de la isla de Carcava, en {@code velo_datos_c.x}; la tormenta de
+ * esta en las Simas; lo oscuro del cielo de la isla de Carcava, en {@code velo_datos_c.x}; la tormenta de
  * arena del Yermo, en {@code velo_datos_c.y}). Los escribe en {@code net.irisshaders.iris.velo.Velo} por reflexion: sin Velo (con otro Oculus o sin
  * shaders) no hace nada.
  *
@@ -29,6 +29,11 @@ import java.util.Map;
  * mar. La noche azul y el anochecer llevan ademas su hora del cielo ({@link #HORAS}). Luz Áurea tiene dos mas que salen del
  * humo: el 8, el desierto (lo del Yermo de Arena, {@code velo_datos_e.x}) y el 9, el del puerto (lo de la Ciudad Portuaria,
  * {@code velo_datos_e.z}; desde la parte 12e, cubierto de nubes gris oscuro de tormenta).</p>
+ *
+ * <p><b>Desde la parte 12f</b> (Velo 3): cada region su cielo ({@link CielosRegion}: hasta entonces once regiones tenian la
+ * tormenta violeta). Se mezclan aqui, con los mismos pesos de alrededor (la region de cada sitio, no su estilo), y Velo se los
+ * pasa a Luz Áurea ya mezclados ({@code velo_estilo_0} a {@code _11}), con la hora del cielo ya mezclada (la de cada region,
+ * por el camino corto) y lo cubierto que esta. Los pesos de los ocho estilos siguen yendo (para un Luz Áurea de antes).</p>
  */
 @Mod.EventBusSubscriber(modid = DarkCraftMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class CieloVelo {
@@ -72,10 +77,19 @@ public final class CieloVelo {
     static final float[] HORAS = {0.805F, Float.NaN, 0F, 0.40F, 0.254F, Float.NaN, Float.NaN, 0.805F};
 
     private static float[] cielo, datos;
+    /** (Velo 3, parte 12f) El estilo de cielo ya mezclado (48 numeros) y la hora ya mezclada; null con un Velo de antes. */
+    private static float[] estilo;
+    private static java.lang.reflect.Field horaFija, pesoHora;
     private static java.lang.reflect.Field activo;
+    /** (parte 12f) Lo de cada region alrededor (cuenta doble el sitio de la camara), a lo que va y lo de ahora. */
+    private static final Map<String, Float> regObjetivo = new HashMap<>(), regAhora = new HashMap<>();
+    private static final float[] mezcla = new float[48], horaMezcla = new float[2];
     private static boolean buscado, empezado;
     private static final float[] objetivo = new float[8], ahora = new float[8];
-    /** Lo oscuro del cielo de los Prados y de la isla de Carcava (30-11-2026: "bastante mas oscuro, solo ahi"), de 0 a 1. */
+    /**
+     * Lo oscuro del cielo de la isla de Carcava (30-11-2026: "bastante mas oscuro, solo ahi"; hasta la parte 12f, tambien los
+     * Prados), de 0 a 1.
+     */
     private static float oscuro, oscuroObjetivo;
     private static float valle, suelo, valleObjetivo, sueloObjetivo;
     /** (parte 10o) Lo de la Ciudad Portuaria alrededor (como los pesos: cuenta doble el sitio de la camara). */
@@ -94,6 +108,16 @@ public final class CieloVelo {
                 try {
                     float[] hora = (float[]) v.getField("HORA").get(null);
                     System.arraycopy(HORAS, 0, hora, 0, Math.min(hora.length, HORAS.length));
+                    try {
+                        // (Velo 3, parte 12f) el estilo y la hora ya mezclados: la hora de cada estilo ya no se usa
+                        estilo = (float[]) v.getField("ESTILO").get(null);
+                        horaFija = v.getField("HORA_FIJA");
+                        pesoHora = v.getField("PESO_HORA");
+                        java.util.Arrays.fill(hora, Float.NaN);
+                    } catch (NoSuchFieldException v2) {
+                        estilo = null;
+                        DarkCraftMod.LOGGER.info("[cielos] Velo sin el estilo ya mezclado (version 2): los cielos de antes");
+                    }
                 } catch (NoSuchFieldException viejo) {
                     DarkCraftMod.LOGGER.info("[cielos] Velo sin la hora del cielo (version vieja)");
                 }
@@ -129,17 +153,36 @@ public final class CieloVelo {
             }
             for (int i = 0; i < 8; i++) cielo[i] = suma > 0 ? ahora[i] / suma : (i == 0 ? 1 : 0);
             puerto += (puertoObjetivo - puerto) * k;
+            // (parte 12f) lo de cada region, despacio, y su estilo y su hora ya mezclados (Velo 3)
+            float sumaReg = 0;
+            for (String r : regObjetivo.keySet()) regAhora.putIfAbsent(r, 0F);
+            for (Map.Entry<String, Float> en : regAhora.entrySet()) {
+                float v = en.getValue() + (regObjetivo.getOrDefault(en.getKey(), 0F) - en.getValue()) * k;
+                en.setValue(v);
+                sumaReg += v;
+            }
+            regAhora.values().removeIf(v -> v < 1e-4F);
+            Map<String, Float> pesos = new HashMap<>();
+            for (Map.Entry<String, Float> en : regAhora.entrySet())
+                pesos.put(en.getKey(), sumaReg > 0 ? en.getValue() / sumaReg : 0F);
+            CielosRegion.mezclar(pesos, mezcla);
+            CielosRegion.hora(pesos, horaMezcla);
+            if (estilo != null) {
+                System.arraycopy(mezcla, 0, estilo, 0, Math.min(estilo.length, mezcla.length));
+                horaFija.setFloat(null, horaMezcla[0]);
+                pesoHora.setFloat(null, horaMezcla[1]);
+            }
             valle += (valleObjetivo - valle) * Math.max(k, 0.02F);
             suelo += (sueloObjetivo - suelo) * Math.max(k, 0.1F);
             datos[0] = valle;
             datos[1] = suelo;
             datos[2] = "simas".equals(AireRegiones.regionEn(nivel, BlockPos.containing(cam))) ? 1 : 0;
-            // lo cubierto que esta el cielo (la tormenta violeta, el mar y, desde la parte 12e, la Ciudad Portuaria): se lo pasa
-            // ya hecho a Luz Aurea (velo_datos_b.w) para que el shader no tenga que mezclar los ocho estilos en cada pixel de la
-            // niebla y de las nubes
+            // lo cubierto que esta el cielo: se lo pasa ya hecho a Luz Aurea (velo_datos_b.w) para que el shader no tenga que
+            // mezclar los estilos en cada pixel de la niebla y de las nubes (desde la parte 12f, el de cada region: CielosRegion;
+            // con un Velo de antes, la tormenta violeta, el mar y la Ciudad Portuaria)
             float delPuerto = suma > 0 ? Math.min(cielo[HUMO], puerto / suma) : 0;
-            datos[7] = Math.min(1F, cielo[TORMENTA] + cielo[MAR] + delPuerto);
-            // el cielo mas oscuro de los Prados y de la isla de Carcava (velo_datos_c.x)
+            datos[7] = estilo != null ? Math.min(1F, mezcla[38]) : Math.min(1F, cielo[TORMENTA] + cielo[MAR] + delPuerto);
+            // el cielo mas oscuro de la isla de Carcava (velo_datos_c.x)
             oscuro += (oscuroObjetivo - oscuro) * k;
             datos[8] = oscuro;
             // la tormenta de arena del Yermo (velo_datos_c.y)
@@ -153,7 +196,8 @@ public final class CieloVelo {
                 // oscuro de tormenta), sin niebla
                 datos[18] = delPuerto;
             }
-            Relampagos.tick(mc, nivel, cam, cielo[TORMENTA] + cielo[MAR], datos);
+            // (los relampagos de la tormenta: desde la parte 12f, lo de cada region —el mar, y algo en Sauceluto y Ferrogris—)
+            Relampagos.tick(mc, nivel, cam, estilo != null ? CielosRegion.rayos(pesos) : cielo[TORMENTA] + cielo[MAR], datos);
             activo.setBoolean(null, true);
         } catch (Throwable t) {
             DarkCraftMod.LOGGER.warn("[cielos] no se puede pasar la region a Velo", t);
@@ -171,6 +215,7 @@ public final class CieloVelo {
         ultimaMuestra = t;
         java.util.Arrays.fill(objetivo, 0);
         puertoObjetivo = 0;
+        Map<String, Float> regiones = new HashMap<>();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         float osc = 0;
         for (int i = -1; i < 8; i++) {
@@ -184,9 +229,17 @@ public final class CieloVelo {
             int peso = i < 0 ? 2 : 1;
             objetivo[estilo(region)] += peso;
             if ("puerto".equals(region)) puertoObjetivo += peso;
-            osc += peso * Math.max("prados".equals(region) ? 1F : 0F, isla(x, z));
+            // (parte 12f) lo de cada region (lo de un chunk que el cliente no tiene, nada: el juego le da otro bioma)
+            if (region != null) regiones.merge(region, (float) peso, Float::sum);
+            // lo oscuro de la isla de Carcava y su puente (el cielo del mar, la tormenta: su bioma es el mar); desde la parte 12f
+            // los Prados ya no (su tarde dorada) ni la tierra de junto al puente
+            if ("mar".equals(region)) osc += peso * isla(x, z);
         }
         oscuroObjetivo = osc / 10F;
+        if (!regiones.isEmpty()) {
+            regObjetivo.clear();
+            regObjetivo.putAll(regiones);
+        }
         Terreno T = Terreno.get();
         double bajo = T.altura(cam.x, cam.z);
         sueloObjetivo = (float) bajo;
@@ -204,7 +257,7 @@ public final class CieloVelo {
 
     /**
      * Si (x, z) es de la isla de Carcava o de su puente (1 a menos de 450 bloques de la linea de la isla a la puerta de los
-     * Prados; a 650, nada): ahi el cielo es el oscuro de los Prados aunque el bioma sea el mar.
+     * Prados; a 650, nada): ahi el cielo del mar (la tormenta), mas oscuro (desde la parte 12f, solo en el mar).
      */
     public static float isla(double x, double z) {
         double dz = Math.max(7650, Math.min(8320, z)) - z, dx = x - (-8250);
@@ -227,10 +280,20 @@ public final class CieloVelo {
         datos[15] = (float) Math.asin(Math.max(-1F, Math.min(1F, cola.y)));
     }
 
-    /** Para la prueba: los pesos de ahora y los datos. */
+    /** Para la prueba: los pesos de ahora y los datos (desde la parte 12f, las regiones de alrededor, la hora y lo cubierto). */
     public static String estado() {
         if (!velo()) return "sin Velo";
-        StringBuilder sb = new StringBuilder("estilos");
+        StringBuilder sb = new StringBuilder();
+        if (estilo != null) {
+            sb.append("regiones");
+            regAhora.entrySet().stream().sorted((x, y) -> Float.compare(y.getValue(), x.getValue())).limit(4).forEach(en -> sb.append(
+                    String.format(java.util.Locale.ROOT, " %s %.2f", en.getKey(), en.getValue() / Math.max(1e-4F, (float) regAhora.values()
+                            .stream().mapToDouble(Float::doubleValue).sum()))));
+            sb.append(Float.isNaN(horaMezcla[0]) ? "; hora del reloj" : String.format(java.util.Locale.ROOT, "; hora %.3f (peso %.2f)",
+                    horaMezcla[0], horaMezcla[1]));
+            sb.append(String.format(java.util.Locale.ROOT, ", cubierto %.2f, sol %.2f; ", mezcla[38], mezcla[3]));
+        } else sb.append("(Velo sin el estilo ya mezclado) ");
+        sb.append("estilos");
         for (int i = 0; i < 8; i++) sb.append(String.format(java.util.Locale.ROOT, " %.2f", cielo[i]));
         return sb.append(String.format(java.util.Locale.ROOT, "; valle %.0f, suelo %.0f, simas %.0f, oscuro %.2f; ", datos[0], datos[1],
                         datos[2], datos[8]))

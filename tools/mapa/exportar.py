@@ -40,8 +40,9 @@ ALTO_MIN, ALTO = -64, 2096      # el mundo: de -64 a 2.031
 # PLAN.md, "Los cielos de cada region"): cielo, niebla, niebla bajo el agua, temperatura (por debajo de 0,15 nieva),
 # cuanto llueve y si llueve (o nieva) alguna vez.
 CLIMA = {
-    # (30-11-2026: el cielo de los Prados "bastante mas oscuro"; el de la cienaga, "bastante mas claro")
-    "prados":    dict(cielo=0x6a86a8, niebla=0xb4aa94, agua_niebla=0x0e1a22, temp=0.7, lluvia=0.5),
+    # (30-11-2026: el cielo de la cienaga, "bastante mas claro"; parte 12f, 3-12-2026: los Prados, "tarde dorada": el cielo
+    # azul calido y la niebla dorada de la tarde —el 30-11 se oscurecio: "bastante mas oscuro"—)
+    "prados":    dict(cielo=0x7898c8, niebla=0xe6c48e, agua_niebla=0x0e1a22, temp=0.7, lluvia=0.5),
     "hondaraiz": dict(cielo=0x7fa0b4, niebla=0x9cb496, agua_niebla=0x0b1612, temp=0.6, lluvia=0.9),
     "ecos":      dict(cielo=0xa6b0b8, niebla=0xc8c8c0, agua_niebla=0x10161c, temp=0.6, lluvia=0.4),
     "aurelia":   dict(cielo=0x7fb0e8, niebla=0xb8d0e8, agua_niebla=0x0c1c2a, temp=0.7, lluvia=0.6),
