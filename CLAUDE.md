@@ -1486,7 +1486,8 @@ misma version con todo" (con lo de la build 53).
   (y la campana y los lingotes del castillo, que ya tienen su `facing`); la familia `talla_puerto`, igual. Su madera, de nogal
   oscuro con el relieve marcado (`rustico.tallada`: con la madera negra y el relieve flojo, en la build 125 se veian como
   agujeros negros a la sombra de las portadas). Y dos huecos tapados: encima de las puertas de la capilla del castillo (el
-  timpano: se veia la capilla por dentro) y detras del arco de la puerta de la ermita de los pescadores. Pruebas: servidor,
+  timpano: se veia la capilla por dentro) y detras del arco de la puerta de la ermita de los pescadores; y el parteluz de la
+  capilla y de las iglesias de los campos, de piedra entera (era un muro, mas estrecho: a sus lados quedaban rendijas). Pruebas: servidor,
   `Puerto 10t` (16 o mas) y `10u` (4 o mas); cliente, `cliente_sitio<NN>_puerto_puertas_catedral`, `_capilla`, `_iglesia` y
   `_ermita`.
   El plan `sitios:` acepta varios trozos con "+" (`-f plan=sitios:puertas+fauna_viejo`; con comas no: portablemc parte por

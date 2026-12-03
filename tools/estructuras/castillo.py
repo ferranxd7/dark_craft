@@ -948,8 +948,9 @@ class Castillo:
             for dy, mitad in ((1, "lower"), (2, "upper")):
                 self.pon(x0 + 1, S + dy, zc + dz, "puerta_iglesia", facing="west", half=mitad, hinge=bis, open="false",
                          powered="false")
-        self.pon(x0 + 1, S + 1, zc, "sillar_puerto_liso_muro")
-        self.pon(x0 + 1, S + 2, zc, "sillar_puerto_liso_muro")
+        # el parteluz, de piedra entera (parte 11i: era un muro, mas estrecho, y a sus lados se veia la capilla por dentro)
+        self.pon(x0 + 1, S + 1, zc, "sillar_puerto_liso")
+        self.pon(x0 + 1, S + 2, zc, "sillar_puerto_liso")
         # el timpano encima de las puertas (parte 11i: estaba hueco y por encima de las hojas se veia la capilla por dentro)
         for z in range(zc - 1, zc + 2):
             for y in (S + 3, S + 4):

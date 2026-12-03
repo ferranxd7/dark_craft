@@ -801,7 +801,7 @@ class Area:
                 self.pon(xp, S + dy, zc + dz, "puerta_iglesia", facing=mira, half=mitad, hinge=bis, open="false",
                          powered="false")
         self.pon(xp, S + 1, zc, LISA)
-        self.pon(xp, S + 2, zc, LISA + "_muro")
+        self.pon(xp, S + 2, zc, LISA)              # el parteluz, entero (con un muro, a sus lados se veia la iglesia por dentro)
         for dz in (-1, 0, 1):
             self.pon(xp, S + 3, zc + dz, LISA)
             self.pon(xp, S + 4, zc + dz, LISA)
