@@ -1231,8 +1231,9 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_puerta_sur", 10802.5, 252, -3966, 10802.5, 262, -3990, 6000));
         l.add(new VistaS("puerto_castillo_escalinata_sur", 10802.5, 252, -4006, 10802.5, 286, -4070, 6000));
         l.add(new VistaS("puerto_castillo_puente_mayor", 10600.5, 256, -4185.5, 10660, 268, -4185.5, 6000));
-        l.add(new VistaS("puerto_castillo_garganta", 10620.5, 179, -4128.5, 10620.5, 236, -4185.5, 6000));
-        l.add(new VistaS("puerto_castillo_escalinata", 10655.5, 256, -4185.5, 10712, 292, -4185.5, 6000));
+        // (en la build 139 la de la garganta quedo dentro de su pared y la de la escalinata dentro del segundo peldano)
+        l.add(new VistaS("puerto_castillo_garganta", 10640.5, 179, -4126.5, 10622.5, 236, -4185.5, 6000));
+        l.add(new VistaS("puerto_castillo_escalinata", 10649.5, 256, -4185.5, 10712, 292, -4185.5, 6000));
         l.add(new VistaS("puerto_castillo_patio", 10735, 298, -4165, 10776, 360, -4228, 6000));
         l.add(new VistaS("puerto_castillo_gran_torre", 10742, 298, -4228, 10776, 470, -4228, 6000));
         l.add(new VistaS("puerto_castillo_cubierto", 10655, 254, -4302, 10630, 300, -4262, 6000));
