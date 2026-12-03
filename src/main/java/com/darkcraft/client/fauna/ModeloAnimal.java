@@ -19,8 +19,8 @@ public abstract class ModeloAnimal<T extends Entity> extends HierarchicalModel<T
     private final Map<String, ModelPart> partes = new HashMap<>();
     private final Map<String, Pista[]> pistas = new HashMap<>();
 
-    /** Una animacion ya unida a sus piezas: para cada pieza, sus giros y posiciones. */
-    private record Pista(ModelPart parte, float[] giros, float[] posiciones) {}
+    /** Una animacion ya unida a sus piezas: para cada pieza, sus giros, posiciones y escalas. */
+    private record Pista(ModelPart parte, float[] giros, float[] posiciones, float[] escalas) {}
 
     protected ModeloAnimal(ModelPart raiz, DatosAnimal datos) {
         this.raiz = raiz;
@@ -36,8 +36,10 @@ public abstract class ModeloAnimal<T extends Entity> extends HierarchicalModel<T
             DatosAnimal.Anim a = e.getValue();
             java.util.Set<String> nombres = new java.util.HashSet<>(a.giros().keySet());
             nombres.addAll(a.posiciones().keySet());
+            nombres.addAll(a.escalas().keySet());
             Pista[] ps = nombres.stream().filter(partes::containsKey)
-                    .map(n -> new Pista(partes.get(n), a.giros().get(n), a.posiciones().get(n))).toArray(Pista[]::new);
+                    .map(n -> new Pista(partes.get(n), a.giros().get(n), a.posiciones().get(n), a.escalas().get(n)))
+                    .toArray(Pista[]::new);
             pistas.put(e.getKey(), ps);
         }
     }
@@ -89,6 +91,14 @@ public abstract class ModeloAnimal<T extends Entity> extends HierarchicalModel<T
                 p.parte().x += Mth.lerp(u, q[k0], q[k1]) * peso;
                 p.parte().y += Mth.lerp(u, q[k0 + 1], q[k1 + 1]) * peso;
                 p.parte().z += Mth.lerp(u, q[k0 + 2], q[k1 + 2]) * peso;
+            }
+            if (p.escalas() != null) {
+                // la escala se suma como lo que se aparta de 1 (asi se mezcla con las demas)
+                float[] q = p.escalas();
+                int k0 = Math.min(i0, q.length / 3 - 1) * 3, k1 = Math.min(i1, q.length / 3 - 1) * 3;
+                p.parte().xScale += (Mth.lerp(u, q[k0], q[k1]) - 1) * peso;
+                p.parte().yScale += (Mth.lerp(u, q[k0 + 1], q[k1 + 1]) - 1) * peso;
+                p.parte().zScale += (Mth.lerp(u, q[k0 + 2], q[k1 + 2]) - 1) * peso;
             }
         }
     }

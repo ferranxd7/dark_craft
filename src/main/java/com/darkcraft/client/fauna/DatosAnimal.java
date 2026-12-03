@@ -29,8 +29,9 @@ public final class DatosAnimal {
 
     public record Hueso(String nombre, String padre, float px, float py, float pz, List<Cubo> cubos) {}
 
-    /** Una animacion: su largo (s), si se repite y, por hueso, los giros (grados) y posiciones de cada tick (o null). */
-    public record Anim(float largo, boolean bucle, int fotogramas, Map<String, float[]> giros, Map<String, float[]> posiciones) {}
+    /** Una animacion: su largo (s), si se repite y, por hueso, los giros (grados), posiciones y escalas de cada tick (o null). */
+    public record Anim(float largo, boolean bucle, int fotogramas, Map<String, float[]> giros, Map<String, float[]> posiciones,
+                       Map<String, float[]> escalas) {}
 
     public final int ancho, alto;
     public final List<Hueso> huesos = new ArrayList<>();
@@ -73,7 +74,7 @@ public final class DatosAnimal {
         JsonObject an = o.getAsJsonObject("anims");
         for (Map.Entry<String, JsonElement> e : an.entrySet()) {
             JsonObject a = e.getValue().getAsJsonObject();
-            Map<String, float[]> giros = new HashMap<>(), pos = new HashMap<>();
+            Map<String, float[]> giros = new HashMap<>(), pos = new HashMap<>(), esc = new HashMap<>();
             int n = 0;
             for (Map.Entry<String, JsonElement> ch : a.getAsJsonObject("canales").entrySet()) {
                 JsonObject c = ch.getValue().getAsJsonObject();
@@ -87,8 +88,14 @@ public final class DatosAnimal {
                     pos.put(ch.getKey(), v);
                     n = Math.max(n, v.length / 3);
                 }
+                if (c.has("esc")) {
+                    float[] v = filas(c.getAsJsonArray("esc"));
+                    esc.put(ch.getKey(), v);
+                    n = Math.max(n, v.length / 3);
+                }
             }
-            anims.put(e.getKey(), new Anim(a.get("largo").getAsFloat(), a.get("bucle").getAsBoolean(), Math.max(n - 1, 1), giros, pos));
+            anims.put(e.getKey(), new Anim(a.get("largo").getAsFloat(), a.get("bucle").getAsBoolean(), Math.max(n - 1, 1), giros, pos,
+                    esc));
         }
     }
 

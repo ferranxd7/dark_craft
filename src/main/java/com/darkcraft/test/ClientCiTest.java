@@ -815,6 +815,7 @@ public final class ClientCiTest {
      * posada y quieta y otra en un circulo fijo).
      */
     private static void faunaSitio(ServerPlayer sp, VistaS v) {
+        quitarFauna();
         ServerLevel lvl = sp.serverLevel();
         sp.setGameMode(GameType.SPECTATOR);
         net.minecraft.world.phys.Vec3 cam = new net.minecraft.world.phys.Vec3(v.x(), v.y(), v.z());
@@ -859,6 +860,15 @@ public final class ClientCiTest {
             faunaVolando(lvl, com.darkcraft.fauna.Fauna.AGUILA.get(), new net.minecraft.world.phys.Vec3(v.mx(), v.my(), v.mz()), 7, -1);
         }
         log("  sitios: puestos " + FAUNA.size() + " animales");
+    }
+
+    /** Fuera los animales de la captura de antes (se quitan al poner los de la siguiente y al acabar los sitios). */
+    private static void quitarFauna() {
+        if (FAUNA.isEmpty()) return;
+        int n0 = FAUNA.size();
+        for (net.minecraft.world.entity.Entity e : FAUNA) e.discard();
+        FAUNA.clear();
+        log("  sitios: fuera los " + n0 + " animales de la captura de antes");
     }
 
     /** Un ave posada en lo alto del sitio (en el agua, flotando); quieta si se pide (sin pensar). */
@@ -1404,14 +1414,10 @@ public final class ClientCiTest {
                 // (parte 11h) los animales de las capturas de la fauna, poco antes (con el jugador como espectador: asi no le temen)
                 if (v.nombre().startsWith("puerto_fauna")) {
                     atTicks(t + 560, "Sitios: los animales", m -> server(m, sp -> faunaSitio(sp, v)));
-                    atTicks(t + 806, "Sitios: sin los animales", m -> server(m, sp -> {
-                        int n0 = FAUNA.size();
-                        for (net.minecraft.world.entity.Entity e : FAUNA) e.discard();
-                        FAUNA.clear();
+                    atTicks(t + 806, "Sitios: otra vez en creativo", m -> server(m, sp -> {
                         sp.setGameMode(GameType.CREATIVE);
                         sp.getAbilities().flying = true;
                         sp.onUpdateAbilities();
-                        log("  sitios: fuera los " + n0 + " animales de la captura");
                     }));
                 }
                 atTicks(t + 800, "captura: " + v.nombre(), m -> {
@@ -1428,6 +1434,7 @@ public final class ClientCiTest {
             }
         }
         atTicks(t, "Sitios: sin shaders otra vez", m -> {
+            server(m, sp -> quitarFauna());
             com.darkcraft.client.mapa.TormentaArena.prueba = -1;
             if (Lejania.hayOculus()) log("  sitios: " + Lejania.shaders(false));
         });

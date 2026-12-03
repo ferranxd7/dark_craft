@@ -534,12 +534,20 @@ public final class CiTest {
             lvl.addFreshEntity(zo);
             puestos.add(zo);
             float vidaZ = zo.getHealth();
+            // unos ticks antes del golpe (el juego apunta cuando le hacen dano con su tickCount: con 0, igual que lo que recuerda
+            // la meta de responder al empezar, no lo ve; build 121) y el reloj del mundo, que avance (las metas de atacar miran
+            // la hora para no pensar cada tick)
+            for (int i = 0; i < 3; i++) {
+                avanzar(lvl);
+                j.tick();
+            }
             double d0 = j.distanceTo(zo);
             int emb = com.darkcraft.fauna.Jabali.embestidas;
             j.hurt(lvl.damageSources().mobAttack(zo), 1F);
             boolean objetivo = false;
             double dMin = d0;
-            for (int i = 0; i < 240 && zo.isAlive(); i++) {
+            for (int i = 0; i < 300 && zo.isAlive(); i++) {
+                avanzar(lvl);
                 j.tick();
                 objetivo |= j.getTarget() == zo;
                 dMin = Math.min(dMin, j.distanceTo(zo));
@@ -586,6 +594,11 @@ public final class CiTest {
             for (net.minecraft.world.entity.Entity e : puestos) e.discard();
         }
         log.println(sb);
+    }
+
+    /** El reloj del mundo, un tick mas (en la prueba el servidor no corre). */
+    private static void avanzar(ServerLevel lvl) {
+        ((net.minecraft.world.level.storage.ServerLevelData) lvl.getLevelData()).setGameTime(lvl.getGameTime() + 1);
     }
 
     /** Un ser nuevo con un numero que, sumado al tick del servidor, es par (asi piensa sus objetivos en cada tick a mano). */
