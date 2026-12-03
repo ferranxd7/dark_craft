@@ -34,6 +34,14 @@ bloques se siguen haciendo.
 4. **Cero bloques de Minecraft** en lo que se haga: bloques del mod, texturas de **128 x 128** (el usuario lo cambio de 64 a
    128 el 28-11-2026), todas las formas de cada material.
 5. Los nombres, en espanol con tildes (y en ingles).
+6. **Las entradas, bien hechas** (3-12-2026: "no quiero que lo hagas mal las entradas, es como si fueras y haya un bache y te
+   caes"): toda puerta, portada, paso de muralla o porton se cruza andando sin baches, sin huecos y sin caerse (el suelo de
+   dentro y el de fuera al mismo nivel o con escalones de uno en uno, nada de agujeros delante ni detras, el hueco libre de
+   alto). Se comprueba con una herramienta antes de publicar cada obra.
+7. **Nada levitando** (3-12-2026: "en un juego a este nivel no puede ser asi"): ningun trozo de obra suelto en el aire
+   (tejados, chimeneas, ruinas, adornos, casas al borde de un cantil); se comprueba tambien antes de publicar.
+8. **Guardado para mas adelante**: el pasadizo del castillo de la Ciudad Portuaria que baja a las casas de la costa, que se
+   abrira con una llave; y los animales, solo por la orilla y el bosque (nunca en el castillo ni en la ciudad).
 
 ## Los bloques (partes 8b a 8k)
 
