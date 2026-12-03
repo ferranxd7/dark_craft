@@ -39,7 +39,7 @@ SALIDA = os.path.join(AQUI, "vallas")
 
 # las texturas de ver en Blender (los huecos; las de la madera, las del roble viejo)
 TEXTURAS_VER = {
-    "corteza": "corteza_valla", "tapa": "tronco_roble_tapa", "tabla": "madera_gris", "cuerda": "cuerda_trenzada",
+    "corteza": "corteza_valla", "tapa": "tronco_roble_tapa", "tabla": "viga_gris_lado", "cuerda": "cuerda_trenzada",
     "clavo": "hierro_forjado", "madera": "viga_roble_lado", "madera_tapa": "viga_roble_tapa",
 }
 
@@ -220,7 +220,7 @@ def rot(eje, grados, centro):
     return Matrix.Translation(c) @ Matrix.Rotation(math.radians(grados), 4, eje) @ Matrix.Translation(-c)
 
 # ---------------------------------------------------------------- la valla de troncos
-def poste_tronco(sem, alto=16.0, grueso=2.55, lados=8):
+def poste_tronco(sem, alto=16.0, grueso=2.15, lados=8):
     """El poste: un tronco torcido de ocho caras (mas gordo abajo), un nudo, un munon de rama y la testa en bisel."""
     r = random.Random(sem)
     P = Pieza()
@@ -312,6 +312,7 @@ def tabla(P, x0, x1, y0, y1, z0, z1, m=None, rota=None):
     """Una tabla (una caja con la veta a lo largo de y); `rota`: el contorno roto por abajo (una linea quebrada)."""
     Q = Pieza()
     if rota is None:
+        # (la textura de la tabla es la de una viga: la veta de arriba abajo; la de la caja ya va asi)
         caja(Q, (x0, y0, z0), (x1, y1, z1), "tabla")
     else:
         # el contorno en el plano z-y (la tabla va de canto en x): arriba recto, abajo roto
