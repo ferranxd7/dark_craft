@@ -1677,6 +1677,19 @@ misma version con todo" (con lo de la build 53).
   practicas (armaduras y dianas) y los caminos de adoquines. Pruebas: servidor, la linea `Castillo 12h: ...` (tambien la arena
   del coliseo, el altar, los jergones); cliente, `cliente_sitio<NN>_puerto_castillo_patio_armas`, `_capilla`,
   `_capilla_dentro`, `_coliseo`, `_coliseo_arena`, `_coliseo_fuera` y `_cuarteles`.
+  **Parte 12h4, por debajo**: `tools/estructuras/castillo_sotanos.py` (`sotanos(c)`, despues del patio; `Excavado`: lo que se
+  excava se apunta y al final `forrar` pone piedra vieja —sillar, Carcava, sucia, musgosa— en todo lo de alrededor que era roca
+  del cerro). **El primer sotano** (el suelo a 289): el anillo bajo las alas con pilares cada 6, las bodegas (barriles) al norte,
+  los almacenes (sacos y cajas) al sur, la camara del tesoro (tres arcones del tesoro que brillan) al este y **el aljibe** bajo
+  la mitad sur del claustro (el agua a 288-289, columnas, el andador de losas y antorchas). **El segundo sotano** (a 281): el
+  anillo de pasillos de 3 (antorchas), **las mazmorras** a los dos lados del pasillo del norte (celdas de 4 x 4 con la puerta de
+  reja entre barrotes, el jergon, cadenas, huesos y calaveras) y **la sala del verdugo** (la picota, el yunque, el brasero y
+  cadenas). **Los caracoles** de las cuatro torres de las esquinas bajan al segundo sotano (con su paso a cada sotano). **La
+  cripta** bajo la capilla (a 289: pilares, ocho sarcofagos y velas; se baja por una escalera desde la nave) y **las
+  catacumbas** (a 273: galerias de 3 con las paredes de osario a trechos, velas y calaveras, salas de cruce y ramales) que van
+  de la cripta al segundo sotano, adonde se sube por una escalera con **el atajo** de reja al pasillo del oeste. Pruebas:
+  servidor, la linea `Castillo 12h: ...` (las rejas, los sarcofagos, los osarios, los arcones, el agua del aljibe y el pasillo de
+  las mazmorras); cliente, `cliente_sitio<NN>_puerto_castillo_aljibe`, `_mazmorras`, `_verdugo`, `_cripta` y `_catacumbas`.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

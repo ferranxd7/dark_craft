@@ -1415,6 +1415,10 @@ class Castillo:
         import castillo_patio
         castillo_patio.patio(self)
         print("patio y anejo", "%.1f s" % (time.time() - t0))
+        # los sotanos, las mazmorras, la cripta y las catacumbas (parte 12h4)
+        import castillo_sotanos
+        castillo_sotanos.sotanos(self)
+        print("sotanos", "%.1f s" % (time.time() - t0))
         self.sitios.update({"puerta_oeste_dentro": (10717, S + 1, PM_Z), "puerta_sur_fuera": (PUERTA_SUR_X, yd + 1, z_gs),
                             "puerta_sur_dentro": (PUERTA_SUR_X, S + 1, z_gi), "gran_puerta": (10446, y_gp + 1, GRAN_PUERTA_Z)})
         self.o.unir()
@@ -1485,6 +1489,10 @@ def main():
             "19_coliseo_fuera": ((10470, 262, -4205), (10507, 268, -4245)),
             "20_capilla": ((10718, 302, -4152), (10745, 305, -4132)),
             "21_patio": ((10724, 302, -4140), (10760, 330, -4228)),
+            "22_aljibe": ((10798.5, 292, -4225.5), (10820, 291, -4210)),
+            "23_mazmorras": ((10793.5, 284, -4260.5), (10830, 283, -4260.5)),
+            "24_cripta": ((10735.5, 292, -4132), (10766, 291, -4132)),
+            "25_catacumbas": ((10734, 276, -4160), (10734, 276, -4198)),
         }
         solo = args[args.index("--solo") + 1].split(",") if "--solo" in args else None
         for nombre, (cam, mira) in vistas.items():

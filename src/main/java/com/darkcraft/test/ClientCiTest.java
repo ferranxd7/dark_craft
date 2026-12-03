@@ -1259,6 +1259,12 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_coliseo_arena", 10507.5, 255, -4250.5, 10507.5, 268, -4280, 6000));
         l.add(new VistaS("puerto_castillo_coliseo_fuera", 10470.5, 255, -4205.5, 10507, 268, -4245, 6000));
         l.add(new VistaS("puerto_castillo_cuarteles", 10520.5, 255, -4130.5, 10490, 260, -4108, 6000));
+        // (parte 12h4) por debajo: el aljibe, las mazmorras, la sala del verdugo, la cripta y las catacumbas
+        l.add(new VistaS("puerto_castillo_aljibe", 10797.5, 290, -4225.5, 10820, 290, -4210, 6000));
+        l.add(new VistaS("puerto_castillo_mazmorras", 10793.5, 282, -4260.5, 10830, 282.5, -4260.5, 6000));
+        l.add(new VistaS("puerto_castillo_verdugo", 10794.5, 282, -4219.5, 10800, 282, -4219.5, 6000));
+        l.add(new VistaS("puerto_castillo_cripta", 10735.5, 290, -4132.5, 10766, 290, -4132.5, 6000));
+        l.add(new VistaS("puerto_castillo_catacumbas", 10734.5, 274, -4160.5, 10734.5, 274.5, -4198, 6000));
         l.add(new VistaS("puerto_castillo_mar", 11010, 330, -4090, 10800, 360, -4200, 6000));
         l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10800, 360, -4200, 18000));
         // (parte 11i) las puertas de madera tallada de las iglesias, de cerca: la portada mayor de la catedral, la de la capilla del

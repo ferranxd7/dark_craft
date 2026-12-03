@@ -1996,7 +1996,8 @@ public final class CiTest {
         String[] claves = {"gallardete", "estandarte_puerto", "vidrio_emplomado_panel", "ventana_alta_abajo", "reja_forjada",
                 "estatua_caballero", "brasero", "escudo_pared", "gargola_piedra", "puerta_iglesia", "minecraft:water",
                 "puerta_herrada_negra", "trono_oro", "antorcha_pared", "columna_palida", "losas_puerto_escalera",
-                "arena_dorada", "altar_piedra", "banco_roble", "jergon", "armadura", "trono_piedra"};
+                "arena_dorada", "altar_piedra", "banco_roble", "jergon", "armadura", "trono_piedra", "puerta_reja",
+                "sarcofago", "osario", "arcon_oro", "picota"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
@@ -2014,7 +2015,9 @@ public final class CiTest {
                 || cuenta.getOrDefault("reja_forjada", 0) < 10 || cuenta.getOrDefault("minecraft:water", 0) < 2000
                 || cuenta.getOrDefault("puerta_herrada_negra", 0) < 200 || cuenta.getOrDefault("trono_oro", 0) != 1
                 || cuenta.getOrDefault("antorcha_pared", 0) < 100 || cuenta.getOrDefault("arena_dorada", 0) < 1000
-                || cuenta.getOrDefault("altar_piedra", 0) != 1 || cuenta.getOrDefault("jergon", 0) < 30) mal++;
+                || cuenta.getOrDefault("altar_piedra", 0) != 1 || cuenta.getOrDefault("jergon", 0) < 30
+                || cuenta.getOrDefault("puerta_reja", 0) < 20 || cuenta.getOrDefault("sarcofago", 0) < 8
+                || cuenta.getOrDefault("osario", 0) < 100 || cuenta.getOrDefault("arcon_oro", 0) != 3) mal++;
         sb.append(" en la obra ").append(cuenta).append(";");
         // en el mundo: el asta de la gran torre, el tablero del Puente Mayor, el agua del foso del anejo y el fondo del foso seco
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
@@ -2027,6 +2030,10 @@ public final class CiTest {
         String trono = que.apply(new int[]{10826, 309, -4242}), suelo = que.apply(new int[]{10805, 305, -4242});
         // (parte 12h3) la arena del coliseo y el aire encima
         String arena = que.apply(new int[]{10507, 254, -4262}), sobre = que.apply(new int[]{10507, 256, -4262});
+        // (parte 12h4) el agua del aljibe y el aire del pasillo de las mazmorras
+        String aljibe = que.apply(new int[]{10810, 289, -4215}), mazmorra = que.apply(new int[]{10810, 283, -4261});
+        if (!aljibe.equals("water") || !mazmorra.equals("air")) mal++;
+        sb.append(" el aljibe: ").append(aljibe).append(", las mazmorras: ").append(mazmorra).append(";");
         if (!arena.equals("arena_dorada") || !sobre.equals("air")) mal++;
         sb.append(" la arena del coliseo: ").append(arena).append(" (encima ").append(sobre).append(");");
         if (!asta.equals("gallardete") || !tablero.equals("losas_puerto") || !encima.equals("air") || !foso.equals("water")
