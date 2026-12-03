@@ -120,10 +120,10 @@ class Pescadores:
         x0, z0, x1, z1 = ERMITA
         S, top = a.edificio(x0, z0, x1, z1, pisos=1, alto=7, eje="z", ventanas=False)
         xc = (x0 + x1) // 2
-        # la puerta (dos hojas) con su arco
+        # la puerta (dos hojas de madera tallada, la de las iglesias) con su arco
         for dx, bis in ((0, "left"), (1, "right")):
             for dy, mitad in ((1, "lower"), (2, "upper")):
-                self.pon(xc + dx - 1 + 1, S + dy, z1, "madera_negra_puerta", facing="south", half=mitad, hinge=bis,
+                self.pon(xc + dx - 1 + 1, S + dy, z1, "puerta_iglesia", facing="south", half=mitad, hinge=bis,
                          open="false", powered="false")
         for dx in (-1, 2):
             for dy in (1, 2, 3):

@@ -183,7 +183,8 @@ public final class ClientCiTest {
             return;
         }
         if (PLAN.equals("sitios") || PLAN.startsWith("sitios:")) {
-            // ("sitios:<trozo>": solo los sitios cuyo nombre lleva ese trozo, p. ej. "sitios:aureo"; mas deprisa)
+            // ("sitios:<trozo>": solo los sitios cuyo nombre lleva ese trozo, p. ej. "sitios:aureo"; o alguno de varios separados por
+            // "+", "sitios:puertas+fauna_viejo" —con comas no: portablemc parte por ellas los argumentos de Java—; mas deprisa)
             FILTRO_SITIOS = PLAN.startsWith("sitios:") ? PLAN.substring(7) : "";
             log("Plan: los sitios nuevos (parte 10g en adelante)" + (FILTRO_SITIOS.isEmpty() ? "" : ", solo los de \"" + FILTRO_SITIOS + "\""));
             int fin = sitios10(20, 0, 2);
@@ -850,6 +851,14 @@ public final class ClientCiTest {
             j.setYHeadRot(yawLado - 25);
             j.setYBodyRot(yawLado);
             j.ponerTipo(com.darkcraft.fauna.Jabali.VIEJO);
+            // donde quepa (en la build 124 quedo medio metido en el escalon de detras y se ahogo en la pared): hacia la camara
+            for (int k = 0; k < 8 && !lvl.noCollision(j); k++) {
+                net.minecraft.world.phys.Vec3 q = cam.add(dir.scale(4.6 - 0.5 * (k + 1)));
+                int yq = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(q.x),
+                        (int) Math.floor(q.z));
+                j.moveTo(q.x, yq, q.z, yawLado, 0);
+            }
+            j.setInvulnerable(true);
             j.setNoAi(true);
             lvl.addFreshEntity(j);
             FAUNA.add(j);
@@ -1171,6 +1180,11 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_homenaje", 10846, 315.6, -4236, 10840, 316, -4244, 6000));
         l.add(new VistaS("puerto_castillo_capilla", 10726, 299.6, -4226, 10756, 303, -4226, 6000));
         l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10830, 322, -4190, 18000));
+        // (parte 11i) las puertas de madera tallada de las iglesias, de cerca: la portada mayor de la catedral, la de la capilla del
+        // castillo y la de la iglesia del arrabal del oeste (`-f plan=sitios:puertas`)
+        l.add(new VistaS("puerto_puertas_catedral", 10789.5, 253.7, -3638.5, 10781.5, 253.4, -3640.5, 6000));
+        l.add(new VistaS("puerto_puertas_capilla", 10717.5, 299.7, -4224.5, 10725.5, 299.2, -4226, 6000));
+        l.add(new VistaS("puerto_puertas_iglesia", 10490.5, 252.7, -3500.5, 10484.5, 252.2, -3502, 6000));
         // (parte 10v) las murallas, las puertas y los puentes de la garganta: la puerta del oeste por fuera y por dentro, la del
         // sur, el adarve, el puente del castillo de lado y por encima, el del este desde el fondo de la garganta, la muralla del
         // norte por fuera (sube hasta el castillo) y la puerta del oeste de noche
@@ -1328,7 +1342,9 @@ public final class ClientCiTest {
         int t = t0;
         VistaS[] vs = vistasSitios();
         if (!FILTRO_SITIOS.isEmpty())
-            vs = java.util.Arrays.stream(vs).filter(v -> v.nombre().contains(FILTRO_SITIOS)).toArray(VistaS[]::new);
+            vs = java.util.Arrays.stream(vs)
+                    .filter(v -> java.util.Arrays.stream(FILTRO_SITIOS.split("\\+")).anyMatch(v.nombre()::contains))
+                    .toArray(VistaS[]::new);
         final int muestra = muestraSitios(vs.length), ronda = rondaSitios(muestra);
         for (int pasada = desde; pasada < Math.min(hasta, Lejania.hayOculus() ? 2 : 1); pasada++) {
             final boolean luz = pasada == 1;

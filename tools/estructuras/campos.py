@@ -792,13 +792,13 @@ class Area:
         S = self.maximo(cols)
         alto = 9 if torre else 7
         top, techos = self.nave(xa, za, xb, zb, S, alto)
-        # la portada: dos puertas con el parteluz en medio, las jambas, el dintel, el timpano y el guardapolvo
+        # la portada: dos puertas (de madera tallada, la de las iglesias) con el parteluz en medio, las jambas, el dintel, el timpano y el guardapolvo
         for dz in (-2, 2):
             for dy in (1, 2, 3, 4):
                 self.pon(xp, S + dy, zc + dz, LISA)
         for dz, bis in ((-1, "left"), (1, "right")):
             for dy, mitad in ((1, "lower"), (2, "upper")):
-                self.pon(xp, S + dy, zc + dz, "madera_negra_puerta", facing=mira, half=mitad, hinge=bis, open="false",
+                self.pon(xp, S + dy, zc + dz, "puerta_iglesia", facing=mira, half=mitad, hinge=bis, open="false",
                          powered="false")
         self.pon(xp, S + 1, zc, LISA)
         self.pon(xp, S + 2, zc, LISA + "_muro")

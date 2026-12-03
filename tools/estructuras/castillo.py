@@ -937,7 +937,8 @@ class Castillo:
                     self.pon(xc, y, z, P)
                 self.pon(xc, top - 2, z, f"{P}_escalera", facing=OPUESTO[f], half="bottom", shape="straight")
                 self.cimientos(xc, z, S)
-        # la portada al oeste: el arco de piedra labrada, la puerta doble y el roseton de bloques encima
+        # la portada al oeste: el arco de piedra labrada, la puerta doble (de madera tallada, la de las iglesias) y el roseton
+        # de bloques encima
         zc = (z0 + z1) // 2
         for z in range(zc - 1, zc + 2):
             for y in range(S + 1, S + 5):
@@ -945,7 +946,7 @@ class Castillo:
                 self.pon(x0 + 1, y, z, "minecraft:air")
         for dz, bis in ((-1, "left"), (1, "right")):
             for dy, mitad in ((1, "lower"), (2, "upper")):
-                self.pon(x0 + 1, S + dy, zc + dz, "madera_negra_puerta", facing="west", half=mitad, hinge=bis, open="false",
+                self.pon(x0 + 1, S + dy, zc + dz, "puerta_iglesia", facing="west", half=mitad, hinge=bis, open="false",
                          powered="false")
         self.pon(x0 + 1, S + 1, zc, "sillar_puerto_liso_muro")
         self.pon(x0 + 1, S + 2, zc, "sillar_puerto_liso_muro")
@@ -979,7 +980,7 @@ class Castillo:
                 self.pon(x0, y, z, P)
         self.pon(x0, top + 21, zc, P)
         self.pon(x0, top + 22, zc, "sillar_puerto_muro")
-        self.pon(x0, top + 20, zc, "campana")
+        self.pon(x0, top + 20, zc, "campana", facing="west")
         self.pon(x0, top + 21, zc - 1, f"{P}_escalera", facing="south", half="bottom", shape="straight")
         self.pon(x0, top + 21, zc + 1, f"{P}_escalera", facing="north", half="bottom", shape="straight")
         # dentro: el altar, bancos, la alfombra, velas y aranas
@@ -1115,7 +1116,7 @@ class Castillo:
             self.pon(xc + 4, S + 1, z0 + 1, "barril", axis="y")
             self.pon(x1 - 1, S + 1, zc, "armero", facing="west")
             self.pon(xc - 2, S + 1, z1 - 1, "mesa_roble")
-            self.pon(xc - 2, S + 2, z1 - 1, "lingotes")
+            self.pon(xc - 2, S + 2, z1 - 1, "lingotes", facing="east")
             self.pon(xc, S + 5, zc, "farol", hanging="true", waterlogged="false")
 
     def patio_armas(self):

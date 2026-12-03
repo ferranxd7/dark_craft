@@ -1657,8 +1657,8 @@ public final class CiTest {
         int[] cmp = obraEnMundo(lvl, o, 6, 15, sb);
         if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
-        String[] claves = {"gallardete", "ventana_puerto", "cama_", "trono_", "madera_negra_puerta", "talla_puerto", "arana_oro",
-                "estandarte_puerto", "armadura", "remate_chimenea", "tronco_roble"};
+        String[] claves = {"gallardete", "ventana_puerto", "cama_", "trono_", "madera_negra_puerta", "puerta_iglesia", "talla_puerto",
+                "arana_oro", "estandarte_puerto", "armadura", "remate_chimenea", "tronco_roble"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
@@ -1673,7 +1673,8 @@ public final class CiTest {
                 }
             }
         if (cuenta.getOrDefault("gallardete", 0) < 20 || cuenta.getOrDefault("ventana_puerto", 0) < 300
-                || cuenta.getOrDefault("cama_", 0) < 20 || cuenta.getOrDefault("trono_", 0) < 2) mal++;
+                || cuenta.getOrDefault("cama_", 0) < 20 || cuenta.getOrDefault("trono_", 0) < 2
+                || cuenta.getOrDefault("puerta_iglesia", 0) < 4) mal++;
         sb.append(" en la obra ").append(cuenta).append(";");
         int mc = 0;
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
@@ -1710,7 +1711,7 @@ public final class CiTest {
         int[] cmp = obraEnMundo(lvl, o, 6, 14, sb);
         if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
-        String[] claves = {"talla_puerto", "madera_negra_puerta", "banco_roble", "arana_oro", "altar_oro", "trono_oro",
+        String[] claves = {"talla_puerto", "puerta_iglesia", "banco_roble", "arana_oro", "altar_oro", "trono_oro",
                 "vidriera_", "pizarra_azul", "suelo_ajedrez", "estandarte_puerto"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
@@ -1726,7 +1727,7 @@ public final class CiTest {
                 }
             }
         if (cuenta.getOrDefault("talla_puerto", 0) < 30000 || cuenta.getOrDefault("banco_roble", 0) < 100
-                || cuenta.getOrDefault("altar_oro", 0) < 1) mal++;
+                || cuenta.getOrDefault("altar_oro", 0) < 1 || cuenta.getOrDefault("puerta_iglesia", 0) < 16) mal++;
         sb.append(" en la obra ").append(cuenta).append(";");
         // el suelo de la nave (en medio, a la altura del enlosado)
         net.minecraft.world.level.block.state.BlockState suelo = lvl.getBlockState(new net.minecraft.core.BlockPos(10750, 251, -3641));

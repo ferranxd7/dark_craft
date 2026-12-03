@@ -1480,6 +1480,13 @@ misma version con todo" (con lo de la build 53).
   gaviota que vuela y se posa, un aguila que caza una gaviota, un jabali que embiste a un zombi quieto, el poblador en la bahia,
   en los campos y en los Prados —ninguno— y lo que suelta un viejo); cliente, `cliente_sitio<NN>_puerto_fauna_*` (el jugador
   como espectador y los animales puestos poco antes: `ClientCiTest.faunaSitio`; `-f plan=sitios:fauna`).
+  **Parte 11i, las puertas de las iglesias** (respuesta 26: "de madera oscura tallada"): `puerta_iglesia` (de la 11b) en la
+  catedral (las 16 hojas de sus portadas), la capilla del castillo, las iglesias y ermitas de los campos y de las aldeas
+  (`campos.py`, `iglesia`) y la ermita de los pescadores; al volver a sacar esas obras solo cambiaron las celdas de las puertas
+  (y la campana y los lingotes del castillo, que ya tienen su `facing`); la familia `talla_puerto`, igual. Pruebas: servidor,
+  `Puerto 10t` (16 o mas) y `10u` (4 o mas); cliente, `cliente_sitio<NN>_puerto_puertas_catedral`, `_capilla` e `_iglesia`.
+  El plan `sitios:` acepta varios trozos con "+" (`-f plan=sitios:puertas+fauna_viejo`; con comas no: portablemc parte por
+  ellas los argumentos de Java).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).
