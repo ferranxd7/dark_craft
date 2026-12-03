@@ -759,7 +759,9 @@ class CatedralPuerto:
             for k in range(1, 9):
                 dz = -1 - k
                 y0 = self.cima(dx, dz)
-                yt = -1 - k
+                # (parte 12c) el primer peldano con lo alto a la altura del atrio (antes uno mas abajo: al bajar se caia un
+                # bloque y al subir habia que saltar)
+                yt = -k
                 if F + yt <= y0:
                     # (ya en la plaza: el enlosado a su altura)
                     break

@@ -23,8 +23,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Un ave de la Ciudad Portuaria (parte 11h): vuela en circulos (el centro, el radio, la altura y el sentido cambian de vez en
- * cuando), aletea al subir y planea el resto, se posa (en lo alto: tejados, muros, norays, rocas; la gaviota tambien en el
- * agua) y se va volando si alguien se acerca o le hacen dano. El vuelo no usa el camino del juego: cada tick se le da la
+ * cuando; desde la parte 12d, cada una en su sitio: {@link #ajustarCentro}), aletea al subir y planea el resto, se posa (donde
+ * diga {@link #valorPosadero}: la gaviota, solo en los muelles y los barcos; el aguila, nunca) y se va volando si alguien se
+ * acerca o le hacen dano. El vuelo no usa el camino del juego: cada tick se le da la
  * velocidad hacia un punto del circulo un poco por delante (con un giro maximo: asi traza curvas suaves) y el juego la mueve
  * (con sus choques). Posada, cae con la gravedad y anda un poco. Lo que hace va al cliente ({@link #estado()}) para las
  * animaciones; las que van sueltas (el grito, el picoteo o las garras) con los eventos {@link #EV_GRITO} y {@link #EV_OTRO}.
@@ -86,8 +87,21 @@ public abstract class Ave extends PathfinderMob {
     /** Cuantos ticks se queda posada. */
     protected abstract int tiempoPosada();
 
-    /** Lo que vale un sitio para posarse (o NaN si no vale): el bloque de arriba, su altura y si es agua. */
-    protected abstract double valorPosadero(BlockState st, int y, boolean agua);
+    /** Lo que vale un sitio para posarse (o NaN si no vale): donde esta, el bloque de arriba, su altura y si es agua. */
+    protected abstract double valorPosadero(BlockPos donde, BlockState st, int y, boolean agua);
+
+    /**
+     * (parte 12d) Donde puede ir el centro de un circulo de radio {@code radio} (cada ave vuela en su sitio: la gaviota sobre la
+     * orilla, los muelles y los barcos; el aguila delante de los acantilados): el centro movido hasta alli (o {@code casa}).
+     */
+    protected Vec3 ajustarCentro(Vec3 c, double radio) {
+        return c;
+    }
+
+    /** Cuantos sitios al azar mira al buscar donde posarse. */
+    protected int muestrasPosadero() {
+        return 20;
+    }
 
     /** Lo que piensa en el aire de vez en cuando (posarse, otro circulo, cazar...). */
     protected abstract void pensarEnVuelo();
@@ -304,12 +318,14 @@ public abstract class Ave extends PathfinderMob {
             double a = random.nextDouble() * Math.PI * 2, d = random.nextDouble() * 36;
             c = casa.add(Math.cos(a) * d, 0, Math.sin(a) * d);
         }
+        radio = radioNuevo();
+        Vec3 aj = ajustarCentro(c, radio);
+        c = aj != null ? aj : casa;
         int s = sueloEn(c.x, c.z);
         if (s == Integer.MIN_VALUE) {
             c = casa;
             s = sueloEn(c.x, c.z);
         }
-        radio = radioNuevo();
         sentido = random.nextBoolean() ? 1 : -1;
         alto = (s == Integer.MIN_VALUE ? junto.y : s + altoNuevo());
         centro = new Vec3(c.x, alto, c.z);
@@ -373,7 +389,7 @@ public abstract class Ave extends PathfinderMob {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         BlockPos mejor = null;
         double mejorV = Double.NEGATIVE_INFINITY, mejorY = 0;
-        for (int i = 0; i < 20; i++) {
+        for (int i = 0, n = muestrasPosadero(); i < n; i++) {
             int x = Mth.floor(getX()) + random.nextInt(2 * r + 1) - r, z = Mth.floor(getZ()) + random.nextInt(2 * r + 1) - r;
             int y = sueloEn(x, z);
             if (y == Integer.MIN_VALUE) continue;
@@ -395,7 +411,7 @@ public abstract class Ave extends PathfinderMob {
             p.set(x, Mth.floor(encima + 1.01), z);
             if (!level().getBlockState(p).getCollisionShape(level(), p).isEmpty()) continue;
             if (!Fauna.enLaRegion(level(), p)) continue;
-            double v = valorPosadero(st, y, agua);
+            double v = valorPosadero(new BlockPos(x, y - 1, z), st, y, agua);
             if (Double.isNaN(v)) continue;
             if (v > mejorV) {
                 mejorV = v;

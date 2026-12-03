@@ -125,8 +125,8 @@ public final class AireRegiones {
     /**
      * Las gaviotas (parte 10o, respuesta 44): hasta 14 alrededor de la camara (menos con menos particulas), de dia, lejos de ella
      * (de 75 a 155: las de cerca son las de verdad, las de la parte 11h, {@code fauna/Gaviota}; estas llenan el cielo de lejos)
-     * y a menos de 220 del frente de la ciudad (sobre el agua hasta 220 mar adentro, sobre el puerto y lo alto de los
-     * acantilados), de 10 a 70 por encima del agua o del suelo.
+     * y sobre el mar de delante de la costa (hasta 260 del frente; desde la parte 12d, nunca sobre la ciudad ni lo alto de los
+     * acantilados), de 10 a 70 por encima del agua.
      */
     private static void gaviotas(ClientLevel nivel, Vec3 cam, RandomSource r, boolean noche, float cuantas) {
         if (noche || cam.x < 9200 || cam.z < -7000 || cam.z > -1900) return;
@@ -134,7 +134,9 @@ public final class AireRegiones {
         if (ParticulasAire.Gaviota.vivas(nivel.getGameTime()) >= max || r.nextFloat() > 0.25F) return;
         double a = r.nextDouble() * Math.PI * 2, d = 75 + r.nextDouble() * 80;
         double x = cam.x + Math.cos(a) * d, z = cam.z + Math.sin(a) * d;
-        if (!com.darkcraft.mapa.Puerto.frente(x, z, 260, FRENTE) || FRENTE[0] > 220) return;
+        // (parte 12d: las gaviotas, solo sobre el mar de delante de la costa, nunca sobre la ciudad: a 80 o mas del frente, asi su
+        // circulo —hasta 68 de ancho, y el viento lo mueve un poco— no llega a tierra)
+        if (!com.darkcraft.mapa.Puerto.frente(x, z, 300, FRENTE) || FRENTE[0] > -80) return;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         p.set(x, cam.y, z);
         if (!nivel.isLoaded(p) || !"puerto".equals(region(nivel.getBiome(p)))) return;

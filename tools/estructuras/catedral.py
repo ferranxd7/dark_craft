@@ -1788,6 +1788,10 @@ def main():
         # cambiaran, los bloques tallados de los mundos ya hechos se verian con otra pieza)
         c.ruinas()
         pu.ruinas()
+    # (parte 12b) lo que las ruinas han dejado sin nada debajo se cae: nada flotando
+    import flotantes as Fl
+    Fl.asentar(o, Fl.cimas_rejilla(c.h, ISLA_X0, ISLA_Z0, o, fuera=50))
+    Fl.asentar(po, Fl.cimas_rejilla(pu.h, PU.FONDO_X0, PU.FONDO_Z0, po, fuera=50), apoyos=[o])
     print("puente: bloques:", po.cuantos(), "estados:", len(po.paleta), "piezas:", len(c.fam.piezas),
           "%.1f s" % (time.time() - t))
     if "--vistas" in args:

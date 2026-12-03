@@ -59,6 +59,7 @@ class Area:
 
     def __init__(self, t, nombre, x0, z0, x1, z1, y0, y1, semilla):
         self.t = t
+        self.huertos = set()                  # (12c) las celdas de los huertos (no delante de una puerta)
         self.nombre = nombre
         self.X0, self.Z0, self.X1, self.Z1 = x0, z0, x1, z1
         self.o = Obra(nombre, x0, y0, z0, x1 - x0 + 1, y1 - y0 + 1, z1 - z0 + 1)
@@ -209,6 +210,11 @@ class Area:
         cols = [(x, z) for x in xs for z in zs]
         if not all(self.alto(x, z) and not self.ocup(x, z) for x, z in cols):
             return None
+        # (parte 12c) delante de la fachada, dos de fondo sin huertos: el rellano de la puerta y sus peldanos (antes podia
+        # caer delante el huerto de otra casa, con la valla pegada a la puerta)
+        sg = 1 if cara == "east" else -1
+        if any((xf + sg * k, z) in self.huertos for k in (1, 2, 3, 4) for z in zs):
+            return None
         ys = [self.y(x, z) for x, z in cols]
         if max(ys) - min(ys) > 5:
             return None
@@ -222,7 +228,19 @@ class Area:
         if base is None:
             return None
         zs = range(za, za + ancho)
+        # (parte 12c) el suelo de la casa, por lo menos a la altura de lo de delante (una plaza o una calle mas alta): si no,
+        # la puerta quedaba hundida, con un escalon de dos delante
+        sgf = 1 if cara == "east" else -1
+        delante = [self.y(xf + sgf * k, z) for k in (1, 2) for z in zs if self.dentro(xf + sgf * k, z)]
+        if delante and max(delante) > base and max(delante) - base <= 3:
+            base = max(delante)
         xs = range(xf - fondo + 1, xf + 1) if cara == "east" else range(xf, xf + fondo)
+        # (parte 12c) la puerta de atras, solo si detras (tres de fondo) el suelo queda a la altura del de la casa y libre: si
+        # no, daba a un escalon de dos, a una cerca o al muro de un campo
+        xat = xf + sgf * (-fondo)            # la primera columna de detras de la pared de atras
+        atras = [(xat - sgf * k, z) for k in range(3) for z in zs[1:-1]]
+        puerta_atras = all(self.dentro(x, z) and self.alto(x, z) and not self.ocup(x, z) and self.y(x, z) == base
+                           for x, z in atras)
         self.cimientos([(x, z) for x in xs for z in zs], base)
         if pisos is None:
             pisos = r.choice([0, 1, 1, 1, 2])
@@ -232,17 +250,17 @@ class Area:
         c = Casa(self.o, xf, za, ancho, fondo, cara, pisos, np.random.default_rng(r.randrange(1 << 30)), estilo=estilo,
                  tejado="frontal" if r.random() < 0.6 or ancho >= 9 else "lateral",
                  voladizo=1 if estilo == "entramado" else 0, pintura=r.choice(PINTURAS), tienda=tienda, libres=libres,
-                 glicinia=r.random() < 0.18, bandera=False, gallardete=False, base=base)
+                 glicinia=r.random() < 0.18, bandera=False, gallardete=False, base=base, puerta_atras=puerta_atras)
         c.hacer()
         self.casas.append(c)
         sg = -1 if cara == "east" else 1
         self.marcar(xf + sg * (fondo - 1), za - (1 if libres[0] else 0), xf - sg, za + ancho - 1 + (1 if libres[1] else 0))
-        xd = xf + (1 if cara == "east" else -1)
-        zd = za + c.a_puerta
-        if self.alto(xd, zd) and self.y(xd, zd) < base:
-            for yy in range(self.y(xd, zd) + 1, base):
-                self.pon(xd, yy, zd, PIEDRA)
-            self.pon(xd, base, zd, PIEDRA + "_escalera", facing=c.dentro, half="bottom", shape="straight")
+        if c.a_puerta_atras is not None:
+            # (parte 12c) detras, la franja de la puerta de atras libre (sin la cerca de un campo): la del huerto, a 1
+            self.marcar(xat, za, xat, za + ancho - 1)
+        # (parte 12c) lo de delante de la fachada, reservado (sin huertos, vallas ni arboles); el rellano de la puerta y sus
+        # peldanos los pone `entradas.arreglar` al final (antes, un peldano pegado a la puerta, sin rellano)
+        self.marcar(xf - sg, za, xf - sg * 4, za + ancho - 1)
         return c
 
     def fila(self, cara, xf, z0, z1, fondo=9, pisos=None, huerto=True, tiendas=()):
@@ -267,19 +285,36 @@ class Area:
             sur = k == len(plan) - 1 or z + ancho < plan[k + 1][0]
             tienda = tiendas.pop(0) if tiendas and ancho >= 6 else None
             c = self.casa(cara, xf, z, ancho, fondo, pisos=pisos, tienda=tienda, libres=(norte, sur))
-            if c is None or not huerto:
+            if c is None:
                 continue
             atras = xf - fondo if cara == "east" else xf + fondo
+            if not huerto:
+                if c.a_puerta_atras is not None:
+                    # (parte 12c) sin huerto, lo de detras de la puerta de atras libre (dos mas)
+                    za_ = c.Z(c.a_puerta_atras)
+                    self.marcar(atras - 1, za_ - 1, atras - 2, za_ + 1) if cara == "east" else \
+                        self.marcar(atras + 1, za_ - 1, atras + 2, za_ + 1)
+                continue
             largo = r.randint(8, 14)
             xa, xb = (atras - largo, atras - 1) if cara == "east" else (atras + 1, atras + largo)
-            self.huerto(xa, z, xb, z + ancho - 1)
+            # (parte 12c) la cancela del huerto, delante de la puerta de atras
+            cancela = None
+            if c.a_puerta_atras is not None:
+                cancela = (xb if cara == "east" else xa, c.Z(c.a_puerta_atras))
+            puesto = self.huerto(xa, z, xb, z + ancho - 1, cancela=cancela)
+            if not puesto and c.a_puerta_atras is not None:
+                za_ = c.Z(c.a_puerta_atras)
+                self.marcar(atras - 1, za_ - 1, atras - 2, za_ + 1) if cara == "east" else \
+                    self.marcar(atras + 1, za_ - 1, atras + 2, za_ + 1)
 
-    def huerto(self, xa, za, xb, zb):
-        """El huerto de detras de una casa: la cerca de valla de roble con su cancela, bancales de berzas y helechos con su
-        senda, a veces un frutal, una cesta o un barril para el agua."""
+    def huerto(self, xa, za, xb, zb, cancela=None):
+        """El huerto de detras de una casa: la cerca de valla de roble con su cancela (en `cancela`, si se da: delante de la
+        puerta de atras), bancales de berzas y helechos con su senda, a veces un frutal, una cesta o un barril para el agua.
+        Devuelve si lo ha puesto."""
         if not self.libre_area(xa, za, xb, zb):
-            return
+            return False
         r = self.rng
+        self.huertos.update((x, z) for x in range(xa, xb + 1) for z in range(za, zb + 1))
         for x in range(xa, xb + 1):
             for z in range(za, zb + 1):
                 g = self.y(x, z)
@@ -294,18 +329,29 @@ class Area:
                     if r.random() < 0.85:
                         self.pon(x, g + 1, z, "trebol" if ((x - xa) // 3) % 2 == 0 else "helecho")
         self.marcar(xa, za, xb, zb)
-        # la cancela, en el lado que da a la casa
-        zc = (za + zb) // 2
-        xc = xb if self.ocup(xb + 1, zc) else xa
+        # la cancela, en el lado que da a la casa (delante de la puerta de atras, si la hay)
+        if cancela is not None:
+            xc, zc = cancela
+        else:
+            zc = (za + zb) // 2
+            xc = xb if self.ocup(xb + 1, zc) else xa
         self.pon(xc, self.y(xc, zc) + 1, zc, "madera_roble_cancela", facing="east", open="false", in_wall="false")
+        if cancela is not None:
+            # (y la senda de la cancela al primer bancal, sin plantas)
+            xs_ = xc + (1 if xc == xa else -1)
+            self.pon(xs_, self.y(xs_, zc), zc, "tierra")
+            self.pon(xs_, self.y(xs_, zc) + 1, zc, "minecraft:air")
         if xb - xa >= 6 and zb - za >= 4 and r.random() < 0.6:
             self.frutal(xa + 2 + (xb - xa) // 2, za + 2 if r.random() < 0.5 else zb - 2, marcar=False)
         if r.random() < 0.4:
             x, z = (xa + 1, za + 1) if r.random() < 0.5 else (xb - 1, zb - 1)
+            if cancela is not None and abs(z - cancela[1]) <= 1 and abs(x - cancela[0]) <= 2:
+                return True             # (no en la senda de la cancela)
             if r.random() < 0.5:
                 self.pon(x, self.y(x, z) + 1, z, "cesta", facing="east")
             else:
                 self.pon(x, self.y(x, z) + 1, z, "barril", axis="y")
+        return True
 
     # ------------------------------------------------------------------ los arboles
     def frutal(self, x, z, marcar=True):
@@ -500,12 +546,12 @@ class Area:
                             self.olivo(x, z)
                         else:
                             self.frutal(x, z, marcar=False)
-        if tipo == "prado":
+        if tipo == "prado" and xb - xa >= 8 and zb - za >= 8:
             for _ in range(max(1, len(celdas) // 900)):
                 x, z = r.randint(xa + 4, xb - 4), r.randint(za + 4, zb - 4)
                 if all((x + dx, z + dz) in dentro for dx in (-2, 2) for dz in (-2, 2)):
                     self.almiar(x, z)
-            if len(celdas) > 3000 and r.random() < 0.6:
+            if len(celdas) > 3000 and r.random() < 0.6 and xb - xa >= 12 and zb - za >= 12:
                 x, z = r.randint(xa + 6, xb - 6), r.randint(za + 6, zb - 6)
                 if all((x + dx, z + dz) in dentro and (x + dx, z + dz) not in bordes
                        for dx in range(-3, 4) for dz in range(-3, 4)):
@@ -572,7 +618,10 @@ class Area:
             for dx in range(-2, 3):
                 for dz in range(-2, 3):
                     if math.hypot(dx, dz) <= rad and self.alto(x + dx, z + dz):
-                        self.pon(x + dx, max(g, self.y(x + dx, z + dz)) + dy, z + dz, "fardo_paja", axis="y")
+                        # (parte 12b) en cuesta, los fardos de debajo hasta el suelo (antes quedaban en el aire)
+                        yc = self.y(x + dx, z + dz)
+                        for yy in range(yc + 1, max(g, yc) + dy + 1):
+                            self.pon(x + dx, yy, z + dz, "fardo_paja", axis="y")
         self.pon(x, g + 4, z, "madera_roble_valla")
 
     def chozo(self, x, z, puerta="south"):
@@ -581,14 +630,15 @@ class Area:
         cols = [(x + dx, z + dz) for dx in range(-3, 4) for dz in range(-3, 4) if math.hypot(dx, dz) <= 2.6]
         g = self.maximo(cols)
         self.cimientos(cols, g, "piedra_rio")
-        for (xx, zz) in cols:
-            d = math.hypot(xx - x, zz - z)
-            for k in range(1, 6):
-                rad = 2.6 - 0.42 * max(0, k - 2)
-                if d <= rad and (d > rad - 1.05 or k == 5):
-                    self.pon(xx, g + k, zz, "piedra_rio")
-                elif d <= rad:
-                    self.pon(xx, g + k, zz, "minecraft:air")
+        # (parte 12b) cada hilada: lo que cae dentro de su radio, y hueco lo que tiene sus ocho vecinos dentro (asi la pared
+        # es un anillo unido por las caras y cada hilada se apoya en la de abajo; antes quedaban huecos en diagonal y la
+        # cupula suelta)
+        for k in range(1, 6):
+            rad = 2.6 - 0.42 * max(0, k - 2)
+            dentro = {(xx, zz) for (xx, zz) in cols if math.hypot(xx - x, zz - z) <= rad}
+            for (xx, zz) in dentro:
+                hueco = k < 5 and all((xx + ex, zz + ez) in dentro for ex in (-1, 0, 1) for ez in (-1, 0, 1))
+                self.pon(xx, g + k, zz, "minecraft:air" if hueco else "piedra_rio")
         self.pon(x, g + 6, z, "losas_pizarra_losa", type="bottom")
         dx, dz = DIRS[puerta]
         for k in (1, 2):
@@ -741,12 +791,24 @@ class Area:
                     techos[(x, z)] = yr - 1
         return top, techos
 
-    def escalinata(self, x, z, f, S, ancho=(0,)):
-        """Escalones de piedra delante de una puerta en (x, z) que da hacia f, de la altura S hasta el terreno."""
+    def escalinata(self, x, z, f, S, ancho=(0,), rellano=1):
+        """Escalones de piedra delante de una puerta en (x, z) que da hacia f, de la altura S hasta el terreno; delante de la
+        puerta, el rellano (parte 12c: llano, a la altura del umbral, `rellano` de fondo)."""
         dx, dz = DIRS[f]
         ex, ez = (0, 1) if dx else (1, 0)
-        for k in range(1, 6):
-            yk = S - (k - 1)
+        for k in range(1, rellano + 1):
+            for w in ancho:
+                xx, zz = x + dx * k + ex * w, z + dz * k + ez * w
+                if not self.dentro(xx, zz):
+                    continue
+                for yy in range(min(self.y(xx, zz), S) + 1, S):
+                    self.pon(xx, yy, zz, PIEDRA)
+                self.pon(xx, S, zz, LISA)
+                for yy in (S + 1, S + 2):
+                    self.pon(xx, yy, zz, "minecraft:air")
+                self.ocupado[xx - self.X0, zz - self.Z0] = True
+        for k in range(rellano + 1, rellano + 6):
+            yk = S - (k - rellano - 1)
             hecho = False
             for w in ancho:
                 xx, zz = x + dx * k + ex * w, z + dz * k + ez * w
@@ -935,13 +997,16 @@ class Area:
                     for z in range(z0 - 1, z1 + 2):
                         ax, az = x + 0.5 - cx, z + 0.5 - cz
                         m = max(abs(ax), abs(az))
+                        # (parte 12b) cada escalon: abajo el anillo de bloques y encima el de escaleras que suben hacia
+                        # dentro, todo macizo por dentro: el escalon de arriba se apoya en el de abajo (antes cada piso
+                        # quedaba suelto y entre uno y otro se veia una ranura)
                         if rr - 1.0 < m <= rr:
                             f = ("east" if ax < 0 else "west") if abs(ax) >= abs(az) else ("south" if az < 0 else "north")
-                            if dy == 0:
+                            if dy == 1:
                                 self.pon(x, y, z, "pizarra_azul_escalera", facing=f, half="bottom", shape="straight")
                             else:
                                 self.pon(x, y, z, "pizarra_azul")
-                        elif m <= rr - 1.0 and dy == 0:
+                        elif m <= rr - 1.0:
                             self.pon(x, y, z, "pizarra_azul")
             k += 1
         ya = top + 2 * k
@@ -1138,8 +1203,15 @@ class Area:
             if not self.dentro(xx, zz) or yy <= self.y(xx, zz):
                 if self.dentro(xx, zz):
                     self.pon(xx, self.y(xx, zz) + 1, zz, "madera_roble_valla")
+                    # (12b) y hasta el palo que baja (asi el poste y el palo se tocan)
+                    for y2 in range(self.y(xx, zz) + 2, yy + 2):
+                        self.pon(xx, y2, zz, "viga_roble", axis="y")
                 break
+            # (parte 12b) el palo en escalera de dos de alto: cada trozo toca al siguiente por una cara (en diagonal de uno
+            # en uno, cada viga quedaba suelta en el aire)
             self.pon(xx, yy, zz, "viga_roble", axis="x" if dx else "z")
+            if k > 0:
+                self.pon(xx, yy + 1, zz, "viga_roble", axis="x" if dx else "z")
         self.sitios.setdefault("molino", (x, S, z))
         return S
 
@@ -1542,8 +1614,13 @@ def main():
     if os.path.exists(TERRENO_ALDEAS):
         for (nombre, cx, cz, semilla, torre, fuente), ta in zip(ALDEAS, terrenos_aldeas()):
             areas.append(Aldea(ta, nombre, cx, cz, semilla, torre=torre, fuente=fuente))
+    import flotantes as Fl
+    import entradas as En
     for a in areas:
         a.hacer()
+        En.suavizar(a.o, Fl.cimas_de(a.t, a.o))       # (parte 12c: los caminos sin escalones de un bloque)
+        En.arreglar(a.o, Fl.cimas_de(a.t, a.o))       # (parte 12c: las entradas bien hechas)
+        Fl.asentar(a.o, Fl.cimas_de(a.t, a.o))        # (parte 12b: nada flotando)
         print(a.nombre, "bloques", a.o.cuantos(), "estados", len(a.o.paleta), "casas", len(a.casas), "sitios", a.sitios,
               "%.1f s" % (time.time() - t0))
     if "--guardar" in args:

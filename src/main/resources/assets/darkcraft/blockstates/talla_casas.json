@@ -1703,21 +1703,6 @@
     },
     "pieza=567": {
       "model": "darkcraft:block/talla/talla_casas_567"
-    },
-    "pieza=568": {
-      "model": "darkcraft:block/talla/talla_casas_568"
-    },
-    "pieza=569": {
-      "model": "darkcraft:block/talla/talla_casas_569"
-    },
-    "pieza=570": {
-      "model": "darkcraft:block/talla/talla_casas_570"
-    },
-    "pieza=571": {
-      "model": "darkcraft:block/talla/talla_casas_571"
-    },
-    "pieza=572": {
-      "model": "darkcraft:block/talla/talla_casas_572"
     }
   }
 }

@@ -26,6 +26,13 @@ sys.path.insert(0, AQUI)
 
 from obra import Obra, SALIDA  # noqa: E402
 
+# (parte 12a) el agua del mar llega hasta el bloque 63 y su cara de arriba queda a 63,89: la linea de flotacion de los barcos
+# (su pivote) va ahi (`Barcos.AGUA` en el juego; hasta la 12a, 62,9: iban un bloque mas hundidos). Lo del casco que queda en
+# el agua (y <= AGUA_HASTA) va anegado: asi el agua sigue por dentro y su superficie no tiene el hueco del casco.
+AGUA = 63.9
+AGUA_HASTA = 63
+PIE = 67          # se anda a 67 en los pantalanes y en los diques
+
 RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
 BARCOS = os.path.join(RAIZ, "src", "main", "resources", "darkcraft", "barcos")
 ASSETS = os.path.join(RAIZ, "src", "main", "resources", "assets", "darkcraft")
@@ -119,9 +126,20 @@ def casco(nombre):
     return _CASCOS[nombre]
 
 
+# (parte 12a) las celdas del casco que caen encima de algo que ya habia (piedra, madera...): el barco se meteria en ello
+CHOQUES = []
+
+
+def altura_ancla(nombre):
+    """La altura del ancla para que la linea de flotacion del diseno (su pivote) quede en la superficie del mar."""
+    return int(round(AGUA - pivote(nombre)[1]))
+
+
 def poner_barco(o, nombre, ax, ay, az, proa, quieto=False, ruta=0, en_tierra=False, tope=None):
     """El barco `nombre` con el ancla en (ax, ay, az) y la proa hacia `proa`: el ancla y, si no navega, el casco invisible
-    (en tierra, `casco_seco` y sin el aire de dentro). Por encima de `tope` (si lo hay), nada."""
+    (en tierra, `casco_seco`, y sin el aire de dentro). En el agua, lo del casco que queda por debajo de la superficie va
+    anegado y lo hueco de dentro se deja como esta (el mar: parte 12a; antes era aire, y el hueco se veia en el agua). Por
+    encima de `tope` (si lo hay), nada."""
     if ruta == 0:
         celdas, _ = casco(nombre)
         g = GIROS[proa]
@@ -130,16 +148,25 @@ def poner_barco(o, nombre, ax, ay, az, proa, quieto=False, ruta=0, en_tierra=Fal
                 continue
             wx, wz = g(x, z)
             X, Y, Z = ax + wx, ay + y, az + wz
+            if c[0] != "aire":
+                antes = o.que(X, Y, Z)
+                if antes not in ("#nada", "minecraft:air") and not antes.startswith("minecraft:water") \
+                        and not antes.startswith("darkcraft:casco"):
+                    CHOQUES.append((nombre, X, Y, Z, antes))
+            mojado = "true" if (not en_tierra and Y <= AGUA_HASTA) else "false"
             if c[0] == "aire":
-                if not en_tierra:
+                if not en_tierra and Y > AGUA_HASTA:
                     o.poner(X, Y, Z, "minecraft:air")
             elif c[0] == "casco":
-                o.poner(X, Y, Z, "darkcraft:casco_seco" if en_tierra else "darkcraft:casco")
+                if en_tierra:
+                    o.poner(X, Y, Z, "darkcraft:casco_seco")
+                else:
+                    o.poner(X, Y, Z, "darkcraft:casco", waterlogged=mojado)
             elif c[0] == "losa":
-                o.poner(X, Y, Z, "darkcraft:casco_losa", type=c[1], waterlogged="false")
+                o.poner(X, Y, Z, "darkcraft:casco_losa", type=c[1], waterlogged=mojado)
             elif c[0] == "escalera":
                 o.poner(X, Y, Z, "darkcraft:casco_escalera", facing=GIRO_FACING[proa][c[1]], half="bottom",
-                        shape="straight", waterlogged="false")
+                        shape="straight", waterlogged=mojado)
             elif c[0] == "luz":
                 o.poner(X, Y, Z, "darkcraft:casco_luz")
     o.poner(ax, ay, az, "darkcraft:barco", diseno=str(DISENOS.index(nombre)), facing=proa,
@@ -212,6 +239,26 @@ def pivote(nombre):
     return 0.5, 0.0, 0.5
 
 
+def pasarela(poner, xs, zs, borda, hacia):
+    """La pasarela de tablas del pantalan (se anda a PIE) a la borda del barco (se anda a `borda`), sin escalones de un bloque
+    (parte 12a, "las entradas bien hechas"): a la misma altura, losas arriba; uno mas alta, losas abajo en la altura del pie
+    (medio y medio); uno mas baja, losas abajo un bloque por debajo; dos o mas, una escalera que baja hacia el barco
+    (`hacia`: de que lado queda el barco). `poner(x, y, z, estado, **props)` pone cada bloque."""
+    for z in zs:
+        for x in xs:
+            if borda >= PIE + 1:
+                poner(x, PIE, z, "darkcraft:madera_gris_losa", type="bottom", waterlogged="false")
+            elif borda == PIE:
+                poner(x, PIE - 1, z, "darkcraft:madera_gris_losa", type="top", waterlogged="false")
+            elif borda == PIE - 1:
+                poner(x, PIE - 1, z, "darkcraft:madera_gris_losa", type="bottom", waterlogged="false")
+            else:
+                # la escalera sube hacia el pantalan (lo contrario de `hacia`)
+                sube = {"north": "south", "south": "north"}[hacia]
+                poner(x, PIE - 2, z, "darkcraft:madera_gris_escalera", facing=sube, half="bottom", shape="straight",
+                      waterlogged="false")
+
+
 def amarres():
     """La obra `puerto_barcos`: cada barco junto a su pantalan, con la proa al este (al mar), el costado a uno del pantalan
     y su pasarela de tablas a la altura de la borda (se pasa andando del pantalan a la borda); y las anclas de los que
@@ -221,7 +268,7 @@ def amarres():
     puestos = []
     for (zc, lado, nombre, dx) in AMARRES:
         _, info = casco(nombre)
-        ay = int(round(62.9 - pivote(nombre)[1]))
+        ay = altura_ancla(nombre)
         # el costado que da al pantalan (con la proa al este, estribor queda al sur: el barco del norte le da estribor)
         cost = costado(nombre, -lado)
         # lo de fuera de la borda a uno del pantalan (que va de zc - 2 a zc + 2)
@@ -229,12 +276,12 @@ def amarres():
         x_ini, x_fin = r[zc]
         ax = x_ini + dx
         poner_barco(o, nombre, ax, ay, az, "east")
-        # la pasarela: de la orilla del pantalan a la borda (losas arriba a la altura del tablero: se anda a 67)
-        yb = 66          # (los grandes tienen la borda a esa altura; a los pequenos se baja de un salto)
         z_borde = az - lado * cost
-        for z in range(min(zc + lado * 3, z_borde - lado), max(zc + lado * 3, z_borde - lado) + 1):
-            for x in (ax - PASARELA[0], ax - PASARELA[1]):
-                o.poner(x, yb, z, "darkcraft:madera_gris_losa", type="top", waterlogged="false")
+        # (parte 12b) si la pasarela va por encima del tablero, empieza encima de su orilla (si no, quedaba en el aire)
+        z_ini = zc + lado * (2 if ay + info["borda"] >= PIE + 1 else 3)
+        pasarela(o.poner, (ax - PASARELA[0], ax - PASARELA[1]), range(min(z_ini, z_borde - lado),
+                                                                max(z_ini, z_borde - lado) + 1),
+                 ay + info["borda"], hacia="north" if lado < 0 else "south")
         puestos.append((nombre, ax, ay, az))
     for (nombre, ruta, (ax, ay, az)) in NAVEGAN:
         poner_barco(o, nombre, ax, ay, az, "east", ruta=ruta)
@@ -246,8 +293,12 @@ def amarres():
 def main():
     args = sys.argv[1:]
     o, puestos = amarres()
+    import flotantes as Fl
+    from puerto import Terreno
+    Fl.asentar(o, Fl.cimas_de(Terreno(), o), apoyos=[Fl.obra_de_bin("puerto_muelles")])     # (parte 12b)
     for p in puestos:
         print("barco", p)
+    print("el casco encima de algo:", len(CHOQUES), CHOQUES[:6])
     if "--guardar" in args:
         estados_invisibles()
         print(o.guardar())

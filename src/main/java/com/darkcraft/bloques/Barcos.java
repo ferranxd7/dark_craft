@@ -83,8 +83,12 @@ public final class Barcos {
             new net.minecraft.core.BlockPos(11400, 49, -3900), new net.minecraft.core.BlockPos(11400, 49, -3800),
             new net.minecraft.core.BlockPos(11400, 29, -3450)};
 
-    /** La altura del agua del mar (lo de arriba del agua): el pivote de los barcos que navegan va ahi. */
-    public static final double AGUA = 62.9;
+    /**
+     * La altura del agua del mar (lo de arriba del agua: el agua llega hasta el bloque 63 y su cara de arriba queda a 63,89):
+     * el pivote (la linea de flotacion) de los barcos que navegan va ahi. (Hasta la parte 12a era 62,9: los barcos iban un
+     * bloque mas hundidos de lo que tocaba.)
+     */
+    public static final double AGUA = 63.9;
 
     /** (las pruebas) si no es negativo, el reloj de los barcos que navegan se queda en este segundo. */
     public static volatile double pruebaSegundos = -1;
@@ -107,10 +111,12 @@ public final class Barcos {
 
     public static final RegistryObject<Block> BARCO = BLOQUES.register("barco",
             () -> new Barco(props().noCollission().noOcclusion()));
-    public static final RegistryObject<Block> CASCO = BLOQUES.register("casco", () -> new Casco(props()));
+    /** (Parte 12a) Sin tapar nada: el agua de debajo pinta su superficie y lo de al lado sus caras. */
+    public static final RegistryObject<Block> CASCO = BLOQUES.register("casco", () -> new Casco(props().noOcclusion()));
     /** El casco de los barcos en tierra (parte 11a): no tapa las caras de lo de al lado ni la luz. */
     public static final RegistryObject<Block> CASCO_SECO = BLOQUES.register("casco_seco", () -> new Casco(props().noOcclusion()));
-    public static final RegistryObject<Block> CASCO_LOSA = BLOQUES.register("casco_losa", () -> new Casco.Losa(props()));
+    public static final RegistryObject<Block> CASCO_LOSA = BLOQUES.register("casco_losa",
+            () -> new Casco.Losa(props().noOcclusion()));
     public static final RegistryObject<Block> CASCO_ESCALERA = BLOQUES.register("casco_escalera",
             () -> new Casco.Escalera(props().noOcclusion()));
     public static final RegistryObject<Block> CASCO_LUZ = BLOQUES.register("casco_luz",

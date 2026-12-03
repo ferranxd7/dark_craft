@@ -1,6 +1,10 @@
 package com.darkcraft.fauna;
 
+import com.darkcraft.mapa.Puerto;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -10,11 +14,15 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * La gaviota (parte 11h): vuela en circulos de 7 a 20 de radio sobre el mar, el puerto y los acantilados (de 6 a 22 por encima
- * de lo que tenga debajo), planeando casi siempre; se posa en lo alto (tejados, muros, mastiles, norays: prefiere lo mas alto) o
- * en el agua, donde flota, y alli grazna, picotea, mira y anda un poco. De noche se posa casi siempre. Se va volando si se
+ * La gaviota (parte 11h): vuela en circulos de 7 a 20 de radio (de 6 a 22 por encima de lo que tenga debajo), planeando casi
+ * siempre; desde la parte 12d (respuestas 52 y 54: "en la orilla y las playas, en los muelles y los barcos"; "solo las gaviotas
+ * se posan, en los muelles y los barcos"), solo sobre el mar de delante de la costa y los muelles ({@link #zona}: nunca sobre la
+ * ciudad ni el castillo), y se posa solo en los barcos y en los muelles (norays, el borde y el paseo, los pantalanes, cajas,
+ * barriles y toldos de los puestos; {@link #valorPosadero}), donde grazna, picotea, mira y anda un poco. De noche se posa casi
+ * siempre (si hay muelles o barcos cerca). Se va volando si se
  * acerca alguien (a 6; corriendo, a 10), un aguila (a 16) o un jabali (a 3), o si le hacen dano. Grazna a ratos (el sonido y
  * la cabeza arriba con el pico abierto). Muere de un par de golpes y suelta plumas.
  */
@@ -63,10 +71,50 @@ public class Gaviota extends Ave {
         return level().isDay() ? 400 + random.nextInt(1200) : 2400 + random.nextInt(3600);
     }
 
-    /** Lo mas alto (tejados, muros, mastiles) y, a veces, el agua; nunca los arboles. */
+    /** Lo de los muelles en lo que se posa (con lo de los barcos, {@code casco*}). */
+    private static final java.util.regex.Pattern MUELLE = java.util.regex.Pattern.compile(
+            "noray|losas_puerto.*|adoquin_puerto.*|madera_gris.*|sillar_puerto(_musgoso)?|caja_pescado|rollo_cuerda|red_.*|"
+                    + "barril.*|caja|caja_vieja|toldo_.*");
+
+    /** Lo lejos que llega tierra adentro (desde el frente de la costa) en el tramo {@code zf}: en el puerto, el cabo y el
+     * astillero, hasta el paseo del muelle (12; las casas empiezan a 16); delante de los acantilados, solo el mar (-3). */
+    public static double tope(double zf) {
+        return zf > -4950 && zf < -3330 ? 12 : -3;
+    }
+
+    /** (parte 12d) Si un sitio es de las gaviotas: el mar de delante de la costa (hasta 140) y los muelles. */
+    public static boolean zona(double x, double z) {
+        double[] o = new double[6];
+        return Puerto.frente(x, z, 400, o) && o[0] >= -140 && o[0] <= tope(o[2]);
+    }
+
+    /** El circulo, entero sobre el mar de delante o los muelles: el centro se mueve hacia el mar lo que haga falta. */
     @Override
-    protected double valorPosadero(BlockState st, int y, boolean agua) {
-        return agua ? y + 6 + random.nextDouble() * 10 : y + random.nextDouble() * 5;
+    protected Vec3 ajustarCentro(Vec3 c, double radio) {
+        double[] o = new double[6];
+        if (!Puerto.frente(c.x, c.z, 600, o)) return casa;
+        double max = Math.max(-130, tope(o[2]) - radio), d = o[0], dn = Mth.clamp(d, -130, max);
+        if (dn == d) return c;
+        return new Vec3(c.x + o[4] * (dn - d), c.y, c.z + o[5] * (dn - d));
+    }
+
+    @Override
+    protected int muestrasPosadero() {
+        return 48;
+    }
+
+    /** Solo en los barcos (lo que mas le gusta) y en los muelles (norays y lo demas): nunca en el agua, los tejados ni los
+     * arboles. */
+    @Override
+    protected double valorPosadero(BlockPos donde, BlockState st, int y, boolean agua) {
+        if (agua) return Double.NaN;
+        double[] o = new double[6];
+        if (!Puerto.frente(donde.getX() + 0.5, donde.getZ() + 0.5, 400, o) || o[0] > Math.min(12, tope(o[2]) + 2)) return Double.NaN;
+        String id = BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+        if (id.startsWith("casco")) return 40 + y + random.nextDouble() * 6;
+        if (id.equals("noray")) return 30 + y + random.nextDouble() * 6;
+        if (MUELLE.matcher(id).matches()) return 10 + y + random.nextDouble() * 8;
+        return Double.NaN;
     }
 
     @Override

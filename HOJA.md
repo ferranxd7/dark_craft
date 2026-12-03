@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **03-12-2026, 14:15**.
+Última actualización: **03-12-2026, 20:40**.
 
 ---
 
@@ -30,7 +30,34 @@ de empezar** con los cambios nuevos.
 
 ---
 
-## Cambios en marcha (pedidos el 02-12-2026 por la tarde; formulario interactivo de 40 preguntas)
+## Cambios en marcha (pedidos el 03-12-2026 por la tarde; formulario interactivo de 60 preguntas)
+
+**Arreglar lo roto** (las 60 respuestas están en `PLAN.md`)
+- ✅ El agua alrededor de los barcos: sin el hueco ni el rectángulo raro alrededor del casco (los bloques invisibles del casco,
+  con agua dentro y sin tapar el agua de al lado), el casco metido en el agua hasta su línea y las pasarelas sin escalones de
+  un bloque (build 135).
+- ✅ Nada levitando: una herramienta que junta todas las obras sobre el terreno y busca cualquier trozo suelto en el aire
+  (tejados, líneas finas, chimeneas, buhardillas, ruinas, adornos, casas que vuelan sobre el acantilado), y lo arreglado en
+  cada generador; en todas las obras, 0 (build 135).
+- ✅ Las entradas: otra herramienta que cruza andando cada puerta, portada, paso de muralla y portón por los dos lados (el
+  umbral, un rellano delante a su altura, los escalones de uno en uno, sin huecos ni baches, el hueco libre de alto) y los
+  generadores que lo arreglan (rellanos, peldaños hasta el suelo, sin cosas delante); en todas las obras, 0 mal. Las puertas,
+  cerradas: se abren al tocarlas (build 135).
+- ✅ Los animales donde tocan: las gaviotas solo por la orilla, los muelles y los barcos (se posan solo en los muelles y los
+  barcos), las águilas delante de los acantilados (sin posarse) y los jabalíes en los bosques; nunca en la ciudad ni en el
+  castillo (build 135).
+- ⬜ El tiempo de la Ciudad Portuaria: nubes gris oscuro de tormenta y llovizna fina la mitad del rato, sin niebla.
+- ⬜ El cielo de cada región (la tarde dorada de los Prados y el suyo en cada una, con Luz Áurea y sin shaders).
+- ⬜ Las vallas y demás cosas hechas en Blender.
+- ⬜ El castillo nuevo, gigante, a los dos lados de la garganta (en varias partes).
+
+**Lo siguiente**
+- ⬜ Los enemigos de la Ciudad Portuaria (con su formulario).
+- ⬜ Después, región por región: cada una entera (estructuras, enemigos y ambientación).
+
+---
+
+## Cambios hechos (pedidos el 02-12-2026 por la tarde; formulario interactivo de 40 preguntas)
 
 **La Ciudad Portuaria, rehecha** (el formulario de 40 preguntas está en `PLAN.md`)
 - ✅ Los barcos nuevos, hechos en Blender con el estilo del mod: cada cosa con su pieza (sin vallas ni ventanas sueltas), de
@@ -61,9 +88,6 @@ de empezar** con los cambios nuevos.
 - ✅ Las puertas de las iglesias, de madera oscura tallada (nogal con el relieve marcado, herrajes y anillas): la catedral, la
   capilla del castillo, las iglesias y ermitas de los campos y de las aldeas y la de los pescadores; y tapados los huecos
   de encima y de los lados de algunas, por los que se veía el interior (build 127).
-
-**Lo siguiente de la fase 3**
-- ⬜ Los Prados de Velmora (sus obras): el formulario corto, ahora que la Ciudad Portuaria está acabada.
 
 ---
 

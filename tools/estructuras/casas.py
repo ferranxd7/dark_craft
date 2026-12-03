@@ -34,7 +34,7 @@ TIENDAS = ("taberna", "pescaderia", "panaderia", "herreria", "tienda")
 class Casa:
     def __init__(self, obra, xf, za, ancho, fondo, cara, pisos, rng, estilo="entramado", tejado="frontal", voladizo=1,
                  pintura="azul", tienda=None, libres=(False, False), glicinia=False, bandera=False, gallardete=False,
-                 base=SUELO, puerta_delante=True, vista_atras=False):
+                 base=SUELO, puerta_delante=True, vista_atras=False, puerta_atras=True):
         self.o = obra
         self.xf, self.za, self.W, self.F = xf, za, ancho, fondo
         self.cara = cara                       # hacia donde da la fachada: "east" o "west"
@@ -55,6 +55,7 @@ class Casa:
         self.Y0 = base + 1
         self.puerta_delante = puerta_delante   # sin ella (las casas al borde de una grada), la de atras es la de entrar
         self.vista_atras = vista_atras         # la fachada de atras como la de delante (la que se ve desde el mar)
+        self.puerta_atras = puerta_atras       # (parte 12c) sin ella, si detras el suelo no queda a la altura del de la casa
         self.y_alero = base + 5 + 4 * pisos
 
     # ------------------------------------------------------------------ coordenadas
@@ -158,7 +159,7 @@ class Casa:
         if ab in (0, W - 1):
             ab = ap
         self.a_puerta_atras = None
-        if not self.vista_atras:
+        if not self.vista_atras and self.puerta_atras:
             self.pon(ab, F - 1, self.Y0, "madera_roble_puerta", facing=self.dentro, half="lower", hinge="left", open="false",
                      powered="false")
             self.pon(ab, F - 1, self.Y0 + 1, "madera_roble_puerta", facing=self.dentro, half="upper", hinge="left",

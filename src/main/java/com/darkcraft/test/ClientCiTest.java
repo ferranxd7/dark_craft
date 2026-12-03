@@ -811,9 +811,9 @@ public final class ClientCiTest {
 
     /**
      * Los animales de una captura de la fauna (parte 11h), alrededor de lo que mira la camara: el jugador pasa a espectador (los
-     * animales no le ven: ni huyen ni atacan) y se ponen gaviotas posadas (en lo alto de cada sitio: el muelle, el agua) y
-     * volando en un circulo fijo, jabalies (un grupo con su comportamiento normal, o el viejo quieto, de lado) o aguilas (una
-     * posada y quieta y otra en un circulo fijo).
+     * animales no le ven: ni huyen ni atacan) y se ponen gaviotas posadas (desde la parte 12d, solo en los muelles y los barcos)
+     * y volando en un circulo fijo, jabalies (un grupo con su comportamiento normal, o el viejo quieto, de lado) o aguilas (en
+     * circulos fijos, delante del acantilado: no se posan).
      */
     private static void faunaSitio(ServerPlayer sp, VistaS v) {
         quitarFauna();
@@ -826,9 +826,10 @@ public final class ClientCiTest {
         String n = v.nombre();
         float yawLado = (float) Math.toDegrees(Math.atan2(-lado.x, lado.z));
         if (n.equals("puerto_fauna_gaviotas")) {
+            // (parte 12d: posadas solo en los muelles y los barcos: cada una en lo de muelle mas cercano a su sitio)
             for (int k = 0; k < 7; k++)
-                faunaPosada(lvl, com.darkcraft.fauna.Fauna.GAVIOTA.get(), cam.add(dir.scale(8 + k * 2.4)).add(lado.scale((k % 2 == 0 ? 1 : -1)
-                        * (1.2 + k * 0.6))), r.nextFloat() * 360F, false);
+                faunaPosadaMuelle(lvl, cam.add(dir.scale(8 + k * 2.4)).add(lado.scale((k % 2 == 0 ? 1 : -1) * (1.2 + k * 0.6))),
+                        r.nextFloat() * 360F);
             for (int k = 0; k < 4; k++)
                 faunaVolando(lvl, com.darkcraft.fauna.Fauna.GAVIOTA.get(), cam.add(dir.scale(22)).add(0, 6 + k * 1.5, 0), 4 + k * 2,
                         k % 2 == 0 ? 1 : -1);
@@ -837,7 +838,7 @@ public final class ClientCiTest {
                 faunaVolando(lvl, com.darkcraft.fauna.Fauna.GAVIOTA.get(), cam.add(dir.scale(26 + (k % 3) * 6)).add(lado.scale((k % 3 - 1) * 7))
                         .add(0, 10 + k, 0), 4 + (k % 4) * 2.5, k % 2 == 0 ? 1 : -1);
         } else if (n.equals("puerto_fauna_jabalies")) {
-            net.minecraft.world.phys.Vec3 p = cam.add(dir.scale(11));
+            net.minecraft.world.phys.Vec3 p = cam.add(dir.scale(15));
             BlockPos b = BlockPos.containing(p.x, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
                     (int) Math.floor(p.x), (int) Math.floor(p.z)), p.z);
             com.darkcraft.fauna.Poblador.grupo(lvl, b, new int[]{com.darkcraft.fauna.Jabali.HEMBRA, -1, -1, -1, com.darkcraft.fauna.Jabali.MACHO,
@@ -846,7 +847,9 @@ public final class ClientCiTest {
         } else if (n.equals("puerto_fauna_viejo")) {
             com.darkcraft.fauna.Jabali j = com.darkcraft.fauna.Fauna.JABALI.get().create(lvl);
             net.minecraft.world.phys.Vec3 p = cam.add(dir.scale(4.6));
-            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(p.x), (int) Math.floor(p.z));
+            // (el suelo de debajo de las copas: parte 12d, en un bosquete)
+            BlockPos pj = com.darkcraft.fauna.Poblador.bajoLasCopas(lvl, (int) Math.floor(p.x), (int) Math.floor(p.z));
+            int y = pj == null ? (int) Math.round(p.y) : pj.getY();
             j.moveTo(p.x, y, p.z, yawLado, 0);
             j.setYHeadRot(yawLado - 25);
             j.setYBodyRot(yawLado);
@@ -854,17 +857,18 @@ public final class ClientCiTest {
             // donde quepa (en la build 124 quedo medio metido en el escalon de detras y se ahogo en la pared): hacia la camara
             for (int k = 0; k < 8 && !lvl.noCollision(j); k++) {
                 net.minecraft.world.phys.Vec3 q = cam.add(dir.scale(4.6 - 0.5 * (k + 1)));
-                int yq = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(q.x),
-                        (int) Math.floor(q.z));
-                j.moveTo(q.x, yq, q.z, yawLado, 0);
+                BlockPos pq = com.darkcraft.fauna.Poblador.bajoLasCopas(lvl, (int) Math.floor(q.x), (int) Math.floor(q.z));
+                j.moveTo(q.x, pq == null ? y : pq.getY(), q.z, yawLado, 0);
             }
             j.setInvulnerable(true);
             j.setNoAi(true);
             lvl.addFreshEntity(j);
             FAUNA.add(j);
         } else if (n.equals("puerto_fauna_aguila")) {
-            faunaPosada(lvl, com.darkcraft.fauna.Fauna.AGUILA.get(), cam.add(dir.scale(6.5)), yawLado, true);
-            faunaVolando(lvl, com.darkcraft.fauna.Fauna.AGUILA.get(), cam.add(dir.scale(30)).add(0, 14, 0), 9, 1);
+            // (parte 12d: delante del acantilado, sobre el mar, y sin posarse) una, donde mira la camara, y otra mas alla y mas baja
+            faunaVolando(lvl, com.darkcraft.fauna.Fauna.AGUILA.get(), new net.minecraft.world.phys.Vec3(v.mx(), v.my(), v.mz()), 9, 1);
+            faunaVolando(lvl, com.darkcraft.fauna.Fauna.AGUILA.get(), new net.minecraft.world.phys.Vec3(v.mx(), v.my() - 30, v.mz())
+                    .add(dir.scale(22)), 13, -1);
         } else if (n.equals("puerto_fauna_aguila_vuelo")) {
             faunaVolando(lvl, com.darkcraft.fauna.Fauna.AGUILA.get(), new net.minecraft.world.phys.Vec3(v.mx(), v.my(), v.mz()), 7, -1);
         }
@@ -878,6 +882,31 @@ public final class ClientCiTest {
         for (net.minecraft.world.entity.Entity e : FAUNA) e.discard();
         FAUNA.clear();
         log("  sitios: fuera los " + n0 + " animales de la captura de antes");
+    }
+
+    /** Lo de los muelles y los barcos en lo que se posa una gaviota (parte 12d; como {@code Gaviota.valorPosadero}). */
+    private static final java.util.regex.Pattern MUELLE = java.util.regex.Pattern.compile("casco.*|noray|losas_puerto.*|adoquin_puerto.*|"
+            + "madera_gris.*|sillar_puerto(_musgoso)?|caja_pescado|rollo_cuerda|red_.*|barril.*|caja|caja_vieja|toldo_.*");
+
+    /** Una gaviota posada en lo de muelle o de barco mas cercano a p (a menos de 5; si no hay, ninguna). */
+    private static void faunaPosadaMuelle(ServerLevel lvl, net.minecraft.world.phys.Vec3 p, float yaw) {
+        int px = (int) Math.floor(p.x), pz = (int) Math.floor(p.z);
+        double mejor = Double.MAX_VALUE;
+        net.minecraft.world.phys.Vec3 sitio = null;
+        for (int dx = -5; dx <= 5; dx++)
+            for (int dz = -5; dz <= 5; dz++) {
+                int x = px + dx, z = pz + dz;
+                int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+                BlockPos b = new BlockPos(x, y - 1, z);
+                String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(b).getBlock()).getPath();
+                if (!MUELLE.matcher(id).matches() || !lvl.getFluidState(b).isEmpty()) continue;
+                double d = dx * dx + dz * dz;
+                if (d < mejor && FAUNA.stream().noneMatch(e -> e.blockPosition().getX() == x && e.blockPosition().getZ() == z)) {
+                    mejor = d;
+                    sitio = new net.minecraft.world.phys.Vec3(x + 0.5, y, z + 0.5);
+                }
+            }
+        if (sitio != null) faunaPosada(lvl, com.darkcraft.fauna.Fauna.GAVIOTA.get(), sitio, yaw, false);
     }
 
     /** Un ave posada en lo alto del sitio (en el agua, flotando); quieta si se pide (sin pensar). */
@@ -1186,6 +1215,15 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_puertas_capilla", 10717.5, 299.7, -4224.5, 10725.5, 299.2, -4226, 6000));
         l.add(new VistaS("puerto_puertas_iglesia", 10490.5, 252.7, -3500.5, 10484.5, 252.2, -3502, 6000));
         l.add(new VistaS("puerto_puertas_ermita", 10606.5, 68.6, -5025.5, 10604, 68.4, -5032, 6000));
+        // (parte 12c) las entradas: el rellano y los peldanos delante de la portada de la catedral, de la iglesia del arrabal,
+        // de la iglesia de la aldea del vado y del faro, y el camino de la puerta del sur de la muralla (`-f plan=sitios:entrada`)
+        l.add(new VistaS("puerto_entrada_catedral", 10793.5, suelo(10793, -3641, 1.6), -3640.5, 10781.5, 252.6, -3640.5, 6000));
+        l.add(new VistaS("puerto_entrada_iglesia", 10494.5, suelo(10494, -3502, 1.6), -3501.5, 10484.5, 251.6, -3502, 6000));
+        l.add(new VistaS("puerto_entrada_aldea", 8292.5, suelo(8292, -4400, 1.6), -4399.5, 8283, 190.5, -4400, 6000));
+        l.add(new VistaS("puerto_entrada_faro", 11303.5, suelo(11303, -4262, 1.6), -4261.5, 11312.5, 69, -4262, 6000));
+        l.add(new VistaS("puerto_entrada_muralla_sur", 10950.5, suelo(10950, -3398, 1.6), -3397.5, 10950.5, 256.5, -3382, 6000));
+        // (la puerta de atras de una casa del arrabal, con la cancela del huerto delante)
+        l.add(new VistaS("puerto_entrada_huerto", 10486.5, suelo(10486, -3401, 1.6), -3400.5, 10492.5, 251, -3400.5, 6000));
         // (parte 10v) las murallas, las puertas y los puentes de la garganta: la puerta del oeste por fuera y por dentro, la del
         // sur, el adarve, el puente del castillo de lado y por encima, el del este desde el fondo de la garganta, la muralla del
         // norte por fuera (sube hasta el castillo) y la puerta del oeste de noche
@@ -1203,7 +1241,11 @@ public final class ClientCiTest {
         // barca y un bote, una carabela y de noche (los barcos se mecen: el ancla dibuja el barco entero)
         l.add(new VistaS("puerto_barcos_galeon", 11274, 69.6, -4127.5, 11248, 72, -4138, 6000));
         l.add(new VistaS("puerto_barcos_bahia", 11312, 78, -4108, 11240, 70, -4136, 6000));
-        l.add(new VistaS("puerto_barcos_cubierta", 11252.5, 67.6, -4140.5, 11262, 77, -4136, 6000));
+        l.add(new VistaS("puerto_barcos_cubierta", 11252.5, 68.6, -4140.5, 11262, 77, -4136, 6000));
+        // (parte 12a) el agua junto al casco: desde el pantalan, mirando la linea de flotacion del galeon y la de la barca
+        l.add(new VistaS("puerto_barcos_agua_galeon", 11239.5, 68.8, -4130.5, 11246, 63.9, -4134.5, 6000));
+        l.add(new VistaS("puerto_barcos_agua_barca", 11232.5, 68.8, -4129.5, 11238, 64, -4125.5, 6000));
+        l.add(new VistaS("puerto_barcos_agua_pasarela", 11256.5, 68.6, -4129.5, 11251, 67.5, -4134, 6000));
         l.add(new VistaS("puerto_barcos_galeon_sur", 11204, 69.6, -3836.5, 11184, 72, -3848, 6000));
         l.add(new VistaS("puerto_barcos_barca", 11228, 68.6, -4129.5, 11238, 64.5, -4124, 6000));
         l.add(new VistaS("puerto_barcos_carabela", 11196, 68.6, -3698.5, 11179, 71, -3707, 6000));
@@ -1269,16 +1311,17 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_campos_aldea_oeste_plaza", 7014.5, 178, -3400.5, 6970, 184, -3402, 6000));
         l.add(new VistaS("puerto_campos_aldea_sur_plaza", 8214.5, 188, -2100.5, 8170, 194, -2102, 6000));
         l.add(new VistaS("puerto_campos_aldea_alta_plaza", 9614.5, 257, -5650.5, 9570, 263, -5652, 18000));
-        // (parte 11h) los animales: gaviotas posadas en el muelle y en el agua y otras volando; gaviotas dando vueltas sobre la
-        // darsena; un grupo de jabalies en el trigo; el macho viejo de cerca; un aguila posada en la muralla de la region con otra
-        // dando vueltas; y un aguila que planea por encima, vista desde el suelo (los pone faunaSitio poco antes de la captura)
+        // (parte 11h; desde la 12d, cada uno en su sitio) los animales: gaviotas posadas en el muelle y en los barcos y otras
+        // volando; gaviotas dando vueltas sobre la darsena; un grupo de jabalies en un bosquete de los campos; el macho viejo de
+        // cerca, en el bosquete; dos aguilas que dan vueltas delante del acantilado del norte, vistas desde lo alto; y otra vista
+        // desde el mar, al pie de la pared (los pone faunaSitio poco antes de la captura; el bosquete y el acantilado, buscados
+        // fuera del juego con Campos, Terreno y Puerto)
         l.add(new VistaS("puerto_fauna_gaviotas", 11150, ti + 2.6, -3700, 11200, mar + 2, -3712, 6000));
         l.add(new VistaS("puerto_fauna_gaviotas_vuelo", 11168, ti + 2.6, -3712, 11205, mar + 16, -3712, 6000));
-        // (los jabalies, en un prado llano: en el trigo, de 1 de alto, no se veian; buscado fuera del juego con Campos y Terreno)
-        l.add(new VistaS("puerto_fauna_jabalies", 8048.5, suelo(8048.5, -4216.5, 1.2), -4216.5, 8048.5, suelo(8048.5, -4228.5, 0), -4228.5, 6000));
-        l.add(new VistaS("puerto_fauna_viejo", 8048.5, suelo(8048.5, -4222.5, 0.5), -4222.5, 8048.5, suelo(8048.5, -4228.5, 0.2), -4228.5, 6000));
-        l.add(new VistaS("puerto_fauna_aguila", 9775.9, 217.6, -2295.5, 9720.1, 216.0, -2272.9, 6000));
-        l.add(new VistaS("puerto_fauna_aguila_vuelo", 8000.5, suelo(8000.5, -4232.5, 1.6), -4232.5, 8004, suelo(8004, -4214, 21), -4214, 6000));
+        l.add(new VistaS("puerto_fauna_jabalies", 8030.5, suelo(8030.5, -4198.5, 2.5), -4198.5, 8030.5, suelo(8030.5, -4183.5, 0.3), -4183.5, 6000));
+        l.add(new VistaS("puerto_fauna_viejo", 8030.5, suelo(8030.5, -4176.5, 0.5), -4176.5, 8030.5, suelo(8030.5, -4182.5, 0.2), -4182.5, 6000));
+        l.add(new VistaS("puerto_fauna_aguila", 10469.1, suelo(10469.1, -5206.2, 1.6), -5206.2, 10507.2, 232, -5237.0, 6000));
+        l.add(new VistaS("puerto_fauna_aguila_vuelo", 10534.6, mar + 5.5, -5259.1, 10503.4, 112, -5233.9, 6000));
         return l.toArray(new VistaS[0]);
     }
 
