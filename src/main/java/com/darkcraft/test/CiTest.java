@@ -448,7 +448,7 @@ public final class CiTest {
             int aletea = 0, planea = 0;
             float yaw0 = g.getYRot();
             for (int i = 0; i < 400; i++) {
-                g.tick();
+                tic(g);
                 int s = lvl.getHeight(MB, net.minecraft.util.Mth.floor(g.getX()), net.minecraft.util.Mth.floor(g.getZ()));
                 minSobre = Math.min(minSobre, g.getY() - s);
                 maxLejos = Math.max(maxLejos, Math.hypot(g.getX() - bx - 0.5, g.getZ() - bz - 0.5));
@@ -462,7 +462,7 @@ public final class CiTest {
             boolean busca = g.posarseCerca(26);
             int t = 0;
             while (t < 900 && g.volando()) {
-                g.tick();
+                tic(g);
                 t++;
             }
             net.minecraft.core.BlockPos debajo = g.blockPosition().below();
@@ -482,8 +482,8 @@ public final class CiTest {
             a.cazar(presa);
             int tc = 0;
             while (tc < 500 && presa.isAlive()) {
-                a.tick();
-                presa.tick();
+                tic(a);
+                tic(presa);
                 tc++;
             }
             int plumas = 0;
@@ -539,7 +539,7 @@ public final class CiTest {
             // la hora para no pensar cada tick)
             for (int i = 0; i < 3; i++) {
                 avanzar(lvl);
-                j.tick();
+                tic(j);
             }
             double d0 = j.distanceTo(zo);
             int emb = com.darkcraft.fauna.Jabali.embestidas;
@@ -548,7 +548,7 @@ public final class CiTest {
             double dMin = d0;
             for (int i = 0; i < 300 && zo.isAlive(); i++) {
                 avanzar(lvl);
-                j.tick();
+                tic(j);
                 objetivo |= j.getTarget() == zo;
                 dMin = Math.min(dMin, j.distanceTo(zo));
             }
@@ -594,6 +594,17 @@ public final class CiTest {
             for (net.minecraft.world.entity.Entity e : puestos) e.discard();
         }
         log.println(sb);
+    }
+
+    /**
+     * Un tick de un ser, a mano, como lo da el nivel ({@code ServerLevel.tickNonPassenger}: lo de antes, la cuenta de sus ticks y
+     * el tick): sin la cuenta, el jabali apuntaba el golpe en el tick 0, igual que lo que recuerda la meta de responder al
+     * empezar, y no respondia (builds 121 y 122).
+     */
+    private static void tic(net.minecraft.world.entity.Entity e) {
+        e.setOldPosAndRot();
+        e.tickCount++;
+        e.tick();
     }
 
     /** El reloj del mundo, un tick mas (en la prueba el servidor no corre). */

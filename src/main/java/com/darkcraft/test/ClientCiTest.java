@@ -1259,8 +1259,9 @@ public final class ClientCiTest {
         // dando vueltas; y un aguila que planea por encima, vista desde el suelo (los pone faunaSitio poco antes de la captura)
         l.add(new VistaS("puerto_fauna_gaviotas", 11150, ti + 2.6, -3700, 11200, mar + 2, -3712, 6000));
         l.add(new VistaS("puerto_fauna_gaviotas_vuelo", 11168, ti + 2.6, -3712, 11205, mar + 16, -3712, 6000));
-        l.add(new VistaS("puerto_fauna_jabalies", 8000.5, suelo(8000.5, -4232.5, 1.6), -4232.5, 8004, suelo(8004, -4220, 0), -4220, 6000));
-        l.add(new VistaS("puerto_fauna_viejo", 8010.5, suelo(8010.5, -4228.5, 0.9), -4228.5, 8010.5, suelo(8010.5, -4223.5, 0.4), -4223.5, 6000));
+        // (los jabalies, en un prado llano: en el trigo, de 1 de alto, no se veian; buscado fuera del juego con Campos y Terreno)
+        l.add(new VistaS("puerto_fauna_jabalies", 8048.5, suelo(8048.5, -4216.5, 1.2), -4216.5, 8048.5, suelo(8048.5, -4228.5, 0), -4228.5, 6000));
+        l.add(new VistaS("puerto_fauna_viejo", 8048.5, suelo(8048.5, -4222.5, 0.5), -4222.5, 8048.5, suelo(8048.5, -4228.5, 0.2), -4228.5, 6000));
         l.add(new VistaS("puerto_fauna_aguila", 9775.9, 217.6, -2295.5, 9720.1, 216.0, -2272.9, 6000));
         l.add(new VistaS("puerto_fauna_aguila_vuelo", 8000.5, suelo(8000.5, -4232.5, 1.6), -4232.5, 8004, suelo(8004, -4214, 21), -4214, 6000));
         return l.toArray(new VistaS[0]);
