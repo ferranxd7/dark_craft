@@ -1284,27 +1284,36 @@ public final class CiTest {
             log.println(sb.append(" no esta la obra puerto_barcos; mal ").append(mal + 1));
             return;
         }
-        int anclas = 0, cascos = 0, navegan = 0;
+        int anclas = 0, cascos = 0, navegan = 0, anegados = 0, secosBajoAgua = 0;
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
                 int n = o.tramos(x, z, t);
+                int y = o.y0;
                 for (int k = 0; k < n; k++) {
                     String e = o.paleta[t[2 * k + 1]];
+                    int largo = t[2 * k];
                     if (e.startsWith("darkcraft:barco[")) {
-                        anclas += t[2 * k];
-                        if (!e.contains("ruta=0")) navegan += t[2 * k];
+                        anclas += largo;
+                        if (!e.contains("ruta=0")) navegan += largo;
                     }
-                    if (e.startsWith("darkcraft:casco")) cascos += t[2 * k];
+                    if (e.startsWith("darkcraft:casco")) cascos += largo;
+                    // (parte 12a) lo del casco que queda en el agua, anegado; y nada de aire (ni casco seco) bajo el agua
+                    int bajo = Math.max(0, Math.min(y + largo, 64) - y);
+                    if (e.contains("waterlogged=true")) anegados += bajo;
+                    else if (e.startsWith("darkcraft:casco") || e.equals("minecraft:air")) secosBajoAgua += bajo;
+                    y += largo;
                 }
             }
-        if (anclas != 12 || navegan != 3 || cascos < 2000) mal++;
+        if (anclas != 12 || navegan != 3 || cascos < 2000 || anegados < 1000 || secosBajoAgua > 0) mal++;
         sb.append(" en la obra: anclas ").append(anclas).append(" (navegan ").append(navegan).append("), casco ").append(cascos)
-                .append(";");
+                .append(" (anegado bajo el agua ").append(anegados).append(", seco bajo el agua ").append(secosBajoAgua)
+                .append(");");
         int[] cmp = obraEnMundo(lvl, o, 4, 17, sb);
         if (cmp[2] < cmp[1] || cmp[0] < 50) mal++;
-        // el primer galeon: el ancla con su entidad, el casco bajo la cubierta y la bodega sin agua
-        net.minecraft.core.BlockPos ancla = new net.minecraft.core.BlockPos(11248, 66, -4139);
+        // el primer galeon: el ancla con su entidad, el casco bajo la cubierta y, en el agua, el casco anegado (parte 12a: con la
+        // linea de flotacion en la superficie, un bloque mas alto)
+        net.minecraft.core.BlockPos ancla = new net.minecraft.core.BlockPos(11248, 67, -4139);
         lvl.getChunk(ancla.getX() >> 4, ancla.getZ() >> 4);
         net.minecraft.world.level.block.state.BlockState st = lvl.getBlockState(ancla);
         // la entidad del ancla: la que pone el generador queda a veces guardada (si el chunk a medio hacer se guardo) y el
@@ -1313,11 +1322,16 @@ public final class CiTest {
         boolean entidad = lvl.getChunkAt(ancla).getBlockEntity(ancla,
                 net.minecraft.world.level.chunk.LevelChunk.EntityCreationType.CHECK) instanceof com.darkcraft.bloques.BarcoEntidad;
         String debajo = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(ancla.below()).getBlock()).toString();
-        boolean seca = !lvl.getFluidState(ancla.below(4)).is(net.minecraft.tags.FluidTags.WATER);
+        net.minecraft.world.level.block.state.BlockState hondo = lvl.getBlockState(ancla.below(4));
+        boolean anegado = hondo.getBlock() instanceof com.darkcraft.bloques.Casco
+                && lvl.getFluidState(ancla.below(4)).is(net.minecraft.tags.FluidTags.WATER);
+        boolean secoArriba = !lvl.getFluidState(ancla.below(3)).is(net.minecraft.tags.FluidTags.WATER);
         sb.append(" el ancla del galeon: ").append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()))
                 .append(entidad ? " con su entidad" : " SIN entidad").append(", debajo ").append(debajo)
-                .append(seca ? ", la bodega seca" : ", la bodega CON AGUA").append(";");
-        if (!(st.getBlock() instanceof com.darkcraft.bloques.Barco) || !entidad || !debajo.equals("darkcraft:casco") || !seca) mal++;
+                .append(anegado ? ", el casco del agua anegado" : ", el casco del agua SIN AGUA")
+                .append(secoArriba ? " y el de encima seco" : " y el de encima CON AGUA").append(";");
+        if (!(st.getBlock() instanceof com.darkcraft.bloques.Barco) || !entidad || !debajo.equals("darkcraft:casco") || !anegado
+                || !secoArriba) mal++;
         int mc = 0;
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
         net.minecraft.world.level.chunk.LevelChunk lc = lvl.getChunk(ancla.getX() >> 4, ancla.getZ() >> 4);
@@ -1372,7 +1386,7 @@ public final class CiTest {
                 || cuenta.getOrDefault("farola", 0) < 15 || cuenta.getOrDefault("barco[", 0) != 8
                 || cuenta.getOrDefault("campana", 0) < 1 || cuenta.getOrDefault("red_colgada", 0) < 10) mal++;
         // el galeon que se apareja: el ancla (con el diseno sin velas) con su entidad
-        net.minecraft.core.BlockPos ancla = new net.minecraft.core.BlockPos(10903, 66, -4785);
+        net.minecraft.core.BlockPos ancla = new net.minecraft.core.BlockPos(10903, 67, -4784);
         lvl.getChunk(ancla.getX() >> 4, ancla.getZ() >> 4);
         net.minecraft.world.level.block.state.BlockState st = lvl.getBlockState(ancla);
         boolean entidad = lvl.getChunkAt(ancla).getBlockEntity(ancla,

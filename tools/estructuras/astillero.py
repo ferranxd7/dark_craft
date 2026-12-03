@@ -845,14 +845,15 @@ class Astillero:
         for x in range(xa + 2, xb, 16):
             self.pon(x, SUELO + 1, z0 + 4, "farola")
         # el galeon: la proa al mar (al este), el costado a 2 del dique
-        self.galeon_ancla = (b.xe + 45, SUELO, z1 + 7)
+        # (parte 12a: la linea de flotacion en la superficie del mar; antes, a SUELO, un bloque mas hundido)
+        # (y uno mas lejos del muro del dique: la panza del casco tocaba la escala de hierro del muro)
+        self.galeon_ancla = (b.xe + 45, barcos.altura_ancla("galeon_armando"), z1 + 8)
         barcos.poner_barco(self.o, "galeon_armando", *self.galeon_ancla, "east")
-        # la pasarela: tablones del dique a la borda
+        # la pasarela: tablones del dique a la borda (sin escalones de un bloque: `barcos.pasarela`)
         ax, ay, az = self.galeon_ancla
-        for z in range(z1 + 1, az - 3):
-            for x in (ax - 4, ax - 3):
-                if self.libre(x, SUELO, z):
-                    self.pon(x, SUELO, z, "madera_gris_losa", type="top")
+        _, info = barcos.casco("galeon_armando")
+        zs = [z for z in range(z1 + 1, az - 3) if all(self.libre(x, SUELO + 1, z) for x in (ax - 4, ax - 3))]
+        barcos.pasarela(self.pon, (ax - 4, ax - 3), zs, ay + info["borda"], hacia="south")
         # la grua grande de arbolar, en el dique entre el palo mayor y el trinquete
         self.grua(ax + 6, z0 + 4, "south", alto=26, brazo=7, carga="barril", cuerda=14)
         # lo del dique: barriles, cajas, rollos de cuerda, un ancla

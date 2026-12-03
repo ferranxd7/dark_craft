@@ -1203,7 +1203,11 @@ public final class ClientCiTest {
         // barca y un bote, una carabela y de noche (los barcos se mecen: el ancla dibuja el barco entero)
         l.add(new VistaS("puerto_barcos_galeon", 11274, 69.6, -4127.5, 11248, 72, -4138, 6000));
         l.add(new VistaS("puerto_barcos_bahia", 11312, 78, -4108, 11240, 70, -4136, 6000));
-        l.add(new VistaS("puerto_barcos_cubierta", 11252.5, 67.6, -4140.5, 11262, 77, -4136, 6000));
+        l.add(new VistaS("puerto_barcos_cubierta", 11252.5, 68.6, -4140.5, 11262, 77, -4136, 6000));
+        // (parte 12a) el agua junto al casco: desde el pantalan, mirando la linea de flotacion del galeon y la de la barca
+        l.add(new VistaS("puerto_barcos_agua_galeon", 11239.5, 68.8, -4130.5, 11246, 63.9, -4134.5, 6000));
+        l.add(new VistaS("puerto_barcos_agua_barca", 11232.5, 68.8, -4129.5, 11238, 64, -4125.5, 6000));
+        l.add(new VistaS("puerto_barcos_agua_pasarela", 11256.5, 68.6, -4129.5, 11251, 67.5, -4134, 6000));
         l.add(new VistaS("puerto_barcos_galeon_sur", 11204, 69.6, -3836.5, 11184, 72, -3848, 6000));
         l.add(new VistaS("puerto_barcos_barca", 11228, 68.6, -4129.5, 11238, 64.5, -4124, 6000));
         l.add(new VistaS("puerto_barcos_carabela", 11196, 68.6, -3698.5, 11179, 71, -3707, 6000));

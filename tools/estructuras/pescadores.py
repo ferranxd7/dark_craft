@@ -295,11 +295,13 @@ class Pescadores:
             if a.libre(x0 + dx, SUELO + 1, z0 + dz):
                 self.pon(x0 + dx, SUELO + 1, z0 + dz, cosa, facing="north")
         # los barcos amarrados: barcas y botes, con la proa al mar
-        puestos = (("barca", x0 + 9, z0 - 4), ("bote", x0 + 22, z0 - 3), ("barca", x0 + 12, z1 + 4), ("bote", x0 + 24, z1 + 3))
+        # (la segunda barca, 3 mas al este desde la parte 12a: un bloque mas alta, su popa se metia en el muelle de la ribera)
+        puestos = (("barca", x0 + 9, z0 - 4), ("bote", x0 + 22, z0 - 3), ("barca", x0 + 15, z1 + 4), ("bote", x0 + 26, z1 + 3))
         self.amarres = []
         for (nombre, ax, az) in puestos:
-            barcos.poner_barco(self.o, nombre, ax, 64, az, "east")
-            self.amarres.append((nombre, ax, 64, az))
+            ay = barcos.altura_ancla(nombre)        # (parte 12a: la linea de flotacion en la superficie del mar)
+            barcos.poner_barco(self.o, nombre, ax, ay, az, "east")
+            self.amarres.append((nombre, ax, ay, az))
 
     def ahumadero(self):
         """El ahumadero: una casita de piedra con el hogar y los pescados colgados (cajas en las baldas) y la chimenea grande
