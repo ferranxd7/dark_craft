@@ -521,6 +521,15 @@ public abstract class Ave extends PathfinderMob {
         super.die(fuente);
     }
 
+    /** Hasta donde se dibuja (con la distancia de las entidades de las opciones): las aves se ven de lejos, en el cielo. */
+    protected abstract double distanciaDibujo();
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double d2) {
+        double r = distanciaDibujo() * getViewScale();
+        return d2 < r * r;
+    }
+
     @Override
     public boolean isPushable() {
         return !volando();

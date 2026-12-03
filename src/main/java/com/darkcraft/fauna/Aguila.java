@@ -39,6 +39,11 @@ public class Aguila extends Ave {
     }
 
     @Override
+    protected double distanciaDibujo() {
+        return 176;
+    }
+
+    @Override
     protected double velocidad() {
         return 0.3;
     }

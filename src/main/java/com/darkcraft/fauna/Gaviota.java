@@ -29,6 +29,11 @@ public class Gaviota extends Ave {
     }
 
     @Override
+    protected double distanciaDibujo() {
+        return 96;
+    }
+
+    @Override
     protected double velocidad() {
         return 0.31;
     }
