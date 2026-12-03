@@ -460,3 +460,47 @@ adelante)." "Los tejados de las casas estan muy mal: **hay cosas levitando**; en
 Lo que se vio en las capturas de la build 127: el agua alrededor de los barcos con un hueco (el casco invisible quieto no
 tiene agua dentro y el barco que se mece no lo tapa siempre), trozos de tejados y lineas finas en el aire, casas al borde del
 acantilado colgando sobre el vacio y once regiones con el mismo cielo con Luz Áurea (la tormenta morada de los Prados).
+
+Las respuestas (3-12-2026, 15:56):
+- **Los cielos**: 1. "Veo **cielos que no cuadran en las zonas** correctas: **en los Prados hay un cielo de color verde con
+  niebla**." 2. Mal **en todas**. 3. Los Prados, **tarde dorada** (la del plan: la tarde dorada con el arbol brillando en el
+  horizonte). 4-13. Hondaraiz, los Ecos, Aurelia, Cefiro, el Altiplano, Lithar, Ferrogris, los Brezales y el mar: "**miralo
+  tu**" (Sauceluto, sin contestar). 14. El paso de una zona a otra, **suave en unos 200 bloques (como ahora)**.
+- **El tiempo de la Ciudad Portuaria**: 15. Nubes **gris oscuro de tormenta**. 16. **Llueve el 50 %** del rato. 17. **Llovizna
+  fina**. 18. **Sin niebla**. (19, los truenos, sin contestar.)
+- **Los barcos**: 20. **Un hueco o rectangulo raro alrededor del casco**: "como los bloques alrededor del barco, como si fueran
+  **bloques invisibles** o algo asi: es muy raro". 21. **El casco metido en el agua, tocandolo**. 22. Los que navegan, **como
+  estan**.
+- **Las entradas**: 23. Mal en **las iglesias de las aldeas, la catedral, el castillo, las puertas de las murallas de la
+  ciudad y el astillero**. 24. **Todo** (un escalon de mas, un hueco delante o detras, la puerta mas alta o mas baja que la
+  calle, te caes al entrar, no se puede entrar, no cuadra con el arco): "**quiero que lo mires y que veas tu el problema que
+  hay**". 25. **Un rellano delante de cada puerta**. 26. Las puertas **cerradas, se abren al tocarlas**.
+- **El castillo**: 29. **Gigante, a los dos lados de la garganta, con puentes**. 30. La torre mas alta, **220** sobre el
+  cerro. 31. **Mezcla de Stormveil, Leyndell y Anor Londo**. 32. **Entero pero abandonado**. 33. **38 torres**. 34. Las salas:
+  **sala del trono, gran salon de banquetes, capilla, biblioteca, dormitorios de nobles, mazmorras y calabozos, criptas y
+  catacumbas, tesoreria, sala de guardia y cuarteles, claustro con jardin**. 35. **Unas 90 salas**. 36. **9 pisos** el cuerpo
+  principal. 37. **2 sotanos**. 38. Las zonas de los jefes: **el patio de armas grande, la sala del trono y una arena o
+  coliseo**; 39. **cuatro**. 40. Por dentro, **todo**: pasillos largos con antorchas, escaleras de caracol en las torres, puentes
+  cubiertos entre torres, caminos por lo alto de las murallas, pasadizos secretos y atajos que se abren desde un lado. 41. La
+  decoracion y 42. la luz, **segun la sala**. 43. Se entra **por los puentes de la garganta**. 44. **Dos murallas, una dentro
+  de otra, foso seco y foso con agua**. 45. Los tejados, **azoteas con almenas**. 46. **Muchos** estandartes. 47. El pasadizo de
+  la llave empieza **en lo mas hondo de las mazmorras**, 48. baja **por cuevas naturales con tramos de obra**, 49. sale **en
+  una cueva junto al muelle**; 50. la puerta de la llave, **de madera herrada**; 51. dentro, **ruinas, huesos y antorchas**.
+- **Los animales**: 52. Las gaviotas, **en la orilla y las playas y en los muelles y los barcos**. 53. **Los jabalies en los
+  bosques y las aguilas en los acantilados**. 54. Solo **las gaviotas se posan, en los muelles y los barcos**.
+- **Los tejados**: 55. Levitando: **trozos de tejado en el aire, lineas finas o bordes sueltos, chimeneas sueltas, buhardillas
+  sin apoyo y trozos de ruina flotando**. 56. **Lisos como ahora, pero bien hechos**. 58. De **pizarra azul, negra y con musgo**.
+- 59. **Empezar por arreglar lo roto: los tejados, las entradas y el agua de los barcos**.
+- 60. "Quiero que lo hagas **todo, pero bien hecho y sin problemas**, y quiero que **gastes Blender para hacer las vallas y
+  demas cosas**, y **fijate en todo muy bien: da igual lo que tardes, hazlo todo bien**. Tambien quiero que **de ahora en
+  adelante lo hagamos region por region: una region y contendra estructuras, enemigos y ambientacion, y ya**. Y las demas
+  cosas, cuando terminemos todo esto, mas adelante."
+
+**El orden que sale** (por partes, cada una publicada): 12a el agua de los barcos (el casco invisible con agua dentro y sin
+tapar la superficie), 12b los tejados y todo lo que flota (una herramienta que lo encuentra en todas las obras y lo arreglado
+en los generadores), 12c las entradas (otra herramienta que mira cada puerta: el rellano delante, el suelo de dentro y de
+fuera, los escalones de uno en uno, el hueco de alto; las puertas cerradas), 12d los animales donde tocan, 12e el tiempo de la
+ciudad (gris oscuro de tormenta, llovizna fina la mitad del rato, sin niebla), 12f los cielos de cada region (cada una el suyo,
+con Luz Áurea, sin shaders y con los colores del bioma que usan los demas shaders), 12g las vallas y demas cosas hechas en
+Blender y 12h el castillo nuevo (en varias partes). Despues, **los enemigos de la Ciudad Portuaria** (con su formulario) y la
+siguiente region, entera: estructuras, enemigos y ambientacion.
