@@ -805,6 +805,92 @@ public final class ClientCiTest {
         }
     }
 
+    /** Los animales puestos para una captura (se quitan despues). */
+    private static final List<net.minecraft.world.entity.Entity> FAUNA = new ArrayList<>();
+
+    /**
+     * Los animales de una captura de la fauna (parte 11h), alrededor de lo que mira la camara: el jugador pasa a espectador (los
+     * animales no le ven: ni huyen ni atacan) y se ponen gaviotas posadas (en lo alto de cada sitio: el muelle, el agua) y
+     * volando en un circulo fijo, jabalies (un grupo con su comportamiento normal, o el viejo quieto, de lado) o aguilas (una
+     * posada y quieta y otra en un circulo fijo).
+     */
+    private static void faunaSitio(ServerPlayer sp, VistaS v) {
+        ServerLevel lvl = sp.serverLevel();
+        sp.setGameMode(GameType.SPECTATOR);
+        net.minecraft.world.phys.Vec3 cam = new net.minecraft.world.phys.Vec3(v.x(), v.y(), v.z());
+        net.minecraft.world.phys.Vec3 dir = new net.minecraft.world.phys.Vec3(v.mx() - v.x(), 0, v.mz() - v.z()).normalize();
+        net.minecraft.world.phys.Vec3 lado = new net.minecraft.world.phys.Vec3(-dir.z, 0, dir.x);
+        net.minecraft.util.RandomSource r = net.minecraft.util.RandomSource.create(v.nombre().hashCode());
+        String n = v.nombre();
+        float yawLado = (float) Math.toDegrees(Math.atan2(-lado.x, lado.z));
+        if (n.equals("puerto_fauna_gaviotas")) {
+            for (int k = 0; k < 7; k++)
+                faunaPosada(lvl, com.darkcraft.fauna.Fauna.GAVIOTA.get(), cam.add(dir.scale(8 + k * 2.4)).add(lado.scale((k % 2 == 0 ? 1 : -1)
+                        * (1.2 + k * 0.6))), r.nextFloat() * 360F, false);
+            for (int k = 0; k < 4; k++)
+                faunaVolando(lvl, com.darkcraft.fauna.Fauna.GAVIOTA.get(), cam.add(dir.scale(22)).add(0, 6 + k * 1.5, 0), 4 + k * 2,
+                        k % 2 == 0 ? 1 : -1);
+        } else if (n.equals("puerto_fauna_gaviotas_vuelo")) {
+            for (int k = 0; k < 9; k++)
+                faunaVolando(lvl, com.darkcraft.fauna.Fauna.GAVIOTA.get(), cam.add(dir.scale(26 + (k % 3) * 6)).add(lado.scale((k % 3 - 1) * 7))
+                        .add(0, 10 + k, 0), 4 + (k % 4) * 2.5, k % 2 == 0 ? 1 : -1);
+        } else if (n.equals("puerto_fauna_jabalies")) {
+            net.minecraft.world.phys.Vec3 p = cam.add(dir.scale(11));
+            BlockPos b = BlockPos.containing(p.x, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                    (int) Math.floor(p.x), (int) Math.floor(p.z)), p.z);
+            com.darkcraft.fauna.Poblador.grupo(lvl, b, new int[]{com.darkcraft.fauna.Jabali.HEMBRA, -1, -1, -1, com.darkcraft.fauna.Jabali.MACHO,
+                    com.darkcraft.fauna.Jabali.HEMBRA}, r);
+            FAUNA.addAll(lvl.getEntitiesOfClass(com.darkcraft.fauna.Jabali.class, new net.minecraft.world.phys.AABB(b).inflate(6)));
+        } else if (n.equals("puerto_fauna_viejo")) {
+            com.darkcraft.fauna.Jabali j = com.darkcraft.fauna.Fauna.JABALI.get().create(lvl);
+            net.minecraft.world.phys.Vec3 p = cam.add(dir.scale(4.6));
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(p.x), (int) Math.floor(p.z));
+            j.moveTo(p.x, y, p.z, yawLado, 0);
+            j.setYHeadRot(yawLado - 25);
+            j.setYBodyRot(yawLado);
+            j.ponerTipo(com.darkcraft.fauna.Jabali.VIEJO);
+            j.setNoAi(true);
+            lvl.addFreshEntity(j);
+            FAUNA.add(j);
+        } else if (n.equals("puerto_fauna_aguila")) {
+            faunaPosada(lvl, com.darkcraft.fauna.Fauna.AGUILA.get(), cam.add(dir.scale(6.5)), yawLado, true);
+            faunaVolando(lvl, com.darkcraft.fauna.Fauna.AGUILA.get(), cam.add(dir.scale(30)).add(0, 14, 0), 9, 1);
+        } else if (n.equals("puerto_fauna_aguila_vuelo")) {
+            faunaVolando(lvl, com.darkcraft.fauna.Fauna.AGUILA.get(), new net.minecraft.world.phys.Vec3(v.mx(), v.my(), v.mz()), 7, -1);
+        }
+        log("  sitios: puestos " + FAUNA.size() + " animales");
+    }
+
+    /** Un ave posada en lo alto del sitio (en el agua, flotando); quieta si se pide (sin pensar). */
+    private static void faunaPosada(ServerLevel lvl, net.minecraft.world.entity.EntityType<? extends com.darkcraft.fauna.Ave> tipo,
+                                    net.minecraft.world.phys.Vec3 p, float yaw, boolean quieta) {
+        com.darkcraft.fauna.Ave a = tipo.create(lvl);
+        if (a == null) return;
+        int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(p.x), (int) Math.floor(p.z));
+        BlockPos b = new BlockPos((int) Math.floor(p.x), y - 1, (int) Math.floor(p.z));
+        double alto = lvl.getBlockState(b).getCollisionShape(lvl, b).isEmpty() ? y : b.getY()
+                + lvl.getBlockState(b).getCollisionShape(lvl, b).max(net.minecraft.core.Direction.Axis.Y);
+        a.nacer(new net.minecraft.world.phys.Vec3(Math.floor(p.x) + 0.5, alto, Math.floor(p.z) + 0.5), true);
+        a.setYRot(yaw);
+        a.setYBodyRot(yaw);
+        a.setYHeadRot(yaw);
+        if (quieta) a.setNoAi(true);
+        lvl.addFreshEntity(a);
+        FAUNA.add(a);
+    }
+
+    /** Un ave que da vueltas en un circulo fijo. */
+    private static void faunaVolando(ServerLevel lvl, net.minecraft.world.entity.EntityType<? extends com.darkcraft.fauna.Ave> tipo,
+                                     net.minecraft.world.phys.Vec3 centro, double radio, int sentido) {
+        com.darkcraft.fauna.Ave a = tipo.create(lvl);
+        if (a == null) return;
+        double ang = lvl.random.nextDouble() * Math.PI * 2;
+        a.nacer(centro.add(Math.cos(ang) * radio, 0, Math.sin(ang) * radio), false);
+        a.circuloFijo(centro, radio, sentido);
+        lvl.addFreshEntity(a);
+        FAUNA.add(a);
+    }
+
     /** Lo alto del suelo en (x, z) (con el agua) mas {@code alto}. */
     private static double suelo(double x, double z, double alto) {
         return com.darkcraft.mapa.Terreno.cima(com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(x), (int) Math.floor(z)))
@@ -1079,7 +1165,8 @@ public final class ClientCiTest {
         // sur, el adarve, el puente del castillo de lado y por encima, el del este desde el fondo de la garganta, la muralla del
         // norte por fuera (sube hasta el castillo) y la puerta del oeste de noche
         l.add(new VistaS("puerto_murallas_oeste", 10626, suelo(10626, -3524, 1.6), -3524, 10668, 262, -3500, 6000));
-        l.add(new VistaS("puerto_murallas_oeste_dentro", 10704, suelo(10704, -3489, 1.6), -3489, 10668, 262, -3500, 6000));
+        // (build 120: con la ciudad nueva, a ras del suelo la camara quedaba dentro de un arbol: mas alto)
+        l.add(new VistaS("puerto_murallas_oeste_dentro", 10704, suelo(10704, -3489, 13), -3489, 10668, 262, -3500, 6000));
         l.add(new VistaS("puerto_murallas_sur", 10964, suelo(10964, -3348, 1.6), -3348, 10950, 262, -3382, 6000));
         l.add(new VistaS("puerto_murallas_adarve", 10669.5, 261.6, -3436.5, 10668.5, 262, -3600, 6000));
         l.add(new VistaS("puerto_murallas_puente", 10850, 250, -3942, 10802, 238, -3954, 6000));
@@ -1157,6 +1244,15 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_campos_aldea_oeste_plaza", 7014.5, 178, -3400.5, 6970, 184, -3402, 6000));
         l.add(new VistaS("puerto_campos_aldea_sur_plaza", 8214.5, 188, -2100.5, 8170, 194, -2102, 6000));
         l.add(new VistaS("puerto_campos_aldea_alta_plaza", 9614.5, 257, -5650.5, 9570, 263, -5652, 18000));
+        // (parte 11h) los animales: gaviotas posadas en el muelle y en el agua y otras volando; gaviotas dando vueltas sobre la
+        // darsena; un grupo de jabalies en el trigo; el macho viejo de cerca; un aguila posada en la muralla de la region con otra
+        // dando vueltas; y un aguila que planea por encima, vista desde el suelo (los pone faunaSitio poco antes de la captura)
+        l.add(new VistaS("puerto_fauna_gaviotas", 11150, ti + 2.6, -3700, 11200, mar + 2, -3712, 6000));
+        l.add(new VistaS("puerto_fauna_gaviotas_vuelo", 11168, ti + 2.6, -3712, 11205, mar + 16, -3712, 6000));
+        l.add(new VistaS("puerto_fauna_jabalies", 8000.5, suelo(8000.5, -4232.5, 1.6), -4232.5, 8004, suelo(8004, -4220, 0), -4220, 6000));
+        l.add(new VistaS("puerto_fauna_viejo", 8010.5, suelo(8010.5, -4228.5, 0.9), -4228.5, 8010.5, suelo(8010.5, -4223.5, 0.4), -4223.5, 6000));
+        l.add(new VistaS("puerto_fauna_aguila", 9775.9, 217.6, -2295.5, 9720.1, 216.0, -2272.9, 6000));
+        l.add(new VistaS("puerto_fauna_aguila_vuelo", 8000.5, suelo(8000.5, -4232.5, 1.6), -4232.5, 8004, suelo(8004, -4214, 21), -4214, 6000));
         return l.toArray(new VistaS[0]);
     }
 
@@ -1305,12 +1401,26 @@ public final class ClientCiTest {
                             int[] ve = com.darkcraft.bloques.Ventana.actualizarAlrededor(sp.serverLevel(), sp.blockPosition(), 8);
                             log("  sitios: ventanas " + ve[0] + ", encendidas " + ve[1]);
                         }));
+                // (parte 11h) los animales de las capturas de la fauna, poco antes (con el jugador como espectador: asi no le temen)
+                if (v.nombre().startsWith("puerto_fauna")) {
+                    atTicks(t + 560, "Sitios: los animales", m -> server(m, sp -> faunaSitio(sp, v)));
+                    atTicks(t + 806, "Sitios: sin los animales", m -> server(m, sp -> {
+                        int n0 = FAUNA.size();
+                        for (net.minecraft.world.entity.Entity e : FAUNA) e.discard();
+                        FAUNA.clear();
+                        sp.setGameMode(GameType.CREATIVE);
+                        sp.getAbilities().flying = true;
+                        sp.onUpdateAbilities();
+                        log("  sitios: fuera los " + n0 + " animales de la captura");
+                    }));
+                }
                 atTicks(t + 800, "captura: " + v.nombre(), m -> {
                     log("  sitios: " + (luz ? Lejania.resumenOculus() + "; " + com.darkcraft.client.mapa.CieloVelo.estado() + "; " : "")
                             + com.darkcraft.client.mapa.TormentaArena.estado()
                             + (v.nombre().startsWith("cienaga") || v.nombre().startsWith("puerto")
                             ? "; " + com.darkcraft.client.mapa.BrumaMorvos.estado() : "")
-                            + (v.nombre().startsWith("puerto") ? "; " + com.darkcraft.client.mapa.AireRegiones.gaviotas() : "")
+                            + (v.nombre().startsWith("puerto") ? "; " + com.darkcraft.client.mapa.AireRegiones.gaviotas()
+                            + "; animales en el cliente: " + (m.level == null ? "-" : com.darkcraft.client.fauna.ClienteFauna.contar(m.level)) : "")
                             + "; fps " + fps + "; " + memoria(m));
                     shot(m, String.format(java.util.Locale.ROOT, "cliente_sitio%02d_%s%s", n, v.nombre(), luz ? "_luz" : ""));
                 });

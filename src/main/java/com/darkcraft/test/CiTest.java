@@ -151,6 +151,15 @@ public final class CiTest {
             }
             soltar(lvl, "muro 11f");
             try {
+                fauna11h(lvl, log);
+            } catch (Throwable t) {
+                log.println("Fauna 11h: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] fauna 11h", t);
+            } finally {
+                com.darkcraft.fauna.Poblador.prueba = false;
+            }
+            soltar(lvl, "fauna 11h");
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -403,6 +412,189 @@ public final class CiTest {
      * hay de cada cosa y que no haya bloques de Minecraft; el adarve en un tramo, una torre (su escala), un tramo roto (mas
      * bajo) y donde la cruza el rio (el agua por debajo y la reja anegada).
      */
+    /**
+     * Los animales de la Ciudad Portuaria (parte 11h): que esten (tipos y sonidos), que la bahia sea de la region y los Prados
+     * no; una gaviota que vuela 400 ticks sobre la bahia (lo bajo que va, lo lejos que se va, cuanto aletea y planea, lo que
+     * gira: tiene que dar vueltas) y despues se posa; un aguila que caza una gaviota (cuantos ticks tarda y las plumas que suelta);
+     * un jabali macho al que le hace dano un zombi quieto (que lo tome por objetivo, embista y le quite vida); el poblador (las
+     * gaviotas y los jabalies que pone en la bahia y en los campos, y que en los Prados no ponga ninguno); y lo que suelta un
+     * jabali viejo. Los ticks son a mano (el servidor no corre durante la prueba): los jabalies, con un numero de ser par (el
+     * juego piensa los objetivos nuevos en los ticks pares del servidor mas el numero del ser).
+     */
+    private static void fauna11h(ServerLevel lvl, PrintWriter log) {
+        StringBuilder sb = new StringBuilder("Fauna 11h:");
+        long sonidos = com.darkcraft.fauna.Fauna.SONIDOS.getEntries().stream().filter(net.minecraftforge.registries.RegistryObject::isPresent).count();
+        sb.append(" tipos ").append(com.darkcraft.fauna.Fauna.SERES.getEntries().size()).append(", sonidos ").append(sonidos).append(";");
+        java.util.List<net.minecraft.world.entity.Entity> puestos = new java.util.ArrayList<>();
+        net.minecraft.world.level.levelgen.Heightmap.Types MB = net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING;
+        net.minecraft.util.RandomSource rng = net.minecraft.util.RandomSource.create(1111);
+        // la bahia: 7 x 7 chunks alrededor
+        int bx = 11230, bz = -3720;
+        for (int cx = (bx >> 4) - 3; cx <= (bx >> 4) + 3; cx++)
+            for (int cz = (bz >> 4) - 3; cz <= (bz >> 4) + 3; cz++) lvl.getChunk(cx, cz);
+        int sup = lvl.getHeight(MB, bx, bz);
+        net.minecraft.core.BlockPos spawn = lvl.getSharedSpawnPos();
+        lvl.getChunk(spawn);
+        sb.append(" la bahia (").append(bx).append(",").append(sup).append(",").append(bz).append(") es de la region: ")
+                .append(com.darkcraft.fauna.Fauna.enLaRegion(lvl, new net.minecraft.core.BlockPos(bx, sup, bz)))
+                .append(", la aparicion de los Prados: ").append(com.darkcraft.fauna.Fauna.enLaRegion(lvl, spawn)).append(";");
+        try {
+            // una gaviota que vuela
+            com.darkcraft.fauna.Gaviota g = com.darkcraft.fauna.Fauna.GAVIOTA.get().create(lvl);
+            g.nacer(new net.minecraft.world.phys.Vec3(bx + 0.5, sup + 12, bz + 0.5), false);
+            lvl.addFreshEntity(g);
+            puestos.add(g);
+            double minSobre = 1e9, maxLejos = 0, giro = 0;
+            int aletea = 0, planea = 0;
+            float yaw0 = g.getYRot();
+            for (int i = 0; i < 400; i++) {
+                g.tick();
+                int s = lvl.getHeight(MB, net.minecraft.util.Mth.floor(g.getX()), net.minecraft.util.Mth.floor(g.getZ()));
+                minSobre = Math.min(minSobre, g.getY() - s);
+                maxLejos = Math.max(maxLejos, Math.hypot(g.getX() - bx - 0.5, g.getZ() - bz - 0.5));
+                if (g.estado() == com.darkcraft.fauna.Ave.VUELA) aletea++;
+                else if (g.estado() == com.darkcraft.fauna.Ave.PLANEA) planea++;
+                giro += Math.abs(net.minecraft.util.Mth.wrapDegrees(g.getYRot() - yaw0));
+                yaw0 = g.getYRot();
+            }
+            sb.append(String.format(java.util.Locale.ROOT, " la gaviota en 400 ticks: lo mas bajo %.1f sobre lo de debajo, lo mas lejos %.1f, "
+                    + "aleteando %d y planeando %d, gira %.0f grados;", minSobre, maxLejos, aletea, planea, giro));
+            boolean busca = g.posarseCerca(26);
+            int t = 0;
+            while (t < 900 && g.volando()) {
+                g.tick();
+                t++;
+            }
+            net.minecraft.core.BlockPos debajo = g.blockPosition().below();
+            sb.append(" se posa (busca ").append(busca).append("): ").append(g.volando() ? "no" : (g.estado() == com.darkcraft.fauna.Ave.NADA
+                    ? "en el agua" : "sobre " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(debajo).getBlock())
+                    .getPath())).append(" en ").append(t).append(" ticks;");
+            // el aguila caza una gaviota
+            com.darkcraft.fauna.Gaviota presa = com.darkcraft.fauna.Fauna.GAVIOTA.get().create(lvl);
+            presa.nacer(new net.minecraft.world.phys.Vec3(bx + 12.5, sup + 10, bz + 6.5), false);
+            lvl.addFreshEntity(presa);
+            puestos.add(presa);
+            com.darkcraft.fauna.Aguila a = com.darkcraft.fauna.Fauna.AGUILA.get().create(lvl);
+            a.nacer(new net.minecraft.world.phys.Vec3(bx - 8.5, sup + 32, bz - 4.5), false);
+            lvl.addFreshEntity(a);
+            puestos.add(a);
+            int capturas = com.darkcraft.fauna.Aguila.capturas;
+            a.cazar(presa);
+            int tc = 0;
+            while (tc < 500 && presa.isAlive()) {
+                a.tick();
+                presa.tick();
+                tc++;
+            }
+            int plumas = 0;
+            for (net.minecraft.world.entity.item.ItemEntity it : lvl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    presa.getBoundingBox().inflate(6))) {
+                if (it.getItem().is(net.minecraft.world.item.Items.FEATHER)) plumas += it.getItem().getCount();
+                puestos.add(it);
+            }
+            sb.append(" el aguila caza la gaviota: ").append(presa.isAlive() ? "no" : "si").append(" en ").append(tc).append(" ticks (capturas ")
+                    .append(com.darkcraft.fauna.Aguila.capturas - capturas).append(", plumas ").append(plumas).append(");");
+            // el poblador en la bahia y en los Prados
+            com.darkcraft.fauna.Poblador.prueba = true;
+            net.minecraft.world.phys.Vec3 centro = new net.minecraft.world.phys.Vec3(bx + 0.5, sup, bz + 0.5);
+            int pg = 0;
+            for (int i = 0; i < 40; i++) pg += com.darkcraft.fauna.Poblador.gaviotas(lvl, centro, rng);
+            int prados = 0;
+            net.minecraft.world.phys.Vec3 enPrados = net.minecraft.world.phys.Vec3.atBottomCenterOf(spawn);
+            for (int i = 0; i < 20; i++) {
+                prados += com.darkcraft.fauna.Poblador.gaviotas(lvl, enPrados, rng) + com.darkcraft.fauna.Poblador.jabalies(lvl, enPrados, rng)
+                        + com.darkcraft.fauna.Poblador.aguila(lvl, enPrados, rng);
+            }
+            sb.append(" el poblador: gaviotas en la bahia ").append(pg).append(", animales en los Prados ").append(prados).append(";");
+            for (com.darkcraft.fauna.Gaviota x : lvl.getEntitiesOfClass(com.darkcraft.fauna.Gaviota.class, new net.minecraft.world.phys.AABB(centro, centro).inflate(130, 200, 130)))
+                puestos.add(x);
+        } finally {
+            for (net.minecraft.world.entity.Entity e : puestos) e.discard();
+            puestos.clear();
+        }
+        soltar(lvl, "fauna 11h (la bahia)");
+        // los campos: un jabali macho contra un zombi quieto, el poblador y lo que suelta un viejo
+        int fx = 8003, fz = -4205;
+        for (int cx = (fx >> 4) - 3; cx <= (fx >> 4) + 3; cx++)
+            for (int cz = (fz >> 4) - 3; cz <= (fz >> 4) + 3; cz++) lvl.getChunk(cx, cz);
+        try {
+            int y = lvl.getHeight(MB, fx, fz);
+            net.minecraft.core.BlockPos pie = new net.minecraft.core.BlockPos(fx, y, fz);
+            sb.append(" los campos (").append(fx).append(",").append(y).append(",").append(fz).append("): suelo de jabali ")
+                    .append(com.darkcraft.fauna.Poblador.sueloDeJabali(lvl, pie)).append(";");
+            com.darkcraft.fauna.Jabali j = par(lvl, com.darkcraft.fauna.Fauna.JABALI.get());
+            j.moveTo(fx + 0.5, y, fz + 0.5, 0, 0);
+            j.ponerTipo(com.darkcraft.fauna.Jabali.MACHO);
+            lvl.addFreshEntity(j);
+            puestos.add(j);
+            net.minecraft.world.entity.monster.Zombie zo = net.minecraft.world.entity.EntityType.ZOMBIE.create(lvl);
+            int zy = lvl.getHeight(MB, fx + 7, fz);
+            zo.moveTo(fx + 7.5, zy, fz + 0.5, 90, 0);
+            zo.setNoAi(true);
+            lvl.addFreshEntity(zo);
+            puestos.add(zo);
+            float vidaZ = zo.getHealth();
+            double d0 = j.distanceTo(zo);
+            int emb = com.darkcraft.fauna.Jabali.embestidas;
+            j.hurt(lvl.damageSources().mobAttack(zo), 1F);
+            boolean objetivo = false;
+            double dMin = d0;
+            for (int i = 0; i < 240 && zo.isAlive(); i++) {
+                j.tick();
+                objetivo |= j.getTarget() == zo;
+                dMin = Math.min(dMin, j.distanceTo(zo));
+            }
+            sb.append(String.format(java.util.Locale.ROOT, " el jabali macho herido por un zombi a %.1f: lo toma por objetivo %s, se le acerca a %.1f,"
+                    + " embestidas %d, la vida del zombi %.0f -> %.0f;", d0, objetivo, dMin, com.darkcraft.fauna.Jabali.embestidas - emb, vidaZ,
+                    zo.getHealth()));
+            // el poblador en los campos (jabalies y aguilas)
+            com.darkcraft.fauna.Poblador.prueba = true;
+            net.minecraft.world.phys.Vec3 c = net.minecraft.world.phys.Vec3.atBottomCenterOf(pie);
+            int pj = 0, pa = 0;
+            for (int i = 0; i < 40; i++) {
+                pj += com.darkcraft.fauna.Poblador.jabalies(lvl, c, rng);
+                pa += com.darkcraft.fauna.Poblador.aguila(lvl, c, rng);
+            }
+            java.util.List<com.darkcraft.fauna.Jabali> js = lvl.getEntitiesOfClass(com.darkcraft.fauna.Jabali.class,
+                    new net.minecraft.world.phys.AABB(c, c).inflate(130, 200, 130));
+            int crias = 0, viejos = 0;
+            for (com.darkcraft.fauna.Jabali x : js) {
+                if (x.isBaby()) crias++;
+                if (x.esViejo()) viejos++;
+                puestos.add(x);
+            }
+            puestos.addAll(lvl.getEntitiesOfClass(com.darkcraft.fauna.Aguila.class, new net.minecraft.world.phys.AABB(c, c).inflate(160, 260, 160)));
+            sb.append(" el poblador: jabalies ").append(pj).append(" (crias ").append(crias).append(", viejos ").append(viejos)
+                    .append("), aguilas ").append(pa).append(";");
+            // lo que suelta un viejo
+            com.darkcraft.fauna.Jabali v = com.darkcraft.fauna.Fauna.JABALI.get().create(lvl);
+            v.moveTo(fx + 0.5, y, fz - 6.5, 0, 0);
+            v.ponerTipo(com.darkcraft.fauna.Jabali.VIEJO);
+            lvl.addFreshEntity(v);
+            puestos.add(v);
+            float vidaV = v.getMaxHealth();
+            v.kill();
+            int carne = 0, cuero = 0;
+            for (net.minecraft.world.entity.item.ItemEntity it : lvl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    v.getBoundingBox().inflate(4))) {
+                if (it.getItem().is(net.minecraft.world.item.Items.PORKCHOP)) carne += it.getItem().getCount();
+                if (it.getItem().is(net.minecraft.world.item.Items.LEATHER)) cuero += it.getItem().getCount();
+                puestos.add(it);
+            }
+            sb.append(" un viejo (vida ").append((int) vidaV).append(") suelta carne ").append(carne).append(" y cuero ").append(cuero);
+        } finally {
+            for (net.minecraft.world.entity.Entity e : puestos) e.discard();
+        }
+        log.println(sb);
+    }
+
+    /** Un ser nuevo con un numero que, sumado al tick del servidor, es par (asi piensa sus objetivos en cada tick a mano). */
+    private static <T extends net.minecraft.world.entity.Entity> T par(ServerLevel lvl, net.minecraft.world.entity.EntityType<T> tipo) {
+        T e = tipo.create(lvl);
+        if ((lvl.getServer().getTickCount() + e.getId()) % 2 != 0) e = tipo.create(lvl);
+        return e;
+    }
+
     private static void muro11f(ServerLevel lvl, PrintWriter log) {
         com.darkcraft.mapa.MuroRegion M = com.darkcraft.mapa.MuroRegion.get();
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();

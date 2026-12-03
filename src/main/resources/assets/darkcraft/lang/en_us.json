@@ -1088,6 +1088,21 @@
   "block.darkcraft.yunque": "Anvil",
   "death.attack.darkcraft.sangre": "%1$s drowned in blood",
   "death.attack.darkcraft.sangre.player": "%1$s drowned in blood while fleeing %2$s",
+  "entity.darkcraft.aguila": "Eagle",
+  "entity.darkcraft.gaviota": "Seagull",
+  "entity.darkcraft.jabali": "Wild Boar",
   "generator.minecraft.normal": "The Veiled Lands",
-  "itemGroup.darkcraft.bloques": "Dark Craft \u00b7 Blocks"
+  "itemGroup.darkcraft.bloques": "Dark Craft \u00b7 Blocks",
+  "subtitles.darkcraft.aguila.dano": "Eagle hurts",
+  "subtitles.darkcraft.aguila.grito": "Eagle screams",
+  "subtitles.darkcraft.aguila.muerte": "Eagle dies",
+  "subtitles.darkcraft.ave.aleteo": "Wings flap",
+  "subtitles.darkcraft.gaviota.dano": "Seagull hurts",
+  "subtitles.darkcraft.gaviota.grito": "Seagull squawks",
+  "subtitles.darkcraft.gaviota.muerte": "Seagull dies",
+  "subtitles.darkcraft.jabali.carga": "Boar charges",
+  "subtitles.darkcraft.jabali.cria": "Boarlet squeals",
+  "subtitles.darkcraft.jabali.dano": "Boar hurts",
+  "subtitles.darkcraft.jabali.grunido": "Boar grunts",
+  "subtitles.darkcraft.jabali.muerte": "Boar dies"
 }

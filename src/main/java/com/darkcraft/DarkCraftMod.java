@@ -10,8 +10,8 @@ import org.slf4j.Logger;
 
 /**
  * Dark Craft, empezado de cero el 28-11-2026: los bloques propios ({@link com.darkcraft.bloques.Bloques}, con su pestana del
- * creativo) y el mapa (fase 2: {@link com.darkcraft.mapa.RegistroMapa}, el continente de las Tierras Veladas). Las casas,
- * los personajes y lo demas se iran haciendo por partes.
+ * creativo), el mapa (fase 2: {@link com.darkcraft.mapa.RegistroMapa}, el continente de las Tierras Veladas) y los animales de
+ * la Ciudad Portuaria (parte 11h: {@link com.darkcraft.fauna.Fauna}). Los personajes y lo demas se iran haciendo por partes.
  */
 @Mod(DarkCraftMod.MODID)
 public final class DarkCraftMod {
@@ -22,6 +22,7 @@ public final class DarkCraftMod {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         com.darkcraft.bloques.Bloques.registrar(modBus);
         com.darkcraft.mapa.RegistroMapa.registrar(modBus);
+        com.darkcraft.fauna.Fauna.registrar(modBus);
         MinecraftForge.EVENT_BUS.addListener(DarkCraftMod::alArrancarServidor);
     }
 

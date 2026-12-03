@@ -1,0 +1,181 @@
+package com.darkcraft.fauna;
+
+import com.darkcraft.mapa.GeneradorContinente;
+import com.darkcraft.mapa.ObrasDatos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+
+/**
+ * Pone los animales alrededor de los jugadores que estan en la Ciudad Portuaria o cerca (parte 11h: "solo en esa region"): cada
+ * 2 segundos, por cada jugador, si hay menos de los que tocan a menos de 112 bloques, prueba un sitio al azar (de 24 a 100
+ * bloques) que sea de la region: gaviotas (de 1 a 3, volando) sobre todo cerca del frente de la ciudad (el mar, el puerto y
+ * los acantilados), un aguila muy alta tierra adentro (como mucho 2 a menos de 160) y un grupo de jabalies sobre tierra o hierba
+ * fuera de las obras (una hembra con sus rayones, unos adultos, un macho solo o un viejo). Se van solos cuando quedan lejos
+ * ({@code removeWhenFarAway}). Solo en el mundo de las Tierras Veladas y con {@code doMobSpawning}.
+ */
+public final class Poblador {
+    private Poblador() {}
+
+    public static final int MAX_GAVIOTAS = 14, MAX_AGUILAS = 2, MAX_JABALIES = 9;
+    /** En la prueba del servidor (sin jugadores, ningun chunk mueve sus seres): vale cualquier chunk cargado. */
+    public static boolean prueba;
+    private static int reloj;
+    private static final double[] FRENTE = new double[6];
+
+    public static void alTick(TickEvent.LevelTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || !(e.level instanceof ServerLevel nivel) || nivel.dimension() != Level.OVERWORLD) return;
+        if (++reloj % 40 != 0) return;
+        if (!(nivel.getChunkSource().getGenerator() instanceof GeneradorContinente)) return;
+        if (!nivel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
+        for (ServerPlayer p : nivel.players()) {
+            if (p.isSpectator() || !cerca(nivel, p)) continue;
+            try {
+                poblar(nivel, p.position(), nivel.random);
+            } catch (RuntimeException ex) {
+                com.darkcraft.DarkCraftMod.LOGGER.warn("[fauna] no se han podido poner animales junto a {}", p.getName().getString(), ex);
+            }
+        }
+    }
+
+    /** Si el jugador esta en la region o a menos de 100 de ella (el bioma de su sitio o de cuatro de alrededor). */
+    static boolean cerca(ServerLevel n, ServerPlayer p) {
+        BlockPos b = p.blockPosition();
+        if (Fauna.enLaRegion(n, b)) return true;
+        for (int[] d : new int[][]{{100, 0}, {-100, 0}, {0, 100}, {0, -100}}) {
+            BlockPos q = b.offset(d[0], 0, d[1]);
+            if (n.hasChunk(q.getX() >> 4, q.getZ() >> 4) && Fauna.enLaRegion(n, q)) return true;
+        }
+        return false;
+    }
+
+    /** Una tanda alrededor de un sitio (el del jugador). Devuelve cuantos animales ha puesto. */
+    public static int poblar(ServerLevel n, Vec3 junto, RandomSource r) {
+        AABB caja = new AABB(junto, junto).inflate(112, 160, 112);
+        int puestos = 0;
+        if (n.getEntitiesOfClass(Gaviota.class, caja).size() < MAX_GAVIOTAS && r.nextFloat() < 0.5F)
+            puestos += gaviotas(n, junto, r);
+        if (n.getEntitiesOfClass(Aguila.class, caja.inflate(48, 40, 48)).size() < MAX_AGUILAS && r.nextFloat() < 0.08F)
+            puestos += aguila(n, junto, r);
+        if (n.getEntitiesOfClass(Jabali.class, caja).size() < MAX_JABALIES && r.nextFloat() < 0.12F)
+            puestos += jabalies(n, junto, r);
+        return puestos;
+    }
+
+    /** Un sitio al azar a entre dmin y dmax: el bloque de aire de encima de lo que para (o null si no vale o no esta cargado). */
+    static BlockPos sitio(ServerLevel n, Vec3 junto, RandomSource r, double dmin, double dmax) {
+        double a = r.nextDouble() * Math.PI * 2, d = dmin + r.nextDouble() * (dmax - dmin);
+        int x = Mth.floor(junto.x + Math.cos(a) * d), z = Mth.floor(junto.z + Math.sin(a) * d);
+        BlockPos b = new BlockPos(x, 0, z);
+        if (!n.hasChunk(x >> 4, z >> 4) || !prueba && !n.isPositionEntityTicking(b)) return null;
+        int y = n.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        BlockPos s = new BlockPos(x, y, z);
+        return Fauna.enLaRegion(n, s) ? s : null;
+    }
+
+    /** De 1 a 3 gaviotas volando (sobre todo junto al frente de la ciudad: tierra adentro, una de cada cuatro veces). */
+    public static int gaviotas(ServerLevel n, Vec3 junto, RandomSource r) {
+        BlockPos s = sitio(n, junto, r, 24, 90);
+        if (s == null) return 0;
+        boolean costa = com.darkcraft.mapa.Puerto.frente(s.getX(), s.getZ(), 400, FRENTE) && FRENTE[0] < 260;
+        if (!costa && r.nextFloat() > 0.25F) return 0;
+        int cuantas = 1 + r.nextInt(3), puestas = 0;
+        for (int i = 0; i < cuantas; i++) {
+            Gaviota g = Fauna.GAVIOTA.get().create(n);
+            if (g == null) continue;
+            Vec3 v = new Vec3(s.getX() + 0.5 + r.nextGaussian() * 3, s.getY() + 6 + r.nextDouble() * 14, s.getZ() + 0.5 + r.nextGaussian() * 3);
+            g.nacer(v, false);
+            g.finalizeSpawn(n, n.getCurrentDifficultyAt(s), MobSpawnType.NATURAL, null, null);
+            if (n.noCollision(g)) {
+                n.addFreshEntity(g);
+                puestas++;
+            }
+        }
+        return puestas;
+    }
+
+    /** Un aguila muy alta, tierra adentro. */
+    public static int aguila(ServerLevel n, Vec3 junto, RandomSource r) {
+        BlockPos s = sitio(n, junto, r, 40, 100);
+        if (s == null) return 0;
+        BlockState st = n.getBlockState(s.below());
+        if (!st.getFluidState().isEmpty()) return 0;
+        if (com.darkcraft.mapa.Puerto.frente(s.getX(), s.getZ(), 400, FRENTE) && FRENTE[0] < 120) return 0;
+        Aguila a = Fauna.AGUILA.get().create(n);
+        if (a == null) return 0;
+        double y = Math.min(s.getY() + 28 + r.nextDouble() * 14, n.getMaxBuildHeight() - 10);
+        a.nacer(new Vec3(s.getX() + 0.5, y, s.getZ() + 0.5), false);
+        a.finalizeSpawn(n, n.getCurrentDifficultyAt(s), MobSpawnType.NATURAL, null, null);
+        if (!n.noCollision(a)) return 0;
+        n.addFreshEntity(a);
+        return 1;
+    }
+
+    /** Un grupo de jabalies sobre tierra o hierba, fuera de las obras y lejos del jugador. */
+    public static int jabalies(ServerLevel n, Vec3 junto, RandomSource r) {
+        BlockPos s = sitio(n, junto, r, 30, 70);
+        if (s == null || !sueloDeJabali(n, s)) return 0;
+        if (ObrasDatos.enCaja(s.getX(), s.getZ(), 6)) return 0;
+        if (n.getNearestPlayer(s.getX(), s.getY(), s.getZ(), 24, false) != null) return 0;
+        float u = r.nextFloat();
+        int[] tipos;      // los tipos del grupo; -1 = un rayon
+        if (u < 0.55F) {
+            int crias = 1 + r.nextInt(4);
+            tipos = new int[1 + crias];
+            tipos[0] = Jabali.HEMBRA;
+            for (int i = 1; i < tipos.length; i++) tipos[i] = -1;
+        } else if (u < 0.8F) {
+            tipos = new int[2 + r.nextInt(2)];
+            for (int i = 0; i < tipos.length; i++) tipos[i] = r.nextFloat() < 0.6F ? Jabali.HEMBRA : Jabali.MACHO;
+        } else if (u < 0.92F) tipos = new int[]{Jabali.MACHO};
+        else tipos = new int[]{Jabali.VIEJO};
+        return grupo(n, s, tipos, r);
+    }
+
+    /** Pone un grupo alrededor de s (cada uno en el suelo de su sitio). */
+    public static int grupo(ServerLevel n, BlockPos s, int[] tipos, RandomSource r) {
+        int puestos = 0;
+        for (int t : tipos) {
+            for (int intento = 0; intento < 6; intento++) {
+                int x = s.getX() + r.nextInt(7) - 3, z = s.getZ() + r.nextInt(7) - 3;
+                if (!n.hasChunk(x >> 4, z >> 4)) continue;
+                BlockPos p = new BlockPos(x, n.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+                if (!sueloDeJabali(n, p)) continue;
+                Jabali j = Fauna.JABALI.get().create(n);
+                if (j == null) break;
+                j.moveTo(x + 0.5, p.getY(), z + 0.5, r.nextFloat() * 360F, 0F);
+                j.finalizeSpawn(n, n.getCurrentDifficultyAt(p), MobSpawnType.NATURAL, null, null);
+                if (t < 0) {
+                    j.setBaby(true);
+                    j.ponerTipo(r.nextBoolean() ? Jabali.HEMBRA : Jabali.MACHO);
+                } else {
+                    j.setBaby(false);
+                    j.ponerTipo(t);
+                }
+                if (!n.noCollision(j)) continue;
+                n.addFreshEntity(j);
+                puestos++;
+                break;
+            }
+        }
+        return puestos;
+    }
+
+    /** Tierra o hierba (las del mod estan en minecraft:dirt), sin agua. */
+    public static boolean sueloDeJabali(ServerLevel n, BlockPos encima) {
+        BlockState st = n.getBlockState(encima.below());
+        return st.is(BlockTags.DIRT) && !n.getFluidState(encima).is(FluidTags.WATER);
+    }
+}

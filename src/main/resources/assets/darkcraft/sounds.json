@@ -1,0 +1,158 @@
+{
+  "aguila.dano": {
+    "subtitle": "subtitles.darkcraft.aguila.dano",
+    "sounds": [
+      {
+        "name": "darkcraft:fauna/aguila_dano",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "aguila.grito": {
+    "subtitle": "subtitles.darkcraft.aguila.grito",
+    "sounds": [
+      {
+        "name": "darkcraft:fauna/aguila_grito1",
+        "attenuation_distance": 72,
+        "weight": 3
+      },
+      {
+        "name": "darkcraft:fauna/aguila_grito2",
+        "attenuation_distance": 72,
+        "weight": 2
+      }
+    ]
+  },
+  "aguila.muerte": {
+    "subtitle": "subtitles.darkcraft.aguila.muerte",
+    "sounds": [
+      {
+        "name": "darkcraft:fauna/aguila_muerte",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ave.aleteo": {
+    "subtitle": "subtitles.darkcraft.ave.aleteo",
+    "sounds": [
+      {
+        "name": "darkcraft:fauna/aleteo1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "darkcraft:fauna/aleteo2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "gaviota.dano": {
+    "subtitle": "subtitles.darkcraft.gaviota.dano",
+    "sounds": [
+      {
+        "name": "darkcraft:fauna/gaviota_dano",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "gaviota.grito": {
+    "subtitle": "subtitles.darkcraft.gaviota.grito",
+    "sounds": [
+      {
+        "name": "darkcraft:fauna/gaviota_grito1",
+        "attenuation_distance": 32,
+        "weight": 3
+      },
+      {
+        "name": "darkcraft:fauna/gaviota_grito2",
+        "attenuation_distance": 32,
+        "weight": 2
+      },
+      {
+        "name": "darkcraft:fauna/gaviota_grito3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "darkcraft:fauna/gaviota_grito4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "gaviota.muerte": {
+    "subtitle": "subtitles.darkcraft.gaviota.muerte",
+    "sounds": [
+      {
+        "name": "darkcraft:fauna/gaviota_muerte",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "jabali.carga": {
+    "subtitle": "subtitles.darkcraft.jabali.carga",
+    "sounds": [
+      {
+        "name": "darkcraft:fauna/jabali_carga",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:fauna/jabali_carga2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "jabali.cria": {
+    "subtitle": "subtitles.darkcraft.jabali.cria",
+    "sounds": [
+      {
+        "name": "darkcraft:fauna/jabali_cria1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "darkcraft:fauna/jabali_cria2",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "jabali.dano": {
+    "subtitle": "subtitles.darkcraft.jabali.dano",
+    "sounds": [
+      {
+        "name": "darkcraft:fauna/jabali_dano",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:fauna/jabali_dano2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "jabali.grunido": {
+    "subtitle": "subtitles.darkcraft.jabali.grunido",
+    "sounds": [
+      {
+        "name": "darkcraft:fauna/jabali_grunido1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "darkcraft:fauna/jabali_grunido2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "darkcraft:fauna/jabali_grunido3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "darkcraft:fauna/jabali_grunido4",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "jabali.muerte": {
+    "subtitle": "subtitles.darkcraft.jabali.muerte",
+    "sounds": [
+      {
+        "name": "darkcraft:fauna/jabali_muerte",
+        "attenuation_distance": 20
+      }
+    ]
+  }
+}

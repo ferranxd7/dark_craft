@@ -1088,6 +1088,21 @@
   "block.darkcraft.yunque": "Yunque",
   "death.attack.darkcraft.sangre": "%1$s se ha ahogado en sangre",
   "death.attack.darkcraft.sangre.player": "%1$s se ha ahogado en sangre huyendo de %2$s",
+  "entity.darkcraft.aguila": "\u00c1guila",
+  "entity.darkcraft.gaviota": "Gaviota",
+  "entity.darkcraft.jabali": "Jabal\u00ed",
   "generator.minecraft.normal": "Tierras Veladas",
-  "itemGroup.darkcraft.bloques": "Dark Craft \u00b7 Bloques"
+  "itemGroup.darkcraft.bloques": "Dark Craft \u00b7 Bloques",
+  "subtitles.darkcraft.aguila.dano": "\u00c1guila herida",
+  "subtitles.darkcraft.aguila.grito": "Grita un \u00e1guila",
+  "subtitles.darkcraft.aguila.muerte": "Muere un \u00e1guila",
+  "subtitles.darkcraft.ave.aleteo": "Aleteo",
+  "subtitles.darkcraft.gaviota.dano": "Gaviota herida",
+  "subtitles.darkcraft.gaviota.grito": "Grazna una gaviota",
+  "subtitles.darkcraft.gaviota.muerte": "Muere una gaviota",
+  "subtitles.darkcraft.jabali.carga": "Un jabal\u00ed embiste",
+  "subtitles.darkcraft.jabali.cria": "Chilla un jabato",
+  "subtitles.darkcraft.jabali.dano": "Jabal\u00ed herido",
+  "subtitles.darkcraft.jabali.grunido": "Gru\u00f1e un jabal\u00ed",
+  "subtitles.darkcraft.jabali.muerte": "Muere un jabal\u00ed"
 }

@@ -123,15 +123,16 @@ public final class AireRegiones {
     private static int gaviotasPuestas;
 
     /**
-     * Las gaviotas (parte 10o, respuesta 44): hasta 26 alrededor de la camara (menos con menos particulas), de dia, a menos de
-     * 150 de ella y a menos de 220 del frente de la ciudad (sobre el agua hasta 220 mar adentro, sobre el puerto y lo alto de
-     * los acantilados), de 10 a 70 por encima del agua o del suelo.
+     * Las gaviotas (parte 10o, respuesta 44): hasta 14 alrededor de la camara (menos con menos particulas), de dia, lejos de ella
+     * (de 75 a 155: las de cerca son las de verdad, las de la parte 11h, {@code fauna/Gaviota}; estas llenan el cielo de lejos)
+     * y a menos de 220 del frente de la ciudad (sobre el agua hasta 220 mar adentro, sobre el puerto y lo alto de los
+     * acantilados), de 10 a 70 por encima del agua o del suelo.
      */
     private static void gaviotas(ClientLevel nivel, Vec3 cam, RandomSource r, boolean noche, float cuantas) {
         if (noche || cam.x < 9200 || cam.z < -7000 || cam.z > -1900) return;
-        int max = Math.round(26 * cuantas);
+        int max = Math.round(14 * cuantas);
         if (ParticulasAire.Gaviota.vivas(nivel.getGameTime()) >= max || r.nextFloat() > 0.25F) return;
-        double a = r.nextDouble() * Math.PI * 2, d = 20 + r.nextDouble() * 130;
+        double a = r.nextDouble() * Math.PI * 2, d = 75 + r.nextDouble() * 80;
         double x = cam.x + Math.cos(a) * d, z = cam.z + Math.sin(a) * d;
         if (!com.darkcraft.mapa.Puerto.frente(x, z, 260, FRENTE) || FRENTE[0] > 220) return;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();

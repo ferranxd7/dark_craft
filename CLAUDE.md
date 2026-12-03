@@ -1447,6 +1447,39 @@ misma version con todo" (con lo de la build 53).
   ciudad (10950, -3364) a la aldea del sur, de ahi a la del oeste, de esta a la puerta de Vael y fuera, al vado, a la aldea alta
   y a la puerta del norte y fuera; cada uno llega a la punta de la calle de cada aldea (su obra sigue con la suya). **Sin vaiven
   en las puertas ni en los cruces** (`Terreno.caminosFijos`: a menos de 40 de ellos el camino va recto por su linea).
+  **Parte 11h, los animales** (respuestas 36 a 39 y "algo mas": "gaviotas, jabalies y aguilas", "de verdad y que se puedan
+  cazar", "solo en esa region", "en Blender pero basandose en el Minecraft, no ultra realista"; "sonidos realistas"). **Los
+  modelos** (`tools/blender/animales3d.py`): cubos al estilo de Minecraft colgados de un esqueleto (`Hueso` con su pivote,
+  `Cubo` con su sitio en la textura desplegada en caja como los del juego, `texOffs`, a 2 pixeles de textura por pixel del
+  modelo) y sus animaciones (`Anim`: claves de giro —grados, modo XZY— y de posicion por hueso): la gaviota (vuelo, planeo,
+  posado, andar, graznido, picoteo), el aguila (vuelo, planeo, picado, posado, grito, garras) y el jabali (andar, correr,
+  olfatear, hozar, embestida; los colmillos son huesos aparte). `--texturas` pinta `textures/entity/gaviota, aguila, jabali,
+  jabali_viejo y jabali_rayon`. **En Blender** (el del usuario, por el MCP): `codigo_blender(nombre, url)` arma el animal (un
+  Armature con un hueso por pieza, todos hacia +y sin roll —asi el giro de cada hueso es el de la pieza—, los cubos colgados de
+  sus huesos con sus uv, la textura bajada de GitHub de un commit y una accion por animacion con curvas Bezier; Blender 5 va
+  por capas: `action_slot`) y se revisa con vistas; `codigo_exportar(nombre)` muestrea las curvas a 20 por segundo e imprime el
+  JSON (comprimido con zlib y en base64 para pasarlo), y `--importar animal fichero.json` lo pasa a los ejes del juego (x = x,
+  y = 24 - z, z = y; los giros (ex, -ez, ey); comprueba que los pivotes de Blender son los del modelo) en
+  `assets/darkcraft/animales/<animal>.json` (no tocar a mano). **En el juego** (`com.darkcraft.fauna`; `Fauna` los registra con
+  sus sonidos y atributos): `Ave` (la gaviota y el aguila: vuela en circulos —cada tick, la velocidad hacia un punto del circulo
+  un poco por delante, con un giro maximo—, aletea al subir y a ratos y planea el resto, se posa en lo que mas vale de unos
+  sitios al azar —la gaviota, lo alto y el agua, donde flota; el aguila, lo mas alto—, anda un poco, se va si se asusta o le
+  hacen dano; el estado va al cliente y las animaciones sueltas con eventos), `Gaviota`, `Aguila` (caza gaviotas en picado y
+  ataca tres veces al jugador que le hace dano; muy herida, huye) y `Jabali` (un `Animal`: hembra, macho o viejo —`ponerTipo`:
+  vida, golpe, empujon— y los rayones; huye de la gente, hoza, embiste si le atacan —los machos y las hembras con crias; el
+  grupo acude— dos o tres veces y se va; el viejo, siempre); `Poblador` los pone cada 2 s alrededor de cada jugador que esta en
+  la region o cerca (solo en los biomas de la Ciudad Portuaria: `Fauna.enLaRegion`), las gaviotas sobre todo junto al frente,
+  el aguila tierra adentro y los jabalies sobre tierra o hierba fuera de las obras; se van solos a mas de 96. En el cliente
+  (`client/fauna`): `DatosAnimal` lee el JSON (la capa del modelo y las animaciones), `ModeloAnimal` suma las animaciones con
+  un peso (cada tick de Blender, un valor; entre uno y otro, la recta) y `ModelosFauna` mezcla las de cada animal segun lo que
+  hace (los pesos los pone el animal cada tick en el cliente; las aves se ladean en los giros y suben o bajan el pico:
+  `ClienteFauna.DibujoAve`). Las gaviotas de particulas de la 10o, solo de lejos (de 75 a 155). **Los sonidos, los nombres y lo
+  que sueltan** (`python3 tools/fauna/fauna.py [--vista carpeta]`: sintetizados —una nota con su temblor y subarmonicos por
+  un filtro de formantes que cambian, mas el aire—, en OGG con ffmpeg; `sounds.json`, los nombres y subtitulos en los idiomas
+  y el botin de `loot_tables/entities`: plumas, carne y cuero del juego de momento). Pruebas: servidor, `Fauna 11h: ...` (una
+  gaviota que vuela y se posa, un aguila que caza una gaviota, un jabali que embiste a un zombi quieto, el poblador en la bahia,
+  en los campos y en los Prados —ninguno— y lo que suelta un viejo); cliente, `cliente_sitio<NN>_puerto_fauna_*` (el jugador
+  como espectador y los animales puestos poco antes: `ClientCiTest.faunaSitio`; `-f plan=sitios:fauna`).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).
