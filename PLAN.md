@@ -547,3 +547,22 @@ dentro (las salas, los pasillos con antorchas, los caracoles, los puentes cubier
 por dentro y el patio de armas; **12h4** los sotanos, las mazmorras, las criptas y catacumbas, los pasadizos secretos y los
 atajos; **12h5** lo de cada sala (decoracion, luz, abandonado: polvo, telaranas y lo roto) y los muebles nuevos hechos en
 Blender (tronos, aranas, candelabros...).
+
+#### La parte 12h2: el cuerpo principal por dentro (el plano)
+
+- **La sala del trono** (jefe 2): en la mitad norte del claustro (de x 10797 a 10827 y de z -4253 a -4231), de 31 x 23 y de la
+  planta 1 (305) a 345: cuarenta de alto, con sus galerias a los lados, los pilares, las ventanas altas al claustro y al ala
+  del norte, el estrado del trono al norte y las puertas grandes al sur (del claustro, que queda en la mitad sur con su jardin);
+  por fuera, su tejado es la azotea.
+- **Las alas** (9 de ancho por dentro): en cada piso, el pasillo de 3 por el lado del claustro (con antorchas en la pared) y
+  los cuartos de 5 por el de fuera; las salas grandes ocupan el ancho entero y dos pisos de alto: **el gran salon de
+  banquetes** (el ala del norte, plantas 1 y 2), **la biblioteca** (el ala del sur, plantas 3 y 4, con su galeria), **la
+  tesoreria** (el ala del este, planta 1, detras de una reja), **la sala de guardia** (el ala del oeste, planta baja, junto a
+  la portada), las cocinas (el ala del norte, planta baja), **los dormitorios de los nobles** (plantas 5 a 7) y los cuartos de
+  la servidumbre (planta 8).
+- **Las escaleras**: de caracol en las cuatro torres de las esquinas y en la gran torre (de la planta baja a lo alto), y la
+  escalera grande de la portada a la planta 1 (en el ala del oeste).
+- **Los puentes cubiertos entre torres**: de la torre del nordeste del cuerpo a la del nordeste de la muralla de dentro y de la
+  del suroeste a la gran torre, arriba.
+- Las puertas de los cuartos (de madera herrada), sin muebles todavia (van en la 12h5), y que todo se pueda andar (las
+  entradas, con la herramienta).
