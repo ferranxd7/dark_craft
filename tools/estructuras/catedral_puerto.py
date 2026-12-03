@@ -779,19 +779,20 @@ class CatedralPuerto:
                 self.b(dx, -k, dz, "sillar_puerto_muro")
 
     def puertas(self):
-        """Las puertas de madera negra de las portadas (despues de volcar las tallas: van en el hueco, en la celda de dentro del
-        muro) con el timpano de piedra labrada encima: la mayor, de dos hojas a cada lado del parteluz; las de las torres y las
-        de los testeros del crucero, de una hoja en medio con la piedra a los lados."""
+        """Las puertas de madera oscura tallada de las portadas (`puerta_iglesia`, desde la parte 11i; despues de volcar las
+        tallas: van en el hueco, en la celda de dentro del muro) con el timpano de piedra labrada encima: la mayor, de dos hojas
+        a cada lado del parteluz; las de las torres y las de los testeros del crucero, de una hoja en medio con la piedra a
+        los lados."""
         for dx, bis in ((-2, "left"), (-1, "right"), (1, "left"), (2, "right")):
             for dy, mitad in ((0, "lower"), (1, "upper")):
-                self.b(dx, dy, 1, "madera_negra_puerta", facing="north", half=mitad, hinge=bis, open="false", powered="false")
+                self.b(dx, dy, 1, "puerta_iglesia", facing="north", half=mitad, hinge=bis, open="false", powered="false")
         for dy in range(0, 2):
             self.b(0, dy, 1, "sillar_puerto_liso")
         self.lleno(-2, 2, 1, 2, 10, 1, "sillar_puerto_liso")
         for s in (-1, 1):
             cx = s * 13
             for dy, mitad in ((0, "lower"), (1, "upper")):
-                self.b(cx, dy, 1, "madera_negra_puerta", facing="north", half=mitad, hinge="left", open="false",
+                self.b(cx, dy, 1, "puerta_iglesia", facing="north", half=mitad, hinge="left", open="false",
                        powered="false")
                 self.b(cx - 1, dy, 1, "sillar_puerto_liso")
                 self.b(cx + 1, dy, 1, "sillar_puerto_liso")
@@ -801,7 +802,7 @@ class CatedralPuerto:
             x = s * (BRAZO - 1)
             cara = "east" if s > 0 else "west"
             for dy, mitad in ((0, "lower"), (1, "upper")):
-                self.b(x, dy, zc, "madera_negra_puerta", facing=cara, half=mitad, hinge="left", open="false", powered="false")
+                self.b(x, dy, zc, "puerta_iglesia", facing=cara, half=mitad, hinge="left", open="false", powered="false")
                 self.b(x, dy, zc - 1, "sillar_puerto_liso")
                 self.b(x, dy, zc + 1, "sillar_puerto_liso")
             self.lleno(x, 2, zc - 1, x, 8, zc + 1, "sillar_puerto_liso")

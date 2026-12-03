@@ -448,7 +448,7 @@ public final class CiTest {
             int aletea = 0, planea = 0;
             float yaw0 = g.getYRot();
             for (int i = 0; i < 400; i++) {
-                g.tick();
+                tic(g);
                 int s = lvl.getHeight(MB, net.minecraft.util.Mth.floor(g.getX()), net.minecraft.util.Mth.floor(g.getZ()));
                 minSobre = Math.min(minSobre, g.getY() - s);
                 maxLejos = Math.max(maxLejos, Math.hypot(g.getX() - bx - 0.5, g.getZ() - bz - 0.5));
@@ -462,7 +462,7 @@ public final class CiTest {
             boolean busca = g.posarseCerca(26);
             int t = 0;
             while (t < 900 && g.volando()) {
-                g.tick();
+                tic(g);
                 t++;
             }
             net.minecraft.core.BlockPos debajo = g.blockPosition().below();
@@ -482,8 +482,8 @@ public final class CiTest {
             a.cazar(presa);
             int tc = 0;
             while (tc < 500 && presa.isAlive()) {
-                a.tick();
-                presa.tick();
+                tic(a);
+                tic(presa);
                 tc++;
             }
             int plumas = 0;
@@ -539,7 +539,7 @@ public final class CiTest {
             // la hora para no pensar cada tick)
             for (int i = 0; i < 3; i++) {
                 avanzar(lvl);
-                j.tick();
+                tic(j);
             }
             double d0 = j.distanceTo(zo);
             int emb = com.darkcraft.fauna.Jabali.embestidas;
@@ -548,7 +548,7 @@ public final class CiTest {
             double dMin = d0;
             for (int i = 0; i < 300 && zo.isAlive(); i++) {
                 avanzar(lvl);
-                j.tick();
+                tic(j);
                 objetivo |= j.getTarget() == zo;
                 dMin = Math.min(dMin, j.distanceTo(zo));
             }
@@ -594,6 +594,17 @@ public final class CiTest {
             for (net.minecraft.world.entity.Entity e : puestos) e.discard();
         }
         log.println(sb);
+    }
+
+    /**
+     * Un tick de un ser, a mano, como lo da el nivel ({@code ServerLevel.tickNonPassenger}: lo de antes, la cuenta de sus ticks y
+     * el tick): sin la cuenta, el jabali apuntaba el golpe en el tick 0, igual que lo que recuerda la meta de responder al
+     * empezar, y no respondia (builds 121 y 122).
+     */
+    private static void tic(net.minecraft.world.entity.Entity e) {
+        e.setOldPosAndRot();
+        e.tickCount++;
+        e.tick();
     }
 
     /** El reloj del mundo, un tick mas (en la prueba el servidor no corre). */
@@ -1646,8 +1657,8 @@ public final class CiTest {
         int[] cmp = obraEnMundo(lvl, o, 6, 15, sb);
         if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
-        String[] claves = {"gallardete", "ventana_puerto", "cama_", "trono_", "madera_negra_puerta", "talla_puerto", "arana_oro",
-                "estandarte_puerto", "armadura", "remate_chimenea", "tronco_roble"};
+        String[] claves = {"gallardete", "ventana_puerto", "cama_", "trono_", "madera_negra_puerta", "puerta_iglesia", "talla_puerto",
+                "arana_oro", "estandarte_puerto", "armadura", "remate_chimenea", "tronco_roble"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
@@ -1662,7 +1673,8 @@ public final class CiTest {
                 }
             }
         if (cuenta.getOrDefault("gallardete", 0) < 20 || cuenta.getOrDefault("ventana_puerto", 0) < 300
-                || cuenta.getOrDefault("cama_", 0) < 20 || cuenta.getOrDefault("trono_", 0) < 2) mal++;
+                || cuenta.getOrDefault("cama_", 0) < 20 || cuenta.getOrDefault("trono_", 0) < 2
+                || cuenta.getOrDefault("puerta_iglesia", 0) < 4) mal++;
         sb.append(" en la obra ").append(cuenta).append(";");
         int mc = 0;
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
@@ -1699,7 +1711,7 @@ public final class CiTest {
         int[] cmp = obraEnMundo(lvl, o, 6, 14, sb);
         if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
-        String[] claves = {"talla_puerto", "madera_negra_puerta", "banco_roble", "arana_oro", "altar_oro", "trono_oro",
+        String[] claves = {"talla_puerto", "puerta_iglesia", "banco_roble", "arana_oro", "altar_oro", "trono_oro",
                 "vidriera_", "pizarra_azul", "suelo_ajedrez", "estandarte_puerto"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
@@ -1715,7 +1727,7 @@ public final class CiTest {
                 }
             }
         if (cuenta.getOrDefault("talla_puerto", 0) < 30000 || cuenta.getOrDefault("banco_roble", 0) < 100
-                || cuenta.getOrDefault("altar_oro", 0) < 1) mal++;
+                || cuenta.getOrDefault("altar_oro", 0) < 1 || cuenta.getOrDefault("puerta_iglesia", 0) < 16) mal++;
         sb.append(" en la obra ").append(cuenta).append(";");
         // el suelo de la nave (en medio, a la altura del enlosado)
         net.minecraft.world.level.block.state.BlockState suelo = lvl.getBlockState(new net.minecraft.core.BlockPos(10750, 251, -3641));
