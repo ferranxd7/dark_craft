@@ -1,79 +1,63 @@
 {
   "variants": {
     "facing=south,in_wall=false,open=false": {
-      "model": "darkcraft:block/madera_penumbra_cancela",
-      "uvlock": true
+      "model": "darkcraft:block/madera_penumbra_cancela"
     },
     "facing=south,in_wall=false,open=true": {
-      "model": "darkcraft:block/madera_penumbra_cancela_abierta",
-      "uvlock": true
+      "model": "darkcraft:block/madera_penumbra_cancela_abierta"
     },
     "facing=south,in_wall=true,open=false": {
-      "model": "darkcraft:block/madera_penumbra_cancela_muro",
-      "uvlock": true
+      "model": "darkcraft:block/madera_penumbra_cancela_muro"
     },
     "facing=south,in_wall=true,open=true": {
-      "model": "darkcraft:block/madera_penumbra_cancela_muro_abierta",
-      "uvlock": true
+      "model": "darkcraft:block/madera_penumbra_cancela_muro_abierta"
     },
     "facing=west,in_wall=false,open=false": {
       "model": "darkcraft:block/madera_penumbra_cancela",
-      "uvlock": true,
       "y": 90
     },
     "facing=west,in_wall=false,open=true": {
       "model": "darkcraft:block/madera_penumbra_cancela_abierta",
-      "uvlock": true,
       "y": 90
     },
     "facing=west,in_wall=true,open=false": {
       "model": "darkcraft:block/madera_penumbra_cancela_muro",
-      "uvlock": true,
       "y": 90
     },
     "facing=west,in_wall=true,open=true": {
       "model": "darkcraft:block/madera_penumbra_cancela_muro_abierta",
-      "uvlock": true,
       "y": 90
     },
     "facing=north,in_wall=false,open=false": {
       "model": "darkcraft:block/madera_penumbra_cancela",
-      "uvlock": true,
       "y": 180
     },
     "facing=north,in_wall=false,open=true": {
       "model": "darkcraft:block/madera_penumbra_cancela_abierta",
-      "uvlock": true,
       "y": 180
     },
     "facing=north,in_wall=true,open=false": {
       "model": "darkcraft:block/madera_penumbra_cancela_muro",
-      "uvlock": true,
       "y": 180
     },
     "facing=north,in_wall=true,open=true": {
       "model": "darkcraft:block/madera_penumbra_cancela_muro_abierta",
-      "uvlock": true,
       "y": 180
     },
     "facing=east,in_wall=false,open=false": {
       "model": "darkcraft:block/madera_penumbra_cancela",
-      "uvlock": true,
       "y": 270
     },
     "facing=east,in_wall=false,open=true": {
       "model": "darkcraft:block/madera_penumbra_cancela_abierta",
-      "uvlock": true,
       "y": 270
     },
     "facing=east,in_wall=true,open=false": {
       "model": "darkcraft:block/madera_penumbra_cancela_muro",
-      "uvlock": true,
       "y": 270
     },
     "facing=east,in_wall=true,open=true": {
       "model": "darkcraft:block/madera_penumbra_cancela_muro_abierta",
-      "uvlock": true,
       "y": 270
     }
   }

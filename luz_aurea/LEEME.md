@@ -174,3 +174,5 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   Dark Craft (cada región la suya: la tarde dorada de los Prados a 0,20, la mañana de Hondaraíz, Aurelia, Lithar y los
   Brezales, el mediodía de los Ecos, Ferrogrís y el Páramo...; Velo, `HORA_FIJA`). Lo oscuro de `velo_datos_c.x`, ya solo
   en la isla de Cárcava (antes, también los Prados).
+  Y de noche con el cielo cubierto (la Ciudad Portuaria, que tiene su día y su noche), lo espeso de las nubes casi tan claro
+  como el cielo de detrás (`velo_nubes`): en la build 133 salían manchas negras por todo el cielo de la noche.

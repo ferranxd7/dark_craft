@@ -1376,7 +1376,66 @@ public final class ClientCiTest {
         }
         // (el mar, lejos de la isla de Carcava: al sur de Hondaraiz, sobre el agua, mirando al oeste)
         l.add(new VistaS("cielo_mar", -1500, 80, 11600, -2500, 110, 11600, 6000));
+        // (parte 12g) las vallas y las cancelas hechas en Blender: su muestrario en el aire sobre el mar (lo pone vallasMuestra
+        // antes de la primera captura), de lejos, de cerca la de troncos y las cancelas; y las de verdad, en la aldea del vado (la
+        // cerca de una huerta con su cancela) y en un jardin de la ciudad alta (la de troncos)
+        l.add(new VistaS("vallas_muestra", MV_X + 16.5, MV_Y + 7, MV_Z + 17.5, MV_X + 6, MV_Y, MV_Z + 5, 6000));
+        l.add(new VistaS("vallas_muestra_troncos", MV_X + 3.5, MV_Y + 1.7, MV_Z + 2.9, MV_X + 3, MV_Y + 0.9, MV_Z + 0.5, 6000));
+        l.add(new VistaS("vallas_muestra_cancela", MV_X + 5.5, MV_Y + 2.0, MV_Z + 9.7, MV_X + 5, MV_Y + 0.7, MV_Z + 7.5, 6000));
+        l.add(new VistaS("vallas_muestra_palo", MV_X + 15.5, MV_Y + 2.5, MV_Z + 8.5, MV_X + 11.5, MV_Y + 1.2, MV_Z + 6, 6000));
+        l.add(new VistaS("vallas_aldea", 8266, 192, -4322, 8275, 188, -4329, 6000));
+        l.add(new VistaS("vallas_jardin", 10850, 254.5, -3519, 10842, 251.5, -3518, 6000));
         return l.toArray(new VistaS[0]);
+    }
+
+    /** Donde va el muestrario de las vallas (parte 12g): en el aire, sobre el mar al sur de Hondaraiz. */
+    private static final int MV_X = -1700, MV_Y = 200, MV_Z = 11950;
+    private static boolean vallasPuestas;
+
+    /**
+     * El muestrario de las vallas y las cancelas hechas en Blender (parte 12g), una vez: sobre un suelo de hierba, la de troncos
+     * (una fila con una esquina) y la de troncos muerta, la de roble viejo con una cancela cerrada y otra abierta, las de madera
+     * negra, gris, caoba y azul de dos en dos, tres postes de roble uno encima de otro (un palo: las espalderas, el pozo) y una
+     * cancela de madera gris entre dos muros (en el muro, mas baja); unidas con lo de al lado como al ponerlas a mano.
+     */
+    private static void vallasMuestra(ServerLevel lvl) {
+        if (vallasPuestas) return;
+        vallasPuestas = true;
+        java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> b =
+                id -> com.darkcraft.bloques.Bloques.de(id).defaultBlockState();
+        List<BlockPos> unir = new ArrayList<>();
+        java.util.function.BiConsumer<BlockPos, net.minecraft.world.level.block.state.BlockState> pon = (q, st) -> {
+            lvl.setBlock(q, st, 2);
+            unir.add(q);
+        };
+        net.minecraft.world.level.block.state.BlockState hierba = b.apply("hierba_verde");
+        for (int x = MV_X - 2; x <= MV_X + 15; x++)
+            for (int z = MV_Z - 2; z <= MV_Z + 13; z++)
+                lvl.setBlock(new BlockPos(x, MV_Y - 1, z), hierba, 2);
+        for (int i = 0; i <= 6; i++) pon.accept(new BlockPos(MV_X + i, MV_Y, MV_Z), b.apply("valla_troncos"));
+        for (int k = 1; k <= 2; k++) pon.accept(new BlockPos(MV_X + 6, MV_Y, MV_Z + k), b.apply("valla_troncos"));
+        for (int i = 0; i <= 5; i++) pon.accept(new BlockPos(MV_X + i, MV_Y, MV_Z + 4), b.apply("valla_troncos_muerta"));
+        for (int i = 0; i <= 9; i++) {
+            BlockPos q = new BlockPos(MV_X + i, MV_Y, MV_Z + 7);
+            if (i == 3 || i == 7)
+                pon.accept(q, b.apply("madera_roble_cancela")
+                        .setValue(net.minecraft.world.level.block.FenceGateBlock.FACING, net.minecraft.core.Direction.SOUTH)
+                        .setValue(net.minecraft.world.level.block.FenceGateBlock.OPEN, i == 7));
+            else pon.accept(q, b.apply("madera_roble_valla"));
+        }
+        String[] maderas = {"madera_negra", "madera_gris", "madera_caoba", "madera_azul"};
+        for (int k = 0; k < maderas.length; k++)
+            for (int i = 0; i < 2; i++) pon.accept(new BlockPos(MV_X + 3 * k + i, MV_Y, MV_Z + 10), b.apply(maderas[k] + "_valla"));
+        for (int y = 0; y < 3; y++) pon.accept(new BlockPos(MV_X + 11, MV_Y + y, MV_Z + 7), b.apply("madera_roble_valla"));
+        pon.accept(new BlockPos(MV_X + 12, MV_Y, MV_Z + 4), b.apply("sillar_gris_muro"));
+        pon.accept(new BlockPos(MV_X + 14, MV_Y, MV_Z + 4), b.apply("sillar_gris_muro"));
+        pon.accept(new BlockPos(MV_X + 13, MV_Y, MV_Z + 4), b.apply("madera_gris_cancela")
+                .setValue(net.minecraft.world.level.block.FenceGateBlock.FACING, net.minecraft.core.Direction.SOUTH));
+        for (BlockPos q : unir)
+            lvl.setBlock(q, net.minecraft.world.level.block.Block.updateFromNeighbourShapes(lvl.getBlockState(q), lvl, q), 2);
+        net.minecraft.world.level.block.state.BlockState c = lvl.getBlockState(new BlockPos(MV_X + 13, MV_Y, MV_Z + 4));
+        log("  sitios: el muestrario de las vallas, " + unir.size() + " bloques; la valla de troncos del medio "
+                + lvl.getBlockState(new BlockPos(MV_X + 3, MV_Y, MV_Z)) + "; la cancela entre los muros " + c);
     }
 
     /** El bloque del tronco ({@code darkcraft:<id>}) mas cercano a p en los chunks ya cargados (a 72 como mucho), o null. */
@@ -1521,6 +1580,9 @@ public final class ClientCiTest {
                     });
                     atTicks(t + 805, "Sitios: el reloj de los barcos otra vez", m -> com.darkcraft.bloques.Barcos.pruebaSegundos = -1);
                 }
+                // (parte 12g) el muestrario de las vallas: una vez, con la camara ya alli (asi se generan los chunks de alrededor)
+                if (v.nombre().startsWith("vallas_muestra"))
+                    atTicks(t + 300, "Sitios: las vallas", m -> server(m, sp -> vallasMuestra(sp.serverLevel())));
                 // (parte 10q) las ventanas de alrededor, como tocan a esa hora (con los ticks al azar tardan un par de minutos)
                 if (v.nombre().startsWith("puerto"))
                     for (int tt : new int[]{t + 420, t + 760})

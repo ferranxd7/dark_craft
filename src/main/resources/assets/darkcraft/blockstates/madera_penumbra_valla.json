@@ -1,48 +1,80 @@
 {
   "multipart": [
     {
-      "apply": {
-        "model": "darkcraft:block/madera_penumbra_valla_poste"
-      }
+      "apply": [
+        {
+          "model": "darkcraft:block/madera_penumbra_valla_poste_0"
+        },
+        {
+          "model": "darkcraft:block/madera_penumbra_valla_poste_1"
+        }
+      ]
     },
     {
       "when": {
         "north": "true"
       },
-      "apply": {
-        "model": "darkcraft:block/madera_penumbra_valla_lado",
-        "uvlock": true
-      }
+      "apply": [
+        {
+          "model": "darkcraft:block/madera_penumbra_valla_lado_0",
+          "weight": 3
+        },
+        {
+          "model": "darkcraft:block/madera_penumbra_valla_lado_1",
+          "weight": 1
+        }
+      ]
     },
     {
       "when": {
         "east": "true"
       },
-      "apply": {
-        "model": "darkcraft:block/madera_penumbra_valla_lado",
-        "uvlock": true,
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "darkcraft:block/madera_penumbra_valla_lado_0",
+          "weight": 3,
+          "y": 90
+        },
+        {
+          "model": "darkcraft:block/madera_penumbra_valla_lado_1",
+          "weight": 1,
+          "y": 90
+        }
+      ]
     },
     {
       "when": {
         "south": "true"
       },
-      "apply": {
-        "model": "darkcraft:block/madera_penumbra_valla_lado",
-        "uvlock": true,
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "darkcraft:block/madera_penumbra_valla_lado_0",
+          "weight": 3,
+          "y": 180
+        },
+        {
+          "model": "darkcraft:block/madera_penumbra_valla_lado_1",
+          "weight": 1,
+          "y": 180
+        }
+      ]
     },
     {
       "when": {
         "west": "true"
       },
-      "apply": {
-        "model": "darkcraft:block/madera_penumbra_valla_lado",
-        "uvlock": true,
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "darkcraft:block/madera_penumbra_valla_lado_0",
+          "weight": 3,
+          "y": 270
+        },
+        {
+          "model": "darkcraft:block/madera_penumbra_valla_lado_1",
+          "weight": 1,
+          "y": 270
+        }
+      ]
     }
   ]
 }

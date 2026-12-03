@@ -746,6 +746,10 @@ vec3 velo_nubes(vec3 nubes, float t, vec3 ray_dir, vec3 sun_dir, vec3 atmosfera)
 #if defined PROGRAM_DEFERRED0
     oscuro *= 1.5; // con todo cubierto, casi toda la luz del suelo es la de las nubes: algo mas clara que como se ven
 #endif
+    // (parte 12f) de noche con el cielo cubierto (la Ciudad Portuaria, que tiene su dia y su noche: build 133), lo espeso de
+    // las nubes casi tan claro como el cielo de detras: si no, manchas negras por todo el cielo de la noche
+    float velo_noche_cub = velo_cubierto() * (1.0 - dia);
+    L = mix(L, max(L, 0.92 * L_cielo / max(oscuro, 0.2)), velo_noche_cub);
     return mix(nubes, color * L * oscuro, w) + rayo;
 }
 

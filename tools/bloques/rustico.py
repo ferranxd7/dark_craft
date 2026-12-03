@@ -359,12 +359,13 @@ def rueda_carro(sem, n=N):
 # las puertas de la parte 11b: (id, la textura de la hoja, si es de iglesia)
 PUERTAS = (("puerta_herrada", "puerta_tablas_roble", False), ("puerta_herrada_negra", "puerta_tablas_negra", False),
            ("puerta_herrada_verde", "puerta_tablas_verde", False), ("puerta_iglesia", "puerta_tallada", True))
-# las vallas de troncos: (id, la corteza, la testa, la tabla)
-VALLAS = (("valla_troncos", "corteza_valla", "tronco_roble_tapa", "madera_gris"),
-          ("valla_troncos_muerta", "corteza_muerto", "tronco_muerto_tapa", "madera_podrida"))
+# las vallas de troncos: (id, la corteza, la testa, la tabla); sus modelos se hacen en Blender (parte 12g:
+# `tools/blender/vallas3d.py`, los `troncos_*` de `tools/blender/vallas/`)
+VALLAS = (("valla_troncos", "corteza_valla", "tronco_roble_tapa", "madera_gris_poste"),
+          ("valla_troncos_muerta", "corteza_muerto", "tronco_muerto_tapa", "madera_podrida_poste"))
 
 
-# --------------------------------------------------------------------------------------------------------------- las vallas
+# --------------------------------------------------------------------------------------------------------------- cajas
 def _e(a, b, tex, rot=None, caras=None, uv=None):
     caras = caras or ("north", "south", "east", "west", "up", "down")
     e = {"from": [round(x, 3) for x in a], "to": [round(x, 3) for x in b], "faces": {}}
@@ -376,122 +377,6 @@ def _e(a, b, tex, rot=None, caras=None, uv=None):
     if rot:
         e["rotation"] = rot
     return e
-
-
-def poste_torcido(sem, alto=16.0, grueso=4.6):
-    """Un tronco torcido de pie: tramos de 2 a 4 de alto que se van moviendo (cada uno algo mas fino o mas gordo), un nudo,
-    un munon de rama y la testa arriba (algo inclinada)."""
-    rng = np.random.default_rng(sem)
-    els = []
-    y = 0.0
-    cx, cz = 8.0 + rng.uniform(-0.4, 0.4), 8.0 + rng.uniform(-0.4, 0.4)
-    while y < alto - 0.01:
-        h = min(alto - y, rng.uniform(2.0, 4.0))
-        g = grueso * rng.uniform(0.9, 1.08)
-        els.append(_e((cx - g / 2, y, cz - g / 2), (cx + g / 2, y + h, cz + g / 2), "#corteza",
-                      caras=("north", "south", "east", "west")))
-        y += h
-        cx += rng.uniform(-0.6, 0.6)
-        cz += rng.uniform(-0.6, 0.6)
-        cx, cz = min(max(cx, 6.8), 9.2), min(max(cz, 6.8), 9.2)
-    # la testa (arriba) y abajo
-    g = grueso * 0.96
-    els.append(_e((cx - g / 2, alto - 0.6, cz - g / 2), (cx + g / 2, alto + 0.4, cz + g / 2), "#tapa",
-                  rot={"origin": [cx, alto, cz], "axis": "x", "angle": 22.5 if rng.random() < 0.5 else -22.5}))
-    els.append(_e((7.6 - grueso / 2, 0, 7.6 - grueso / 2), (8.4 + grueso / 2, 0.01, 8.4 + grueso / 2), "#corteza",
-                  caras=("down",)))
-    # un nudo y un munon de rama
-    yk = rng.uniform(4, 11)
-    lado = rng.integers(4)
-    dx, dz = ((1, 0), (-1, 0), (0, 1), (0, -1))[lado]
-    px, pz = 8 + dx * (grueso / 2), 8 + dz * (grueso / 2)
-    els.append(_e((px - 0.8 - abs(dz) * 0.4, yk, pz - 0.8 - abs(dx) * 0.4),
-                  (px + 0.8 + abs(dz) * 0.4, yk + 1.6, pz + 0.8 + abs(dx) * 0.4), "#corteza"))
-    ym = rng.uniform(9, 13)
-    lado2 = (lado + 2) % 4
-    dx, dz = ((1, 0), (-1, 0), (0, 1), (0, -1))[lado2]
-    px, pz = 8 + dx * (grueso / 2 + 1.2), 8 + dz * (grueso / 2 + 1.2)
-    els.append(_e((px - 1.1, ym, pz - 1.1), (px + 1.1, ym + 1.8, pz + 1.1), "#corteza",
-                  rot={"origin": [px, ym, pz], "axis": "x" if dz else "z", "angle": 22.5 * (1 if dx + dz > 0 else -1)}))
-    els.append(_e((px - 1.1, ym + 1.8, pz - 1.1), (px + 1.1, ym + 1.81, pz + 1.1), "#tapa", caras=("up",),
-                  rot={"origin": [px, ym, pz], "axis": "x" if dz else "z", "angle": 22.5 * (1 if dx + dz > 0 else -1)}))
-    return els
-
-
-def vara(sem, y, z0=0.0, z1=7.0, g=2.2):
-    """Una vara torcida de lado (a lo largo de z, del borde del bloque al poste): tramos que suben y bajan un poco."""
-    rng = np.random.default_rng(sem)
-    els = []
-    z = z0
-    x = 8.0 + rng.uniform(-0.5, 0.5)
-    yy = y
-    while z < z1 - 0.01:
-        lz = min(z1 - z, rng.uniform(1.8, 3.0))
-        gg = g * rng.uniform(0.85, 1.1)
-        els.append(_e((x - gg / 2, yy - gg / 2, z), (x + gg / 2, yy + gg / 2, z + lz), "#corteza",
-                      caras=("east", "west", "up", "down")))
-        z += lz
-        yy += rng.uniform(-0.4, 0.4)
-        yy = min(max(yy, y - 0.6), y + 0.6)
-        x += rng.uniform(-0.35, 0.35)
-    return els
-
-
-def atadura(y, z, g=2.2):
-    """La cuerda atada a una vara junto al poste: tres vueltas."""
-    els = []
-    for k in range(3):
-        zz = z + k * 0.75
-        els.append(_e((8 - g / 2 - 0.4, y - g / 2 - 0.4, zz), (8 + g / 2 + 0.4, y + g / 2 + 0.4, zz + 0.55), "#cuerda"))
-    return els
-
-
-def tabla(z0, z1, y0, y1, x0=9.6, x1=10.4, rot=None):
-    return [_e((x0, y0, z0), (x1, y1, z1), "#tabla", rot=rot)]
-
-
-def clavo(x, y, z):
-    return [_e((x, y - 0.35, z - 0.35), (x + 0.6, y + 0.35, z + 0.35), "#clavo")]
-
-
-def lados_valla():
-    """Los tres lados de la valla de troncos (mirando al norte: del borde z = 0 al poste): dos varas atadas; dos varas y una
-    tabla clavada; una vara y una tabla rota que cuelga de un clavo."""
-    L = []
-    a = vara(11, 5.5) + vara(12, 12.0) + atadura(5.5, 4.6) + atadura(12.0, 4.6)
-    L.append(a)
-    b = vara(13, 5.5) + vara(14, 12.0) + atadura(12.0, 4.6) + tabla(0.2, 6.2, 7.0, 10.6) \
-        + clavo(10.4, 8.8, 1.6) + clavo(10.4, 8.8, 4.8)
-    L.append(b)
-    c = vara(15, 12.0) + atadura(12.0, 4.6) + tabla(0.6, 6.0, 4.0, 7.6, rot={"origin": [10, 7.6, 5.4], "axis": "x",
-                                                                              "angle": -22.5}) \
-        + clavo(10.4, 6.9, 5.2) + vara(16, 4.2, 0.0, 2.4)
-    L.append(c)
-    return L
-
-
-def modelos_valla():
-    """{sufijo: elementos}: los tres postes (`_poste_0..2`), los tres lados (`_lado_0..2`) y el del inventario."""
-    out = {}
-    for k in range(3):
-        out[f"_poste_{k}"] = poste_torcido(100 + k)
-    for k, els in enumerate(lados_valla()):
-        out[f"_lado_{k}"] = els
-    inv = poste_torcido(100)
-    for els in (lados_valla()[0],):
-        for e in els:
-            e2 = {**e, "from": list(e["from"]), "to": list(e["to"])}
-            inv.append(e2)
-        for e in els:
-            e3 = {**e, "from": [e["from"][0], e["from"][1], 16 - e["to"][2]], "to": [e["to"][0], e["to"][1], 16 - e["from"][2]]}
-            if "rotation" in e3:
-                r = dict(e3["rotation"])
-                r["origin"] = [r["origin"][0], r["origin"][1], 16 - r["origin"][2]]
-                r["angle"] = -r["angle"] if r["axis"] == "x" else r["angle"]
-                e3["rotation"] = r
-            inv.append(e3)
-    out["_inventario"] = inv
-    return out
 
 
 # --------------------------------------------------------------------------------------------------------------- las puertas

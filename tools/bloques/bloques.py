@@ -509,11 +509,18 @@ def _herraje(rgb, hierro, s, hueco=None):
     return rgb, alfa
 
 
-def extra_madera(rampa, base=0.55, puerta=True, trampilla=True):
-    """Las texturas de la puerta (abajo, arriba y su dibujo de objeto) y de la trampilla de una madera."""
+def extra_madera(rampa, base=0.55, puerta=True, trampilla=True, valla=False, agujeros=0.0, cuarteado=0.0):
+    """Las texturas de la puerta (abajo, arriba y su dibujo de objeto) y de la trampilla de una madera; con `valla`, la de los
+    postes y largueros de su valla y su cancela (parte 12g: `<id>_poste`, la veta a lo largo y sin aristas, y
+    `<id>_poste_tapa`, la testa)."""
     def f(m):
         s = m["semilla"] + 500
         out = {}
+        if valla:
+            out[m["id"] + "_poste"] = P.imagen(RAMPAS[rampa].pintar(
+                W.viga_lado(s + 400, base=base, aristas=False, azuela=False, agujeros=agujeros, cuarteado=cuarteado).v, 0.6))
+            out[m["id"] + "_poste_tapa"] = P.imagen(RAMPAS[rampa].pintar(
+                W.viga_tapa(s + 401, base=base, grieta=base - 0.22, grietas=2).v, 0.6))
         if puerta:
             mitades = W.puerta(s, base=base)
             imgs = []
@@ -1221,24 +1228,81 @@ def _item_display(alto=False):
             "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.4, 0.4, 0.4]}}
 
 
+# ------------------------------------------------------------------ las vallas hechas en Blender (parte 12g)
+VALLAS_BLENDER = os.path.join(RAIZ, "tools", "blender", "vallas")
+_VALLAS = {}
+_CORTE_OPUESTO = {"north": "south", "south": "north", "east": "west", "west": "east"}
+# como se ven en la mano y en el inventario: como las del juego (`fence_inventory` y `template_fence_gate`)
+DISPLAY_VALLA = {"gui": {"rotation": [30, 135, 0], "translation": [0, 0, 0], "scale": [0.625, 0.625, 0.625]},
+                 "fixed": {"rotation": [0, 90, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]}}
+DISPLAY_CANCELA = {"gui": {"rotation": [30, 45, 0], "translation": [0, -1, 0], "scale": [0.8, 0.8, 0.8]},
+                   "head": {"rotation": [0, 0, 0], "translation": [0, -3, -6], "scale": [1, 1, 1]}}
+
+
+def valla_caras(nombre, lado=False):
+    """Las caras de un modelo de las vallas hecho en Blender (`tools/blender/vallas3d.py --guardar`: `vallas/<nombre>.json`).
+    Con `lado`, sin las caras de corte de los lados (las puntas de las varas y largueros en el borde del bloque: con una
+    valla de otra forma al lado —la de troncos junto a una de tablas— el juego las quitaria y quedaria un agujero; asi solo
+    se quitan las de arriba y abajo)."""
+    if nombre not in _VALLAS:
+        with open(os.path.join(VALLAS_BLENDER, nombre + ".json")) as f:
+            _VALLAS[nombre] = json.load(f)["caras"]
+    caras = _VALLAS[nombre]
+    if lado:
+        caras = [{k: v for k, v in c.items() if k != "c" or v in ("up", "down")} for c in caras]
+    return caras
+
+
+def media_vuelta(caras):
+    """Las caras giradas media vuelta alrededor del eje vertical del bloque (el lado del norte hecho el del sur)."""
+    out = []
+    for c in caras:
+        d = {"t": c["t"], "p": [[round(16 - x, 4), y, round(16 - z, 4)] for x, y, z in c["p"]], "uv": c["uv"],
+             "n": [-c["n"][0], c["n"][1], -c["n"][2]]}
+        if "c" in c:
+            d["c"] = _CORTE_OPUESTO.get(c["c"], c["c"])
+        out.append(d)
+    return out
+
+
+def modelo_poligonos(caras, texturas, render="minecraft:solid", display=None):
+    """Un modelo del cargador `darkcraft:poligonos` (caras sueltas: `client/bloques/ModeloPoligonos`)."""
+    m = {"parent": "minecraft:block/block", "loader": "darkcraft:poligonos", "render_type": render, "textures": texturas,
+         "caras": caras}
+    if display:
+        m["display"] = display
+    return m
+
+
+def estado_valla_blender(id, postes, lados):
+    """Los estados de una valla de modelos de Blender: el poste (uno de `postes` al azar) y cada lado unido (uno de `lados`,
+    (sufijo, peso), al azar), girados como los de la valla del juego (el lado se escribe mirando al norte)."""
+    B_ = "darkcraft:block/"
+    partes = [{"apply": [{"model": B_ + f"{id}{suf}"} for suf in postes]}]
+    for lado, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        a = [dict({"model": B_ + f"{id}{suf}", "weight": w}, **({"y": y} if y else {})) for suf, w in lados]
+        partes.append({"when": {lado: "true"}, "apply": a})
+    return {"multipart": partes}
+
+
 def escribir_valla_troncos(m):
-    """La valla de troncos (parte 11b, forma `(`: una `FenceBlock`): el poste (tres troncos torcidos al azar) y cada lado
-    (tres al azar: dos varas atadas, con una tabla clavada o con una tabla rota) de `rustico.modelos_valla()`, girados como
-    los de la valla del juego; el objeto, el poste con dos lados."""
+    """La valla de troncos (parte 11b, forma `(`: una `FenceBlock`; desde la 12g, hecha en Blender —`vallas3d.py`—): el
+    poste (tres troncos torcidos al azar) y cada lado (tres al azar: dos varas atadas, con una tabla clavada o con una tabla
+    rota), girados como los de la valla del juego; el objeto, el poste con dos lados."""
     bid = m["id"]
     corteza, tapa, tabla = [v[1:] for v in Ru.VALLAS if v[0] == bid][0]
     B_ = "darkcraft:block/"
     t = {"corteza": B_ + corteza, "tapa": B_ + tapa, "tabla": B_ + tabla, "cuerda": B_ + "cuerda_trenzada",
          "clavo": B_ + "hierro_forjado", "particle": B_ + corteza}
     mb = os.path.join(ASSETS, "models", "block")
-    for suf, els in Ru.modelos_valla().items():
-        j(os.path.join(mb, bid + suf + ".json"), {"parent": "minecraft:block/block", "textures": t, "elements": els,
-                                                 "render_type": "minecraft:cutout"})
-    partes = [{"apply": [{"model": B_ + f"{bid}_poste_{k}"} for k in range(3)]}]
-    for lado, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-        a = [dict({"model": B_ + f"{bid}_lado_{k}", "weight": w}, **({"y": y} if y else {})) for k, w in ((0, 5), (1, 3), (2, 2))]
-        partes.append({"when": {lado: "true"}, "apply": a})
-    j(os.path.join(ASSETS, "blockstates", bid + ".json"), {"multipart": partes})
+    for k in range(3):
+        j(os.path.join(mb, f"{bid}_poste_{k}.json"), modelo_poligonos(valla_caras(f"troncos_poste_{k}"), t))
+        j(os.path.join(mb, f"{bid}_lado_{k}.json"), modelo_poligonos(valla_caras(f"troncos_lado_{k}", lado=True), t))
+    lado = valla_caras("troncos_lado_0", lado=True)
+    j(os.path.join(mb, bid + "_inventario.json"),
+      modelo_poligonos(valla_caras("troncos_poste_0") + lado + media_vuelta(lado), t, display=DISPLAY_VALLA))
+    j(os.path.join(ASSETS, "blockstates", bid + ".json"),
+      estado_valla_blender(bid, ["_poste_0", "_poste_1", "_poste_2"], [("_lado_0", 5), ("_lado_1", 3), ("_lado_2", 2)]))
     j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": B_ + bid + "_inventario"})
     return [bid]
 
@@ -1736,7 +1800,9 @@ def MADERA(id, es, en, rampa, mapa, juego, madera, semilla, base=0.55, formas="B
     """Una madera: tablones (con escalera, losa, valla, cancela, puerta y trampilla)."""
     return M(id, es, en, t_tablas(rampa, base=base, **kw), formas=formas, sonido="WOOD", mapa=mapa, semilla=semilla,
              dureza=2.0, herramienta="axe", juego=juego, madera=madera,
-             extra=extra_madera(rampa, base=base, puerta="D" in formas, trampilla="T" in formas))
+             extra=extra_madera(rampa, base=base, puerta="D" in formas, trampilla="T" in formas,
+                                valla="V" in formas or "P" in formas, agujeros=kw.get("agujeros", 0.0),
+                                cuarteado=kw.get("cuarteado", 0.0)))
 
 
 def SUELO(id, es, en, receta, mapa, sonido, semilla, herramienta="shovel", girar=True, **kw):
@@ -3083,16 +3149,6 @@ def estado_muro(id):
     return {"multipart": partes}
 
 
-def estado_valla(id):
-    partes = [{"apply": {"model": f"darkcraft:block/{id}_poste"}}]
-    for lado, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-        a = {"model": f"darkcraft:block/{id}_lado", "uvlock": True}
-        if y:
-            a["y"] = y
-        partes.append({"when": {lado: "true"}, "apply": a})
-    return {"multipart": partes}
-
-
 def estado_cancela(id):
     giro = {"south": 0, "west": 90, "north": 180, "east": 270}
     v = {}
@@ -3100,7 +3156,7 @@ def estado_cancela(id):
         for en_muro in ("false", "true"):
             for abierta in ("false", "true"):
                 md = f"darkcraft:block/{id}" + ("_muro" if en_muro == "true" else "") + ("_abierta" if abierta == "true" else "")
-                e = {"model": md, "uvlock": True}
+                e = {"model": md}     # (parte 12g: sin uvlock; las uv son las del modelo de Blender)
                 if y:
                     e["y"] = y
                 v[f"facing={facing},in_wall={en_muro},open={abierta}"] = e
@@ -4027,21 +4083,26 @@ def escribir_material(m):
         j(os.path.join(bs, w + ".json"), estado_muro(w))
         j(os.path.join(mi, w + ".json"), {"parent": f"darkcraft:block/{w}_inventario"})
         ids.append(w)
+    # (parte 12g: la valla y la cancela de cada madera, hechas en Blender —`tools/blender/vallas3d.py`—: los postes y
+    # largueros con la madera a lo largo, `<id>_poste`, y la testa, `<id>_poste_tapa`; los herrajes de hierro)
+    tv = {"madera": f"darkcraft:block/{bid}_poste", "madera_tapa": f"darkcraft:block/{bid}_poste_tapa",
+          "clavo": "darkcraft:block/hierro_forjado", "particle": tex}
     if "V" in m["formas"]:
         v = bid + "_valla"
-        t = {"texture": tex}
-        j(os.path.join(mb, v + "_poste.json"), {"parent": "minecraft:block/fence_post", "textures": t})
-        j(os.path.join(mb, v + "_lado.json"), {"parent": "minecraft:block/fence_side", "textures": t})
-        j(os.path.join(mb, v + "_inventario.json"), {"parent": "minecraft:block/fence_inventory", "textures": t})
-        j(os.path.join(bs, v + ".json"), estado_valla(v))
+        for k in range(2):
+            j(os.path.join(mb, f"{v}_poste_{k}.json"), modelo_poligonos(valla_caras(f"tablas_poste_{k}"), tv))
+            j(os.path.join(mb, f"{v}_lado_{k}.json"), modelo_poligonos(valla_caras(f"tablas_lado_{k}", lado=True), tv))
+        lado = valla_caras("tablas_lado_0", lado=True)
+        j(os.path.join(mb, v + "_inventario.json"),
+          modelo_poligonos(valla_caras("tablas_poste_0") + lado + media_vuelta(lado), tv, display=DISPLAY_VALLA))
+        j(os.path.join(bs, v + ".json"), estado_valla_blender(v, ["_poste_0", "_poste_1"], [("_lado_0", 3), ("_lado_1", 1)]))
         j(os.path.join(mi, v + ".json"), {"parent": f"darkcraft:block/{v}_inventario"})
         ids.append(v)
     if "P" in m["formas"]:
         c = bid + "_cancela"
-        t = {"texture": tex}
-        for suf, padre in (("", "template_fence_gate"), ("_abierta", "template_fence_gate_open"),
-                           ("_muro", "template_fence_gate_wall"), ("_muro_abierta", "template_fence_gate_wall_open")):
-            j(os.path.join(mb, c + suf + ".json"), {"parent": "minecraft:block/" + padre, "textures": t})
+        for suf in ("", "_abierta", "_muro", "_muro_abierta"):
+            j(os.path.join(mb, c + suf + ".json"),
+              modelo_poligonos(valla_caras("cancela" + suf), tv, display=DISPLAY_CANCELA if not suf else None))
         j(os.path.join(bs, c + ".json"), estado_cancela(c))
         j(os.path.join(mi, c + ".json"), {"parent": f"darkcraft:block/{c}"})
         ids.append(c)

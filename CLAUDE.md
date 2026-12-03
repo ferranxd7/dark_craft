@@ -1587,6 +1587,32 @@ misma version con todo" (con lo de la build 53).
   su hora en catorce sitios del mundo y el bioma de los Prados); cliente, `cliente_sitio<NN>_cielo_<region>[_luz]` (las 20
   regiones y el mar, sin shaders y con Luz Áurea; `-f plan=sitios:cielo_`) y en el plan del shader la tarde de los Prados
   hacia el sol, la luna de dia de Aurelia y los relampagos en la isla.
+  **12g, las vallas hechas en Blender** (respuesta 60: "gasta Blender para hacer las vallas y demas cosas"; las de la 11b, 24 y
+  25: "de troncos torcidos", "con cuerdas, clavos y tablas rotas"; el estilo: "basandose en el Minecraft, no ultra realista"):
+  `tools/blender/vallas3d.py`. La geometria es pura (`CODIGO_GEOMETRIA`: math, random y Vector / Matrix; caras de 3 o 4 puntos
+  —y algun poligono convexo— con sus uv 1:1 con las texturas, en pixeles del juego, x este, y arriba, z sur): en el Blender del
+  usuario se arma con `mathutils` (`--codigo <url_base>`: la escena `DC_vallas`, un objeto `dc_<modelo>` por modelo y un
+  material por hueco de textura, con las texturas del repositorio de un commit; para revisarlo con vistas) y aqui con
+  `_Vector` / `_Matrix` (`--guardar [--solo ...]` escribe `tools/blender/vallas/<modelo>.json` sin Blender: las mismas caras
+  que se ven alli —se comprobo contra lo exportado—; lo de mas de 4 puntos, en triangulos; la cara de corte, `c`, si esta en una
+  cara del bloque). Los modelos: la de troncos (`troncos_poste_0..2`: el tronco de ocho caras torcido, mas gordo abajo, con
+  nudo, munon y la testa en bisel; `troncos_lado_0..2`: varas redondas que se tuercen —en el borde del bloque, siempre en el
+  mismo sitio— atadas con cuerda, con una tabla clavada o una tabla rota), la de tablas de cada madera (`tablas_poste_0..1`:
+  cuadrado de 4 con los cantos matados y **la cabeza plana**: uno encima de otro hacen un palo seguido —las espalderas, el pozo,
+  el enrejado de los molinos—; `tablas_lado_0..1`: dos largueros con los cantos matados y la clavija; el 1, combado) y la
+  cancela (`cancela`, `_abierta`, `_muro`, `_muro_abierta`: la de finca, montantes, tres largueros, la tornapunta, pernios y el
+  pasador; abierta hacia el sur como la del juego). `bloques.py` los pone en modelos del cargador `darkcraft:poligonos`
+  (`valla_caras`, `media_vuelta`, `modelo_poligonos`, `estado_valla_blender`: el poste y cada lado al azar, el lado escrito al
+  norte y girado como en el juego; **las puntas de los lados sin cara de corte**: con una valla de otra forma al lado quedaria un
+  agujero; el objeto, el poste con dos lados, y como se ve en la mano, como las del juego): `valla_troncos[_muerta]` (la tabla,
+  `madera_gris_poste` / `madera_podrida_poste`) y la valla y la cancela de las 13 maderas (`madera`: `<id>_poste`, la veta a lo
+  largo sin aristas ni marcas de azuela —`madera.viga_lado(aristas=False, azuela=False)`, la podrida con agujeros y la quemada
+  con escamas estiradas—; `madera_tapa`: `<id>_poste_tapa`; los herrajes, `hierro_forjado`). Los estados de la cancela, sin
+  uvlock. `ver_modelo.py` gira los de `poligonos` con el estado y dibuja sus triangulos. Pruebas: cliente,
+  `cliente_sitio<NN>_vallas_*` (`-f plan=sitios:vallas`): el muestrario en el aire sobre el mar al sur de Hondaraiz
+  (`ClientCiTest.vallasMuestra`, en (-1700, 200, 11950): las de troncos, la de roble con una cancela cerrada y otra abierta,
+  cuatro maderas, tres postes uno encima de otro y una cancela entre dos muros), de cerca, y las de verdad en la aldea del vado
+  y en un jardin de la ciudad alta.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

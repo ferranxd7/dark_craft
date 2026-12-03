@@ -19,14 +19,19 @@ Los modelos:
   con una tabla clavada (dos clavos por vara) y el 2, con una sola vara, una tabla rota que cuelga de un clavo y el munon
   de la vara de abajo, rota.
 - **La valla de tablas** (`tablas_poste_0..1`, `tablas_lado_0..1`, de todas las maderas): el poste cuadrado con los cantos
-  matados y la cabeza en punta de diamante baja; dos largueros con los cantos matados, metidos en el poste y sujetos con
+  matados y la cabeza plana (asi uno encima de otro hacen un palo seguido); dos largueros con los cantos matados, metidos en el poste y sujetos con
   una clavija; el lado 1 con el larguero de abajo algo combado.
 - **La cancela** (`cancela`, `cancela_abierta`, `cancela_muro`, `cancela_muro_abierta`): dos postes y dos hojas de tablas
   con su travesano en diagonal, pernios de hierro y el pasador en medio; abierta, cada hoja girada hacia dentro.
 Los objetos (el inventario) los arma `bloques.py` con estas piezas.
 
-Uso: `python3 tools/blender/vallas3d.py --codigo <url_base> > /tmp/x.py` (el codigo para Blender); en Blender se ejecuta y
-despues `codigo_exportar(modelo)`; `python3 tools/blender/vallas3d.py --importar <fichero de lo exportado>`.
+La geometria es pura (`CODIGO_GEOMETRIA`: solo math, random y Vector / Matrix): en Blender va con los de `mathutils` y
+fuera con `_Vector` / `_Matrix` de aqui, asi las caras que se guardan son las mismas que se ven en Blender (se comprobo:
+mismas caras que lo exportado de Blender).
+
+Uso: `python3 tools/blender/vallas3d.py --codigo <url_base> > /tmp/x.py` (el codigo para Blender: se ejecuta alli y se
+revisa con vistas); `python3 tools/blender/vallas3d.py --guardar [--solo modelo,...]` (escribe `vallas/<modelo>.json` sin
+Blender); y si hace falta lo de Blender, `codigo_exportar(modelo)` alli y `--importar <fichero de lo exportado>` aqui.
 """
 import base64
 import json
@@ -43,58 +48,8 @@ TEXTURAS_VER = {
     "clavo": "hierro_forjado", "madera": "viga_roble_lado", "madera_tapa": "viga_roble_tapa",
 }
 
-CODIGO_BLENDER = r'''
-import bpy, bmesh, math, random
-from mathutils import Vector, Matrix
-
-ESCENA = "DC_vallas"
-if ESCENA not in bpy.data.scenes:
-    bpy.data.scenes.new(ESCENA)
-esc = bpy.data.scenes[ESCENA]
-bpy.context.window.scene = esc
-
-# ---------------------------------------------------------------- los materiales (uno por hueco de textura)
-def material(hueco):
-    nombre = "dc_" + hueco
-    m = bpy.data.materials.get(nombre)
-    if m is not None:
-        return m
-    m = bpy.data.materials.new(nombre)
-    m.use_nodes = True
-    nt = m.node_tree
-    # (por el tipo: con Blender en espanol el nodo se llama "BSDF Principista")
-    bsdf = next((nd for nd in nt.nodes if nd.type == "BSDF_PRINCIPLED"), None)
-    if bsdf is None:
-        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-        salida = next((nd for nd in nt.nodes if nd.type == "OUTPUT_MATERIAL"), None) or nt.nodes.new("ShaderNodeOutputMaterial")
-        nt.links.new(bsdf.outputs["BSDF"], salida.inputs["Surface"])
-    img = None
-    if URL and hueco in TEXTURAS:
-        nom_img = "dc_tex_" + TEXTURAS[hueco]
-        img = bpy.data.images.get(nom_img)
-        if img is None:
-            try:
-                import urllib.request, tempfile, os
-                ruta = os.path.join(tempfile.gettempdir(), nom_img + ".png")
-                urllib.request.urlretrieve(URL + TEXTURAS[hueco] + ".png", ruta)
-                img = bpy.data.images.load(ruta)
-                img.name = nom_img
-                img.pack()
-                os.remove(ruta)
-            except Exception as ex:
-                print("sin textura", hueco, ex)
-                img = None
-    if img is not None:
-        tx = nt.nodes.new("ShaderNodeTexImage")
-        tx.image = img
-        tx.interpolation = "Closest"
-        nt.links.new(tx.outputs["Color"], bsdf.inputs["Base Color"])
-        nt.links.new(tx.outputs["Alpha"], bsdf.inputs["Alpha"])
-    bsdf.inputs["Roughness"].default_value = 0.9
-    return m
-
-HUECOS = ["corteza", "tapa", "tabla", "cuerda", "clavo", "madera", "madera_tapa"]
-
+# La geometria (pura: solo math, random y Vector / Matrix de mathutils; fuera de Blender, con `_Vector` / `_Matrix`)
+CODIGO_GEOMETRIA = r'''
 # ---------------------------------------------------------------- lo que se arma: caras con su hueco y sus uv
 class Pieza:
     """Las caras de un modelo, en pixeles del juego (x este, y arriba, z sur): cada una con sus puntos (en el orden que da la
@@ -381,27 +336,23 @@ def lado_tronco(k):
 
 # ---------------------------------------------------------------- la valla de tablas
 def poste_tablas(k):
-    """El poste cuadrado de 4 (de 6 a 10) con los cantos matados (0,6) y la cabeza en punta de diamante baja."""
+    """El poste cuadrado de 4 (de 6 a 10) con los cantos matados (0,6) y la cabeza plana: los postes de una valla puestos uno
+    encima de otro (las espalderas de las vinas, los del pozo, el enrejado de las aspas de los molinos) hacen un palo seguido
+    (con la punta de diamante quedaba una muesca en cada junta). `k`: la madera de las caras empieza en otro sitio."""
     P = Pieza()
     c = 0.6
     sec = [(6 + c, 6), (10 - c, 6), (10, 6 + c), (10, 10 - c), (10 - c, 10), (6 + c, 10), (6, 10 - c), (6, 6 + c)]
-    yt = 15.0                     # donde empieza la punta
-    u = 0.0
+    u = 1.4 * k
     for i in range(8):
         (xa, za), (xb, zb) = sec[i], sec[(i + 1) % 8]
         w = math.hypot(xb - xa, zb - za)
         fuera = ((xa + xb) / 2 - 8, 0, (za + zb) / 2 - 8)
-        cara_hacia(P, [(xa, 0, za), (xb, 0, zb), (xb, yt, zb), (xa, yt, za)],
-                   [(u, 16), (u + w, 16), (u + w, 16 - yt), (u, 16 - yt)], "madera", fuera)
-        # la punta: del borde a lo alto del centro (triangulos)
-        cara_hacia(P, [(xa, yt, za), (xb, yt, zb), (8, 16.0, 8)],
-                   [(8 + xa - 8, 8 + za - 8), (8 + xb - 8, 8 + zb - 8), (8, 8)], "madera_tapa", (fuera[0], 2.5, fuera[2]))
+        cara_hacia(P, [(xa, 0, za), (xb, 0, zb), (xb, 16, zb), (xa, 16, za)],
+                   [(u, 16), (u + w, 16), (u + w, 0), (u, 0)], "madera", fuera)
         u += w
-    # abajo
+    # arriba y abajo (la testa: el juego las quita si hay otro poste encima o debajo)
+    cara_hacia(P, [(x, 16, z) for x, z in sec], [(x, z) for x, z in sec], "madera_tapa", (0, 1, 0))
     cara_hacia(P, [(x, 0, z) for x, z in sec], [(x, 16 - z) for x, z in sec], "madera_tapa", (0, -1, 0))
-    if k == 1:
-        # una raja de arriba abajo en la cara sur (una tira hundida de 0,3)
-        pass
     return P
 
 def larguero(P, y0, y1, z1=6.4, comba=0.0, x0=7.0, x1=9.0, c=0.4):
@@ -512,6 +463,62 @@ MODELOS["cancela"] = lambda: cancela(False, False)
 MODELOS["cancela_abierta"] = lambda: cancela(True, False)
 MODELOS["cancela_muro"] = lambda: cancela(False, True)
 MODELOS["cancela_muro_abierta"] = lambda: cancela(True, True)
+
+'''
+
+# Lo de Blender: la escena, los materiales (con las texturas de ver) y los objetos
+CODIGO_BLENDER = r'''
+import bpy, bmesh, math, random
+from mathutils import Vector, Matrix
+__GEOMETRIA__
+
+ESCENA = "DC_vallas"
+if ESCENA not in bpy.data.scenes:
+    bpy.data.scenes.new(ESCENA)
+esc = bpy.data.scenes[ESCENA]
+bpy.context.window.scene = esc
+
+# ---------------------------------------------------------------- los materiales (uno por hueco de textura)
+def material(hueco):
+    nombre = "dc_" + hueco
+    m = bpy.data.materials.get(nombre)
+    if m is not None:
+        return m
+    m = bpy.data.materials.new(nombre)
+    m.use_nodes = True
+    nt = m.node_tree
+    # (por el tipo: con Blender en espanol el nodo se llama "BSDF Principista")
+    bsdf = next((nd for nd in nt.nodes if nd.type == "BSDF_PRINCIPLED"), None)
+    if bsdf is None:
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        salida = next((nd for nd in nt.nodes if nd.type == "OUTPUT_MATERIAL"), None) or nt.nodes.new("ShaderNodeOutputMaterial")
+        nt.links.new(bsdf.outputs["BSDF"], salida.inputs["Surface"])
+    img = None
+    if URL and hueco in TEXTURAS:
+        nom_img = "dc_tex_" + TEXTURAS[hueco]
+        img = bpy.data.images.get(nom_img)
+        if img is None:
+            try:
+                import urllib.request, tempfile, os
+                ruta = os.path.join(tempfile.gettempdir(), nom_img + ".png")
+                urllib.request.urlretrieve(URL + TEXTURAS[hueco] + ".png", ruta)
+                img = bpy.data.images.load(ruta)
+                img.name = nom_img
+                img.pack()
+                os.remove(ruta)
+            except Exception as ex:
+                print("sin textura", hueco, ex)
+                img = None
+    if img is not None:
+        tx = nt.nodes.new("ShaderNodeTexImage")
+        tx.image = img
+        tx.interpolation = "Closest"
+        nt.links.new(tx.outputs["Color"], bsdf.inputs["Base Color"])
+        nt.links.new(tx.outputs["Alpha"], bsdf.inputs["Alpha"])
+    bsdf.inputs["Roughness"].default_value = 0.9
+    return m
+
+HUECOS = ["corteza", "tapa", "tabla", "cuerda", "clavo", "madera", "madera_tapa"]
 
 def objeto(nombre, P, donde=(0, 0, 0)):
     """El objeto `dc_<nombre>` con las caras de P (una malla con sus uv y un material por hueco)."""
@@ -656,7 +663,134 @@ def codigo(url_base, nombres=None):
     """El codigo para Blender (las texturas de ver, de `url_base` + nombre + .png)."""
     tex = {h: TEXTURAS_VER[h] for h in TEXTURAS_VER}
     return ("URL = " + repr(url_base) + "\nTEXTURAS = " + repr(tex) + "\nNOMBRES = " + repr(nombres) + "\n"
-            + CODIGO_BLENDER)
+            + CODIGO_BLENDER.replace("__GEOMETRIA__", CODIGO_GEOMETRIA))
+
+
+# ------------------------------------------------------------------ fuera de Blender: la misma geometria
+class _Vector:
+    """Lo de `mathutils.Vector` que usa la geometria (para hacer fuera de Blender las mismas caras que se ven en el)."""
+    __slots__ = ("x", "y", "z")
+
+    def __init__(self, v=(0.0, 0.0, 0.0)):
+        self.x, self.y, self.z = float(v[0]), float(v[1]), float(v[2])
+
+    def __iter__(self):
+        return iter((self.x, self.y, self.z))
+
+    def __getitem__(self, i):
+        return (self.x, self.y, self.z)[i]
+
+    def __len__(self):
+        return 3
+
+    def __add__(self, o):
+        return _Vector((self.x + o[0], self.y + o[1], self.z + o[2]))
+
+    def __sub__(self, o):
+        return _Vector((self.x - o[0], self.y - o[1], self.z - o[2]))
+
+    def __mul__(self, k):
+        return _Vector((self.x * k, self.y * k, self.z * k))
+
+    __rmul__ = __mul__
+
+    def __truediv__(self, k):
+        return _Vector((self.x / k, self.y / k, self.z / k))
+
+    def __neg__(self):
+        return _Vector((-self.x, -self.y, -self.z))
+
+    def dot(self, o):
+        return self.x * o[0] + self.y * o[1] + self.z * o[2]
+
+    def cross(self, o):
+        return _Vector((self.y * o[2] - self.z * o[1], self.z * o[0] - self.x * o[2], self.x * o[1] - self.y * o[0]))
+
+    @property
+    def length(self):
+        return (self.x * self.x + self.y * self.y + self.z * self.z) ** 0.5
+
+    def normalized(self):
+        n = self.length
+        return _Vector((self.x / n, self.y / n, self.z / n)) if n > 0 else _Vector((0, 0, 0))
+
+    def lerp(self, o, t):
+        return _Vector((self.x + (o[0] - self.x) * t, self.y + (o[1] - self.y) * t, self.z + (o[2] - self.z) * t))
+
+    def copy(self):
+        return _Vector((self.x, self.y, self.z))
+
+
+class _Matrix:
+    """Lo de `mathutils.Matrix` que usa la geometria: 4 x 4, traslacion, giro por un eje, @ (con otra o con un punto)."""
+
+    def __init__(self, m):
+        self.m = m
+
+    @staticmethod
+    def Translation(v):
+        return _Matrix([[1, 0, 0, v[0]], [0, 1, 0, v[1]], [0, 0, 1, v[2]], [0, 0, 0, 1]])
+
+    @staticmethod
+    def Rotation(ang, n, eje):
+        import math
+        c, s = math.cos(ang), math.sin(ang)
+        if eje == "X":
+            r = [[1, 0, 0], [0, c, -s], [0, s, c]]
+        elif eje == "Y":
+            r = [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+        else:
+            r = [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+        return _Matrix([r[0] + [0], r[1] + [0], r[2] + [0], [0, 0, 0, 1]])
+
+    def __matmul__(self, o):
+        a = self.m
+        if isinstance(o, _Matrix):
+            b = o.m
+            return _Matrix([[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)])
+        x, y, z = o[0], o[1], o[2]
+        return _Vector([a[i][0] * x + a[i][1] * y + a[i][2] * z + a[i][3] for i in range(3)])
+
+
+def geometria():
+    """Los modelos (las caras de cada uno, `MODELOS`) hechos con la geometria de Blender fuera de el."""
+    ns = {"Vector": _Vector, "Matrix": _Matrix}
+    exec("import math, random\n" + CODIGO_GEOMETRIA, ns)
+    return ns
+
+
+def caras_de(P, ns):
+    """Las caras de una pieza como las exporta Blender: los puntos redondeados a 4 decimales (como los vertices de la malla),
+    las uv, la normal (la de los puntos) y lo de mas de 4 puntos en triangulos; sin las que no tienen 3 puntos distintos."""
+    out = []
+    for pts, uvs, h in P.caras:
+        q = [(round(p.x, 4), round(p.y, 4), round(p.z, 4)) for p in pts]
+        if len(set(q)) < 3:
+            continue
+        n = ns["_normal"]([_Vector(v) for v in q])
+        idx = list(range(len(q)))
+        trozos = [idx] if len(q) <= 4 else [[0, i, i + 1] for i in range(1, len(q) - 1)]
+        for t in trozos:
+            c = {"t": h, "p": [list(q[i]) for i in t], "uv": [[round(uvs[i][0], 4), round(uvs[i][1], 4)] for i in t],
+                 "n": [round(n.x, 4), round(n.y, 4), round(n.z, 4)]}
+            corte = _cara_de_corte(c)
+            if corte:
+                c["c"] = corte
+            out.append(c)
+    return out
+
+
+def guardar(nombres=None):
+    """Escribe `vallas/<modelo>.json` de cada modelo (o de los de `nombres`), con la misma geometria que se ve en Blender."""
+    ns = geometria()
+    os.makedirs(SALIDA, exist_ok=True)
+    for nombre, fn in ns["MODELOS"].items():
+        if nombres and nombre not in nombres:
+            continue
+        caras = caras_de(fn(), ns)
+        with open(os.path.join(SALIDA, nombre + ".json"), "w") as f:
+            json.dump({"modelo": nombre, "caras": caras}, f, separators=(",", ":"))
+        print(nombre, len(caras), "caras")
 
 
 def codigo_exportar(nombres=None):
@@ -710,3 +844,5 @@ if __name__ == "__main__":
         print(codigo_exportar(nombres))
     elif "--importar" in sys.argv:
         importar(sys.argv[sys.argv.index("--importar") + 1])
+    elif "--guardar" in sys.argv:
+        guardar(sys.argv[sys.argv.index("--solo") + 1].split(",") if "--solo" in sys.argv else None)
