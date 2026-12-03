@@ -1361,9 +1361,11 @@ public final class ClientCiTest {
         // manana; Aurelia hacia su luna de dia), con el reloj a mediodia (las de hora fija, a la suya; los Prados tambien a
         // medianoche: tiene que salir la misma tarde)
         Object[][] cielos = {
-                // (los Prados, por encima de las copas: en la build 134 la camara quedo dentro de un arbol)
-                {"prados", -6500, 6300, 70, -9000, 40, 6300, 6000}, {"prados_arbol", -6500, 6300, 70, 600, 300, -1800, 6000},
-                {"prados_medianoche", -6500, 6300, 70, -9000, 40, 6300, 18000},
+                // (los Prados, por encima de las copas: en la build 134 la camara quedo dentro de un arbol; y no muy alta: a 70, en la
+                // build 137, todo lo que se veia del suelo quedaba a mas de 120, en la niebla del borde de lo que se dibuja —12
+                // chunks en la prueba, sin la lejania—)
+                {"prados", -6500, 6300, 26, -9000, 30, 6300, 6000}, {"prados_arbol", -6500, 6300, 26, 600, 300, -1800, 6000},
+                {"prados_medianoche", -6500, 6300, 26, -9000, 30, 6300, 18000},
                 {"hondaraiz", 300, 9500, 2, 1300, 70, 9500, 6000}, {"ecos", -4700, 2300, 70, -4700, 80, 2900, 6000},
                 {"aurelia", -7200, 60, 22, -7900, 560, 440, 6000}, {"sauceluto", -8610, -4300, 14, -8610, 50, -4600, 6000},
                 {"cefiro", -9400, 3000, 90, -11000, 80, 3200, 6000}, {"altiplano", -1800, -2000, 4, 600, 300, -1800, 6000},
