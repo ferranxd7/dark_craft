@@ -1351,7 +1351,10 @@ public final class ClientCiTest {
         // (desde la parte 12f, la camara en el borde mismo del acantilado: en la build 132, unos metros atras, el campo de lo
         // alto tapaba lo de delante de la pared y no se veian las aguilas)
         double[] borde = bordeAcantilado(10507.2, -5237.0, 10469.1, -5206.2);
-        l.add(new VistaS("puerto_fauna_aguila", borde[0], borde[1], borde[2], 10507.2, 232, -5237.0, 6000));
+        // (parte 12g: el aguila, a 14 de la camara y algo por debajo: a 50, en la build 136, era un punto en la niebla)
+        double adx = 10507.2 - borde[0], adz = -5237.0 - borde[2], adl = Math.hypot(adx, adz);
+        l.add(new VistaS("puerto_fauna_aguila", borde[0], borde[1], borde[2], borde[0] + adx / adl * 14, borde[1] - 4,
+                borde[2] + adz / adl * 14, 6000));
         l.add(new VistaS("puerto_fauna_aguila_vuelo", 10534.6, mar + 5.5, -5259.1, 10503.4, 112, -5233.9, 6000));
         // (parte 12f) el cielo de cada region, sin shaders y con Luz Áurea: desde un mirador de cada una hacia donde se ve mas
         // cielo (los Prados hacia el sol de la tarde, al oeste, y hacia el arbol; Hondaraiz entre los troncos, hacia el sol de la
@@ -1382,12 +1385,15 @@ public final class ClientCiTest {
         // las casas en una mesa y en el suelo; y lo de verdad: la cerca de una huerta con su cancela en la aldea del vado, la de
         // troncos en un jardin de la ciudad alta y dos cuartos de casas de la ciudad alta con los objetos nuevos
         l.add(new VistaS("blender_vallas", MV_X + 16.5, MV_Y + 7, MV_Z + 17.5, MV_X + 6, MV_Y, MV_Z + 5, 6000));
-        l.add(new VistaS("blender_vallas_troncos", MV_X + 3.5, MV_Y + 1.7, MV_Z + 2.9, MV_X + 3, MV_Y + 0.9, MV_Z + 0.5, 6000));
-        l.add(new VistaS("blender_cancela", MV_X + 5.5, MV_Y + 2.0, MV_Z + 9.7, MV_X + 5, MV_Y + 0.7, MV_Z + 7.5, 6000));
-        l.add(new VistaS("blender_palo", MV_X + 15.5, MV_Y + 2.5, MV_Z + 8.5, MV_X + 11.5, MV_Y + 1.2, MV_Z + 6, 6000));
-        l.add(new VistaS("blender_objetos", MV_X + 5, MV_Y + 3.2, MV_Z + 19.5, MV_X + 5, MV_Y + 0.6, MV_Z + 14.5, 6000));
-        l.add(new VistaS("blender_objetos_mesa", MV_X + 2.0, MV_Y + 2.1, MV_Z + 16.4, MV_X + 1.8, MV_Y + 1.15, MV_Z + 14.5, 6000));
-        l.add(new VistaS("blender_objetos_noche", MV_X + 2.0, MV_Y + 2.1, MV_Z + 16.4, MV_X + 1.8, MV_Y + 1.15, MV_Z + 14.5, 18000));
+        // (las de cerca, de pie en el suelo del muestrario: la camara a 1,62 por encima de los pies; la mira, desde los pies)
+        l.add(new VistaS("blender_vallas_troncos", MV_X + 2.6, MV_Y, MV_Z + 2.2, MV_X + 2.4, MV_Y - 1.0, MV_Z + 0.5, 6000));
+        l.add(new VistaS("blender_cancela", MV_X + 3.5, MV_Y, MV_Z + 9.6, MV_X + 3.5, MV_Y - 1.1, MV_Z + 7.5, 6000));
+        l.add(new VistaS("blender_cancela_abierta", MV_X + 6.2, MV_Y, MV_Z + 9.6, MV_X + 7.5, MV_Y - 1.0, MV_Z + 7.6, 6000));
+        l.add(new VistaS("blender_palo", MV_X + 13.6, MV_Y, MV_Z + 9.0, MV_X + 11.5, MV_Y, MV_Z + 7.5, 6000));
+        l.add(new VistaS("blender_objetos", MV_X + 5, MV_Y, MV_Z + 18.0, MV_X + 5, MV_Y - 1.2, MV_Z + 14.5, 6000));
+        l.add(new VistaS("blender_objetos_mesa", MV_X + 1.5, MV_Y, MV_Z + 15.8, MV_X + 1.5, MV_Y - 0.4, MV_Z + 14.5, 6000));
+        l.add(new VistaS("blender_objetos_noche", MV_X + 1.5, MV_Y, MV_Z + 15.8, MV_X + 1.5, MV_Y - 0.4, MV_Z + 14.5, 18000));
+        l.add(new VistaS("blender_barril", MV_X + 8.5, MV_Y, MV_Z + 16.5, MV_X + 8.0, MV_Y - 1.0, MV_Z + 14.5, 6000));
         l.add(new VistaS("blender_vallas_aldea", 8266, 192, -4322, 8275, 188, -4329, 6000));
         l.add(new VistaS("blender_vallas_jardin", 10850, 254.5, -3519, 10842, 251.5, -3518, 6000));
         l.add(new VistaS("blender_casa_cuarto", 11025.5, 255.4, -3514.5, 11028.5, 254.3, -3514.5, 6000));
@@ -1396,7 +1402,7 @@ public final class ClientCiTest {
     }
 
     /** Donde va el muestrario de lo hecho en Blender (parte 12g): en el aire, sobre el mar al sur de Hondaraiz. */
-    private static final int MV_X = -1700, MV_Y = 200, MV_Z = 11950;
+    private static final int MV_X = -1700, MV_Y = 200, MV_Z = 11650;
     private static boolean muestraPuesta;
 
     /**
