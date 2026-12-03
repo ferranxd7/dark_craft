@@ -1250,6 +1250,15 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_escalera", 10792.5, 298, -4226.5, 10788, 303, -4238, 6000));
         l.add(new VistaS("puerto_castillo_caracol", 10787.5, 314, -4267.5, 10782.5, 318, -4267.5, 6000));
         l.add(new VistaS("puerto_castillo_puentes", 10755, 392, -4250, 10782, 388, -4248, 6000));
+        // (parte 12h3) el patio de armas, la capilla por fuera y por dentro, el coliseo desde las gradas, desde la arena y por
+        // fuera, los cuarteles y el patio de practicas
+        l.add(new VistaS("puerto_castillo_patio_armas", 10728.5, 298, -4150.5, 10760, 326, -4228, 6000));
+        l.add(new VistaS("puerto_castillo_capilla", 10718.5, 298, -4152.5, 10745, 306, -4132, 6000));
+        l.add(new VistaS("puerto_castillo_capilla_dentro", 10733.5, 298, -4132.5, 10771, 302, -4132.5, 6000));
+        l.add(new VistaS("puerto_castillo_coliseo", 10507.5, 270, -4236.5, 10507.5, 256, -4266, 6000));
+        l.add(new VistaS("puerto_castillo_coliseo_arena", 10507.5, 255, -4250.5, 10507.5, 268, -4280, 6000));
+        l.add(new VistaS("puerto_castillo_coliseo_fuera", 10470.5, 255, -4205.5, 10507, 268, -4245, 6000));
+        l.add(new VistaS("puerto_castillo_cuarteles", 10520.5, 255, -4130.5, 10490, 260, -4108, 6000));
         l.add(new VistaS("puerto_castillo_mar", 11010, 330, -4090, 10800, 360, -4200, 6000));
         l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10800, 360, -4200, 18000));
         // (parte 11i) las puertas de madera tallada de las iglesias, de cerca: la portada mayor de la catedral, la de la capilla del

@@ -1995,7 +1995,8 @@ public final class CiTest {
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
         String[] claves = {"gallardete", "estandarte_puerto", "vidrio_emplomado_panel", "ventana_alta_abajo", "reja_forjada",
                 "estatua_caballero", "brasero", "escudo_pared", "gargola_piedra", "puerta_iglesia", "minecraft:water",
-                "puerta_herrada_negra", "trono_oro", "antorcha_pared", "columna_palida", "losas_puerto_escalera"};
+                "puerta_herrada_negra", "trono_oro", "antorcha_pared", "columna_palida", "losas_puerto_escalera",
+                "arena_dorada", "altar_piedra", "banco_roble", "jergon", "armadura", "trono_piedra"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
@@ -2012,7 +2013,8 @@ public final class CiTest {
                 || cuenta.getOrDefault("vidrio_emplomado_panel", 0) < 1000 || cuenta.getOrDefault("estatua_caballero", 0) < 8
                 || cuenta.getOrDefault("reja_forjada", 0) < 10 || cuenta.getOrDefault("minecraft:water", 0) < 2000
                 || cuenta.getOrDefault("puerta_herrada_negra", 0) < 200 || cuenta.getOrDefault("trono_oro", 0) != 1
-                || cuenta.getOrDefault("antorcha_pared", 0) < 100) mal++;
+                || cuenta.getOrDefault("antorcha_pared", 0) < 100 || cuenta.getOrDefault("arena_dorada", 0) < 1000
+                || cuenta.getOrDefault("altar_piedra", 0) != 1 || cuenta.getOrDefault("jergon", 0) < 30) mal++;
         sb.append(" en la obra ").append(cuenta).append(";");
         // en el mundo: el asta de la gran torre, el tablero del Puente Mayor, el agua del foso del anejo y el fondo del foso seco
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
@@ -2023,6 +2025,10 @@ public final class CiTest {
         String foso = que.apply(new int[]{10500, 248, -4353}), seco = que.apply(new int[]{10760, 245, -4350});
         // (parte 12h2) el trono en su estrado y el suelo de la sala del trono
         String trono = que.apply(new int[]{10826, 309, -4242}), suelo = que.apply(new int[]{10805, 305, -4242});
+        // (parte 12h3) la arena del coliseo y el aire encima
+        String arena = que.apply(new int[]{10507, 254, -4262}), sobre = que.apply(new int[]{10507, 256, -4262});
+        if (!arena.equals("arena_dorada") || !sobre.equals("air")) mal++;
+        sb.append(" la arena del coliseo: ").append(arena).append(" (encima ").append(sobre).append(");");
         if (!asta.equals("gallardete") || !tablero.equals("losas_puerto") || !encima.equals("air") || !foso.equals("water")
                 || !seco.equals("air") || !trono.equals("trono_oro") || !suelo.equals("suelo_ajedrez")) mal++;
         sb.append(" el trono: ").append(trono).append(" (suelo ").append(suelo).append(");");

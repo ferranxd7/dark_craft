@@ -1411,6 +1411,10 @@ class Castillo:
         import castillo_dentro
         castillo_dentro.dentro(self)
         print("por dentro", "%.1f s" % (time.time() - t0))
+        # el patio de armas, la capilla, el coliseo y el anejo por dentro (parte 12h3)
+        import castillo_patio
+        castillo_patio.patio(self)
+        print("patio y anejo", "%.1f s" % (time.time() - t0))
         self.sitios.update({"puerta_oeste_dentro": (10717, S + 1, PM_Z), "puerta_sur_fuera": (PUERTA_SUR_X, yd + 1, z_gs),
                             "puerta_sur_dentro": (PUERTA_SUR_X, S + 1, z_gi), "gran_puerta": (10446, y_gp + 1, GRAN_PUERTA_Z)})
         self.o.unir()
@@ -1477,6 +1481,10 @@ def main():
             "15_pasillo": ((10800, 323.6, -4258), (10830, 323, -4258)),
             "16_salon": ((10797, 311, -4262), (10829, 309, -4259)),
             "17_escalera": ((10792, 300.6, -4226), (10788, 303, -4238)),
+            "18_coliseo": ((10507, 272, -4236), (10507, 258, -4268)),
+            "19_coliseo_fuera": ((10470, 262, -4205), (10507, 268, -4245)),
+            "20_capilla": ((10718, 302, -4152), (10745, 305, -4132)),
+            "21_patio": ((10724, 302, -4140), (10760, 330, -4228)),
         }
         solo = args[args.index("--solo") + 1].split(",") if "--solo" in args else None
         for nombre, (cam, mira) in vistas.items():

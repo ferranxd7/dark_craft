@@ -1661,6 +1661,22 @@ misma version con todo" (con lo de la build 53).
   la misma linea `Castillo 12h: ...` (tambien las puertas, el trono y el suelo de la sala); cliente,
   `cliente_sitio<NN>_puerto_castillo_trono`, `_trono_estrado`, `_salon`, `_pasillo`, `_biblioteca`, `_escalera`, `_caracol` y
   `_puentes`.
+  **Parte 12h3, el patio de armas, la capilla y el anejo por dentro**: `tools/estructuras/castillo_patio.py` (`patio(c)`,
+  despues de `dentro`). **El patio de armas** (jefe 1) delante de la gran torre: adoquines con bandas de losas, la estatua del
+  caballero en medio sobre su pedestal de tres gradas con braseros, braseros sobre pedestales alrededor y el camino de losas
+  de la puerta del oeste a la portada. **La capilla** (al sur del patio: la nave de 13 x 38 por dentro, contrafuertes,
+  ventanas altas de vidrieras roja y azul, el abside de tres lados con la vidriera ambar, la portada del oeste con la puerta
+  tallada doble, el escudo y estandartes, la azotea almenada con la espadana; dentro el suelo ajedrezado, bancos, la alfombra,
+  el presbiterio con el altar, candelabros, el atril, el tapiz dorado y aranas). **El coliseo** (jefe 3) en el anejo (`coliseo`:
+  elipses de 24 x 16 —la arena de arena dorada a 254— y 42 x 28 —el muro de fuera—; el podio de 5 con su pretil, estandartes y
+  braseros, las gradas que suben hacia fuera hasta 19, la galeria de debajo de las gradas, el anillo de fuera de tres pisos con
+  los arcos abajo, el atico con canecillos y almenas, las cuatro entradas en los ejes, el palco del norte con columnas, dosel, el
+  trono de piedra y estandartes, y el anillo enlosado de alrededor). **El anejo**: los cuarteles (dos naves de dos plantas
+  contra la muralla del sur, `nave`: muros, pisos de madera, ventanas de barrotes, la azotea almenada, puertas herradas, la
+  escalera de mano, jergones, mesas y armeros), las cuadras (con fardos), la sala de guardia de la puerta del este, el patio de
+  practicas (armaduras y dianas) y los caminos de adoquines. Pruebas: servidor, la linea `Castillo 12h: ...` (tambien la arena
+  del coliseo, el altar, los jergones); cliente, `cliente_sitio<NN>_puerto_castillo_patio_armas`, `_capilla`,
+  `_capilla_dentro`, `_coliseo`, `_coliseo_arena`, `_coliseo_fuera` y `_cuarteles`.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).
