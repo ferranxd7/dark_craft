@@ -28,6 +28,7 @@ from pintor import N, ruido
 # ------------------------------------------------------------------------------------------------------------- las texturas
 ROBLE = np.array([118.0, 84.0, 52.0])
 NEGRA = np.array([58.0, 44.0, 36.0])
+NOGAL = np.array([76.0, 52.0, 37.0])      # el nogal oscuro de las puertas de las iglesias
 VERDE = np.array([52.0, 82.0, 58.0])
 
 
@@ -59,12 +60,16 @@ def tablas_puerta(sem, color, n=N, tablas=4):
     return np.clip(col, 0, 255)
 
 
-def tallada(sem, color=NEGRA, n=N):
+def tallada(sem, color=None, n=N):
     """La madera oscura tallada de las puertas de las iglesias (rgb): dos paneles de pergamino plegado (las ondas de arriba
-    abajo que se rizan en los extremos) metidos en su marco con la moldura, en relieve con la luz de arriba a la izquierda."""
+    abajo que se rizan en los extremos) metidos en su marco con la moldura, en relieve con la luz de arriba a la izquierda.
+    De nogal oscuro y con el relieve marcado (parte 11i: en la build 125, con la madera negra y el relieve flojo, las puertas
+    de las portadas se veian como agujeros negros a la sombra): lo hondo de los pliegues y de la moldura, mas oscuro."""
+    color = NOGAL if color is None else color
     rng = np.random.default_rng(sem)
     Y, X = np.mgrid[0:n, 0:n].astype(float) + 0.5
     alto = np.zeros((n, n))
+    hondo = np.zeros((n, n))
     marco = 12
     paneles = [(marco, marco, n / 2 - 5, n - marco), (n / 2 + 5, marco, n - marco, n - marco)]
     dentro = np.zeros((n, n), bool)
@@ -78,19 +83,21 @@ def tallada(sem, color=NEGRA, n=N):
         borde = np.minimum(v, 1 - v)
         rizo = np.clip(1 - borde / 0.12, 0, 1)
         h = 0.55 + 0.45 * pl * (1 - rizo) + 0.3 * rizo * np.cos(u * 10 * 2 * math.pi + v * 6)
-        alto = np.where(en, h - 0.6, alto)
+        alto = np.where(en, h * 2.2 - 2.4, alto)
+        hondo = np.where(en, 1 - h, hondo)
         # la moldura del marco (un escalon hacia dentro)
         d = np.minimum(np.minimum(X - x0, x1 - X), np.minimum(Y - y0, y1 - Y))
-        alto = np.where(en & (d < 3), -0.8, alto)
+        alto = np.where(en & (d < 3), -2.6, alto)
+        hondo = np.where(en & (d < 3), 0.8, hondo)
     # el marco: liso, con una moldura en medio
     mol = (~dentro) & (np.abs(X - n / 2) < 2.5) & (Y > marco) & (Y < n - marco)
-    alto = np.where(mol, 0.4, alto)
-    # la luz: de arriba a la izquierda (la derivada de la altura)
+    alto = np.where(mol, 0.8, alto)
+    # la luz: de arriba a la izquierda (la derivada de la altura) y lo hondo, en sombra
     gx = np.roll(alto, -1, axis=1) - np.roll(alto, 1, axis=1)
     gy = np.roll(alto, -1, axis=0) - np.roll(alto, 1, axis=0)
-    luz = 0.86 - 0.45 * (gx + gy) + 0.12 * alto
+    luz = 0.95 - 0.30 * np.clip(gx + gy, -2.5, 2.5) - 0.22 * hondo
     veta = ruido(sem + 1, base=6, octavas=3, n=n)
-    col = color[None, None, :] * (luz * (0.9 + 0.15 * veta))[..., None]
+    col = color[None, None, :] * (luz * (0.88 + 0.2 * veta))[..., None]
     col = col * (0.94 + 0.1 * rng.random((n, n)))[..., None]
     return np.clip(col, 0, 255)
 

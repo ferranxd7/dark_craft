@@ -1181,10 +1181,11 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_capilla", 10726, 299.6, -4226, 10756, 303, -4226, 6000));
         l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10830, 322, -4190, 18000));
         // (parte 11i) las puertas de madera tallada de las iglesias, de cerca: la portada mayor de la catedral, la de la capilla del
-        // castillo y la de la iglesia del arrabal del oeste (`-f plan=sitios:puertas`)
+        // castillo, la de la iglesia del arrabal del oeste y la de la ermita de los pescadores (`-f plan=sitios:puertas`)
         l.add(new VistaS("puerto_puertas_catedral", 10789.5, 253.7, -3638.5, 10781.5, 253.4, -3640.5, 6000));
         l.add(new VistaS("puerto_puertas_capilla", 10717.5, 299.7, -4224.5, 10725.5, 299.2, -4226, 6000));
         l.add(new VistaS("puerto_puertas_iglesia", 10490.5, 252.7, -3500.5, 10484.5, 252.2, -3502, 6000));
+        l.add(new VistaS("puerto_puertas_ermita", 10606.5, 68.6, -5025.5, 10604, 68.4, -5032, 6000));
         // (parte 10v) las murallas, las puertas y los puentes de la garganta: la puerta del oeste por fuera y por dentro, la del
         // sur, el adarve, el puente del castillo de lado y por encima, el del este desde el fondo de la garganta, la muralla del
         // norte por fuera (sube hasta el castillo) y la puerta del oeste de noche

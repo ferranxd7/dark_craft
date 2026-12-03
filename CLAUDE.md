@@ -37,7 +37,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **545 materiales, 1059 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p, los de las casas de la 10q, la piedra labrada y las tallas de la catedral de la 10t y la cuerda, el serrin, la lona y los tablones del astillero de la 10x), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **546 materiales, 1060 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p, los de las casas de la 10q, la piedra labrada y las tallas de la catedral de la 10t y la cuerda, el serrin, la lona y los tablones del astillero de la 10x; y la talla de las casas goticas de la 11c), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -1483,8 +1483,12 @@ misma version con todo" (con lo de la build 53).
   **Parte 11i, las puertas de las iglesias** (respuesta 26: "de madera oscura tallada"): `puerta_iglesia` (de la 11b) en la
   catedral (las 16 hojas de sus portadas), la capilla del castillo, las iglesias y ermitas de los campos y de las aldeas
   (`campos.py`, `iglesia`) y la ermita de los pescadores; al volver a sacar esas obras solo cambiaron las celdas de las puertas
-  (y la campana y los lingotes del castillo, que ya tienen su `facing`); la familia `talla_puerto`, igual. Pruebas: servidor,
-  `Puerto 10t` (16 o mas) y `10u` (4 o mas); cliente, `cliente_sitio<NN>_puerto_puertas_catedral`, `_capilla` e `_iglesia`.
+  (y la campana y los lingotes del castillo, que ya tienen su `facing`); la familia `talla_puerto`, igual. Su madera, de nogal
+  oscuro con el relieve marcado (`rustico.tallada`: con la madera negra y el relieve flojo, en la build 125 se veian como
+  agujeros negros a la sombra de las portadas). Y dos huecos tapados: encima de las puertas de la capilla del castillo (el
+  timpano: se veia la capilla por dentro) y detras del arco de la puerta de la ermita de los pescadores. Pruebas: servidor,
+  `Puerto 10t` (16 o mas) y `10u` (4 o mas); cliente, `cliente_sitio<NN>_puerto_puertas_catedral`, `_capilla`, `_iglesia` y
+  `_ermita`.
   El plan `sitios:` acepta varios trozos con "+" (`-f plan=sitios:puertas+fauna_viejo`; con comas no: portablemc parte por
   ellas los argumentos de Java).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula

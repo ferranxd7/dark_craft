@@ -132,6 +132,9 @@ class Pescadores:
         self.pon(xc + 1, S + 3, z1, "sillar_puerto_liso")
         self.pon(xc, S + 4, z1, "sillar_puerto_arco", facing="south")
         self.pon(xc + 1, S + 4, z1, "sillar_puerto_arco", facing="south")
+        # detras del arco, piedra (el arco es hueco: sin ella, por el se veia la ermita por dentro)
+        self.pon(xc, S + 4, z1 - 1, "sillar_puerto_liso")
+        self.pon(xc + 1, S + 4, z1 - 1, "sillar_puerto_liso")
         # ventanas altas y estrechas en los lados
         for z in (z0 + 3, z0 + 7):
             for x, f in ((x0, "west"), (x1, "east")):

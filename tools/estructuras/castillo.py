@@ -950,6 +950,10 @@ class Castillo:
                          powered="false")
         self.pon(x0 + 1, S + 1, zc, "sillar_puerto_liso_muro")
         self.pon(x0 + 1, S + 2, zc, "sillar_puerto_liso_muro")
+        # el timpano encima de las puertas (parte 11i: estaba hueco y por encima de las hojas se veia la capilla por dentro)
+        for z in range(zc - 1, zc + 2):
+            for y in (S + 3, S + 4):
+                self.pon(x0 + 1, y, z, "sillar_puerto_liso")
         for z in range(zc - 2, zc + 3):
             self.pon(x0 - 1, S + 5, z, "sillar_puerto_liso_cornisa", facing="west")
         for dz in range(-2, 3):
