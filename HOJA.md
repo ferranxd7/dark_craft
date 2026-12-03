@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **02-12-2026, 02:40**.
+Última actualización: **03-12-2026, 02:20**.
 
 ---
 
@@ -19,18 +19,52 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~42 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera: el terreno, el puerto, la ciudad baja, las gradas, la ciudad alta, la catedral, el castillo, las murallas, los barcos, el astillero y los campos y las aldeas de toda la región) |
+| 3 | Las obras (estructuras) | 20 % | ~50 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
 | 9 | Amigos y final | 3 % | 0 % |
-| | **Total** | 100 % | **~41 %** |
+| | **Total** | 100 % | **~43 %** |
 
 ---
 
-## Cambios en marcha (pedidos el 01-12-2026 por la tarde; formulario de 50 preguntas)
+## Cambios en marcha (pedidos el 02-12-2026 por la tarde; formulario interactivo de 40 preguntas)
+
+**La Ciudad Portuaria, rehecha** (el formulario de 40 preguntas está en `PLAN.md`)
+- ✅ Los barcos nuevos, hechos en Blender con el estilo del mod: cada cosa con su pieza (sin vallas ni ventanas sueltas), de
+  vóxeles de 1/8 de bloque con texturas propias (las tablas, la pintura gastada, el oro viejo, los escudos de las velas);
+  nueve se mecen amarrados (con su pasarela; se sube a la cubierta) y tres navegan por la bahía (build 117).
+- ✅ Los bloques de las casas nuevas: vallas de troncos torcidos (con cuerdas, clavos y tablas rotas), puertas de madera
+  gruesa con herrajes y la de las iglesias tallada, ventanas emplomadas con postigos y altas con parteluz y arco (se encienden
+  de noche), tejados lisos sin escalones y chapiteles, muebles 3D nuevos, camas con dosel, telarañas, polvo y el carro
+  (build 117).
+- ✅ Las casas góticas y sombrías (la mitad, más grandes, de 2 y 3 plantas con varias habitaciones), abandonadas y en ruinas:
+  la planta baja de piedra a manchas, arriba piedra, entramado o cal; la puerta con su arco de piedra tallado (doble en las
+  grandes), buhardillas, chimeneas, torrecillas con su chapitel y gárgolas; por dentro la escalera de tramos, la bodega y
+  los cuartos de cada casa (posadas, tabernas, herrerías, tiendas, bibliotecas, mansiones...) amueblados con todo en su
+  sitio, espaciosos, con polvo y telarañas (build 123).
+- ✅ La ciudad nueva: calles anchas en curva, plazas y rincones, pasadizos con su bóveda, patios y jardines con vallas de
+  troncos, más verde y más cosas en las calles (farolas, puestos, carros, barriles, bancos, pozos, fuentes), nada simétrico
+  (build 123).
+- ✅ Las murallas de la ciudad, más bonitas: piedra de varios tonos, talud, contrafuertes, estandartes, braseros, hiedra y
+  torres y puertas más grandes (build 123).
+- ✅ La muralla de toda la región: 13,6 km por todo el borde de tierra, de 25 a 35 de alto, 64 torres redondas y cuadradas
+  (más grandes en las esquinas), tres puertas enormes, subidas al adarve, cinco tramos rotos y el río por debajo con su reja;
+  y los caminos de tierra y grava de sus puertas a la ciudad y a las aldeas (build 123).
+- ✅ Los animales, hechos en Blender al estilo del mod (con esqueleto y animaciones) y solo en esta región: gaviotas que
+  vuelan en círculos, se posan en los tejados, los muelles y el agua y graznan; águilas que dan vueltas muy alto, cazan
+  gaviotas en picado y atacan a quien les hace daño; jabalíes en grupos (con sus rayones) que hozan, huyen de la gente y
+  embisten si se les ataca (los machos viejos, siempre). Se pueden cazar (plumas, carne y cuero) y tienen sus sonidos
+  (build 123).
+
+**Lo siguiente de la fase 3**
+- ⬜ Los Prados de Velmora (sus obras): el formulario corto, ahora que la Ciudad Portuaria está acabada.
+
+---
+
+## Cambios hechos (pedidos el 01-12-2026 por la tarde; formulario de 50 preguntas)
 
 **El Páramo Carmesí**
 - ✅ La luz roja mucho menos intensa (rojiza suave), el cielo rojo más suave y un poco más claro, siempre a mediodía (sin
@@ -101,25 +135,6 @@ de empezar** con los cambios nuevos.
 - ✅ Muchas cascadas por los acantilados (16 y la del río), con agua que cae animada, blanca de espuma, y su sonido (build 93).
 - ✅ Banderas y gallardetes con el árbol áureo en azul que ondean (estandartes en las casas y gallardetes en los hastiales y
   en el faro) (build 99).
-
-**La Ciudad Portuaria, rehecha** (lo que pidió el 2-12-2026 por la tarde; el formulario de 40 preguntas está en `PLAN.md`)
-- 🔧 Los barcos nuevos, hechos en Blender con el estilo del mod: sin vallas ni ventanas sueltas, cada cosa con su pieza;
-  se mecen amarrados y alguno navega por la bahía; se sube a la cubierta.
-- ⬜ Las vallas de troncos torcidos (con cuerdas, clavos y tablas rotas), las puertas nuevas (de madera gruesa con
-  herrajes, dobles, con arco de piedra; las de las iglesias, de madera oscura tallada), las ventanas y los muebles 3D.
-- ⬜ Las casas: la mitad, más grandes (2-3 plantas con varias habitaciones), góticas y sombrías, la ciudad abandonada y en
-  ruinas; calles anchas con curvas, plazas, patios, jardines, pasadizos y arcos, más verde y más cosas en las calles;
-  por dentro abandonadas pero espaciosas, con escaleras de peldaños y sótanos.
-- ⬜ Las murallas de la ciudad, más bonitas (contrafuertes, talud, piedra de varios tonos, hiedra, estandartes y braseros,
-  torres y puertas más grandes).
-- ⬜ La muralla de toda la región (unos 12 km, de 25 a 35 de alto, torres redondas y cuadradas cada 200 y más grandes en
-  las esquinas, pocas puertas enormes, vieja y con algún tramo roto) y los caminos de tierra y grava hasta la ciudad.
-- ⬜ Los animales (gaviotas, jabalíes y águilas), hechos en Blender, de verdad y que se pueden cazar, con sus sonidos;
-  solo en esta región.
-
-**Lo siguiente de la fase 3**
-- ⬜ Los Prados de Velmora (sus obras): el formulario corto está mandado (después de lo de la
-  Ciudad Portuaria).
 
 ---
 
@@ -336,6 +351,11 @@ los Túmulos y las Simas de Umbría (bajo tierra).
 | 02-12-2026 | builds 107-108 (pruebas) | El astillero y el barrio de los pescadores (los sitios del astillero). |
 | 02-12-2026 | **build 109** | Parte 10x: la Ciudad Portuaria: el astillero (cinco atarazanas con un barco a medio hacer en cada una, las gradas, las grúas de rueda, el dique con el galeón que se apareja, la cordelería, la velería, el aserradero, la herrería de las anclas y el patio de la madera) y el barrio de los pescadores; en la prueba completa, los sitios de uno en tres. |
 | 02-12-2026 | build 110 (prueba) | Los campos y las aldeas de detrás de la ciudad (los sitios de los campos). |
-| 02-12-2026 | **build 111** | Parte 10y: la Ciudad Portuaria: los campos y las aldeas de lo alto, detrás de la ciudad (el arrabal de la puerta del oeste con su iglesia, el campanario y el cementerio, una granja, cuatro molinos de viento sobre la garganta, la aldea del molino, el puente de la garganta y la aldea del norte con su ermita; campos de trigo, cebada, viñas, olivares, huertas y prados, cercados de piedra seca, setos y vallas). **La última publicada.** |
+| 02-12-2026 | **build 111** | Parte 10y: la Ciudad Portuaria: los campos y las aldeas de lo alto, detrás de la ciudad (el arrabal de la puerta del oeste con su iglesia, el campanario y el cementerio, una granja, cuatro molinos de viento sobre la garganta, la aldea del molino, el puente de la garganta y la aldea del norte con su ermita; campos de trigo, cebada, viñas, olivares, huertas y prados, cercados de piedra seca, setos y vallas). |
 | 02-12-2026 | build 112 (prueba) | Los campos de toda la región y las cuatro aldeas (los sitios de los campos). |
 | 02-12-2026 | **build 113** | Parte 10z: la Ciudad Portuaria: los campos de toda la región (un mosaico de parcelas, cada una con su cultivo, su cerca y su cancela, sendas y bosquetes) y cuatro aldeas más tierra adentro (la del vado, la del oeste, la del sur y la alta); la Ciudad Portuaria, acabada. La prueba del servidor, con 10 GB. |
+| 02-12-2026 | — | Pedido rehacer la Ciudad Portuaria (los barcos, las casas, las vallas y las puertas, las murallas, una muralla por toda la región y los animales). Formulario interactivo de 40 preguntas, contestado. |
+| 02-12-2026 | builds 114-116 (pruebas) | Los barcos nuevos y los bloques de las casas nuevas. |
+| 03-12-2026 | **build 117** | Partes 11a y 11b: los barcos nuevos (vóxeles de 1/8 de bloque con texturas propias, nueve amarrados que se mecen y tres que navegan) y los bloques de las casas nuevas (tejados lisos, chapiteles, vallas de troncos, puertas herradas, ventanas, muebles, telarañas, polvo y el carro). |
+| 03-12-2026 | builds 118-122 (pruebas) | Las casas góticas y la ciudad nueva, las murallas de la ciudad, la muralla de la región y los animales. |
+| 03-12-2026 | **build 123** | Partes 11c a 11h: las casas góticas y la ciudad nueva, las murallas de la ciudad más bonitas, la muralla de toda la región con sus caminos y los animales (gaviotas, águilas y jabalíes). Publicándose. |
