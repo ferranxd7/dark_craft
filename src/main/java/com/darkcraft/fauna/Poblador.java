@@ -20,11 +20,13 @@ import net.minecraftforge.event.TickEvent;
 
 /**
  * Pone los animales alrededor de los jugadores que estan en la Ciudad Portuaria o cerca (parte 11h: "solo en esa region"): cada
- * 2 segundos, por cada jugador, si hay menos de los que tocan a menos de 112 bloques, prueba un sitio al azar (de 24 a 100
- * bloques) que sea de la region: gaviotas (de 1 a 3, volando) sobre todo cerca del frente de la ciudad (el mar, el puerto y
- * los acantilados), un aguila muy alta tierra adentro (como mucho 2 a menos de 160) y un grupo de jabalies sobre tierra o hierba
- * fuera de las obras (una hembra con sus rayones, unos adultos, un macho solo o un viejo). Se van solos cuando quedan lejos
- * ({@code removeWhenFarAway}). Solo en el mundo de las Tierras Veladas y con {@code doMobSpawning}.
+ * 2 segundos, por cada jugador, si hay menos de los que tocan a menos de 112 bloques, prueba un sitio al azar que sea de la
+ * region y, desde la parte 12d, de cada animal (respuestas 52 y 53; regla 8 de las notas: "los animales, solo por la orilla y
+ * el bosque", nunca en el castillo ni en la ciudad): gaviotas (de 1 a 3, volando) sobre el mar de delante de la costa y los
+ * muelles ({@link Gaviota#zona}), un aguila delante de los acantilados del norte y del sur (como mucho 2 a menos de 160;
+ * {@link Aguila#acantilado}) y un grupo de jabalies en un bosque ({@link #bosque}: los bosquetes de los campos), sobre tierra o
+ * hierba y fuera de las obras (una hembra con sus rayones, unos adultos, un macho solo o un viejo). Se van solos cuando quedan
+ * lejos ({@code removeWhenFarAway}). Solo en el mundo de las Tierras Veladas y con {@code doMobSpawning}.
  */
 public final class Poblador {
     private Poblador() {}
@@ -85,12 +87,10 @@ public final class Poblador {
         return Fauna.enLaRegion(n, s) ? s : null;
     }
 
-    /** De 1 a 3 gaviotas volando (sobre todo junto al frente de la ciudad: tierra adentro, una de cada cuatro veces). */
+    /** De 1 a 3 gaviotas volando, sobre el mar de delante de la costa o los muelles (parte 12d: nunca tierra adentro). */
     public static int gaviotas(ServerLevel n, Vec3 junto, RandomSource r) {
         BlockPos s = sitio(n, junto, r, 24, 90);
-        if (s == null) return 0;
-        boolean costa = com.darkcraft.mapa.Puerto.frente(s.getX(), s.getZ(), 400, FRENTE) && FRENTE[0] < 260;
-        if (!costa && r.nextFloat() > 0.25F) return 0;
+        if (s == null || !Gaviota.zona(s.getX() + 0.5, s.getZ() + 0.5)) return 0;
         int cuantas = 1 + r.nextInt(3), puestas = 0;
         for (int i = 0; i < cuantas; i++) {
             Gaviota g = Fauna.GAVIOTA.get().create(n);
@@ -106,27 +106,32 @@ public final class Poblador {
         return puestas;
     }
 
-    /** Un aguila muy alta, tierra adentro. */
+    /** Un aguila delante de un acantilado (parte 12d): sobre el mar, a entre 20 y 70 del pie de la pared y de 50 a 190 por
+     * encima del agua. */
     public static int aguila(ServerLevel n, Vec3 junto, RandomSource r) {
-        BlockPos s = sitio(n, junto, r, 40, 100);
-        if (s == null) return 0;
-        BlockState st = n.getBlockState(s.below());
-        if (!st.getFluidState().isEmpty()) return 0;
-        if (com.darkcraft.mapa.Puerto.frente(s.getX(), s.getZ(), 400, FRENTE) && FRENTE[0] < 120) return 0;
+        BlockPos s = sitio(n, junto, r, 40, 120);
+        if (s == null || !com.darkcraft.mapa.Puerto.frente(s.getX(), s.getZ(), 400, FRENTE) || !Aguila.acantilado(FRENTE[2])) return 0;
+        double lejos = 20 + r.nextDouble() * 50;
+        int x = Mth.floor(FRENTE[3] - FRENTE[4] * lejos), z = Mth.floor(FRENTE[2] - FRENTE[5] * lejos);
+        if (!n.hasChunk(x >> 4, z >> 4)) return 0;
+        BlockPos sup = new BlockPos(x, n.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+        if (!n.getFluidState(sup.below()).is(FluidTags.WATER) || !Fauna.enLaRegion(n, sup)) return 0;
         Aguila a = Fauna.AGUILA.get().create(n);
         if (a == null) return 0;
-        double y = Math.min(s.getY() + 28 + r.nextDouble() * 14, n.getMaxBuildHeight() - 10);
-        a.nacer(new Vec3(s.getX() + 0.5, y, s.getZ() + 0.5), false);
-        a.finalizeSpawn(n, n.getCurrentDifficultyAt(s), MobSpawnType.NATURAL, null, null);
+        double y = Math.min(sup.getY() + 50 + r.nextDouble() * 140, n.getMaxBuildHeight() - 10);
+        a.nacer(new Vec3(x + 0.5, y, z + 0.5), false);
+        a.finalizeSpawn(n, n.getCurrentDifficultyAt(sup), MobSpawnType.NATURAL, null, null);
         if (!n.noCollision(a)) return 0;
         n.addFreshEntity(a);
         return 1;
     }
 
-    /** Un grupo de jabalies sobre tierra o hierba, fuera de las obras y lejos del jugador. */
+    /** Un grupo de jabalies en un bosque (parte 12d), sobre tierra o hierba, fuera de las obras y lejos del jugador. */
     public static int jabalies(ServerLevel n, Vec3 junto, RandomSource r) {
         BlockPos s = sitio(n, junto, r, 30, 70);
-        if (s == null || !sueloDeJabali(n, s)) return 0;
+        if (s == null) return 0;
+        s = bajoLasCopas(n, s.getX(), s.getZ());
+        if (s == null || !sueloDeJabali(n, s) || !bosque(n, s, r)) return 0;
         if (ObrasDatos.enCaja(s.getX(), s.getZ(), 6)) return 0;
         if (n.getNearestPlayer(s.getX(), s.getY(), s.getZ(), 24, false) != null) return 0;
         float u = r.nextFloat();
@@ -151,8 +156,8 @@ public final class Poblador {
             for (int intento = 0; intento < 6; intento++) {
                 int x = s.getX() + r.nextInt(7) - 3, z = s.getZ() + r.nextInt(7) - 3;
                 if (!n.hasChunk(x >> 4, z >> 4)) continue;
-                BlockPos p = new BlockPos(x, n.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-                if (!sueloDeJabali(n, p)) continue;
+                BlockPos p = bajoLasCopas(n, x, z);
+                if (p == null || !sueloDeJabali(n, p)) continue;
                 Jabali j = Fauna.JABALI.get().create(n);
                 if (j == null) break;
                 j.moveTo(x + 0.5, p.getY(), z + 0.5, r.nextFloat() * 360F, 0F);
@@ -171,6 +176,38 @@ public final class Poblador {
             }
         }
         return puestos;
+    }
+
+    /**
+     * El suelo de la columna (x, z) por debajo de las copas de los arboles: el primer aire encima de lo que para, bajando desde
+     * lo alto por las hojas, los troncos y las plantas (como mucho 40); null si no esta cargado.
+     */
+    public static BlockPos bajoLasCopas(ServerLevel n, int x, int z) {
+        if (!n.hasChunk(x >> 4, z >> 4)) return null;
+        int y = n.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, y - 1, z);
+        for (int i = 0; i < 40; i++) {
+            BlockState st = n.getBlockState(p);
+            if (!(st.is(BlockTags.LEAVES) || st.is(BlockTags.LOGS) || st.getCollisionShape(n, p).isEmpty())) break;
+            p.move(0, -1, 0);
+        }
+        return p.above().immutable();
+    }
+
+    /**
+     * (parte 12d) Si alrededor de un sitio hay bosque ("los jabalies en los bosques"): de 32 columnas al azar a menos de 10,
+     * por lo menos un cuarto con la copa de un arbol encima (hojas arriba del todo).
+     */
+    public static boolean bosque(ServerLevel n, BlockPos s, RandomSource r) {
+        int copas = 0, vistas = 0;
+        for (int i = 0; i < 32; i++) {
+            int x = s.getX() + r.nextInt(21) - 10, z = s.getZ() + r.nextInt(21) - 10;
+            if (!n.hasChunk(x >> 4, z >> 4)) continue;
+            vistas++;
+            BlockPos top = new BlockPos(x, n.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
+            if (n.getBlockState(top).is(BlockTags.LEAVES)) copas++;
+        }
+        return vistas >= 16 && copas * 4 >= vistas;
     }
 
     /** Tierra o hierba (las del mod estan en minecraft:dirt), sin agua. */

@@ -160,6 +160,15 @@ public final class CiTest {
             }
             soltar(lvl, "fauna 11h");
             try {
+                fauna12d(lvl, log);
+            } catch (Throwable t) {
+                log.println("Fauna 12d: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] fauna 12d", t);
+            } finally {
+                com.darkcraft.fauna.Poblador.prueba = false;
+            }
+            soltar(lvl, "fauna 12d");
+            try {
                 grieta10g(lvl, log);
             } catch (Throwable t) {
                 log.println("Grieta 10g: ERROR " + t);
@@ -592,6 +601,209 @@ public final class CiTest {
             sb.append(" un viejo (vida ").append((int) vidaV).append(") suelta carne ").append(carne).append(" y cuero ").append(cuero);
         } finally {
             for (net.minecraft.world.entity.Entity e : puestos) e.discard();
+        }
+        log.println(sb);
+    }
+
+    /** Carga los (2r+1) x (2r+1) chunks de alrededor de (x, z). */
+    private static void cargar(ServerLevel lvl, int x, int z, int r) {
+        for (int cx = (x >> 4) - r; cx <= (x >> 4) + r; cx++)
+            for (int cz = (z >> 4) - r; cz <= (z >> 4) + r; cz++) lvl.getChunk(cx, cz);
+    }
+
+    /**
+     * (parte 12d) Los animales donde tocan (respuestas 52 a 54 del formulario de 60): las zonas (gaviotas sobre el mar de delante
+     * y los muelles; aguilas delante de los acantilados), gaviotas que se posan (solo en un barco o en un muelle), el poblador
+     * delante del acantilado del norte (aguilas sobre el mar), en un bosquete de los campos (jabalies en el bosque y ninguno en el
+     * campo abierto) y en la ciudad alta y el castillo (ninguno).
+     */
+    private static void fauna12d(ServerLevel lvl, PrintWriter log) {
+        StringBuilder sb = new StringBuilder("Fauna 12d:");
+        net.minecraft.world.level.levelgen.Heightmap.Types MB = net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING;
+        net.minecraft.util.RandomSource rng = net.minecraft.util.RandomSource.create(1212);
+        java.util.List<net.minecraft.world.entity.Entity> puestos = new java.util.ArrayList<>();
+        double[] o = new double[6];
+        // las zonas: el puerto (desde su frente: el mar, el muelle y la ciudad baja), la plaza del arbol, el castillo, el mar del
+        // acantilado del norte y los campos
+        com.darkcraft.mapa.Puerto.frente(11165, -3720, 200, o);
+        double[][] pts = {{o[3] - o[4] * 65, o[2] - o[5] * 65}, {o[3] + o[4] * 6, o[2] + o[5] * 6}, {o[3] + o[4] * 60, o[2] + o[5] * 60},
+                {10840, -3640}, {10800, -4180}, {10330, -5400}, {8003, -4205}};
+        String[] nom = {"la bahia", "el muelle", "la ciudad baja", "la plaza del arbol", "el castillo", "el mar del acantilado norte",
+                "los campos"};
+        sb.append(" zonas (gaviota/aguila):");
+        for (int i = 0; i < pts.length; i++) {
+            boolean ag = com.darkcraft.mapa.Puerto.frente(pts[i][0], pts[i][1], 900, o) && com.darkcraft.fauna.Aguila.acantilado(o[2])
+                    && o[0] < 0;
+            sb.append(" ").append(nom[i]).append(" ").append(com.darkcraft.fauna.Gaviota.zona(pts[i][0], pts[i][1]) ? "si" : "no")
+                    .append("/").append(ag ? "si" : "no").append(",");
+        }
+        sb.setLength(sb.length() - 1);
+        sb.append(";");
+        java.util.regex.Pattern MUELLE = java.util.regex.Pattern.compile("casco.*|noray|losas_puerto.*|adoquin_puerto.*|madera_gris.*|"
+                + "sillar_puerto(_musgoso)?|caja_pescado|rollo_cuerda|red_.*|barril.*|caja|caja_vieja|toldo_.*");
+        try {
+            // gaviotas que se posan, desde la bahia (los pantalanes y los barcos)
+            int bx = (int) Math.floor(pts[0][0]), bz = (int) Math.floor(pts[0][1]);
+            cargar(lvl, bx, bz, 4);
+            int sup = lvl.getHeight(MB, bx, bz);
+            java.util.Map<String, Integer> donde = new java.util.TreeMap<>();
+            int bien = 0, posadas = 0;
+            for (int k = 0; k < 4; k++) {
+                com.darkcraft.fauna.Gaviota g = com.darkcraft.fauna.Fauna.GAVIOTA.get().create(lvl);
+                g.nacer(new net.minecraft.world.phys.Vec3(bx + 0.5 - 10 * k, sup + 10, bz + 0.5 + 7 * k), false);
+                lvl.addFreshEntity(g);
+                puestos.add(g);
+                for (int i = 0; i < 60; i++) tic(g);
+                g.posarseCerca(48);
+                for (int t = 0; t < 900 && g.volando(); t++) tic(g);
+                if (g.volando()) continue;
+                posadas++;
+                String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(g.blockPosition().below())
+                        .getBlock()).getPath();
+                if (g.estado() == com.darkcraft.fauna.Ave.NADA) id = "agua";
+                donde.merge(id, 1, Integer::sum);
+                if (MUELLE.matcher(id).matches()) bien++;
+            }
+            sb.append(" gaviotas que se posan ").append(posadas).append(" de 4, en un barco o un muelle ").append(bien).append(" ")
+                    .append(donde).append(";");
+            // el poblador en la bahia: todas en su zona
+            com.darkcraft.fauna.Poblador.prueba = true;
+            int pg = 0, fuera = 0;
+            net.minecraft.world.phys.Vec3 cb = new net.minecraft.world.phys.Vec3(bx + 0.5, sup, bz + 0.5);
+            for (int i = 0; i < 30; i++) pg += com.darkcraft.fauna.Poblador.gaviotas(lvl, cb, rng);
+            for (com.darkcraft.fauna.Gaviota x : lvl.getEntitiesOfClass(com.darkcraft.fauna.Gaviota.class,
+                    new net.minecraft.world.phys.AABB(cb, cb).inflate(130, 200, 130))) {
+                if (!puestos.contains(x)) {
+                    puestos.add(x);
+                    if (!com.darkcraft.fauna.Gaviota.zona(x.getX(), x.getZ())) fuera++;
+                }
+            }
+            sb.append(" el poblador en la bahia: gaviotas ").append(pg).append(" (fuera de su sitio ").append(fuera).append(");");
+        } finally {
+            for (net.minecraft.world.entity.Entity e : puestos) e.discard();
+            puestos.clear();
+        }
+        soltar(lvl, "fauna 12d (la bahia)");
+        try {
+            // las aguilas, delante del acantilado del norte (desde el mar, a 25 del pie)
+            com.darkcraft.mapa.Puerto.frente(10330, -5400, 300, o);
+            int ax = (int) Math.floor(o[3] - o[4] * 25), az = (int) Math.floor(o[2] - o[5] * 25);
+            cargar(lvl, ax, az, 4);
+            int ay = lvl.getHeight(MB, ax, az);
+            net.minecraft.world.phys.Vec3 ca = new net.minecraft.world.phys.Vec3(ax + 0.5, ay, az + 0.5);
+            int pa = 0;
+            for (int i = 0; i < 60; i++) pa += com.darkcraft.fauna.Poblador.aguila(lvl, ca, rng);
+            int sobreMar = 0, delante = 0, total = 0;
+            double minY = 1e9, maxY = -1e9;
+            for (com.darkcraft.fauna.Aguila a : lvl.getEntitiesOfClass(com.darkcraft.fauna.Aguila.class,
+                    new net.minecraft.world.phys.AABB(ca, ca).inflate(200, 300, 200))) {
+                puestos.add(a);
+                total++;
+                int x = net.minecraft.util.Mth.floor(a.getX()), z = net.minecraft.util.Mth.floor(a.getZ());
+                net.minecraft.core.BlockPos s0 = new net.minecraft.core.BlockPos(x, lvl.getHeight(MB, x, z), z);
+                if (lvl.getFluidState(s0.below()).is(net.minecraft.tags.FluidTags.WATER)) sobreMar++;
+                if (com.darkcraft.mapa.Puerto.frente(a.getX(), a.getZ(), 300, o) && com.darkcraft.fauna.Aguila.acantilado(o[2]) && o[0] < 0)
+                    delante++;
+                minY = Math.min(minY, a.getY());
+                maxY = Math.max(maxY, a.getY());
+            }
+            // una de ellas, 600 ticks volando: sigue delante del acantilado y no se posa
+            int siguen = 0, posa = 0;
+            if (total > 0) {
+                com.darkcraft.fauna.Aguila a = (com.darkcraft.fauna.Aguila) puestos.get(0);
+                for (int t = 0; t < 600; t++) {
+                    tic(a);
+                    if (!a.volando()) posa++;
+                    if (com.darkcraft.mapa.Puerto.frente(a.getX(), a.getZ(), 300, o) && com.darkcraft.fauna.Aguila.acantilado(o[2])
+                            && o[0] < 0) siguen++;
+                }
+            }
+            sb.append(String.format(java.util.Locale.ROOT, " el poblador delante del acantilado: aguilas %d (sobre el mar %d, delante del "
+                    + "acantilado %d, de %.0f a %.0f de alto); una, 600 ticks: delante %d, posada %d;", pa, sobreMar, delante,
+                    total > 0 ? minY : 0, total > 0 ? maxY : 0, siguen, posa));
+        } finally {
+            for (net.minecraft.world.entity.Entity e : puestos) e.discard();
+            puestos.clear();
+        }
+        soltar(lvl, "fauna 12d (el acantilado)");
+        try {
+            // los jabalies: un bosquete de los campos (la parcela mas cercana a los campos de la prueba) y el campo abierto
+            com.darkcraft.mapa.Campos.Parcela par = new com.darkcraft.mapa.Campos.Parcela();
+            int gx = 0, gz = 0;
+            boolean hay = false;
+            double mejor = Double.MAX_VALUE;
+            for (int dx = -480; dx <= 480 && !hay; dx += 24)
+                for (int dz = -480; dz <= 480; dz += 24) {
+                    int x = 8003 + dx, z = -4205 + dz;
+                    com.darkcraft.mapa.Campos.en(x, z, par);
+                    double d = (double) dx * dx + (double) dz * dz;
+                    if (par.tipo == com.darkcraft.mapa.Campos.BOSQUE && par.borde > 14 && d < mejor
+                            && !com.darkcraft.mapa.ObrasDatos.enCaja(x, z, 30)) {
+                        mejor = d;
+                        gx = (int) Math.floor(par.sx);
+                        gz = (int) Math.floor(par.sz);
+                    }
+                }
+            int pj = 0, enBosque = 0, total = 0;
+            boolean bosque = false;
+            if (mejor < Double.MAX_VALUE) {
+                cargar(lvl, gx, gz, 5);
+                net.minecraft.core.BlockPos g0 = com.darkcraft.fauna.Poblador.bajoLasCopas(lvl, gx, gz);
+                bosque = g0 != null && com.darkcraft.fauna.Poblador.bosque(lvl, g0, rng);
+                com.darkcraft.fauna.Poblador.prueba = true;
+                for (int k = 0; k < 4; k++) {
+                    double a = k * Math.PI / 2;
+                    net.minecraft.world.phys.Vec3 junto = new net.minecraft.world.phys.Vec3(gx + Math.cos(a) * 40, g0 == null ? 80 : g0.getY(),
+                            gz + Math.sin(a) * 40);
+                    for (int i = 0; i < 25; i++) pj += com.darkcraft.fauna.Poblador.jabalies(lvl, junto, rng);
+                }
+                net.minecraft.world.phys.Vec3 cg = new net.minecraft.world.phys.Vec3(gx, g0 == null ? 80 : g0.getY(), gz);
+                for (com.darkcraft.fauna.Jabali j : lvl.getEntitiesOfClass(com.darkcraft.fauna.Jabali.class,
+                        new net.minecraft.world.phys.AABB(cg, cg).inflate(140, 120, 140))) {
+                    puestos.add(j);
+                    total++;
+                    if (com.darkcraft.fauna.Poblador.bosque(lvl, j.blockPosition(), rng)) enBosque++;
+                }
+            }
+            sb.append(" el bosquete de (").append(gx).append(",").append(gz).append(") es bosque: ").append(bosque).append(", jabalies ")
+                    .append(pj).append(" (en el bosque ").append(enBosque).append(" de ").append(total).append(");");
+            // el campo abierto de la prueba de la 11h
+            int fx = 8003, fz = -4205;
+            cargar(lvl, fx, fz, 3);
+            net.minecraft.core.BlockPos f0 = com.darkcraft.fauna.Poblador.bajoLasCopas(lvl, fx, fz);
+            int pc = 0, pac = 0;
+            net.minecraft.world.phys.Vec3 cf = net.minecraft.world.phys.Vec3.atBottomCenterOf(f0);
+            for (int i = 0; i < 40; i++) {
+                pc += com.darkcraft.fauna.Poblador.jabalies(lvl, cf, rng);
+                pac += com.darkcraft.fauna.Poblador.aguila(lvl, cf, rng) + com.darkcraft.fauna.Poblador.gaviotas(lvl, cf, rng);
+            }
+            puestos.addAll(lvl.getEntitiesOfClass(com.darkcraft.fauna.Jabali.class, new net.minecraft.world.phys.AABB(cf, cf).inflate(130, 120, 130)));
+            sb.append(" los campos de (").append(fx).append(",").append(fz).append("): es bosque ")
+                    .append(com.darkcraft.fauna.Poblador.bosque(lvl, f0, rng)).append(", jabalies ").append(pc).append(", aves ").append(pac)
+                    .append(";");
+        } finally {
+            for (net.minecraft.world.entity.Entity e : puestos) e.discard();
+            puestos.clear();
+        }
+        soltar(lvl, "fauna 12d (los campos)");
+        try {
+            // la ciudad alta (la plaza del arbol) y el castillo: ninguno
+            int pciudad = 0;
+            int[][] cs = {{10840, -3600}, {10800, -4180}};
+            for (int[] c : cs) {
+                cargar(lvl, c[0], c[1], 3);
+                net.minecraft.world.phys.Vec3 v = new net.minecraft.world.phys.Vec3(c[0] + 0.5, lvl.getHeight(MB, c[0], c[1]), c[1] + 0.5);
+                for (int i = 0; i < 30; i++)
+                    pciudad += com.darkcraft.fauna.Poblador.gaviotas(lvl, v, rng) + com.darkcraft.fauna.Poblador.aguila(lvl, v, rng)
+                            + com.darkcraft.fauna.Poblador.jabalies(lvl, v, rng);
+                for (net.minecraft.world.entity.Entity e : lvl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                        new net.minecraft.world.phys.AABB(v, v).inflate(130, 200, 130)))
+                    if (e instanceof com.darkcraft.fauna.Ave || e instanceof com.darkcraft.fauna.Jabali) puestos.add(e);
+            }
+            sb.append(" en la ciudad alta y el castillo: ").append(pciudad).append(" animales");
+        } finally {
+            for (net.minecraft.world.entity.Entity e : puestos) e.discard();
+            com.darkcraft.fauna.Poblador.prueba = false;
         }
         log.println(sb);
     }

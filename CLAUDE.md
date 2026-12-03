@@ -1501,7 +1501,7 @@ misma version con todo" (con lo de la build 53).
   `_ermita`.
   El plan `sitios:` acepta varios trozos con "+" (`-f plan=sitios:puertas+fauna_viejo`; con comas no: portablemc parte por
   ellas los argumentos de Java).
-- **Arreglar lo roto (partes 12a a 12c, 3-12-2026; el formulario de 60, ver `PLAN.md`)**. **12a, el agua de los barcos**: el
+- **Arreglar lo roto (partes 12a a 12d, 3-12-2026; el formulario de 60, ver `PLAN.md`)**. **12a, el agua de los barcos**: el
   casco invisible bajo el agua va anegado (`Casco` con `waterlogged`) y sin tapar (`noOcclusion`: si no, el agua de al lado no
   pintaba sus caras y se veia "un rectangulo raro" alrededor del barco); la linea de flotacion en la superficie del mar
   (`Barcos.AGUA` 63,9; el ancla, `barcos.altura_ancla`); las pasarelas sin escalones de un bloque (`barcos.pasarela`: losa o
@@ -1536,6 +1536,22 @@ misma version con todo" (con lo de la build 53).
   con la franja de detras libre y la cancela del huerto delante, y la escalinata de las iglesias empieza con un rellano; la
   escalinata de la catedral, con el primer peldano a la altura del atrio; el talud del faro se abre delante de su puerta; los
   escombros de la calle, nunca delante de una puerta.
+  **12d, los animales donde tocan** (respuestas 52 a 54 y regla 8): cada ave vuela en su sitio (`Ave.ajustarCentro`: el centro
+  de cada circulo nuevo se mueve hasta alli) y se posa donde dice `valorPosadero` (ahora con el sitio). **Las gaviotas**
+  (`Gaviota.zona`, `tope`): sobre el mar de delante de la costa (hasta 140 del frente) y, en el puerto, el cabo y el astillero,
+  hasta el paseo del muelle (12 del frente: las casas empiezan a 16); delante de los acantilados, solo el mar; se posan solo en
+  los barcos (`casco*`, lo que mas les gusta), los norays y lo del muelle (`MUELLE`: el borde y el paseo, los pantalanes, cajas,
+  barriles, redes y los toldos de los puestos), nunca en el agua, los tejados ni los arboles (48 sitios al azar). **Las
+  aguilas** (`Aguila.acantilado`: los tramos del frente de los acantilados del norte, hasta el astillero, y del sur, desde el
+  puerto): sobre el mar de delante de la pared (de 6 a 100 del pie), de 50 a 190 por encima del agua, y no se posan nunca;
+  cazan gaviotas hasta 200 mas abajo. **Los jabalies**, solo en un bosque (`Poblador.bosque`: de 32 columnas a menos de 10, un
+  cuarto con hojas arriba del todo: los bosquetes de los campos), sobre el suelo de debajo de las copas (`bajoLasCopas`).
+  `Poblador`: las gaviotas solo en su zona, el aguila sobre el mar a 20-70 del pie de un acantilado. Las gaviotas de
+  particulas de lejos (`AireRegiones.gaviotas`), solo sobre el mar a 80 o mas del frente. Pruebas: servidor, `Fauna 12d: ...`
+  (las zonas, gaviotas que se posan —en un barco o un muelle—, el poblador en la bahia, delante del acantilado del norte, en un
+  bosquete de los campos —el de (8030, -4159), buscado fuera del juego con `Campos` y `Terreno`— y en la ciudad alta y el
+  castillo: ninguno); cliente, `cliente_sitio<NN>_puerto_fauna_*` (las gaviotas posadas en lo del muelle mas cercano, los
+  jabalies en el bosquete y las aguilas delante del acantilado del norte, desde lo alto y desde el mar).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

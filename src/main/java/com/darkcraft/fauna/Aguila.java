@@ -1,6 +1,9 @@
 package com.darkcraft.fauna;
 
+import com.darkcraft.mapa.Puerto;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -14,11 +17,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * El aguila (parte 11h: "que vuelen en circulos y cacen"): da vueltas muy alto (de 25 a 42 por encima del suelo) en circulos
- * anchos (de 14 a 32), planeando y aleteando solo al subir; a ratos busca una gaviota por debajo (a menos de 48) y se tira a
- * por ella en picado (la alcanza y la mata con las garras) y despues vuelve a subir; otras veces se posa en lo mas alto que vea
- * (rocas, torres, tejados), donde mira alrededor. Grita de vez en cuando. Si un jugador le hace dano, se tira a por el tres
- * veces (garras) y se va; si esta muy herida, huye.
+ * El aguila (parte 11h: "que vuelen en circulos y cacen"): da vueltas en circulos anchos (de 14 a 30), planeando y aleteando
+ * solo al subir; desde la parte 12d (respuestas 53 y 54: "las aguilas en los acantilados", "solo las gaviotas se posan"), solo
+ * delante de los acantilados del norte y del sur de la Ciudad Portuaria ({@link #acantilado}), sobre el mar, entre 50 y 190 por
+ * encima del agua (a lo largo de la pared, por debajo de lo alto), y no se posa nunca. A ratos busca una gaviota por debajo (a
+ * menos de 48 de lado) y se tira a por ella en picado (la alcanza y la mata con las garras) y despues vuelve a subir. Grita de
+ * vez en cuando. Si un jugador le hace dano, se tira a por el tres veces (garras) y se va; si esta muy herida, huye.
  */
 public class Aguila extends Ave {
     /** La gaviota que caza, los ticks que lleva y el jugador al que ataca (con los ataques que le quedan y lo que descansa). */
@@ -58,14 +62,32 @@ public class Aguila extends Ave {
         return 14;
     }
 
+    /** Sobre el mar de delante de los acantilados (el suelo es el agua): de 50 a 190 por encima. */
     @Override
     protected double altoNuevo() {
-        return 25 + random.nextDouble() * 17;
+        return 50 + random.nextDouble() * 140;
     }
 
     @Override
     protected double radioNuevo() {
-        return 14 + random.nextDouble() * 18;
+        return 14 + random.nextDouble() * 16;
+    }
+
+    /** (parte 12d) Si el tramo {@code zf} del frente es de los acantilados (los del norte, hasta el astillero, y los del sur, desde
+     * el puerto). */
+    public static boolean acantilado(double zf) {
+        return zf <= -4960 || zf >= -3320;
+    }
+
+    /** El circulo, entero sobre el mar de delante de un acantilado (de 6 a 100 del pie): el centro se mueve lo que haga falta; si
+     * no queda delante de un acantilado, vuelve a casa. */
+    @Override
+    protected Vec3 ajustarCentro(Vec3 c, double radio) {
+        double[] o = new double[6];
+        if (!Puerto.frente(c.x, c.z, 900, o) || !acantilado(o[2])) return casa;
+        double d = o[0], dn = Mth.clamp(d, -100, -(radio + 6));
+        if (dn == d) return c;
+        return new Vec3(c.x + o[4] * (dn - d), c.y, c.z + o[5] * (dn - d));
     }
 
     @Override
@@ -73,26 +95,25 @@ public class Aguila extends Ave {
         return level().isDay() ? 600 + random.nextInt(1800) : 3000 + random.nextInt(4000);
     }
 
-    /** Lo mas alto, nunca el agua ni los arboles. */
+    /** No se posa nunca (parte 12d: "solo las gaviotas se posan"). */
     @Override
-    protected double valorPosadero(BlockState st, int y, boolean agua) {
-        return agua ? Double.NaN : y + random.nextDouble() * 2;
+    protected double valorPosadero(BlockPos donde, BlockState st, int y, boolean agua) {
+        return Double.NaN;
     }
 
     @Override
     protected void pensarEnVuelo() {
         double r = random.nextDouble();
         espera = 300 + random.nextInt(500);
-        if (r < 0.4 && level().isDay() && buscarPresa()) return;
-        if (r < 0.62 && buscarPosadero(36)) return;
+        if (r < 0.45 && level().isDay() && buscarPresa()) return;
         nuevoCirculo(position(), false);
     }
 
-    /** Una gaviota por debajo, a menos de 48 de lado. */
+    /** Una gaviota por debajo, a menos de 48 de lado (y hasta 200 mas abajo: vuela alto, delante de los acantilados). */
     public boolean buscarPresa() {
         Gaviota mejor = null;
         double mejorD = Double.MAX_VALUE;
-        for (Gaviota g : level().getEntitiesOfClass(Gaviota.class, getBoundingBox().inflate(48, 60, 48))) {
+        for (Gaviota g : level().getEntitiesOfClass(Gaviota.class, getBoundingBox().inflate(48, 200, 48))) {
             if (!g.isAlive() || g.getY() > getY() + 2) continue;
             double d = g.distanceToSqr(this);
             if (d < mejorD) {
