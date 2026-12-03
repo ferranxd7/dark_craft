@@ -1186,6 +1186,15 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_puertas_capilla", 10717.5, 299.7, -4224.5, 10725.5, 299.2, -4226, 6000));
         l.add(new VistaS("puerto_puertas_iglesia", 10490.5, 252.7, -3500.5, 10484.5, 252.2, -3502, 6000));
         l.add(new VistaS("puerto_puertas_ermita", 10606.5, 68.6, -5025.5, 10604, 68.4, -5032, 6000));
+        // (parte 12c) las entradas: el rellano y los peldanos delante de la portada de la catedral, de la iglesia del arrabal,
+        // de la iglesia de la aldea del vado y del faro, y el camino de la puerta del sur de la muralla (`-f plan=sitios:entrada`)
+        l.add(new VistaS("puerto_entrada_catedral", 10793.5, suelo(10793, -3641, 1.6), -3640.5, 10781.5, 252.6, -3640.5, 6000));
+        l.add(new VistaS("puerto_entrada_iglesia", 10494.5, suelo(10494, -3502, 1.6), -3501.5, 10484.5, 251.6, -3502, 6000));
+        l.add(new VistaS("puerto_entrada_aldea", 8292.5, suelo(8292, -4400, 1.6), -4399.5, 8283, 190.5, -4400, 6000));
+        l.add(new VistaS("puerto_entrada_faro", 11303.5, suelo(11303, -4262, 1.6), -4261.5, 11312.5, 69, -4262, 6000));
+        l.add(new VistaS("puerto_entrada_muralla_sur", 10950.5, suelo(10950, -3398, 1.6), -3397.5, 10950.5, 256.5, -3382, 6000));
+        // (la puerta de atras de una casa del arrabal, con la cancela del huerto delante)
+        l.add(new VistaS("puerto_entrada_huerto", 10486.5, suelo(10486, -3401, 1.6), -3400.5, 10492.5, 251, -3400.5, 6000));
         // (parte 10v) las murallas, las puertas y los puentes de la garganta: la puerta del oeste por fuera y por dentro, la del
         // sur, el adarve, el puente del castillo de lado y por encima, el del este desde el fondo de la garganta, la muralla del
         // norte por fuera (sube hasta el castillo) y la puerta del oeste de noche

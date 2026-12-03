@@ -632,6 +632,11 @@ class Murallas:
                 for y in (ya, ya + 1):
                     self.pon(x, y, z, "minecraft:air")
                 self.pon(x, ya - 1, z, "losas_puerto")
+                # (parte 12c) si el suelo de la sala queda uno por encima del adarve, en la puerta una losa (de medio en
+                # medio) y el hueco uno mas alto; antes habia que saltar un bloque para entrar
+                if S + 12 - ya == 1:
+                    self.pon(x, ya, z, "losas_puerto_losa", type="bottom", waterlogged="false")
+                    self.pon(x, ya + 2, z, "minecraft:air")
         # (el suelo de la sala, a la altura del adarve si queda por encima del paso)
         for b in (-6, 6):
             for a in (-3, 3):
@@ -915,8 +920,11 @@ def main():
     mu = Murallas(t)
     o = mu.hacer()
     import flotantes as Fl
-    Fl.asentar(o, Fl.cimas_de(t, o), apoyos=[Fl.obra_de_bin(n) for n in ("puerto_gradas", "puerto_alta", "puerto_catedral",
-                                                                         "puerto_castillo")])   # (parte 12b)
+    import entradas as En
+    aps = [Fl.obra_de_bin(n) for n in ("puerto_gradas", "puerto_alta", "puerto_catedral", "puerto_castillo")]
+    En.suavizar(o, Fl.cimas_de(t, o), apoyos=aps)        # (parte 12c: los caminos sin escalones de un bloque)
+    En.arreglar(o, Fl.cimas_de(t, o), apoyos=aps)        # (parte 12c)
+    Fl.asentar(o, Fl.cimas_de(t, o), apoyos=aps)         # (parte 12b)
     print("murallas: bloques", o.cuantos(), "estados", len(o.paleta), "torres", len(mu.torres), "%.1f s" % (time.time() - t0))
     if "--vistas" in args:
         from vista import Vista

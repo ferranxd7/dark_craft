@@ -1297,11 +1297,16 @@ def main():
     cat = CP.CatedralPuerto(t)
     T.colocar.familias = {"talla_puerto": cat.fam}
     oc = cat.hacer()
+    import flotantes as Fl
+    import entradas as En
+    En.arreglar(oc, Fl.cimas_de(t, oc))       # (parte 12c: las entradas de la catedral)
     print("catedral: piezas", len(cat.fam.piezas), "%.1f s" % (time.time() - t0))
     c = Castillo(t, cat.fam)
     c.cortes = cat._cortes
     o = c.hacer()
     import flotantes as Fl
+    import entradas as En
+    En.arreglar(o, Fl.cimas_de(t, o))         # (parte 12c: las entradas bien hechas)
     Fl.asentar(o, Fl.cimas_de(t, o))          # (parte 12b: nada flotando)
     print("castillo: bloques", o.cuantos(), "estados", len(o.paleta), "piezas", len(cat.fam.piezas), "%.1f s" % (time.time() - t0))
     if "--vistas" in args:

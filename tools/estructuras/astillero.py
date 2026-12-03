@@ -1279,6 +1279,8 @@ class Astillero:
         self.o.unir()
         # (parte 12b) nada flotando: lo que cuelga sin techo sube con su cadena y lo suelto se quita
         import flotantes as Fl
+        import entradas as En
+        En.arreglar(self.o, Fl.cimas_de(self.t, self.o), apoyos=[Fl.obra_de_bin("puerto_muelles")])     # (parte 12c)
         Fl.asentar(self.o, Fl.cimas_de(self.t, self.o), apoyos=[Fl.obra_de_bin("puerto_muelles")])
         return self.o
 

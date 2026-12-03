@@ -1661,6 +1661,48 @@
     },
     "pieza=553": {
       "model": "darkcraft:block/talla/talla_casas_553"
+    },
+    "pieza=554": {
+      "model": "darkcraft:block/talla/talla_casas_554"
+    },
+    "pieza=555": {
+      "model": "darkcraft:block/talla/talla_casas_555"
+    },
+    "pieza=556": {
+      "model": "darkcraft:block/talla/talla_casas_556"
+    },
+    "pieza=557": {
+      "model": "darkcraft:block/talla/talla_casas_557"
+    },
+    "pieza=558": {
+      "model": "darkcraft:block/talla/talla_casas_558"
+    },
+    "pieza=559": {
+      "model": "darkcraft:block/talla/talla_casas_559"
+    },
+    "pieza=560": {
+      "model": "darkcraft:block/talla/talla_casas_560"
+    },
+    "pieza=561": {
+      "model": "darkcraft:block/talla/talla_casas_561"
+    },
+    "pieza=562": {
+      "model": "darkcraft:block/talla/talla_casas_562"
+    },
+    "pieza=563": {
+      "model": "darkcraft:block/talla/talla_casas_563"
+    },
+    "pieza=564": {
+      "model": "darkcraft:block/talla/talla_casas_564"
+    },
+    "pieza=565": {
+      "model": "darkcraft:block/talla/talla_casas_565"
+    },
+    "pieza=566": {
+      "model": "darkcraft:block/talla/talla_casas_566"
+    },
+    "pieza=567": {
+      "model": "darkcraft:block/talla/talla_casas_567"
     }
   }
 }

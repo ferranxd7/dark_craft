@@ -454,7 +454,12 @@ class Puerto:
         for y in (y_base + 1, y_base + 2):
             self.pon(xo - 1, y, iz, "minecraft:air")
         self.pon(xo - 1, y_base, iz, "losas_puerto")
-        self.pon(xo - 1, y_base + 1, iz, "sillar_puerto_escalera", facing="east", half="bottom", shape="straight")
+        # (parte 12c) delante de la puerta, el rellano a su altura: el talud se abre (antes un peldano pegado a la puerta, un
+        # bloque mas alto que su umbral); los peldanos hasta el rompeolas los pone `entradas.arreglar`
+        for k in range(1, 5):
+            for w in (-1, 0, 1):
+                if "_escalera" in self.o.que(xo - k, y_base + 1, iz + w):
+                    self.pon(xo - k, y_base + 1, iz + w, "minecraft:air")
         self.pon(xo, y_base + 1, iz, "madera_roble_puerta", facing="east", half="lower", hinge="left", open="false")
         self.pon(xo, y_base + 2, iz, "madera_roble_puerta", facing="east", half="upper", hinge="left", open="false")
         for y in range(y_base + 1, y_gal + 1):
@@ -535,6 +540,8 @@ def main():
     p = Puerto(t)
     o = p.hacer()
     import flotantes as Fl
+    import entradas as En
+    En.arreglar(o, Fl.cimas_de(t, o))         # (parte 12c: las entradas bien hechas)
     Fl.asentar(o, Fl.cimas_de(t, o))          # (parte 12b: nada flotando)
     print("bloques:", o.cuantos(), "paleta:", len(o.paleta))
     if "--vistas" not in sys.argv:

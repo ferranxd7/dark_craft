@@ -37,9 +37,10 @@ bloques se siguen haciendo.
 6. **Las entradas, bien hechas** (3-12-2026: "no quiero que lo hagas mal las entradas, es como si fueras y haya un bache y te
    caes"): toda puerta, portada, paso de muralla o porton se cruza andando sin baches, sin huecos y sin caerse (el suelo de
    dentro y el de fuera al mismo nivel o con escalones de uno en uno, nada de agujeros delante ni detras, el hueco libre de
-   alto). Se comprueba con una herramienta antes de publicar cada obra.
+   alto). Se comprueba con una herramienta antes de publicar cada obra (`tools/estructuras/entradas.py`).
 7. **Nada levitando** (3-12-2026: "en un juego a este nivel no puede ser asi"): ningun trozo de obra suelto en el aire
-   (tejados, chimeneas, ruinas, adornos, casas al borde de un cantil); se comprueba tambien antes de publicar.
+   (tejados, chimeneas, ruinas, adornos, casas al borde de un cantil); se comprueba tambien antes de publicar
+   (`tools/estructuras/flotantes.py`: tiene que dar 0).
 8. **Guardado para mas adelante**: el pasadizo del castillo de la Ciudad Portuaria que baja a las casas de la costa, que se
    abrira con una llave; y los animales, solo por la orilla y el bosque (nunca en el castillo ni en la ciudad).
 
@@ -1500,6 +1501,41 @@ misma version con todo" (con lo de la build 53).
   `_ermita`.
   El plan `sitios:` acepta varios trozos con "+" (`-f plan=sitios:puertas+fauna_viejo`; con comas no: portablemc parte por
   ellas los argumentos de Java).
+- **Arreglar lo roto (partes 12a a 12c, 3-12-2026; el formulario de 60, ver `PLAN.md`)**. **12a, el agua de los barcos**: el
+  casco invisible bajo el agua va anegado (`Casco` con `waterlogged`) y sin tapar (`noOcclusion`: si no, el agua de al lado no
+  pintaba sus caras y se veia "un rectangulo raro" alrededor del barco); la linea de flotacion en la superficie del mar
+  (`Barcos.AGUA` 63,9; el ancla, `barcos.altura_ancla`); las pasarelas sin escalones de un bloque (`barcos.pasarela`: losa o
+  peldano segun la borda; si va por encima del tablero, empieza encima de su orilla). **12b, nada flotando**:
+  `tools/estructuras/flotantes.py` junta las obras en el orden del generador (`ORDEN`, `CARCAVA`) sobre el terreno de los
+  `*_terreno.npz` (y `islas.txt`, `puente_fondo.txt`) y busca los trozos que no tocan nada que llegue al suelo (6 vecinos; lo
+  vegetal tambien por las aristas; los barcos no cuentan), los tejados lisos con alguna de las tres celdas de su columna sin
+  poner (ni tapada por un bloque entero), lo que va de pie sin nada debajo (`DE_PIE`) y lo de dos bloques partido (puertas,
+  ventanas altas, camas): `python3 tools/estructuras/flotantes.py [obra ...] [--todo] [--ruta=obra=fichero]`, **tiene que dar
+  0 antes de publicar**. Y `flotantes.asentar(obra, cimas, apoyos)` en cada generador (al final): lo partido o sin apoyo se
+  cae (se quita) y lo que cuelga de una cadena sin techo sube con su cadena hasta lo primero de encima
+  (`cimas_de`, `cimas_rejilla`, `obra_de_bin`; `ASENTAR_VER=1` dice que quita). Lo arreglado en los generadores: en las casas
+  goticas el alero no vuela sobre la casa de al lado ni donde ya vuela el de otra (`Casa(ajeno=, reclamar=)`, `Urbe.techo`), los
+  pasadizos no pisan el alero, con el voladizo el suelo de la fila de la fachada de abajo y el muro bajo el tejado, las
+  buhardillas y los hastiales en la fachada volada (`Casa.vf`), las telaranas colgadas solo bajo techo, sin islas de hojas en
+  los arboles; el chapitel de los campanarios macizo, el chozo unido por las caras, los almiares hasta el suelo, el palo de los
+  molinos en escalera de dos; las puertas de las murallas con los lados del paso macizos bajo la boveda; el astillero con las
+  cuadernas, el forro, las llantas (`anillo`) y las tornapuntas unidas por las caras; el escudo de la puerta del castillo.
+  **12c, las entradas** (regla 6): `tools/estructuras/entradas.py` mira cada puerta (la mitad de abajo) a lo largo de su
+  `facing`, por los dos lados: el umbral, el rellano (llano a la altura del umbral, sin nada que estorbe —`COSA`—, con dos de
+  alto libres), y por fuera hasta 3 celdas que se siga andando sin saltar (como mucho medio bloque; un desnivel de uno, solo
+  con un peldano de escalera bien puesto: bajando, la celda de antes es el peldano con lo alto hacia la puerta) y sin
+  agujeros; por dentro, el rellano y que no haya un agujero justo detras; y los pasos de las puertas grandes (dos hojas
+  abiertas a los lados) por el medio, 14 por cada lado: `python3 tools/estructuras/entradas.py [obra ...] [--todo]`. Y en los
+  generadores, antes de `asentar`: `entradas.suavizar` (en las calles y caminos de pavimento —`SUAVIZABLE`—, encima de la
+  celda que queda un bloque por debajo de otra, un peldano de su material hacia la de arriba o una losa) y `entradas.arreglar`
+  (el rellano a la altura del umbral, quitando lo que estorba —muebles, vallas, escombros, lo colgado a la altura de la cabeza,
+  ramas—, con su relleno debajo, y por fuera peldanos de uno en uno hasta el suelo: un tramo solo se empieza en las 3 celdas
+  que mira la herramienta, pero el que se empieza se acaba —hasta 8—, en lugar de plantas, vallas y cosas, con el relleno
+  hasta el suelo). En los campos, delante de la fachada de cada casa no puede caer un huerto (`Area.huertos`), la puerta de
+  atras de las casas (`casas.Casa(puerta_atras=)`) solo si detras el suelo queda a la altura del de la casa (tres de fondo),
+  con la franja de detras libre y la cancela del huerto delante, y la escalinata de las iglesias empieza con un rellano; la
+  escalinata de la catedral, con el primer peldano a la altura del atrio; el talud del faro se abre delante de su puerta; los
+  escombros de la calle, nunca delante de una puerta.
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

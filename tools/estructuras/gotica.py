@@ -654,7 +654,8 @@ class Casa:
                 self.pon(ap, vt, y, "minecraft:air")
             if self.r.random() < 0.55:
                 puerta = f"{self.madera}_puerta" if self.madera != "madera_gris" else "madera_negra_puerta"
-                abierta = "true" if self.r.random() < 0.6 else "false"
+                self.r.random()         # (parte 12c: las puertas, cerradas: se abren al tocarlas; antes, el 60 % abiertas)
+                abierta = "false"
                 self.pon(ap, vt, p0 + 1, puerta, facing=self.d("dentro"), half="lower", hinge="left", open=abierta,
                          powered="false")
                 self.pon(ap, vt, p0 + 2, puerta, facing=self.d("dentro"), half="upper", hinge="left", open=abierta,
@@ -1760,6 +1761,10 @@ def _suelo_de(o, x, z, y_desde, y_hasta):
     return None
 
 
+# (parte 12c) las columnas delante y detras de las puertas (la de la calle y la del tabique): sin escombros
+PROTEGIDAS = set()
+
+
 def _monton(o, rng, cx, cz, y0, y_tope, r, mezcla, vigas=1):
     """Un monton pequeno de lo caido sobre un suelo (dentro de una casa): bloques en medio, losas alrededor, alguna viga
     tumbada y polvo; solo donde hay sitio y por debajo de y_tope."""
@@ -1770,6 +1775,8 @@ def _monton(o, rng, cx, cz, y0, y_tope, r, mezcla, vigas=1):
             if d >= 1.0:
                 continue
             x, z = cx + dx, cz + dz
+            if (x, z) in PROTEGIDAS:
+                continue
             y = _suelo_de(o, x, z, y0 + 2, y0 - 1)
             if y is None or y >= y_tope:
                 continue
@@ -1792,7 +1799,7 @@ def _monton(o, rng, cx, cz, y0, y_tope, r, mezcla, vigas=1):
             continue
         for k in range(int(rng.integers(2, 4))):
             xx, zz = (x + k, z) if eje == "x" else (x, z + k)
-            if _libre_escombro(o, xx, y, zz) and not _libre_escombro(o, xx, y - 1, zz):
+            if (xx, zz) not in PROTEGIDAS and _libre_escombro(o, xx, y, zz) and not _libre_escombro(o, xx, y - 1, zz):
                 o.poner(xx, y, zz, "viga_negra", axis=eje)
     return puestos
 
@@ -1806,6 +1813,24 @@ def arruinar(o, fam, casas, semilla):
     import ruinas as Ru
     ru = Ru.Ruina(o, fam, semilla, piedras=PIEDRAS_ROTAS)
     rng = np.random.default_rng(semilla)
+    PROTEGIDAS.clear()
+    for c in casas:
+        for a in range(c.a_puerta - 1, c.a_puerta + c.ancho_puerta + 1):
+            for v in (-3, -2, -1, 0, 1, 2, 3):
+                PROTEGIDAS.add(c.xz(a, v))
+        if c.v_tab < c.F - 2:
+            for v in range(c.v_tab - 3, c.v_tab + 4):
+                PROTEGIDAS.add(c.xz(c.a_paso, v))
+    prot = np.zeros((o.sx, o.sz), bool)
+    for (px, pz) in PROTEGIDAS:
+        if 0 <= px - o.x0 < o.sx and 0 <= pz - o.z0 < o.sz:
+            prot[px - o.x0, pz - o.z0] = True
+
+    def libre_de_puertas(X, Z):
+        """(los agujeros de los suelos, nunca delante ni detras de una puerta)"""
+        i = np.clip(np.asarray(X) - o.x0, 0, o.sx - 1)
+        k = np.clip(np.asarray(Z) - o.z0, 0, o.sz - 1)
+        return ~prot[i, k]
     for i, c in enumerate(casas):
         if c.ruina <= 0:
             continue
@@ -1827,7 +1852,7 @@ def arruinar(o, fam, casas, semilla):
                            solo=lambda X, Y, Z, cm=c.cima_muro, f=en_casa: f(X, Y, Z) & (Y > cm))
                 if rng.random() < 0.7:
                     ru.boquete(x + 0.5, c.cima_muro, z + 0.5, rr * 0.6, 0.6, rr * 0.6, semilla=i * 7 + 2,
-                               solo=lambda X, Y, Z, cm=c.cima_muro, f=en_casa: f(X, Y, Z) & (Y == cm))
+                               solo=lambda X, Y, Z, cm=c.cima_muro, f=en_casa: f(X, Y, Z) & (Y == cm) & libre_de_puertas(X, Z))
                     _monton(o, rng, x, z, c.piso[c.n - 1] + 1, c.cima_muro, rr * 0.8,
                             [c.pizarra if c.pizarra != "pizarra_azul" else "pizarra_azul"] + piedras[:1], vigas=1)
                 else:
@@ -1851,7 +1876,7 @@ def arruinar(o, fam, casas, semilla):
                 x, z = c.xz(a, v)
                 rr = float(rng.uniform(1.4, 2.4))
                 ru.boquete(x + 0.5, yf, z + 0.5, rr, 0.6, rr, semilla=i * 7 + 5,
-                           solo=lambda X, Y, Z, yf=yf, f=en_casa: f(X, Y, Z) & (Y == yf))
+                           solo=lambda X, Y, Z, yf=yf, f=en_casa: f(X, Y, Z) & (Y == yf) & libre_de_puertas(X, Z))
                 _monton(o, rng, x, z, c.piso[max(0, c.n - 2)] + 1, yf, rr, piedras, vigas=1)
             for _ in range(3):
                 a = int(rng.integers(1, c.W - 1))

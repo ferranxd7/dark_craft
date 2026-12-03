@@ -846,6 +846,13 @@ def escombros_calle(u):
         if c.ruina < 3:
             continue
         a = int(r.integers(1, c.W - 1))
+        # (parte 12c) no delante de la puerta
+        puertas = range(c.a_puerta - 2, c.a_puerta + c.ancho_puerta + 2)
+        if a in puertas:
+            libres_ = [aa for aa in range(1, c.W - 1) if aa not in puertas]
+            if not libres_:
+                continue
+            a = libres_[int(r.integers(0, len(libres_)))]
         x, z = c.xz(a, -2)
         if not u.dentro(x, z):
             continue

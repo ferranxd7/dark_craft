@@ -23,6 +23,7 @@ import talla as T  # noqa: E402
 import gotica as G  # noqa: E402
 import urbe as U  # noqa: E402
 import flotantes as Fl  # noqa: E402
+import entradas as En  # noqa: E402
 
 TERRENO = os.path.join(AQUI, "alto_terreno.npz")
 PANTALANES = (-4130, -4050, -3970, -3840, -3770, -3700, -3630, -3560)
@@ -172,6 +173,10 @@ class Baja(U.Urbe):
         self.mv.volcar()
         G.arruinar(self.o, self.fam, self.casas, self.semilla + 1)
         U.escombros_calle(self)
+        # (parte 12c) las calles sin escalones de un bloque y las entradas: el rellano delante y detras de cada puerta y
+        # peldanos de uno en uno hasta la calle
+        En.suavizar(self.o, Fl.cimas_de(self.t, self.o), apoyos=[Fl.obra_de_bin("puerto_muelles")])
+        En.arreglar(self.o, Fl.cimas_de(self.t, self.o), apoyos=[Fl.obra_de_bin("puerto_muelles")])
         # (parte 12b) lo que se ha quedado sin nada debajo se cae: nada flotando
         Fl.asentar(self.o, Fl.cimas_de(self.t, self.o), apoyos=[Fl.obra_de_bin("puerto_muelles")])
         self.o.unir()
@@ -292,6 +297,10 @@ class Gradas(U.Urbe):
         self.mv.volcar()
         G.arruinar(self.o, self.fam, self.casas, self.semilla + 1)
         U.escombros_calle(self)
+        # (parte 12c) las calles sin escalones de un bloque y las entradas: el rellano delante y detras de cada puerta y
+        # peldanos de uno en uno hasta la calle
+        En.suavizar(self.o, Fl.cimas_de(self.t, self.o), apoyos=[Fl.obra_de_bin("puerto_muelles")])
+        En.arreglar(self.o, Fl.cimas_de(self.t, self.o), apoyos=[Fl.obra_de_bin("puerto_muelles")])
         # (parte 12b) lo que se ha quedado sin nada debajo se cae: nada flotando
         Fl.asentar(self.o, Fl.cimas_de(self.t, self.o), apoyos=[Fl.obra_de_bin("puerto_muelles")])
         self.o.unir()
@@ -459,6 +468,10 @@ class Alta(U.Urbe):
         self.mv.volcar()
         G.arruinar(self.o, self.fam, self.casas, self.semilla + 1)
         U.escombros_calle(self)
+        # (parte 12c) las calles sin escalones de un bloque y las entradas: el rellano delante y detras de cada puerta y
+        # peldanos de uno en uno hasta la calle
+        En.suavizar(self.o, Fl.cimas_de(self.t, self.o), apoyos=[Fl.obra_de_bin("puerto_muelles")])
+        En.arreglar(self.o, Fl.cimas_de(self.t, self.o), apoyos=[Fl.obra_de_bin("puerto_muelles")])
         # (parte 12b) lo que se ha quedado sin nada debajo se cae: nada flotando
         Fl.asentar(self.o, Fl.cimas_de(self.t, self.o), apoyos=[Fl.obra_de_bin("puerto_muelles")])
         self.o.unir()
