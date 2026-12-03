@@ -943,6 +943,24 @@ public final class ClientCiTest {
     }
 
     /** Lo alto del suelo en (x, z) (con el agua) mas {@code alto}. */
+    /**
+     * Desde (mx, mz), sobre el mar delante de un acantilado, hacia (x, z), en tierra: el borde de lo alto (la primera columna a
+     * 200 o mas), uno y medio hacia tierra y 4 por encima: {x, y, z}; si no lo encuentra, (x, z) a 1,6 del suelo.
+     */
+    private static double[] bordeAcantilado(double mx, double mz, double x, double z) {
+        double dx = x - mx, dz = z - mz, l = Math.hypot(dx, dz);
+        dx /= l;
+        dz /= l;
+        for (double s = 0; s < l + 40; s += 0.5) {
+            double px = mx + dx * s, pz = mz + dz * s;
+            if (com.darkcraft.mapa.Terreno.cima(com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(px), (int) Math.floor(pz))) >= 200) {
+                double qx = px + dx * 1.5, qz = pz + dz * 1.5;
+                return new double[]{qx, suelo(qx, qz, 4), qz};
+            }
+        }
+        return new double[]{x, suelo(x, z, 1.6), z};
+    }
+
     private static double suelo(double x, double z, double alto) {
         return com.darkcraft.mapa.Terreno.cima(com.darkcraft.mapa.Terreno.get().columna((int) Math.floor(x), (int) Math.floor(z)))
                 + 1 + alto;
@@ -1330,7 +1348,10 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_fauna_gaviotas_vuelo", 11168, ti + 2.6, -3712, 11205, mar + 16, -3712, 6000));
         l.add(new VistaS("puerto_fauna_jabalies", 8030.5, suelo(8030.5, -4198.5, 2.5), -4198.5, 8030.5, suelo(8030.5, -4183.5, 0.3), -4183.5, 6000));
         l.add(new VistaS("puerto_fauna_viejo", 8030.5, suelo(8030.5, -4176.5, 0.5), -4176.5, 8030.5, suelo(8030.5, -4182.5, 0.2), -4182.5, 6000));
-        l.add(new VistaS("puerto_fauna_aguila", 10469.1, suelo(10469.1, -5206.2, 1.6), -5206.2, 10507.2, 232, -5237.0, 6000));
+        // (desde la parte 12f, la camara en el borde mismo del acantilado: en la build 132, unos metros atras, el campo de lo
+        // alto tapaba lo de delante de la pared y no se veian las aguilas)
+        double[] borde = bordeAcantilado(10507.2, -5237.0, 10469.1, -5206.2);
+        l.add(new VistaS("puerto_fauna_aguila", borde[0], borde[1], borde[2], 10507.2, 232, -5237.0, 6000));
         l.add(new VistaS("puerto_fauna_aguila_vuelo", 10534.6, mar + 5.5, -5259.1, 10503.4, 112, -5233.9, 6000));
         // (parte 12f) el cielo de cada region, sin shaders y con Luz Áurea: desde un mirador de cada una hacia donde se ve mas
         // cielo (los Prados hacia el sol de la tarde, al oeste, y hacia el arbol; Hondaraiz entre los troncos, hacia el sol de la

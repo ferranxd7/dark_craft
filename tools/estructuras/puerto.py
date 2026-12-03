@@ -395,7 +395,8 @@ class Puerto:
                 self.ocupado.add((x, z))
                 if en_eje and not en_plat and s > 2 and d < -mitad + 1:
                     pretil.add((x, z))
-                if en_eje and not en_plat and s > 3 and d > mitad - 1 and int(s) % 9 == 0:
+                # (parte 12f: ninguno en los 10 de antes de la plataforma: el ultimo quedaba justo delante de la puerta del faro)
+                if en_eje and not en_plat and 3 < s < largo - 10 and d > mitad - 1 and int(s) % 9 == 0:
                     norays.append((x, z))
         for (x, z) in pretil:
             self.pon(x, SUELO + 1, z, "sillar_puerto_muro")
