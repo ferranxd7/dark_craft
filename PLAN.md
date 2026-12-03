@@ -436,3 +436,27 @@ Las respuestas (2-12-2026, 20:18):
   animaciones). 40. **Sonidos realistas, ya**. "**Los animales, solo en esa region**, no en otras." Y "**cuando termines,
   pasame el link del mod**".
 - **Los Prados de Velmora** (su formulario corto) quedan para despues de esto.
+
+## Lo que pidio el 3-12-2026 por la tarde (despues de la build 127)
+
+"Los shaders del cielo son distintos, no estan bien puestos por las zonas: eso quiero que lo mires." "Los barcos ahora me
+gustan, pero el agua alrededor del barco se ve como si estuviera bug." "El cielo de la Ciudad Portuaria, **todo nublado y
+lloviendo poco**: no todo el rato, pero muchas veces lloviendo poco." "**Mira mucho las entradas** de los castillos, las
+iglesias y demas: **no quiero que las hagas mal**, es como si fueras y hubiera un bache y te caes." "**El castillo de la
+ciudad, muy grande, con muchisimas salas, muy detallado, con muchas zonas** (en las fases siguientes habra jefes y demas),
+**muy alto y enorme a los lados**, con las salas **bien decoradas** y **sin animales** (los animales, solo por la orilla o el
+bosque)." "Para bajar a la zona de las casas de la costa, **un pasadizo del castillo que se abrira con una llave** (eso, mas
+adelante)." "Los tejados de las casas estan muy mal: **hay cosas levitando**; en un juego a este nivel no puede ser asi." Y
+**60 preguntas** (formulario interactivo).
+
+**Para siempre** (tambien en `CLAUDE.md`):
+- **Las entradas, bien hechas**: toda puerta, portada, paso de muralla o porton se puede cruzar andando sin baches, sin
+  huecos y sin caerse: el suelo de dentro y el de fuera al mismo nivel o con escalones de uno en uno, sin agujeros delante ni
+  detras y con el hueco libre de alto. Se comprueba con una herramienta antes de publicar cada obra.
+- **Nada levitando**: ningun trozo de obra suelto en el aire (tejados, chimeneas, ruinas, adornos); se comprueba tambien.
+- **El pasadizo del castillo a las casas de la costa, con una llave**: se hara mas adelante (la llave y lo que la abre).
+- **Los animales, solo por la orilla y el bosque** (nunca en el castillo ni en la ciudad).
+
+Lo que se vio en las capturas de la build 127: el agua alrededor de los barcos con un hueco (el casco invisible quieto no
+tiene agua dentro y el barco que se mece no lo tapa siempre), trozos de tejados y lineas finas en el aire, casas al borde del
+acantilado colgando sobre el vacio y once regiones con el mismo cielo con Luz Áurea (la tormenta morada de los Prados).
