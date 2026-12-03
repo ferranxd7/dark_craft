@@ -1501,7 +1501,7 @@ misma version con todo" (con lo de la build 53).
   `_ermita`.
   El plan `sitios:` acepta varios trozos con "+" (`-f plan=sitios:puertas+fauna_viejo`; con comas no: portablemc parte por
   ellas los argumentos de Java).
-- **Arreglar lo roto (partes 12a a 12d, 3-12-2026; el formulario de 60, ver `PLAN.md`)**. **12a, el agua de los barcos**: el
+- **Arreglar lo roto (partes 12a a 12e, 3-12-2026; el formulario de 60, ver `PLAN.md`)**. **12a, el agua de los barcos**: el
   casco invisible bajo el agua va anegado (`Casco` con `waterlogged`) y sin tapar (`noOcclusion`: si no, el agua de al lado no
   pintaba sus caras y se veia "un rectangulo raro" alrededor del barco); la linea de flotacion en la superficie del mar
   (`Barcos.AGUA` 63,9; el ancla, `barcos.altura_ancla`); las pasarelas sin escalones de un bloque (`barcos.pasarela`: losa o
@@ -1552,6 +1552,19 @@ misma version con todo" (con lo de la build 53).
   bosquete de los campos —el de (8030, -4159), buscado fuera del juego con `Campos` y `Terreno`— y en la ciudad alta y el
   castillo: ninguno); cliente, `cliente_sitio<NN>_puerto_fauna_*` (las gaviotas posadas en lo del muelle mas cercano, los
   jabalies en el bosquete y las aguilas delante del acantilado del norte, desde lo alto y desde el mar).
+  **12e, el tiempo de la Ciudad Portuaria** (respuestas 15 a 18: "nubes gris oscuro de tormenta", "llueve el 50 %", "llovizna
+  fina", "sin niebla"; lo de la 10o, despejado y sin lluvia, ya no vale): **la llovizna**, con su hora propia
+  (`Tormentas.llovizna(t)`: ratos de 8 minutos —`RATO`—, en la mitad al azar llovizna con su fuerza de 0,65 a 1, entra y se va
+  en un minuto —`ENTRA`— y sigue sin parar si el rato de al lado tambien; sale de la hora del mundo: la misma en el servidor y
+  en los clientes; `pruebaLlovizna` la fija); el juego no llueve alli nunca (los biomas sin lluvia): la pinta `Tiempo` (la
+  `LLOVIZNA` en las columnas del puerto con su fuerza, `delPuerto`), sin espesar la niebla, y `Charcos` pone sus ondas en el
+  agua. **El cielo**: los biomas del puerto, la bahia, su mar y las cascadas con el cielo gris oscuro (`0x5a616a`) y la
+  niebla gris (`exportar.py`; solo `escribir_datos()`), sin shaders sin sol, luna ni estrellas (`Cielo`) y la luz apagada y
+  fria (`Tiempo.luzDe`); con Luz Áurea, el estilo 9 cubierto del todo (`CieloVelo` suma lo de la ciudad a lo cubierto,
+  `velo_datos_b.w`) con las nubes gris oscuro de tormenta, con su dia y su noche (ver `luz_aurea/LEEME.md`). Sin truenos.
+  Pruebas: servidor, `Tiempo 12e: ...` (lo que llovizna en 400 ratos, cerca de la mitad, los tramos y el bioma); cliente,
+  `cliente_sitio<NN>_puerto_tiempo_*` (con la llovizna puesta: desde el muelle, hacia la bahia y de noche; y el cielo desde el
+  mirador; en las demas capturas del puerto, sin llovizna).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

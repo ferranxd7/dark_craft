@@ -44,6 +44,12 @@ public final class CiTest {
                 log.println("Simas 9f: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] simas 9f", t);
             }
+            try {
+                tiempo12e(lvl, log);
+            } catch (Throwable t) {
+                log.println("Tiempo 12e: ERROR " + t);
+                DarkCraftMod.LOGGER.error("[CI] tiempo 12e", t);
+            }
             soltar(lvl, "simas 9f");
             try {
                 cienaga9k(lvl, log);
@@ -1096,6 +1102,46 @@ public final class CiTest {
      * bioma sale de su linea de las nieves) y los rayos de las tormentas secas (en el Yermo si; en los Prados y en la Ciudad
      * Portuaria no).
      */
+    /**
+     * (parte 12e) La llovizna de la Ciudad Portuaria: con su hora propia (Tormentas.llovizna), en 400 ratos de 8 minutos, lo que
+     * llovizna (tiene que ser cerca de la mitad), la fuerza media, los tramos seguidos mas largos con y sin llovizna y que cambia
+     * despacio (lo mas que cambia de un tick al siguiente); y el bioma del puerto, sin la lluvia del juego.
+     */
+    private static void tiempo12e(ServerLevel lvl, PrintWriter log) {
+        StringBuilder sb = new StringBuilder("Tiempo 12e:");
+        long total = 0, con = 0, tramo = 0, maxCon = 0, maxSin = 0;
+        double suma = 0, salto = 0, antes = com.darkcraft.mapa.Tormentas.llovizna(0);
+        boolean llovia = antes > 0;
+        for (long t = 0; t < 400L * com.darkcraft.mapa.Tormentas.RATO; t += 20) {
+            float f = com.darkcraft.mapa.Tormentas.llovizna(t);
+            total++;
+            boolean llueve = f > 0;
+            if (llueve) {
+                con++;
+                suma += f;
+            }
+            if (llueve == llovia) tramo += 20;
+            else {
+                if (llovia) maxCon = Math.max(maxCon, tramo);
+                else maxSin = Math.max(maxSin, tramo);
+                tramo = 20;
+                llovia = llueve;
+            }
+            salto = Math.max(salto, Math.abs(f - antes) / 20.0);
+            antes = f;
+        }
+        sb.append(String.format(java.util.Locale.ROOT, " llovizna el %.0f %% del rato (fuerza media %.2f), lo mas largo seguido: con %.0f "
+                + "min y sin %.0f min, lo mas que cambia en un tick %.4f;", 100.0 * con / total, con > 0 ? suma / con : 0, maxCon / 1200.0,
+                maxSin / 1200.0, salto));
+        net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(11150, 70, -3700);
+        lvl.getChunk(p);
+        net.minecraft.world.level.biome.Biome b = lvl.getBiome(p).value();
+        sb.append(" el bioma del puerto: ").append(lvl.getBiome(p).unwrapKey().map(k -> k.location().toString()).orElse("?"))
+                .append(", lluvia del juego ").append(b.hasPrecipitation()).append(String.format(java.util.Locale.ROOT, ", cielo %06x, niebla %06x",
+                        b.getSkyColor(), b.getFogColor()));
+        log.println(sb);
+    }
+
     private static void tiempo9g(ServerLevel lvl, PrintWriter log) {
         Object[][] sitios = {
                 {"prados", -4200, 5000, 120, "RAIN"}, {"altiplano", -1400, -2600, 450, "RAIN"},

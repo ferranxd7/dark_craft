@@ -86,8 +86,9 @@ public final class Cielo {
         REGIONES.put("escarcha", new Region(1.0F, 0, 0, 1.6F, 0.25F, 0.9F, 0xF8FCFF, 1.4F, 0xE0ECFF));
         REGIONES.put("dientes", new Region(0.5F, 0, 0, 2.0F, 0.15F, 0.85F, 0xFFFFFF, 1.2F, 0xF4F8FF));
         REGIONES.put("paramo", new Region(0, 1.0F, 0, 0.5F, 0.45F, 1.1F, 0xFF6848, 1.5F, 0xFF5A48));
-        // (parte 10o) la Ciudad Portuaria: el cielo despejado, con poca bruma, un sol blanco y, de noche, muchas estrellas
-        REGIONES.put("puerto", new Region(0, 0, 0, 1.3F, 0.12F, 1.1F, 0xFFFAEC, 1.1F, 0xF2F6FF));
+        // (parte 12e, 3-12-2026: la Ciudad Portuaria, "nubes gris oscuro de tormenta": cubierto del todo, sin sol, luna ni
+        // estrellas, y el gris del horizonte que sube; antes, despejado)
+        REGIONES.put("puerto", new Region(0, 0, 0, 0F, 0.5F, 0F, 0xFFFAEC, 0F, 0xF2F6FF));
         REGIONES.put("vael", new Region(0, 0, 1.0F, 1.4F, 0.3F, 0.9F, 0xFFB0C8, 1.9F, 0xE8D8FF));
         REGIONES.put("cienaga", new Region(0, 0, 0, 0.5F, 0.55F, 1.0F, 0xF4F8E0, 1.1F, 0xD8F0D0));
         REGIONES.put("brezales", new Region(0, 0, 0, 0.9F, 0.6F, 0.95F, 0xFFE8F0, 1.1F, 0xF0E8FF));

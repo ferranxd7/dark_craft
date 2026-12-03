@@ -27,8 +27,8 @@ import java.util.Map;
  * 2 carmesi (la tercera, el remolino rojo: el Paramo), 3 noche azul siempre (la cuarta: las Cumbres, la Escarcha y los
  * Dientes), 4 anochecer violeta eterno (Vael), 5 humo rojo y negro (Fragua y el Yermo), 6 verde turbio (la Cienaga) y 7 el
  * mar. La noche azul y el anochecer llevan ademas su hora del cielo ({@link #HORAS}). Luz Áurea tiene dos mas que salen del
- * humo: el 8, el desierto (lo del Yermo de Arena, {@code velo_datos_e.x}) y el 9, claro (lo de la Ciudad Portuaria,
- * {@code velo_datos_e.z}).</p>
+ * humo: el 8, el desierto (lo del Yermo de Arena, {@code velo_datos_e.x}) y el 9, el del puerto (lo de la Ciudad Portuaria,
+ * {@code velo_datos_e.z}; desde la parte 12e, cubierto de nubes gris oscuro de tormenta).</p>
  */
 @Mod.EventBusSubscriber(modid = DarkCraftMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class CieloVelo {
@@ -48,7 +48,7 @@ public final class CieloVelo {
         ESTILO.put("fragua", HUMO);
         ESTILO.put("yermo", HUMO);
         // (parte 10o) la Ciudad Portuaria: en los ocho, el humo (con la hora del reloj: "con su dia y su noche"); lo que es de
-        // ella lo pasa aparte (velo_datos_e.z) y Luz Áurea lo lleva a su estilo, el 9 (claro)
+        // ella lo pasa aparte (velo_datos_e.z) y Luz Áurea lo lleva a su estilo, el 9 (desde la parte 12e, cubierto y gris)
         ESTILO.put("puerto", HUMO);
         ESTILO.put("cienaga", TURBIO);
         ESTILO.put("mar", MAR);
@@ -134,9 +134,11 @@ public final class CieloVelo {
             datos[0] = valle;
             datos[1] = suelo;
             datos[2] = "simas".equals(AireRegiones.regionEn(nivel, BlockPos.containing(cam))) ? 1 : 0;
-            // lo cubierto que esta el cielo (la tormenta violeta y el mar): se lo pasa ya hecho a Luz Aurea (velo_datos_b.w)
-            // para que el shader no tenga que mezclar los ocho estilos en cada pixel de la niebla y de las nubes
-            datos[7] = Math.min(1F, cielo[TORMENTA] + cielo[MAR]);
+            // lo cubierto que esta el cielo (la tormenta violeta, el mar y, desde la parte 12e, la Ciudad Portuaria): se lo pasa
+            // ya hecho a Luz Aurea (velo_datos_b.w) para que el shader no tenga que mezclar los ocho estilos en cada pixel de la
+            // niebla y de las nubes
+            float delPuerto = suma > 0 ? Math.min(cielo[HUMO], puerto / suma) : 0;
+            datos[7] = Math.min(1F, cielo[TORMENTA] + cielo[MAR] + delPuerto);
             // el cielo mas oscuro de los Prados y de la isla de Carcava (velo_datos_c.x)
             oscuro += (oscuroObjetivo - oscuro) * k;
             datos[8] = oscuro;
@@ -147,8 +149,9 @@ public final class CieloVelo {
             if (datos.length >= 24) {
                 datos[16] = TormentaArena.region();
                 datos[17] = Math.max(0F, Math.min(1F, (float) Math.cos(nivel.getTimeOfDay(1F) * Math.PI * 2) * 2.2F + 0.4F));
-                // (parte 10o) lo de la Ciudad Portuaria (velo_datos_e.z): su cielo claro, sin niebla
-                datos[18] = suma > 0 ? Math.min(cielo[HUMO], puerto / suma) : 0;
+                // (parte 10o) lo de la Ciudad Portuaria (velo_datos_e.z): su cielo (desde la parte 12e, cubierto de nubes gris
+                // oscuro de tormenta), sin niebla
+                datos[18] = delPuerto;
             }
             Relampagos.tick(mc, nivel, cam, cielo[TORMENTA] + cielo[MAR], datos);
             activo.setBoolean(null, true);

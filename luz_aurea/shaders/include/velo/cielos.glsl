@@ -25,8 +25,9 @@
   6 verde turbio con niebla (la Cienaga)
   7 el mar
   8 el desierto (el Yermo de Arena; parte 10h: lo del humo que es del Yermo)
-  9 claro (la Ciudad Portuaria y el mar de delante; parte 10o: lo del humo que es
-    de la ciudad)
+  9 la Ciudad Portuaria y el mar de delante (parte 10o: lo del humo que es de la
+    ciudad; despejado hasta la parte 12e, desde entonces cubierto de nubes gris
+    oscuro de tormenta)
 
   Sin Velo (otro Iris u Oculus) o fuera de las Tierras Veladas, el cielo de
   Photon sin tocar.
@@ -364,34 +365,35 @@ Estilo velo_estilo(int i) {
         e.cubierto = 0.0;
         e.tiempo = vec3(1.00, 0.02, 0.45);
     } else if (i == 9) {
-        // claro: la Ciudad Portuaria y su mar (parte 10o, 1-12-2026: "cielos despejados, sin nada morado", "como la imagen":
-        // el azul hondo arriba y claro junto al mar, cumulos blancos, el sol blanco y calido; "con su dia y su noche": de
-        // noche, azul oscuro con las estrellas de Photon). El color del cielo, sobre todo el de Photon (fuerza 0,55)
-        e.cenit = vec3(0.20, 0.44, 0.90);
-        e.horizonte = vec3(0.66, 0.80, 0.97);
-        e.halo = vec3(1.00, 0.95, 0.84);
-        e.cenit_noche = vec3(0.02, 0.04, 0.12);
-        e.horizonte_noche = vec3(0.07, 0.11, 0.24);
-        e.sol = vec3(1.06, 1.02, 0.95);
-        e.luna = vec3(0.86, 0.92, 1.10);
-        e.brillo_sol = 1.15;
-        e.brillo_luna = 1.3;
+        // la Ciudad Portuaria y su mar (parte 12e, 3-12-2026, el formulario de 60: "nubes gris oscuro de tormenta", "llovizna
+        // fina la mitad del rato", "sin niebla"; antes, parte 10o, despejado y azul): cubierto del todo (Dark Craft lo pasa en
+        // velo_datos_b.w), las nubes de un gris oscuro de tormenta sin nada morado, el sol tapado (solo se nota su luz), la luz
+        // del suelo apagada y fria; con su dia y su noche (de noche, casi negro, sin estrellas ni luna). La llovizna la pinta
+        // Dark Craft (con su hora propia) y la niebla sigue quitada (weather/fog.glsl)
+        e.cenit = vec3(0.29, 0.31, 0.35);
+        e.horizonte = vec3(0.41, 0.43, 0.46);
+        e.halo = vec3(0.84, 0.85, 0.86);
+        e.cenit_noche = vec3(0.045, 0.05, 0.065);
+        e.horizonte_noche = vec3(0.09, 0.10, 0.12);
+        e.sol = vec3(0.84, 0.88, 0.97);
+        e.luna = vec3(0.78, 0.82, 0.94);
+        e.brillo_sol = 0.78;
+        e.brillo_luna = 0.55;
         e.noche = 0.0;
         e.ocaso = 0.0;
         e.estrellas = 0.0;
-        e.fuerza = 0.55;
-        e.brillo_dia = 1.1;
-        e.brillo_noche = 1.3;
-        e.halo_fuerza = 0.4;
-        e.nubes = 0.0;
+        e.fuerza = 1.0;
+        e.brillo_dia = 0.78;
+        e.brillo_noche = 0.75;
+        e.halo_fuerza = 0.08;
+        e.nubes = 1.0;
+        e.nubes_color = vec3(0.40, 0.42, 0.45);
+        e.nubes_oscuro = 0.78;
+        e.cubierto = 1.0;
         e.estrellas_dia = 0.0;
         e.luna_dia = 0.0;
-        e.nubes_color = vec3(0.5);
-        e.nubes_oscuro = 1.0;
-        e.cubierto = 0.0;
-        // (calido, humedad media y poco viento: cumulos sueltos de buen tiempo, sin estratos ni torres; la niebla de la
-        // humedad, casi nada: ver weather/fog.glsl)
-        e.tiempo = vec3(0.66, 0.50, 0.35);
+        // (fresco, humedo y con viento: nubes bajas de tormenta; la niebla de la humedad, quitada en la ciudad)
+        e.tiempo = vec3(0.45, 0.82, 0.60);
     } else {
         // el mar: la misma tormenta, cubierta y oscura (la isla de la prision y su puente quedan entre el mar y los Prados)
         e.cenit = vec3(0.30, 0.28, 0.44);

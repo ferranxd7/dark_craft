@@ -154,3 +154,10 @@ Se apunta aquí cada cambio (fase 2, partes 9l en adelante; ver `CLAUDE.md` y `P
   baja encendida (`darkcraft:ventana_puerto:encendida=true`) en la familia de la luz naranja (10040) y apagada en la del vidrio
   transparente (10080); las farolas y los faroles de pared, en la de la luz dorada (10036). El script ya quita tambien las
   entradas con estado (`darkcraft:id:prop=valor`) antes de volver a ponerlas.
+
+- **Parte 12e (3-12-2026; el formulario de 60: "nubes gris oscuro de tormenta", "llovizna fina la mitad del rato", "sin
+  niebla")**: **el estilo 9, el de la Ciudad Portuaria, ya no es claro**: cubierto del todo (Dark Craft suma lo de la ciudad a
+  lo cubierto que pasa en `velo_datos_b.w`), las nubes de un gris oscuro de tormenta sin nada morado (`nubes_color`
+  0,40/0,42/0,45 y `nubes_oscuro` 0,78), el sol tapado y la luz del suelo apagada y fria, con su dia y su noche (de noche, casi
+  negro, sin estrellas ni luna). La niebla, quitada como antes. La llovizna la pinta Dark Craft (`Tiempo`, con la hora propia
+  de la ciudad: `Tormentas.llovizna`) y el programa de la lluvia la dibuja sin mirar `rainStrength`.

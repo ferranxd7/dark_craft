@@ -1224,6 +1224,13 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_entrada_muralla_sur", 10950.5, suelo(10950, -3398, 1.6), -3397.5, 10950.5, 256.5, -3382, 6000));
         // (la puerta de atras de una casa del arrabal, con la cancela del huerto delante)
         l.add(new VistaS("puerto_entrada_huerto", 10486.5, suelo(10486, -3401, 1.6), -3400.5, 10492.5, 251, -3400.5, 6000));
+        // (parte 12e) el tiempo de la ciudad: cubierto de nubes gris oscuro de tormenta y, a ratos, la llovizna fina (en estas
+        // capturas, puesta: Tormentas.pruebaLlovizna; en las demas del puerto, sin llovizna): desde el muelle hacia el mercado y
+        // hacia la bahia con los barcos, desde el mirador de la ciudad alta (sin llovizna) y de noche
+        l.add(new VistaS("puerto_tiempo_llovizna", 11150, ti + 2.6, -3700, 11085, 128, -3925, 6000));
+        l.add(new VistaS("puerto_tiempo_llovizna_bahia", 11168, ti + 2.6, -3712, 11240, 70, -3700, 6000));
+        l.add(new VistaS("puerto_tiempo_cielo", 11033.3, suelo(11033.3, -3693.8, 1.6), -3693.8, 11030, 240, -3800, 6000));
+        l.add(new VistaS("puerto_tiempo_llovizna_noche", 11136.5, ti + 2.6, -3690.5, 11116.5, 69, -3705.5, 18000));
         // (parte 10v) las murallas, las puertas y los puentes de la garganta: la puerta del oeste por fuera y por dentro, la del
         // sur, el adarve, el puente del castillo de lado y por encima, el del este desde el fondo de la garganta, la muralla del
         // norte por fuera (sube hasta el castillo) y la puerta del oeste de noche
@@ -1414,6 +1421,8 @@ public final class ClientCiTest {
                 final int n = i + 1;
                 atTicks(t, "Sitios: " + v.nombre(), m -> server(m, sp -> {
                     com.darkcraft.client.mapa.TormentaArena.prueba = v.arena();
+                    // (parte 12e) la llovizna de la Ciudad Portuaria: puesta en las capturas del tiempo y quitada en las demas
+                    com.darkcraft.mapa.Tormentas.pruebaLlovizna = v.nombre().contains("llovizna") ? 1F : 0F;
                     ServerLevel lvl = sp.serverLevel();
                     double dx = v.mx() - v.x(), dy = v.my() - v.y(), dz = v.mz() - v.z();
                     float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
@@ -1486,7 +1495,8 @@ public final class ClientCiTest {
                             + com.darkcraft.client.mapa.TormentaArena.estado()
                             + (v.nombre().startsWith("cienaga") || v.nombre().startsWith("puerto")
                             ? "; " + com.darkcraft.client.mapa.BrumaMorvos.estado() : "")
-                            + (v.nombre().startsWith("puerto") ? "; " + com.darkcraft.client.mapa.AireRegiones.gaviotas()
+                            + (v.nombre().startsWith("puerto") ? "; " + com.darkcraft.client.mapa.Tiempo.estado() + "; "
+                            + com.darkcraft.client.mapa.AireRegiones.gaviotas()
                             + "; animales en el cliente: " + (m.level == null ? "-" : com.darkcraft.client.fauna.ClienteFauna.contar(m.level)) : "")
                             + "; fps " + fps + "; " + memoria(m));
                     shot(m, String.format(java.util.Locale.ROOT, "cliente_sitio%02d_%s%s", n, v.nombre(), luz ? "_luz" : ""));
@@ -1497,6 +1507,7 @@ public final class ClientCiTest {
         atTicks(t, "Sitios: sin shaders otra vez", m -> {
             server(m, sp -> quitarFauna());
             com.darkcraft.client.mapa.TormentaArena.prueba = -1;
+            com.darkcraft.mapa.Tormentas.pruebaLlovizna = -1;
             if (Lejania.hayOculus()) log("  sitios: " + Lejania.shaders(false));
         });
         return t + 20;

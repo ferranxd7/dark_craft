@@ -1,6 +1,7 @@
 package com.darkcraft.client.mapa;
 
 import com.darkcraft.DarkCraftMod;
+import com.darkcraft.mapa.Tormentas;
 import com.darkcraft.client.Lejania;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -39,7 +40,8 @@ import java.util.Map;
  * <ul>
  * <li><b>Lo que cae</b> ({@link #pintar}, desde {@link EfectosTierras#renderSnowAndRain}): en vez de la lluvia del juego, la
  * de cada region, columna a columna como la del juego (asi la ven tambien los shaders: Oculus le pone su programa de la
- * lluvia): lluvia, llovizna (Sauceluto, los Brezales, la Cienaga), la lluvia roja del Paramo, nieve, ventisca (Nevermar y
+ * lluvia): lluvia, llovizna (Sauceluto, los Brezales, la Cienaga y, desde la parte 12e, la Ciudad Portuaria: la mitad del rato,
+ * con su hora propia, {@link Tormentas#llovizna}), la lluvia roja del Paramo, nieve, ventisca (Nevermar y
  * los Dientes), el polvo de las tormentas secas (el Yermo siempre que hay tormenta o lluvia; las Gargantas, con tormenta) y
  * la ceniza de Fragua. Inclinado con el viento ({@link AireRegiones#vientoX}).</li>
  * <li><b>La niebla</b> ({@link #niebla}, sin shaders): mas espesa en la Cienaga, Hondaraiz, los Brezales, Vael y Sauceluto,
@@ -90,7 +92,8 @@ public final class Tiempo {
         return switch (region) {
             // (parte 10h: en el Yermo de Arena, el polvo solo con la tormenta de arena, que va a ratos)
             case "yermo" -> TormentaArena.rato() > 0.3F ? POLVO : null;
-            case "puerto" -> null;
+            // (parte 12e: en la Ciudad Portuaria, la llovizna fina la mitad del rato, con su hora propia: no la lluvia del juego)
+            case "puerto" -> llovizna > 0.003F ? LLOVIZNA : null;
             case "fragua" -> CENIZA;
             default -> null;
         };
@@ -125,8 +128,12 @@ public final class Tiempo {
     private static boolean roto;
     private static final Tipo[] columnas = new Tipo[(2 * R + 1) * (2 * R + 1)];
     private static final int[] suelos = new int[columnas.length];
+    /** Si lo que cae en la columna es la llovizna de la Ciudad Portuaria (con su fuerza, no la de la lluvia del juego). */
+    private static final boolean[] delPuerto = new boolean[columnas.length];
     private static int cx0 = Integer.MIN_VALUE, cy0, cz0, ticks0 = Integer.MIN_VALUE;
-    private static boolean tormenta0;
+    private static boolean tormenta0, llovizna0;
+    /** (parte 12e) La llovizna de la Ciudad Portuaria ahora (0 a 1). */
+    private static float llovizna;
 
     /** Pinta lo que cae; false si no (entonces, la lluvia del juego). */
     public static boolean pintar(ClientLevel nivel, int ticks, float parcial, LightTexture luz, double cx, double cy, double cz) {
@@ -149,18 +156,22 @@ public final class Tiempo {
 
     private static void dibujar(ClientLevel nivel, int ticks, float parcial, LightTexture luz, double cx, double cy, double cz) {
         float lluvia = nivel.getRainLevel(parcial);
-        if (lluvia <= 0) return;
+        llovizna = Tormentas.llovizna(nivel.getGameTime() + parcial);
+        if (lluvia <= 0 && llovizna <= 0.003F) return;
         boolean tormenta = nivel.getThunderLevel(parcial) > 0.5F;
+        boolean llov = llovizna > 0.003F;
         int ix = Mth.floor(cx), iy = Mth.floor(cy), iz = Mth.floor(cz);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int lado = 2 * R + 1;
         // lo de cada columna (se vuelve a mirar al moverse de bloque o cada 4 ticks)
-        if (ix != cx0 || iy != cy0 || iz != cz0 || ticks - ticks0 >= 4 || ticks < ticks0 || tormenta != tormenta0) {
+        if (ix != cx0 || iy != cy0 || iz != cz0 || ticks - ticks0 >= 4 || ticks < ticks0 || tormenta != tormenta0
+                || llov != llovizna0) {
             cx0 = ix;
             cy0 = iy;
             cz0 = iz;
             ticks0 = ticks;
             tormenta0 = tormenta;
+            llovizna0 = llov;
             for (int dz = -R; dz <= R; dz++)
                 for (int dx = -R; dx <= R; dx++) {
                     int i = (dz + R) * lado + dx + R, x = ix + dx, z = iz + dz;
@@ -169,9 +180,11 @@ public final class Tiempo {
                     String reg = region(nivel, h);
                     int suelo = nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
                     p.set(x, Math.max(iy - R, suelo), z);
-                    Tipo t = tipo(reg, h.value().getPrecipitationAt(p), tormenta);
+                    Biome.Precipitation pr = h.value().getPrecipitationAt(p);
+                    Tipo t = tipo(reg, pr, tormenta);
                     columnas[i] = t;
                     suelos[i] = suelo;
+                    delPuerto[i] = t != null && pr == Biome.Precipitation.NONE && "puerto".equals(reg);
                 }
         }
         boolean[] hay = new boolean[TIPOS.length];
@@ -209,7 +222,7 @@ public final class Tiempo {
                     double bx = x + 0.5 - cx, bz = z + 0.5 - cz;
                     double d = Math.sqrt(bx * bx + bz * bz);
                     float f = (float) d / r;
-                    float alfa = ((1 - f * f) * 0.5F + 0.5F) * lluvia * t.alfa;
+                    float alfa = ((1 - f * f) * 0.5F + 0.5F) * (delPuerto[i] ? llovizna : lluvia) * t.alfa;
                     // el polvo, casi nada en las columnas de al lado (de cerca cada columna tapa medio cielo: era un techo)
                     if (t == POLVO) alfa *= Mth.clamp(((float) d - 1.5F) / 4.5F, 0.12F, 1F);
                     if (alfa <= 0.004F) continue;
@@ -292,8 +305,9 @@ public final class Tiempo {
             case "altiplano" -> new float[]{1.04F, 0.99F, 0.9F, 0.25F};
             // (parte 10h: el Yermo de Arena, con mucha luz y calida)
             case "yermo" -> new float[]{1.12F, 1.05F, 0.9F, 0};
-            // (parte 10o: la Ciudad Portuaria, la luz clara y algo calida de un dia de sol junto al mar)
-            case "puerto" -> new float[]{1.03F, 1.01F, 0.97F, 0};
+            // (parte 12e, 3-12-2026: la Ciudad Portuaria, "nubes gris oscuro de tormenta": la luz apagada y fria de un dia
+            // cubierto; antes, la de un dia de sol)
+            case "puerto" -> new float[]{0.84F, 0.87F, 0.93F, 0};
             default -> new float[]{1, 1, 1, 0};
         };
     }
@@ -319,8 +333,10 @@ public final class Tiempo {
         String reg = region(nivel, h);
         float lluvia = nivel.getRainLevel(1.0F);
         boolean tormenta = nivel.getThunderLevel(1.0F) > 0.5F;
-        Tipo t = lluvia > 0 ? tipo(reg, h.value().getPrecipitationAt(p), tormenta) : null;
-        nieblaObjetivo = nieblaDe(reg) * (t == null ? 1 : Mth.lerp(lluvia, 1, t.niebla))
+        llovizna = Tormentas.llovizna(nivel.getGameTime());
+        Tipo t = lluvia > 0 || llovizna > 0.003F ? tipo(reg, h.value().getPrecipitationAt(p), tormenta) : null;
+        // (parte 12e: en la Ciudad Portuaria, "sin niebla": tampoco con la llovizna)
+        nieblaObjetivo = nieblaDe(reg) * (t == null || "puerto".equals(reg) ? 1 : Mth.lerp(lluvia, 1, t.niebla))
                 // la tormenta de arena del Yermo (30-11-2026): la niebla algo mas espesa ("que no sea muy densa")
                 * (1 - 0.35F * TormentaArena.fuerza());
         float[] l = luzDe(reg);
@@ -425,9 +441,10 @@ public final class Tiempo {
         Holder<Biome> h = nivel.getBiome(p);
         String reg = region(nivel, h);
         Tipo t = tipo(reg, h.value().getPrecipitationAt(p), nivel.getThunderLevel(1.0F) > 0.5F);
-        return String.format(java.util.Locale.ROOT, "%s: %s, lluvia %.2f, tormenta %.2f, niebla %.2f, tinte %.2f/%.2f/%.2f/%.2f%s",
+        return String.format(java.util.Locale.ROOT, "%s: %s, lluvia %.2f, tormenta %.2f, llovizna del puerto %.2f, niebla %.2f, "
+                        + "tinte %.2f/%.2f/%.2f/%.2f%s",
                 reg, t == null ? "nada" : t.tex.getPath().replace("textures/environment/", "").replace(".png", ""),
-                nivel.getRainLevel(1.0F), nivel.getThunderLevel(1.0F), niebla, tinte[0], tinte[1], tinte[2], tinte[3],
+                nivel.getRainLevel(1.0F), nivel.getThunderLevel(1.0F), llovizna, niebla, tinte[0], tinte[1], tinte[2], tinte[3],
                 roto ? " (ROTO)" : "");
     }
 }
