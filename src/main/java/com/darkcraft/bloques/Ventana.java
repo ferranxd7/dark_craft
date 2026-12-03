@@ -35,11 +35,37 @@ public class Ventana extends Adorno {
         long t = Math.floorMod(hora, 24000L);
         boolean noche = t >= 12700 && t < 23100;
         if (!noche) return false;
+        // (parte 12h: las del castillo, que esta abandonado —respuesta 32—, nunca)
+        if (delCastillo(pos)) return false;
         // el mismo numero para las dos ventanas de una ventana alta (la de abajo y la de arriba) y las de al lado
         int h = (int) (net.minecraft.util.Mth.getSeed(pos.getX() >> 1, pos.getY() >> 2, pos.getZ() >> 1) >>> 33) & 1023;
         if (h < 260) return false;                     // cuartos vacios: nunca
         if (h < 560) return t < 18000 + (h - 260) * 6; // se apagan pasada la medianoche, cada una a su hora
         return true;
+    }
+
+    private static volatile com.darkcraft.mapa.ObrasDatos.Obra castillo;
+    private static final ThreadLocal<int[]> TRAMOS = ThreadLocal.withInitial(() -> new int[2 * 4096]);
+
+    /** Si en este sitio la ventana es del castillo (la puso su obra, {@code puerto_castillo}). */
+    static boolean delCastillo(BlockPos p) {
+        com.darkcraft.mapa.ObrasDatos.Obra o = castillo;
+        if (o == null) {
+            for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
+                if (ob.nombre.equals("puerto_castillo")) o = ob;
+            if (o == null) return false;
+            castillo = o;
+        }
+        int x = p.getX(), y = p.getY(), z = p.getZ();
+        if (x < o.x0 || x >= o.x0 + o.sx || z < o.z0 || z >= o.z0 + o.sz || y < o.y0 || y >= o.y0 + o.sy) return false;
+        int[] t = TRAMOS.get();
+        int n = o.tramos(x, z, t);
+        int yy = o.y0;
+        for (int k = 0; k < n; k++) {
+            if (y < yy + t[2 * k]) return t[2 * k + 1] > 1;
+            yy += t[2 * k];
+        }
+        return false;
     }
 
     /**
