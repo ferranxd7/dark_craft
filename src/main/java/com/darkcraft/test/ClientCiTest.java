@@ -4128,30 +4128,36 @@ public final class ClientCiTest {
                     o[2] = -4214.5;
                 } else {
                     o[0] = Math.floor(sp.getX()) + 0.5;
-                    o[1] = sp.getY();
+                    o[1] = -999;
                     o[2] = Math.floor(sp.getZ()) + 0.5;
                 }
                 for (var h : HUECOS) if (lvl.getEntity(h.getId()) != null) h.discard();
                 HUECOS.clear();
-                // cuatro soldados en fila, mirando al oeste (al jugador)
-                for (int k = 0; k < 4; k++) {
-                    var h = com.darkcraft.enemigos.Enemigos.SOLDADO_HUECO.get().create(lvl);
-                    double x = o[0] + 4.0, z = o[2] - 2.55 + 1.7 * k;
-                    int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                            (int) Math.floor(x), (int) Math.floor(z));
-                    h.moveTo(x, y, z, 90F, 0F);
-                    h.setYBodyRot(90F);
-                    h.setYHeadRot(90F);
-                    h.setNoAi(true);
-                    lvl.addFreshEntity(h);
-                    h.preparar(k);
-                    HUECOS.add(h);
-                }
-                sp.teleportTo(lvl, o[0] - 1.5, HUECOS.get(0).getY() + 0.1, o[2], -90F, 8F);
-                log("  enemigos: cuatro soldados huecos en " + (int) o[0] + "," + (int) HUECOS.get(0).getY() + "," + (int) o[2]);
+                // (primero el jugador, para que se cargue lo de alrededor; los soldados, cuando ya esta)
+                sp.teleportTo(lvl, o[0] - 1.5, castillo ? o[1] + 0.1 : sp.getY(), o[2], -90F, 8F);
             });
         });
-        t += castillo ? 200 : 60;
+        t += castillo ? 600 : 60;
+        atTicks(t, "Enemigos: los soldados", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            // cuatro soldados en fila, mirando al oeste (al jugador)
+            for (int k = 0; k < 4; k++) {
+                var h = com.darkcraft.enemigos.Enemigos.SOLDADO_HUECO.get().create(lvl);
+                double x = o[0] + 4.0, z = o[2] - 2.55 + 1.7 * k;
+                double y = o[1] > -900 ? o[1] : lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        (int) Math.floor(x), (int) Math.floor(z));
+                h.moveTo(x, y, z, 90F, 0F);
+                h.setYBodyRot(90F);
+                h.setYHeadRot(90F);
+                h.setNoAi(true);
+                lvl.addFreshEntity(h);
+                h.preparar(k);
+                HUECOS.add(h);
+            }
+            sp.teleportTo(lvl, o[0] - 1.5, HUECOS.get(0).getY() + 0.1, o[2], -90F, 8F);
+            log("  enemigos: cuatro soldados huecos en " + (int) o[0] + "," + (int) HUECOS.get(0).getY() + "," + (int) o[2]);
+        }));
+        t += 40;
         // el grupo
         atTicks(t, "captura: hueco grupo", m -> {
             StringBuilder sb = new StringBuilder("  enemigos: ");
