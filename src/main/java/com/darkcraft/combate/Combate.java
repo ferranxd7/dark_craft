@@ -70,10 +70,15 @@ public final class Combate {
         }
     }
 
-    private static final Map<Player, Estado> ESTADOS = new WeakHashMap<>();
+    /**
+     * Los estados, aparte los del cliente y los del servidor: las entidades del juego son iguales si tienen el mismo numero, y en
+     * un mundo de un jugador el del cliente y el del servidor lo tienen (con un solo mapa compartian el estado: el servidor veia
+     * empezado lo que habia empezado el cliente; build 153).
+     */
+    private static final Map<Player, Estado> CLIENTE = new WeakHashMap<>(), SERVIDOR = new WeakHashMap<>();
 
     public static synchronized Estado de(Player p) {
-        return ESTADOS.computeIfAbsent(p, k -> new Estado());
+        return (p.level().isClientSide ? CLIENTE : SERVIDOR).computeIfAbsent(p, k -> new Estado());
     }
 
     public static Animaciones animaciones() {
@@ -197,6 +202,12 @@ public final class Combate {
         return !e.isInvulnerable() || e instanceof Maniqui;
     }
 
+    /**
+     * Lo que se agranda la caja de cada uno para ver si le da la hoja (lo gruesa que es lo que barre: si no, los bajos como un
+     * jabali se escapaban por debajo de los tajos; build 153).
+     */
+    public static final double HOJA = 0.2;
+
     /** Lo que se mira del barrido en cada tick (lo ultimo que dio, para la prueba). */
     public static String ultimo = "-";
 
@@ -222,7 +233,7 @@ public final class Combate {
             Vec3[] h = hoja(p, c, (float) ((tk - e.inicio) / 20.0), e.yaw, a);
             for (Entity s : seres) {
                 if (e.golpeados.contains(s.getId())) continue;
-                AABB caja = s.getBoundingBox().inflate(0.12);
+                AABB caja = s.getBoundingBox().inflate(HOJA);
                 boolean toca = caja.contains(h[1]) || caja.clip(h[0], h[1]).isPresent();
                 // lo barrido entre la hoja de antes y esta (la punta y el medio)
                 if (!toca && antes != null) {

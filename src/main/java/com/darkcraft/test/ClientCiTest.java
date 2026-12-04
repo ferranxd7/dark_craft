@@ -3363,6 +3363,9 @@ public final class ClientCiTest {
                 log(String.format(java.util.Locale.ROOT, "  espada: el jabali viejo: vida %.1f de %.1f; %s", j == null ? -1F : j.getHealth(),
                         j == null ? -1F : j.getMaxHealth(), com.darkcraft.combate.Combate.ultimo));
                 if (j == null || j.getHealth() >= j.getMaxHealth()) mal[0]++;
+                // (fuera, que no tape la primera persona)
+                if (j != null) j.discard();
+                jabaliSangre = null;
             });
         });
         // en primera persona: quieta y golpeando (el brazo del juego)
