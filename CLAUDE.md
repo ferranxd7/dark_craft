@@ -17,8 +17,9 @@ bloques se siguen haciendo.
   `velo/`) y **Saeta** (el motor de dibujo del mod: Embeddium cambiado, `saeta/`) dentro del jar (`ci/dentro`), **Luz Áurea** (el shader del mod, de Photon,
   `luz_aurea/`, dentro del jar y por defecto; desde la parte 9l), el shader Complementary Unbound que baja el instalador
   (`ci/instalador.py`, para quien lo quiera), lo que se pone por defecto la primera vez (`arranque/`, `client/Lejania.java`)
-  y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo y el
-  apartado de Dark Craft en los ajustes, `client/combate`; ver "Fase 5" abajo).
+  y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
+  apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
+  `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
   de 24.000 x 24.000 hecho a mano, un solo mapa: nada de ir de un mundo a otro; 20 regiones; el arbol aureo; solo terreno
@@ -1790,8 +1791,9 @@ misma version con todo" (con lo de la build 53).
 El formulario de 60 preguntas de los enemigos de la Ciudad Portuaria esta en `FORMULARIOS.md` (todas las respuestas; lo que
 vale para todas las regiones, tambien): el combate como Elden Ring y en tercera persona, armas muy realistas (unas 50, con
 efectos), enemigos propios hechos en Blender con animaciones "que flipas", cuatro jefes en el castillo... El orden: 13a el
-combate (13a1 la camara, 13a2 el cuerpo del caballero con sus animaciones, 13a3 lo de pelear, 13a4 las primeras armas), 13b el
-primer enemigo (el soldado hueco) y despues lo demas.
+combate (13a1 la camara, 13a2 el cuerpo del caballero con sus animaciones, 13a3 los golpes con la espada larga, 13a4 rodar,
+bloquear y parar, la postura y el aguante, 13a5 las primeras armas), 13b el primer enemigo (el soldado hueco; con el, los golpes
+criticos) y despues lo demas.
 
 ### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
 
@@ -1871,6 +1873,55 @@ primer enemigo (el soldado hueco) y despues lo demas.
   el golpe y fijado de lado) con lo que hace el animador en el informe (`cuerpo: vel ... dir ...`).
 - Arreglado de paso: el objeto de las camas con dosel no se cargaba (sus cortinas se salian de -16; `escribir_doble` lo recorta
   y `validar.py` mira ahora los elementos de los objetos).
+
+### Parte 13a3: los golpes con la espada larga
+
+- **Las armas** (`combate/Arma`, un `Item` con `tipo` —el nombre de sus animaciones: "espada"—, `dano` y donde corta la hoja,
+  `hojaDesde` / `hojaHasta`, en pixeles desde el agarre a lo largo de su +z; `Arma.de(jugador)`) y su registro `combate/Armas`
+  (objetos, sonidos, la pestana "Dark Craft · Armas" despues de la de los bloques, el maniqui; lo llama `DarkCraftMod`). La
+  primera, **la espada larga** (`espada_larga`: 7 de dano, corta de 1,9 a 18,4). Su modelo, hecho como lo de Blender
+  (`tools/combate/armas3d.py`: la geometria pura —`seccion_hoja`, `hoja` con su vaceo, `guarda_cruz`, `puno`, `pomo_rueda`—,
+  `--codigo <url>` la arma en el Blender del usuario y sin el escribe `tools/combate/armas/<arma>.json` y
+  `models/item/<arma>.json`, del cargador `darkcraft:poligonos`, con sus texturas `arma_*` de 128): el agarre en (8, 8, 8) y la
+  hoja hacia +z; como se ve en cada sitio (`display`: en el inventario de rincon a rincon y centrada, en primera persona hacia
+  delante y arriba, en el suelo tumbada de plano). En el cuerpo nuevo se dibuja en el agarre de la mano derecha
+  (`DibujoCuerpo.mano`, `ItemDisplayContext.NONE`).
+- **El agarre**: la mano gira ahora en la muneca (`cuerpo.py`: el pivote de la mano 7 por debajo del hombro; el agarre, 1,5
+  por debajo de la muneca, `agarres` en el JSON del cuerpo; la union del codo y la de la muneca con su ancho) y las animaciones
+  de las armas ponen la mano con `Mov.arma` (donde va el agarre, hacia donde la hoja, el filo y el codo: el brazo sale con IK y
+  la muneca con `marco_mano`).
+- **Las animaciones de la espada** (`tools/combate/espada.py`, en `animaciones/jugador.json` con las demas): la guardia
+  (quieto, en bucle), llevarla (al andar: el brazo derecho encima de trotar y correr), los tres ligeros (el tajo en diagonal, el
+  reves y la estocada), la carga del fuerte (en bucle) y el fuerte (el tajo vertical) y el de correr; con el cuerpo que se
+  tuerce, el paso de los pies (IK) y la preparacion, el golpe, el seguir y la vuelta. Lo que usa el juego de cada golpe
+  (`COMBATE`, en el JSON `combate`): `corta` (de cuando a cuando corta), `avance` (de cuando a cuando se echa adelante y cuanto)
+  y `combo` (desde cuando se puede pedir el siguiente —se guarda— y desde cuando empieza). Verlas sin el juego: `python3 -c
+  "import vista_cuerpo, espada; vista_cuerpo.vistas('carpeta', espada.todas())"` desde `tools/combate`.
+- **Los golpes** (`combate/Combate`): el boton de golpear con un arma de Dark Craft (`ClienteCombate.alGolpearOUsar` lo coge
+  y lo cancela; `client/combate/EntradaCombate`): soltado antes de 0,22 s, **ligero** (los tres en cadena; corriendo, el de
+  correr); si no, se **carga el fuerte** y se suelta al soltar (o solo a los 1,1 s); el dano del fuerte va de 1,5 a 2 veces
+  segun lo cargado. Lo decide `Combate.decidir` igual en el cliente (para verlo al momento: `pedir`) y en el servidor
+  (`CombateServidor.pide`, el que manda: lo cuenta a todos con `RedCombate.Empieza`, que corrige al cliente); los tiempos con la
+  hora del mundo. **El estado de cada jugador, aparte en el cliente y en el servidor** (`Combate.de`): las entidades del juego son
+  iguales si tienen el mismo numero, y en un mundo de un jugador el del cliente y el del servidor lo tienen (con un solo mapa
+  compartian el estado y el servidor no empezaba nada: build 153). Al empezar se vuelve hacia el enemigo fijado, hacia donde se pulsa para andar o hacia donde mira la camara;
+  mientras golpea no anda (`EntradaCombate.parado`) salvo el paso del golpe, que se para al topar con alguien (`topa`).
+- **A quien da** (en el servidor, `Combate.barrer`, cada tick de la ventana en que corta): la hoja de las animaciones
+  (`Combate.hoja`: la pose del clip, `Huesos.calcular` y el agarre, en el sitio del jugador y girada hacia el golpe) en cinco
+  pasos por tick, con lo barrido entre uno y otro; a cada uno una vez por golpe (`dar`: sin la espera entre golpes del juego,
+  el empujon al 30 % —`Efectos`—, el sonido de carne o de madera y la sangre: `Particulas.SANGRE`, gotas que saltan hacia donde
+  iba la hoja y caen; una de cada tres deja una mancha en el suelo, `MANCHA`, que se seca y se va en unos 25 s;
+  `client/combate/ParticulasCombate`). Los sonidos (el tajo, el fuerte, carne y madera) y los dibujos de la sangre, de
+  `python3 tools/combate/combate.py` (sintetizados con numpy y ffmpeg).
+- **El maniqui de practicas** (`combate/Maniqui`, su objeto `ObjetoManiqui`): un poste con el cuerpo de paja, la diana pintada
+  (`maniqui_diana`), los brazos y la cabeza de saco (el modelo, `models/entity/maniqui.json`, de `combate.py`; lo dibuja
+  `client/combate/DibujoManiqui`, que lo sacude al recibir un golpe); no se mueve ni se rompe (se cura despues de cada golpe:
+  cuenta lo recibido) y se quita con la mano vacia (en el creativo, de un golpe; si no, agachado, y se recoge).
+- En primera persona los golpes son los mismos (el brazo del juego se mueve al empezar cada uno).
+- Pruebas: en el plan `combate` (y en el completo, al principio), `espada13a3`: la espada contra un maniqui a 1,9 (la guardia,
+  los tres ligeros y el fuerte cargado: el servidor tiene que empezar 3 o mas y el maniqui recibir 3 golpes y, del fuerte, 10,5
+  o mas), un golpe a un jabali viejo (la sangre y las manchas), la primera persona y el inventario; capturas
+  `cliente_espada<NN>_<que>` (para la prueba, `EntradaCombate.pruebaTicks` —el boton pulsado tantos ticks— y `pruebaHacia`).
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

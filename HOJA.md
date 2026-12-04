@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **04-12-2026, 19:50**.
+Última actualización: **04-12-2026, 18:00**.
 
 ---
 
@@ -21,7 +21,7 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~6 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes y el cuerpo del caballero con sus animaciones) |
+| 5 | Enemigos y combate | 12 % | ~9 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
@@ -94,10 +94,20 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   **ocho direcciones** (fijado a un enemigo, de lado y hacia atrás mirándole), correr, agachado y andando agachado, saltar, en el
   aire, cayendo y al aterrizar, sentado, con algo en la mano, el golpe, el arco, el escudo y comer; los pies no resbalan (el paso
   va con lo andado), la cabeza mira hacia donde mira el jugador y el cuerpo se ladea en las curvas (build 152).
-- ⬜ 13a (3), el combate: rodar, golpes ligeros y fuertes, bloquear y parar, la postura y el tambaleo y los golpes críticos.
-- ⬜ 13a (4), las primeras armas, muy realistas, hechas en Blender con sus animaciones.
+- ✅ 13a (3), los golpes con la espada larga: la **espada larga** hecha pieza a pieza (la hoja con su vaceo, la guarda, el puño
+  de cuero y el pomo) en la mano del caballero, y sus golpes como en Elden Ring con el botón izquierdo: **tres ligeros
+  seguidos** (el tajo en diagonal, el revés y la estocada), el **fuerte** (dejándolo pulsado se carga con la espada en alto y
+  se suelta un tajo vertical que hace más cuanto más cargado) y el **golpe corriendo**; cada golpe con su paso adelante (que se
+  para al topar con alguien) y se vuelve hacia el enemigo fijado o hacia donde se mira. La hoja da a quien toca de verdad (con
+  sus animaciones), una vez por golpe, empujando poco, con su sonido y la **sangre que salta y deja manchas en el suelo**. El
+  **maniquí de prácticas** (con su diana pintada; se sacude al recibir y no se rompe) y la pestaña «Dark Craft · Armas»
+  (build 155).
+- ⬜ 13a (4), la defensa: rodar (y el paso atrás), bloquear y parar (desviar el golpe en el momento justo), la guardia rota,
+  el tambaleo y el aguante.
+- ⬜ 13a (5), las primeras armas, muy realistas, hechas en Blender con sus animaciones.
 - ⬜ 13b, el primer enemigo: el soldado hueco (Blender, animaciones, lo que hace, voces, sonidos, sangre, ceniza al morir, lo
-  que suelta y el mensaje de muerte).
+  que suelta y el mensaje de muerte) y, con él, los golpes críticos (por la espalda, tras romperle la guardia y tras desviarle
+  un golpe).
 - ⬜ Después: los demás enemigos, el caballero gigante, los minijefes, los cuatro jefes del castillo, el resto de las 50 armas,
   ponerlos por toda la región, las casas cerradas, los barriles que ruedan o explotan, los mensajes en el suelo y los sonidos
   de ambiente.

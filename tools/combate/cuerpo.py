@@ -84,10 +84,10 @@ def esqueleto_jugador(fino=False):
         Hueso("cabeza", "pecho", (0, 24, 0)),
         Hueso("brazo_d", "pecho", (-5, hy, 0)),
         Hueso("antebrazo_d", "brazo_d", (-bx, hy - 4, 0)),
-        Hueso("mano_d", "antebrazo_d", (-bx, hy - 10, 0)),
+        Hueso("mano_d", "antebrazo_d", (-bx, hy - 7, 0)),
         Hueso("brazo_i", "pecho", (5, hy, 0)),
         Hueso("antebrazo_i", "brazo_i", (bx, hy - 4, 0)),
-        Hueso("mano_i", "antebrazo_i", (bx, hy - 10, 0)),
+        Hueso("mano_i", "antebrazo_i", (bx, hy - 7, 0)),
         Hueso("muslo_d", "cadera", (-1.9, 12, 0)),
         Hueso("pierna_d", "muslo_d", (-1.9, 6, 0)),
         Hueso("muslo_i", "cadera", (1.9, 12, 0)),
@@ -95,9 +95,11 @@ def esqueleto_jugador(fino=False):
     ])
 
 
-# las medidas que usan las animaciones (las del cuerpo ancho; el fino es casi igual)
+# las medidas que usan las animaciones (las del cuerpo ancho; el fino es casi igual): la mano (su hueso) gira en la muneca, 3
+# pixeles por encima de la punta del brazo, y el arma se coge en el centro del puno (AGARRE: 1,5 por debajo de la muneca)
 MUSLO, ESPINILLA = 6.0, 6.0
-BRAZO, ANTEBRAZO = 4.0, 6.0
+BRAZO, ANTEBRAZO = 4.0, 3.0
+AGARRE = (0.0, -1.5, 0.0)
 
 
 # ------------------------------------------------------------------ la malla
@@ -122,24 +124,37 @@ def _peso(y, j, ancho):
     return s * s * (3 - 2 * s)
 
 
-def caja(parte, x0, x1, y0, y1, z0, z1, uv, tam, arriba, abajo=None, junta=None, ancho=4.0, inflar=0.0):
+def caja(parte, x0, x1, y0, y1, z0, z1, uv, tam, arriba, abajo=None, junta=None, ancho=4.0, inflar=0.0, juntas=None):
     """Una caja de la piel (como las del juego: uv de su esquina y su tamano w x h x d) cortada en anillos alrededor de la
-    articulacion (a la altura junta: arriba de ella el hueso 'arriba', abajo el 'abajo'). Con inflar, mas grande por todos los
+    articulacion (a la altura junta: arriba de ella el hueso 'arriba', abajo el 'abajo'); o de varias (`juntas`: [(altura, ancho,
+    hueso de arriba, hueso de abajo)], de arriba abajo: el brazo, con el codo y la muneca). Con inflar, mas grande por todos los
     lados con la misma textura (la capa de fuera)."""
     _, _, puntos, caras = parte
     U, V = uv
     w, h, d = tam
     g = inflar
     X0, X1, Y0, Y1, Z0, Z1 = x0 - g, x1 + g, y0 - g, y1 + g, z0 - g, z1 + g
-    if abajo is None or junta is None:
-        anillos = [Y1, Y0]
-    else:
-        anillos = [Y1] + [junta + k for k in (ancho / 2, ancho / 4, 0, -ancho / 4, -ancho / 2) if Y0 < junta + k < Y1] + [Y0]
+    if juntas is None and abajo is not None and junta is not None:
+        juntas = [(junta, ancho, arriba, abajo)]
+    juntas = juntas or []
+    anillos = [Y1]
+    for (jy, an, _, _) in juntas:
+        anillos += [jy + k for k in (an / 2, an / 4, 0, -an / 4, -an / 2) if Y0 < jy + k < Y1]
+    anillos = sorted(set(round(a, 4) for a in anillos + [Y0]), reverse=True)
 
     def hueso(y):
-        if abajo is None or junta is None:
+        if not juntas:
             return arriba, arriba, 1.0
-        return arriba, abajo, _peso(y, junta, ancho)
+        # el tramo: entre que articulaciones esta (la mas cercana decide la mezcla)
+        mejor = min(juntas, key=lambda j: abs(y - j[0]))
+        jy, an, ha, hb = mejor
+        if abs(y - jy) <= an / 2:
+            return ha, hb, _peso(y, jy, an)
+        # fuera de toda mezcla: el hueso de ese tramo
+        for (jy2, _, ha2, hb2) in juntas:
+            if y > jy2:
+                return ha2, ha2, 1.0
+        return juntas[-1][3], juntas[-1][3], 1.0
 
     def v_lado(y):
         return V + d + (Y1 - y) * h / (Y1 - Y0)
@@ -194,11 +209,10 @@ def malla_jugador(fino=False):
     # los brazos: se doblan en el codo (4 pixeles por debajo del hombro)
     for lado, s, uv, uvf in (("d", -1, (40, 16), (40, 32)), ("i", 1, (32, 48), (48, 48))):
         xa, xb = (s * 4, s * (4 + aw)) if s > 0 else (s * (4 + aw), s * 4)
-        codo = ab - 6
-        caja(m.parte("brazo_" + lado, 0), xa, xb, ab - 12, ab, -2, 2, uv, (aw, 12, 4), "brazo_" + lado, "antebrazo_" + lado,
-             junta=codo)
-        caja(m.parte("manga_" + lado, 1), xa, xb, ab - 12, ab, -2, 2, uvf, (aw, 12, 4), "brazo_" + lado, "antebrazo_" + lado,
-             junta=codo, inflar=0.25)
+        codo, muneca = ab - 6, ab - 9
+        js = [(codo, 4.0, "brazo_" + lado, "antebrazo_" + lado), (muneca, 1.5, "antebrazo_" + lado, "mano_" + lado)]
+        caja(m.parte("brazo_" + lado, 0), xa, xb, ab - 12, ab, -2, 2, uv, (aw, 12, 4), "brazo_" + lado, juntas=js)
+        caja(m.parte("manga_" + lado, 1), xa, xb, ab - 12, ab, -2, 2, uvf, (aw, 12, 4), "brazo_" + lado, juntas=js, inflar=0.25)
     # las piernas: se doblan en la rodilla
     for lado, x0, uv, uvf in (("d", -3.9, (0, 16), (0, 32)), ("i", -0.1, (16, 48), (0, 48))):
         caja(m.parte("pierna_" + lado, 0), x0, x0 + 4, 0, 12, -2, 2, uv, (4, 12, 4), "muslo_" + lado, "pierna_" + lado, junta=6)
@@ -208,10 +222,17 @@ def malla_jugador(fino=False):
 
 
 def manos_jugador(fino=False):
-    """Donde estan las manos (en reposo): el punto de abajo del brazo, en su centro (ahi se cogen las cosas)."""
+    """Donde estan las manos (en reposo): el punto de abajo del brazo, en su centro (ahi pone el juego las cosas que se llevan)."""
     bx = 5.5 if fino else 6.0
     ab = 23.5 if fino else 24.0
     return {"d": (-bx, ab - 12, 0.0), "i": (bx, ab - 12, 0.0)}
+
+
+def agarres_jugador(fino=False):
+    """Donde se cogen las armas (en reposo): el centro del puno, 1,5 por debajo de la muneca."""
+    bx = 5.5 if fino else 6.0
+    ab = 23.5 if fino else 24.0
+    return {"d": (-bx, ab - 10.5, 0.0), "i": (bx, ab - 10.5, 0.0)}
 
 
 # ------------------------------------------------------------------ deformar (para las vistas sin el juego)
@@ -253,7 +274,8 @@ def guardar():
             q = [i for c in caras for i in c]
             partes.append({"nombre": nombre, "capa": capa, "v": v, "q": q})
         d["variantes"][clave] = {"huesos": huesos, "partes": partes,
-                                 "manos": {k: _r(p) for k, p in manos_jugador(fino).items()}}
+                                 "manos": {k: _r(p) for k, p in manos_jugador(fino).items()},
+                                 "agarres": {k: _r(p) for k, p in agarres_jugador(fino).items()}}
     ruta = os.path.join(ASSETS, "cuerpos", "jugador.json")
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     with open(ruta, "w", encoding="utf-8") as f:

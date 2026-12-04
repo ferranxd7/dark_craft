@@ -1,4 +1,4 @@
-package com.darkcraft.client.cuerpo;
+package com.darkcraft.cuerpo;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -28,7 +28,12 @@ public final class DatosCuerpo {
         }
     }
 
-    public record Variante(String[] huesos, int[] padres, float[] pivotes, List<Parte> partes, Map<String, float[]> manos) {
+    /**
+     * Los huesos, las partes de la malla, donde estan las manos (la punta del brazo: ahi pone el juego lo que se lleva) y los
+     * agarres (el centro del puno, 1,5 por debajo de la muneca: ahi se cogen las armas de Dark Craft), en reposo.
+     */
+    public record Variante(String[] huesos, int[] padres, float[] pivotes, List<Parte> partes, Map<String, float[]> manos,
+                           Map<String, float[]> agarres) {
         public int indice(String hueso) {
             for (int i = 0; i < huesos.length; i++) if (huesos[i].equals(hueso)) return i;
             return -1;
@@ -52,6 +57,16 @@ public final class DatosCuerpo {
         } catch (java.io.IOException e) {
             throw new IllegalStateException("no se ha podido leer " + ruta, e);
         }
+    }
+
+    private static Map<String, float[]> puntos(JsonObject v, String clave) {
+        Map<String, float[]> out = new HashMap<>();
+        if (!v.has(clave)) return out;
+        for (Map.Entry<String, JsonElement> m : v.getAsJsonObject(clave).entrySet()) {
+            JsonArray p = m.getValue().getAsJsonArray();
+            out.put(m.getKey(), new float[]{p.get(0).getAsFloat(), p.get(1).getAsFloat(), p.get(2).getAsFloat()});
+        }
+        return out;
     }
 
     private DatosCuerpo(JsonObject o) {
@@ -94,12 +109,7 @@ public final class DatosCuerpo {
                 for (int i = 0; i < caras.length; i++) caras[i] = qs.get(i).getAsInt();
                 partes.add(new Parte(p.get("nombre").getAsString(), p.get("capa").getAsInt(), pos, uv, a, b, wa, caras));
             }
-            Map<String, float[]> manos = new HashMap<>();
-            for (Map.Entry<String, JsonElement> m : v.getAsJsonObject("manos").entrySet()) {
-                JsonArray p = m.getValue().getAsJsonArray();
-                manos.put(m.getKey(), new float[]{p.get(0).getAsFloat(), p.get(1).getAsFloat(), p.get(2).getAsFloat()});
-            }
-            variantes.put(e.getKey(), new Variante(nombres, padres, piv, partes, manos));
+            variantes.put(e.getKey(), new Variante(nombres, padres, piv, partes, puntos(v, "manos"), puntos(v, "agarres")));
         }
     }
 }

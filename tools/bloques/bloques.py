@@ -4380,14 +4380,14 @@ def textos():
     es["block.darkcraft.atajo.cerrado"] = "No se abre desde este lado"
     en["block.darkcraft.atajo.cerrado"] = "It won't open from this side"
     # los nombres de los bloques (los demas idiomas, si faltan, salen en ingles); lo que no es de los bloques (los biomas y
-    # el mundo, que los escribe tools/mapa/exportar.py) se queda como estaba
+    # el mundo, que los escribe tools/mapa/exportar.py; las armas y los objetos, tools/combate) se queda como estaba
     for nombre, d in (("es_es", es), ("en_us", en)):
         ruta = os.path.join(ASSETS, "lang", nombre + ".json")
         otros = {}
         if os.path.exists(ruta):
             with open(ruta, encoding="utf-8") as f:
                 otros = {k: v for k, v in json.load(f).items()
-                         if not k.startswith(("block.darkcraft.", "item.darkcraft.", "itemGroup.darkcraft."))}
+                         if not k.startswith(("block.darkcraft.", "itemGroup.darkcraft.bloques"))}
         otros.update(d)
         j(ruta, dict(sorted(otros.items())))
 

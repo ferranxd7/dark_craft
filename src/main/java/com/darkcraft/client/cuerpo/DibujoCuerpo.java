@@ -1,6 +1,8 @@
 package com.darkcraft.client.cuerpo;
 
 import com.darkcraft.client.combate.mixin.NombreEntidad;
+import com.darkcraft.cuerpo.DatosCuerpo;
+import com.darkcraft.cuerpo.Pose;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -46,22 +48,7 @@ public final class DibujoCuerpo {
         DatosCuerpo.Variante var = datos.variantes.get("slim".equals(p.getModelName()) ? "fino" : "ancho");
         Animador anim = Animador.de(p);
         Pose pose = anim.actualizar(p, pt);
-        int n = var.huesos().length;
-        if (mats.length < n) {
-            mats = new Matrix4f[n];
-            for (int i = 0; i < n; i++) mats[i] = new Matrix4f();
-        }
-        // los huesos: W_padre . T(pivote + desplazamiento) . R(giro) . T(-pivote)
-        Quaternionf q = new Quaternionf();
-        for (int i = 0; i < n; i++) {
-            int padre = var.padres()[i];
-            float x = var.pivotes()[i * 3], y = var.pivotes()[i * 3 + 1], z = var.pivotes()[i * 3 + 2];
-            Matrix4f m = mats[i];
-            if (padre < 0) m.identity();
-            else m.set(mats[padre]);
-            q.set(pose.q[i * 4 + 1], pose.q[i * 4 + 2], pose.q[i * 4 + 3], pose.q[i * 4]);
-            m.translate(x + pose.p[i * 3], y + pose.p[i * 3 + 1], z + pose.p[i * 3 + 2]).rotate(q).translate(-x, -y, -z);
-        }
+        mats = com.darkcraft.cuerpo.Huesos.calcular(var, pose, mats);
 
         ps.pushPose();
         // (el juego baja al jugador agachado 1/8: el cuerpo ya se agacha solo)
@@ -159,6 +146,20 @@ public final class DibujoCuerpo {
         int hueso = var.indice(izquierda ? "mano_i" : "mano_d");
         float[] h = var.manos().get(izquierda ? "i" : "d");
         if (hueso < 0 || h == null) return;
+        // un arma de Dark Craft: en el agarre (el centro del puno), con la hoja hacia el +z de la mano, sin lo del juego
+        if (cosa.getItem() instanceof com.darkcraft.combate.Arma) {
+            float[] g = var.agarres().get(izquierda ? "i" : "d");
+            if (g == null) return;
+            ps.pushPose();
+            Vector4f ag = mats[hueso].transform(new Vector4f(g[0], g[1], g[2], 1F));
+            ps.translate(ag.x, ag.y, ag.z);
+            ps.mulPose(mats[hueso].getNormalizedRotation(new Quaternionf()));
+            ps.scale(16F, 16F, 16F);
+            Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(p, cosa, ItemDisplayContext.NONE,
+                    izquierda, ps, buf, luz);
+            ps.popPose();
+            return;
+        }
         ps.pushPose();
         // (con translate y mulPose: mulPoseMatrix no gira las normales y la luz de la cosa saldria mal)
         Vector4f punta = mats[hueso].transform(new Vector4f(h[0], h[1], h[2], 1F));

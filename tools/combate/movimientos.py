@@ -91,7 +91,10 @@ class Mov:
         for cadena, objetivo, polo in self.iks:
             ik_cadena(esq, pose, cadena, np.asarray(objetivo(t), float), np.asarray(polo(t), float))
         for lado, mano, hoja, filo, polo in self.armas:
-            ik_cadena(esq, pose, "brazo_" + lado, np.asarray(mano(t), float), np.asarray(polo(t), float))
+            # el agarre (el centro del puno) va donde se pide: la muneca, 1,5 por encima segun hacia donde mire la mano
+            q_mano = marco_mano(np.asarray(hoja(t), float), np.asarray(filo(t), float))
+            muneca_en = np.asarray(mano(t), float) - A.q_rot(q_mano, C.AGARRE)
+            ik_cadena(esq, pose, "brazo_" + lado, muneca_en, np.asarray(polo(t), float))
             muneca(esq, pose, lado, np.asarray(hoja(t), float), np.asarray(filo(t), float))
         return pose
 
@@ -126,9 +129,8 @@ def ik_cadena(esq, pose, cadena, objetivo, polo):
     pose[b] = (A.q_norm(qb), pose.get(b, (None, None))[1])
 
 
-def muneca(esq, pose, lado, hoja, filo):
-    """Gira la mano (su hueso, hijo del antebrazo) para que su +z (la hoja del arma) vaya hacia `hoja` y su -y (el filo) hacia
-    `filo` (lo que no es perpendicular a la hoja no cuenta), en los ejes del cuerpo."""
+def marco_mano(hoja, filo):
+    """El giro (en los ejes del cuerpo) de la mano con un arma: su +z hacia la hoja y su -y hacia el filo."""
     z = hoja / np.linalg.norm(hoja)
     e = filo - z * np.dot(filo, z)
     if np.linalg.norm(e) < 1e-6:
@@ -136,7 +138,13 @@ def muneca(esq, pose, lado, hoja, filo):
     e = e / np.linalg.norm(e)
     y = -e
     x = np.cross(y, z)
-    q_mundo = A.q_matriz(np.column_stack([x, y, z]))
+    return A.q_matriz(np.column_stack([x, y, z]))
+
+
+def muneca(esq, pose, lado, hoja, filo):
+    """Gira la mano (su hueso, hijo del antebrazo) para que su +z (la hoja del arma) vaya hacia `hoja` y su -y (el filo) hacia
+    `filo` (lo que no es perpendicular a la hoja no cuenta), en los ejes del cuerpo."""
+    q_mundo = marco_mano(hoja, filo)
     mundo = esq.mundo(pose)
     q_padre = esq.giro_mundo(mundo, "antebrazo_" + lado)
     pose["mano_" + lado] = (A.q_norm(A.q_mul(A.q_conj(q_padre), q_mundo)), None)
@@ -457,6 +465,8 @@ def todas():
     movs.append(agachado())
     movs += [agachado_andar(s, d) for s, d in DIRECCIONES.items()]
     movs += [saltar(), aire(), caer(), aterrizar(), sentado(), sostener("d"), sostener("i"), golpe(), arco(), escudo(), comer()]
+    import espada
+    movs += espada.todas()
     return movs
 
 
@@ -491,6 +501,9 @@ def guardar():
              "q": q, "p": p}
         if m.zancada:
             c["zancada"] = round(m.zancada, 4)
+        import espada
+        if m.nombre in espada.COMBATE:
+            c["combate"] = {k: [round(x, 3) for x in v] for k, v in espada.COMBATE[m.nombre].items()}
         clips[m.nombre] = c
     d = {"formato": 1, "fps": FPS, "huesos": nombres, "clips": clips}
     ruta = os.path.join(C.ASSETS, "animaciones", "jugador.json")

@@ -45,6 +45,66 @@
       }
     ]
   },
+  "combate.golpe_carne": {
+    "subtitle": "subtitles.darkcraft.combate.golpe_carne",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/golpe_carne_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/golpe_carne_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/golpe_carne_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.golpe_madera": {
+    "subtitle": "subtitles.darkcraft.combate.golpe_madera",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/golpe_madera_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/golpe_madera_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.tajo": {
+    "subtitle": "subtitles.darkcraft.combate.tajo",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/tajo_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/tajo_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/tajo_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.tajo_fuerte": {
+    "subtitle": "subtitles.darkcraft.combate.tajo_fuerte",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/tajo_fuerte_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/tajo_fuerte_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "gaviota.dano": {
     "subtitle": "subtitles.darkcraft.gaviota.dano",
     "sounds": [
