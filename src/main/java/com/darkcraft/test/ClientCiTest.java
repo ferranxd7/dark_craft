@@ -4442,6 +4442,9 @@ public final class ClientCiTest {
                 s.getNavigation().stop();
                 s.setHealth(s.getMaxHealth());
                 s.moveTo(sp.getX() + 1.9, sp.getY(), sp.getZ(), 90F, 0F);
+                // (sin lo que estuviera haciendo: en la build 173 seguia con un tajo de la pelea libre, mirando hacia donde
+                // estaba el jugador antes, y los golpes le llegaban de lado: ni uno parado)
+                s.hacer("", 90F);
                 s.setYRot(90F);
                 s.setYBodyRot(90F);
                 s.setYHeadRot(90F);
