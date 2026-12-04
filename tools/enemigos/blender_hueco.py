@@ -277,6 +277,25 @@ for pb in rig.pose.bones:
 if rig.animation_data is None:
     rig.animation_data_create()
 hs = anims["huesos"]
+
+def _q(q, i):
+    return Quaternion((q[i * 4], q[i * 4 + 1], q[i * 4 + 2], q[i * 4 + 3]))
+
+def faldones(q):
+    # los faldones (en el juego los mueve una tela; aqui, donde se quedan quietos): a plomo aunque la cadera se incline, el
+    # de delante por delante del muslo que avanza y el de atras por detras del que va atras (grados; + hacia atras)
+    qc = _q(q, hs.index("cadera"))
+    arriba = qc @ Vector((0, 1, 0))
+    inc = math.degrees(math.atan2(arriba.z, arriba.y))
+    def muslo(n):
+        d = _q(q, hs.index(n)) @ Vector((0, -1, 0))
+        return math.degrees(math.atan2(-d.z, -d.y))
+    md, mi = muslo("muslo_d"), muslo("muslo_i")
+    delante = min(-inc, min(md, mi) * 0.92 + 3.0)
+    atras = max(-inc * 0.85, max(md, mi) * 0.92 - 3.0)
+    return delante, atras
+
+REPARTO = (0.15, 0.45, 0.4)
 for nombre, c in anims["clips"].items():
     act = bpy.data.actions.new("dc_hueco_" + nombre)
     act.use_fake_user = True
@@ -284,6 +303,7 @@ for nombre, c in anims["clips"].items():
     usados = [hs.index(x) for x in c["huesos"]]
     nf = len(c["q"])
     paso = 2 if nf > 40 else 1
+    muerte = nombre == "muerte"
     for f in list(range(0, nf, paso)) + ([nf - 1] if (nf - 1) % paso else []):
         q, p = c["q"][f], c["p"][f]
         for i in usados:
@@ -294,6 +314,14 @@ for nombre, c in anims["clips"].items():
             pb.location = (px / 16.0, -pz / 16.0, py / 16.0)
             pb.keyframe_insert("rotation_quaternion", frame=f + 1)
             pb.keyframe_insert("location", frame=f + 1)
+        d, a = faldones(q) if not muerte else (0.0, 0.0)
+        for pref, ang in (("faldon_d", d), ("faldon_a", a)):
+            for k in range(3):
+                pb = rig.pose.bones[pref + str(k + 1)]
+                r = math.radians(ang * REPARTO[k])
+                # (el giro en x del juego: en Blender, en X)
+                pb.rotation_quaternion = Quaternion((math.cos(r / 2), math.sin(r / 2), 0, 0))
+                pb.keyframe_insert("rotation_quaternion", frame=f + 1)
     act["largo"] = c["largo"]
     act["bucle"] = c["bucle"]
     try:
@@ -330,11 +358,11 @@ for nom, tipo, en, rot, fuerza in (("dc_hueco_sol", "SUN", (0, 0, 6), (math.radi
     col.objects.link(lo)
 if "dc_hueco_camara" not in bpy.data.objects:
     cd = bpy.data.cameras.new("dc_hueco_camara")
-    cd.lens = 70
+    cd.lens = 50
     co = bpy.data.objects.new("dc_hueco_camara", cd)
     col.objects.link(co)
-    co.location = (1.6, -4.6, 1.45)
-    co.rotation_euler = (math.radians(84), 0, math.radians(19))
+    co.location = (2.25, -6.3, 1.35)
+    co.rotation_euler = (math.radians(86), 0, math.radians(19.6))
     esc.camera = co
 if esc.world is None:
     esc.world = bpy.data.worlds.new("dc_hueco_cielo")
