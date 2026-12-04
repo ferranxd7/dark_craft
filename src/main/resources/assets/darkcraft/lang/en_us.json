@@ -1105,7 +1105,7 @@
   "darkcraft.ajustes.boton.ayuda": "View (third or first person), camera and crosshair.",
   "darkcraft.ajustes.controles": "Controls\u2026",
   "darkcraft.ajustes.controles.ayuda": "Key bindings. Lock-on is in the \u201cDark Craft\u201d section (middle mouse button by default).",
-  "darkcraft.ajustes.distancia": "Camera distance: %s",
+  "darkcraft.ajustes.distancia": "Distance: %s",
   "darkcraft.ajustes.distancia.ayuda": "How far back the camera sits in third person (it moves in by itself when there is a wall behind).",
   "darkcraft.ajustes.distancia.valor": "%s blocks",
   "darkcraft.ajustes.hombro": "Shoulder",

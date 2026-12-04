@@ -1105,7 +1105,7 @@
   "darkcraft.ajustes.boton.ayuda": "La vista (tercera o primera persona), la c\u00e1mara y el punto de mira.",
   "darkcraft.ajustes.controles": "Controles\u2026",
   "darkcraft.ajustes.controles.ayuda": "Las teclas. La de fijar al enemigo est\u00e1 en el apartado \u00abDark Craft\u00bb (por defecto, el bot\u00f3n central del rat\u00f3n).",
-  "darkcraft.ajustes.distancia": "Distancia de la c\u00e1mara: %s",
+  "darkcraft.ajustes.distancia": "Distancia: %s",
   "darkcraft.ajustes.distancia.ayuda": "Lo lejos que va la c\u00e1mara en tercera persona (se acerca sola si hay una pared detr\u00e1s).",
   "darkcraft.ajustes.distancia.valor": "%s bloques",
   "darkcraft.ajustes.hombro": "Hombro",

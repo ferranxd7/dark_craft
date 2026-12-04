@@ -149,9 +149,18 @@ public final class Camara {
         return new Vista(pos, yaw, pitch);
     }
 
-    /** Lo lejos que se puede ir de {@code desde} a {@code hasta} sin entrar en un bloque (con un margen). */
+    /** Si la camara esta tan cerca del jugador que se meteria en el (entonces no se le dibuja). */
+    public static boolean muyCerca(Entity e, float pt) {
+        return ultimaPos != null && ultimaPos.distanceToSqr(e.getEyePosition(pt)) < 0.85 * 0.85;
+    }
+
+    /**
+     * Lo lejos que se puede ir de {@code desde} a {@code hasta} sin entrar en un bloque (con un margen). Las colisiones de la
+     * camara, con la forma con la que se choca (no con la que se ve, como hace el juego: con esa el vidrio no para la camara y en
+     * la build 146 se metio por una ventana): las hierbas y las flores no la paran; el vidrio y las rejas, si.
+     */
     private static Vec3 libre(BlockGetter level, Entity e, Vec3 desde, Vec3 hasta, double margen) {
-        BlockHitResult r = level.clip(new ClipContext(desde, hasta, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, e));
+        BlockHitResult r = level.clip(new ClipContext(desde, hasta, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e));
         if (r.getType() == HitResult.Type.MISS) return hasta;
         Vec3 d = hasta.subtract(desde);
         double l = d.length();
@@ -167,7 +176,7 @@ public final class Camara {
             double fx = ((i & 1) * 2 - 1) * 0.1, fy = ((i >> 1 & 1) * 2 - 1) * 0.1, fz = ((i >> 2 & 1) * 2 - 1) * 0.1;
             Vec3 a = p.add(fx, fy, fz);
             Vec3 b = new Vec3(p.x - fwd.x * max + fx + fz, p.y - fwd.y * max + fy, p.z - fwd.z * max + fz);
-            BlockHitResult r = level.clip(new ClipContext(a, b, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, e));
+            BlockHitResult r = level.clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e));
             if (r.getType() != HitResult.Type.MISS) d = Math.min(d, r.getLocation().distanceTo(p));
         }
         return Math.max(0.3, d - 0.05);

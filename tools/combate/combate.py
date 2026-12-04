@@ -40,7 +40,7 @@ TEXTOS = {
     "darkcraft.ajustes.hombro.centro": ("En medio", "Centre"),
     "darkcraft.ajustes.hombro.ayuda": ("Detrás de qué hombro va la cámara en tercera persona.",
                                        "Which shoulder the camera sits behind in third person."),
-    "darkcraft.ajustes.distancia": ("Distancia de la cámara: %s", "Camera distance: %s"),
+    "darkcraft.ajustes.distancia": ("Distancia: %s", "Distance: %s"),
     "darkcraft.ajustes.distancia.valor": ("%s bloques", "%s blocks"),
     "darkcraft.ajustes.distancia.ayuda": (
         "Lo lejos que va la cámara en tercera persona (se acerca sola si hay una pared detrás).",

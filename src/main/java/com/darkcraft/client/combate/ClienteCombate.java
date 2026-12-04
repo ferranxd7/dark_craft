@@ -17,6 +17,7 @@ import net.minecraftforge.client.event.MovementInputUpdateEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
@@ -145,6 +146,13 @@ public final class ClienteCombate {
         @SubscribeEvent
         public static void alDibujarCapa(RenderGuiOverlayEvent.Pre e) {
             if (e.getOverlay() == VanillaGuiOverlay.CROSSHAIR.type() && !Minecraft.getInstance().options.renderDebug) e.setCanceled(true);
+        }
+
+        /** Con la camara pegada al jugador (contra una pared), el jugador no se dibuja: si no, se veria por dentro. */
+        @SubscribeEvent
+        public static void alDibujarJugador(RenderPlayerEvent.Pre e) {
+            Minecraft mc = Minecraft.getInstance();
+            if (e.getEntity() == mc.player && Camara.activa() && Camara.muyCerca(mc.player, e.getPartialTick())) e.setCanceled(true);
         }
 
         @SubscribeEvent(priority = EventPriority.LOWEST)
