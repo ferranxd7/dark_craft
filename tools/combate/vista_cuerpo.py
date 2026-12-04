@@ -55,6 +55,33 @@ def piel_prueba():
     return t
 
 
+# la espada larga de las pruebas (en los ejes de la mano: el agarre en el origen, la hoja hacia +z, el filo hacia -y)
+ESPADA = [((-0.8, -0.8, -3.6), (0.8, 0.8, -2.6), (160, 130, 60)),      # el pomo
+          ((-0.5, -0.6, -2.6), (0.5, 0.6, 1.2), (60, 40, 30)),          # el puno
+          ((-0.6, -3.0, 1.2), (0.6, 3.0, 2.0), (160, 130, 60)),         # la guarda
+          ((-0.25, -0.85, 2.0), (0.25, 0.85, 17.0), (195, 200, 210)),   # la hoja
+          ((-0.2, -0.5, 17.0), (0.2, 0.5, 18.2), (195, 200, 210))]      # la punta
+
+
+def caras_arma(esq, mundo, lado="d", arma=ESPADA, mano=None):
+    """Las caras de un arma en la mano (para dibujar): cajas en los ejes de la mano."""
+    import animar as A
+    if mano is None:
+        mano = C.manos_jugador()[lado]
+    m = mundo["mano_" + lado]
+    origen = (m @ np.array([*mano, 1.0]))[:3]
+    R = m[:3, :3]
+    out = []
+    for (a, b, col) in arma:
+        x0, y0, z0 = a
+        x1, y1, z1 = b
+        P = np.array([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]])
+        P = (R @ P.T).T + origen
+        caras = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (0, 4, 7, 3)]
+        out.append((P, caras, col))
+    return out
+
+
 def _proyectar(P, cam, mira, f, ancho, alto):
     z = mira - cam
     z = z / np.linalg.norm(z)
@@ -68,13 +95,22 @@ def _proyectar(P, cam, mira, f, ancho, alto):
     return np.stack([sx, sy, cz], -1)
 
 
-def dibujar(partes, tex, cam, mira, ancho=256, alto=320, f=480.0, suelo=True, luz=(0.4, 0.8, 0.45)):
+def dibujar(partes, tex, cam, mira, ancho=256, alto=320, f=480.0, suelo=True, luz=(0.4, 0.8, 0.45), cajas=()):
     img = np.zeros((alto, ancho, 3), np.float32)
     img[:] = (0.80, 0.84, 0.90)
     zbuf = np.full((alto, ancho), np.inf, np.float32)
     luz = np.asarray(luz, float)
     luz = luz / np.linalg.norm(luz)
     tris = []
+    # las cajas de color (el arma): como caras de una parte con una textura de un color
+    for P, caras, col in cajas:
+        S = _proyectar(P, cam, mira, f, ancho, alto)
+        for c in caras:
+            n = np.cross(P[c[1]] - P[c[0]], P[c[2]] - P[c[0]])
+            nn = n / max(np.linalg.norm(n), 1e-9)
+            sh = 0.55 + 0.45 * abs(float(nn @ luz))
+            for tri in ((c[0], c[1], c[2]), (c[0], c[2], c[3])):
+                tris.append((S[list(tri)], None, sh, col))
     for nombre, capa, P, UV, caras in partes:
         S = _proyectar(P, cam, mira, f, ancho, alto)
         for c in caras:
@@ -84,8 +120,8 @@ def dibujar(partes, tex, cam, mira, ancho=256, alto=320, f=480.0, suelo=True, lu
             nn = n / max(np.linalg.norm(n), 1e-9)
             sh = 0.55 + 0.45 * max(0.0, float(nn @ luz))
             for tri in ((c[0], c[1], c[2]), (c[0], c[2], c[3])):
-                tris.append((S[list(tri)], UV[list(tri)], sh))
-    for s, uv, sh in tris:
+                tris.append((S[list(tri)], UV[list(tri)], sh, None))
+    for s, uv, sh, color in tris:
         if np.any(s[:, 2] <= 0.1):
             continue
         x0, x1 = int(max(0, np.floor(s[:, 0].min()))), int(min(ancho - 1, np.ceil(s[:, 0].max())))
@@ -106,11 +142,15 @@ def dibujar(partes, tex, cam, mira, ancho=256, alto=320, f=480.0, suelo=True, lu
         # perspectiva correcta: 1/z
         iz = l1 / s[0, 2] + l2 / s[1, 2] + l3 / s[2, 2]
         z = 1 / iz
-        u = (l1 * uv[0, 0] / s[0, 2] + l2 * uv[1, 0] / s[1, 2] + l3 * uv[2, 0] / s[2, 2]) * z
-        v = (l1 * uv[0, 1] / s[0, 2] + l2 * uv[1, 1] / s[1, 2] + l3 * uv[2, 1] / s[2, 2]) * z
-        ui = np.clip(u.astype(int), 0, 63)
-        vi = np.clip(v.astype(int), 0, 63)
-        col = tex[vi, ui]
+        if color is None:
+            u = (l1 * uv[0, 0] / s[0, 2] + l2 * uv[1, 0] / s[1, 2] + l3 * uv[2, 0] / s[2, 2]) * z
+            v = (l1 * uv[0, 1] / s[0, 2] + l2 * uv[1, 1] / s[1, 2] + l3 * uv[2, 1] / s[2, 2]) * z
+            ui = np.clip(u.astype(int), 0, 63)
+            vi = np.clip(v.astype(int), 0, 63)
+            col = tex[vi, ui]
+        else:
+            col = np.empty(z.shape + (4,), np.uint8)
+            col[...] = (*color, 255)
         ok = dentro & (col[..., 3] > 127)
         zz = zbuf[y0:y1 + 1, x0:x1 + 1]
         ok &= z < zz
@@ -147,8 +187,10 @@ def tira(m, esq, malla, tex, n=8, vistas=("lado", "tres_cuartos")):
         cuadros = []
         for k in range(n):
             t = m.largo * k / (n if m.bucle else max(1, n - 1))
-            partes = C.deformar(esq, malla, m.pose(t, esq))
-            cuadros.append(dibujar(partes, tex, cam, mira, ancho=180, alto=240, f=340.0))
+            pose = m.pose(t, esq)
+            partes = C.deformar(esq, malla, pose)
+            cajas = caras_arma(esq, esq.mundo(pose)) if getattr(m, "espada", False) else ()
+            cuadros.append(dibujar(partes, tex, cam, mira, ancho=180, alto=240, f=340.0, cajas=cajas))
         fila = Image.new("RGB", (180 * n, 240))
         for k, c in enumerate(cuadros):
             fila.paste(c, (180 * k, 0))

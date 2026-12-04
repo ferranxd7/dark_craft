@@ -44,7 +44,8 @@ public final class DibujoCuerpo {
         Minecraft mc = Minecraft.getInstance();
         DatosCuerpo datos = DatosCuerpo.de("jugador");
         DatosCuerpo.Variante var = datos.variantes.get("slim".equals(p.getModelName()) ? "fino" : "ancho");
-        Pose pose = Animador.de(p).actualizar(p, pt);
+        Animador anim = Animador.de(p);
+        Pose pose = anim.actualizar(p, pt);
         int n = var.huesos().length;
         if (mats.length < n) {
             mats = new Matrix4f[n];
@@ -65,8 +66,7 @@ public final class DibujoCuerpo {
         ps.pushPose();
         // (el juego baja al jugador agachado 1/8: el cuerpo ya se agacha solo)
         if (p.isCrouching()) ps.translate(0F, 0.125F, 0F);
-        float yaw = Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot);
-        ps.mulPose(Axis.YP.rotationDegrees(-yaw));
+        ps.mulPose(Axis.YP.rotationDegrees(-anim.yawCuerpo()));
         if (p.deathTime > 0) {
             float f = Mth.sqrt(Math.min(1F, (p.deathTime + pt - 1F) / 20F * 1.6F));
             ps.mulPose(Axis.ZP.rotationDegrees(-f * 90F));

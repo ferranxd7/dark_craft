@@ -45,6 +45,12 @@ public final class Animador {
             wAterrizar, ladeo, yawAntes = Float.NaN;
     private float wSostD, wSostI, wArco, wEscudo, wComer;
     private boolean enSueloAntes = true, saltando;
+    private float yawPropio = Float.NaN;
+
+    /** Hacia donde mira el cuerpo ahora (el yaw del juego). */
+    public float yawCuerpo() {
+        return yawPropio;
+    }
 
     private Animador() {
         raiz = h("raiz");
@@ -109,7 +115,19 @@ public final class Animador {
         float dt = Double.isNaN(ultimoT) ? 0F : (float) Mth.clamp(t - ultimoT, 0, 0.1);
         ultimoT = t;
         tiempo += dt;
-        float yawCuerpo = Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot);
+        // hacia donde mira el cuerpo: el del juego se vuelve hacia donde se anda (y entonces, andando de lado fijado a un enemigo,
+        // el cuerpo no le miraba: build 150); aqui, andando, hacia donde mira la cabeza (deprisa), y quieto se queda hasta que la
+        // cabeza se va mas de 50 grados (como el del juego)
+        float yawCabezaMundo = Mth.rotLerp(pt, e.yHeadRotO, e.yHeadRot);
+        double mx = e.getX() - e.xo, mz = e.getZ() - e.zo;
+        boolean seMueve = mx * mx + mz * mz > 0.0004 || e.isPassenger();
+        if (Float.isNaN(yawPropio)) yawPropio = yawCabezaMundo;
+        float dif = Mth.wrapDegrees(yawCabezaMundo - yawPropio);
+        if (e.isPassenger()) yawPropio = Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot);   // (montado, el de la montura)
+        else if (seMueve || e.isUsingItem() || e.getAttackAnim(pt) > 0F) yawPropio += dif * (float) (1 - Math.exp(-dt / 0.07));
+        else if (Math.abs(dif) > 50F) yawPropio += (dif - Math.copySign(50F, dif));
+        yawPropio = Mth.wrapDegrees(yawPropio);
+        float yawCuerpo = yawPropio;
 
         // lo que se mueve (bloques por segundo, de un tick al siguiente) y hacia donde, contado desde el cuerpo
         double dx = e.getX() - e.xo, dz = e.getZ() - e.zo, dy = e.getY() - e.yo;

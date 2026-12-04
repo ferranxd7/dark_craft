@@ -39,6 +39,7 @@ class Mov:
         self.despl = {}             # hueso -> Curva (pixeles)
         self.funcs = {}             # hueso -> f(t) -> (gx, gy, gz): giros calculados
         self.iks = []               # (cadena, objetivo(t), polo(t))
+        self.armas = []             # (lado, mano(t), hoja(t), filo(t), polo(t))
 
     def giro(self, hueso, *claves):
         self.giros[hueso] = A.Curva([(c[0], c[1]) + tuple(c[2:]) for c in claves], bucle=self.bucle and len(claves) > 1
@@ -52,6 +53,21 @@ class Mov:
 
     def giro_f(self, hueso, f):
         self.funcs[hueso] = f
+        return self
+
+    def arma(self, lado, mano, hoja, filo, polo):
+        """La mano con un arma (parte 13a3): donde va la mano (su punto, en los ejes del cuerpo), hacia donde apunta la hoja, hacia
+        donde mira el filo y hacia donde el codo; funciones de t o claves [(t, vector), ...] (curvas como las de Blender). El
+        brazo sale con IK y la muneca gira para que la hoja (el +z de la mano) y el filo (su -y) vayan donde se pide."""
+        def f(x):
+            if callable(x):
+                return x
+            if isinstance(x, (list, tuple)) and len(x) and isinstance(x[0], (list, tuple)) and len(x[0]) == 2 \
+                    and np.ndim(x[0][1]) == 1:
+                cv = A.Curva([(c[0], c[1]) for c in x])
+                return lambda t, cv=cv: cv(t)
+            return lambda t, v=np.asarray(x, float): v
+        self.armas.append((lado, f(mano), f(hoja), f(filo), f(polo)))
         return self
 
     def ik(self, cadena, objetivo, polo):
@@ -74,6 +90,9 @@ class Mov:
                 pose[h.nombre] = (q if q is not None else np.array([1.0, 0, 0, 0]), p)
         for cadena, objetivo, polo in self.iks:
             ik_cadena(esq, pose, cadena, np.asarray(objetivo(t), float), np.asarray(polo(t), float))
+        for lado, mano, hoja, filo, polo in self.armas:
+            ik_cadena(esq, pose, "brazo_" + lado, np.asarray(mano(t), float), np.asarray(polo(t), float))
+            muneca(esq, pose, lado, np.asarray(hoja(t), float), np.asarray(filo(t), float))
         return pose
 
 
@@ -105,6 +124,22 @@ def ik_cadena(esq, pose, cadena, objetivo, polo):
     qb = A.q_mul(A.q_conj(qa_mundo), qb_mundo)
     pose[a] = (A.q_norm(qa), pose.get(a, (None, None))[1])
     pose[b] = (A.q_norm(qb), pose.get(b, (None, None))[1])
+
+
+def muneca(esq, pose, lado, hoja, filo):
+    """Gira la mano (su hueso, hijo del antebrazo) para que su +z (la hoja del arma) vaya hacia `hoja` y su -y (el filo) hacia
+    `filo` (lo que no es perpendicular a la hoja no cuenta), en los ejes del cuerpo."""
+    z = hoja / np.linalg.norm(hoja)
+    e = filo - z * np.dot(filo, z)
+    if np.linalg.norm(e) < 1e-6:
+        e = np.array([0.0, -1.0, 0.0]) - z * (-z[1])
+    e = e / np.linalg.norm(e)
+    y = -e
+    x = np.cross(y, z)
+    q_mundo = A.q_matriz(np.column_stack([x, y, z]))
+    mundo = esq.mundo(pose)
+    q_padre = esq.giro_mundo(mundo, "antebrazo_" + lado)
+    pose["mano_" + lado] = (A.q_norm(A.q_mul(A.q_conj(q_padre), q_mundo)), None)
 
 
 # ------------------------------------------------------------------ andar y correr
