@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **04-12-2026, 05:40**.
+Última actualización: **04-12-2026, 16:00**.
 
 ---
 
@@ -21,12 +21,12 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | 0 % |
+| 5 | Enemigos y combate | 12 % | ~3 % (la cámara en tercera persona, fijar al enemigo y el apartado de Dark Craft en los ajustes) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
 | 9 | Amigos y final | 3 % | 0 % |
-| | **Total** | 100 % | **~44 %** |
+| | **Total** | 100 % | **~45 %** |
 
 ---
 
@@ -82,9 +82,16 @@ de empezar** con los cambios nuevos.
 
 **Lo siguiente: los enemigos de la Ciudad Portuaria** (el formulario de 60 preguntas del 04-12-2026, con todas las respuestas,
 está en [`FORMULARIOS.md`](FORMULARIOS.md))
-- ⬜ 13a, el combate como Elden Ring en tercera persona: la cámara detrás y a un lado (y un apartado de Dark Craft en los
-  ajustes para cambiar a primera persona), fijar al enemigo, rodar, golpes ligeros y fuertes, bloquear y parar, la postura y el
-  tambaleo, los golpes críticos y las primeras armas, muy realistas, hechas en Blender con sus animaciones.
+- ✅ 13a (1), la cámara como en Elden Ring: en tercera persona, detrás del caballero y un poco a un lado; se gira con el ratón
+  alrededor de él y él se vuelve hacia donde anda; no atraviesa paredes ni ventanas (se acerca sola). **Fijar al enemigo** con
+  el botón central del ratón: la cámara y el caballero lo miran, se anda de lado a su alrededor, un golpe de ratón a un lado
+  pasa al siguiente y se suelta con el mismo botón (sin nadie delante, la cámara vuelve detrás). El punto de mira y la marca
+  del enemigo fijado, propios. **El apartado «Dark Craft…» en Opciones**: la vista (tercera o primera persona; F5 cambia de
+  una a otra), el hombro, la distancia de la cámara y cuándo se ve el punto de mira (build 148).
+- ⬜ 13a (2), el cuerpo del caballero con codos y rodillas y sus animaciones (quieto, andar, correr, saltar, rodar...),
+  hechas en Blender.
+- ⬜ 13a (3), el combate: rodar, golpes ligeros y fuertes, bloquear y parar, la postura y el tambaleo y los golpes críticos.
+- ⬜ 13a (4), las primeras armas, muy realistas, hechas en Blender con sus animaciones.
 - ⬜ 13b, el primer enemigo: el soldado hueco (Blender, animaciones, lo que hace, voces, sonidos, sangre, ceniza al morir, lo
   que suelta y el mensaje de muerte).
 - ⬜ Después: los demás enemigos, el caballero gigante, los minijefes, los cuatro jefes del castillo, el resto de las 50 armas,
