@@ -44,6 +44,8 @@ public final class Combate {
     public static final float CARGA_DESDE = 0.22F;
     /** Cargado del todo (y se suelta solo): segundos de carga. */
     public static final float CARGA_MAX = 1.1F;
+    /** Lo que sigue la cadena de ligeros despues de acabar uno (ticks): 0,35 s. */
+    public static final double CADENA = 7;
 
     public enum Peticion { LIGERO, CORRIENDO, CARGAR, SOLTAR, RODAR, PASO_ATRAS }
 
@@ -62,6 +64,8 @@ public final class Combate {
         /** La animacion (null: nada); el paso de la cadena de ligeros (1 a 3). */
         public String clip;
         public int paso;
+        /** Cuando acabo el ultimo ligero (ticks): poco despues, el siguiente sigue la cadena. */
+        public double finCadena = -1000;
         /** Cuando empezo (la hora del mundo, en ticks) y hacia donde (yaw). */
         public double inicio;
         public float yaw;
@@ -123,8 +127,10 @@ public final class Combate {
         }
         Animaciones.Clip c = an.clip(e.clip);
         if (!c.bucle && tiempo(p, e, 0F) > c.largo) {
+            // (el paso de la cadena se queda un poco: si el siguiente llega enseguida, sigue)
+            if (c.nombre.contains("_ligero_")) e.finCadena = e.inicio + c.largo * 20.0;
+            else e.paso = 0;
             e.clip = null;
-            e.paso = 0;
             return null;
         }
         return c;
@@ -167,7 +173,8 @@ public final class Combate {
         }
         return switch (pide) {
             case LIGERO -> {
-                int siguiente = c != null && c.nombre.startsWith(a.tipo + "_ligero_") ? e.paso % 3 + 1 : 1;
+                boolean sigue = c != null ? c.nombre.startsWith(a.tipo + "_ligero_") : e.paso > 0 && ahora - e.finCadena <= CADENA;
+                int siguiente = sigue ? e.paso % 3 + 1 : 1;
                 String n = (corriendo && c == null ? a.tipo + "_corriendo" : a.tipo + "_ligero_" + siguiente);
                 yield an.tiene(n) ? n : null;
             }
@@ -321,6 +328,9 @@ public final class Combate {
 
     /** El golpe: el dano (sin la espera entre golpes del juego: los de la cadena van seguidos), poco empujon, sonido y sangre. */
     private static void dar(ServerPlayer p, LivingEntity s, float dano, Vec3[] h, String clip) {
+        Arma a = Arma.de(p);
+        // (los efectos que dan dano de mas: fuego, sagrado, almas y la magia arcana)
+        if (a != null && a.efecto != null && !a.efecto.acumula) dano += dano * a.acumula;
         s.invulnerableTime = 0;
         Efectos.empujonFlojo = true;
         boolean dio;
@@ -332,13 +342,22 @@ public final class Combate {
         Vec3 donde = s.getBoundingBox().clip(h[0], h[1]).orElse(s.getBoundingBox().getCenter());
         ultimo = clip + " a " + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(s.getType()).getPath()
                 + (dio ? " (" + dano + ")" : " (no le hizo nada)");
-        if (p.level() instanceof ServerLevel sl) Efectos.golpe(sl, s, donde, h[1].subtract(h[0]).normalize(), dano);
+        if (p.level() instanceof ServerLevel sl) {
+            Efectos.golpe(sl, s, donde, h[1].subtract(h[0]).normalize(), dano);
+            if (dio && a != null) Estados.golpe(sl, s, a, dano, p);
+        }
     }
 
-    /** Al empezar a cortar (en el servidor): el sonido del tajo. */
+    /** Al empezar a cortar (en el servidor): el sonido del tajo (mas agudo cuanto mas ligera el arma). */
     public static void tajo(ServerPlayer p, Estado e, Animaciones.Clip c) {
+        Arma a = Arma.de(p);
+        float tono = a == null ? 1F : switch (a.tipo) {
+            case "daga" -> 1.35F;
+            case "katana" -> 1.12F;
+            default -> 1F;
+        };
         p.level().playSound(null, p.getX(), p.getY() + 1.2, p.getZ(),
-                c.nombre.endsWith("_pesado") ? Armas.TAJO_FUERTE.get() : Armas.TAJO.get(), SoundSource.PLAYERS, 0.9F,
-                0.92F + p.getRandom().nextFloat() * 0.16F);
+                c.nombre.endsWith("_pesado") ? Armas.TAJO_FUERTE.get() : Armas.TAJO.get(), SoundSource.PLAYERS,
+                a != null && a.tipo.equals("daga") ? 0.7F : 0.9F, tono * (0.92F + p.getRandom().nextFloat() * 0.16F));
     }
 }

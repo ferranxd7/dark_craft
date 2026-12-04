@@ -27,6 +27,12 @@ public final class Armas {
     /** La espada larga: la hoja de 16,4 pixeles (corta de 1,9 a 18,4 desde el agarre); en guardia para el 60 % del dano. */
     public static final RegistryObject<Arma> ESPADA_LARGA = OBJETOS.register("espada_larga",
             () -> new Arma("espada", 7.0F, 1.9F, 18.4F, 0.6F, 0.35F, new Item.Properties().stacksTo(1)));
+    /** La katana (parte 13a5): la hoja curva de 12,7 (corta de 1,7 a 14,4); mas deprisa y con sangrado (3 golpes, 34 cada uno). */
+    public static final RegistryObject<Arma> KATANA = OBJETOS.register("katana",
+            () -> new Arma("katana", 6.5F, 1.7F, 14.4F, 0.55F, 0.3F, new Item.Properties().stacksTo(1)).con(Estados.Efecto.SANGRE, 34F));
+    /** La daga: la hoja de 5,2 (corta de 1,5 a 6,7); muy deprisa y con veneno (38 cada golpe). */
+    public static final RegistryObject<Arma> DAGA = OBJETOS.register("daga",
+            () -> new Arma("daga", 4.0F, 1.5F, 6.7F, 0.4F, 0.2F, new Item.Properties().stacksTo(1)).con(Estados.Efecto.VENENO, 38F));
 
     public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> SERES = DeferredRegister.create(
             ForgeRegistries.ENTITY_TYPES, DarkCraftMod.MODID);
@@ -39,7 +45,8 @@ public final class Armas {
     public static final RegistryObject<SoundEvent> TAJO = sonido("combate.tajo"), TAJO_FUERTE = sonido("combate.tajo_fuerte"),
             GOLPE_CARNE = sonido("combate.golpe_carne"), GOLPE_MADERA = sonido("combate.golpe_madera"),
             BLOQUEAR = sonido("combate.bloquear"), DESVIO = sonido("combate.desvio"), GUARDIA_ROTA = sonido("combate.guardia_rota"),
-            RODAR = sonido("combate.rodar"), PASO_ATRAS = sonido("combate.paso_atras");
+            RODAR = sonido("combate.rodar"), PASO_ATRAS = sonido("combate.paso_atras"),
+            SANGRADO = sonido("combate.sangrado"), VENENO = sonido("combate.veneno");
 
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("armas", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.armas")).icon(() -> new ItemStack(ESPADA_LARGA.get()))

@@ -27,6 +27,12 @@ public class Arma extends Item {
     public final float hojaDesde, hojaHasta;
     /** En guardia: lo que para del dano (0 a 1) y la estabilidad (0 a 1: lo que ahorra de aguante al parar un golpe). */
     public final float guardia, estabilidad;
+    /**
+     * Su efecto (parte 13a5: {@link Estados}; null, ninguno) y cuanto: lo que acumula en cada golpe (los que se acumulan) o la
+     * fraccion del dano que da de mas (los que no).
+     */
+    public Estados.Efecto efecto;
+    public float acumula;
 
     public Arma(String tipo, float dano, float hojaDesde, float hojaHasta, float guardia, float estabilidad, Properties p) {
         super(p);
@@ -36,6 +42,13 @@ public class Arma extends Item {
         this.hojaHasta = hojaHasta;
         this.guardia = guardia;
         this.estabilidad = estabilidad;
+    }
+
+    /** Con un efecto (al registrarla). */
+    public Arma con(Estados.Efecto efecto, float acumula) {
+        this.efecto = efecto;
+        this.acumula = acumula;
+        return this;
     }
 
     @Override

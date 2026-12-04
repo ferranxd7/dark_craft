@@ -467,7 +467,11 @@ def todas():
     movs += [saltar(), aire(), caer(), aterrizar(), sentado(), sostener("d"), sostener("i"), golpe(), arco(), escudo(), comer()]
     import espada
     import defensa
+    import katana
+    import daga
     movs += espada.todas()
+    movs += katana.todas()
+    movs += daga.todas()
     movs += defensa.todas()
     return movs
 
@@ -505,7 +509,10 @@ def guardar():
             c["zancada"] = round(m.zancada, 4)
         import espada
         import defensa
-        datos = espada.COMBATE.get(m.nombre) or defensa.COMBATE.get(m.nombre)
+        import katana
+        import daga
+        datos = (espada.COMBATE.get(m.nombre) or katana.COMBATE.get(m.nombre) or daga.COMBATE.get(m.nombre)
+                 or defensa.COMBATE.get(m.nombre))
         if datos:
             c["combate"] = {k: [round(x, 3) for x in v] for k, v in datos.items()}
         clips[m.nombre] = c
