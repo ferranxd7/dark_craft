@@ -24,9 +24,9 @@ public final class Armas {
     public static final DeferredRegister<SoundEvent> SONIDOS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, DarkCraftMod.MODID);
     public static final DeferredRegister<CreativeModeTab> PESTANAS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, DarkCraftMod.MODID);
 
-    /** La espada larga: la hoja de 16,4 pixeles (corta de 1,9 a 18,4 desde el agarre). */
+    /** La espada larga: la hoja de 16,4 pixeles (corta de 1,9 a 18,4 desde el agarre); en guardia para el 60 % del dano. */
     public static final RegistryObject<Arma> ESPADA_LARGA = OBJETOS.register("espada_larga",
-            () -> new Arma("espada", 7.0F, 1.9F, 18.4F, new Item.Properties().stacksTo(1)));
+            () -> new Arma("espada", 7.0F, 1.9F, 18.4F, 0.6F, 0.35F, new Item.Properties().stacksTo(1)));
 
     public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> SERES = DeferredRegister.create(
             ForgeRegistries.ENTITY_TYPES, DarkCraftMod.MODID);
@@ -37,7 +37,9 @@ public final class Armas {
             () -> new ObjetoManiqui(new Item.Properties().stacksTo(16)));
 
     public static final RegistryObject<SoundEvent> TAJO = sonido("combate.tajo"), TAJO_FUERTE = sonido("combate.tajo_fuerte"),
-            GOLPE_CARNE = sonido("combate.golpe_carne"), GOLPE_MADERA = sonido("combate.golpe_madera");
+            GOLPE_CARNE = sonido("combate.golpe_carne"), GOLPE_MADERA = sonido("combate.golpe_madera"),
+            BLOQUEAR = sonido("combate.bloquear"), DESVIO = sonido("combate.desvio"), GUARDIA_ROTA = sonido("combate.guardia_rota"),
+            RODAR = sonido("combate.rodar"), PASO_ATRAS = sonido("combate.paso_atras");
 
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("armas", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.armas")).icon(() -> new ItemStack(ESPADA_LARGA.get()))

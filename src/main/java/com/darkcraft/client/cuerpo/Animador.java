@@ -45,7 +45,7 @@ public final class Animador {
     private double ultimoT = Double.NaN;
     private float tiempo, fase, vel, dir, wMov, wCorrer, wAgachado, wAire, tAire, wCaer, tSalto = 9F, tAterrizar = 9F,
             wAterrizar, ladeo, yawAntes = Float.NaN;
-    private float wSostD, wSostI, wArco, wEscudo, wComer, wArma;
+    private float wSostD, wSostI, wArco, wEscudo, wComer, wArma, wBloq;
     private boolean enSueloAntes = true, saltando;
     private float yawPropio = Float.NaN;
 
@@ -236,11 +236,22 @@ public final class Animador {
                 pose.mezclar(a, wArma * Math.max(wMov, wAire) * 0.85F, mBrazoD);
             }
         }
+        // en guardia (parte 13a4): el cuerpo de arriba con el arma cruzada delante, encima de quieto o andando
+        boolean bloquea = arma != null && e.isUsingItem() && e.getUseItem().getItem() instanceof com.darkcraft.combate.Arma;
+        wBloq = hacia(wBloq, bloquea ? 1F : 0F, dt, 0.06F);
+        if (arma != null && wBloq > 0.01F && an.tiene(arma.tipo + "_bloquear")) {
+            an.clip(arma.tipo + "_bloquear").muestra(tiempo, a);
+            pose.mezclar(a, wBloq, mArriba);
+        }
+        // lo del combate (golpes, rodar, tambalearse), que manda en todo
+        float wClip = 0F;
         if (cc != null) {
             float tc = com.darkcraft.combate.Combate.tiempo((net.minecraft.world.entity.player.Player) e, ce, pt);
             cc.muestra(tc, a);
             float w = suave(tc / 0.07F) * (cc.bucle ? 1F : 1F - suave((tc - (cc.largo - 0.14F)) / 0.14F));
             pose.mezclar(a, w, null);
+            // (rodando o tambaleandose, la cabeza no mira hacia donde mira el jugador)
+            if (cc.corta == null && !cc.nombre.endsWith("_pesado_carga") && !cc.nombre.endsWith("_bloquear_golpe")) wClip = w;
         }
 
         // ---- los brazos
@@ -289,8 +300,8 @@ public final class Animador {
         }
 
         // ---- la cabeza hacia donde mira (como el juego: de lado hasta 75 grados) y el cuerpo ladeado en las curvas
-        float yawCabeza = Mth.clamp(Mth.wrapDegrees(Mth.rotLerp(pt, e.yHeadRotO, e.yHeadRot) - yawCuerpo), -75F, 75F);
-        float pitch = Mth.clamp(e.getViewXRot(pt), -80F, 80F);
+        float yawCabeza = Mth.clamp(Mth.wrapDegrees(Mth.rotLerp(pt, e.yHeadRotO, e.yHeadRot) - yawCuerpo), -75F, 75F) * (1 - wClip);
+        float pitch = Mth.clamp(e.getViewXRot(pt), -80F, 80F) * (1 - wClip);
         if (!e.isPassenger()) {
             pose.girarEje(cabeza, 1F, 0F, 0F, (float) Math.toRadians(pitch * (1 - 0.35F * wAgachado)));
             pose.girarEje(cabeza, 0F, 1F, 0F, (float) Math.toRadians(-yawCabeza));

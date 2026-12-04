@@ -183,7 +183,7 @@ public final class ClientCiTest {
             return;
         }
         if (PLAN.equals("combate")) {
-            log("Plan: el combate (parte 13a: la camara en tercera persona, fijar al enemigo, los ajustes, el cuerpo y la espada)");
+            log("Plan: el combate (parte 13a: la camara en tercera persona, fijar al enemigo, los ajustes, el cuerpo, la espada y la defensa)");
             int fin = combate13a(20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
@@ -3402,6 +3402,215 @@ public final class ClientCiTest {
         return t + 275;
     }
 
+    /** El jabali que da los golpes en la prueba de la defensa (se quita al acabar). */
+    private static net.minecraft.world.entity.Entity jabaliDefensa;
+    private static boolean defensaHecho;
+    private static net.minecraft.world.phys.Vec3 defensaDesde;
+
+    /** Le da un golpe al jugador de parte del jabali (de delante) y dice cuanta vida le quito. */
+    private static float golpeDelJabali(ServerPlayer sp, float dano) {
+        var j = jabaliDefensa == null ? null : sp.serverLevel().getEntity(jabaliDefensa.getId());
+        if (!(j instanceof net.minecraft.world.entity.LivingEntity le)) return -1F;
+        sp.invulnerableTime = 0;
+        float antes = sp.getHealth();
+        sp.hurt(sp.damageSources().mobAttack(le), dano);
+        return antes - sp.getHealth();
+    }
+
+    /**
+     * La defensa (parte 13a4): rodar de lado (y un golpe en medio, que no le hace nada), el paso atras, la guardia con la espada
+     * (un golpe parado: recibe el 40 %), la guardia rota (sin aguante), el desvio (al principio de la guardia: no le hace nada y
+     * el jabali queda aturdido) y el tambaleo (flojo y fuerte). Los golpes se los da un jabali viejo quieto delante. Capturas
+     * {@code cliente_defensa<NN>_<que>}.
+     */
+    private static int defensa13a4(int t, int[] mal, boolean castillo) {
+        atTicks(t, "Defensa: preparar", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.options.hideGui = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 3.4;
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                alSitio(sp);
+                sp.setInvulnerable(false);
+                sp.setHealth(sp.getMaxHealth());
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESPADA_LARGA.get()));
+                com.darkcraft.fauna.Jabali j = com.darkcraft.fauna.Fauna.JABALI.get().create(lvl);
+                j.ponerTipo(com.darkcraft.fauna.Jabali.VIEJO);
+                double jx = espadaX + 2.4;
+                int jy = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(jx),
+                        (int) Math.floor(espadaZ));
+                j.moveTo(jx, jy, espadaZ, 90F, 0F);
+                j.setYBodyRot(90F);
+                j.setYHeadRot(90F);
+                j.setNoAi(true);
+                j.setInvulnerable(true);
+                lvl.addFreshEntity(j);
+                jabaliDefensa = j;
+                com.darkcraft.combate.Defensa.esquivados = com.darkcraft.combate.Defensa.parados = 0;
+                com.darkcraft.combate.Defensa.desviados = com.darkcraft.combate.Defensa.rotas = com.darkcraft.combate.Defensa.tambaleos = 0;
+            });
+        });
+        atTicks(t + 20, "Defensa: la camara de lado", m -> com.darkcraft.client.combate.Camara.poner(155F, 10F));
+        // rodar hacia el sur (de lado) y, en medio, un golpe: no le hace nada
+        atTicks(t + 30, "Defensa: rodar", m -> {
+            defensaDesde = m.player.position();
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = 0F;
+            com.darkcraft.client.combate.EntradaCombate.rodar();
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+        });
+        atTicks(t + 34, "captura: defensa rodando", m -> {
+            log("  defensa: " + golpeEn(m));
+            shot(m, "cliente_defensa01_rodar");
+        });
+        atTicks(t + 35, "Defensa: un golpe rodando", m -> server(m, sp -> {
+            float quito = golpeDelJabali(sp, 4F);
+            var e = com.darkcraft.combate.Combate.de(sp);
+            log(String.format(java.util.Locale.ROOT, "  defensa: rodando (%s), un golpe de 4 le quito %.1f; esquivados %d", e.clip, quito,
+                    com.darkcraft.combate.Defensa.esquivados));
+            if (quito != 0F || com.darkcraft.combate.Defensa.esquivados < 1) mal[0]++;
+        }));
+        atTicks(t + 52, "Defensa: lo rodado", m -> {
+            var d = m.player.position().subtract(defensaDesde);
+            log(String.format(java.util.Locale.ROOT, "  defensa: rodando se movio %.2f al sur y %.2f al este", d.z, d.x));
+            if (d.z < 2.0 || Math.abs(d.x) > 0.8) mal[0]++;
+        });
+        // el paso atras (sin direccion): hacia el oeste, mirando al este
+        atTicks(t + 56, "Defensa: paso atras", m -> {
+            defensaDesde = m.player.position();
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = -90F;
+            com.darkcraft.client.combate.EntradaCombate.pruebaPasoAtras();
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+        });
+        atTicks(t + 60, "captura: defensa paso atras", m -> {
+            log("  defensa: " + golpeEn(m));
+            shot(m, "cliente_defensa02_paso_atras");
+        });
+        atTicks(t + 74, "Defensa: lo del paso atras", m -> {
+            var d = m.player.position().subtract(defensaDesde);
+            log(String.format(java.util.Locale.ROOT, "  defensa: el paso atras se movio %.2f al oeste", -d.x));
+            if (-d.x < 0.8) mal[0]++;
+        });
+        // la guardia: fijado al jabali, el boton derecho pulsado
+        atTicks(t + 78, "Defensa: en guardia", m -> {
+            server(m, sp -> alSitio(sp));
+        });
+        atTicks(t + 86, "Defensa: fijar y en guardia", m -> {
+            var j = jabaliDefensa == null ? null : m.level.getEntity(jabaliDefensa.getId());
+            if (j instanceof net.minecraft.world.entity.LivingEntity le) com.darkcraft.client.combate.Fijar.fijar(le);
+            m.options.keyUse.setDown(true);
+        });
+        atTicks(t + 100, "Defensa: un golpe parado", m -> server(m, sp -> {
+            boolean guardia = com.darkcraft.combate.Arma.enGuardia(sp);
+            float quito = golpeDelJabali(sp, 6F);
+            log(String.format(java.util.Locale.ROOT, "  defensa: en guardia %s; un golpe de 6 le quito %.2f; parados %d, aguante %.0f", guardia,
+                    quito, com.darkcraft.combate.Defensa.parados, com.darkcraft.combate.Combate.de(sp).aguante));
+            if (!guardia || Math.abs(quito - 2.4F) > 0.3F || com.darkcraft.combate.Defensa.parados < 1) mal[0]++;
+        }));
+        atTicks(t + 102, "captura: defensa golpe parado", m -> shot(m, "cliente_defensa03_parado"));
+        atTicks(t + 108, "captura: defensa en guardia", m -> {
+            log("  defensa: " + cuerpo(m));
+            shot(m, "cliente_defensa04_guardia");
+        });
+        // la guardia rota: sin aguante
+        atTicks(t + 120, "Defensa: guardia rota", m -> server(m, sp -> {
+            com.darkcraft.combate.Combate.de(sp).aguante = 5F;
+            float quito = golpeDelJabali(sp, 6F);
+            var e = com.darkcraft.combate.Combate.de(sp);
+            log(String.format(java.util.Locale.ROOT, "  defensa: sin aguante, un golpe de 6 le quito %.2f; rotas %d; %s; en guardia %s", quito,
+                    com.darkcraft.combate.Defensa.rotas, e.clip, com.darkcraft.combate.Arma.enGuardia(sp)));
+            if (com.darkcraft.combate.Defensa.rotas < 1 || !"guardia_rota".equals(e.clip)) mal[0]++;
+        }));
+        atTicks(t + 121, "Defensa: suelta la guardia", m -> m.options.keyUse.setDown(false));
+        atTicks(t + 124, "captura: defensa guardia rota", m -> {
+            log("  defensa: " + golpeEn(m));
+            shot(m, "cliente_defensa05_guardia_rota");
+        });
+        // el desvio: una guardia nueva y el golpe enseguida
+        atTicks(t + 160, "Defensa: otra guardia", m -> {
+            defensaHecho = false;
+            server(m, sp -> {
+                sp.setHealth(sp.getMaxHealth());
+                com.darkcraft.combate.Combate.de(sp).aguante = com.darkcraft.combate.Combate.AGUANTE;
+            });
+            m.options.keyUse.setDown(true);
+        });
+        for (int k = 161; k <= 172; k++)
+            atTicks(t + k, "Defensa: el golpe al empezar la guardia", m -> server(m, sp -> {
+                if (defensaHecho || !com.darkcraft.combate.Arma.enGuardia(sp)) return;
+                defensaHecho = true;
+                var e = com.darkcraft.combate.Combate.de(sp);
+                double lleva = sp.level().getGameTime() - e.guardiaDesde;
+                float quito = golpeDelJabali(sp, 6F);
+                var j = (net.minecraft.world.entity.LivingEntity) sp.serverLevel().getEntity(jabaliDefensa.getId());
+                log(String.format(java.util.Locale.ROOT, "  defensa: a %.0f ticks de la guardia, un golpe de 6 le quito %.2f; desviados %d; el jabali aturdido %s",
+                        lleva, quito, com.darkcraft.combate.Defensa.desviados, j != null && com.darkcraft.combate.Postura.aturdido(j)));
+                if (quito != 0F || com.darkcraft.combate.Defensa.desviados < 1 || j == null || !com.darkcraft.combate.Postura.aturdido(j))
+                    mal[0]++;
+            }));
+        atTicks(t + 175, "captura: defensa desvio", m -> {
+            log("  defensa: " + golpeEn(m));
+            shot(m, "cliente_defensa06_desvio");
+        });
+        atTicks(t + 190, "Defensa: sin guardia", m -> {
+            if (!defensaHecho) {
+                log("  defensa: la guardia nueva no llego a empezar");
+                mal[0]++;
+            }
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            com.darkcraft.client.combate.Camara.poner(155F, 10F);
+        });
+        // el tambaleo, flojo y fuerte
+        atTicks(t + 200, "Defensa: tambaleo", m -> server(m, sp -> {
+            float quito = golpeDelJabali(sp, 3F);
+            var e = com.darkcraft.combate.Combate.de(sp);
+            log(String.format(java.util.Locale.ROOT, "  defensa: sin guardia, un golpe de 3 le quito %.2f; %s; tambaleos %d", quito, e.clip,
+                    com.darkcraft.combate.Defensa.tambaleos));
+            if (!"tambaleo".equals(e.clip)) mal[0]++;
+        }));
+        atTicks(t + 203, "captura: defensa tambaleo", m -> {
+            log("  defensa: " + golpeEn(m));
+            shot(m, "cliente_defensa07_tambaleo");
+        });
+        atTicks(t + 222, "Defensa: tambaleo fuerte", m -> server(m, sp -> {
+            float quito = golpeDelJabali(sp, 9F);
+            var e = com.darkcraft.combate.Combate.de(sp);
+            log(String.format(java.util.Locale.ROOT, "  defensa: un golpe de 9 le quito %.2f; %s", quito, e.clip));
+            if (!"tambaleo_fuerte".equals(e.clip)) mal[0]++;
+        }));
+        atTicks(t + 226, "captura: defensa tambaleo fuerte", m -> {
+            log("  defensa: " + golpeEn(m));
+            shot(m, "cliente_defensa08_tambaleo_fuerte");
+        });
+        atTicks(t + 260, "Defensa: fin", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+            com.darkcraft.client.combate.Ajustes.distancia = 4.0;
+            server(m, sp -> {
+                if (jabaliDefensa != null) {
+                    var j = sp.serverLevel().getEntity(jabaliDefensa.getId());
+                    if (j != null) j.discard();
+                }
+                jabaliDefensa = null;
+                sp.setHealth(sp.getMaxHealth());
+                sp.setInvulnerable(true);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                log(String.format("  defensa: esquivados %d, parados %d, desviados %d, rotas %d, tambaleos %d",
+                        com.darkcraft.combate.Defensa.esquivados, com.darkcraft.combate.Defensa.parados,
+                        com.darkcraft.combate.Defensa.desviados, com.darkcraft.combate.Defensa.rotas, com.darkcraft.combate.Defensa.tambaleos));
+            });
+        });
+        return t + 270;
+    }
+
     /** Lo que hace el jugador ahora en el combate (para el informe). */
     private static String golpeEn(Minecraft m) {
         var e = com.darkcraft.combate.Combate.de(m.player);
@@ -3576,6 +3785,7 @@ public final class ClientCiTest {
         t += 15;
         t = cuerpo13a(t, mal);
         t = espada13a3(t, mal, castillo);
+        t = defensa13a4(t, mal, castillo);
         if (castillo) {
             // de espaldas a la gran torre: la camara, que iria dentro del muro, se acerca
             atTicks(t, "Combate: contra la pared", m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), 10764.5, py, -4232.5, 90F, 0F)));

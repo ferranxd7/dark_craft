@@ -56,9 +56,11 @@ TEXTOS = {
         "in reach) or never. In first person it always shows, unless set to Never."),
     "darkcraft.ajustes.controles": ("Controles…", "Controls…"),
     "darkcraft.ajustes.controles.ayuda": (
-        "Las teclas. La de fijar al enemigo está en el apartado «Dark Craft» (por defecto, el botón central del ratón).",
-        "Key bindings. Lock-on is in the “Dark Craft” section (middle mouse button by default)."),
+        "Las teclas. Las de fijar al enemigo y rodar están en el apartado «Dark Craft» (por defecto, el botón central del "
+        "ratón y Alt izquierdo).",
+        "Key bindings. Lock-on and roll are in the “Dark Craft” section (middle mouse button and Left Alt by default)."),
     "key.darkcraft.fijar": ("Fijar al enemigo", "Lock on"),
+    "key.darkcraft.rodar": ("Rodar (sin dirección: paso atrás)", "Roll (no direction: backstep)"),
     "key.categories.darkcraft": ("Dark Craft", "Dark Craft"),
 }
 
@@ -192,10 +194,23 @@ def particulas():
         col = np.stack([lum * 0.55, lum * 0.03, lum * 0.04, a * 0.92], -1)
         img = col.reshape(16, SS, 16, SS, 4).mean(axis=(1, 3))
         Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8), "RGBA").save(os.path.join(PART, f"mancha_sangre_{k}.png"))
+    # las chispas del metal (8 x 8): un punto blanco amarillento con su halo naranja
+    for k, r in enumerate((0.9, 1.3)):
+        n = 8 * SS
+        c = (np.arange(n) + 0.5) / SS - 4
+        x, y = np.meshgrid(c, c)
+        d = np.hypot(x, y)
+        nucleo = np.clip(r - d + 0.5, 0, 1)
+        halo = np.clip(1 - d / (r * 2.6), 0, 1) ** 1.6
+        a = np.maximum(nucleo, halo * 0.55)
+        col = np.stack([np.full_like(d, 1.0), 0.62 + 0.36 * nucleo, 0.22 + 0.7 * nucleo, a], -1)
+        img = col.reshape(8, SS, 8, SS, 4).mean(axis=(1, 3))
+        Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8), "RGBA").save(os.path.join(PART, f"chispa_metal_{k}.png"))
     pj = os.path.join(ASSETS, "particles")
     os.makedirs(pj, exist_ok=True)
     for nombre, tex in (("sangre", [f"darkcraft:sangre_{k}" for k in range(4)]),
-                        ("mancha_sangre", [f"darkcraft:mancha_sangre_{k}" for k in range(3)])):
+                        ("mancha_sangre", [f"darkcraft:mancha_sangre_{k}" for k in range(3)]),
+                        ("chispa_metal", [f"darkcraft:chispa_metal_{k}" for k in range(2)])):
         with open(os.path.join(pj, nombre + ".json"), "w", encoding="utf-8") as f:
             json.dump({"textures": tex}, f, indent=2)
             f.write("\n")
@@ -266,6 +281,78 @@ def sonido_madera(rng):
     return _norma(tono * 0.8 + paja * 0.9 + golpe * 0.6, 0.85)
 
 
+def _campana(n, parciales, rng, desafina=0.004):
+    """Un metal que suena: parciales inarmonicos (frecuencia, fuerza, caida) con un poco de batido."""
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    for f, a, d in parciales:
+        f2 = f * (1 + rng.uniform(-desafina, desafina))
+        y += a * np.sin(2 * np.pi * f2 * t + rng.uniform(0, 6.3)) * _env(n, 0.0008, d) * (1 + 0.08 * np.sin(2 * np.pi * 5.5 * t))
+    return y
+
+
+def sonido_bloquear(rng):
+    """La espada que para un golpe: el choque (ruido muy corto) y el metal que suena un poco."""
+    n = int(0.7 * SR)
+    f0 = rng.uniform(480, 560)
+    metal = _campana(n, [(f0, 1.0, 0.22), (f0 * 2.63, 0.7, 0.16), (f0 * 4.27, 0.5, 0.09), (f0 * 6.9, 0.35, 0.05)], rng)
+    choque = _banda(rng.standard_normal(n), 1500, 9000) * _env(n, 0.0005, 0.012)
+    golpe = _banda(rng.standard_normal(n), 100, 700) * _env(n, 0.001, 0.03)
+    return _norma(metal * 0.7 + choque * 1.0 + golpe * 0.6, 0.9)
+
+
+def sonido_desvio(rng):
+    """El desvio: un choque seco y un metal claro que suena largo, con el aire de la hoja que aparta el golpe."""
+    n = int(1.2 * SR)
+    f0 = rng.uniform(1250, 1400)
+    metal = _campana(n, [(f0, 1.0, 0.55), (f0 * 2.02, 0.45, 0.32), (f0 * 3.1, 0.3, 0.16), (f0 * 0.5, 0.25, 0.4)], rng, 0.002)
+    choque = _banda(rng.standard_normal(n), 2500, 11000) * _env(n, 0.0004, 0.01)
+    aire = np.zeros(n)
+    a = _barrido(rng, 0.25, 3000, 900)
+    aire[:len(a)] = a * np.hanning(len(a))
+    return _norma(metal * 0.6 + choque * 1.0 + aire * 0.35, 0.9)
+
+
+def sonido_guardia_rota(rng):
+    """La guardia rota: un golpe grave contra el metal, que cruje y suena grave y sucio."""
+    n = int(1.0 * SR)
+    t = np.arange(n) / SR
+    f0 = rng.uniform(210, 240)
+    metal = _campana(n, [(f0, 1.0, 0.3), (f0 * 2.4, 0.8, 0.2), (f0 * 5.1, 0.5, 0.1), (f0 * 7.7, 0.3, 0.06)], rng, 0.01)
+    crujido = _banda(rng.standard_normal(n), 300, 4000) * _env(n, 0.001, 0.09) * (rng.random(n) < 0.35)
+    golpe = np.sin(2 * np.pi * (70 - 25 * t) * t) * _env(n, 0.002, 0.12)
+    return _norma(metal * 0.6 + crujido * 0.8 + golpe * 0.9, 0.95)
+
+
+def sonido_rodar(rng):
+    """Rodar: el roce de la ropa y la cota y dos golpes sordos contra el suelo (los hombros y los pies)."""
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    roce = _banda(rng.standard_normal(n), 900, 5000) * np.exp(-((t - 0.22) ** 2) / (2 * 0.1 ** 2))
+    cota = _banda(rng.standard_normal(n), 4000, 11000) * (rng.random(n) < 0.04) * np.exp(-((t - 0.25) ** 2) / (2 * 0.12 ** 2))
+    y = roce * 0.5 + cota * 0.6
+    for t0, a in ((0.12, 1.0), (0.42, 0.8)):
+        k = int(t0 * SR)
+        m = n - k
+        tt = np.arange(m) / SR
+        y[k:] += a * (np.sin(2 * np.pi * (85 - 30 * tt) * tt) * _env(m, 0.003, 0.05)
+                      + 0.4 * _banda(rng.standard_normal(m), 150, 900) * _env(m, 0.001, 0.03))
+    return _norma(y, 0.75)
+
+
+def sonido_paso_atras(rng):
+    """El paso atras: el roce de las botas en el suelo y un golpe flojo al caer."""
+    n = int(0.45 * SR)
+    t = np.arange(n) / SR
+    roce = _banda(rng.standard_normal(n), 700, 3500) * np.exp(-((t - 0.12) ** 2) / (2 * 0.05 ** 2))
+    y = roce * 0.6
+    k = int(0.3 * SR)
+    m = n - k
+    tt = np.arange(m) / SR
+    y[k:] += np.sin(2 * np.pi * (95 - 30 * tt) * tt) * _env(m, 0.002, 0.04) * 0.8
+    return _norma(y, 0.6)
+
+
 SONIDOS = {
     "combate.tajo": ("Tajo de espada", "Sword swings", [("tajo_1", lambda r: sonido_tajo(r)), ("tajo_2", lambda r: sonido_tajo(r)),
                                                         ("tajo_3", lambda r: sonido_tajo(r))]),
@@ -274,6 +361,12 @@ SONIDOS = {
     "combate.golpe_carne": ("Golpe de espada", "Sword hits", [("golpe_carne_1", sonido_carne), ("golpe_carne_2", sonido_carne),
                                                               ("golpe_carne_3", sonido_carne)]),
     "combate.golpe_madera": ("Golpe al maniquí", "Dummy hit", [("golpe_madera_1", sonido_madera), ("golpe_madera_2", sonido_madera)]),
+    "combate.bloquear": ("Golpe parado", "Attack blocked", [("bloquear_1", sonido_bloquear), ("bloquear_2", sonido_bloquear),
+                                                           ("bloquear_3", sonido_bloquear)]),
+    "combate.desvio": ("Golpe desviado", "Attack parried", [("desvio_1", sonido_desvio), ("desvio_2", sonido_desvio)]),
+    "combate.guardia_rota": ("Guardia rota", "Guard broken", [("guardia_rota_1", sonido_guardia_rota)]),
+    "combate.rodar": ("Rueda por el suelo", "Rolls", [("rodar_1", sonido_rodar), ("rodar_2", sonido_rodar)]),
+    "combate.paso_atras": ("Salta hacia atrás", "Backsteps", [("paso_atras_1", sonido_paso_atras)]),
 }
 
 
@@ -301,8 +394,10 @@ def sonidos(es, en):
                     w.setsampwidth(2)
                     w.setframerate(SR)
                     w.writeframes((np.clip(y, -1, 1) * 32767).astype("<i2").tobytes())
+                # (bitexact: el mismo sonido sale siempre en el mismo fichero)
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "5",
-                                os.path.join(salida, nombre + ".ogg")], check=True)
+                                "-fflags", "+bitexact", "-flags:a", "+bitexact", os.path.join(salida, nombre + ".ogg")],
+                               check=True)
             lista.append({"name": "darkcraft:combate/" + nombre, "attenuation_distance": 24})
         clave = "subtitles.darkcraft." + evento
         sj[evento] = {"subtitle": clave, "sounds": lista}

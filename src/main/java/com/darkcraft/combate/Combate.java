@@ -45,7 +45,17 @@ public final class Combate {
     /** Cargado del todo (y se suelta solo): segundos de carga. */
     public static final float CARGA_MAX = 1.1F;
 
-    public enum Peticion { LIGERO, CORRIENDO, CARGAR, SOLTAR }
+    public enum Peticion { LIGERO, CORRIENDO, CARGAR, SOLTAR, RODAR, PASO_ATRAS }
+
+    /** El aguante (parte 13a4): lo que hay como mucho y lo que se recupera por segundo (con la guardia, un 40 %). */
+    public static final float AGUANTE = 100F, RECUPERA = 34F;
+    /** Lo que cuesta cada cosa (de aguante). */
+    public static final float COSTE_LIGERO = 12F, COSTE_CORRIENDO = 14F, COSTE_FUERTE = 22F, COSTE_RODAR = 15F, COSTE_PASO = 9F;
+    /**
+     * Si el aguante manda (sin el, no se puede golpear ni rodar). De momento no: sin la barra no se ve (las barras de vida,
+     * aguante y mana, "mas adelante"); si cuenta para la guardia, que se rompe cuando no queda.
+     */
+    public static boolean AGUANTE_MANDA = false;
 
     /** Lo que hace un jugador. */
     public static final class Estado {
@@ -60,10 +70,23 @@ public final class Combate {
         public float carga;
         /** Lo pedido mientras tanto (se hace en cuanto se pueda). */
         public Peticion guardada;
+        /** Hacia donde lo guardado (rodar). */
+        public float guardadaYaw;
         /** A quien ha dado ya este golpe (ids). */
         public final Set<Integer> golpeados = new HashSet<>();
         /** La ultima hora (ticks) mirada del barrido. */
         public double barridoHasta;
+        /** El aguante (parte 13a4) y desde cuando se recupera (ticks). */
+        public float aguante = AGUANTE;
+        public double aguanteDesde;
+        /**
+         * La guardia: desde cuando (ticks) y si esta puede parar (desviar el golpe al principio: no si la de antes empezo hace
+         * menos de {@link Defensa#ENTRE_GUARDIAS}, asi no se para pulsando sin parar).
+         */
+        public double guardiaDesde = -1000, ultimaGuardia = -1000;
+        public boolean puedeParar;
+        /** La hora (ticks) del ultimo golpe parado con la guardia (empuja menos). */
+        public double bloqueadoEn = -1;
 
         public boolean activo() {
             return clip != null;
@@ -112,12 +135,25 @@ public final class Combate {
      * mundo (ticks); {@code corriendo}: si va esprintando.
      */
     public static String decidir(Player p, Estado e, Peticion pide, double ahora, boolean corriendo) {
-        Arma a = Arma.de(p);
-        if (a == null) return null;
         Animaciones an = animaciones();
         Animaciones.Clip c = clipActual(p, e);
         float t = c == null ? 0F : (float) ((ahora - e.inicio) / 20.0);
         boolean cargando = c != null && c.nombre.endsWith("_pesado_carga");
+        // rodar y el paso atras (con o sin arma): en el suelo; cortando lo de antes desde su `rodar`
+        if (pide == Peticion.RODAR || pide == Peticion.PASO_ATRAS) {
+            if (!p.onGround() || p.isPassenger() || p.isSwimming() || p.getAbilities().flying || p.isSleeping()) return null;
+            if (AGUANTE_MANDA && e.aguante <= 0F) return null;
+            boolean puede = c == null || cargando || (c.rodar != null && t >= c.rodar[0]);
+            if (!puede) {
+                if (c.combo != null && t >= c.combo[0]) e.guardada = pide;
+                return null;
+            }
+            String n = pide == Peticion.RODAR ? "rodar" : "paso_atras";
+            return an.tiene(n) ? n : null;
+        }
+        Arma a = Arma.de(p);
+        if (a == null) return null;
+        if (AGUANTE_MANDA && e.aguante <= 0F && pide != Peticion.SOLTAR) return null;
         if (pide == Peticion.SOLTAR) {
             if (!cargando) return null;
             e.carga = Mth.clamp((float) ((ahora - e.cargaInicio) / 20.0) / CARGA_MAX, 0F, 1F);
@@ -158,10 +194,44 @@ public final class Combate {
         e.barridoHasta = ahora;
     }
 
-    /** Si el jugador no puede andar (esta golpeando o cargando). */
+    /** Si el jugador no puede andar (esta golpeando, cargando, rodando o tambaleandose). */
     public static boolean quieto(Player p) {
         Estado e = de(p);
         return clipActual(p, e) != null;
+    }
+
+    /** Lo que cuesta empezar este clip (de aguante). */
+    public static float coste(String clip) {
+        if (clip == null) return 0F;
+        if (clip.equals("rodar")) return COSTE_RODAR;
+        if (clip.equals("paso_atras")) return COSTE_PASO;
+        if (clip.endsWith("_corriendo")) return COSTE_CORRIENDO;
+        if (clip.endsWith("_pesado")) return COSTE_FUERTE;
+        if (clip.contains("_ligero_")) return COSTE_LIGERO;
+        return 0F;
+    }
+
+    /** Gasta aguante (puede quedar por debajo de 0: se recupera desde ahi) y para la recuperacion un rato. */
+    public static void gastar(Estado e, float cuanto, double ahora) {
+        if (cuanto <= 0F) return;
+        e.aguante = Math.max(-30F, e.aguante - cuanto);
+        e.aguanteDesde = ahora + 12;
+    }
+
+    /** Si ahora es de los que no se tambalean con un golpe (el fuerte, desde que se carga hasta que corta). */
+    public static boolean hiper(Player p, Estado e) {
+        Animaciones.Clip c = clipActual(p, e);
+        if (c == null || c.hiper == null) return false;
+        float t = tiempo(p, e, 0F);
+        return t >= c.hiper[0] && t <= c.hiper[1];
+    }
+
+    /** Si ahora no le hace nada un golpe (rodando). */
+    public static boolean inmune(Player p, Estado e) {
+        Animaciones.Clip c = clipActual(p, e);
+        if (c == null || c.inmune == null) return false;
+        float t = tiempo(p, e, 0F);
+        return t >= c.inmune[0] && t <= c.inmune[1];
     }
 
     // ------------------------------------------------------------------ la hoja (para ver a quien da)

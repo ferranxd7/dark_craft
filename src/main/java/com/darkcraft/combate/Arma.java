@@ -12,9 +12,11 @@ import net.minecraft.core.BlockPos;
 
 /**
  * Un arma de Dark Craft (parte 13a3; el formulario de los enemigos: "un gran inventario de armas", "muy muy realistas", hechas en
- * Blender: {@code tools/combate/armas3d.py}). No hace lo del juego (ni pica bloques ni se usa): los golpes los lleva el combate
- * de Dark Craft ({@link Combate}): su tipo dice sus animaciones (las de {@code tools/combate/espada.py} para la espada) y sus
- * numeros, el dano y la hoja (de donde a donde corta, en pixeles desde el agarre a lo largo de la hoja).
+ * Blender: {@code tools/combate/armas3d.py}). No hace lo del juego (ni pica bloques): los golpes los lleva el combate de Dark
+ * Craft ({@link Combate}): su tipo dice sus animaciones (las de {@code tools/combate/espada.py} para la espada) y sus numeros, el
+ * dano y la hoja (de donde a donde corta, en pixeles desde el agarre a lo largo de la hoja). Usarla (el boton derecho, dejandolo
+ * pulsado) es ponerse en guardia (parte 13a4, {@link Defensa}): para lo que le llega de delante ({@link #guardia}: lo que quita
+ * del dano) a costa de aguante ({@link #estabilidad}: cuanto menos, mas cuesta) y, al principio, lo desvia.
  */
 public class Arma extends Item {
     /** El tipo: el prefijo de sus animaciones ("espada": espada_ligero_1...). */
@@ -23,13 +25,17 @@ public class Arma extends Item {
     public final float dano;
     /** La hoja: desde donde corta y hasta donde (pixeles del modelo desde el agarre, a lo largo de la hoja). */
     public final float hojaDesde, hojaHasta;
+    /** En guardia: lo que para del dano (0 a 1) y la estabilidad (0 a 1: lo que ahorra de aguante al parar un golpe). */
+    public final float guardia, estabilidad;
 
-    public Arma(String tipo, float dano, float hojaDesde, float hojaHasta, Properties p) {
+    public Arma(String tipo, float dano, float hojaDesde, float hojaHasta, float guardia, float estabilidad, Properties p) {
         super(p);
         this.tipo = tipo;
         this.dano = dano;
         this.hojaDesde = hojaDesde;
         this.hojaHasta = hojaHasta;
+        this.guardia = guardia;
+        this.estabilidad = estabilidad;
     }
 
     @Override
@@ -43,8 +49,27 @@ public class Arma extends Item {
     }
 
     @Override
+    public int getUseDuration(ItemStack cosa) {
+        return 72000;
+    }
+
+    /** En guardia (si no esta golpeando, rodando o tambaleandose). */
+    @Override
     public InteractionResultHolder<ItemStack> use(Level nivel, Player jugador, InteractionHand mano) {
-        return InteractionResultHolder.pass(jugador.getItemInHand(mano));
+        ItemStack cosa = jugador.getItemInHand(mano);
+        if (mano != InteractionHand.MAIN_HAND || Combate.quieto(jugador)) return InteractionResultHolder.fail(cosa);
+        Combate.Estado e = Combate.de(jugador);
+        double ahora = nivel.getGameTime();
+        e.puedeParar = ahora - e.ultimaGuardia >= Defensa.ENTRE_GUARDIAS;
+        e.guardiaDesde = ahora;
+        e.ultimaGuardia = ahora;
+        jugador.startUsingItem(mano);
+        return InteractionResultHolder.consume(cosa);
+    }
+
+    /** Si el jugador esta en guardia con un arma de Dark Craft. */
+    public static boolean enGuardia(Player p) {
+        return p.isUsingItem() && p.getUseItem().getItem() instanceof Arma;
     }
 
     /** El arma en la mano principal (null: ninguna). */
