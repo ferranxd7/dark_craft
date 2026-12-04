@@ -45,6 +45,36 @@
       }
     ]
   },
+  "combate.bloquear": {
+    "subtitle": "subtitles.darkcraft.combate.bloquear",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/bloquear_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/bloquear_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/bloquear_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.desvio": {
+    "subtitle": "subtitles.darkcraft.combate.desvio",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/desvio_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/desvio_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "combate.golpe_carne": {
     "subtitle": "subtitles.darkcraft.combate.golpe_carne",
     "sounds": [
@@ -71,6 +101,37 @@
       },
       {
         "name": "darkcraft:combate/golpe_madera_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.guardia_rota": {
+    "subtitle": "subtitles.darkcraft.combate.guardia_rota",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/guardia_rota_1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.paso_atras": {
+    "subtitle": "subtitles.darkcraft.combate.paso_atras",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/paso_atras_1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.rodar": {
+    "subtitle": "subtitles.darkcraft.combate.rodar",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/rodar_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/rodar_2",
         "attenuation_distance": 24
       }
     ]

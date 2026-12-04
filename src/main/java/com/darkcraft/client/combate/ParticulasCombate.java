@@ -16,9 +16,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Las particulas del combate en el cliente (parte 13a3): la sangre (una gota que sale volando con la velocidad que se le da, cae
- * y, al tocar el suelo, deja una mancha una de cada tres veces) y la mancha (plana en el suelo, girada al azar, se seca y se va
- * en unos 25 segundos).
+ * Las particulas del combate en el cliente (partes 13a3 y 13a4): la sangre (una gota que sale volando con la velocidad que se le
+ * da, cae y, al tocar el suelo, deja una mancha una de cada tres veces), la mancha (plana en el suelo, girada al azar, se seca y
+ * se va en unos 25 segundos) y las chispas del metal (salen deprisa, a plena luz, caen y se apagan enseguida).
  */
 @Mod.EventBusSubscriber(modid = DarkCraftMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ParticulasCombate {
@@ -28,6 +28,43 @@ public final class ParticulasCombate {
     public static void alRegistrar(RegisterParticleProvidersEvent e) {
         e.registerSpriteSet(Particulas.SANGRE.get(), s -> (t, l, x, y, z, dx, dy, dz) -> new Sangre(l, x, y, z, dx, dy, dz, s));
         e.registerSpriteSet(Particulas.MANCHA.get(), s -> (t, l, x, y, z, dx, dy, dz) -> new Mancha(l, x, y, z, s));
+        e.registerSpriteSet(Particulas.CHISPA.get(), s -> (t, l, x, y, z, dx, dy, dz) -> new Chispa(l, x, y, z, dx, dy, dz, s));
+    }
+
+    static final class Chispa extends TextureSheetParticle {
+        Chispa(ClientLevel l, double x, double y, double z, double dx, double dy, double dz, SpriteSet s) {
+            super(l, x, y, z);
+            this.xd = dx;
+            this.yd = dy;
+            this.zd = dz;
+            this.lifetime = 5 + random.nextInt(9);
+            this.quadSize = 0.022F + random.nextFloat() * 0.03F;
+            this.gravity = 0.75F;
+            this.friction = 0.92F;
+            this.hasPhysics = true;
+            pickSprite(s);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            float f = age / (float) lifetime;
+            // de blanco amarillento a naranja, y se apaga
+            gCol = 1F - 0.45F * f;
+            bCol = 1F - 0.8F * f;
+            alpha = 1F - f * f;
+            quadSize *= 0.96F;
+        }
+
+        @Override
+        protected int getLightColor(float pt) {
+            return 0xF000F0;
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
     }
 
     static final class Sangre extends TextureSheetParticle {

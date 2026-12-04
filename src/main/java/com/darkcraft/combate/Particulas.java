@@ -19,6 +19,8 @@ public final class Particulas {
     public static final DeferredRegister<ParticleType<?>> TIPOS = DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, DarkCraftMod.MODID);
     public static final RegistryObject<SimpleParticleType> SANGRE = TIPOS.register("sangre", () -> new SimpleParticleType(false));
     public static final RegistryObject<SimpleParticleType> MANCHA = TIPOS.register("mancha_sangre", () -> new SimpleParticleType(false));
+    /** Las chispas del metal (parte 13a4): al parar un golpe con la guardia o desviarlo. */
+    public static final RegistryObject<SimpleParticleType> CHISPA = TIPOS.register("chispa_metal", () -> new SimpleParticleType(false));
 
     public static void registrar(IEventBus modBus) {
         TIPOS.register(modBus);

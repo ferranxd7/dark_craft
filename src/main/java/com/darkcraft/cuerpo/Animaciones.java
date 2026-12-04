@@ -36,6 +36,11 @@ public final class Animaciones {
          * y cuantos bloques (desde, hasta, bloques), y desde cuando se puede pedir el siguiente y desde cuando empieza (segundos).
          */
         public final float[] corta, avance, combo;
+        /**
+         * Desde cuando se puede rodar (cortando lo que queda; null: hasta que acaba), cuando no le hace nada un golpe (rodando:
+         * desde, hasta) y cuando un golpe recibido no le tambalea (el fuerte: desde, hasta). Segundos; null, nunca.
+         */
+        public final float[] rodar, inmune, hiper;
         private final float[][] q, p;
 
         Clip(String nombre, JsonObject c) {
@@ -52,6 +57,9 @@ public final class Animaciones {
             corta = cb != null && cb.has("corta") ? floats(cb.getAsJsonArray("corta")) : null;
             avance = cb != null && cb.has("avance") ? floats(cb.getAsJsonArray("avance")) : null;
             combo = cb != null && cb.has("combo") ? floats(cb.getAsJsonArray("combo")) : null;
+            rodar = cb != null && cb.has("rodar") ? floats(cb.getAsJsonArray("rodar")) : null;
+            inmune = cb != null && cb.has("inmune") ? floats(cb.getAsJsonArray("inmune")) : null;
+            hiper = cb != null && cb.has("hiper") ? floats(cb.getAsJsonArray("hiper")) : null;
             JsonArray qs = c.getAsJsonArray("q"), ps = c.getAsJsonArray("p");
             q = new float[qs.size()][];
             p = new float[ps.size()][];

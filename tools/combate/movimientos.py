@@ -466,7 +466,9 @@ def todas():
     movs += [agachado_andar(s, d) for s, d in DIRECCIONES.items()]
     movs += [saltar(), aire(), caer(), aterrizar(), sentado(), sostener("d"), sostener("i"), golpe(), arco(), escudo(), comer()]
     import espada
+    import defensa
     movs += espada.todas()
+    movs += defensa.todas()
     return movs
 
 
@@ -502,8 +504,10 @@ def guardar():
         if m.zancada:
             c["zancada"] = round(m.zancada, 4)
         import espada
-        if m.nombre in espada.COMBATE:
-            c["combate"] = {k: [round(x, 3) for x in v] for k, v in espada.COMBATE[m.nombre].items()}
+        import defensa
+        datos = espada.COMBATE.get(m.nombre) or defensa.COMBATE.get(m.nombre)
+        if datos:
+            c["combate"] = {k: [round(x, 3) for x in v] for k, v in datos.items()}
         clips[m.nombre] = c
     d = {"formato": 1, "fps": FPS, "huesos": nombres, "clips": clips}
     ruta = os.path.join(C.ASSETS, "animaciones", "jugador.json")

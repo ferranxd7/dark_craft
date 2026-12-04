@@ -43,10 +43,14 @@ public final class ClienteCombate {
     /** Fijar al enemigo (y soltarlo; sin nadie, la camara vuelve detras del jugador). */
     public static final KeyMapping FIJAR = new KeyMapping("key.darkcraft.fijar", KeyConflictContext.IN_GAME, InputConstants.Type.MOUSE,
             GLFW.GLFW_MOUSE_BUTTON_MIDDLE, CATEGORIA);
+    /** Rodar hacia donde se pulsa para andar (sin nada, el paso atras): parte 13a4. */
+    public static final KeyMapping RODAR = new KeyMapping("key.darkcraft.rodar", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_LEFT_ALT, CATEGORIA);
 
     @SubscribeEvent
     public static void alRegistrarTeclas(RegisterKeyMappingsEvent e) {
         e.register(FIJAR);
+        e.register(RODAR);
     }
 
     @SubscribeEvent
@@ -82,6 +86,7 @@ public final class ClienteCombate {
             if (e.phase == TickEvent.Phase.START) {
                 Fijar.tick(mc.player);
                 Camara.tick(mc.player);
+                while (RODAR.consumeClick()) EntradaCombate.rodar();
                 EntradaCombate.tick(mc.player);
             } else {
                 vista(mc);
@@ -138,6 +143,7 @@ public final class ClienteCombate {
             if (e.getEntity() != mc.player) return;
             if (EntradaCombate.parado(mc.player, e.getInput())) return;
             Camara.mover(mc.player, e.getInput());
+            EntradaCombate.enGuardia(mc.player, e.getInput());
         }
 
         @SubscribeEvent

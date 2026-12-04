@@ -27,13 +27,17 @@ GUARDIA_CODO = (-0.6, -1.0, -0.4)
 
 # lo del combate de cada golpe (segundos desde que empieza; lo lee el juego, `Combate`):
 # corta: cuando corta (el juego busca a quien da con la hoja); avance: de cuando a cuando se echa hacia delante y cuanto
-# (bloques); combo: desde cuando se puede pedir el siguiente y desde cuando empieza (lo de antes se corta ahi)
-COMBATE = {"espada_ligero_1": {"corta": (0.15, 0.30), "avance": (0.12, 0.30, 0.35), "combo": (0.22, 0.44)},
-           "espada_ligero_2": {"corta": (0.15, 0.30), "avance": (0.11, 0.30, 0.30), "combo": (0.22, 0.44)},
-           "espada_ligero_3": {"corta": (0.21, 0.33), "avance": (0.14, 0.30, 0.70), "combo": (0.30, 0.56)},
-           "espada_pesado": {"corta": (0.05, 0.20), "avance": (0.06, 0.20, 0.60), "combo": (0.35, 0.62)},
-           "espada_corriendo": {"corta": (0.18, 0.34), "avance": (0.00, 0.34, 1.40), "combo": (0.35, 0.56)}}
-CORTA = {k: v["corta"] for k, v in COMBATE.items()}
+# (bloques); combo: desde cuando se puede pedir el siguiente y desde cuando empieza (lo de antes se corta ahi); rodar: desde
+# cuando se puede rodar (cortando lo que queda del golpe); hiper: cuando un golpe recibido no le tambalea (el fuerte)
+COMBATE = {"espada_ligero_1": {"corta": (0.15, 0.30), "avance": (0.12, 0.30, 0.35), "combo": (0.22, 0.44), "rodar": (0.30,)},
+           "espada_ligero_2": {"corta": (0.15, 0.30), "avance": (0.11, 0.30, 0.30), "combo": (0.22, 0.44), "rodar": (0.30,)},
+           "espada_ligero_3": {"corta": (0.21, 0.33), "avance": (0.14, 0.30, 0.70), "combo": (0.30, 0.56), "rodar": (0.33,)},
+           "espada_pesado_carga": {"rodar": (0.0,), "hiper": (0.0, 99.0)},
+           "espada_pesado": {"corta": (0.05, 0.20), "avance": (0.06, 0.20, 0.60), "combo": (0.35, 0.62), "rodar": (0.24,),
+                             "hiper": (0.0, 0.20)},
+           "espada_corriendo": {"corta": (0.18, 0.34), "avance": (0.00, 0.34, 1.40), "combo": (0.35, 0.56),
+                                "rodar": (0.34,)}}
+CORTA = {k: v["corta"] for k, v in COMBATE.items() if "corta" in v}
 
 
 def _torso(m, claves):
