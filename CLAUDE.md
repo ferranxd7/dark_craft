@@ -20,7 +20,8 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco).
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2) y **las runas** (la moneda: `runas`,
+  `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
   de 24.000 x 24.000 hecho a mano, un solo mapa: nada de ir de un mundo a otro; 20 regiones; el arbol aureo; solo terreno
@@ -1795,8 +1796,9 @@ efectos), enemigos propios hechos en Blender con animaciones "que flipas", cuatr
 combate (13a1 la camara, 13a2 el cuerpo del caballero con sus animaciones, 13a3 los golpes con la espada larga, 13a4 rodar,
 bloquear y parar, la postura y el aguante, 13a5 las primeras armas: 13a5a la katana, la daga y los efectos, 13a5b el mandoble y
 la lanza, a dos manos, y 13a5c el hacha, la maza y el escudo), 13b el primer enemigo (13b1 el soldado hueco: su cuerpo, su
-armadura, como se mueve y su muerte en ceniza; 13b2 la pelea: sus golpes, la guardia, el tambaleo, sus sonidos y voces y lo
-que suelta; 13b3 los golpes criticos) y despues lo demas.
+armadura, como se mueve y su muerte en ceniza; 13b2 la pelea: sus golpes, la guardia, el tambaleo, rodear y avisar, las runas y
+lo que suelta; 13b2c sus voces de ElevenLabs, cuando el usuario adjunte el archivo; 13b3 los golpes criticos) y despues lo
+demas.
 
 ### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
 
@@ -2117,6 +2119,62 @@ que suelta; 13b3 los golpes criticos) y despues lo demas.
   corto en el completo, despues del combate): cuatro soldados en el patio de armas (de frente, de lado, de espaldas, la cara y de
   noche), uno que anda (su IA unos ticks antes: sin estar en el suelo no hace el camino), otro que se pone alerta y otro que muere
   (cae, se deshace y se va del mundo); capturas `cliente_hueco<NN>_<que>` y la linea `enemigos 13b1: mal N`.
+
+### Parte 13b2: la pelea del soldado hueco (sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar), las runas y lo que suelta
+
+- **Las animaciones de la pelea** (`tools/enemigos/hueco_pelea.py`; `hueco_mov.guardar` las junta con las de la 13b1 en
+  `animaciones/soldado_hueco.json`, con lo de `COMBATE` en cada clip): `tajo` (en diagonal del hombro derecho a la cadera izquierda,
+  la preparacion lenta —se ve venir—), `reves` (el segundo de la tanda: empieza donde acaba el tajo, el `combo`), `estocada` (con un
+  paso largo), `escudo` (el golpe de escudo), `bloquear` (cubierto, en bucle), `bloqueo`, `tambaleo`, `tambaleo_fuerte`,
+  `guardia_rota` y `desviado` (con `abierto`: cuando entra el critico de la 13b3), `paso_atras` y `guardia_andar` (y `_i`, `_d`,
+  `_a`: en guardia hacia los cuatro lados, los pies uno delante del otro). Las manos por claves (t, agarre, hoja, filo, codo): el
+  agarre y el codo en los ejes del pecho y **la hoja y el filo en los del cuerpo** (`_mano` los pasa con lo torcido del cuerpo en
+  cada clave: asi la estocada va recta al frente aunque el cuerpo se incline); un tajo es un giro de la hoja en su plano
+  (`tajo(fi, arriba)`). Revisar: `python3 tools/enemigos/hueco_pelea.py --vistas DIR [--solo tajo,...]` (las tiras y lo que le falta
+  a cada mano —`alcance`: tiene que ser 0— y lo mas bajo de la punta: no se mete en el suelo). `Animaciones.Clip.abierto` (nuevo).
+- **La pelea** (`enemigos/SoldadoHueco`; el formulario: "rodean, esquivan, bloquean, se cubren y cambian de ataque", "que avisen a
+  los de cerca"): el objetivo `Pelear` (lejos, corre —`CORRER`—; cerca, se acerca en guardia —`GUARDIA`—; a tiro, ataca —lo que
+  elige segun lo que lleva y lo cerca que esta, y a veces el segundo golpe: `siguiente`—; si no, le rodea de lado —`strafe`— a
+  veces cubierto con el escudo y se aparta si esta demasiado cerca; **listo para atacar y casi a tiro, va derecho a por el**
+  —`listo`: rodeando a la distancia justa no llegaba nunca, en la build 172 estuvo 14 s a 2,5-2,6 sin atacar—; cuando el jugador
+  empieza un golpe, se cubre (con escudo) o da un paso atras (el del hacha)). Lo que hace de una vez es una **accion** (`hacer`: `ACCION`, `ACCION_T` y `ACCION_YAW`, que
+  van al cliente): en el servidor (`tickPelea`, desde `aiStep`, tambien sin IA) sigue al enemigo mientras se prepara, se echa
+  adelante lo del `avance` (sin pasar a traves de el), suena el tajo y **barre lo que toca su arma** (`HojaHueco`: la hoja de sus
+  animaciones en el mundo, como la del caballero; en el golpe de escudo, el escudo) y le da una vez por golpe (el dano `TAJO`,
+  `REVES`, `ESTOCADA`, `ESCUDO` por `fuerza()`, con el tipo de dano `darkcraft:golpe_enemigo`: escala con la dificultad y su mensaje
+  de muerte es "X cayo ante Soldado hueco"; pasa por la defensa del jugador: rodar, parar y desviar de `Defensa`; sangre si le
+  dio y no lo paro). **Cubierto** (`CUBIERTO`) para lo de delante (`deDelante`, 80 grados) a costa del aguante de su escudo
+  (`AGUANTE_ESCUDO` 70; cada golpe `12 + dano x 1,4`; se recupera): `bloqueo`, chispas y el sonido; sin aguante, **la guardia se
+  rompe** (`guardia_rota`, abierto). Un golpe le **tambalea** (corta lo que hacia; `tambaleo_fuerte` desde 9), salvo en lo fuerte
+  de su ataque si aguanta su postura (`POSTURA` 14). **Desviado**: el `Postura.aturdir` del desvio del jugador (o una maza) le pone
+  `desviado` si atacaba (abierto). **Avisa** (`alertar`: los de cerca —`AVISA` 16— que estan en calma van a por el mismo poco
+  despues). Sin la bola de experiencia ni el rojo del juego al recibir un golpe.
+- **En el cliente** (`client/enemigos/AnimadorHueco`): andar en guardia hacia donde va (las dos de al lado de la direccion en los
+  ejes del cuerpo), cubierto (`bloquear`, de cintura para arriba si anda), lo que hace de una vez (entra en 0,08 s; si empieza
+  otra cosa, lo de antes se queda un momento —`antes`— y se va en 0,12 s) y **hacia donde mira el cuerpo** (`yaw`: en una accion el
+  suyo; alerta, hacia el enemigo; lo usa `DibujoHueco`).
+- **Las runas** (`runas/Runas`; "runas (la moneda)"): las que lleva cada jugador (en sus datos que no se pierden al morir), las que
+  da el soldado al morir (`RUNAS` 36 a 52, mas el de la lanza o el hacha; del cuerpo salen hacia el las chispas doradas) y su canal
+  (`darkcraft:runas`: la cuenta y lo ganado). En el cliente, `client/runas/HudRunas`: abajo a la derecha, la runa
+  (`textures/gui/runa.png`, de `enemigos.py`) y la cuenta; al ganar, "+N" en dorado y la cuenta sube. De momento no se pierden al
+  morir (recuperarlas donde se murio va con los puntos de descanso). **En la interfaz, la mezcla otra vez antes de cada dibujo con
+  transparencia**: `GuiGraphics.fill` la quita al acabar (en la build 172 la runa salia como un cuadrado dorado).
+- **Lo que suelta** ("a veces objetos: armas y escudos"): su arma (8 %) y su escudo (6 %), al deshacerse en ceniza
+  (`dropAllDeathLoot` se guarda hasta `CAE`). **Los pasos** con la cota de malla (`enemigos.pasos_malla`, sintetizados en
+  `enemigos.py`).
+- **Las voces** (ElevenLabs, el flujo "Dark Craft 13b - el soldado hueco (voces)": 20 sonidos de `eleven_text_to_sound_v3` —al verte,
+  al atacar, al recibir, al morir y los gemidos de guardia—, juntados en `soldado_hueco_voces_todas.wav`, 20 huecos de 6 s en ese
+  orden): desde aqui no se pueden bajar (el proxy no deja llegar a `elevenlabsusercontent.com`); el usuario lo baja y lo adjunta.
+- Pruebas: el plan `enemigos` tambien hace la pelea (`pelea13b2`, y en el completo despues de la 13b1): uno de espada y escudo con su
+  IA contra el jugador quieto (con resistencia: sin dano), que le golpea de vez en cuando (la primera vez de cada cosa, una
+  captura); a mano (sin IA, que la accion sigue): cubierto hasta que se le rompe la guardia (abierto y sin dano), el tambaleo, su
+  tajo desviado (la guardia del jugador en el servidor justo antes), su estocada parada (la tecla de usar de verdad), uno que avisa a
+  otro que no ve al jugador, y la muerte del de la lanza (las runas en el servidor y en el cliente, la interfaz y lo que suelta);
+  capturas `cliente_pelea<NN>_<que>` y la linea `pelea 13b2: mal N`. **En guardia el jugador mira hacia el punto de mira** (lo
+  que mira la camara): con la camara de lado, para la prueba, `EntradaCombate.pruebaHacia` vale tambien para la guardia
+  (`Camara.apuntado`). **Los pasos de la prueba van por el orden en que se ponen**
+  (`steps` no se ordena: uno puesto antes con una hora mas tarde hace esperar a los de despues); `pelea13b2` ordena los suyos. Los
+  pasos cuyo nombre empieza por "·" no se apuntan en el informe (los que miran algo cada tick).
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

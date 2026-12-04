@@ -4378,8 +4378,12 @@ public final class ClientCiTest {
             h[0] = nuevoHueco(sp.serverLevel(), o[0] + 7.0, o[2], 90F, com.darkcraft.enemigos.SoldadoHueco.ESPADA, true);
             log("  pelea: un soldado de espada y escudo a 7 del jugador, con su IA");
         }));
-        // (la camara de lado, desde el sur: el jugador a la izquierda y el soldado a la derecha)
-        atTicks(t + 24, "Pelea: la camara de lado", m -> com.darkcraft.client.combate.Camara.poner(162F, 12F));
+        // (la camara de lado, desde el sur y algo mas lejos: el jugador a la izquierda y el soldado a la derecha, tambien a 7; con la
+        // de 162 y a 5,4, en la build 172, el soldado se quedaba fuera hasta que llegaba)
+        atTicks(t + 24, "Pelea: la camara de lado", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 7.0;
+            com.darkcraft.client.combate.Camara.poner(190F, 12F);
+        });
         // la pelea libre: 14 s; cada tick se mira si hace algo nuevo (la primera vez, una captura); el jugador golpea de vez en cuando
         String[][] cosas = {{"alerta", "cliente_pelea01_alerta"}, {"golpe", "cliente_pelea02_golpe"}, {"cubierto", "cliente_pelea04_cubierto"},
                 {"rodea", "cliente_pelea05_rodea"}};
@@ -4430,6 +4434,7 @@ public final class ClientCiTest {
         // a mano: cubierto con el escudo, a 1,9 delante del jugador; el jugador le golpea hasta romperle la guardia
         final boolean[] rotaVista = {false};
         atTicks(t + 4, "Pelea: cubierto", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 5.4;
             com.darkcraft.client.combate.Camara.poner(162F, 12F);
             server(m, sp -> {
                 var s = h[0];
@@ -4537,7 +4542,9 @@ public final class ClientCiTest {
             if (com.darkcraft.combate.Defensa.desviados < 1 || com.darkcraft.enemigos.SoldadoHueco.desviados < 1) mal[0]++;
             sp.stopUsingItem();
         }));
-        // su estocada, parada con el escudo: la guardia (la tecla de usar, como el jugador) un segundo antes (no desvia)
+        // su estocada, parada con el escudo: la guardia (la tecla de usar, como el jugador) un segundo antes (no desvia); en guardia
+        // el jugador mira hacia el soldado (pruebaHacia: en la build 172 miraba hacia la camara, de lado, y la estocada le llegaba
+        // por el costado)
         atTicks(t + 8, "Pelea: la guardia", m -> {
             server(m, sp -> {
                 var s = h[0];
@@ -4596,7 +4603,8 @@ public final class ClientCiTest {
             com.darkcraft.runas.Runas.poner(sp, 0);
             com.darkcraft.runas.Runas.dadas = 0;
             s.setNoAi(true);
-            s.moveTo(sp.getX() + 2.2, sp.getY(), sp.getZ(), 90F, 0F);
+            // (algo al sur: asi, con la camara de la interfaz, no queda detras del jugador)
+            s.moveTo(sp.getX() + 2.4, sp.getY(), sp.getZ() + 1.6, 90F, 0F);
             dondeMuere[0] = s.getX();
             dondeMuere[1] = s.getY();
             dondeMuere[2] = s.getZ();
@@ -4606,12 +4614,13 @@ public final class ClientCiTest {
             m.options.hideGui = false;
             com.darkcraft.client.combate.Camara.poner(-100F, 14F);
         });
-        atTicks(t + 14, "captura: pelea runas", m -> {
+        // (cuando ya ha subido la cuenta y aun se ve lo ganado: 0,7 s de "+N" y la cuenta sube en 0,9 s)
+        atTicks(t + 38, "captura: pelea runas", m -> {
             log("  pelea: runas en el cliente " + com.darkcraft.client.runas.HudRunas.total() + " (se ven "
                     + com.darkcraft.client.runas.HudRunas.mostradas() + ")");
             shot(m, "cliente_pelea12_runas");
         });
-        atTicks(t + 16, "Pelea: sin la interfaz", m -> m.options.hideGui = true);
+        atTicks(t + 40, "Pelea: sin la interfaz", m -> m.options.hideGui = true);
         atTicks(t + 54, "captura: pelea suelta", m -> shot(m, "cliente_pelea13_suelta"));
         atTicks(t + 56, "Pelea: lo que suelta", m -> {
             // el mensaje de muerte de sus golpes (con los textos del cliente)

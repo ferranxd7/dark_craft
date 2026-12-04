@@ -84,10 +84,12 @@ public final class HudRunas {
         g.fill(x0, y0, x1, y1, 0x9A0E0C0A);
         g.fill(x0 + 1, y0, x1 - 1, y0 + 1, 0x80B8964A);
         g.fill(x0 + 1, y1 - 1, x1 - 1, y1, 0x50B8964A);
-        // la runa (un dibujo de 64 x 64 suavizado)
+        // la runa (un dibujo de 64 x 64 suavizado; la mezcla otra vez: lo de rellenar el marco la quita al acabar, y sin ella el
+        // dibujo salia como un cuadrado dorado, build 172)
         g.pose().pushPose();
         g.pose().translate(x0 + 4, y0 + (alto - icono) / 2F, 0);
         g.pose().scale(icono / 64F, icono / 64F, 1F);
+        RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         g.blit(RUNA, 0, 0, 0, 0, 64, 64, 64, 64);
         g.pose().popPose();

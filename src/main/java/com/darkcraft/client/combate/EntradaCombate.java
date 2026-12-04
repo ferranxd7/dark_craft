@@ -31,7 +31,7 @@ public final class EntradaCombate {
      * por software los ticks van a rafagas); -1, el boton de verdad.
      */
     public static int pruebaTicks = -1;
-    /** Para la prueba de la CI: hacia donde golpea o rueda (null: lo de siempre). */
+    /** Para la prueba de la CI: hacia donde golpea, rueda o mira en guardia (null: lo de siempre). */
     public static Float pruebaHacia;
 
     /** El boton de golpear se ha pulsado (en lugar de lo del juego): con un arma, si. */

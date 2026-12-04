@@ -687,8 +687,10 @@ public class SoldadoHueco extends Monster {
                 return;
             }
             if (espera > 0) espera--;
+            // (listo para atacar: ya no espera ni se esta cubriendo de un golpe)
+            boolean listo = espera <= 0 && ahora >= cubrirHasta;
             // a tiro: ataca
-            if (espera <= 0 && d <= alc && ahora >= cubrirHasta) {
+            if (listo && d <= alc) {
                 cubrir(false);
                 atacar(d);
                 espera = 24 + random.nextInt(36);
@@ -696,18 +698,24 @@ public class SoldadoHueco extends Monster {
                 velocidad = 0;
                 return;
             }
-            boolean cubre = tieneEscudo() && (ahora < cubrirHasta || (cubreRodeando && rodeo > 0 && d <= alc + 2.0));
+            boolean cubre = tieneEscudo() && (ahora < cubrirHasta || (!listo && cubreRodeando && rodeo > 0 && d <= alc + 2.0));
             cubrir(cubre);
             // cerca: se acerca en guardia
             if (d > alc + 0.9) {
                 ir(GUARDIA);
                 return;
             }
-            // a tiro, esperando: le rodea (y se aparta si esta demasiado cerca)
             if (velocidad != 0) {
                 getNavigation().stop();
                 velocidad = 0;
             }
+            // listo y casi a tiro: va derecho a por el hasta tenerle a tiro (rodeando a la distancia justa no llegaba nunca: en la
+            // build 172 estuvo 14 s a 2,5-2,6 sin atacar)
+            if (listo) {
+                getMoveControl().strafe(0.4F, 0F);
+                return;
+            }
+            // a tiro, esperando: le rodea (y se aparta si esta demasiado cerca)
             if (rodeo <= 0) {
                 rodeo = 24 + random.nextInt(40);
                 lado = random.nextBoolean() ? 1F : -1F;
