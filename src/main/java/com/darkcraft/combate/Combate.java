@@ -91,6 +91,12 @@ public final class Combate {
         public boolean puedeParar;
         /** La hora (ticks) del ultimo golpe parado con la guardia (empuja menos). */
         public double bloqueadoEn = -1;
+        /**
+         * El golpe critico (parte 13b3): el decidido (hasta empezarlo; {@link Critico#buscar}), a quien (su numero; -1, a nadie) y
+         * los golpes ya dados (bits).
+         */
+        public Critico.Objetivo objetivo;
+        public int critico = -1, criticoHechos;
 
         public boolean activo() {
             return clip != null;
@@ -141,6 +147,11 @@ public final class Combate {
      * mundo (ticks); {@code corriendo}: si va esprintando.
      */
     public static String decidir(Player p, Estado e, Peticion pide, double ahora, boolean corriendo) {
+        return decidir(p, e, pide, ahora, corriendo, p.getYRot());
+    }
+
+    /** Lo mismo, golpeando hacia {@code yaw} (para el critico: el enemigo al que se mira). */
+    public static String decidir(Player p, Estado e, Peticion pide, double ahora, boolean corriendo, float yaw) {
         Animaciones an = animaciones();
         Animaciones.Clip c = clipActual(p, e);
         float t = c == null ? 0F : (float) ((ahora - e.inicio) / 20.0);
@@ -173,6 +184,12 @@ public final class Combate {
         }
         return switch (pide) {
             case LIGERO -> {
+                // un golpe critico (parte 13b3): por la espalda o, abierto, de frente (corriendo, no: el golpe de correr)
+                Critico.Objetivo o = corriendo && c == null ? null : Critico.buscar(p, a, yaw);
+                if (o != null) {
+                    e.objetivo = o;
+                    yield o.clip();
+                }
                 boolean sigue = c != null ? c.nombre.startsWith(a.tipo + "_ligero_") : e.paso > 0 && ahora - e.finCadena <= CADENA;
                 int siguiente = sigue ? e.paso % 3 + 1 : 1;
                 String n = (corriendo && c == null ? a.tipo + "_corriendo" : a.tipo + "_ligero_" + siguiente);
@@ -197,6 +214,9 @@ public final class Combate {
         e.inicio = ahora;
         e.yaw = yaw;
         e.guardada = null;
+        // (a quien se le da el critico lo pone el servidor al empezarlo: Critico.empezar)
+        e.critico = -1;
+        e.criticoHechos = 0;
         e.golpeados.clear();
         e.barridoHasta = ahora;
     }

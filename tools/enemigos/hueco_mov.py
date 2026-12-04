@@ -286,10 +286,12 @@ def muestras(m, esq, fps=FPS):
 
 def guardar():
     import hueco_pelea as P
+    import hueco_critico as HC
     esq = H.esqueleto()
     nombres = [h.nombre for h in esq.huesos]
     clips = {}
-    for m in todas() + P.todas():
+    combate = {**P.COMBATE, **HC.COMBATE}
+    for m in todas() + P.todas() + HC.todas():
         q, p = [], []
         usados = set()
         for pose in muestras(m, esq):
@@ -310,8 +312,8 @@ def guardar():
              "q": q, "p": p}
         if m.zancada:
             c["zancada"] = round(m.zancada, 4)
-        if m.nombre in P.COMBATE:
-            c["combate"] = {k: [round(x, 3) for x in v] for k, v in P.COMBATE[m.nombre].items()}
+        if m.nombre in combate:
+            c["combate"] = {k: [round(x, 3) for x in v] for k, v in combate[m.nombre].items()}
         clips[m.nombre] = c
     d = {"formato": 1, "fps": FPS, "huesos": nombres, "clips": clips}
     ruta = os.path.join(H.ASSETS, "animaciones", "soldado_hueco.json")

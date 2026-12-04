@@ -21,12 +21,13 @@ import net.minecraftforge.fml.common.Mod;
 public final class Efectos {
     private Efectos() {}
 
-    /** Mientras da un golpe del combate (el empujon del juego se queda en un 30 %). */
-    static boolean empujonFlojo;
+    /** Mientras da un golpe del combate (el empujon del juego se queda en un 30 %) o un critico (sin empujon: parte 13b3). */
+    static boolean empujonFlojo, sinEmpujon;
 
     @SubscribeEvent
     public static void alEmpujar(LivingKnockBackEvent e) {
-        if (empujonFlojo) e.setStrength(e.getStrength() * 0.3F);
+        if (sinEmpujon) e.setCanceled(true);
+        else if (empujonFlojo) e.setStrength(e.getStrength() * 0.3F);
     }
 
     public static void golpe(ServerLevel sl, LivingEntity s, Vec3 donde, Vec3 dir, float dano) {

@@ -60,9 +60,27 @@ public final class ClientCiTest {
         DarkCraftMod.LOGGER.info("[CI cliente] {}", s);
     }
 
+    /**
+     * Una captura para el momento justo: se hace al acabar de dibujar el primer fotograma en que se cumple {@code capturaCuando}
+     * (con la fraccion del tick de ese fotograma) y entonces se llama a {@code capturaHecha} (que la hace). Desde un tick, la
+     * captura es el ultimo fotograma dibujado: con pocos fotogramas por segundo, de hasta 3 ticks antes (en la build 177 el
+     * hacha de un critico salia todavia en alto).
+     */
+    private static java.util.function.Predicate<Float> capturaCuando;
+    private static Consumer<Float> capturaHecha;
+
     @SubscribeEvent
     public static void onRender(TickEvent.RenderTickEvent e) {
-        if (!ON || e.phase != TickEvent.Phase.START) return;
+        if (!ON) return;
+        if (e.phase == TickEvent.Phase.END) {
+            if (capturaCuando != null && !done && capturaCuando.test(e.renderTickTime)) {
+                Consumer<Float> hecha = capturaHecha;
+                capturaCuando = null;
+                capturaHecha = null;
+                if (hecha != null) hecha.accept(e.renderTickTime);
+            }
+            return;
+        }
         frames++;
         long now = System.currentTimeMillis();
         if (now - fpsT >= 1000) {
@@ -191,9 +209,10 @@ public final class ClientCiTest {
             return;
         }
         if (PLAN.equals("enemigos")) {
-            log("Plan: los enemigos (parte 13b: el soldado hueco y su pelea)");
+            log("Plan: los enemigos (parte 13b: el soldado hueco, su pelea y los criticos)");
             int fin = enemigos13b(20, true);
             fin = pelea13b2(fin + 20, true);
+            fin = critico13b3(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -210,6 +229,7 @@ public final class ClientCiTest {
         int fin = combate13a(20, false);
         fin = enemigos13b(fin + 20, false);
         fin = pelea13b2(fin + 20, false);
+        fin = critico13b3(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -4457,9 +4477,12 @@ public final class ClientCiTest {
         for (int k = 0; k < 6; k++) {
             final int kk = k;
             atTicks(t + 14 + k * 26, "Pelea: golpe al escudo", m -> {
-                pulsa(1);
-                server(m, sp -> log("  pelea: golpe " + (kk + 1) + " al escudo: " + pelea(h[0], sp) + "; parados "
-                        + com.darkcraft.enemigos.SoldadoHueco.parados + ", rotas " + com.darkcraft.enemigos.SoldadoHueco.rotas));
+                // (abierto, con la guardia rota, el golpe seria un critico de frente, parte 13b3: esos van en su prueba)
+                var c = huecoCliente(m, 0);
+                boolean abierto = c != null && c.abierto();
+                if (!abierto) pulsa(1);
+                server(m, sp -> log("  pelea: golpe " + (kk + 1) + " al escudo" + (abierto ? " (no: abierto)" : "") + ": " + pelea(h[0], sp)
+                        + "; parados " + com.darkcraft.enemigos.SoldadoHueco.parados + ", rotas " + com.darkcraft.enemigos.SoldadoHueco.rotas));
             });
         }
         atTicks(t + 26, "captura: pelea bloqueo", m -> {
@@ -4659,6 +4682,214 @@ public final class ClientCiTest {
                 sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
                 sp.setHealth(sp.getMaxHealth());
                 sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            });
+        });
+        return t + 10;
+    }
+
+
+    /**
+     * Los golpes criticos (parte 13b3): el jugador (con su arma) y un soldado sin IA puesto a mano, en cinco casos: por la espalda
+     * con la espada (con vida de mas: se levanta), de frente con la guardia rota (la espada; se levanta), de frente desviado con el
+     * hacha (con su vida: muere en el critico y se deshace en ceniza), por la espalda con el hacha (la patada en la corva y los dos
+     * golpes; se levanta) y por la espalda con el mandoble (el paso atras y la estocada con un paso). El golpe ligero de siempre
+     * (`pulsa(1)`): lo decide el critico. Capturas {@code cliente_critico<NN>_<que>}; la linea "critico 13b3: ..." dice lo que fallo.
+     */
+    private static int critico13b3(int t0, boolean castillo) {
+        // (los pasos, por orden de cuando van: los que miran algo cada tick se ponen despues de las capturas)
+        int primero = steps.size();
+        int fin = critico13b3Pasos(t0, castillo);
+        steps.subList(primero, steps.size()).sort(java.util.Comparator.comparingInt(Step::at));
+        return fin;
+    }
+
+    private static int critico13b3Pasos(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        final com.darkcraft.enemigos.SoldadoHueco[] h = new com.darkcraft.enemigos.SoldadoHueco[1];
+        atTicks(t, "Critico: preparar", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 3.6;
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = -90F;
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                for (var x : HUECOS) if (lvl.getEntity(x.getId()) != null) x.discard();
+                HUECOS.clear();
+                o[0] = castillo ? 10730.5 : Math.floor(sp.getX()) + 0.5;
+                o[2] = castillo ? -4214.5 : Math.floor(sp.getZ()) + 0.5;
+                o[1] = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(o[0]),
+                        (int) Math.floor(o[2]));
+                // (fuera del castillo, un suelo llano: el critico necesita a los dos a la misma altura)
+                if (!castillo) {
+                    var losa = com.darkcraft.bloques.Bloques.de("enlosado").defaultBlockState();
+                    var aire = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                    for (int x = -3; x <= 6; x++)
+                        for (int z = -3; z <= 3; z++) {
+                            BlockPos b = BlockPos.containing(o[0] + x, o[1] - 1, o[2] + z);
+                            lvl.setBlockAndUpdate(b, losa);
+                            for (int y = 1; y <= 8; y++) lvl.setBlockAndUpdate(b.above(y), aire);
+                        }
+                }
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.setHealth(sp.getMaxHealth());
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                        20 * 600, 4, false, false));
+                sp.teleportTo(lvl, o[0], o[1] + 0.05, o[2], -90F, 6F);
+                sp.setYHeadRot(-90F);
+                com.darkcraft.combate.Critico.empezados = com.darkcraft.combate.Critico.golpes = 0;
+                com.darkcraft.combate.Critico.ultimo = "-";
+            });
+        });
+        // cada caso: el arma, el soldado (de espaldas o de cara, a su sitio), lo que le pasa antes y el golpe ligero
+        // (las capturas, a los segundos de la animacion del soldado: los ticks del cliente van mas despacio que la hora del mundo)
+        record Caso(String nombre, net.minecraft.world.item.Item arma, boolean escudo, boolean deCara, double lejos, double vida,
+                    String antes, String clip, String recibe, boolean muere, float camara, float[] capturas, String[] que) {}
+        Caso[] casos = {
+                new Caso("por la espalda con la espada", com.darkcraft.combate.Armas.ESPADA_LARGA.get(), true, false, 1.3, 60.0, null,
+                        "critico_espalda", "critico_espalda_recibe", false, 170F, new float[]{0.42F, 1.25F, 2.3F, 3.3F},
+                        new String[]{"espalda_estocada", "espalda_empujon", "espalda_tendido", "espalda_levanta"}),
+                new Caso("de frente con la guardia rota (espada)", com.darkcraft.combate.Armas.ESPADA_LARGA.get(), true, true, 1.7, 60.0,
+                        "guardia_rota", "critico_frente", "critico_frente_recibe", false, 190F, new float[]{0.45F, 1.25F, 2.2F, 3.2F},
+                        new String[]{"frente_estocada", "frente_patada", "frente_tendido", "frente_levanta"}),
+                new Caso("de frente desviado con el hacha (muere)", com.darkcraft.combate.Armas.HACHA.get(), false, true, 1.7, 26.0,
+                        "desviado", "critico_frente_golpe", "critico_frente_golpe_recibe", true, 190F,
+                        new float[]{0.3F, 0.42F, 1.2F, 2.2F, 3.0F}, new String[]{"hacha_frente_alto", "hacha_frente_golpe", "hacha_frente_cae",
+                        "hacha_frente_ceniza", "hacha_frente_ceniza2"}),
+                new Caso("por la espalda con el hacha", com.darkcraft.combate.Armas.HACHA.get(), false, false, 1.3, 60.0, null,
+                        "critico_espalda_golpe", "critico_espalda_golpe_recibe", false, 170F, new float[]{0.1F, 0.42F, 0.95F, 1.12F, 1.6F},
+                        new String[]{"hacha_espalda_patada", "hacha_espalda_golpe", "hacha_espalda_arriba", "hacha_espalda_segundo",
+                                "hacha_espalda_cae"}),
+                new Caso("por la espalda con el mandoble", com.darkcraft.combate.Armas.MANDOBLE.get(), false, false, 1.5, 60.0, null,
+                        "mandoble_critico_espalda", "critico_espalda_recibe", false, 170F, new float[]{0.2F, 0.42F, 0.8F},
+                        new String[]{"mandoble_recoge", "mandoble_estocada", "mandoble_dentro"})};
+        int nCap = 0;
+        for (Caso c : casos) {
+            final int[] antes = {0};
+            final String[] recibio = {null};
+            final float[] vidaAntes = {0F};
+            final int[] criticos = {0};
+            atTicks(t, "Critico: " + c.nombre(), m -> {
+                com.darkcraft.client.combate.Camara.poner(c.camara(), 10F);
+                server(m, sp -> {
+                    ServerLevel lvl = sp.serverLevel();
+                    for (var x : HUECOS) if (lvl.getEntity(x.getId()) != null) x.discard();
+                    HUECOS.clear();
+                    sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(c.arma()));
+                    sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, c.escudo()
+                            ? new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESCUDO.get())
+                            : net.minecraft.world.item.ItemStack.EMPTY);
+                    sp.teleportTo(lvl, o[0], o[1] + 0.05, o[2], -90F, 6F);
+                    sp.setYHeadRot(-90F);
+                    // (el soldado al este: de espaldas mira al este, -90; de cara, al oeste, 90)
+                    float yaw = c.deCara() ? 90F : -90F;
+                    var s = nuevoHueco(lvl, o[0] + c.lejos(), o[2], yaw, com.darkcraft.enemigos.SoldadoHueco.ESPADA, false);
+                    s.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(c.vida());
+                    s.setHealth((float) c.vida());
+                    h[0] = s;
+                    antes[0] = com.darkcraft.combate.Critico.empezados;
+                    criticos[0] = com.darkcraft.combate.Critico.golpes;
+                });
+            });
+            int k = t + 12;
+            if (c.antes() != null) {
+                atTicks(k, "Critico: " + c.antes(), m -> server(m, sp -> h[0].hacer(c.antes(), 90F)));
+                k += 8;
+            }
+            atTicks(k, "Critico: el golpe", m -> {
+                server(m, sp -> vidaAntes[0] = h[0].getHealth());
+                pulsa(1);
+            });
+            // (lo que hace cada uno en el cliente, un poco despues)
+            atTicks(k + 4, "Critico: lo que hacen", m -> {
+                var e = com.darkcraft.combate.Combate.de(m.player);
+                var cl = huecoCliente(m, 0);
+                log("  critico: " + c.nombre() + ": el jugador " + e.clip + ", el soldado " + (cl == null ? "-" : cl.accion()));
+                // (las horas de empezar de los dos, en el cliente y en el servidor: tienen que ser la misma)
+                log(String.format(java.util.Locale.ROOT, "  critico: en el cliente (hora %d) el jugador desde %.0f, el soldado desde %d",
+                        m.level.getGameTime(), e.inicio, cl == null ? -1 : cl.accionDesde()));
+                server(m, sp -> {
+                    var es = com.darkcraft.combate.Combate.de(sp);
+                    log(String.format(java.util.Locale.ROOT, "  critico: en el servidor (hora %d) el jugador %s desde %.0f, el soldado %s desde %d",
+                            sp.level().getGameTime(), es.clip, es.inicio, h[0] == null ? "-" : h[0].accion(), h[0] == null ? -1 : h[0].accionDesde()));
+                });
+                if (!c.clip().equals(e.clip)) mal[0]++;
+            });
+            final String[] noms = new String[c.capturas().length];
+            for (int i = 0; i < noms.length; i++)
+                noms[i] = String.format(java.util.Locale.ROOT, "cliente_critico%02d_%s", ++nCap, c.que()[i]);
+            final int[] hechas = {0};
+            // (cada captura, en el fotograma en que el soldado llega a ese momento de su animacion: capturaCuando)
+            for (int j = 1; j <= 150; j++)
+                atTicks(k + j, "· capturas del critico", m -> {
+                    if (hechas[0] >= noms.length || capturaCuando != null) return;
+                    final int i = hechas[0];
+                    capturaCuando = pt -> {
+                        var cl = huecoCliente(m, 0);
+                        return cl != null && com.darkcraft.enemigos.SoldadoHueco.esCritico(cl.accion()) && cl.tAccion(pt) >= c.capturas()[i];
+                    };
+                    capturaHecha = pt -> {
+                        var cl = huecoCliente(m, 0);
+                        var ej = com.darkcraft.combate.Combate.de(m.player);
+                        log(String.format(java.util.Locale.ROOT, "  critico: a %.2f s (el jugador %s a %.2f s): ", cl.tAccion(pt), ej.clip,
+                                ej.clip == null ? -1F : com.darkcraft.combate.Combate.tiempo(m.player, ej, pt))
+                                + com.darkcraft.client.enemigos.AnimadorHueco.de(cl).resumen + (cl.deathTime > 0 ? " (muerto, cae "
+                                + cl.caeTicks() + ")" : ""));
+                        shot(m, noms[i]);
+                        hechas[0] = i + 1;
+                    };
+                });
+            for (int i = 2; i < 30; i++)
+                atTicks(k + i, "· lo que recibe", m -> server(m, sp -> {
+                    if (h[0] != null && com.darkcraft.enemigos.SoldadoHueco.esCritico(h[0].accion())) recibio[0] = h[0].accion();
+                }));
+            int dura = 154;
+            atTicks(k + dura, "Critico: lo de " + c.nombre(), m -> {
+                capturaCuando = null;
+                capturaHecha = null;
+                server(m, sp -> {
+                    var s = h[0];
+                    if (hechas[0] < noms.length) {
+                        log("  critico: " + c.nombre() + ": solo " + hechas[0] + " capturas de " + noms.length);
+                        mal[0]++;
+                    }
+                    boolean vivo = s.isAlive() && !s.isRemoved();
+                    float hecho = vidaAntes[0] - (vivo ? s.getHealth() : 0F);
+                    int empezo = com.darkcraft.combate.Critico.empezados - antes[0];
+                    int golpes = com.darkcraft.combate.Critico.golpes - criticos[0];
+                    log(String.format(java.util.Locale.ROOT, "  critico: %s: empezados %d, golpes %d (el ultimo: %s), recibio %s, vida %.1f de %.1f"
+                                    + " (le quito %.1f), %s", c.nombre(), empezo, golpes, com.darkcraft.combate.Critico.ultimo, recibio[0],
+                            vivo ? s.getHealth() : 0F, vidaAntes[0], hecho, vivo ? "vivo: " + pelea(s, sp) : "se fue del mundo"));
+                    if (empezo != 1 || !c.recibe().equals(recibio[0])) mal[0]++;
+                    if (c.muere() ? vivo : (!vivo || golpes != 2 || hecho < 10F)) mal[0]++;
+                    // (levantado: ya no recibe nada)
+                    if (!c.muere() && s.enCritico()) mal[0]++;
+                });
+            });
+            t = k + dura + 8;
+        }
+        atTicks(t, "Critico: fin", m -> {
+            log("critico 13b3: mal " + mal[0]);
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+            server(m, sp -> {
+                for (var x : HUECOS) if (sp.serverLevel().getEntity(x.getId()) != null) x.discard();
+                HUECOS.clear();
+                sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+                sp.setHealth(sp.getMaxHealth());
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESPADA_LARGA.get()));
             });
         });
         return t + 10;

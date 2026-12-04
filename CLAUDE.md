@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -2175,6 +2175,47 @@ demas.
   (`Camara.apuntado`). **Los pasos de la prueba van por el orden en que se ponen**
   (`steps` no se ordena: uno puesto antes con una hora mas tarde hace esperar a los de despues); `pelea13b2` ordena los suyos. Los
   pasos cuyo nombre empieza por "·" no se apuntan en el informe (los que miran algo cada tick).
+
+### Parte 13b3: los golpes criticos (por la espalda y de frente, con la guardia rota o desviado)
+
+- **Las animaciones, por parejas** (el caballero y el soldado a la vez, con los mismos tiempos: los dos golpes a los 0,38 y a los
+  1,05). Del caballero, `tools/combate/criticos.py` (en `movimientos.todas()`): `critico_espalda` y `critico_frente` (la espada,
+  la katana, la daga: la estocada que le atraviesa, la mano en su hombro, la empuja y la saca; de frente, le levanta con la hoja y
+  la patada), `critico_espalda_golpe` y `critico_frente_golpe` (el hacha y la maza: con el soldado de pie no se alcanza lo alto de
+  su espalda —es mas alto que el caballero—, asi que por la espalda una patada en la corva le hinca de rodilla y van dos golpes de
+  arriba abajo; de frente se le van las piernas y el golpe se queda clavado: al arrancarlo, con un paso atras, se le cae de cara
+  a los pies) y `mandoble_critico_*` y `lanza_critico_*` (a dos manos y mas lejos: un paso atras para recogerla sin que la punta
+  le toque y la estocada con un paso adelante; el `avance` del caballero puede tener varios tramos: `Clip.avanceAhora`). Las
+  manos de las de una mano en los ejes del cuerpo; las de dos, pasadas a los del pecho (`_AlPecho`) y ajustadas (`dosmanos.golpe`).
+  Del soldado, `tools/enemigos/hueco_critico.py` (en `hueco_mov.guardar`): `critico_espalda_recibe` y `critico_frente_recibe`
+  (tambien para el mandoble y la lanza) y `critico_espalda_golpe_recibe` y `critico_frente_golpe_recibe` (de rodillas); lo de
+  despues de caer de cara al suelo y levantarse es comun (`_cola_cara`); de rodillas la espada le cuelga con la punta sobre el
+  suelo (`_Quieta.colgando`). Lo que usa el juego: del caballero `critico` (t1, parte1, t2, parte2), `distancia` (a cuanto se
+  pone el soldado, de centro a centro: 0,80 por la espalda, 0,85 de frente, 1,30 el hacha de frente y el mandoble, 1,45 la
+  lanza), `inmune`, `hiper` y `rodar`; del soldado `tendido` y `avance`. **Revisar sin el juego** las dos figuras juntas:
+  `python3 tools/combate/criticos.py --vistas DIR [--solo critico_espalda] [--t 0.3,0.38] [--maza]` (`tools/enemigos/vista_par.py`:
+  el caballero con la piel de prueba y su arma como cajas y el soldado con su textura, cada uno en su sitio; con el avance de
+  los dos). Lo que se mira: que la hoja no le toque antes de tiempo, que entre y salga por donde toca, que los cuerpos no se
+  metan uno en otro y que el arma del soldado no se meta en el suelo ni en el caballero.
+- **En el juego** (`combate/Critico`, `combate/Criticable`): al pedir un golpe ligero (no corriendo) `Critico.buscar` mira, igual
+  en el cliente (para verlo al momento) que en el servidor, el enemigo `Criticable` mas cercano al que mira el caballero (70
+  grados): detras de el (en el cono de su espalda, 62 grados, a menos de 1,75) o, si esta `abierto` (la guardia rota, desviado),
+  delante (a menos de 2,7), que quepa en el sitio de la animacion (sin bloques y con suelo: `cabe`). El servidor (`Critico.empezar`,
+  desde `CombateServidor.empezar`) le pone alli de espaldas o de cara (`recibirCritico`: deja lo que hacia, su animacion, va a
+  por el y avisa) y, cada tick, `Critico.tick` da los dos golpes a sus tiempos: el dano del arma por `Arma.critico` (4; la daga 5,
+  el mandoble, el hacha y la maza 3,5), sin empujon (`Efectos.sinEmpujon`), con su sonido (`combate.critico`; el segundo de las
+  de hoja, `combate.desclavar`, de `combate.py`), mucha sangre y lo de sus efectos. El soldado recibiendo un critico ni para, ni se
+  tambalea, ni se aturde, ni le empujan (`isPushable`); si muere en el, sigue con su animacion hasta quedar tendido (lo que le
+  empujan tambien) y se deshace en ceniza desde ahi (`tCriticoAlMorir`, `caeTicks`; en el cliente `AnimadorHueco` y
+  `DibujoHueco.ceniza`). El `decidir` de `Combate` lleva ahora hacia donde se golpea.
+- Pruebas: el plan `enemigos` (y el completo, despues de la pelea): `critico13b3`, cinco casos con un soldado sin IA puesto a mano
+  y el golpe ligero de siempre (`pulsa(1)`): por la espalda con la espada (con vida de mas: se levanta), de frente con la guardia
+  rota, de frente desviado con el hacha (con su vida: muere en el critico y se va del mundo), por la espalda con el hacha y con el
+  mandoble; capturas `cliente_critico<NN>_<que>` y la linea `critico 13b3: mal N` (con las horas de empezar del jugador y del
+  soldado en el cliente y en el servidor: tienen que ser la misma). **Las capturas de un momento justo, al acabar de dibujar el
+  fotograma** (`ClientCiTest.capturaCuando` / `capturaHecha`, en `RenderTickEvent` END con su fraccion del tick): `shot` desde
+  un tick coge el ultimo fotograma dibujado, que con pocos fotogramas por segundo es de hasta 3 ticks antes (en la build 177 el
+  hacha de un critico salia todavia en alto y parecia que el jugador iba por detras del soldado; no: los dos empiezan a la vez).
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

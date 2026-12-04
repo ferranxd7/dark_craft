@@ -47,9 +47,9 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
         return textura();
     }
 
-    /** Lo que va de la ceniza al morir (0 a 1). */
+    /** Lo que va de la ceniza al morir (0 a 1): cuando ya esta tendido (al recibir un critico, cuando acaba de caer). */
     public static float ceniza(SoldadoHueco e, float pt) {
-        float desde = SoldadoHueco.CAE - 6;
+        float desde = e.caeTicks() - 6;
         if (e.deathTime <= 0 || e.deathTime + pt < desde) return 0F;
         return Mth.clamp((e.deathTime + pt - desde) / (SoldadoHueco.CENIZA + 2F), 0F, 1F);
     }
