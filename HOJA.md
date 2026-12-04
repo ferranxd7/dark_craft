@@ -80,9 +80,17 @@ de empezar** con los cambios nuevos.
     (huesos, armas clavadas, escudos rotos y sangre). Muebles nuevos hechos en Blender: el trono real, las arañas grandes de
     hierro y de oro, los candelabros de pie y la esfera armilar (build 145).
 
-**Lo siguiente**
-- ⬜ Los enemigos de la Ciudad Portuaria (con su formulario).
-- ⬜ Después, región por región: cada una entera (estructuras, enemigos y ambientación).
+**Lo siguiente: los enemigos de la Ciudad Portuaria** (el formulario de 60 preguntas del 04-12-2026, con todas las respuestas,
+está en [`FORMULARIOS.md`](FORMULARIOS.md))
+- ⬜ 13a, el combate como Elden Ring en tercera persona: la cámara detrás y a un lado (y un apartado de Dark Craft en los
+  ajustes para cambiar a primera persona), fijar al enemigo, rodar, golpes ligeros y fuertes, bloquear y parar, la postura y el
+  tambaleo, los golpes críticos y las primeras armas, muy realistas, hechas en Blender con sus animaciones.
+- ⬜ 13b, el primer enemigo: el soldado hueco (Blender, animaciones, lo que hace, voces, sonidos, sangre, ceniza al morir, lo
+  que suelta y el mensaje de muerte).
+- ⬜ Después: los demás enemigos, el caballero gigante, los minijefes, los cuatro jefes del castillo, el resto de las 50 armas,
+  ponerlos por toda la región, las casas cerradas, los barriles que ruedan o explotan, los mensajes en el suelo y los sonidos
+  de ambiente.
+- ⬜ Después, región por región: cada una entera (estructuras, enemigos y ambientación), con su formulario.
 
 ---
 

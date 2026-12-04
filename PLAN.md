@@ -566,3 +566,24 @@ Blender (tronos, aranas, candelabros...).
   del suroeste a la gran torre, arriba.
 - Las puertas de los cuartos (de madera herrada), sin muebles todavia (van en la 12h5), y que todo se pueda andar (las
   entradas, con la herramienta).
+
+## Lo que pidio el 4-12-2026: los enemigos de la Ciudad Portuaria (formulario de 60)
+
+**Las 60 respuestas, en [`FORMULARIOS.md`](FORMULARIOS.md)** (el usuario pidio guardar ahi todo lo hablado, para volver a
+preguntarlo en cada region: el documento tiene tambien las preguntas de cada region y lo que vale para todas). Lo principal:
+el combate como Elden Ring en tercera persona (la camara detras y un poco a un lado) con un apartado de Dark Craft en los
+ajustes para cambiar a primera persona; unas 50 armas muy realistas hechas en Blender (katanas, espadas, escudos, mandobles,
+hachas, martillos, mazas, lanzas, alabardas, dagas, arcos y ballestas) con ocho efectos (sangre, fuego, escarcha, veneno,
+sagrado, almas, aturdir y magia arcana), dos armas o a dos manos; las animaciones perfectas en Blender; seis tipos de
+enemigos (soldados huecos, caballeros de armadura pesada, gente del pueblo enloquecida, ballesteros y arqueros, verdugos y
+carceleros, perros de guerra), un caballero gigante y minijefes, todo propio del mod (tambien los mensajes de muerte), muy
+realista y con proporciones de verdad, voces de ElevenLabs; los cuatro jefes del castillo ahora (un caballero gigante con hacha
+en el patio, el rey caido en el trono y dos gladiadores en el coliseo —con imagenes del usuario— y un dragon en el Puente
+Mayor), con dos fases y niebla en la entrada; **las casas, cerradas** en toda la region; mas adelante, las barras, los
+descansos, mejorar las armas, la gente que no lucha y la musica.
+
+**El orden**: 13a el combate (la camara, el apartado de los ajustes, fijar, rodar, golpes ligeros y fuertes, bloquear y parar,
+la postura y el tambaleo, los criticos y las primeras armas); 13b el primer enemigo (el soldado hueco); despues los demas
+enemigos, el caballero gigante, los minijefes, los cuatro jefes, el resto de las armas, ponerlos por la region, las casas
+cerradas, los barriles, los mensajes y los sonidos de ambiente.
+

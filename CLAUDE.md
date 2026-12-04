@@ -43,6 +43,11 @@ bloques se siguen haciendo.
    (`tools/estructuras/flotantes.py`: tiene que dar 0).
 8. **Guardado para mas adelante**: el pasadizo del castillo de la Ciudad Portuaria que baja a las casas de la costa, que se
    abrira con una llave; y los animales, solo por la orilla y el bosque (nunca en el castillo ni en la ciudad).
+9. **Los formularios, en `FORMULARIOS.md`** (4-12-2026: "todo lo que estamos hablando lo guardes en un documento de GitHub y
+   asi preguntarmelo para cada region"): antes de cada region, su formulario interactivo con las preguntas de alli (lo que ya
+   vale para todas no se vuelve a preguntar) y despues, sus respuestas apuntadas alli (una seccion por region y formulario).
+   Lo que vale para todas las regiones esta en ese documento (el combate como Elden Ring en tercera persona, las armas muy
+   realistas, todo propio del mod, los enemigos en Blender, las casas cerradas...).
 
 ## Los bloques (partes 8b a 8k)
 
@@ -1880,7 +1885,8 @@ Craft al arrancar (`arranque/Ajustes`, parte 10b).
   prueba, 200 minutos como mucho
   (`ci/cliente/lanzar.sh`), el paso 228 y el trabajo 276 (desde la parte 10l, con margen: el plan completo de la build 63
   tardo 95 minutos y cada sitio nuevo, que se ve dos veces, sin shaders y con Luz Áurea, suma algo mas de un minuto).
-  **La hoja y el plan solos no lanzan una build** (`paths-ignore` en el workflow): se ponen al dia en `main` antes de cada
+  **La hoja, el plan y los formularios solos no lanzan una build** (`paths-ignore` en el workflow; y un commit con `[skip ci]`
+  en el mensaje tampoco): se ponen al dia en `main` antes de cada
   tanda. Tambien se puede lanzar a mano en una rama:
   `gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA`. **Que una ejecucion salga "success" no basta**:
   mirar los informes (bajar la release y leer `vanilla_informe.txt`, `informe_cliente.txt` y las capturas).
