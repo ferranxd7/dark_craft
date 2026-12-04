@@ -1410,6 +1410,11 @@ def escribir_doble(m):
         if "rotation" in e2:
             e2["rotation"]["origin"][2] -= 16
         els.append(e2)
+    # (el juego no deja que nada pase de -16 ni de 32: las cortinas de la cama con dosel salian 0,3 por delante de la cabecera y
+    # su objeto no se cargaba; hasta la build 149)
+    for e in els:
+        for k in ("from", "to"):
+            e[k] = [v if -16 <= v <= 32 else min(32.0, max(-16.0, v)) for v in e[k]]
     j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": "minecraft:block/block", "textures": t, "elements": els,
                                                              "display": _item_display(True)})
     return [bid]

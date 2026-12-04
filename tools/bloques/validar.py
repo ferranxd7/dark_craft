@@ -95,6 +95,10 @@ for m in B.MATERIALES:
         it = json.load(open(f"{A}/models/item/{bid}.json"))
         if "parent" in it and not it["parent"].endswith("generated"): rev(it["parent"])
         for k, v in it.get("textures", {}).items(): textura(v)
+        # los elementos del objeto, tambien en rango (los de las camas con dosel se salian y su objeto no se cargaba: build 149)
+        for el in it.get("elements", []):
+            for c in ("from", "to"):
+                if any(x < -16 or x > 32 for x in el[c]): malos.append(f"fuera de rango item/{bid} {el[c]}")
 # el botin solo puede soltar objetos que existen: los del mod (de momento, solo sus bloques) o los del juego
 ids_mod = set()
 for m in B.MATERIALES:

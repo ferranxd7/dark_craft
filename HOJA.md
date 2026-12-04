@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **04-12-2026, 16:00**.
+Última actualización: **04-12-2026, 19:50**.
 
 ---
 
@@ -21,7 +21,7 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~3 % (la cámara en tercera persona, fijar al enemigo y el apartado de Dark Craft en los ajustes) |
+| 5 | Enemigos y combate | 12 % | ~6 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes y el cuerpo del caballero con sus animaciones) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
@@ -88,8 +88,12 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   pasa al siguiente y se suelta con el mismo botón (sin nadie delante, la cámara vuelve detrás). El punto de mira y la marca
   del enemigo fijado, propios. **El apartado «Dark Craft…» en Opciones**: la vista (tercera o primera persona; F5 cambia de
   una a otra), el hombro, la distancia de la cámara y cuándo se ve el punto de mira (build 148).
-- ⬜ 13a (2), el cuerpo del caballero con codos y rodillas y sus animaciones (quieto, andar, correr, saltar, rodar...),
-  hechas en Blender.
+- ✅ 13a (2), el cuerpo del caballero: en lugar del muñeco del juego (seis cajas que solo giran en el hombro y la cadera), un
+  esqueleto con **codos, rodillas, muñecas y cintura** que se doblan sin agujeros (la piel de cada jugador, con su capa de
+  fuera). Y sus **animaciones**: quieto respirando y pasando el peso de una pierna a otra, trotar (lo de siempre al andar) en
+  **ocho direcciones** (fijado a un enemigo, de lado y hacia atrás mirándole), correr, agachado y andando agachado, saltar, en el
+  aire, cayendo y al aterrizar, sentado, con algo en la mano, el golpe, el arco, el escudo y comer; los pies no resbalan (el paso
+  va con lo andado), la cabeza mira hacia donde mira el jugador y el cuerpo se ladea en las curvas (build 152).
 - ⬜ 13a (3), el combate: rodar, golpes ligeros y fuertes, bloquear y parar, la postura y el tambaleo y los golpes críticos.
 - ⬜ 13a (4), las primeras armas, muy realistas, hechas en Blender con sus animaciones.
 - ⬜ 13b, el primer enemigo: el soldado hueco (Blender, animaciones, lo que hace, voces, sonidos, sangre, ceniza al morir, lo

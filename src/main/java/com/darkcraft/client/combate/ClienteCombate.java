@@ -149,7 +149,7 @@ public final class ClienteCombate {
         }
 
         /** Con la camara pegada al jugador (contra una pared), el jugador no se dibuja: si no, se veria por dentro. */
-        @SubscribeEvent
+        @SubscribeEvent(priority = EventPriority.HIGH)
         public static void alDibujarJugador(RenderPlayerEvent.Pre e) {
             Minecraft mc = Minecraft.getInstance();
             if (e.getEntity() == mc.player && Camara.activa() && Camara.muyCerca(mc.player, e.getPartialTick())) e.setCanceled(true);
