@@ -1,0 +1,343 @@
+"""El soldado hueco en Blender (parte 13b1): arma en el Blender del usuario (por el MCP) el soldado entero tal como lo dibuja el
+juego, para verlo y revisarlo alli: la malla de cada parte con sus uv, sus normales y su textura (bajada del repositorio, de un
+commit, y metida en el .blend: nada se guarda en el ordenador), el esqueleto (un hueso por cada uno del cuerpo, todos hacia +y
+y sin roll: asi el giro de cada hueso en Blender es el del juego), los pesos (un grupo de vertices por hueso y el modificador
+de esqueleto), los ojos que brillan (emision), la espada y el escudo en sus manos (los modelos de los objetos del juego) y sus
+animaciones como acciones (una por cada una: "dc_hueco_quieto", "dc_hueco_andar"...). En la escena "DC_enemigos", con un suelo,
+luces y una camara.
+
+    python3 tools/enemigos/blender_hueco.py <commit>     # escribe el codigo en /tmp/dc_blender_hueco.py
+
+Ejes: los del juego (x a la izquierda del personaje, y arriba, z delante; pixeles) a los de Blender (metros: 1 bloque, 1 m):
+X = x / 16, Y = -z / 16, Z = y / 16 (el soldado mira hacia -Y, como en la vista de frente de Blender).
+"""
+import os
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+
+PNG = r'''
+def _png(data):
+    import zlib, struct
+    pos, idat = 8, b""
+    while pos < len(data):
+        n = struct.unpack(">I", data[pos:pos + 4])[0]
+        t, c = data[pos + 4:pos + 8], data[pos + 8:pos + 8 + n]
+        pos += 12 + n
+        if t == b"IHDR":
+            w, h, bd, ct = struct.unpack(">IIBB", c[:10])
+        elif t == b"IDAT":
+            idat += c
+        elif t == b"IEND":
+            break
+    bpp = {6: 4, 2: 3, 0: 1, 4: 2}[ct]
+    st = w * bpp
+    raw = zlib.decompress(idat)
+    filas, prev, i = [], bytearray(st), 0
+    for y in range(h):
+        f = raw[i]
+        ln = bytearray(raw[i + 1:i + 1 + st])
+        i += 1 + st
+        if f == 1:
+            for x in range(bpp, st):
+                ln[x] = (ln[x] + ln[x - bpp]) & 255
+        elif f == 2:
+            for x in range(st):
+                ln[x] = (ln[x] + prev[x]) & 255
+        elif f == 3:
+            for x in range(st):
+                a = ln[x - bpp] if x >= bpp else 0
+                ln[x] = (ln[x] + (a + prev[x]) // 2) & 255
+        elif f == 4:
+            for x in range(st):
+                a = ln[x - bpp] if x >= bpp else 0
+                b, cc = prev[x], (prev[x - bpp] if x >= bpp else 0)
+                p = a + b - cc
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - cc)
+                ln[x] = (ln[x] + (a if pa <= pb and pa <= pc else (b if pb <= pc else cc))) & 255
+        filas.append(ln)
+        prev = ln
+    if h > w and h % w == 0:
+        filas, h = filas[:w], w
+    px = []
+    for ln in reversed(filas):
+        if ct == 6:
+            px.extend(v / 255.0 for v in ln)
+        else:
+            for x in range(w):
+                if ct == 2:
+                    r, g, b = ln[3 * x:3 * x + 3]
+                    a = 255
+                elif ct == 4:
+                    r = g = b = ln[2 * x]
+                    a = ln[2 * x + 1]
+                else:
+                    r = g = b = ln[x]
+                    a = 255
+                px.extend((r / 255.0, g / 255.0, b / 255.0, a / 255.0))
+    return w, h, px
+'''
+
+CODIGO = r'''
+import bpy, json, math, urllib.request
+from mathutils import Vector, Quaternion, Matrix
+
+def bajar(ruta):
+    return urllib.request.urlopen(BASE + ruta, timeout=60).read()
+
+__PNG__
+
+def imagen(ruta):
+    nombre = "dc_tex_" + ruta.split("/")[-1][:-4]
+    img = bpy.data.images.get(nombre)
+    if img is None:
+        w, h, px = _png(bajar(ruta))
+        img = bpy.data.images.new(nombre, w, h, alpha=True)
+        img.pixels.foreach_set(px)
+        img.pack()
+    return img
+
+def material(nombre, img, emision=False):
+    m = bpy.data.materials.get(nombre) or bpy.data.materials.new(nombre)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    ti = nt.nodes.new("ShaderNodeTexImage")
+    ti.image = img
+    ti.interpolation = "Closest"
+    if emision:
+        em = nt.nodes.new("ShaderNodeEmission")
+        em.inputs["Strength"].default_value = 6.0
+        nt.links.new(ti.outputs["Color"], em.inputs["Color"])
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mx = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(ti.outputs["Alpha"], mx.inputs[0])
+        nt.links.new(tr.outputs[0], mx.inputs[1])
+        nt.links.new(em.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], out.inputs["Surface"])
+    else:
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        nt.links.new(ti.outputs["Color"], bsdf.inputs["Base Color"])
+        nt.links.new(ti.outputs["Alpha"], bsdf.inputs["Alpha"])
+        bsdf.inputs["Roughness"].default_value = 0.78
+        nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    try:
+        m.blend_method = "CLIP"
+    except Exception:
+        pass
+    return m
+
+def B(x, y, z):
+    return Vector((x / 16.0, -z / 16.0, y / 16.0))
+
+# la escena
+esc = bpy.data.scenes.get("DC_enemigos") or bpy.data.scenes.new("DC_enemigos")
+bpy.context.window.scene = esc
+for o in list(esc.objects):
+    if o.name.startswith("dc_hueco"):
+        bpy.data.objects.remove(o, do_unlink=True)
+for a in list(bpy.data.actions):
+    if a.name.startswith("dc_hueco"):
+        bpy.data.actions.remove(a)
+col = esc.collection
+
+cuerpo = json.loads(bajar("cuerpos/soldado_hueco.json"))
+anims = json.loads(bajar("animaciones/soldado_hueco.json"))
+var = cuerpo["variantes"]["base"]
+TW, TH = cuerpo["textura"]
+nombres = [h["n"] for h in var["huesos"]]
+
+# el esqueleto (todos hacia +y, sin roll)
+arm = bpy.data.armatures.new("dc_hueco_esqueleto")
+rig = bpy.data.objects.new("dc_hueco_esqueleto", arm)
+col.objects.link(rig)
+bpy.context.view_layer.objects.active = rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode="EDIT")
+eb = []
+for h in var["huesos"]:
+    b = arm.edit_bones.new(h["n"])
+    p = B(*h["pivote"])
+    b.head = p
+    b.tail = p + Vector((0, 0.06, 0))
+    b.roll = 0
+    eb.append(b)
+for i, h in enumerate(var["huesos"]):
+    if h["padre"] >= 0:
+        eb[i].parent = eb[h["padre"]]
+        eb[i].use_connect = False
+bpy.ops.object.mode_set(mode="OBJECT")
+rig.show_in_front = True
+
+img = imagen("textures/entity/soldado_hueco.png")
+mat = material("dc_hueco", img)
+mat_ojos = material("dc_hueco_ojos", img, emision=True)
+
+# las partes de la malla (el yelmo de nasal, escondido: lleva el capacete)
+for parte in var["partes"]:
+    v = parte["v"]
+    n = len(v) // 8
+    verts = [B(v[i * 8], v[i * 8 + 1], v[i * 8 + 2]) for i in range(n)]
+    q, t = parte["q"], parte.get("t", [])
+    caras = [q[k:k + 4] for k in range(0, len(q), 4)] + [t[k:k + 3] for k in range(0, len(t), 3)]
+    nom = "dc_hueco_" + parte["nombre"] + ("_" + parte["grupo"] if parte.get("grupo") else "")
+    me = bpy.data.meshes.new(nom)
+    me.from_pydata(verts, [], caras)
+    uvl = me.uv_layers.new(name="UV")
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            vi = me.loops[li].vertex_index
+            uvl.data[li].uv = (v[vi * 8 + 3] / TW, 1.0 - v[vi * 8 + 4] / TH)
+    for poly in me.polygons:
+        poly.use_smooth = True
+    if "n" in parte:
+        nn = parte["n"]
+        try:
+            me.normals_split_custom_set_from_vertices([(nn[i * 3], -nn[i * 3 + 2], nn[i * 3 + 1]) for i in range(n)])
+        except Exception as ex:
+            print("sin normales", ex)
+    me.materials.append(mat_ojos if parte.get("modo") in ("brilla", "suma") else mat)
+    ob = bpy.data.objects.new(nom, me)
+    col.objects.link(ob)
+    grupos = {}
+    for i in range(n):
+        a, b, w = int(v[i * 8 + 5]), int(v[i * 8 + 6]), float(v[i * 8 + 7])
+        for hueso, peso in ((a, w), (b, 1.0 - w)):
+            if peso <= 1e-4:
+                continue
+            g = grupos.get(hueso)
+            if g is None:
+                g = grupos[hueso] = ob.vertex_groups.new(name=nombres[hueso])
+            g.add([i], peso, "ADD")
+    md = ob.modifiers.new("esqueleto", "ARMATURE")
+    md.object = rig
+    ob.parent = rig
+    if parte.get("grupo") == "nasal" or parte.get("modo") == "suma":
+        ob.hide_render = True
+        ob.hide_viewport = True
+
+# la espada y el escudo (los modelos de los objetos del juego), en el agarre de cada mano
+def objeto(item, lado):
+    m = json.loads(bajar("models/item/" + item + ".json"))
+    mats = {}
+    for k, tex in m["textures"].items():
+        if k == "particle":
+            continue
+        ruta = "textures/" + tex.split(":")[1] + ".png"
+        mats[k] = material("dc_" + tex.split("/")[-1], imagen(ruta))
+    g = var["agarres"][lado]
+    verts, caras, uvs, mi = [], [], [], []
+    claves = list(mats.keys())
+    for c in m["caras"]:
+        idx = []
+        for p, uv in zip(c["p"], c["uv"]):
+            verts.append(B(g[0] + p[0] - 8, g[1] + p[1] - 8, g[2] + p[2] - 8))
+            uvs.append((uv[0] / 16.0, 1.0 - uv[1] / 16.0))
+            idx.append(len(verts) - 1)
+        caras.append(idx)
+        mi.append(claves.index(c["t"]) if c["t"] in claves else 0)
+    me = bpy.data.meshes.new("dc_hueco_" + item)
+    me.from_pydata(verts, [], caras)
+    uvl = me.uv_layers.new(name="UV")
+    for poly in me.polygons:
+        poly.material_index = mi[poly.index]
+        for li in poly.loop_indices:
+            uvl.data[li].uv = uvs[me.loops[li].vertex_index]
+    for k in claves:
+        me.materials.append(mats[k])
+    ob = bpy.data.objects.new("dc_hueco_" + item, me)
+    col.objects.link(ob)
+    ob.parent = rig
+    ob.parent_type = "BONE"
+    ob.parent_bone = "mano_" + lado
+    bpy.context.view_layer.update()
+    # (colgado del hueso: que se quede donde esta)
+    hb = rig.pose.bones["mano_" + lado]
+    ob.matrix_parent_inverse = (rig.matrix_world @ hb.matrix @ Matrix.Translation(
+        (0, hb.length, 0))).inverted()
+
+objeto("espada_larga", "d")
+objeto("escudo", "i")
+
+# las animaciones: una accion por cada una (a 30 por segundo; las de andar y correr, una vuelta)
+esc.render.fps = 30
+for pb in rig.pose.bones:
+    pb.rotation_mode = "QUATERNION"
+if rig.animation_data is None:
+    rig.animation_data_create()
+hs = anims["huesos"]
+for nombre, c in anims["clips"].items():
+    act = bpy.data.actions.new("dc_hueco_" + nombre)
+    act.use_fake_user = True
+    rig.animation_data.action = act
+    usados = [hs.index(x) for x in c["huesos"]]
+    nf = len(c["q"])
+    paso = 2 if nf > 40 else 1
+    for f in list(range(0, nf, paso)) + ([nf - 1] if (nf - 1) % paso else []):
+        q, p = c["q"][f], c["p"][f]
+        for i in usados:
+            pb = rig.pose.bones[hs[i]]
+            w, x, y, z = q[i * 4:i * 4 + 4]
+            pb.rotation_quaternion = Quaternion((w, x, -z, y))
+            px, py, pz = p[i * 3:i * 3 + 3]
+            pb.location = (px / 16.0, -pz / 16.0, py / 16.0)
+            pb.keyframe_insert("rotation_quaternion", frame=f + 1)
+            pb.keyframe_insert("location", frame=f + 1)
+    act["largo"] = c["largo"]
+    act["bucle"] = c["bucle"]
+    act.frame_range = (1, nf)
+rig.animation_data.action = bpy.data.actions["dc_hueco_quieto"]
+esc.frame_start, esc.frame_end = 1, len(anims["clips"]["quieto"]["q"])
+
+# el suelo, las luces y la camara
+if "dc_hueco_suelo" not in bpy.data.objects:
+    me = bpy.data.meshes.new("dc_hueco_suelo")
+    me.from_pydata([(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [], [(0, 1, 2, 3)])
+    s = bpy.data.objects.new("dc_hueco_suelo", me)
+    col.objects.link(s)
+    ms = bpy.data.materials.new("dc_hueco_suelo")
+    ms.use_nodes = True
+    ms.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.16, 0.155, 0.15, 1)
+    me.materials.append(ms)
+for nom, tipo, en, rot, fuerza in (("dc_hueco_sol", "SUN", (0, 0, 6), (math.radians(48), 0, math.radians(-35)), 3.2),
+                                   ("dc_hueco_luz", "AREA", (2.5, -3, 3), (math.radians(55), 0, math.radians(38)), 260)):
+    if nom in bpy.data.objects:
+        continue
+    ld = bpy.data.lights.new(nom, tipo)
+    ld.energy = fuerza
+    if tipo == "AREA":
+        ld.size = 3
+    lo = bpy.data.objects.new(nom, ld)
+    lo.location = en
+    lo.rotation_euler = rot
+    col.objects.link(lo)
+if "dc_hueco_camara" not in bpy.data.objects:
+    cd = bpy.data.cameras.new("dc_hueco_camara")
+    cd.lens = 70
+    co = bpy.data.objects.new("dc_hueco_camara", cd)
+    col.objects.link(co)
+    co.location = (1.6, -4.6, 1.45)
+    co.rotation_euler = (math.radians(84), 0, math.radians(19))
+    esc.camera = co
+if esc.world is None:
+    esc.world = bpy.data.worlds.new("dc_hueco_cielo")
+esc.world.use_nodes = True
+bg = esc.world.node_tree.nodes.get("Background")
+if bg:
+    bg.inputs[0].default_value = (0.32, 0.34, 0.38, 1)
+    bg.inputs[1].default_value = 0.6
+esc.frame_set(1)
+print("soldado hueco armado: partes", len(var["partes"]), "huesos", len(nombres), "acciones", len(anims["clips"]))
+'''
+
+
+def codigo(commit):
+    base = "https://raw.githubusercontent.com/ferranxd7/dark_craft/%s/src/main/resources/assets/darkcraft/" % commit
+    return "BASE = %r\n" % base + CODIGO.replace("__PNG__", PNG)
+
+
+if __name__ == "__main__":
+    with open("/tmp/dc_blender_hueco.py", "w") as f:
+        f.write(codigo(sys.argv[1]))
+    print("codigo -> /tmp/dc_blender_hueco.py")

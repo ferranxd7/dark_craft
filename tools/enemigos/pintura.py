@@ -252,12 +252,12 @@ def acero(pz, pos, nor, den, sem=4, base="#56585c", oxido=0.45, golpes=0.5):
 
 # ------------------------------------------------------------------ la piel seca de los huecos
 
-def piel(pz, pos, nor, den, sem=5, base="#6e6152", cavidades=None):
+def piel(pz, pos, nor, den, sem=5, base="#6e6152", cavidades=None, claro=0.0):
     """Piel seca y gris de los huecos: manchas, arrugas, venas y lo hundido mas oscuro (`cavidades`: una funcion de pos que da
     lo hundido, 0..1)."""
     h, w = pos.shape[:2]
     m = ruido3(pos, 0.8, sem, 4)
-    t = 0.82 + 0.3 * m + 0.05 * (azar(h, w, sem + 1) - 0.5)
+    t = 0.82 + 0.3 * m + 0.05 * (azar(h, w, sem + 1) - 0.5) + claro
     rgb = rampa(np.clip(t - 0.35, 0, 1), ["#2f2620", "#4a3d33", base, "#8a7b69", "#a39380"])
     # manchas violaceas y grietas finas
     vio = np.clip((ruido3(pos, 1.2, sem + 2, 3) - 0.6) * 3, 0, 1)

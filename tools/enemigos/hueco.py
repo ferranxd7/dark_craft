@@ -384,7 +384,7 @@ def pieza_pierna(lado):
              (9.5, 1.0, 1.08, 0.2), (8.6, 0.93, 1.0, 0.22), (7.8, 0.96, 1.06, 0.12), (6.4, 0.98, 1.1, 0.1),
              (5.6, 0.92, 1.02, 0.12)]
     secs = []
-    for y in np.linspace(16.3, 5.6, 22):
+    for y in np.linspace(16.3, 5.6, 16):
         rx, rz, cz = _interp(tabla, y, 1), _interp(tabla, y, 2), _interp(tabla, y, 3)
         cx = s * float(np.interp(y, [8.3, 15.8], [1.8, 1.75]))
         zb = rz * (1.08 if y < 8.0 else 1.0)
@@ -410,7 +410,7 @@ def pieza_bota(lado):
     tabla_pie = [(-1.42, 0.38, 1.05), (-1.25, 0.58, 1.5), (-0.9, 0.68, 1.78), (-0.3, 0.72, 1.8), (0.3, 0.75, 1.55),
                  (1.1, 0.8, 1.18), (1.9, 0.82, 0.92), (2.5, 0.75, 0.75), (2.95, 0.56, 0.58), (3.15, 0.3, 0.38)]
     secs = []
-    for z in [-1.42, -1.25, -0.9, -0.6, -0.3, 0.0, 0.3, 0.7, 1.1, 1.5, 1.9, 2.2, 2.5, 2.75, 2.95, 3.15]:
+    for z in [-1.42, -1.25, -0.9, -0.45, 0.1, 0.7, 1.3, 1.9, 2.35, 2.7, 2.95, 3.15]:
         hw, top = _interp(tabla_pie, z, 1), _interp(tabla_pie, z, 2)
         c = (cx + s * 0.04 * max(0.0, z), top / 2, z - 0.25)
         secs.append((c, (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), M.superelipse(hw, hw, top / 2, top / 2, 3.2)))
@@ -419,19 +419,19 @@ def pieza_bota(lado):
         if p[1] > 1.25 and p[2] < 0.2:
             return ("pie_" + lado, "pierna_" + lado, 0.55)
         return ("pie_" + lado, "pie_" + lado, 1.0)
-    M.tubo(pie, secs, 14, pesos_pie, th0=-math.pi / 2, tapa_ini=True, tapa_fin=True)
+    M.tubo(pie, secs, 12, pesos_pie, th0=-math.pi / 2, tapa_ini=True, tapa_fin=True)
     return [pz, pie]
 
 
 def pieza_cofia():
     pz = M.Pieza("cofia", 22.0 * D, 8.0 * D, pintor=pintar_cofia, parte="cuerpo")
     secs = []
-    ys = [31.12, 30.98, 30.88, 30.68, 30.45, 30.1, 29.75, 29.35, 28.95, 28.5, 28.05, 27.75, 27.45, 27.25, 27.05, 26.88,
-          26.72, 26.56, 26.42, 26.18, 25.92, 25.67, 25.42, 25.07, 24.72, 24.37, 24.02, 23.76, 23.5]
+    ys = [31.12, 30.95, 30.7, 30.4, 30.0, 29.55, 29.05, 28.5, 28.0, 27.6, 27.25, 26.95, 26.72, 26.48, 26.2, 25.92, 25.6,
+          25.25, 24.85, 24.42, 24.02, 23.5]
     for y in ys:
         rx, zf, zb, zc, e = (_interp(COFIA, y, k) for k in (1, 2, 3, 4, 5))
         secs.append(_seccion_y(y, rx, rx, zf, zb, e, cz=zc))
-    M.tubo(pz, secs, 32, pesos_cabeza, th0=-math.pi / 2)
+    M.tubo(pz, secs, 26, pesos_cabeza, th0=-math.pi / 2)
     return pz
 
 
@@ -446,7 +446,7 @@ def pieza_casco(perfil=CASCO_CAPACETE, grupo="capacete", nombre="capacete", ez=1
     zc = 0.16
     for r, y in perfil:
         secs.append(((0.0, y, zc), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), M.superelipse(r, r, r * ez, r * ez)))
-    M.tubo(pz, secs, 30, lambda p, k: ("cabeza", "cabeza", 1.0), th0=-math.pi / 2)
+    M.tubo(pz, secs, 24, lambda p, k: ("cabeza", "cabeza", 1.0), th0=-math.pi / 2)
     return pz
 
 
@@ -469,7 +469,7 @@ def pieza_nasal():
 
 def pieza_cara():
     pz = M.Pieza("cara", 3.0 * D * 2, 3.5 * D * 2, pintor=pintar_cara, parte="cuerpo")
-    nf, nc = 30, 24
+    nf, nc = 22, 18
     ys = np.linspace(30.15, 26.8, nf)
     xs = np.linspace(-1.46, 1.46, nc)
     rej = np.array([[(x, y, float(cara_z(x, y))) for x in xs] for y in ys])
@@ -521,7 +521,7 @@ def _ancho_faldon(y):
 def pieza_faldon(prefijo, lado):
     """Un faldon de la sobreveste (las dos caras: la de fuera y el forro), con sus pliegues."""
     out = []
-    nf, nc = 18, 15
+    nf, nc = 14, 11
     ys = np.linspace(18.4, 8.7, nf)
     sem = 3 if lado > 0 else 7
     for cara, sentido in (("fuera", 1), ("dentro", -1)):
@@ -611,7 +611,7 @@ def pintar_gambeson(pz, pos, nor, den):
     f = (X * n) % 1.0
     bulto = np.sin(f * math.pi)
     tono = 0.72 + 0.32 * bulto + 0.1 * (T.ruido3(pos, 1.0, 121, 3) - 0.5)
-    rgb = T.rampa(np.clip(tono - 0.35, 0, 1), ["#2c251c", "#4a4031", "#6b5e48", "#857759", "#9c8c6c"])
+    rgb = T.rampa(np.clip(tono - 0.5, 0, 1), ["#241e17", "#3d3428", "#594d3b", "#73654c", "#8a7a5e"])
     # la costura y sus puntadas
     cost = f < 0.09
     rgb[cost] *= 0.55
@@ -637,13 +637,18 @@ def pintar_brazal(pz, pos, nor, den):
 
 
 def pintar_mano(pz, pos, nor, den):
-    img = T.piel(pz, pos, nor, den, sem=31, base="#5f5347")
-    y = pos[..., 1]
-    # los nudillos (lo de abajo del puno, hacia fuera) y las unas oscuras
-    nud = (np.abs(y - 13.25) < 0.08)
-    img[nud, :3] *= 0.65
-    una = (y < 12.95)
-    img[una, :3] = img[una, :3] * 0.5 + T.col("#2a221d") * 0.5
+    """La mano seca del hueco (cerrada en un puno): la piel gris pegada a los huesos, los dedos (separados por lineas a lo
+    largo del puno) con los nudillos marcados y las unas negras."""
+    img = T.piel(pz, pos, nor, den, sem=31, base="#4d4237", claro=-0.12)
+    x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]
+    zc = H_MUNECA_Z = MUNECA[2]
+    abajo = y < 13.95
+    dedos = abajo & (np.abs(((z - zc) / 0.34 + 0.5) % 1.0 - 0.5) < 0.09) & (np.abs(z - zc) < 0.6)
+    img[dedos, :3] *= 0.55
+    nud = (np.abs(y - 13.62) < 0.07) | (np.abs(y - 13.18) < 0.05)
+    img[nud & abajo, :3] *= 0.7
+    una = (y < 12.98)
+    img[una, :3] = img[una, :3] * 0.45 + T.col("#1d1713") * 0.55
     return img
 
 
