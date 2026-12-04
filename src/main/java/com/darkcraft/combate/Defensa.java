@@ -85,24 +85,35 @@ public final class Defensa {
         }
     }
 
+    /** Con que esta en guardia (el escudo o el arma): el tipo (el de sus animaciones), lo que para y la estabilidad. */
+    public record Guardia(String tipo, float para, float estabilidad) {}
+
+    /** La guardia del jugador (null: no esta en guardia). */
+    public static Guardia guardia(Player p) {
+        if (!p.isUsingItem()) return null;
+        if (p.getUseItem().getItem() instanceof Escudo es) return new Guardia("escudo", es.guardia, es.estabilidad);
+        if (p.getUseItem().getItem() instanceof Arma a) return new Guardia(a.tipo, a.guardia, a.estabilidad);
+        return null;
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void alHerir(LivingHurtEvent ev) {
         if (!(ev.getEntity() instanceof ServerPlayer p) || !golpe(ev.getSource()) || ev.getAmount() <= 0F) return;
         Combate.Estado e = Combate.de(p);
         DamageSource s = ev.getSource();
         double ahora = p.level().getGameTime();
-        Arma a = Arma.de(p);
+        Guardia g = guardia(p);
         float dano = ev.getAmount();
-        if (a != null && Arma.enGuardia(p) && deDelante(p, s)) {
-            float coste = 10F + dano * 3F * (1F - a.estabilidad);
-            ev.setAmount(dano * (1F - a.guardia));
+        if (g != null && deDelante(p, s)) {
+            float coste = 10F + dano * 3F * (1F - g.estabilidad());
+            ev.setAmount(dano * (1F - g.para()));
             e.bloqueadoEn = ahora;
             if (e.aguante < coste) {
                 romper(p, e, ahora);
             } else {
                 Combate.gastar(e, coste, ahora);
                 parados++;
-                String clip = a.tipo + "_bloquear_golpe";
+                String clip = g.tipo() + "_bloquear_golpe";
                 if (Combate.animaciones().tiene(clip) && !Combate.hiper(p, e)) empezar(p, e, clip, ahora);
                 efectos(p, Armas.BLOQUEAR.get(), 10);
             }
@@ -130,8 +141,8 @@ public final class Defensa {
             le.knockback(0.5, p.getX() - le.getX(), p.getZ() - le.getZ());
             if (le instanceof ServerPlayer otro) tambaleo(otro, Combate.de(otro), "tambaleo_fuerte", otro.level().getGameTime());
         }
-        Arma a = Arma.de(p);
-        String clip = a == null ? null : a.tipo + "_desvio";
+        Guardia g = guardia(p);
+        String clip = g == null ? null : g.tipo() + "_desvio";
         if (clip != null && Combate.animaciones().tiene(clip)) empezar(p, e, clip, p.level().getGameTime());
         efectos(p, Armas.DESVIO.get(), 22);
     }

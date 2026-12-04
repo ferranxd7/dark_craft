@@ -131,3 +131,51 @@ def golpe(m, claves, dist, hombros, vista, llega=LLEGA):
     m.dos_manos(dist, hombros)
     m.vista = vista
     m.espada = True
+
+
+# ------------------------------------------------------------------ las de una mano en los ejes del pecho (el hacha, la maza)
+
+def cabe1(G, h, f, llega=LLEGA):
+    """El agarre de la mano derecha (sola) movido lo justo para que llegue (la muneca a menos de `llega` del hombro, sin meterse
+    en el pecho si se pide delante)."""
+    from scipy.optimize import minimize
+    sd = np.array([-5.0, 22.0, 0.0])
+    G0 = np.asarray(G, float)
+    regla = None
+    if G0[1] < 22.5 and abs(G0[0]) < 5.0:
+        regla = lambda g: g[2] - 3.4  # noqa: E731
+
+    def restr(x):
+        w = x - 1.5 * filo_de(h, f)
+        out = [llega - np.linalg.norm(w - sd)]
+        if regla is not None:
+            out.append(regla(x))
+        return np.array(out)
+
+    if np.all(restr(G0) >= 0):
+        return tuple(round(float(v), 3) for v in G0)
+    r = minimize(lambda x: float(np.sum((x - G0) ** 2)), G0, constraints=[{"type": "ineq", "fun": restr}], method="SLSQP")
+    return tuple(round(float(v), 3) for v in r.x)
+
+
+def golpe1(m, claves, vista, llega=LLEGA):
+    """La mano derecha por claves (t, agarre, hoja, filo, codo) en los ejes del pecho, cada agarre ajustado para que llegue (y
+    otra clave en medio donde a medio camino no llegaria)."""
+    out = [(t, cabe1(G, h, f, llega), n(h), n(f), n(c)) for t, G, h, f, c in claves]
+    for _ in range(3):
+        nuevas = [out[0]]
+        for a, b in zip(out, out[1:]):
+            tm = (a[0] + b[0]) / 2
+            G = (np.asarray(a[1]) + np.asarray(b[1])) / 2
+            h, f, c = (n(np.asarray(a[k]) + np.asarray(b[k])) for k in (2, 3, 4))
+            G2 = cabe1(G, h, f, llega)
+            if np.linalg.norm(np.asarray(G2) - G) > 0.12 and b[0] - a[0] > 0.03:
+                nuevas.append((tm, G2, h, f, c))
+            nuevas.append(b)
+        if len(nuevas) == len(out):
+            break
+        out = nuevas
+    m.arma("d", [(t, G) for t, G, _, _, _ in out], [(t, h) for t, _, h, _, _ in out], [(t, f) for t, _, _, f, _ in out],
+           [(t, c) for t, _, _, _, c in out], marco="pecho")
+    m.vista = vista
+    m.espada = True

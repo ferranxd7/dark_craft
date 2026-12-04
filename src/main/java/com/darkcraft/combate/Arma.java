@@ -58,6 +58,12 @@ public class Arma extends Item {
         return this;
     }
 
+    /** Lo que pesa (lo que cuestan de aguante sus golpes; al registrarla). */
+    public Arma pesa(float peso) {
+        this.peso = peso;
+        return this;
+    }
+
     /** Con un efecto (al registrarla). */
     public Arma con(Estados.Efecto efecto, float acumula) {
         this.efecto = efecto;
@@ -84,6 +90,8 @@ public class Arma extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level nivel, Player jugador, InteractionHand mano) {
         ItemStack cosa = jugador.getItemInHand(mano);
+        // (con un escudo en la otra mano, la guardia es la del escudo: el juego prueba despues con la otra mano)
+        if (mano == InteractionHand.MAIN_HAND && Escudo.de(jugador) != null) return InteractionResultHolder.pass(cosa);
         if (mano != InteractionHand.MAIN_HAND || Combate.quieto(jugador)) return InteractionResultHolder.fail(cosa);
         Combate.Estado e = Combate.de(jugador);
         double ahora = nivel.getGameTime();
@@ -94,9 +102,9 @@ public class Arma extends Item {
         return InteractionResultHolder.consume(cosa);
     }
 
-    /** Si el jugador esta en guardia con un arma de Dark Craft. */
+    /** Si el jugador esta en guardia con un arma o un escudo de Dark Craft. */
     public static boolean enGuardia(Player p) {
-        return p.isUsingItem() && p.getUseItem().getItem() instanceof Arma;
+        return p.isUsingItem() && (p.getUseItem().getItem() instanceof Arma || p.getUseItem().getItem() instanceof Escudo);
     }
 
     /** El arma en la mano principal (null: ninguna). */

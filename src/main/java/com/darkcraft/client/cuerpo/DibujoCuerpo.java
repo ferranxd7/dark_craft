@@ -149,8 +149,8 @@ public final class DibujoCuerpo {
         int hueso = var.indice(izquierda ? "mano_i" : "mano_d");
         float[] h = var.manos().get(izquierda ? "i" : "d");
         if (hueso < 0 || h == null) return;
-        // un arma de Dark Craft: en el agarre (el centro del puno), con la hoja hacia el +z de la mano, sin lo del juego
-        if (cosa.getItem() instanceof com.darkcraft.combate.Arma) {
+        // un arma o un escudo de Dark Craft: en el agarre (el centro del puno), con la hoja hacia el +z de la mano, sin lo del juego
+        if (cosa.getItem() instanceof com.darkcraft.combate.Arma || cosa.getItem() instanceof com.darkcraft.combate.Escudo) {
             float[] g = var.agarres().get(izquierda ? "i" : "d");
             if (g == null) return;
             ps.pushPose();

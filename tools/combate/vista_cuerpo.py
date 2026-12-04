@@ -78,7 +78,19 @@ LANZA = [((-0.6, -0.6, -10.5), (0.6, 0.6, -9.3), (90, 90, 100)),           # el 
          ((-0.25, -1.15, 18.4), (0.25, 1.15, 23.5), (195, 200, 210)),       # la hoja
          ((-0.15, -0.6, 23.5), (0.15, 0.6, 25.6), (195, 200, 210))]         # la punta
 
-ARMAS = {"espada": ESPADA, "mandoble": MANDOBLE, "lanza": LANZA}
+# el hacha (el mango y la cabeza con el filo hacia -y) y la maza (el mango y la cabeza de pestanas)
+HACHA = [((-0.45, -0.45, -4.2), (0.45, 0.45, 16.0), (120, 85, 50)),        # el mango
+         ((-0.3, -4.4, 9.4), (0.3, 0.0, 15.6), (180, 185, 195)),            # la hoja (con su barba)
+         ((-0.6, -0.6, 11.4), (0.6, 1.6, 14.4), (90, 90, 100))]             # el ojo y el pico de atras
+MAZA = [((-0.45, -0.45, -4.2), (0.45, 0.45, 10.0), (90, 90, 100)),          # el mango
+        ((-2.0, -2.0, 9.0), (2.0, 2.0, 14.0), (150, 150, 160)),             # la cabeza de pestanas
+        ((-0.6, -0.6, 14.0), (0.6, 0.6, 15.2), (150, 150, 160))]            # el remate
+
+# el escudo (en la mano izquierda: su cara hacia el +x de la mano, lo de arriba hacia el +z)
+ESCUDO = [((2.3, -3.6, -7.6), (2.9, 7.6, 6.2), (40, 60, 120)),
+          ((2.9, -1.0, -3.0), (3.1, 5.0, 3.0), (190, 150, 60))]
+
+ARMAS = {"espada": ESPADA, "mandoble": MANDOBLE, "lanza": LANZA, "hacha": HACHA, "maza": MAZA}
 
 
 def caras_arma(esq, mundo, lado="d", arma=ESPADA, mano=None):
@@ -207,8 +219,11 @@ def tira(m, esq, malla, tex, n=8, vistas=("lado", "tres_cuartos")):
             t = m.largo * k / (n if m.bucle else max(1, n - 1))
             pose = m.pose(t, esq)
             partes = C.deformar(esq, malla, pose)
-            cajas = caras_arma(esq, esq.mundo(pose), arma=ARMAS.get(getattr(m, "vista", "espada"), ESPADA)) \
-                if getattr(m, "espada", False) else ()
+            if getattr(m, "vista", None) == "escudo":
+                cajas = caras_arma(esq, esq.mundo(pose), lado="i", arma=ESCUDO)
+            else:
+                cajas = caras_arma(esq, esq.mundo(pose), arma=ARMAS.get(getattr(m, "vista", "espada"), ESPADA)) \
+                    if getattr(m, "espada", False) else ()
             cuadros.append(dibujar(partes, tex, cam, mira, ancho=180, alto=240, f=340.0, cajas=cajas))
         fila = Image.new("RGB", (180 * n, 240))
         for k, c in enumerate(cuadros):
