@@ -140,6 +140,9 @@ def B(x, y, z):
 
 # la escena
 esc = bpy.data.scenes.get("DC_enemigos") or bpy.data.scenes.new("DC_enemigos")
+# (la escena de antes, para volver a ella: dc_volver())
+if bpy.context.window.scene != esc:
+    esc["anterior"] = bpy.context.window.scene.name
 bpy.context.window.scene = esc
 for o in list(esc.objects):
     if o.name.startswith("dc_hueco"):

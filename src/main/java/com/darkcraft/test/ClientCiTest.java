@@ -4178,7 +4178,7 @@ public final class ClientCiTest {
             shot(m, "cliente_hueco01_grupo");
         });
         // de cerca: el de la espada de frente, de lado, de espaldas y la cara
-        double[][] vistas = {{2.3, 0.0, 0.0, -90F, 10F}, {0.0, -2.4, 4.0, 0F, 8F}, {0.0, 2.4, 4.0, 90F, 8F}, {1.2, 0.0, 1.15, -90F, 4F}};
+        double[][] vistas = {{2.3, 0.0, 0.0, -90F, 10F}, {0.0, -2.4, 4.0, 0F, 8F}, {0.0, 2.4, 4.0, 90F, 8F}, {1.15, 0.0, 1.15, -90F, -9F}};
         String[] nombres = {"cliente_hueco02_frente", "cliente_hueco03_lado", "cliente_hueco04_espalda", "cliente_hueco05_cara"};
         for (int k = 0; k < 4; k++) {
             final int kk = k;
@@ -4188,7 +4188,7 @@ public final class ClientCiTest {
                 // (delante del soldado: al oeste; de lado: al norte; de espaldas: al este)
                 double x = kk == 0 ? h.getX() - v[0] : kk == 3 ? h.getX() - v[0] : kk == 1 ? h.getX() + 0.2 : h.getX() + 2.4;
                 double z = kk == 1 ? h.getZ() - 2.4 : kk == 2 ? h.getZ() : h.getZ();
-                double y = kk == 3 ? h.getY() + 1.82 - 1.62 : h.getY() + (kk == 0 ? 0.45 : 0.4);
+                double y = kk == 3 ? h.getY() + 1.6 - 1.62 : h.getY() + (kk == 0 ? 0.45 : 0.4);
                 sp.teleportTo(sp.serverLevel(), x, y, z, (float) v[3], (float) v[4]);
                 sp.setYHeadRot((float) v[3]);
             }));
@@ -4201,14 +4201,22 @@ public final class ClientCiTest {
             var h = HUECOS.get(1);
             sp.teleportTo(sp.serverLevel(), h.getX() - 3.2, h.getY() + 0.2, h.getZ() + 0.4, -90F, 2F);
         }));
-        atTicks(t + 15, "captura: hueco noche", m -> shot(m, "cliente_hueco06_noche"));
-        atTicks(t + 20, "Enemigos: de dia otra vez", m -> server(m, sp -> sp.serverLevel().setDayTime(6000)));
-        t += 25;
+        // (el cliente recibe la hora cada 20 ticks)
+        atTicks(t + 32, "captura: hueco noche", m -> {
+            log("  enemigos: de noche, la hora en el cliente " + (m.level == null ? -1 : m.level.getDayTime() % 24000));
+            shot(m, "cliente_hueco06_noche");
+        });
+        atTicks(t + 36, "Enemigos: de dia otra vez", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(6000);
+            // (el que va a andar, con su IA unos ticks antes: si no, no esta en el suelo y no hace el camino)
+            HUECOS.get(3).setNoAi(false);
+        }));
+        t += 60;
         // uno que anda (la ronda): el de la maza, hacia el oeste y vuelta
         atTicks(t, "Enemigos: andar", m -> server(m, sp -> {
             var h = HUECOS.get(3);
-            h.setNoAi(false);
-            h.getNavigation().moveTo(h.getX() - 7.0, h.getY(), h.getZ() + 3.0, com.darkcraft.enemigos.SoldadoHueco.ANDAR);
+            boolean camino = h.getNavigation().moveTo(h.getX() - 7.0, h.getY(), h.getZ() + 3.0, com.darkcraft.enemigos.SoldadoHueco.ANDAR);
+            log("  enemigos: el de la maza, en el suelo " + h.onGround() + ", el camino " + camino);
             sp.teleportTo(sp.serverLevel(), h.getX() - 3.0, h.getY() + 0.3, h.getZ() + 5.0, -150F, 6F);
         }));
         atTicks(t + 40, "captura: hueco andar", m -> {
