@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **04-12-2026, 18:00**.
+Última actualización: **04-12-2026, 18:50**.
 
 ---
 
@@ -21,12 +21,12 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~9 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga) |
+| 5 | Enemigos y combate | 12 % | ~12 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga y la defensa: rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
 | 9 | Amigos y final | 3 % | 0 % |
-| | **Total** | 100 % | **~45 %** |
+| | **Total** | 100 % | **~46 %** |
 
 ---
 
@@ -102,8 +102,13 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   sus animaciones), una vez por golpe, empujando poco, con su sonido y la **sangre que salta y deja manchas en el suelo**. El
   **maniquí de prácticas** (con su diana pintada; se sacude al recibir y no se rompe) y la pestaña «Dark Craft · Armas»
   (build 155).
-- ⬜ 13a (4), la defensa: rodar (y el paso atrás), bloquear y parar (desviar el golpe en el momento justo), la guardia rota,
-  el tambaleo y el aguante.
+- ✅ 13a (4), la defensa: **rodar** con Alt izquierdo hacia donde se pulsa para andar (una voltereta en la que no te hace nada
+  un golpe) y, sin dirección, **el paso atrás**; **la guardia** con el botón derecho (con la espada para el 60 % de lo que te
+  llega de delante, a costa de aguante, y andas más despacio); **desviar el golpe** si te pones en guardia justo cuando te lo
+  dan (no te hace nada y el que te atacó se queda aturdido); **la guardia rota** cuando ya no queda aguante; y **el tambaleo**
+  al recibir un golpe (flojo o fuerte, cortando lo que hacías; cargando el golpe fuerte no te tambaleas). El aguante se gasta
+  con los golpes, al rodar y al parar golpes, y se recupera solo (de momento solo manda en la guardia: sin la barra no se ve).
+  Con sus sonidos y las chispas del metal (build 157).
 - ⬜ 13a (5), las primeras armas, muy realistas, hechas en Blender con sus animaciones.
 - ⬜ 13b, el primer enemigo: el soldado hueco (Blender, animaciones, lo que hace, voces, sonidos, sangre, ceniza al morir, lo
   que suelta y el mensaje de muerte) y, con él, los golpes críticos (por la espalda, tras romperle la guardia y tras desviarle

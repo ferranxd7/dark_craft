@@ -1923,6 +1923,45 @@ criticos) y despues lo demas.
   o mas), un golpe a un jabali viejo (la sangre y las manchas), la primera persona y el inventario; capturas
   `cliente_espada<NN>_<que>` (para la prueba, `EntradaCombate.pruebaTicks` —el boton pulsado tantos ticks— y `pruebaHacia`).
 
+### Parte 13a4: la defensa (rodar, la guardia, desviar, la guardia rota, el tambaleo y el aguante)
+
+- **Las animaciones** (`tools/combate/defensa.py`, en `animaciones/jugador.json` con las demas; `COMBATE`, como los de la
+  espada): `rodar` (la voltereta: se agacha, se lanza con la barbilla recogida, la vuelta entera hecho una bola y se levanta),
+  `paso_atras`, `espada_bloquear` (en bucle: la hoja cruzada delante; el juego la pone en el cuerpo de arriba encima de quieto o
+  andando), `espada_bloquear_golpe`, `espada_desvio`, `guardia_rota`, `tambaleo` y `tambaleo_fuerte`. Lo que usa el juego de
+  cada clip, ademas de `corta`, `avance` y `combo`: `rodar` (desde cuando se puede rodar cortando lo que queda), `inmune` (cuando
+  no le hace nada un golpe) e `hiper` (cuando un golpe no le tambalea: el fuerte desde que se carga hasta que corta);
+  `Animaciones.Clip.rodar/inmune/hiper`. El `avance` negativo es hacia atras.
+- **Rodar** (la tecla `key.darkcraft.rodar`, Alt izquierdo, en el apartado "Dark Craft" de los Controles; `EntradaCombate.rodar`):
+  hacia donde se pulsa para andar (desde la camara; en primera persona, desde el jugador) y, sin nada, el paso atras (mirando al
+  fijado o hacia donde mira). Solo en el suelo; corta lo de antes desde su `rodar` (los golpes, cuando acaban de cortar; la
+  carga del fuerte, siempre). El cuerpo se vuelve hacia donde rueda (`Animador`: el yaw del clip) y la cabeza no sigue a la
+  camara mientras rueda o se tambalea. Lo que pide se guarda como los golpes (`Estado.guardada` y `guardadaYaw`; se mira cada
+  tick).
+- **La guardia** (`Arma.use`: el boton derecho, dejandolo pulsado; si se mira una puerta o un arcon, lo del juego): no mientras
+  golpea, rueda o se tambalea; anda al 45 % (`EntradaCombate.enGuardia`: el juego frena a un 20 % al usar algo). En el servidor
+  (`combate/Defensa`, con los golpes de alguien —con la mano, un proyectil o lo que lance; no el fuego ni las caidas— que le
+  llegan de delante, a menos de 100 grados de hacia donde mira): al principio de la guardia (`PARAR_TICKS`, 5; solo si la de
+  antes empezo hace 12 o mas: `Estado.puedeParar`, asi no vale pulsar sin parar) y no un proyectil, **lo desvia**
+  (`LivingAttackEvent` cancelado: no le hace nada; el que ataco, aturdido 2 s —`combate/Postura`: lentitud y debilidad
+  escondidas; los enemigos de la 13b tendran su animacion y el critico— y echado atras; la animacion `espada_desvio`, el sonido y
+  chispas); si no, **lo para** (`LivingHurtEvent`: recibe lo que no para el arma, `Arma.guardia`, el 60 % con la espada; gasta `10
+  + dano x 3 x (1 - estabilidad)` de aguante; empuja la mitad; `espada_bloquear_golpe`); sin bastante aguante, **la guardia se
+  rompe** (deja la guardia, `guardia_rota`). Las chispas del metal, `Particulas.CHISPA` (`chispa_metal`, a plena luz; en el
+  cliente `ParticulasCombate.Chispa`).
+- **El tambaleo**: un golpe que no para la guardia corta lo que hacia (y la guardia): `tambaleo` y, con 7 o mas de dano,
+  `tambaleo_fuerte`; no en lo que no se tambalea (`hiper`). Rodando, en su `inmune`, no le hace nada (`Combate.inmune`).
+- **El aguante** (`Estado.aguante`, 100; se recupera 34 por segundo desde 0,6 s despues de gastarlo, con la guardia al 40 %):
+  cuestan los ligeros 12, el de correr 14, el fuerte 22, rodar 15 y el paso atras 9 (`Combate.coste`, `gastar`; puede quedar
+  por debajo de 0). De momento solo manda en la guardia (`Combate.AGUANTE_MANDA`, false: sin la barra no se ve; las barras van
+  "mas adelante").
+- Los sonidos (de `combate.py`): `combate.bloquear`, `desvio`, `guardia_rota`, `rodar` y `paso_atras`; el ffmpeg con `bitexact`
+  (el mismo sonido sale siempre en el mismo fichero).
+- Pruebas: en el plan `combate`, `defensa13a4` (los golpes se los da un jabali viejo quieto delante, `golpeDelJabali`, con la
+  dificultad en normal): rodar de lado (y un golpe en medio, que no le quita nada), el paso atras, un golpe parado (le quita el
+  40 %), la guardia rota (con el aguante a 5), el desvio (el golpe en cuanto empieza la guardia nueva: nada y el jabali
+  aturdido) y los tambaleos; capturas `cliente_defensa<NN>_<que>`.
+
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
 El usuario pidio (29-11-2026, ver `PLAN.md`, "Antes de la fase 3") un motor de shaders propio (Oculus cambiado "muchisimo" y
