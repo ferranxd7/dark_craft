@@ -1,0 +1,105 @@
+package com.darkcraft.client.cuerpo;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Un cuerpo tal como sale de {@code tools/combate/cuerpo.py} (parte 13a2; {@code assets/darkcraft/cuerpos/<nombre>.json}): por
+ * variante (el jugador: "ancho" y "fino", los brazos de Steve y de Alex) los huesos (su padre y su pivote, en pixeles del modelo:
+ * x a la izquierda del personaje, y arriba desde los pies, z hacia delante), las partes de la malla (cada punto con su sitio en
+ * reposo, su uv en pixeles de la textura, sus dos huesos y el peso del primero; las caras de cuatro puntos) y donde estan las
+ * manos (para lo que se lleva en ellas). Se lee del jar una vez.
+ */
+public final class DatosCuerpo {
+    /** Una parte de la malla (la cabeza, el sombrero, el cuerpo, la chaqueta...: la capa 1 es la de fuera de la piel). */
+    public record Parte(String nombre, int capa, float[] pos, float[] uv, int[] a, int[] b, float[] wa, int[] caras) {
+        public int puntos() {
+            return wa.length;
+        }
+    }
+
+    public record Variante(String[] huesos, int[] padres, float[] pivotes, List<Parte> partes, Map<String, float[]> manos) {
+        public int indice(String hueso) {
+            for (int i = 0; i < huesos.length; i++) if (huesos[i].equals(hueso)) return i;
+            return -1;
+        }
+    }
+
+    public final int texAncho, texAlto;
+    public final Map<String, Variante> variantes = new HashMap<>();
+
+    private static final Map<String, DatosCuerpo> LEIDOS = new HashMap<>();
+
+    public static synchronized DatosCuerpo de(String nombre) {
+        return LEIDOS.computeIfAbsent(nombre, DatosCuerpo::leer);
+    }
+
+    private static DatosCuerpo leer(String nombre) {
+        String ruta = "/assets/darkcraft/cuerpos/" + nombre + ".json";
+        try (InputStream in = DatosCuerpo.class.getResourceAsStream(ruta)) {
+            if (in == null) throw new IllegalStateException("no esta " + ruta);
+            return new DatosCuerpo(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("no se ha podido leer " + ruta, e);
+        }
+    }
+
+    private DatosCuerpo(JsonObject o) {
+        JsonArray tex = o.getAsJsonArray("textura");
+        texAncho = tex.get(0).getAsInt();
+        texAlto = tex.get(1).getAsInt();
+        for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("variantes").entrySet()) {
+            JsonObject v = e.getValue().getAsJsonObject();
+            JsonArray hs = v.getAsJsonArray("huesos");
+            String[] nombres = new String[hs.size()];
+            int[] padres = new int[hs.size()];
+            float[] piv = new float[hs.size() * 3];
+            for (int i = 0; i < hs.size(); i++) {
+                JsonObject h = hs.get(i).getAsJsonObject();
+                nombres[i] = h.get("n").getAsString();
+                padres[i] = h.get("padre").getAsInt();
+                JsonArray p = h.getAsJsonArray("pivote");
+                for (int k = 0; k < 3; k++) piv[i * 3 + k] = p.get(k).getAsFloat();
+            }
+            List<Parte> partes = new ArrayList<>();
+            for (JsonElement pe : v.getAsJsonArray("partes")) {
+                JsonObject p = pe.getAsJsonObject();
+                JsonArray vs = p.getAsJsonArray("v");
+                int n = vs.size() / 8;
+                float[] pos = new float[n * 3], uv = new float[n * 2], wa = new float[n];
+                int[] a = new int[n], b = new int[n];
+                for (int i = 0; i < n; i++) {
+                    int k = i * 8;
+                    pos[i * 3] = vs.get(k).getAsFloat();
+                    pos[i * 3 + 1] = vs.get(k + 1).getAsFloat();
+                    pos[i * 3 + 2] = vs.get(k + 2).getAsFloat();
+                    uv[i * 2] = vs.get(k + 3).getAsFloat();
+                    uv[i * 2 + 1] = vs.get(k + 4).getAsFloat();
+                    a[i] = vs.get(k + 5).getAsInt();
+                    b[i] = vs.get(k + 6).getAsInt();
+                    wa[i] = vs.get(k + 7).getAsFloat();
+                }
+                JsonArray qs = p.getAsJsonArray("q");
+                int[] caras = new int[qs.size()];
+                for (int i = 0; i < caras.length; i++) caras[i] = qs.get(i).getAsInt();
+                partes.add(new Parte(p.get("nombre").getAsString(), p.get("capa").getAsInt(), pos, uv, a, b, wa, caras));
+            }
+            Map<String, float[]> manos = new HashMap<>();
+            for (Map.Entry<String, JsonElement> m : v.getAsJsonObject("manos").entrySet()) {
+                JsonArray p = m.getValue().getAsJsonArray();
+                manos.put(m.getKey(), new float[]{p.get(0).getAsFloat(), p.get(1).getAsFloat(), p.get(2).getAsFloat()});
+            }
+            variantes.put(e.getKey(), new Variante(nombres, padres, piv, partes, manos));
+        }
+    }
+}

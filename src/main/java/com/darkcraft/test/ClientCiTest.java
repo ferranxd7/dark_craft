@@ -3126,6 +3126,101 @@ public final class ClientCiTest {
 
     // ------------------------------------------------------------------ el combate (fase 5, parte 13a)
 
+    /** Lo del cuerpo en el informe: lo que hace su animador y cuantas veces se ha dibujado. */
+    private static String cuerpo(Minecraft m) {
+        return "cuerpo: " + com.darkcraft.client.cuerpo.Animador.de(m.player).estado() + "; dibujado "
+                + com.darkcraft.client.cuerpo.ClienteCuerpo.dibujados + (com.darkcraft.client.cuerpo.ClienteCuerpo.roto ? " (ROTO)" : "");
+    }
+
+    /** Suelta todas las teclas de moverse. */
+    private static void sueltaTeclas(Minecraft m) {
+        for (var k : new net.minecraft.client.KeyMapping[]{m.options.keyUp, m.options.keyDown, m.options.keyLeft, m.options.keyRight,
+                m.options.keySprint, m.options.keyShift, m.options.keyJump})
+            k.setDown(false);
+    }
+
+    /**
+     * El cuerpo del caballero (parte 13a2): con la camara de tercera persona, de frente quieto, de lado trotando, corriendo,
+     * agachado, saltando, con algo en la mano y golpeando, y fijado al jabali andando de lado. Capturas
+     * {@code cliente_cuerpo<NN>_<que>}; en el informe, lo que hace su animador.
+     */
+    private static int cuerpo13a(int t, int[] mal) {
+        atTicks(t, "Cuerpo: quieto, de frente", m -> {
+            sueltaTeclas(m);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.options.hideGui = true;
+            com.darkcraft.client.combate.Camara.poner(m.player.getYRot() + 180F, 8F);
+        });
+        atTicks(t + 30, "captura: cuerpo quieto", m -> {
+            log("  " + cuerpo(m));
+            if (com.darkcraft.client.cuerpo.ClienteCuerpo.dibujados == 0 || com.darkcraft.client.cuerpo.ClienteCuerpo.roto) mal[0]++;
+            shot(m, "cliente_cuerpo01_quieto");
+        });
+        t += 40;
+        // trotando hacia la izquierda de la camara (asi se ve de lado)
+        atTicks(t, "Cuerpo: trotar", m -> {
+            com.darkcraft.client.combate.Camara.poner(m.player.getYRot() + 90F, 6F);
+            m.options.keyLeft.setDown(true);
+        });
+        atTicks(t + 22, "captura: cuerpo trotando", m -> {
+            log("  " + cuerpo(m));
+            shot(m, "cliente_cuerpo02_trotar");
+        });
+        atTicks(t + 24, "Cuerpo: correr", m -> m.options.keySprint.setDown(true));
+        atTicks(t + 44, "captura: cuerpo corriendo", m -> {
+            log("  " + cuerpo(m) + "; corriendo " + m.player.isSprinting());
+            shot(m, "cliente_cuerpo03_correr");
+        });
+        atTicks(t + 46, "Cuerpo: saltar", m -> m.options.keyJump.setDown(true));
+        atTicks(t + 50, "captura: cuerpo saltando", m -> {
+            m.options.keyJump.setDown(false);
+            log("  " + cuerpo(m) + "; en el suelo " + m.player.onGround());
+            shot(m, "cliente_cuerpo04_salto");
+        });
+        atTicks(t + 70, "Cuerpo: agachado", m -> {
+            sueltaTeclas(m);
+            m.options.keyShift.setDown(true);
+            m.options.keyLeft.setDown(true);
+        });
+        atTicks(t + 100, "captura: cuerpo agachado", m -> {
+            log("  " + cuerpo(m) + "; agachado " + m.player.isCrouching());
+            shot(m, "cliente_cuerpo05_agachado");
+            sueltaTeclas(m);
+        });
+        t += 110;
+        // con algo en la mano (un farol de Dark Craft) y golpeando
+        atTicks(t, "Cuerpo: un farol en la mano", m -> server(m, sp -> sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.item.ItemStack(com.darkcraft.bloques.Bloques.de("farol")))));
+        atTicks(t + 10, "Cuerpo: la camara de tres cuartos", m -> com.darkcraft.client.combate.Camara.poner(m.player.getYRot() + 140F, 10F));
+        atTicks(t + 30, "captura: cuerpo con el farol", m -> {
+            float[] h = com.darkcraft.client.cuerpo.DibujoCuerpo.manoDerecha();
+            log("  " + cuerpo(m) + "; la mano derecha en " + (h == null ? "-" : String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f", h[0], h[1], h[2])));
+            shot(m, "cliente_cuerpo06_farol");
+            m.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        });
+        atTicks(t + 32, "captura: cuerpo golpeando", m -> {
+            log("  golpe " + m.player.getAttackAnim(0F));
+            shot(m, "cliente_cuerpo07_golpe");
+        });
+        t += 40;
+        // fijado al jabali, andando de lado
+        atTicks(t, "Cuerpo: fijado, de lado", m -> {
+            var j = jabaliCombate == null ? null : m.level.getEntity(jabaliCombate.getId());
+            if (j instanceof net.minecraft.world.entity.LivingEntity le) com.darkcraft.client.combate.Fijar.fijar(le);
+            m.options.keyRight.setDown(true);
+        });
+        atTicks(t + 16, "captura: cuerpo de lado", m -> {
+            log("  " + cuerpo(m));
+            shot(m, "cliente_cuerpo08_de_lado");
+        });
+        atTicks(t + 20, "Cuerpo: fin", m -> {
+            sueltaTeclas(m);
+            com.darkcraft.client.combate.Fijar.soltar();
+            server(m, sp -> sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY));
+        });
+        return t + 30;
+    }
+
     /** El jabali de la prueba de fijar (se quita al acabar). */
     private static net.minecraft.world.entity.Entity jabaliCombate;
     /** Donde estaba el jugador al empezar a andar (para ver hacia donde fue). */
@@ -3290,6 +3385,7 @@ public final class ClientCiTest {
             if (m.options.getCameraType() != net.minecraft.client.CameraType.THIRD_PERSON_BACK) mal[0]++;
         });
         t += 15;
+        t = cuerpo13a(t, mal);
         if (castillo) {
             // de espaldas a la gran torre: la camara, que iria dentro del muro, se acerca
             atTicks(t, "Combate: contra la pared", m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), 10764.5, py, -4232.5, 90F, 0F)));
