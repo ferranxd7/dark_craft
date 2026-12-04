@@ -585,7 +585,7 @@ public final class ClientCiTest {
             new VistaL("ecos_mediodia", -4700, 2300, 70, -4700, 2900, 10f, 6000),
             new VistaL("vael_suelo", 3700, -1500, 0.2, 3900, -1300, 4f, 6000),
             // (parte 12f: la tarde dorada de los Prados, el sol al oeste)
-            new VistaL("prados_hacia_el_sol", -6500, 6300, 30, -9000, 6300, -12f, 6000),
+            new VistaL("prados_hacia_el_sol", -6150, 6700, 22, -9000, 6700, -12f, 6000),
             new VistaL("prados_medianoche", Double.NaN, 0, 2, 0, 0, -8f, 18000),
             // (parte 12f: la luna grande y fria de dia, en Aurelia; antes, en los Prados)
             new VistaL("aurelia_luna_de_dia", -7200, 60, 22, -7900, 440, -24f, 18000),
@@ -1421,8 +1421,10 @@ public final class ClientCiTest {
                 // (los Prados, por encima de las copas: en la build 134 la camara quedo dentro de un arbol; y no muy alta: a 70, en la
                 // build 137, todo lo que se veia del suelo quedaba a mas de 120, en la niebla del borde de lo que se dibuja —12
                 // chunks en la prueba, sin la lejania—)
-                {"prados", -6500, 6300, 26, -9000, 30, 6300, 6000}, {"prados_arbol", -6500, 6300, 26, 600, 300, -1800, 6000},
-                {"prados_medianoche", -6500, 6300, 26, -9000, 30, 6300, 18000},
+                // (desde la parte 12h5, sobre el Lago Velado, a 95 de su orilla del oeste: en la build 140, a 26 sobre el suelo en
+                // (-6500, 6300), la camara volvio a quedar dentro de un arbol —los arboles son 3 mas altos desde la 10e—)
+                {"prados", -6150, 6700, 22, -9000, 30, 6700, 6000}, {"prados_arbol", -6150, 6700, 22, 600, 300, -1800, 6000},
+                {"prados_medianoche", -6150, 6700, 22, -9000, 30, 6700, 18000},
                 {"hondaraiz", 300, 9500, 2, 1300, 70, 9500, 6000}, {"ecos", -4700, 2300, 70, -4700, 80, 2900, 6000},
                 {"aurelia", -7200, 60, 22, -7900, 560, 440, 6000}, {"sauceluto", -8610, -4300, 14, -8610, 50, -4600, 6000},
                 {"cefiro", -9400, 3000, 90, -11000, 80, 3200, 6000}, {"altiplano", -1800, -2000, 4, 600, 300, -1800, 6000},
