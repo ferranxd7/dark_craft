@@ -1,5 +1,7 @@
 package com.darkcraft.bloques;
 
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+
 import com.darkcraft.DarkCraftMod;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -284,6 +286,17 @@ public final class Bloques {
                         Obras.HIERRO_A_MANO));
                 default -> reg(ids, m.id(), () -> new Mueble(props(m).noOcclusion(), Obras.estatua(), true));
             }
+            return;
+        }
+        if (f.equals("?")) {
+            // la pared ilusoria (parte 12h4): se ve como su piedra (la de las opciones) y se desvanece de un golpe
+            reg(ids, m.id(), () -> new ParedIlusoria(props(m).isValidSpawn((st, l, p, t) -> false)));
+            return;
+        }
+        if (f.equals("|")) {
+            // la puerta del atajo (parte 12h4): solo se abre desde un lado; la reja, de hierro que se abre a mano
+            BlockSetType tipo = m.opciones().equals("puerta_reja") ? Obras.HIERRO_A_MANO : m.juego();
+            regPuerta(ids, m.id(), () -> new PuertaAtajo(props(m).noOcclusion().pushReaction(PushReaction.DESTROY), tipo));
             return;
         }
         if (f.equals("(")) {

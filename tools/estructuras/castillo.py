@@ -237,6 +237,14 @@ class Castillo:
             b = self.tono(x, y, z)
         self.o.poner(x, y, z, b, **p)
 
+    def ilusoria(self, x, y, z, b=P):
+        """Una pared ilusoria (parte 12h4: los pasadizos secretos) de la piedra que `pon` pondria ahi (con su tono)."""
+        if self.ajeno(x, y, z):
+            return
+        if b == P:
+            b = self.tono(x, y, z)
+        self.o.poner(x, y, z, "pared_ilusoria_" + b)
+
     def get(self, x, y, z):
         return self.o.que(x, y, z) if self.o.dentro(x, y, z) else "#nada"
 
@@ -371,7 +379,7 @@ class Castillo:
             y += 8
         return sorted(out)
 
-    def torre_redonda(self, cx, cz, R, top, base=None, nivel=None, pasos=(), banderas=2, matacanes=True):
+    def torre_redonda(self, cx, cz, R, top, base=None, nivel=None, pasos=(), banderas=2, matacanes=True, escala=True):
         """Una torre redonda: el zocalo en talud hasta el terreno, el cilindro (dos de grueso), una imposta de piedra labrada en
         cada suelo, saeteras y ventanas altas, los suelos de losas cada 8 (con su hueco y la escalera de mano), los pasos del
         adarve (`pasos`: (y, direccion a lo largo)), los matacanes (la cornisa que sale bajo el pretil), el pretil almenado
@@ -431,11 +439,18 @@ class Castillo:
                     if int((ang + math.pi) / (2 * math.pi) * max(10, int(R * 5))) % 2 == 0:
                         self.pon(x, top + 1, z, P)
                         self.pon(x, top + 2, z, f"{L}_losa", type="bottom")
-        # la escalera de mano por los huecos de los suelos (contra la pared del este) y su hueco en cada suelo
-        xe = int(math.floor(fx + R - 2.6))
-        gl = self.cima(xe, cz)
-        for y in range(max(base, gl) + 1, top + 1):
-            self.pon(xe, y, cz, "escalera_mano_roble", facing="west")
+        # la escalera de mano por los huecos de los suelos y su hueco en cada suelo: pegada a la pared por dentro, al sureste
+        # (lejos de las ventanas de los cuatro vientos y de los pasos del adarve); `escala` False: ninguna (las que llevan una
+        # escalera de caracol); un numero: solo de esa altura a la azotea
+        if escala is not False:
+            ze = cz + int(R) // 2
+            xe = cx
+            while math.hypot(xe + 1.5 - fx, ze + 0.5 - fz) < R - 1.5:
+                xe += 1
+            gl = self.cima(xe, ze)
+            desde = max(base, gl) + 1 if escala is True else escala + 1
+            for y in range(desde, top + 1):
+                self.pon(xe, y, ze, "escalera_mano_roble", facing="west")
         # los pasos del adarve: dos de ancho y tres de alto de lado a lado, con el suelo
         for (yp, d) in pasos:
             ux, uz = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[d]
@@ -917,12 +932,15 @@ class Castillo:
                     yb = int(math.ceil(self.arco(x, va, vb, 232.0)))
                     for y in range(max(yb, g + 1), yb + 4):
                         self.pon(x, y, z, L if y == yb else P)
-        # las puertas de las torres de los dos extremos
+        # las puertas de las torres de los dos extremos: la del anejo, abierta; la de la muralla de dentro, la puerta del atajo
+        # (parte 12h4: solo se abre desde la torre; quien cruza el puente desde el anejo se la encuentra cerrada)
         for x in (10576, 10577, 10578, 10706, 10707):
             for dz in (-1, 0, 1):
                 self.pon(x, fl, z0 + dz, "losas_puerto")
                 for y in range(fl + 1, fl + 4):
-                    self.pon(x, y, z0 + dz, "minecraft:air")
+                    self.pon(x, y, z0 + dz, "minecraft:air" if x < 10700 or (dz == 0 and y < fl + 3) else P)
+        for (y, h) in ((fl + 1, "lower"), (fl + 2, "upper")):
+            self.pon(10707, y, z0, "puerta_atajo_negra", facing="west", half=h, hinge="left", open="false")
         self.sitios["puente_cubierto"] = (10620, PC_Y, PC_Z)
 
     # ------------------------------------------------------------------------------------------- los fosos
@@ -1139,7 +1157,8 @@ class Castillo:
         # las torres de las esquinas
         for (cx, cz, d1_, d2_) in ((x0, z0, "east", "south"), (x1, z0, "west", "south"), (x0, z1, "east", "north"),
                                    (x1, z1, "west", "north")):
-            self.torre_redonda(cx, cz, 7, Ya + 28, base=S, nivel=Ya, pasos=((Ya + 1, d1_), (Ya + 1, d2_)), banderas=2)
+            self.torre_redonda(cx, cz, 7, Ya + 28, base=S, nivel=Ya, pasos=((Ya + 1, d1_), (Ya + 1, d2_)), banderas=2,
+                               escala=Ya + 24)
 
     def gran_torre(self):
         """La gran torre (21 x 21 delante de la fachada del oeste del cuerpo): cuatro cuerpos que se estrechan (a 369, 425,
@@ -1493,6 +1512,12 @@ def main():
             "23_mazmorras": ((10793.5, 284, -4260.5), (10830, 283, -4260.5)),
             "24_cripta": ((10735.5, 292, -4132), (10766, 291, -4132)),
             "25_catacumbas": ((10734, 276, -4160), (10734, 276, -4198)),
+            "26_aljibe_ilusoria": ((10822.5, 291.6, -4224), (10822.5, 291, -4229)),
+            "27_tesoro": ((10825.5, 292, -4238), (10819, 290, -4244)),
+            "28_celda_olvidada": ((10828.5, 283.5, -4270), (10827, 282.5, -4278)),
+            "29_tumba": ((10727.5, 292, -4130), (10722, 290.5, -4133)),
+            "30_cubierto_puerta": ((10700.5, 307.6, -4260.5), (10707.5, 307, -4260.5)),
+            "31_postigo": ((10774.5, 299.6, -4246), (10782.5, 299, -4248.5)),
         }
         solo = args[args.index("--solo") + 1].split(",") if "--solo" in args else None
         for nombre, (cam, mira) in vistas.items():

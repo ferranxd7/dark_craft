@@ -1663,7 +1663,9 @@ public final class CiTest {
                     if (ns.equals("minecraft") && !s2.isAir() && !s2.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
                 }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 
@@ -1734,7 +1736,9 @@ public final class CiTest {
                     }
         }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 
@@ -1907,7 +1911,9 @@ public final class CiTest {
                     }
         }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 
@@ -1969,7 +1975,9 @@ public final class CiTest {
                     }
         }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 
@@ -1980,6 +1988,62 @@ public final class CiTest {
      * (a 517), el tablero del Puente Mayor, el agua del foso, el fondo del foso seco y que no haya bloques de Minecraft (salvo el
      * agua) en el chunk de la gran torre y en el del Puente Mayor.
      */
+    /**
+     * Los atajos y las paredes ilusorias (parte 12h4), en el aire sobre el castillo: una puerta del atajo que mira al oeste no se
+     * abre desde el oeste y si desde el este (y, abierta, ya no se cierra), y una pared ilusoria de 2 x 2 se desvanece entera
+     * de un golpe (y la de al lado, de piedra de verdad, no). Devuelve cuantas cosas han ido mal.
+     */
+    private static int atajos12h4(ServerLevel lvl, StringBuilder sb) {
+        int mal = 0;
+        net.minecraft.core.BlockPos pa = new net.minecraft.core.BlockPos(10800, 460, -4170);
+        net.minecraft.world.level.block.Block atajo = com.darkcraft.bloques.Bloques.de("puerta_atajo_negra");
+        net.minecraft.world.level.block.Block piedra = com.darkcraft.bloques.Bloques.de("sillar_puerto");
+        net.minecraft.world.level.block.Block ilusoria = com.darkcraft.bloques.Bloques.de("pared_ilusoria_sillar_puerto");
+        if (atajo == null || piedra == null || ilusoria == null) {
+            sb.append(" los atajos: faltan bloques;");
+            return 1;
+        }
+        net.minecraft.world.level.block.state.BlockState abajo = atajo.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.WEST)
+                .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
+        lvl.setBlock(pa.below(), piedra.defaultBlockState(), 2);
+        lvl.setBlock(pa, abajo, 2);
+        lvl.setBlock(pa.above(), abajo.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+        net.minecraftforge.common.util.FakePlayer fp = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(lvl);
+        net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pa), net.minecraft.core.Direction.WEST, pa, false);
+        boolean[] abierta = new boolean[3];
+        double[] xs = {pa.getX() - 1.0, pa.getX() + 2.0, pa.getX() + 2.0};   // por delante, por detras y otra vez
+        for (int k = 0; k < 3; k++) {
+            fp.setPos(xs[k], pa.getY(), pa.getZ() + 0.5);
+            lvl.getBlockState(pa).use(lvl, fp, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            abierta[k] = lvl.getBlockState(pa).getValue(net.minecraft.world.level.block.DoorBlock.OPEN);
+        }
+        if (abierta[0] || !abierta[1] || !abierta[2]) mal++;
+        sb.append(" la puerta del atajo: por delante ").append(abierta[0] ? "se abre" : "no se abre").append(", por detras ")
+                .append(abierta[1] ? "se abre" : "no se abre").append(", otra vez ").append(abierta[2] ? "abierta" : "cerrada")
+                .append(";");
+        // la pared ilusoria: 2 x 2 y, al lado, una de piedra
+        for (int dx = 0; dx < 2; dx++)
+            for (int dy = 0; dy < 2; dy++)
+                lvl.setBlock(pa.offset(3 + dx, dy, 0), ilusoria.defaultBlockState(), 2);
+        lvl.setBlock(pa.offset(5, 0, 0), piedra.defaultBlockState(), 2);
+        int n = com.darkcraft.bloques.ParedIlusoria.desvanecer(lvl, pa.offset(3, 1, 0));
+        int quedan = 0;
+        for (int dx = 0; dx < 2; dx++)
+            for (int dy = 0; dy < 2; dy++)
+                if (!lvl.getBlockState(pa.offset(3 + dx, dy, 0)).isAir()) quedan++;
+        boolean piedraSigue = lvl.getBlockState(pa.offset(5, 0, 0)).is(piedra);
+        if (n != 4 || quedan != 0 || !piedraSigue) mal++;
+        sb.append(" la pared ilusoria: ").append(n).append(" desvanecidas, quedan ").append(quedan).append(", la piedra de al lado ")
+                .append(piedraSigue ? "sigue" : "no esta").append(";");
+        for (net.minecraft.core.BlockPos p : new net.minecraft.core.BlockPos[]{pa.below(), pa, pa.above(), pa.offset(5, 0, 0)})
+            lvl.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        return mal;
+    }
+
     private static void puerto10u(ServerLevel lvl, PrintWriter log) {
         com.darkcraft.mapa.ObrasDatos.Obra o = null;
         for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
@@ -1997,7 +2061,8 @@ public final class CiTest {
                 "estatua_caballero", "brasero", "escudo_pared", "gargola_piedra", "puerta_iglesia", "minecraft:water",
                 "puerta_herrada_negra", "trono_oro", "antorcha_pared", "columna_palida", "losas_puerto_escalera",
                 "arena_dorada", "altar_piedra", "banco_roble", "jergon", "armadura", "trono_piedra", "puerta_reja",
-                "sarcofago", "osario", "arcon_oro", "picota"};
+                "sarcofago", "osario", "arcon_oro", "picota", "puerta_atajo_reja", "puerta_atajo_negra", "arcon_hierro",
+                "arcon_roble"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
@@ -2008,8 +2073,13 @@ public final class CiTest {
                     for (String c : claves) {
                         if (id.equals(c.contains(":") ? c : "darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
                     }
+                    if (id.startsWith("darkcraft:pared_ilusoria_")) cuenta.merge("pared_ilusoria", t[2 * k], Integer::sum);
                 }
             }
+        // (parte 12h4) los pasadizos secretos y los atajos: tres trozos de pared ilusoria (22 celdas) y cuatro puertas del atajo
+        if (cuenta.getOrDefault("pared_ilusoria", 0) < 20 || cuenta.getOrDefault("puerta_atajo_reja", 0) != 4
+                || cuenta.getOrDefault("puerta_atajo_negra", 0) != 4 || cuenta.getOrDefault("arcon_hierro", 0) < 1
+                || cuenta.getOrDefault("arcon_roble", 0) < 1) mal++;
         if (cuenta.getOrDefault("gallardete", 0) < 30 || cuenta.getOrDefault("estandarte_puerto", 0) < 120
                 || cuenta.getOrDefault("vidrio_emplomado_panel", 0) < 1000 || cuenta.getOrDefault("estatua_caballero", 0) < 8
                 || cuenta.getOrDefault("reja_forjada", 0) < 10 || cuenta.getOrDefault("minecraft:water", 0) < 2000
@@ -2054,7 +2124,9 @@ public final class CiTest {
                     }
         }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 
@@ -2212,7 +2284,9 @@ public final class CiTest {
                     }
         }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 
@@ -2273,7 +2347,9 @@ public final class CiTest {
                     }
         }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 

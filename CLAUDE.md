@@ -46,7 +46,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **546 materiales, 1060 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p, los de las casas de la 10q, la piedra labrada y las tallas de la catedral de la 10t y la cuerda, el serrin, la lona y los tablones del astillero de la 10x; y la talla de las casas goticas de la 11c), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **554 materiales, 1068 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p, los de las casas de la 10q, la piedra labrada y las tallas de la catedral de la 10t y la cuerda, el serrin, la lona y los tablones del astillero de la 10x; y la talla de las casas goticas de la 11c; y las paredes ilusorias y las puertas del atajo de la 12h4), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -494,6 +494,18 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   pies): camas de roble y de madera negra y el sarcofago (con su figura yacente). El objeto es el modelo de las dos mitades.
 - Pruebas: cliente, en el muestrario los adornos de pared en un muro, los que cuelgan de una viga, los demas dos veces y lo
   de dos bloques de frente y de lado; capturas de cerca de lo nuevo y, de noche, la hoguera, la piedra runica y la farola.
+
+### Parte 12h4: la pared ilusoria y la puerta del atajo
+
+- `?` **la pared ilusoria** (`pared_ilusoria_<piedra>`: sillar de la ciudad, musgoso, labrado y gris, Carcava y Carcava
+  ennegrecida; clase `bloques/ParedIlusoria`): sus estados y su objeto son copia de los de su piedra (`opciones`; los escribe
+  `escribir_copia`), asi se ve igual; es solida, pero un golpe (`Rompible.golpe`, que llamara el combate; un proyectil; o, en
+  supervivencia, empezar a picarla) la desvanece con todas las que tiene pegadas (hasta 64) en un polvo que reluce
+  (`ParedIlusoria.desvanecer`). De lejos (DH), su piedra.
+- `|` **la puerta del atajo** (`puerta_atajo_reja`, con los modelos de `puerta_reja`, y `puerta_atajo_negra`, con los de
+  `puerta_herrada_negra`; clase `bloques/PuertaAtajo`): solo se abre desde el lado de detras de su `facing` (el de quien la pone)
+  y, abierta, ya no se cierra; desde el otro lado dice "No se abre desde este lado" (`block.darkcraft.atajo.cerrado`) y suena el
+  cerrojo; la redstone no la mueve; en creativo, como una puerta cualquiera.
 
 ### Parte 10a (fase 3): las rampas
 
@@ -1630,7 +1642,7 @@ misma version con todo" (con lo de la build 53).
   tajamares, otros tres arcos abajo que las atan, la rosca de piedra labrada, el pretil con braseros y estandartes), **la
   escalinata del oeste** (`escalinata`: tramos de 7 y rellanos de 3, de 15 de ancho, cortada en la ladera con sus muros de
   contencion; en cada rellano dos estatuas de caballero y braseros) y la del sur (de 11, con el camino desde la puerta de
-  fuera), y **el Puente Cubierto** (de la torre del anejo a la del noroeste de dentro, a 314: la galeria con ventanas altas, la
+  fuera), y **el Puente Cubierto** (de la torre del anejo a la del noroeste de dentro, a 306: la galeria con ventanas altas, la
   azotea almenada, estandartes, sobre cuatro arcos y tres pilas, la de la garganta atada a sus paredes con otro arco). Lo de
   dentro va en las partes que vienen (12h2 el cuerpo por dentro, 12h3 el coliseo, el anejo y el patio de armas, 12h4 los
   sotanos y 12h5 lo de cada sala). Con el castillo nuevo: los molinos de `campos.py` van al sur del anejo (y `campos.py --obras
@@ -1657,7 +1669,7 @@ misma version con todo" (con lo de la build 53).
   de ancho junto al pasillo, con su baranda y antorchas). **Tres puentes cubiertos entre torres** (`puente_cubierto`): de la
   torre del nordeste del cuerpo a la del nordeste de la muralla de dentro (a 337) y de la gran torre a las del noroeste y del
   suroeste del cuerpo (a 385, sobre la azotea). Para que los pisos casen, el adarve de la muralla de dentro esta a 322 y el
-  Puente Cubierto a 314 (los suelos cada 8 desde 297). Muebles, decoracion y luz de cada sala, en la 12h5. Pruebas: servidor,
+  Puente Cubierto a 306 (los suelos cada 8 desde 297). Muebles, decoracion y luz de cada sala, en la 12h5. Pruebas: servidor,
   la misma linea `Castillo 12h: ...` (tambien las puertas, el trono y el suelo de la sala); cliente,
   `cliente_sitio<NN>_puerto_castillo_trono`, `_trono_estrado`, `_salon`, `_pasillo`, `_biblioteca`, `_escalera`, `_caracol` y
   `_puentes`.
@@ -1687,9 +1699,24 @@ misma version con todo" (con lo de la build 53).
   cadenas). **Los caracoles** de las cuatro torres de las esquinas bajan al segundo sotano (con su paso a cada sotano). **La
   cripta** bajo la capilla (a 289: pilares, ocho sarcofagos y velas; se baja por una escalera desde la nave) y **las
   catacumbas** (a 273: galerias de 3 con las paredes de osario a trechos, velas y calaveras, salas de cruce y ramales) que van
-  de la cripta al segundo sotano, adonde se sube por una escalera con **el atajo** de reja al pasillo del oeste. Pruebas:
-  servidor, la linea `Castillo 12h: ...` (las rejas, los sarcofagos, los osarios, los arcones, el agua del aljibe y el pasillo de
-  las mazmorras); cliente, `cliente_sitio<NN>_puerto_castillo_aljibe`, `_mazmorras`, `_verdugo`, `_cripta` y `_catacumbas`.
+  de la cripta al segundo sotano, adonde se sube por una escalera. **Los pasadizos secretos** (como en Elden Ring: **paredes
+  ilusorias**, que se ven como la piedra de al lado —con la misma piedra que les pondria el forro: `Excavado.ilusoria`,
+  `Castillo.ilusoria`— y se desvanecen de un golpe): un trozo de la pared del norte del aljibe da a **la camara del tesoro**
+  (bajo el extremo del este de la sala del trono: tres arcones del tesoro, monedas, lingotes, la corona y el caliz), el fondo de
+  la ultima celda del norte de las mazmorras al tunel de un preso y **la celda olvidada** (sus huesos, la cadena, velas y un
+  arcon de hierro) y la pared del oeste de la cripta a **la tumba escondida** (paredes de osario, el sarcofago, velas, la
+  lapida y un arcon). **Los atajos** (**puertas del atajo**, que solo se abren desde un lado y despues se quedan abiertas): la
+  reja de la camara del tesoro (al ala del este del primer sotano), la reja de la subida de las catacumbas (al pasillo del oeste
+  del segundo sotano: solo desde las catacumbas), la puerta del Puente Cubierto en la torre del noroeste de la muralla de dentro
+  (solo desde la torre: quien llega desde el anejo se la encuentra cerrada) y el postigo de la sala de guardia (en el muro del
+  oeste del cuerpo, al patio: solo desde dentro). Pruebas: servidor, la linea `Castillo 12h: ...` (las rejas, los sarcofagos,
+  los osarios, los arcones, el agua del aljibe, el pasillo de las mazmorras, las paredes ilusorias y las puertas del atajo de la
+  obra; y, en el aire, una puerta del atajo que no se abre por delante y si por detras —con un jugador de mentira— y una pared
+  ilusoria de 2 x 2 que se desvanece entera); cliente, `cliente_sitio<NN>_puerto_castillo_aljibe`, `_mazmorras`, `_verdugo`,
+  `_cripta`, `_catacumbas`, `_tesoro`, `_celda_olvidada`, `_tumba`, `_atajo_cubierto` y `_postigo`. Arreglado de la 12h2: la
+  escalera de mano de las torres redondas va pegada a la pared por dentro (`torre_redonda`, al sureste: antes quedaba a uno de la
+  pared) y las torres de las esquinas del cuerpo ya no tienen escalera de mano entera (el caracol sube hasta el ultimo piso, 393,
+  y de ahi una corta a la azotea: `escala`).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

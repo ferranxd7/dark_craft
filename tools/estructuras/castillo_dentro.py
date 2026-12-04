@@ -365,13 +365,27 @@ def escalera_grande(c):
     c.sitios["escalera_grande"] = (xa + 1, S + 1, zc - 1)
 
 
+def postigo(c):
+    """El postigo de la sala de guardia (parte 12h4, un atajo): una puerta en el muro del oeste del cuerpo, entre dos
+    contrafuertes, que da al patio y solo se abre desde dentro."""
+    x0 = C.CUERPO[0]
+    z = -4248
+    for x in range(x0, x0 + 3):
+        c.pon(x, S, z, "losas_puerto")
+        for y in (S + 1, S + 2):
+            c.pon(x, y, z, "minecraft:air")
+    for (y, h) in ((S + 1, "lower"), (S + 2, "upper")):
+        c.pon(x0, y, z, "puerta_atajo_negra", facing="west", half=h, hinge="left", open="false")
+    c.sitios["postigo"] = (x0 - 2, S + 1, z)
+
+
 def torres_cuerpo(c):
     """Las escaleras de caracol de las torres de las esquinas (con el rellano de cada piso hacia el cuerpo y la puerta al
     vestibulo de la esquina) y de la gran torre (de abajo a la azotea de arriba)."""
     x0, x1, z0, z1 = C.CUERPO
     Ya = C.Y_AZOTEA
     for (cx, cz, k) in ((x0, z0, 1), (x1, z0, 3), (x0, z1, 7), (x1, z1, 5)):
-        caracol(c, cx, cz, 4.0, S, Ya + 16, k_puerta=k)
+        caracol(c, cx, cz, 4.0, S, Ya + 24, k_puerta=k)
         # el rellano de cada piso sale del caracol al anillo de la torre y la puerta, hacia el cuerpo, al vestibulo
         a = k * math.pi / 4
         ux, uz = math.cos(a), math.sin(a)
@@ -410,3 +424,4 @@ def dentro(c):
     escalera_grande(c)
     torres_cuerpo(c)
     puentes_torres(c)
+    postigo(c)

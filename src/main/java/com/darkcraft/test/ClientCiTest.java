@@ -1239,10 +1239,10 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_cubierto", 10655, 254, -4302, 10630, 300, -4262, 6000));
         l.add(new VistaS("puerto_castillo_anejo", 10405, 256, -4232, 10446, 266, -4217, 6000));
         l.add(new VistaS("puerto_castillo_foso", 10690, 255, -4362, 10760, 250, -4350, 6000));
-        l.add(new VistaS("puerto_castillo_adarve", 10755.5, 318, -4282, 10790.5, 318, -4287, 6000));
+        l.add(new VistaS("puerto_castillo_adarve", 10755.5, 322, -4282, 10790.5, 323, -4287, 6000));
         // (parte 12h2) por dentro: la sala del trono desde la entrada y desde el estrado, el gran salon, un pasillo, la
         // biblioteca, la escalera grande, el caracol de una torre y los puentes cubiertos entre torres
-        l.add(new VistaS("puerto_castillo_trono", 10799.5, 306, -4236.5, 10826, 310, -4242, 6000));
+        l.add(new VistaS("puerto_castillo_trono", 10799.5, 307, -4241.5, 10826, 310, -4241.5, 6000));
         l.add(new VistaS("puerto_castillo_trono_estrado", 10818.5, 306, -4248.5, 10797, 312, -4240, 6000));
         l.add(new VistaS("puerto_castillo_salon", 10797.5, 306, -4261.5, 10829, 309, -4259, 6000));
         l.add(new VistaS("puerto_castillo_pasillo", 10800.5, 322, -4258.5, 10830, 323, -4258, 6000));
@@ -1265,6 +1265,13 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_verdugo", 10794.5, 282, -4219.5, 10800, 282, -4219.5, 6000));
         l.add(new VistaS("puerto_castillo_cripta", 10735.5, 290, -4132.5, 10766, 290, -4132.5, 6000));
         l.add(new VistaS("puerto_castillo_catacumbas", 10734.5, 274, -4160.5, 10734.5, 274.5, -4198, 6000));
+        // (parte 12h4) los pasadizos secretos (detras de las paredes ilusorias) y los atajos (las puertas que solo se abren
+        // desde un lado)
+        l.add(new VistaS("puerto_castillo_tesoro", 10825.5, 290, -4238.5, 10819, 290.5, -4244, 6000));
+        l.add(new VistaS("puerto_castillo_celda_olvidada", 10828.5, 282, -4270.5, 10827, 282.5, -4278, 6000));
+        l.add(new VistaS("puerto_castillo_tumba", 10727.5, 290, -4129.5, 10722, 290.5, -4133, 6000));
+        l.add(new VistaS("puerto_castillo_atajo_cubierto", 10700.5, 306, -4260.5, 10707.5, 307, -4260.5, 6000));
+        l.add(new VistaS("puerto_castillo_postigo", 10774.5, 298, -4246, 10782.5, 299, -4248.5, 6000));
         l.add(new VistaS("puerto_castillo_mar", 11010, 330, -4090, 10800, 360, -4200, 6000));
         l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10800, 360, -4200, 18000));
         // (parte 11i) las puertas de madera tallada de las iglesias, de cerca: la portada mayor de la catedral, la de la capilla del
@@ -2179,7 +2186,7 @@ public final class ClientCiTest {
         for (int k = primero; k < mats.length; k++) {
             final int kk = k, nn = n++;
             String f = mats[k].formas();
-            boolean alto = f.indexOf('<') >= 0 || f.indexOf('>') >= 0 || f.equals(")");
+            boolean alto = f.indexOf('<') >= 0 || f.indexOf('>') >= 0 || f.equals(")") || f.equals("|");
             final double dy = alto ? 3.6 : 1.9, dz = alto ? 6.5 : 3.2;
             final float pitch = alto ? 18f : 24f;
             atTicks(t, "Bloques: de cerca, " + mats[k].id(), m -> server(m, sp -> sp.teleportTo(sp.serverLevel(),
@@ -2357,8 +2364,9 @@ public final class ClientCiTest {
                 n += ps.length;
                 continue;
             }
-            if (f.equals(")")) {
-                // las puertas herradas (parte 11b): una cerrada en un muro y, al lado, una puerta doble (las dos hojas)
+            if (f.equals(")") || f.equals("|")) {
+                // las puertas herradas (parte 11b): una cerrada en un muro y, al lado, una puerta doble (las dos hojas); y las
+                // del atajo (parte 12h4)
                 for (int dx = 0; dx < 5; dx++)
                     for (int dy = 0; dy < 3; dy++) lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 2), bq("sillar_gris"), 2);
                 Object[][] hojas = {{0, net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT},

@@ -2,8 +2,10 @@
 primero (el suelo a 289) con las bodegas, los almacenes y el aljibe de pilares bajo el claustro; el segundo (a 281) con las
 mazmorras (el pasillo con las celdas de reja, jergones, cadenas y huesos) y la sala del verdugo—, la cripta de la capilla (a
 289, con los sarcofagos y las lapidas), las catacumbas en la roca del cerro (a 273: galerias de osarios con nichos de velas
-y calaveras, que unen la cripta con las mazmorras) y los atajos que se abren desde un lado (puertas de reja que dan de lo de
-abajo a lo de arriba). Los caracoles de las torres de las esquinas bajan hasta el segundo sotano.
+y calaveras, que unen la cripta con las mazmorras), los pasadizos secretos (paredes ilusorias, como las de Elden Ring: la del
+aljibe da a la camara del tesoro, la de una celda a la celda olvidada y la de la cripta a la tumba escondida) y los atajos que
+se abren desde un lado (las puertas del atajo: la reja de la camara del tesoro y la de la subida de las catacumbas). Los
+caracoles de las torres de las esquinas bajan hasta el segundo sotano.
 
 Todo lo que se excava lleva su forro de piedra alrededor (`forrar`): paredes, suelos y techos de sillar viejo y de Carcava.
 
@@ -36,6 +38,17 @@ class Excavado:
                     self.c.pon(x, y, z, "minecraft:air")
                     self.aire.add((x, y, z))
 
+    @staticmethod
+    def piedra(x, y, z):
+        """La piedra del forro en una celda (P: la del tono del castillo)."""
+        u = C.ruido(x, y, z)
+        return "carcava_sucia" if u < 0.2 else ("carcava" if u < 0.45 else ("sillar_puerto_musgoso" if u < 0.55 else P))
+
+    def ilusoria(self, x, y, z):
+        """Una pared ilusoria (parte 12h4) con la piedra que le pondria el forro: no se nota."""
+        self.c.ilusoria(x, y, z, self.piedra(x, y, z))
+        self.aire.discard((x, y, z))
+
     def forrar(self):
         """Pone piedra en todo lo de alrededor de lo excavado que no tenga nada de la obra (lo que era roca del cerro)."""
         c = self.c
@@ -45,9 +58,7 @@ class Excavado:
                 if q in self.aire:
                     continue
                 if c.get(*q) == "#nada" and q[1] <= c.cima(q[0], q[2]):
-                    u = C.ruido(*q)
-                    c.pon(q[0], q[1], q[2], "carcava_sucia" if u < 0.2 else ("carcava" if u < 0.45 else
-                                                                           ("sillar_puerto_musgoso" if u < 0.55 else P)))
+                    c.pon(q[0], q[1], q[2], self.piedra(*q))
 
 
 def escalera(e, x0, z0, d, ancho, y_arriba, y_abajo, alto=4):
@@ -131,13 +142,103 @@ def sotano1(e):
             if (x, y0 + 2, z) in e.aire:
                 c.pon(x, y0 + 2, z, "antorcha_pared", facing="south")
                 e.aire.discard((x, y0 + 2, z))
-    # la camara del tesoro bajo la tesoreria: tras una reja, arcones del tesoro
-    xa, xb, za2, zb2 = 10835, 10839, -4247, -4241
-    for z in (za2 + 1, za2 + 3, za2 + 5):
-        c.pon(xb, y0, z, "arcon_oro", facing="west", abierto="false", brilla="true")
-        e.aire.discard((xb, y0, z))
+    camara_tesoro(e, za)
     c.sitios["aljibe"] = (c0 + 1, y0, za + 1)
     c.sitios["bodegas"] = (x0 + 8, y0, z0 + 6)
+
+
+def camara_tesoro(e, z_aljibe):
+    """La camara del tesoro (parte 12h4), bajo el extremo del este de la sala del trono: tres arcones del tesoro, monedas,
+    lingotes y la corona; se entra por el pasadizo secreto del aljibe (un trozo de su pared del norte es una pared ilusoria) y
+    se sale por la reja del atajo al ala del este, que solo se abre desde dentro."""
+    c = e.c
+    y0 = S1 + 1
+    vx0, vx1, vz0, vz1 = 10819, 10826, -4247, -4237
+    e.hueco(vx0, y0, vz0, vx1, y0 + 4, vz1, suelo="losas_puerto")
+    # el pasadizo: del aljibe (su andador del norte, en z_aljibe) a la camara, de 3 de ancho y 3 de alto
+    e.hueco(10821, y0, vz1 + 1, 10823, y0 + 2, z_aljibe - 2, suelo="losas_puerto")
+    for x in range(10821, 10824):
+        for y in range(y0, y0 + 3):
+            e.ilusoria(x, y, z_aljibe - 1)
+    # la reja del atajo, en la pared del este (al ala del este del primer sotano), y su umbral
+    for (y, h) in ((y0, "lower"), (y0 + 1, "upper")):
+        c.pon(vx1 + 1, y, -4242, "puerta_atajo_reja", facing="east", half=h, hinge="left", open="false")
+    c.pon(vx1 + 1, S1, -4242, "losas_puerto")
+    # los arcones contra la pared del oeste, y el oro por el suelo
+    for z in (-4245, -4242, -4239):
+        c.pon(vx0, y0, z, "arcon_oro", facing="east", abierto="false", brilla="true")
+        e.aire.discard((vx0, y0, z))
+    for (x, z, b, pr) in ((vx0 + 1, -4246, "monedas", {}), (vx0 + 1, -4240, "monedas", {}), (vx0 + 2, -4243, "lingotes",
+                                                                                                    {"facing": "east"}),
+                          (vx0, -4247, "lingotes", {"facing": "south"}), (vx0, -4237, "corona", {}),
+                          (vx1, -4247, "monedas", {}), (vx1, -4237, "caliz", {})):
+        c.pon(x, y0, z, b, **pr)
+        e.aire.discard((x, y0, z))
+    c.sitios["tesoro"] = (vx0 + 4, y0, -4242)
+
+
+def celda_olvidada(e, x):
+    """La celda olvidada (parte 12h4): detras de la pared del fondo de la ultima celda del norte de las mazmorras (un trozo de
+    pared ilusoria), el tunel que cavo un preso y, al final, su cuarto: sus huesos, la cadena, unas velas y un arcon."""
+    c = e.c
+    y0 = S2 + 1
+    zf = -4268                         # la pared del fondo de las celdas del norte
+    for xx in (x + 1, x + 2):
+        for y in (y0, y0 + 1):
+            e.ilusoria(xx, y, zf)
+        c.pon(xx, y0, zf + 1, "minecraft:air")       # (nada delante: ni huesos)
+        e.aire.add((xx, y0, zf + 1))
+    # el tunel, torcido, con el suelo de grava y piedras sueltas
+    for k in range(1, 7):
+        dx = 0 if k < 4 else -1
+        e.hueco(x + 1 + dx, y0, zf - k, x + 2 + dx, y0 + 1 + (1 if k % 3 else 0), zf - k, suelo="grava")
+    rx0, rx1, rz0, rz1 = x - 2, x + 2, zf - 11, zf - 7
+    e.hueco(rx0, y0, rz0, rx1, y0 + 3, rz1, suelo="grava")
+    for (q, b, pr) in (((rx0, y0, rz0), "monton_huesos", {}), ((rx0 + 1, y0, rz0), "calavera", {"facing": "south"}),
+                       ((rx1, y0, rz0), "arcon_hierro", {"facing": "south", "abierto": "false", "brilla": "true"}),
+                       ((rx0, y0, rz1), "vela_negra", {"velas": "2"}), ((rx1, y0, rz1 - 1), "monton_huesos", {}),
+                       ((rx0 + 2, y0 + 3, rz0), "cadena_hierro", {"axis": "y"}),
+                       ((rx0 + 2, y0 + 2, rz0), "cadena_hierro", {"axis": "y"})):
+        c.pon(q[0], q[1], q[2], b, **pr)
+        e.aire.discard(q)
+    c.sitios["celda_olvidada"] = (x + 1, y0, rz1)
+
+
+def tumba_escondida(e, xa, za, zb):
+    """La tumba escondida (parte 12h4): detras de un trozo de la pared del oeste de la cripta (pared ilusoria), un pasillo
+    corto y la camara de un caballero: el sarcofago en medio, velas en las esquinas, la lapida, las paredes de osario y un
+    arcon."""
+    c = e.c
+    y0 = S1 + 1
+    zm = (za + zb) // 2
+    for z in range(zm - 1, zm + 2):
+        for y in range(y0, y0 + 3):
+            e.ilusoria(xa - 1, y, z)
+    e.hueco(xa - 4, y0, zm - 1, xa - 2, y0 + 2, zm + 1, suelo="losas_puerto")
+    tx0, tx1, tz0, tz1 = xa - 12, xa - 5, zm - 4, zm + 4
+    e.hueco(tx0, y0, tz0, tx1, y0 + 4, tz1, suelo="losas_puerto")
+    # las paredes de osario (por dentro, salvo el paso)
+    for x in range(tx0 - 1, tx1 + 2):
+        for z in range(tz0 - 1, tz1 + 2):
+            borde = x in (tx0 - 1, tx1 + 1) or z in (tz0 - 1, tz1 + 1)
+            if not borde or (x == tx1 + 1 and abs(z - zm) <= 1):
+                continue
+            for y in range(y0, y0 + 3):
+                c.pon(x, y, z, "osario")
+    c.pon(tx0 + 3, y0, zm, "sarcofago", facing="east", part="foot")
+    c.pon(tx0 + 4, y0, zm, "sarcofago", facing="east", part="head")
+    for (q, b, pr) in (((tx0, y0, tz0), "vela_blanca", {"velas": "3"}), ((tx0, y0, tz1), "vela_blanca", {"velas": "3"}),
+                       ((tx1, y0, tz0), "vela_blanca", {"velas": "2"}), ((tx1, y0, tz1), "vela_blanca", {"velas": "4"}),
+                       ((tx0, y0, zm), "lapida", {"facing": "east"}),
+                       ((tx0 + 6, y0, zm - 2), "arcon_roble", {"facing": "north", "abierto": "false", "brilla": "true"})):
+        c.pon(q[0], q[1], q[2], b, **pr)
+    for (x, z) in ((tx0 + 3, zm), (tx0 + 4, zm)) + tuple((q[0], q[2]) for q in ((tx0, y0, tz0),)):
+        e.aire.discard((x, y0, z))
+    for x in range(tx0, tx1 + 1):
+        for z in range(tz0, tz1 + 1):
+            if c.get(x, y0, z) not in ("minecraft:air", "#nada"):
+                e.aire.discard((x, y0, z))
+    c.sitios["tumba"] = (tx1 - 1, y0, zm)
 
 
 def sotano2(e):
@@ -210,6 +311,7 @@ def sotano2(e):
         for y in (y1, y1 - 1):
             c.pon(vx1, y, z, "cadena_hierro", axis="y")
             e.aire.discard((vx1, y, z))
+    celda_olvidada(e, max(range(XA + 4, XB - 6, 5)))
     c.sitios["mazmorras"] = (XA + 6, y0, ZA + 1)
     c.sitios["verdugo"] = (vx0 + 2, y0, -4219)
     return celdas
@@ -271,6 +373,7 @@ def cripta(e):
     xe, ze = 10760, -4126
     escalera(e, xe, ze, "west", 1, S + 1, y0)
     c.sitios["cripta"] = (xa + 2, y0, (za + zb) // 2)
+    tumba_escondida(e, xa, za, zb)
     return xa, za, zb
 
 
@@ -322,11 +425,12 @@ def catacumbas(e, cripta_x):
 
 
 def atajos(e):
-    """Los atajos que se abren desde un lado: la puerta de reja entre el rellano de la subida de las catacumbas y el pasillo del
-    oeste del segundo sotano."""
+    """Los atajos que se abren desde un lado: la reja del atajo entre el rellano de la subida de las catacumbas y el pasillo del
+    oeste del segundo sotano (solo se abre desde el rellano: quien baja por los caracoles se la encuentra cerrada; quien llega
+    por las catacumbas desde la cripta la abre)."""
     c = e.c
     for (y, h) in ((S2 + 1, "lower"), (S2 + 2, "upper")):
-        c.pon(10791, y, -4242, "puerta_reja", facing="east", half=h, hinge="left", open="false")
+        c.pon(10791, y, -4242, "puerta_atajo_reja", facing="west", half=h, hinge="left", open="false")
         e.aire.discard((10791, y, -4242))
     for z in (-4243, -4241):
         for y in (S2 + 1, S2 + 2):

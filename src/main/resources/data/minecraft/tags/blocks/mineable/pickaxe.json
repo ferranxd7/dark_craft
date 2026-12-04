@@ -509,6 +509,13 @@
     "darkcraft:pizarra_musgo_escalera",
     "darkcraft:pizarra_musgo_losa",
     "darkcraft:pizarra_musgo_tejado",
-    "darkcraft:talla_casas"
+    "darkcraft:talla_casas",
+    "darkcraft:pared_ilusoria_sillar_puerto",
+    "darkcraft:pared_ilusoria_sillar_puerto_musgoso",
+    "darkcraft:pared_ilusoria_carcava",
+    "darkcraft:pared_ilusoria_carcava_sucia",
+    "darkcraft:pared_ilusoria_sillar_puerto_liso",
+    "darkcraft:pared_ilusoria_sillar_gris",
+    "darkcraft:puerta_atajo_reja"
   ]
 }
