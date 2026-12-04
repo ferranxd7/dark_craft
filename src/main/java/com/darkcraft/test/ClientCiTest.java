@@ -3149,6 +3149,8 @@ public final class ClientCiTest {
             sueltaTeclas(m);
             com.darkcraft.client.combate.Fijar.soltar();
             m.options.hideGui = true;
+            // (mas cerca, para ver el cuerpo)
+            com.darkcraft.client.combate.Ajustes.distancia = 2.6;
             com.darkcraft.client.combate.Camara.poner(m.player.getYRot() + 180F, 8F);
         });
         atTicks(t + 30, "captura: cuerpo quieto", m -> {
@@ -3198,7 +3200,7 @@ public final class ClientCiTest {
             shot(m, "cliente_cuerpo06_farol");
             m.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         });
-        atTicks(t + 32, "captura: cuerpo golpeando", m -> {
+        atTicks(t + 34, "captura: cuerpo golpeando", m -> {
             log("  golpe " + m.player.getAttackAnim(0F));
             shot(m, "cliente_cuerpo07_golpe");
         });
@@ -3216,6 +3218,7 @@ public final class ClientCiTest {
         atTicks(t + 20, "Cuerpo: fin", m -> {
             sueltaTeclas(m);
             com.darkcraft.client.combate.Fijar.soltar();
+            com.darkcraft.client.combate.Ajustes.distancia = 4.0;
             server(m, sp -> sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY));
         });
         return t + 30;
