@@ -41,6 +41,8 @@ public final class Animaciones {
          * desde, hasta) y cuando un golpe recibido no le tambalea (el fuerte: desde, hasta). Segundos; null, nunca.
          */
         public final float[] rodar, inmune, hiper;
+        /** Cuando se le puede dar el golpe critico (los enemigos: con la guardia rota y desviado; parte 13b2). */
+        public final float[] abierto;
         private final float[][] q, p;
 
         Clip(String nombre, JsonObject c) {
@@ -60,6 +62,7 @@ public final class Animaciones {
             rodar = cb != null && cb.has("rodar") ? floats(cb.getAsJsonArray("rodar")) : null;
             inmune = cb != null && cb.has("inmune") ? floats(cb.getAsJsonArray("inmune")) : null;
             hiper = cb != null && cb.has("hiper") ? floats(cb.getAsJsonArray("hiper")) : null;
+            abierto = cb != null && cb.has("abierto") ? floats(cb.getAsJsonArray("abierto")) : null;
             JsonArray qs = c.getAsJsonArray("q"), ps = c.getAsJsonArray("p");
             q = new float[qs.size()][];
             p = new float[ps.size()][];

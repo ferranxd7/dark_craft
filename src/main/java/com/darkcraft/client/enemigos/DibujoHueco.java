@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -29,7 +28,7 @@ import org.joml.Vector4f;
  * {@code tools/enemigos/hueco.py}) con la pose de su {@link AnimadorHueco} y su textura (suelta, con sus mipmaps:
  * {@link TexturaBarco}), el casco que lleva, los ojos que brillan (a plena luz y con su halo, que se suma: de noche se ven de
  * lejos), lo que lleva en las manos (las armas y el escudo de Dark Craft, en el puno) y, al morir, la ceniza (cara a cara:
- * {@link DibujoMalla}); rojo al recibir un golpe, como todos.
+ * {@link DibujoMalla}); sin el rojo del juego al recibir un golpe (parte 13b2).
  */
 public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
     private static Matrix4f[] mats;
@@ -59,15 +58,17 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
     public void render(SoldadoHueco e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int luz) {
         DatosCuerpo datos = DatosCuerpo.de("soldado_hueco");
         DatosCuerpo.Variante var = datos.variantes.get("base");
-        Pose pose = AnimadorHueco.de(e).actualizar(e, pt);
+        AnimadorHueco anim = AnimadorHueco.de(e);
+        Pose pose = anim.actualizar(e, pt);
         mats = Huesos.calcular(var, pose, mats);
         float ceniza = ceniza(e, pt);
 
         ps.pushPose();
-        ps.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot)));
+        ps.mulPose(Axis.YP.rotationDegrees(-anim.yaw));
         ps.scale(datos.escala, datos.escala, datos.escala);
         ResourceLocation tex = textura();
-        int overlay = LivingEntityRenderer.getOverlayCoords(e, 0F);
+        // (sin el rojo del juego al recibir un golpe: se ve en la sangre y en el tambaleo)
+        int overlay = OverlayTexture.NO_OVERLAY;
         DibujoMalla.Como como = new DibujoMalla.Como();
         como.ceniza = ceniza;
         como.alto = 32F;

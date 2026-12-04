@@ -225,6 +225,8 @@ public final class Camara {
     /** Hacia donde mira la camara desde los ojos del jugador (al punto de mira): para disparar, usar o golpear hacia alli. */
     public static float[] apuntado(LocalPlayer p) {
         Minecraft mc = Minecraft.getInstance();
+        // (en la prueba de la CI, hacia donde se le dice: asi la camara puede estar de lado mientras se pone en guardia)
+        if (EntradaCombate.pruebaHacia != null) return new float[]{EntradaCombate.pruebaHacia, 6F};
         Vec3 ojo = p.getEyePosition();
         Vec3 obj;
         if (mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS) obj = mc.hitResult.getLocation();

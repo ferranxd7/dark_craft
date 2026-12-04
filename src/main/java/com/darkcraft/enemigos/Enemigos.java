@@ -42,8 +42,8 @@ public final class Enemigos {
     public static final RegistryObject<Item> INVOCAR_SOLDADO_HUECO = OBJETOS.register("invocar_soldado_hueco",
             () -> new Invocar(SOLDADO_HUECO::get, new Item.Properties()));
 
-    /** Al deshacerse en ceniza (de {@code tools/enemigos/enemigos.py}). */
-    public static final RegistryObject<SoundEvent> CENIZA = sonido("enemigos.ceniza");
+    /** Al deshacerse en ceniza y los pasos con la cota de malla (de {@code tools/enemigos/enemigos.py}). */
+    public static final RegistryObject<SoundEvent> CENIZA = sonido("enemigos.ceniza"), PASOS_MALLA = sonido("enemigos.pasos_malla");
 
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("enemigos", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.enemigos")).icon(() -> new ItemStack(INVOCAR_SOLDADO_HUECO.get()))

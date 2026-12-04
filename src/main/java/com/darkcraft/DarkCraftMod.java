@@ -25,6 +25,7 @@ public final class DarkCraftMod {
         com.darkcraft.fauna.Fauna.registrar(modBus);
         com.darkcraft.combate.Armas.registrar(modBus);
         com.darkcraft.enemigos.Enemigos.registrar(modBus);
+        com.darkcraft.runas.Runas.registrar();
         MinecraftForge.EVENT_BUS.addListener(DarkCraftMod::alArrancarServidor);
     }
 

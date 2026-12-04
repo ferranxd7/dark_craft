@@ -356,9 +356,10 @@ public final class Combate {
         Vec3 donde = s.getBoundingBox().clip(h[0], h[1]).orElse(s.getBoundingBox().getCenter());
         ultimo = clip + " a " + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(s.getType()).getPath()
                 + (dio ? " (" + dano + ")" : " (no le hizo nada)");
-        if (p.level() instanceof ServerLevel sl) {
+        // (lo que no le hizo nada, como lo parado con un escudo, no sangra: el que lo para pone su sonido y sus chispas)
+        if (dio && p.level() instanceof ServerLevel sl) {
             Efectos.golpe(sl, s, donde, h[1].subtract(h[0]).normalize(), dano);
-            if (dio && a != null) Estados.golpe(sl, s, a, dano, p);
+            if (a != null) Estados.golpe(sl, s, a, dano, p);
         }
     }
 

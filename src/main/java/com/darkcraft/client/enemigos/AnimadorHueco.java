@@ -9,10 +9,13 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Lo que hace el cuerpo de cada soldado hueco en cada fotograma (parte 13b1): de lo que se ve de el en el cliente (lo que se
- * mueve, si esta alerta, lo ultimo que ha hecho de una vez y si se esta muriendo) sale su pose mezclando sus animaciones
- * ({@code tools/enemigos/hueco_mov.py}): quieto o en guardia, andar o correr (la fase con lo andado: los pies no resbalan; en
- * guardia, de cintura para arriba sigue en guardia), la alerta, la muerte; encima, la cabeza (y el cuello) hacia donde mira.
+ * Lo que hace el cuerpo de cada soldado hueco en cada fotograma (partes 13b1 y 13b2): de lo que se ve de el en el cliente (lo que
+ * se mueve y hacia donde, si esta alerta o cubierto con el escudo, lo que hace de una vez y si se esta muriendo) sale su pose
+ * mezclando sus animaciones ({@code tools/enemigos/hueco_mov.py} y {@code hueco_pelea.py}): quieto o en guardia; andar o correr
+ * (la fase con lo andado: los pies no resbalan); alerta, andar en guardia hacia donde va (adelante, a los lados o atras: se mezclan
+ * las dos de al lado) y cubierto con el escudo; lo que hace de una vez (la alerta, los golpes y lo que le pasa: entra deprisa y,
+ * al acabar, vuelve; si empieza otra cosa, lo de antes se queda un momento y se va); la muerte; encima, la cabeza (y el cuello)
+ * hacia donde mira. Y hacia donde mira el cuerpo ({@link #yaw}): en un golpe, el del golpe; alerta, hacia el enemigo.
  *
  * <p>Y los faldones de la sobreveste, que se mueven como una tela: cada uno es un pendulo con muelle (cuelga a plomo aunque el
  * cuerpo se incline, se va hacia atras al andar y al arrancar, se mece con el aire) que no deja que los muslos lo atraviesen (el
@@ -30,15 +33,25 @@ public final class AnimadorHueco {
     final Animaciones an = Animaciones.de("soldado_hueco");
     final int n = an.huesos.length;
     public final Pose pose = new Pose(n);
-    private final Pose a = new Pose(n);
-    private final Animaciones.Clip quieto, andar, correr, guardia, alerta, muerte;
+    private final Pose a = new Pose(n), b = new Pose(n), antes = new Pose(n);
+    private final Animaciones.Clip quieto, andar, correr, guardia, muerte, bloquear;
+    /** Andar en guardia: adelante, a la izquierda, atras y a la derecha. */
+    private final Animaciones.Clip[] gAndar = new Animaciones.Clip[4];
     private final int cadera, cuello, cabeza, musloD, musloI;
     private final int[] faldonD = new int[3], faldonA = new int[3];
     private final boolean[] mArriba;
 
     private double ultimoT = Double.NaN;
-    private float tiempo, faseAndar, faseCorrer, vel, velAntes, wAndar, wCorrer, wGuardia = -1F;
+    private float tiempo, faseAndar, faseCorrer, faseGuardia, vel, wAndar, wCorrer, wGuardiaAndar, wGuardia = -1F, wCubierto;
+    /** La direccion de lo que anda (en los ejes del cuerpo: 0 adelante, 90 a la izquierda), suavizada. */
+    private float dirX, dirZ = 1F;
     private float telaD, velTelaD, telaA, velTelaA;
+    /** Lo que hace de una vez: lo de ahora (nombre y desde cuando) y lo de antes, que se va (su pose, quieta, y su peso). */
+    private String accion = "";
+    private int accionDesde = Integer.MIN_VALUE;
+    private float wAccion, wAntes;
+    /** Hacia donde mira el cuerpo (yaw; lo usa el que lo dibuja). */
+    public float yaw = Float.NaN;
     /** Lo que hace ahora (para la prueba): las animaciones y sus pesos, y los faldones. */
     public String resumen = "";
 
@@ -59,8 +72,10 @@ public final class AnimadorHueco {
         andar = an.clip("andar");
         correr = an.clip("correr");
         guardia = an.clip("guardia");
-        alerta = an.clip("alerta");
         muerte = an.clip("muerte");
+        bloquear = an.clip("bloquear");
+        String[] g = {"guardia_andar", "guardia_andar_i", "guardia_andar_a", "guardia_andar_d"};
+        for (int k = 0; k < 4; k++) gAndar[k] = an.clip(g[k]);
     }
 
     private int h(String nombre) {
@@ -70,6 +85,10 @@ public final class AnimadorHueco {
 
     private static float hacia(float v, float objetivo, float dt, float tau) {
         return v + (objetivo - v) * (float) (1 - Math.exp(-dt / tau));
+    }
+
+    private static float haciaAng(float v, float objetivo, float dt, float tau) {
+        return v + Mth.wrapDegrees(objetivo - v) * (float) (1 - Math.exp(-dt / tau));
     }
 
     private static float suave(float s) {
@@ -84,20 +103,46 @@ public final class AnimadorHueco {
         if (!primera && dt <= 0F && t >= ultimoT) return pose;
         ultimoT = t;
         tiempo += dt;
-        // lo que anda (bloques por segundo)
+        float ahora = e.level().getGameTime() + pt;
+        // lo que hace de una vez
+        String acc = e.accion();
+        int desde = e.accionDesde();
+        Animaciones.Clip clipAcc = !acc.isEmpty() && an.tiene(acc) ? an.clip(acc) : null;
+        float ta = (ahora - desde) / 20F;
+        boolean haciendo = clipAcc != null && ta >= 0F && ta < clipAcc.largo + 0.25F && e.deathTime <= 0;
+        // hacia donde mira el cuerpo: en lo que hace de una vez, lo suyo; alerta, hacia el enemigo (la cabeza); si no, el del juego
+        float yawJuego = Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot);
+        float objetivoYaw = e.deathTime > 0 ? yawJuego : haciendo ? e.accionYaw()
+                : e.estado() == SoldadoHueco.ALERTA ? Mth.rotLerp(pt, e.yHeadRotO, e.yHeadRot) : yawJuego;
+        if (Float.isNaN(yaw) || e.deathTime > 0) yaw = objetivoYaw;
+        else yaw = haciaAng(yaw, objetivoYaw, dt, haciendo ? 0.05F : 0.09F);
+        // lo que anda (bloques por segundo) y hacia donde, en los ejes del cuerpo
         double dx = e.getX() - e.xo, dz = e.getZ() - e.zo;
         float v = (float) Math.sqrt(dx * dx + dz * dz) * 20F;
         if (e.deathTime > 0) v = 0F;
         float velPrev = vel;
         vel = hacia(vel, v, dt, 0.12F);
         float acel = dt > 0 ? (vel - velPrev) / dt : 0F;
+        if (v > 0.05F) {
+            double r = Math.toRadians(yaw);
+            float fx = (float) -Math.sin(r), fz = (float) Math.cos(r);
+            float adelante = (float) (dx * fx + dz * fz), izquierda = (float) (dx * -fz + dz * fx);
+            float l = (float) Math.sqrt(adelante * adelante + izquierda * izquierda);
+            dirZ = hacia(dirZ, adelante / l, dt, 0.1F);
+            dirX = hacia(dirX, izquierda / l, dt, 0.1F);
+        }
         faseAndar += v * dt / Math.max(0.1F, andar.zancada);
         faseCorrer += v * dt / Math.max(0.1F, correr.zancada);
-        float g = e.estado() == SoldadoHueco.ALERTA ? 1F : 0F;
+        faseGuardia += v * dt / Math.max(0.1F, gAndar[0].zancada);
+        boolean alerta = e.estado() == SoldadoHueco.ALERTA;
+        float g = alerta ? 1F : 0F;
         if (wGuardia < 0F) wGuardia = g;
         wGuardia = hacia(wGuardia, g, dt, 0.3F);
         wCorrer = hacia(wCorrer, suave((vel - 2.0F) / 1.3F), dt, 0.15F);
-        wAndar = hacia(wAndar, suave((vel - 0.1F) / 0.45F) * (1F - wCorrer), dt, 0.12F);
+        float anda = suave((vel - 0.08F) / 0.35F) * (1F - wCorrer);
+        wAndar = hacia(wAndar, alerta ? 0F : anda, dt, 0.12F);
+        wGuardiaAndar = hacia(wGuardiaAndar, alerta ? anda : 0F, dt, 0.12F);
+        wCubierto = hacia(wCubierto, e.cubierto() && e.deathTime <= 0 ? 1F : 0F, dt, 0.08F);
 
         // quieto (o en guardia)
         quieto.muestra(tiempo + e.desfase, pose);
@@ -105,7 +150,7 @@ public final class AnimadorHueco {
             guardia.muestra(tiempo + e.desfase, a);
             pose.mezclar(a, wGuardia, null);
         }
-        // andar y correr (en guardia, de cintura para arriba sigue en guardia)
+        // la ronda y correr (en guardia, de cintura para arriba sigue en guardia)
         if (wAndar > 0.001F) {
             andar.muestra(faseAndar * andar.largo, a);
             pose.mezclar(a, wAndar, null);
@@ -118,33 +163,67 @@ public final class AnimadorHueco {
             guardia.muestra(tiempo + e.desfase, a);
             pose.mezclar(a, wGuardia * Math.min(1F, wAndar + wCorrer), mArriba);
         }
-        // lo que hace de una vez: la alerta (acaba en la guardia)
-        String accion = e.accion();
-        if ("alerta".equals(accion)) {
-            float ta = (e.level().getGameTime() - e.accionDesde() + pt) / 20F;
-            if (ta >= 0F && ta < alerta.largo + 0.3F) {
-                alerta.muestra(ta, a);
-                pose.mezclar(a, ta < alerta.largo ? 1F : 1F - (ta - alerta.largo) / 0.3F, null);
+        // andar en guardia: las dos de al lado de hacia donde va (adelante, izquierda, atras, derecha)
+        if (wGuardiaAndar > 0.001F) {
+            float ang = (float) Math.toDegrees(Math.atan2(dirX, dirZ));
+            float cuarto = (ang + 360F) % 360F / 90F;
+            int k0 = (int) cuarto % 4, k1 = (k0 + 1) % 4;
+            float s = suave(cuarto - (int) cuarto);
+            gAndar[k0].muestra(faseGuardia * gAndar[k0].largo, a);
+            if (s > 0.001F) {
+                gAndar[k1].muestra(faseGuardia * gAndar[k1].largo, b);
+                a.mezclar(b, s, null);
             }
+            pose.mezclar(a, wGuardiaAndar, null);
         }
+        // cubierto con el escudo (andando, de cintura para arriba)
+        if (wCubierto > 0.001F) {
+            bloquear.muestra(tiempo + e.desfase, a);
+            float mov = Math.max(wAndar, Math.max(wGuardiaAndar, wCorrer));
+            pose.mezclar(a, wCubierto * (1F - mov), null);
+            if (mov > 0.001F) pose.mezclar(a, wCubierto * mov, mArriba);
+        }
+        // lo que hace de una vez: lo de antes se va; lo de ahora entra deprisa y, al acabar, vuelve
+        if (!acc.equals(accion) || desde != accionDesde) {
+            // (lo de antes: la pose entera del fotograma de antes, que se guardo al acabar)
+            wAntes = wAccion > 0.01F ? 1F : 0F;
+            accion = acc;
+            accionDesde = desde;
+        }
+        if (wAntes > 0.001F) {
+            pose.mezclar(antes, wAntes, null);
+            wAntes = Math.max(0F, wAntes - dt / 0.12F);
+        }
+        wAccion = 0F;
+        if (haciendo) {
+            float w = ta < clipAcc.largo ? Math.min(1F, ta / 0.08F) : 1F - (ta - clipAcc.largo) / 0.25F;
+            wAccion = Mth.clamp(w, 0F, 1F);
+            clipAcc.muestra(Math.min(ta, clipAcc.largo), a);
+            pose.mezclar(a, wAccion, null);
+        }
+        // (la pose que se queda si empieza otra cosa: la de ahora entera)
+        if (wAccion > 0.01F) antes.copiar(pose);
         // la muerte
         if (e.deathTime > 0) {
             float tm = (e.deathTime - 1 + pt) / 20F;
             muerte.muestra(tm, a);
             pose.mezclar(a, Math.min(1F, tm / 0.12F), null);
         } else {
-            // la cabeza y el cuello, hacia donde mira
-            float yaw = Mth.wrapDegrees(Mth.rotLerp(pt, e.yHeadRotO, e.yHeadRot) - Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot));
-            yaw = Mth.clamp(yaw, -70F, 70F);
+            // la cabeza y el cuello, hacia donde mira (lo que haya de la cabeza al cuerpo)
+            float yc = Mth.wrapDegrees(Mth.rotLerp(pt, e.yHeadRotO, e.yHeadRot) - yaw);
+            yc = Mth.clamp(yc, -70F, 70F) * (1F - wAccion);
             float pitch = Mth.clamp(Mth.lerp(pt, e.xRotO, e.getXRot()), -40F, 50F);
-            pose.girarEje(cuello, 0F, 1F, 0F, -yaw * 0.4F * Mth.DEG_TO_RAD);
+            pose.girarEje(cuello, 0F, 1F, 0F, -yc * 0.4F * Mth.DEG_TO_RAD);
             pose.girarEje(cuello, 1F, 0F, 0F, pitch * 0.3F * Mth.DEG_TO_RAD);
-            pose.girarEje(cabeza, 0F, 1F, 0F, -yaw * 0.6F * Mth.DEG_TO_RAD);
+            pose.girarEje(cabeza, 0F, 1F, 0F, -yc * 0.6F * Mth.DEG_TO_RAD);
             pose.girarEje(cabeza, 1F, 0F, 0F, pitch * 0.5F * Mth.DEG_TO_RAD);
         }
         telas(e, dt, acel, t);
-        resumen = String.format(java.util.Locale.ROOT, "vel %.2f andar %.2f correr %.2f guardia %.2f faldones %.1f/%.1f%s", vel, wAndar,
-                wCorrer, wGuardia, telaD, telaA, e.deathTime > 0 ? " muerte " + e.deathTime : "");
+        resumen = String.format(java.util.Locale.ROOT, "vel %.2f andar %.2f correr %.2f guardia %.2f en guardia %.2f (%.0f) cubierto %.2f"
+                        + " faldones %.1f/%.1f%s%s", vel, wAndar, wCorrer, wGuardia, wGuardiaAndar,
+                Math.toDegrees(Math.atan2(dirX, dirZ)), wCubierto, telaD, telaA,
+                haciendo ? String.format(java.util.Locale.ROOT, " %s %.2f (%.2f)", acc, ta, wAccion) : "",
+                e.deathTime > 0 ? " muerte " + e.deathTime : "");
         return pose;
     }
 
