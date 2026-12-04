@@ -4798,6 +4798,14 @@ public final class ClientCiTest {
                 var e = com.darkcraft.combate.Combate.de(m.player);
                 var cl = huecoCliente(m, 0);
                 log("  critico: " + c.nombre() + ": el jugador " + e.clip + ", el soldado " + (cl == null ? "-" : cl.accion()));
+                // (las horas de empezar de los dos, en el cliente y en el servidor: tienen que ser la misma)
+                log(String.format(java.util.Locale.ROOT, "  critico: en el cliente (hora %d) el jugador desde %.0f, el soldado desde %d",
+                        m.level.getGameTime(), e.inicio, cl == null ? -1 : cl.accionDesde()));
+                server(m, sp -> {
+                    var es = com.darkcraft.combate.Combate.de(sp);
+                    log(String.format(java.util.Locale.ROOT, "  critico: en el servidor (hora %d) el jugador %s desde %.0f, el soldado %s desde %d",
+                            sp.level().getGameTime(), es.clip, es.inicio, h[0] == null ? "-" : h[0].accion(), h[0] == null ? -1 : h[0].accionDesde()));
+                });
                 if (!c.clip().equals(e.clip)) mal[0]++;
             });
             final String[] noms = new String[c.capturas().length];
@@ -4810,7 +4818,9 @@ public final class ClientCiTest {
                     var cl = huecoCliente(m, 0);
                     if (cl == null || !com.darkcraft.enemigos.SoldadoHueco.esCritico(cl.accion())) return;
                     if (cl.tAccion(0F) < c.capturas()[hechas[0]]) return;
-                    log(String.format(java.util.Locale.ROOT, "  critico: a %.2f s: ", cl.tAccion(0F))
+                    var ej = com.darkcraft.combate.Combate.de(m.player);
+                    log(String.format(java.util.Locale.ROOT, "  critico: a %.2f s (el jugador %s a %.2f s): ", cl.tAccion(0F), ej.clip,
+                            ej.clip == null ? -1F : com.darkcraft.combate.Combate.tiempo(m.player, ej, 0F))
                             + com.darkcraft.client.enemigos.AnimadorHueco.de(cl).resumen + (cl.deathTime > 0 ? " (muerto, cae " + cl.caeTicks()
                             + ")" : ""));
                     shot(m, noms[hechas[0]++]);
