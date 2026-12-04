@@ -323,7 +323,10 @@ def amueblar_cuartos(c):
                 q = (x + dx * t, z + dz * t)
                 if q in cu["celdas"]:
                     res.append(q)
-        q = s.cuarto(cu["celdas"], res, cu["F"] + 1, cu["F"] + 8, tipo)
+        yq = cu["F"] + 1
+        cel = {p for p in cu["celdas"] if (p[0], p[1], yq) not in getattr(c, "hogar_boca", ())}
+        res += [p for p in sorted(cel) if (p[0], p[1], yq) in getattr(c, "hogar_delante", ())]
+        q = s.cuarto(cel, res, cu["F"] + 1, cu["F"] + 8, tipo)
         getattr(s, "_c_" + tipo)(q)
         s._abandono(q)
         if s.r.random() < 0.3:
@@ -360,6 +363,13 @@ def hogar(c, xc, F, z_dentro, hacia, fuego=True):
     piedra labrada que salen uno, la repisa (una cornisa) y la campana encima."""
     dz = DIRS[hacia][1]
     zm = z_dentro - dz                 # la primera hilada del muro
+    # (la boca no es del cuarto: nada dentro; y lo de delante, libre)
+    if not hasattr(c, "hogar_boca"):
+        c.hogar_boca, c.hogar_delante = set(), set()
+    for x in range(xc - 1, xc + 2):
+        c.hogar_boca.add((x, zm, F + 1))
+        c.hogar_delante.add((x, z_dentro, F + 1))
+        c.hogar_delante.add((x, z_dentro + dz, F + 1))
     for x in range(xc - 1, xc + 2):
         c.pon(x, F, zm, "ladrillo_cocido")
         c.pon(x, F + 1, zm, "minecraft:air")
@@ -445,7 +455,8 @@ def gran_salon(c):
     # lo demas, con las ayudas de lo gotico: tapices, estandartes, armaduras, candelabros de pie, escudos
     cel = celdas_rect(c, xa, xb, za, zb, y)
     res = {(x, z) for x in range(xa, xb + 1) for z in (zb - 1, zb, zb + 1)} | \
-          {(x, z) for x in range(x0m - 2, x1m + 3) for z in range(zt - 1, zt + 2)}
+          {(x, z) for x in range(x0m - 2, x1m + 3) for z in range(zt - 1, zt + 2)} | \
+          {(x, z) for (x, z, yy) in getattr(c, "hogar_delante", ()) if yy == y}
     s, q = sala_grande(c, cel, sorted(res & cel), y, F + 16, 4243)
     q.ocup |= {(x - min(x for x, z in cel), max(z for x, z in cel) - z) for x in range(x0m - 1, x1m + 2)
                for z in range(zt - 1, zt + 2)}
