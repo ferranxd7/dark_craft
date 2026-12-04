@@ -17,7 +17,8 @@ bloques se siguen haciendo.
   `velo/`) y **Saeta** (el motor de dibujo del mod: Embeddium cambiado, `saeta/`) dentro del jar (`ci/dentro`), **Luz Áurea** (el shader del mod, de Photon,
   `luz_aurea/`, dentro del jar y por defecto; desde la parte 9l), el shader Complementary Unbound que baja el instalador
   (`ci/instalador.py`, para quien lo quiera), lo que se pone por defecto la primera vez (`arranque/`, `client/Lejania.java`)
-  y la CI.
+  y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo y el
+  apartado de Dark Craft en los ajustes, `client/combate`; ver "Fase 5" abajo).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
   de 24.000 x 24.000 hecho a mano, un solo mapa: nada de ir de un mundo a otro; 20 regiones; el arbol aureo; solo terreno
@@ -1783,6 +1784,58 @@ misma version con todo" (con lo de la build 53).
 - Pruebas: el plan `prision` (`gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA -f plan=prision`, unos 20
   minutos; tambien va en el completo): capturas `cliente_prision<NN>_<sitio>` con Luz Áurea y la linea de lo que hay en unos
   sitios de la obra (para ver que el generador la ha puesto).
+
+## Fase 5: el combate y los enemigos (desde el 4-12-2026)
+
+El formulario de 60 preguntas de los enemigos de la Ciudad Portuaria esta en `FORMULARIOS.md` (todas las respuestas; lo que
+vale para todas las regiones, tambien): el combate como Elden Ring y en tercera persona, armas muy realistas (unas 50, con
+efectos), enemigos propios hechos en Blender con animaciones "que flipas", cuatro jefes en el castillo... El orden: 13a el
+combate (13a1 la camara, 13a2 el cuerpo del caballero con sus animaciones, 13a3 lo de pelear, 13a4 las primeras armas), 13b el
+primer enemigo (el soldado hueco) y despues lo demas.
+
+### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
+
+- **Los mixins de verdad** (los primeros que tocan clases de Minecraft): `darkcraft.combate.mixins.json` (paquete
+  `client/combate/mixin`, solo del cliente, `defaultRequire` 1: si uno no encaja, el juego no arranca y la CI lo ve) con su
+  **refmap** (`darkcraft.refmap.json`, lo escribe el procesador de Mixin: el plugin MixinGradle 0.7 en `build.gradle` y
+  `settings.gradle`, del repositorio de Sponge, y `annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'`; el jar
+  del juego va con los nombres SRG y el refmap los traduce). En el manifiesto, `MixinConfigs` con las dos configuraciones.
+  `CamaraMixin` (al final de `Camera.setup`: la camara de Dark Craft), `GiroMixin` (al principio de `Entity.turn`, el raton:
+  gira la camara o pasa de enemigo fijado) y `ApuntarMixin` (al final de `GameRenderer.pick`: lo que se mira, desde la camara).
+- **La camara** (`client/combate/Camara`): suelta del jugador (su `yaw` y `pitch` los mueve el raton), detras del hombro
+  (`Ajustes.hombro`: 0,72 a un lado y 0,22 por encima de los ojos) a la distancia de los ajustes; el punto de giro con la
+  altura suavizada; las paredes la acercan de golpe y se aleja despacio (como `Camera.getMaxZoom`, ocho rayos, pero con
+  **`ClipContext.Block.COLLIDER`**: con la forma que se ve, como el juego, el vidrio no la paraba y en la build 146 se metio por
+  una ventana); con la camara pegada (< 0,85 de los ojos) el jugador no se dibuja. Andar: lo que se pulsa contado desde la
+  camara (`mover`, en `MovementInputUpdateEvent`): el jugador se vuelve 45 grados por tick hacia alli y va ya en esa direccion
+  (lo pulsado pasado a los ejes del jugador). Fijado (sin correr) o apuntando (golpear, usar, un arco), mira hacia el enemigo
+  o el punto de mira y anda de lado. Con las alas o nadando deprisa, el jugador mira donde la camara. Al golpear o usar
+  (`InputEvent.InteractionKeyMappingTriggered`), el jugador mira al punto de mira y, si es usar, se manda el giro al servidor
+  antes (el bloque o la flecha van alli). Montado, dormido o de espectador, la camara del juego. `activa()`: tercera persona
+  de detras (`THIRD_PERSON_BACK`) y los ajustes; en la CI solo con `pruebaCI`.
+- **Lo que se mira** (`apuntar`): el rayo del centro de la pantalla desde la altura del jugador (lo de entre la camara y el no
+  cuenta), con el alcance del jugador (`getBlockReach`, `getEntityReach`) medido desde sus ojos; fijado a un enemigo al alcance,
+  el enemigo.
+- **Fijar** (`client/combate/Fijar`; la tecla `key.darkcraft.fijar`, el boton central del raton, en Controles, apartado
+  "Dark Craft"; `InputEvent.MouseButton.Pre` la coge y la cancela: el juego no coge el bloque con el central): el mejor a menos
+  de 24 (el angulo desde la camara mas 1,2 por bloque, hasta 55 grados, a la vista); se suelta con la tecla, si muere, a mas de
+  34 o 2 s sin verlo; un golpe de raton de lado (150, que se olvida en 0,12 s) pasa al siguiente por ese lado. Sin nadie, la
+  camara vuelve detras (`recentrar`). En primera persona tambien: el jugador lo sigue con la mirada en cada fotograma
+  (`primeraPersona`, desde `CamaraMixin`).
+- **Lo que se dibuja** (`client/combate/Hud`): el punto de mira de Dark Craft en lugar del del juego (en las dos vistas; con F3,
+  el del juego) y la marca del fijado en su pecho (la proyeccion con el campo de vision de `ViewportEvent.ComputeFov`); a un
+  tamano fijo de la pantalla (3 % del alto), con los dibujos de 64 x 64 suavizados (`textures/gui/mira.png` y `fijar.png` con su
+  `.png.mcmeta` "blur"; los pinta `python3 tools/combate/combate.py`, que escribe tambien los textos de los ajustes y de la
+  tecla en los idiomas: solo las claves `darkcraft.ajustes.*`, `key.darkcraft.*` y `key.categories.darkcraft`).
+- **Los ajustes** (`client/combate/Ajustes`, en `config/darkcraft-cliente.properties`; `PantallaDarkCraft`, el boton "Dark
+  Craft..." arriba a la izquierda de Opciones y "Configurar" en la lista de mods): la vista (tercera o primera; F5 cambia de una
+  a otra y la de frente no esta: `ClienteCombate.Juego.vista`), el hombro, la distancia (2,5 a 7) y el punto de mira (siempre,
+  al apuntar, nunca). En la CI, primera persona y no se guarda nada.
+- Pruebas: el plan `combate` (`gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA -f plan=combate`, unos 15 minutos;
+  en el patio de armas del castillo) y, corto, al principio del plan completo (donde aparece el jugador, sin la pared): la
+  camara detras, girada (el jugador quieto), el otro hombro, andar hacia donde mira la camara, fijar un jabali (la marca, la
+  camara y el jugador hacia el), de lado a su alrededor, soltar, F5 dos veces, contra la pared y las dos pantallas; capturas
+  `cliente_combate<NN>_<que>` y la linea `combate 13a: mal N` (tiene que ser 0).
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

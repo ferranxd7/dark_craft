@@ -182,6 +182,12 @@ public final class ClientCiTest {
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
+        if (PLAN.equals("combate")) {
+            log("Plan: el combate (parte 13a: la camara en tercera persona, fijar al enemigo y los ajustes)");
+            int fin = combate13a(20, true);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
         if (PLAN.equals("sitios") || PLAN.startsWith("sitios:")) {
             // ("sitios:<trozo>": solo los sitios cuyo nombre lleva ese trozo, p. ej. "sitios:aureo"; o alguno de varios separados por
             // "+", "sitios:puertas+fauna_viejo" —con comas no: portablemc parte por ellas los argumentos de Java—; mas deprisa)
@@ -191,7 +197,9 @@ public final class ClientCiTest {
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
-        int fin = bloques8b(20);
+        // (parte 13a) la camara de tercera persona, fijar y los ajustes, donde aparece el jugador (sin el castillo: es corto)
+        int fin = combate13a(20, false);
+        fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
         fin = cielos9e(fin + 20);
@@ -3114,6 +3122,219 @@ public final class ClientCiTest {
         }
         return estados + " estados, " + sinModelo + " sin modelo; " + objetos + " objetos, " + objSinModelo + " sin modelo; texturas de 128x128 "
                 + de128 + ", de otro tamano " + otras + (malos.isEmpty() ? "" : " | " + malos);
+    }
+
+    // ------------------------------------------------------------------ el combate (fase 5, parte 13a)
+
+    /** El jabali de la prueba de fijar (se quita al acabar). */
+    private static net.minecraft.world.entity.Entity jabaliCombate;
+    /** Donde estaba el jugador al empezar a andar (para ver hacia donde fue). */
+    private static net.minecraft.world.phys.Vec3 desdeCombate;
+
+    /**
+     * La camara de tercera persona (parte 13a): detras del jugador, girada a su alrededor sin que el se mueva, el otro hombro, andando
+     * hacia donde mira la camara (el jugador se vuelve y va alli), fijar a un jabali (la camara y el jugador lo miran, la marca,
+     * andar de lado a su alrededor y soltarlo), F5 (de tercera a primera y al reves), contra una pared (la camara se acerca) y las
+     * pantallas de los ajustes. En el patio de armas del castillo ({@code castillo}) o donde este el jugador (en el plan completo,
+     * al empezar; sin la pared). Capturas {@code cliente_combate<NN>_<que>}; la linea "combate 13a: ..." dice lo que fallo.
+     */
+    private static int combate13a(int t0, boolean castillo) {
+        int t = t0;
+        final double px = 10730.5, py = 298, pz = -4214.5;
+        final int[] mal = {0};
+        atTicks(t, "Combate: preparar", m -> {
+            m.setScreen(null);
+            m.options.renderDistance().set(12);
+            m.options.hideGui = true;
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.setCameraEntity(m.player);
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Camara.reiniciar();
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.setInvulnerable(true);
+                sp.setInvisible(false);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                if (castillo) sp.teleportTo(lvl, px, py, pz, -90F, 0F);
+                else sp.teleportTo(lvl, sp.getX(), sp.getY(), sp.getZ(), -90F, 0F);
+                log("  combate: el jugador en " + (int) sp.getX() + "," + (int) sp.getY() + "," + (int) sp.getZ());
+            });
+        });
+        t += castillo ? 640 : 200;
+        atTicks(t, "Combate: detras del jugador", m -> {
+            boolean activa = com.darkcraft.client.combate.Camara.activa();
+            if (!activa) mal[0]++;
+            com.darkcraft.client.combate.Camara.poner(m.player.getYRot(), 12F);
+            log("  combate: camara activa " + activa + ", vista " + m.options.getCameraType() + ", jugador en " + m.player.blockPosition().toShortString());
+        });
+        atTicks(t + 20, "captura: combate detras", m -> {
+            var c = m.gameRenderer.getMainCamera();
+            double d = c.getPosition().distanceTo(m.player.getEyePosition());
+            log(String.format(java.util.Locale.ROOT, "  combate: la camara a %.2f de los ojos (los ajustes: %.1f), yaw %.1f, pitch %.1f",
+                    d, com.darkcraft.client.combate.Ajustes.distancia, c.getYRot(), c.getXRot()));
+            if (d < 2.5 || d > 6) mal[0]++;
+            shot(m, "cliente_combate01_detras");
+        });
+        t += 30;
+        atTicks(t, "Combate: la camara girada", m -> com.darkcraft.client.combate.Camara.poner(m.player.getYRot() + 150F, 18F));
+        atTicks(t + 20, "captura: combate girada", m -> {
+            float jy = m.player.getYRot(), cy = m.gameRenderer.getMainCamera().getYRot();
+            log(String.format(java.util.Locale.ROOT, "  combate: la camara gira sola: jugador %.1f, camara %.1f", jy, cy));
+            if (Math.abs(net.minecraft.util.Mth.wrapDegrees(cy - jy - 150F)) > 3F) mal[0]++;
+            shot(m, "cliente_combate02_girada");
+        });
+        t += 30;
+        atTicks(t, "Combate: el otro hombro", m -> {
+            com.darkcraft.client.combate.Ajustes.hombro = -1;
+            com.darkcraft.client.combate.Camara.poner(m.player.getYRot() - 25F, 10F);
+        });
+        atTicks(t + 20, "captura: combate hombro izquierdo", m -> {
+            shot(m, "cliente_combate03_hombro_izquierdo");
+            com.darkcraft.client.combate.Ajustes.hombro = 1;
+        });
+        t += 30;
+        // andar: la camara mira al sur y se pulsa "adelante": el jugador se vuelve al sur y va hacia alli
+        atTicks(t, "Combate: andar hacia donde mira la camara", m -> {
+            com.darkcraft.client.combate.Camara.poner(0F, 14F);
+            desdeCombate = m.player.position();
+            m.options.keyUp.setDown(true);
+        });
+        atTicks(t + 26, "captura: combate andando", m -> shot(m, "cliente_combate04_andando"));
+        atTicks(t + 30, "Combate: parar", m -> {
+            m.options.keyUp.setDown(false);
+            var d = m.player.position().subtract(desdeCombate);
+            log(String.format(java.util.Locale.ROOT, "  combate: andando: el jugador mira a %.1f (la camara 0), se movio %.2f al este y %.2f al sur",
+                    net.minecraft.util.Mth.wrapDegrees(m.player.getYRot()), d.x, d.z));
+            if (Math.abs(net.minecraft.util.Mth.wrapDegrees(m.player.getYRot())) > 10F || d.z < (castillo ? 2 : 0.5)
+                    || Math.abs(d.x) > d.z * 0.4 + 0.3) mal[0]++;
+        });
+        t += 40;
+        // fijar: un jabali quieto delante, a la izquierda
+        atTicks(t, "Combate: un jabali", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            com.darkcraft.fauna.Jabali j = com.darkcraft.fauna.Fauna.JABALI.get().create(lvl);
+            double x = sp.getX() + 2.5, z = sp.getZ() + 6.5;
+            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+            j.moveTo(x, y, z, 160F, 0F);
+            j.setYHeadRot(160F);
+            j.setYBodyRot(160F);
+            j.setInvulnerable(true);
+            j.setNoAi(true);
+            lvl.addFreshEntity(j);
+            jabaliCombate = j;
+            log("  combate: el jabali en " + j.blockPosition().toShortString());
+        }));
+        atTicks(t + 20, "Combate: fijar", m -> {
+            com.darkcraft.client.combate.Camara.poner(10F, 14F);
+            com.darkcraft.client.combate.Fijar.pulsar();
+            var o = com.darkcraft.client.combate.Fijar.objetivo();
+            log("  combate: fijado: " + (o == null ? "nadie" : BuiltInRegistries.ENTITY_TYPE.getKey(o.getType()).getPath()));
+            if (!(o instanceof com.darkcraft.fauna.Jabali)) mal[0]++;
+            m.options.hideGui = false;
+        });
+        atTicks(t + 50, "captura: combate fijado", m -> {
+            var o = com.darkcraft.client.combate.Fijar.objetivo();
+            if (o != null) {
+                var c = m.gameRenderer.getMainCamera();
+                net.minecraft.world.phys.Vec3 d = o.position().add(0, o.getBbHeight() * 0.58, 0).subtract(c.getPosition());
+                float yawObj = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+                float[] s = com.darkcraft.client.combate.Hud.marcaEnPantalla();
+                log(String.format(java.util.Locale.ROOT, "  combate: fijado: la camara a %.1f del jabali, el jugador a %.1f; la marca en %s (pantalla %dx%d)",
+                        net.minecraft.util.Mth.wrapDegrees(c.getYRot() - yawObj),
+                        net.minecraft.util.Mth.wrapDegrees(m.player.getYRot() - yawObj),
+                        s == null ? "ningun sitio" : (int) s[0] + "," + (int) s[1], m.getWindow().getWidth(), m.getWindow().getHeight()));
+                if (Math.abs(net.minecraft.util.Mth.wrapDegrees(c.getYRot() - yawObj)) > 12F || s == null) mal[0]++;
+            }
+            shot(m, "cliente_combate05_fijado");
+        });
+        t += 60;
+        // de lado alrededor del jabali (izquierda), mirandolo
+        atTicks(t, "Combate: de lado, fijado", m -> {
+            desdeCombate = m.player.position();
+            m.options.keyLeft.setDown(true);
+        });
+        atTicks(t + 20, "Combate: parar", m -> {
+            m.options.keyLeft.setDown(false);
+            var o = com.darkcraft.client.combate.Fijar.objetivo();
+            if (o == null) {
+                log("  combate: de lado: ya no estaba fijado");
+                mal[0]++;
+                return;
+            }
+            net.minecraft.world.phys.Vec3 d = o.position().subtract(m.player.position());
+            float yawObj = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+            double movido = m.player.position().distanceTo(desdeCombate);
+            log(String.format(java.util.Locale.ROOT, "  combate: de lado: el jugador mira a %.1f del jabali, se movio %.2f",
+                    net.minecraft.util.Mth.wrapDegrees(m.player.getYRot() - yawObj), movido));
+            if (Math.abs(net.minecraft.util.Mth.wrapDegrees(m.player.getYRot() - yawObj)) > 20F || movido < 1) mal[0]++;
+            shot(m, "cliente_combate06_de_lado");
+        });
+        atTicks(t + 30, "Combate: soltar", m -> {
+            com.darkcraft.client.combate.Fijar.pulsar();
+            log("  combate: soltado: " + (com.darkcraft.client.combate.Fijar.objetivo() == null ? "si" : "no"));
+            if (com.darkcraft.client.combate.Fijar.objetivo() != null) mal[0]++;
+            m.options.hideGui = true;
+        });
+        t += 40;
+        // F5: de la de detras a primera persona y otra vez a la de detras (nunca la de frente)
+        atTicks(t, "Combate: F5", m -> net.minecraft.client.KeyMapping.click(m.options.keyTogglePerspective.getKey()));
+        atTicks(t + 5, "Combate: F5 otra vez", m -> {
+            log("  combate: F5: " + m.options.getCameraType());
+            if (m.options.getCameraType() != net.minecraft.client.CameraType.FIRST_PERSON) mal[0]++;
+            net.minecraft.client.KeyMapping.click(m.options.keyTogglePerspective.getKey());
+        });
+        atTicks(t + 10, "Combate: tras F5", m -> {
+            log("  combate: F5 otra vez: " + m.options.getCameraType());
+            if (m.options.getCameraType() != net.minecraft.client.CameraType.THIRD_PERSON_BACK) mal[0]++;
+        });
+        t += 15;
+        if (castillo) {
+            // de espaldas a la gran torre: la camara, que iria dentro del muro, se acerca
+            atTicks(t, "Combate: contra la pared", m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), 10764.5, py, -4232.5, 90F, 0F)));
+            atTicks(t + 20, "Combate: la camara al oeste", m -> com.darkcraft.client.combate.Camara.poner(90F, 10F));
+            atTicks(t + 40, "captura: combate pared", m -> {
+                double d = com.darkcraft.client.combate.Camara.distancia();
+                log(String.format(java.util.Locale.ROOT, "  combate: contra la pared, la camara a %.2f del hombro (sin pared, %.1f)", d,
+                        com.darkcraft.client.combate.Ajustes.distancia));
+                if (d > com.darkcraft.client.combate.Ajustes.distancia - 0.5) mal[0]++;
+                shot(m, "cliente_combate07_pared");
+            });
+            t += 50;
+        }
+        // las pantallas: el apartado de Dark Craft y las opciones del juego con su boton
+        atTicks(t, "Combate: los ajustes de Dark Craft", m -> {
+            m.options.hideGui = false;
+            m.setScreen(new com.darkcraft.client.combate.PantallaDarkCraft(null));
+        });
+        atTicks(t + 10, "captura: combate ajustes", m -> shot(m, "cliente_combate08_ajustes"));
+        atTicks(t + 15, "Combate: las opciones", m -> m.setScreen(new net.minecraft.client.gui.screens.OptionsScreen(null, m.options)));
+        atTicks(t + 25, "captura: combate opciones", m -> {
+            boolean boton = false;
+            String buscado = net.minecraft.network.chat.Component.translatable("darkcraft.ajustes.boton").getString();
+            if (m.screen != null)
+                for (var c : m.screen.children())
+                    if (c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals(buscado)) boton = true;
+            log("  combate: el boton \"" + buscado + "\" en las opciones: " + (boton ? "si" : "no"));
+            if (!boton) mal[0]++;
+            shot(m, "cliente_combate09_opciones");
+        });
+        t += 30;
+        atTicks(t, "Combate: fin", m -> {
+            m.setScreen(null);
+            m.options.hideGui = true;
+            com.darkcraft.client.combate.Camara.pruebaCI = false;
+            com.darkcraft.client.combate.Fijar.soltar();
+            enPrimeraPersona(m);
+            server(m, sp -> {
+                if (jabaliCombate != null) jabaliCombate.discard();
+                jabaliCombate = null;
+                sp.setGameMode(GameType.CREATIVE);
+            });
+            log("combate 13a: mal " + mal[0]);
+        });
+        return t + 10;
     }
 
 }
