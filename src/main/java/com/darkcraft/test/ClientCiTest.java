@@ -3783,8 +3783,14 @@ public final class ClientCiTest {
         atTicks(t + 34, "Armas: mandoble ligero 1", m -> pulsa(1));
         atTicks(t + 37, "Armas: el aguante del mandoble", m -> {
             var e = com.darkcraft.combate.Combate.de(m.player);
-            log(String.format(java.util.Locale.ROOT, "  armas: mandoble: %s; el aguante %.1f (cuesta 19,2)", golpeEn(m), e.aguante));
+            log(String.format(java.util.Locale.ROOT, "  armas: mandoble: %s; el aguante en el cliente %.1f (cuesta 19,2)", golpeEn(m),
+                    e.aguante));
             if (e.aguante < 77F || e.aguante > 84F) mal[0]++;
+            server(m, sp -> {
+                float a = com.darkcraft.combate.Combate.de(sp).aguante;
+                log(String.format(java.util.Locale.ROOT, "  armas: el aguante en el servidor %.1f", a));
+                if (a < 77F || a > 84F) mal[0]++;
+            });
         });
         // (un golpe en medio del primero: el mandoble no se tambalea mientras golpea)
         atTicks(t + 40, "Armas: un golpe al mandoble", m -> server(m, sp -> log(String.format(java.util.Locale.ROOT,

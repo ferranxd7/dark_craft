@@ -86,10 +86,11 @@ public final class EntradaCombate {
                 }
             }
         }
-        // lo guardado (en cuanto se pueda), como en el servidor
+        // lo guardado (en cuanto se pueda) y el aguante que se recupera, como en el servidor
         Combate.Estado e = Combate.de(p);
         Animaciones.Clip c = Combate.clipActual(p, e);
         double ahora = p.level().getGameTime();
+        Combate.recuperar(p, e, ahora);
         if (e.guardada != null) {
             Combate.Peticion g = e.guardada;
             e.guardada = null;
