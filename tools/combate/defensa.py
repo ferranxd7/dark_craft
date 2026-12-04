@@ -18,7 +18,7 @@ import espada as E
 # bloques: + hacia donde va, - hacia atras), combo (desde cuando se puede pedir lo siguiente y desde cuando empieza), rodar
 # (desde cuando se puede rodar), inmune (cuando no le hace nada un golpe) e hiper (cuando un golpe no le tambalea)
 # los tipos de arma con guardia (sus `<tipo>_bloquear`, `_bloquear_golpe` y `_desvio`)
-TIPOS = ("espada", "katana", "daga")
+TIPOS = ("espada", "katana", "daga", "mandoble", "lanza")
 
 COMBATE = {
     "rodar": {"avance": (0.03, 0.46, 3.1), "combo": (0.30, 0.56), "rodar": (0.56,), "inmune": (0.03, 0.43)},
@@ -125,7 +125,18 @@ class Guardia:
     y al desviarlo."""
     def __init__(self, tipo, mano, hoja, filo, codo, g_mano, g_hoja, g_filo, g_codo, brazo_i=((-62.0, -26.0, -6.0), 86.0),
                  empuje=(-0.4, 1.4, -3.0), desvio_mano=(-8.0, 22.0, 6.0), desvio_hoja=(-0.70, 0.62, 0.36),
-                 desvio_fin=(-10.0, 21.0, 4.0), desvio_hoja_fin=(-0.82, 0.40, 0.42)):
+                 desvio_fin=(-10.0, 21.0, 4.0), desvio_hoja_fin=(-0.82, 0.40, 0.42), dos=None, vista="espada",
+                 ajustar=None, desvio_giro=1.0):
+        """`dos`: las de dos manos (parte 13a5: (lo que hay de una mano a la otra, los hombros); todo en los ejes del pecho y
+        cada agarre ajustado con `ajustar(agarre, hoja, filo)` para que lleguen las dos manos)."""
+        self.dos, self.vista, self.ajustar = dos, vista, ajustar
+        # lo que se vuelve el cuerpo al desviar (1: como con la espada, hacia la izquierda; menos, menos; las de dos manos)
+        self.desvio_giro = desvio_giro
+        if ajustar:
+            mano = ajustar(mano, hoja, filo)
+            g_mano = ajustar(g_mano, g_hoja, g_filo)
+            desvio_mano = ajustar(desvio_mano, desvio_hoja, (-0.4, 0.0, 0.9))
+            desvio_fin = ajustar(desvio_fin, desvio_hoja_fin, g_filo)
         self.tipo, self.mano, self.hoja, self.filo, self.codo = tipo, mano, hoja, filo, codo
         self.g_mano, self.g_hoja, self.g_filo, self.g_codo = g_mano, g_hoja, g_filo, g_codo
         self.brazo_i, self.empuje = brazo_i, empuje
@@ -133,19 +144,48 @@ class Guardia:
             desvio_hoja_fin
 
 
+def _arma(m, g, mano, hoja, filo, codo):
+    """La mano del arma (y, con las de dos manos, las dos en los ejes del pecho, con las claves ajustadas para que lleguen las
+    dos manos tambien entre una y otra: `dosmanos.ajustar_claves`)."""
+    m.espada = True
+    m.vista = g.vista
+    if g.dos:
+        import dosmanos as DM
+        def claves(x):
+            return x if isinstance(x, list) else None
+        ks = [claves(x) for x in (mano, hoja, filo, codo)]
+        if callable(mano) or all(k is None for k in ks):
+            m.arma("d", mano, hoja, filo, codo, marco="pecho")
+        else:
+            # todas las claves en los mismos tiempos (las que no cambian, con su valor en cada uno)
+            ts = sorted({t for k in ks if k for t, _ in k})
+            def en(x, t):
+                if not isinstance(x, list):
+                    return x
+                import animar as A
+                return tuple(A.Curva([(c[0], c[1]) for c in x])(t))
+            juntas = [(t, en(mano, t), en(hoja, t), en(filo, t), en(codo, t)) for t in ts]
+            aj = DM.ajustar_claves(juntas, g.dos[0], g.dos[1])
+            m.arma("d", [(t, G) for t, G, _, _, _ in aj], [(t, h) for t, _, h, _, _ in aj], [(t, f) for t, _, _, f, _ in aj],
+                   [(t, c) for t, _, _, _, c in aj], marco="pecho")
+        m.dos_manos(*g.dos)
+    else:
+        m.arma("d", mano, hoja, filo, codo)
+
+
 def bloquear(g):
     """En guardia (en bucle; el juego la pone en el cuerpo de arriba encima de quieto o andando): el arma delante, el cuerpo
     encogido detras, el brazo izquierdo levantado y respirando."""
     T = 2.0
     m = Mov(g.tipo + "_bloquear", T)
-    m.espada = True
     m.giro_f("cintura", lambda t: (6.0, -8.0, 0.0))
     m.giro_f("pecho", lambda t: (6.0 + 1.0 * math.sin(2 * math.pi * 2 * t / T), -6.0, 0.0))
     m.giro_f("cabeza", lambda t: (-10.0, 14.0, 0.0))
     sube = lambda t: 0.2 * math.sin(2 * math.pi * 2 * t / T)  # noqa: E731
-    m.arma("d", lambda t: np.array(g.mano) + (0.0, sube(t), 0.0), g.hoja, g.filo, g.codo)
-    m.giro_f("brazo_i", lambda t: g.brazo_i[0])
-    m.giro_f("antebrazo_i", lambda t: (-g.brazo_i[1], 0.0, 0.0))
+    _arma(m, g, lambda t: np.array(g.mano) + (0.0, sube(t), 0.0), g.hoja, g.filo, g.codo)
+    if not g.dos:
+        m.giro_f("brazo_i", lambda t: g.brazo_i[0])
+        m.giro_f("antebrazo_i", lambda t: (-g.brazo_i[1], 0.0, 0.0))
     return pies_quietos(m, ancho=2.3, delante_i=1.6, delante_d=-1.2, abre=12.0)
 
 
@@ -153,19 +193,22 @@ def bloquear_golpe(g):
     """El golpe parado (0,35 s): el arma y el cuerpo empujados hacia atras, y vuelve a la guardia."""
     L = 0.35
     m = Mov(g.tipo + "_bloquear_golpe", L, bucle=False)
-    m.espada = True
     m.giro("cadera", (0.00, (0.0, -4.0, 0.0)), (0.06, (-8.0, -6.0, 0.0)), (0.35, (0.0, -4.0, 0.0)))
     m.mover("cadera", (0.00, (0.0, -0.8, 0.0)), (0.06, (0.0, -1.8, -1.2)), (0.35, (0.0, -0.8, 0.0)))
     m.giro("cintura", (0.00, (6.0, -8.0, 0.0)), (0.06, (-4.0, -12.0, 0.0)), (0.35, (6.0, -8.0, 0.0)))
     m.giro("pecho", (0.00, (6.0, -6.0, 0.0)), (0.06, (-6.0, -10.0, 0.0)), (0.35, (6.0, -6.0, 0.0)))
     m.giro("cabeza", (0.00, (-10.0, 14.0, 0.0)), (0.06, (6.0, 18.0, 0.0)), (0.35, (-10.0, 14.0, 0.0)))
     hoja_atras = np.array(g.hoja) + (-0.06, 0.08, -0.12)
-    m.arma("d", [(0.00, g.mano), (0.06, tuple(np.array(g.mano) + g.empuje)), (0.35, g.mano)],
-           [(0.00, g.hoja), (0.06, tuple(hoja_atras / np.linalg.norm(hoja_atras))), (0.35, g.hoja)],
-           g.filo, g.codo)
-    bi = g.brazo_i[0]
-    m.giro("brazo_i", (0.00, bi), (0.06, (bi[0] + 8.0, bi[1] + 4.0, bi[2] + 4.0)), (0.35, bi))
-    m.giro("antebrazo_i", (0.00, (-g.brazo_i[1], 0.0, 0.0)), (0.35, (-g.brazo_i[1], 0.0, 0.0)))
+    hoja_atras = hoja_atras / np.linalg.norm(hoja_atras)
+    empujada = np.array(g.mano) + g.empuje
+    if g.ajustar:
+        empujada = g.ajustar(empujada, hoja_atras, g.filo)
+    _arma(m, g, [(0.00, g.mano), (0.06, tuple(empujada)), (0.35, g.mano)],
+          [(0.00, g.hoja), (0.06, tuple(hoja_atras)), (0.35, g.hoja)], g.filo, g.codo)
+    if not g.dos:
+        bi = g.brazo_i[0]
+        m.giro("brazo_i", (0.00, bi), (0.06, (bi[0] + 8.0, bi[1] + 4.0, bi[2] + 4.0)), (0.35, bi))
+        m.giro("antebrazo_i", (0.00, (-g.brazo_i[1], 0.0, 0.0)), (0.35, (-g.brazo_i[1], 0.0, 0.0)))
     return pies_quietos(m, ancho=2.3, delante_i=1.6, delante_d=-1.2, abre=12.0)
 
 
@@ -174,18 +217,20 @@ def desvio(g):
     cuerpo se vuelve con ella y queda abierto un instante, listo para devolverlo."""
     L = 0.45
     m = Mov(g.tipo + "_desvio", L, bucle=False)
-    m.espada = True
-    m.giro("cadera", (0.00, (0.0, -4.0, 0.0)), (0.08, (2.0, 10.0, 0.0)), (0.22, (2.0, 14.0, 0.0)), (0.45, (0.0, -10.0, 0.0)))
+    k = g.desvio_giro
+    m.giro("cadera", (0.00, (0.0, -4.0, 0.0)), (0.08, (2.0, 10.0 * k, 0.0)), (0.22, (2.0, 14.0 * k, 0.0)), (0.45, (0.0, -10.0, 0.0)))
     m.mover("cadera", (0.00, (0.0, -0.8, 0.0)), (0.08, (0.0, -1.6, 0.6)), (0.45, (0.0, -0.9, 0.0)))
-    m.giro("cintura", (0.00, (6.0, -8.0, 0.0)), (0.08, (4.0, 12.0, 0.0)), (0.22, (4.0, 16.0, 0.0)), (0.45, (2.0, -4.0, 0.0)))
-    m.giro("pecho", (0.00, (6.0, -6.0, 0.0)), (0.08, (2.0, 16.0, 0.0)), (0.22, (2.0, 20.0, 0.0)), (0.45, (-1.0, -2.0, 0.0)))
-    m.giro("cabeza", (0.00, (-10.0, 14.0, 0.0)), (0.08, (-6.0, -18.0, 0.0)), (0.45, (-2.0, 10.0, 0.0)))
-    m.arma("d", [(0.00, g.mano), (0.08, g.desvio_mano), (0.22, g.desvio_fin), (0.45, g.g_mano)],
-           [(0.00, g.hoja), (0.08, g.desvio_hoja), (0.22, g.desvio_hoja_fin), (0.45, g.g_hoja)],
-           [(0.00, g.filo), (0.08, (-0.4, 0.0, 0.9)), (0.45, g.g_filo)],
-           [(0.00, g.codo), (0.08, (-1.0, -0.3, -0.4)), (0.45, g.g_codo)])
-    m.giro("brazo_i", (0.00, g.brazo_i[0]), (0.08, (-20.0, -4.0, 26.0)), (0.45, (-10.0, -6.0, 9.0)))
-    m.giro("antebrazo_i", (0.00, (-86.0, 0.0, 0.0)), (0.08, (-30.0, 0.0, 0.0)), (0.45, (-26.0, 0.0, 0.0)))
+    m.giro("cintura", (0.00, (6.0, -8.0, 0.0)), (0.08, (4.0, 12.0 * k, 0.0)), (0.22, (4.0, 16.0 * k, 0.0)),
+           (0.45, (2.0, -4.0, 0.0)))
+    m.giro("pecho", (0.00, (6.0, -6.0, 0.0)), (0.08, (2.0, 16.0 * k, 0.0)), (0.22, (2.0, 20.0 * k, 0.0)), (0.45, (-1.0, -2.0, 0.0)))
+    m.giro("cabeza", (0.00, (-10.0, 14.0, 0.0)), (0.08, (-6.0, -18.0 * k, 0.0)), (0.45, (-2.0, 10.0, 0.0)))
+    _arma(m, g, [(0.00, g.mano), (0.08, g.desvio_mano), (0.22, g.desvio_fin), (0.45, g.g_mano)],
+          [(0.00, g.hoja), (0.08, g.desvio_hoja), (0.22, g.desvio_hoja_fin), (0.45, g.g_hoja)],
+          [(0.00, g.filo), (0.08, (-0.4, 0.0, 0.9)), (0.45, g.g_filo)],
+          [(0.00, g.codo), (0.08, (-1.0, -0.3, -0.4)), (0.45, g.g_codo)])
+    if not g.dos:
+        m.giro("brazo_i", (0.00, g.brazo_i[0]), (0.08, (-20.0, -4.0, 26.0)), (0.45, (-10.0, -6.0, 9.0)))
+        m.giro("antebrazo_i", (0.00, (-86.0, 0.0, 0.0)), (0.08, (-30.0, 0.0, 0.0)), (0.45, (-26.0, 0.0, 0.0)))
     return pies_quietos(m, ancho=2.3, delante_i=1.8, delante_d=-1.4, abre=12.0)
 
 
@@ -260,10 +305,14 @@ def guardias():
     """Las guardias de todos los tipos (las de cada arma las pone su modulo)."""
     import katana
     import daga
+    import mandoble
+    import lanza
     g = dict(GUARDIAS)
     g["katana"] = katana.GUARDIA
     g["daga"] = daga.GUARDIA
-    return g
+    g["mandoble"] = mandoble.GUARDIA
+    g["lanza"] = lanza.GUARDIA
+    return {k: v for k, v in g.items() if v is not None}
 
 
 def todas():

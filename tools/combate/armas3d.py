@@ -36,7 +36,11 @@ TEXTURAS = {"espada_larga": {"hoja": "arma_acero_hoja", "guarda": "arma_acero_os
                              "pomo": "arma_acero_oscuro"},
             "katana": {"hoja": "arma_katana_hoja", "tsuba": "arma_acero_oscuro", "ito": "arma_tsuka_ito", "oro": "oro_gastado"},
             "daga": {"hoja": "arma_acero_hoja", "guarda": "arma_acero_oscuro", "cuero": "arma_cuero_puno",
-                     "pomo": "arma_acero_oscuro"}}
+                     "pomo": "arma_acero_oscuro"},
+            "mandoble": {"hoja": "arma_acero_hoja", "guarda": "arma_acero_oscuro", "cuero": "arma_cuero_puno",
+                         "pomo": "arma_acero_oscuro"},
+            "lanza": {"hoja": "arma_acero_hoja", "hierro": "arma_acero_oscuro", "asta": "arma_asta_fresno",
+                      "cuero": "arma_cuero_puno"}}
 
 CODIGO_GEOMETRIA = r'''
 # ---------------------------------------------------------------- las armas
@@ -256,7 +260,101 @@ def daga():
     pomo_rueda(P, 5.55, 0.62, 0.26)
     return P
 
-MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga}
+def anillo(P, c, r, grueso, plano, hueco, n=12, lados=5):
+    """Un aro (de `grueso` de radio) de radio r alrededor de c, en el plano de los dos ejes de `plano` (p. ej. "xz")."""
+    i, j = {"x": 0, "y": 1, "z": 2}[plano[0]], {"x": 0, "y": 1, "z": 2}[plano[1]]
+    eje = []
+    for k in range(n + 1):
+        a = 2 * math.pi * k / n
+        p = list(c)
+        p[i] += r * math.cos(a)
+        p[j] += r * math.sin(a)
+        eje.append(tuple(p))
+    tubo(P, eje, [grueso] * (n + 1), lados, 0.0, [0.0] * (n + 1), hueco, v_de=lambda q: 16.0 * q / n, transporte=True)
+
+def torno_z(P, perfil, lados, hueco, cx=8.0, cy=8.0, tapa_ini=None, tapa_fin=None, v0=0.0, v1=16.0):
+    """Lo redondo a lo largo de z: el perfil [(z, radio), ...] dando la vuelta alrededor del eje (cx, cy)."""
+    eje = [(cx, cy, z) for z, _ in perfil]
+    radios = [r for _, r in perfil]
+    z0, z1 = perfil[0][0], perfil[-1][0]
+    tubo(P, eje, radios, lados, math.pi / lados, [0.0] * len(perfil), hueco, dir_eje=(0, 0, 1),
+         v_de=lambda q: v0 + (v1 - v0) * (perfil[q][0] - z0) / (z1 - z0), tapa_ini=tapa_ini, tapa_fin=tapa_fin,
+         uv_tapa=lambda p, c: (8 + (p - c).x * 4, 8 + (p - c).y * 4))
+
+def mandoble():
+    """El mandoble (como los de los lansquenetes): la hoja larga y ancha de 15 con su acanaladura en la primera mitad, los
+    ganchos de parar, el ricasso forrado de cuero, la guarda grande en cruz con los gavilanes curvados y los dos aros de los
+    lados, el puno largo de cuero (para las dos manos) y el pomo de pera."""
+    P = Pieza()
+    hoja(P, 15.2, 30.4, 1.2, 0.3, vaceo_z=(15.9, 24.0), hondo=0.12, punta=3.0)
+    # los ganchos (de la base de la hoja hacia fuera y un poco hacia atras)
+    for lado in (-1, 1):
+        tubo(P, [(8.0, 8.0 + lado * 0.9, 15.1), (8.0, 8.0 + lado * 1.7, 14.95), (8.0, 8.0 + lado * 2.35, 14.55)],
+             [0.3, 0.2, 0.06], 6, 0.0, [0.0, 0.0, 0.0], "guarda", v_de=lambda q: 4.0 * q, tapa_ini="guarda")
+    bloque(P, (8.0, 8.0, 15.05), (0.72, 2.0, 0.3), "guarda")
+    # el ricasso, forrado
+    puno(P, 11.5, 15.0, 0.42, 0.98, hueco="cuero")
+    # la guarda y sus aros
+    guarda_cruz(P, 11.05, 5.0, 0.44, 1.6, 0.9)
+    for lado in (-1, 1):
+        anillo(P, (8.0 + lado * 1.15, 8.0, 11.75), 0.95, 0.19, "xz", "guarda")
+    # el puno (las dos manos) y el pomo de pera
+    puno(P, 1.6, 10.7, 0.5, 0.6)
+    torno_z(P, [(-0.1, 0.42), (0.2, 0.78), (0.6, 1.0), (1.0, 0.95), (1.35, 0.7), (1.6, 0.55)], 10, "pomo",
+            tapa_ini="pomo", tapa_fin="pomo")
+    bloque(P, (8.0, 8.0, -0.22), (0.5, 0.5, 0.3), "pomo")
+    return P
+
+def hoja_lanza(P, z0, z1, ancho, grueso, cx=8.0, cy=8.0, hueco="hoja"):
+    """La hoja de la lanza en forma de hoja de laurel: estrecha junto al cubo, lo mas ancho a un tercio y en punta; la seccion
+    en rombo (el nervio en medio y los biseles hasta los filos)."""
+    fs = [0.0, 0.08, 0.18, 0.3, 0.42, 0.55, 0.68, 0.8, 0.9]
+    secciones = []
+    for f in fs:
+        z = z0 + (z1 - z0) * f
+        w = ancho * max(0.4 * (1 - f), math.sin(math.pi * min(1.0, f ** 0.62)) ** 0.8)
+        w = max(w, 0.12)
+        t = grueso * (1.0 - 0.55 * f)
+        secciones.append((z, seccion_hoja(w, t, 0.0)))
+    def u_de(z):
+        return 16.0 * (z - z0) / (z1 - z0)
+    for (za, sa), (zb, sb) in zip(secciones, secciones[1:]):
+        k = len(sa)
+        for j in range(k):
+            j2 = (j + 1) % k
+            pts = [Vector((cx + sa[j][0], cy + sa[j][1], za)), Vector((cx + sa[j2][0], cy + sa[j2][1], za)),
+                   Vector((cx + sb[j2][0], cy + sb[j2][1], zb)), Vector((cx + sb[j][0], cy + sb[j][1], zb))]
+            v0, v1 = V_SECCION[j]
+            uvs = [(u_de(za), v0), (u_de(za), v1), (u_de(zb), v1), (u_de(zb), v0)]
+            cara_hacia(P, pts, uvs, hueco, (pts[0] + pts[1] + pts[2] + pts[3]) / 4 - Vector((cx, cy, (za + zb) / 2)))
+    zf, sf = secciones[-1]
+    tip = Vector((cx, cy, z1))
+    k = len(sf)
+    for j in range(k):
+        j2 = (j + 1) % k
+        a = Vector((cx + sf[j][0], cy + sf[j][1], zf))
+        b = Vector((cx + sf[j2][0], cy + sf[j2][1], zf))
+        v0, v1 = V_SECCION[j]
+        cara_hacia(P, [a, b, tip], [(u_de(zf), v0), (u_de(zf), v1), (16.0, (v0 + v1) / 2)], hueco,
+                   (a + b) / 2 - Vector((cx, cy, zf)))
+    z, s0 = secciones[0]
+    cara_hacia(P, [Vector((cx + x, cy + y, z)) for x, y in s0], [(8 + x * 2, 8 + y * 2) for x, y in s0], hueco, (0, 0, -1))
+
+def lanza():
+    """La lanza de guerra (unos dos metros): el asta de fresno, el regaton de hierro detras, la atadura de cuero bajo el cubo,
+    el cubo de hierro con sus dos anillos y el clavo, y la hoja de laurel con su nervio."""
+    P = Pieza()
+    torno_z(P, [(-2.5, 0.16), (-2.2, 0.42), (-1.6, 0.6), (-1.25, 0.62)], 8, "hierro", tapa_ini="hierro")
+    torno_z(P, [(-1.25, 0.56), (8.0, 0.55), (16.0, 0.53), (24.5, 0.5)], 8, "asta")
+    puno(P, 22.3, 24.5, 0.6, 0.6, hueco="cuero")
+    torno_z(P, [(24.4, 0.64), (25.6, 0.56), (26.8, 0.44), (27.0, 0.3)], 8, "hierro", tapa_ini="hierro")
+    for z in (24.65, 25.6):
+        torno_z(P, [(z - 0.18, 0.7), (z + 0.18, 0.7)], 8, "hierro", tapa_ini="hierro", tapa_fin="hierro")
+    bloque(P, (8.62, 8.0, 25.1), (0.24, 0.36, 0.36), "hierro")
+    hoja_lanza(P, 26.9, 33.7, 1.18, 0.34)
+    return P
+
+MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga, "mandoble": mandoble, "lanza": lanza}
 '''
 
 # ------------------------------------------------------------------ las texturas (128 x 128)
@@ -389,10 +487,30 @@ def tex_tsuka():
     return np.clip(col, 0, 1)
 
 
+def tex_asta():
+    """El asta de fresno: madera clara con la veta larga a lo largo (la v), algun nudo pequeno, lo gastado por las manos mas
+    oscuro y brunido en dos sitios."""
+    v = np.arange(N)[:, None] * np.ones((1, N))
+    u = np.ones((N, 1)) * np.arange(N)[None, :]
+    veta = 0.06 * (_ruido(61, N, N, 1.6, 60) - 0.5) + 0.03 * (_ruido(62, N, N, 0.8, 18) - 0.5)
+    lum = 0.55 + veta + 0.03 * (_ruido(63, N, N, 24, 24) - 0.5)
+    # nudos
+    r = np.random.default_rng(64)
+    for _ in range(3):
+        cu, cv = r.uniform(0, N), r.uniform(0, N)
+        d = np.sqrt(((u - cu + N / 2) % N - N / 2) ** 2 * 4 + ((v - cv + N / 2) % N - N / 2) ** 2)
+        lum = lum - 0.12 * np.exp(-(d / 2.2) ** 2) + 0.03 * np.cos(d * 1.6) * np.exp(-(d / 5) ** 2)
+    # lo gastado por las manos (dos franjas a lo largo)
+    for c in (0.25, 0.48):
+        lum = lum - 0.06 * np.exp(-((v / N - c) / 0.06) ** 2)
+    col = np.stack([lum * 1.12, lum * 0.92, lum * 0.66], -1)
+    return np.clip(col, 0, 1)
+
+
 def texturas():
     d = os.path.join(ASSETS, "textures", "block")
     for nombre, f in (("arma_acero_hoja", tex_hoja), ("arma_acero_oscuro", tex_acero_oscuro), ("arma_cuero_puno", tex_cuero),
-                      ("arma_katana_hoja", tex_katana), ("arma_tsuka_ito", tex_tsuka)):
+                      ("arma_katana_hoja", tex_katana), ("arma_tsuka_ito", tex_tsuka), ("arma_asta_fresno", tex_asta)):
         a = (f() * 255 + 0.5).astype(np.uint8)
         Image.fromarray(a, "RGB").convert("RGBA").save(os.path.join(d, nombre + ".png"))
 
@@ -433,12 +551,13 @@ def display(puntos):
     largo = float(np.ptp(np.asarray(puntos, float)[:, 2]))
     eg = round(14.0 / (largo * 0.7071), 3)     # de rincon a rincon del hueco (de -7 a 7, como las espadas del juego)
     ef = eg
+    ep = round(min(0.68, 17.0 / largo), 3)     # en primera persona (las largas, mas pequenas: si no, tapan la vista)
     return {
         "gui": {"rotation": gui, "translation": _centrado(puntos, Rg, eg), "scale": [eg, eg, eg]},
         "fixed": {"rotation": gui, "translation": _centrado(puntos, Rg, ef), "scale": [ef, ef, ef]},
         "ground": {"rotation": suelo, "translation": _centrado(puntos, Rs, 0.5, sube=1.0), "scale": [0.5, 0.5, 0.5]},
-        "firstperson_righthand": {"rotation": primera, "translation": [1.5, 1.0, -1.0], "scale": [0.68, 0.68, 0.68]},
-        "firstperson_lefthand": {"rotation": primera, "translation": [1.5, 1.0, -1.0], "scale": [0.68, 0.68, 0.68]},
+        "firstperson_righthand": {"rotation": primera, "translation": [1.5, 1.0, -1.0], "scale": [ep, ep, ep]},
+        "firstperson_lefthand": {"rotation": primera, "translation": [1.5, 1.0, -1.0], "scale": [ep, ep, ep]},
         "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
         "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
     }

@@ -28,6 +28,27 @@ ESCALA = 0.9375                 # la del jugador en el juego
 PX_BLOQUE = 16 / ESCALA         # pixeles del modelo por bloque del mundo
 
 
+def _funcion(x):
+    """Un vector, claves [(t, vector), ...] (una curva como las de Blender) o una funcion de t: una funcion de t (None, None)."""
+    if x is None or callable(x):
+        return x
+    if isinstance(x, (list, tuple)) and len(x) and isinstance(x[0], (list, tuple)) and len(x[0]) == 2 \
+            and np.ndim(x[0][1]) == 1:
+        cv = A.Curva([(c[0], c[1]) for c in x])
+        return lambda t, cv=cv: cv(t)
+    return lambda t, v=np.asarray(x, float): v
+
+
+def _escalar(x):
+    """Un numero, claves [(t, numero), ...] o una funcion de t: una funcion de t que da un numero."""
+    if callable(x):
+        return lambda t: float(np.ravel(x(t))[0])
+    if isinstance(x, (list, tuple)):
+        cv = A.Curva([(c[0], (float(c[1]),)) for c in x])
+        return lambda t, cv=cv: float(np.ravel(cv(t))[0])
+    return lambda t, v=float(x): v
+
+
 class Mov:
     def __init__(self, nombre, largo, bucle=True, fase="tiempo", zancada=None):
         self.nombre = nombre
@@ -40,6 +61,9 @@ class Mov:
         self.funcs = {}             # hueso -> f(t) -> (gx, gy, gz): giros calculados
         self.iks = []               # (cadena, objetivo(t), polo(t))
         self.armas = []             # (lado, mano(t), hoja(t), filo(t), polo(t))
+        self.dos = None             # a dos manos: (lo que hay de una mano a la otra a lo largo del puno, hombros, filo_i, codo_i)
+        self.marco = None           # "pecho": las manos en los ejes del pecho
+        self._agarres = {}          # donde se pidio cada mano en la ultima pose (para `alcance`)
 
     def giro(self, hueso, *claves):
         self.giros[hueso] = A.Curva([(c[0], c[1]) + tuple(c[2:]) for c in claves], bucle=self.bucle and len(claves) > 1
@@ -55,19 +79,24 @@ class Mov:
         self.funcs[hueso] = f
         return self
 
-    def arma(self, lado, mano, hoja, filo, polo):
+    def arma(self, lado, mano, hoja, filo, polo, marco=None):
         """La mano con un arma (parte 13a3): donde va la mano (su punto, en los ejes del cuerpo), hacia donde apunta la hoja, hacia
         donde mira el filo y hacia donde el codo; funciones de t o claves [(t, vector), ...] (curvas como las de Blender). El
-        brazo sale con IK y la muneca gira para que la hoja (el +z de la mano) y el filo (su -y) vayan donde se pide."""
-        def f(x):
-            if callable(x):
-                return x
-            if isinstance(x, (list, tuple)) and len(x) and isinstance(x[0], (list, tuple)) and len(x[0]) == 2 \
-                    and np.ndim(x[0][1]) == 1:
-                cv = A.Curva([(c[0], c[1]) for c in x])
-                return lambda t, cv=cv: cv(t)
-            return lambda t, v=np.asarray(x, float): v
-        self.armas.append((lado, f(mano), f(hoja), f(filo), f(polo)))
+        brazo sale con IK y la muneca gira para que la hoja (el +z de la mano) y el filo (su -y) vayan donde se pide. Con
+        `marco="pecho"` (parte 13a5, las de dos manos) todo va en los ejes del pecho (como si el cuerpo estuviera derecho: los
+        hombros en (+-5, 22, 0)) y se mueve con lo que se tuercen la cadera, la cintura y el pecho."""
+        self.armas.append((lado, _funcion(mano), _funcion(hoja), _funcion(filo), _funcion(polo)))
+        self.marco = marco
+        return self
+
+    def dos_manos(self, dist=4.0, hombros=(1.2, -0.4, 1.3), filo_i=None, codo_i=None):
+        """El arma a dos manos (parte 13a5): la mano izquierda coge el puno `dist` pixeles por debajo de la derecha (hacia el
+        pomo; negativo, por encima: la lanza), con la hoja de la derecha, su filo (o `filo_i`) y el codo al otro lado (o
+        `codo_i`); y, para que lleguen (los brazos del juego son cortos para lo anchos que son los hombros), los dos hombros un
+        poco hacia dentro y hacia delante (`hombros`: lo que se meten, lo que bajan y lo que adelantan, en los ejes del pecho).
+        Cada cosa, un vector, claves [(t, vector), ...] o una funcion de t; `dist`, un numero, claves [(t, numero), ...] o una
+        funcion de t (el asta de la lanza corre por la mano de delante al meter la estocada)."""
+        self.dos = (_escalar(dist), _funcion(hombros), _funcion(filo_i), _funcion(codo_i))
         return self
 
     def ik(self, cadena, objetivo, polo):
@@ -90,13 +119,57 @@ class Mov:
                 pose[h.nombre] = (q if q is not None else np.array([1.0, 0, 0, 0]), p)
         for cadena, objetivo, polo in self.iks:
             ik_cadena(esq, pose, cadena, np.asarray(objetivo(t), float), np.asarray(polo(t), float))
+        if self.dos:
+            hm = self.dos[1](t)
+            pose["brazo_d"] = (np.array([1.0, 0, 0, 0]), np.array([hm[0], hm[1], hm[2]]))
+            pose["brazo_i"] = (np.array([1.0, 0, 0, 0]), np.array([-hm[0], hm[1], hm[2]]))
+        # (en los ejes del pecho: lo que se ha torcido el cuerpo hasta el pecho)
+        if self.marco == "pecho":
+            W = esq.mundo(pose)["pecho"]
+            R = W[:3, :3]
+            punto = lambda v: (W @ np.array([*v, 1.0]))[:3]  # noqa: E731
+            vector = lambda v: R @ np.asarray(v, float)  # noqa: E731
+        else:
+            punto = vector = lambda v: np.asarray(v, float)  # noqa: E731
+        self._agarres = {}
         for lado, mano, hoja, filo, polo in self.armas:
             # el agarre (el centro del puno) va donde se pide: la muneca, 1,5 por encima segun hacia donde mire la mano
-            q_mano = marco_mano(np.asarray(hoja(t), float), np.asarray(filo(t), float))
-            muneca_en = np.asarray(mano(t), float) - A.q_rot(q_mano, C.AGARRE)
-            ik_cadena(esq, pose, "brazo_" + lado, muneca_en, np.asarray(polo(t), float))
-            muneca(esq, pose, lado, np.asarray(hoja(t), float), np.asarray(filo(t), float))
+            g, h, f, po = punto(mano(t)), vector(hoja(t)), vector(filo(t)), vector(polo(t))
+            self._agarres[lado] = g
+            q_mano = marco_mano(h, f)
+            muneca_en = g - A.q_rot(q_mano, C.AGARRE)
+            ik_cadena(esq, pose, "brazo_" + lado, muneca_en, po)
+            muneca(esq, pose, lado, h, f)
+            if self.dos and lado == "d":
+                # la izquierda, en el puno por debajo de la derecha
+                h = h / np.linalg.norm(h)
+                if self.dos[2] is not None:
+                    f = vector(self.dos[2](t))
+                g = g - h * self.dos[0](t)
+                self._agarres["i"] = g
+                q_mano = marco_mano(h, f)
+                muneca_en = g - A.q_rot(q_mano, C.AGARRE)
+                po = vector(self.dos[3](t)) if self.dos[3] is not None else po * np.array([-1.0, 1.0, 1.0])
+                ik_cadena(esq, pose, "brazo_i", muneca_en, po)
+                muneca(esq, pose, "i", h, f)
         return pose
+
+
+def alcance(m, esq, n=24):
+    """Lo que le falta a cada mano para llegar a donde se pide (pixeles; lo peor de n momentos): con los brazos del juego, cortos,
+    a veces no llegan (sobre todo a dos manos)."""
+    peor = {}
+    rest = C.agarres_jugador()
+    for k in range(n + 1):
+        t = m.largo * k / n
+        pose = m.pose(t, esq)
+        mundo = esq.mundo(pose)
+        for lado, p in m._agarres.items():
+            q = esq.punto(mundo, "mano_" + lado, rest[lado])
+            d = float(np.linalg.norm(q - p))
+            if d > peor.get(lado, (0.0, 0.0))[0]:
+                peor[lado] = (d, t)
+    return peor
 
 
 CADENAS = {"pierna_d": ("muslo_d", "pierna_d", None), "pierna_i": ("muslo_i", "pierna_i", None),
@@ -112,11 +185,13 @@ def ik_cadena(esq, pose, cadena, objetivo, polo):
         punta = np.array([hb.pivote[0], 0.0, hb.pivote[2]])
     l1 = float(np.linalg.norm(hb.pivote - ha.pivote))
     l2 = float(np.linalg.norm(punta - hb.pivote))
+    # (lo que se mueve el primero, si se mueve: el hombro hacia dentro de las armas a dos manos)
+    pa = pose.get(a, (None, None))[1]
     for n in (a, b):
         pose.pop(n, None)
     mundo = esq.mundo(pose)
     padre = esq[ha.padre].nombre
-    raiz_a = esq.punto(mundo, padre, ha.pivote)
+    raiz_a = esq.punto(mundo, padre, ha.pivote + (pa if pa is not None else 0.0))
     medio, fin = A.ik_dos(raiz_a, objetivo, l1, l2, polo)
     q_padre = esq.giro_mundo(mundo, padre)
     # el giro del primero (en el cuerpo) y en los ejes de su padre
@@ -125,8 +200,8 @@ def ik_cadena(esq, pose, cadena, objetivo, polo):
     # el segundo: su giro en el cuerpo, con el mismo plano
     qb_mundo = A.giro_hueso(punta - hb.pivote, fin - medio, delante=polo if cadena.startswith("pierna") else -polo)
     qb = A.q_mul(A.q_conj(qa_mundo), qb_mundo)
-    pose[a] = (A.q_norm(qa), pose.get(a, (None, None))[1])
-    pose[b] = (A.q_norm(qb), pose.get(b, (None, None))[1])
+    pose[a] = (A.q_norm(qa), pa)
+    pose[b] = (A.q_norm(qb), None)
 
 
 def marco_mano(hoja, filo):
@@ -469,9 +544,13 @@ def todas():
     import defensa
     import katana
     import daga
+    import mandoble
+    import lanza
     movs += espada.todas()
     movs += katana.todas()
     movs += daga.todas()
+    movs += mandoble.todas()
+    movs += lanza.todas()
     movs += defensa.todas()
     return movs
 
@@ -511,8 +590,10 @@ def guardar():
         import defensa
         import katana
         import daga
+        import mandoble
+        import lanza
         datos = (espada.COMBATE.get(m.nombre) or katana.COMBATE.get(m.nombre) or daga.COMBATE.get(m.nombre)
-                 or defensa.COMBATE.get(m.nombre))
+                 or mandoble.COMBATE.get(m.nombre) or lanza.COMBATE.get(m.nombre) or defensa.COMBATE.get(m.nombre))
         if datos:
             c["combate"] = {k: [round(x, 3) for x in v] for k, v in datos.items()}
         clips[m.nombre] = c

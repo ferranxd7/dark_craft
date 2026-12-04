@@ -42,7 +42,7 @@ public final class CombateServidor {
             p.setYHeadRot(yaw);
         }
         Combate.empezar(e, clip, ahora, yaw);
-        Combate.gastar(e, Combate.coste(clip), ahora);
+        Combate.gastar(e, Combate.coste(p, clip), ahora);
         empezados++;
         if (rueda)
             p.level().playSound(null, p.getX(), p.getY() + 0.4, p.getZ(), clip.equals("rodar") ? Armas.RODAR.get() : Armas.PASO_ATRAS.get(),
@@ -56,8 +56,7 @@ public final class CombateServidor {
         Combate.Estado e = Combate.de(p);
         double ahora = p.level().getGameTime();
         // el aguante se recupera (con la guardia, menos)
-        if (ahora >= e.aguanteDesde && e.aguante < Combate.AGUANTE)
-            e.aguante = Math.min(Combate.AGUANTE, e.aguante + Combate.RECUPERA / 20F * (Arma.enGuardia(p) ? 0.4F : 1F));
+        Combate.recuperar(p, e, ahora);
         Animaciones.Clip c = Combate.clipActual(p, e);
         if (c == null && e.guardada == null) return;
         // lo guardado, en cuanto se pueda (si aun no, decidir lo vuelve a guardar)

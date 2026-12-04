@@ -207,6 +207,14 @@ public final class Combate {
         return clipActual(p, e) != null;
     }
 
+    /** Lo que cuesta de aguante el clip con el arma que lleva (las pesadas, mas: {@link Arma#peso}). */
+    public static float coste(Player p, String clip) {
+        float c = coste(clip);
+        Arma a = Arma.de(p);
+        if (a != null && clip != null && clip.startsWith(a.tipo + "_")) c *= a.peso;
+        return c;
+    }
+
     /** Lo que cuesta empezar este clip (de aguante). */
     public static float coste(String clip) {
         if (clip == null) return 0F;
@@ -216,6 +224,12 @@ public final class Combate {
         if (clip.endsWith("_pesado")) return COSTE_FUERTE;
         if (clip.contains("_ligero_")) return COSTE_LIGERO;
         return 0F;
+    }
+
+    /** El aguante que se recupera en un tick (en el servidor y en el cliente; con la guardia, menos). */
+    public static void recuperar(Player p, Estado e, double ahora) {
+        if (ahora >= e.aguanteDesde && e.aguante < AGUANTE)
+            e.aguante = Math.min(AGUANTE, e.aguante + RECUPERA / 20F * (Arma.enGuardia(p) ? 0.4F : 1F));
     }
 
     /** Gasta aguante (puede quedar por debajo de 0: se recupera desde ahi) y para la recuperacion un rato. */
@@ -354,6 +368,8 @@ public final class Combate {
         float tono = a == null ? 1F : switch (a.tipo) {
             case "daga" -> 1.35F;
             case "katana" -> 1.12F;
+            case "lanza" -> 1.22F;
+            case "mandoble" -> 0.74F;
             default -> 1F;
         };
         p.level().playSound(null, p.getX(), p.getY() + 1.2, p.getZ(),

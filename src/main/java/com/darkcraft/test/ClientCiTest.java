@@ -3734,6 +3734,174 @@ public final class ClientCiTest {
         return t + 230;
     }
 
+    /** Un golpe del jabali de las armas al jugador (lo que le quito). */
+    private static float golpeDeArmas(ServerPlayer sp, float dano) {
+        var j = jabaliArmas == null ? null : sp.serverLevel().getEntity(jabaliArmas.getId());
+        if (!(j instanceof net.minecraft.world.entity.LivingEntity le)) return -1F;
+        sp.invulnerableTime = 0;
+        float antes = sp.getHealth();
+        sp.hurt(sp.damageSources().mobAttack(le), dano);
+        return antes - sp.getHealth();
+    }
+
+    /** La vida del jabali de las armas (-1 si no esta). */
+    private static float vidaJabaliArmas(ServerPlayer sp) {
+        var j = jabaliArmas == null ? null : sp.serverLevel().getEntity(jabaliArmas.getId());
+        return j instanceof net.minecraft.world.entity.LivingEntity le ? le.getHealth() : -1F;
+    }
+
+    /**
+     * Las armas a dos manos (parte 13a5b): el mandoble (en guardia, los tres ligeros contra un jabali —el primero cuesta mas
+     * aguante y un golpe en medio no le tambalea—, la carga, el fuerte y andando con el en el hombro) y la lanza (en guardia, las
+     * dos estocadas, el barrido, la carga y el fuerte). Capturas {@code cliente_armas<NN>_<que>} (de la 08).
+     */
+    private static int armas13a5b(int t, int[] mal, boolean castillo) {
+        atTicks(t, "Armas: el mandoble", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.options.hideGui = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 3.6;
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = -90F;
+            server(m, sp -> {
+                sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                alSitio(sp);
+                sp.setInvulnerable(false);
+                sp.setHealth(sp.getMaxHealth());
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.MANDOBLE.get()));
+                jabaliDeArmas(sp, 2.6);
+                com.darkcraft.combate.Defensa.tambaleos = 0;
+            });
+        });
+        atTicks(t + 20, "Armas: la camara de tres cuartos", m -> com.darkcraft.client.combate.Camara.poner(150F, 12F));
+        atTicks(t + 30, "captura: armas mandoble en guardia", m -> {
+            log("  armas: en la mano " + BuiltInRegistries.ITEM.getKey(m.player.getMainHandItem().getItem()) + "; " + cuerpo(m));
+            shot(m, "cliente_armas08_mandoble_guardia");
+        });
+        atTicks(t + 34, "Armas: mandoble ligero 1", m -> pulsa(1));
+        atTicks(t + 37, "Armas: el aguante del mandoble", m -> {
+            var e = com.darkcraft.combate.Combate.de(m.player);
+            log(String.format(java.util.Locale.ROOT, "  armas: mandoble: %s; el aguante en el cliente %.1f (cuesta 19,2)", golpeEn(m),
+                    e.aguante));
+            if (e.aguante < 77F || e.aguante > 84F) mal[0]++;
+            server(m, sp -> {
+                float a = com.darkcraft.combate.Combate.de(sp).aguante;
+                log(String.format(java.util.Locale.ROOT, "  armas: el aguante en el servidor %.1f", a));
+                if (a < 77F || a > 84F) mal[0]++;
+            });
+        });
+        // (un golpe en medio del primero: el mandoble no se tambalea mientras golpea)
+        atTicks(t + 40, "Armas: un golpe al mandoble", m -> server(m, sp -> log(String.format(java.util.Locale.ROOT,
+                "  armas: el jabali le quito %.2f golpeando con el mandoble", golpeDeArmas(sp, 3F)))));
+        atTicks(t + 44, "captura: armas mandoble ligero 1", m -> {
+            String g = golpeEn(m);
+            log("  armas: " + g + "; tambaleos " + com.darkcraft.combate.Defensa.tambaleos);
+            if (!g.startsWith("mandoble_ligero_1") || com.darkcraft.combate.Defensa.tambaleos != 0) mal[0]++;
+            shot(m, "cliente_armas09_mandoble_ligero1");
+        });
+        atTicks(t + 56, "Armas: mandoble ligero 2", m -> pulsa(1));
+        atTicks(t + 66, "captura: armas mandoble ligero 2", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas10_mandoble_ligero2");
+        });
+        atTicks(t + 79, "Armas: mandoble ligero 3", m -> pulsa(1));
+        atTicks(t + 92, "captura: armas mandoble ligero 3", m -> {
+            String g = golpeEn(m);
+            log("  armas: " + g);
+            if (!g.startsWith("mandoble_ligero_3")) mal[0]++;
+            shot(m, "cliente_armas11_mandoble_ligero3");
+        });
+        atTicks(t + 120, "Armas: lo del mandoble", m -> server(m, sp -> {
+            float v = vidaJabaliArmas(sp);
+            log(String.format(java.util.Locale.ROOT, "  armas: mandoble: el jabali con %.1f de 200; lo ultimo: %s", v,
+                    com.darkcraft.combate.Combate.ultimo));
+            if (v < 0F || v > 200F - 20F) mal[0]++;
+        }));
+        atTicks(t + 124, "Armas: mandoble fuerte", m -> pulsa(22));
+        atTicks(t + 136, "captura: armas mandoble carga", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas12_mandoble_carga");
+        });
+        atTicks(t + 152, "captura: armas mandoble fuerte", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas13_mandoble_fuerte");
+        });
+        // andando con el mandoble (en el hombro)
+        atTicks(t + 185, "Armas: andar con el mandoble", m -> {
+            server(m, sp -> {
+                alSitio(sp);
+                var j = jabaliArmas == null ? null : sp.serverLevel().getEntity(jabaliArmas.getId());
+                if (j != null) j.discard();
+                jabaliArmas = null;
+            });
+            com.darkcraft.client.combate.Camara.poner(120F, 10F);
+            m.options.keyLeft.setDown(true);
+        });
+        atTicks(t + 204, "captura: armas mandoble andando", m -> {
+            log("  armas: andando con el mandoble; " + cuerpo(m));
+            shot(m, "cliente_armas14_mandoble_andando");
+            m.options.keyLeft.setDown(false);
+        });
+        // la lanza
+        int t2 = t + 215;
+        atTicks(t2, "Armas: la lanza", m -> server(m, sp -> {
+            alSitio(sp);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.LANZA.get()));
+            jabaliDeArmas(sp, 2.8);
+        }));
+        atTicks(t2 + 6, "Armas: la camara de la lanza", m -> com.darkcraft.client.combate.Camara.poner(150F, 12F));
+        atTicks(t2 + 20, "captura: armas lanza en guardia", m -> {
+            log("  armas: en la mano " + BuiltInRegistries.ITEM.getKey(m.player.getMainHandItem().getItem()) + "; " + cuerpo(m));
+            shot(m, "cliente_armas15_lanza_guardia");
+        });
+        atTicks(t2 + 24, "Armas: lanza ligero 1", m -> pulsa(1));
+        atTicks(t2 + 30, "captura: armas lanza estocada", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas16_lanza_estocada");
+        });
+        atTicks(t2 + 40, "Armas: lanza ligero 2", m -> pulsa(1));
+        atTicks(t2 + 55, "Armas: lanza ligero 3", m -> pulsa(1));
+        atTicks(t2 + 63, "captura: armas lanza barrido", m -> {
+            String g = golpeEn(m);
+            log("  armas: " + g);
+            if (!g.startsWith("lanza_ligero_3")) mal[0]++;
+            shot(m, "cliente_armas17_lanza_barrido");
+        });
+        atTicks(t2 + 84, "Armas: lanza fuerte", m -> pulsa(20));
+        atTicks(t2 + 96, "captura: armas lanza carga", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas18_lanza_carga");
+        });
+        atTicks(t2 + 108, "captura: armas lanza fuerte", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas19_lanza_fuerte");
+        });
+        atTicks(t2 + 134, "Armas: lo de la lanza", m -> server(m, sp -> {
+            float v = vidaJabaliArmas(sp);
+            log(String.format(java.util.Locale.ROOT, "  armas: lanza: el jabali con %.1f de 200; lo ultimo: %s", v,
+                    com.darkcraft.combate.Combate.ultimo));
+            if (v < 0F || v > 200F - 12F) mal[0]++;
+        }));
+        atTicks(t2 + 140, "Armas: fin de las de dos manos", m -> {
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+            com.darkcraft.client.combate.Ajustes.distancia = 4.0;
+            server(m, sp -> {
+                if (jabaliArmas != null) {
+                    var j = sp.serverLevel().getEntity(jabaliArmas.getId());
+                    if (j != null) j.discard();
+                }
+                jabaliArmas = null;
+                sp.setInvulnerable(true);
+                sp.setHealth(sp.getMaxHealth());
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            });
+        });
+        return t2 + 150;
+    }
+
     /** Lo que hace el jugador ahora en el combate (para el informe). */
     private static String golpeEn(Minecraft m) {
         var e = com.darkcraft.combate.Combate.de(m.player);
@@ -3910,6 +4078,7 @@ public final class ClientCiTest {
         t = espada13a3(t, mal, castillo);
         t = defensa13a4(t, mal, castillo);
         t = armas13a5(t, mal, castillo);
+        t = armas13a5b(t, mal, castillo);
         if (castillo) {
             // de espaldas a la gran torre: la camara, que iria dentro del muro, se acerca
             atTicks(t, "Combate: contra la pared", m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), 10764.5, py, -4232.5, 90F, 0F)));

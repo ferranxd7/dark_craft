@@ -86,10 +86,11 @@ public final class EntradaCombate {
                 }
             }
         }
-        // lo guardado (en cuanto se pueda), como en el servidor
+        // lo guardado (en cuanto se pueda) y el aguante que se recupera, como en el servidor
         Combate.Estado e = Combate.de(p);
         Animaciones.Clip c = Combate.clipActual(p, e);
         double ahora = p.level().getGameTime();
+        Combate.recuperar(p, e, ahora);
         if (e.guardada != null) {
             Combate.Peticion g = e.guardada;
             e.guardada = null;
@@ -186,7 +187,7 @@ public final class EntradaCombate {
         if (p.isUsingItem() && mc.gameMode != null) mc.gameMode.releaseUsingItem(p);
         boolean rueda = clip.equals("rodar") || clip.equals("paso_atras");
         Combate.empezar(e, clip, ahora, yaw);
-        Combate.gastar(e, Combate.coste(clip), ahora);
+        Combate.gastar(e, Combate.coste(p, clip), ahora);
         if (!rueda) p.setYRot(yaw);
         else if (clip.equals("rodar") && !primera() && Fijar.objetivo() == null) p.setYRot(yaw);
         // en primera persona, el brazo del juego (el cuerpo no se ve)

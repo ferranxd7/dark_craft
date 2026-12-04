@@ -69,6 +69,8 @@ TEXTOS.update({
     "item.darkcraft.espada_larga": ("Espada larga", "Longsword"),
     "item.darkcraft.katana": ("Katana", "Katana"),
     "item.darkcraft.daga": ("Daga", "Dagger"),
+    "item.darkcraft.mandoble": ("Mandoble", "Zweihänder"),
+    "item.darkcraft.lanza": ("Lanza", "Spear"),
     "item.darkcraft.maniqui": ("Maniquí de prácticas", "Training Dummy"),
     "entity.darkcraft.maniqui": ("Maniquí de prácticas", "Training Dummy"),
     "itemGroup.darkcraft.armas": ("Dark Craft · Armas", "Dark Craft · Weapons"),
