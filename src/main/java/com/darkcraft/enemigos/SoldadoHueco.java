@@ -1,20 +1,30 @@
 package com.darkcraft.enemigos;
 
+import com.darkcraft.combate.Arma;
 import com.darkcraft.combate.Armas;
+import com.darkcraft.combate.Combate;
+import com.darkcraft.combate.Efectos;
 import com.darkcraft.combate.Particulas;
+import com.darkcraft.combate.Postura;
+import com.darkcraft.cuerpo.Animaciones;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -27,48 +37,83 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
- * El soldado hueco (parte 13b1; el formulario de los enemigos de la Ciudad Portuaria: "soldados huecos del castillo", hechos
- * en Blender con proporciones de verdad, ojos que brillan, capas y ropa que se mueven y que al morir "caen y se deshacen en
- * ceniza"): un soldado del castillo que se ha quedado hueco y sigue de guardia. Su cuerpo, su armadura y sus animaciones salen
- * de {@code tools/enemigos/hueco.py} y {@code hueco_mov.py}; lo dibuja {@code client/enemigos/DibujoHueco}.
+ * El soldado hueco (partes 13b1 y 13b2; el formulario de los enemigos de la Ciudad Portuaria: "soldados huecos del castillo",
+ * hechos en Blender con proporciones de verdad, ojos que brillan, capas y ropa que se mueven y que al morir "caen y se deshacen
+ * en ceniza"; "mucho" de listos: "rodean, esquivan, bloquean, se cubren y cambian de ataque"; "que avisen a los de cerca"; los de
+ * escudo bloquean y se les rompe la guardia; el tambaleo, de los dos lados): un soldado del castillo que se ha quedado hueco y
+ * sigue de guardia. Su cuerpo, su armadura y sus animaciones salen de {@code tools/enemigos/hueco.py}, {@code hueco_mov.py} y
+ * {@code hueco_pelea.py}; lo dibuja {@code client/enemigos/DibujoHueco}.
  *
  * <p>Lleva una de cuatro cosas ({@link #variante}): la espada larga y el escudo con el capacete, la lanza y el escudo con el
  * yelmo de nasal, el hacha (sin escudo) con el capacete o la maza y el escudo con el yelmo de nasal. Hace la ronda despacio
- * alrededor de donde aparecio, se para, mira; al ver a alguien da un respingo ("alerta": se endereza y sube el escudo y el arma)
- * y se queda en guardia mirandole hasta que se va. De momento no ataca (la pelea, sus golpes, sus voces y lo que suelta van en
- * la parte que viene). Al morir cae de rodillas, se derrumba de cara al suelo y se deshace en ceniza.
+ * alrededor de donde aparecio; al ver a alguien da un respingo ("alerta"), avisa a los de cerca y va a por el ({@link Pelear}):
+ * corre si esta lejos, se acerca en guardia, le rodea (a veces cubierto con el escudo) y le ataca cuando le tiene a tiro (el tajo
+ * y el reves, la estocada, el golpe de escudo; se ven venir), se cubre con el escudo o se aparta cuando le atacan. Lo que hace de
+ * una vez (los golpes y lo que le pasa) es una {@link #accion} que va al cliente (la animacion) y, en el servidor, le mueve
+ * (`avance`) y barre lo que toca su arma (`corta`: {@link HojaHueco}). Cubierto con el escudo para lo de delante a costa de su
+ * aguante; sin aguante, la guardia se rompe (abierto: el critico de la parte 13b3). Un golpe le tambalea, salvo en lo fuerte de
+ * su ataque (su postura). Si le desvian el golpe, se queda abierto. Al morir cae de rodillas, se derrumba de cara al suelo y se
+ * deshace en ceniza.
  */
 public class SoldadoHueco extends Monster {
     public static final int ESPADA = 0, LANZA = 1, HACHA = 2, MAZA = 3;
     public static final int CALMA = 0, ALERTA = 1;
     /** Lo que dura caer (la animacion "muerte") y lo que tarda en deshacerse en ceniza (ticks). */
     public static final int CAE = 34, CENIZA = 42, MUERTE = CAE + CENIZA;
+    /** Lo que se multiplica la velocidad: la ronda (~0,85 bloques por segundo), en guardia (~1,1) y corriendo (~4,2). */
+    public static final double ANDAR = 0.56, GUARDIA = 0.65, CORRER = 1.25;
+    /** Lo que ve (para ponerse alerta), lo que avisa a los de cerca y lo lejos que se le escapa. */
+    public static final double VE = 14.0, AVISA = 16.0, ESCAPA = 28.0;
+    /** El dano de cada golpe (con la espada; con lo demas, por {@link #fuerza}). */
+    public static final float TAJO = 5F, REVES = 4.5F, ESTOCADA = 6F, ESCUDO = 2F;
+    /** El aguante del escudo y su postura (lo que aguanta de golpes mientras ataca sin tambalearse). */
+    public static final float AGUANTE_ESCUDO = 70F, POSTURA = 14F;
 
     private static final EntityDataAccessor<Byte> VARIANTE = SynchedEntityData.defineId(SoldadoHueco.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(SoldadoHueco.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<String> ACCION = SynchedEntityData.defineId(SoldadoHueco.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> ACCION_T = SynchedEntityData.defineId(SoldadoHueco.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> ACCION_YAW = SynchedEntityData.defineId(SoldadoHueco.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> CUBIERTO = SynchedEntityData.defineId(SoldadoHueco.class, EntityDataSerializers.BOOLEAN);
 
     /** Donde aparecio (la ronda va por alli). */
     private BlockPos hogar;
     /** Para las animaciones (en el cliente): un desfase propio, asi no respiran todos a la vez. */
     public final float desfase;
 
+    // (en el servidor) lo de la pelea
+    private final Set<Integer> golpeados = new HashSet<>();
+    private float barridoHasta;
+    private String siguiente;
+    private float aguanteEscudo = AGUANTE_ESCUDO, postura;
+    private long aguanteDesde, posturaDesde;
+    private boolean aturdidoAntes;
+    /** Avisado por otro: a por quien y desde cuando (ticks). */
+    private LivingEntity avisadoPor;
+    private long avisoEn;
+
+    /** Para la prueba: golpes dados (y a quien), parados con el escudo, guardias rotas, desviados, tambaleos y avisos. */
+    public static int golpesDados, parados, rotas, desviados, tambaleos, avisos, ataques;
+    public static String ultimoGolpe = "-";
+
     public SoldadoHueco(EntityType<? extends SoldadoHueco> t, Level l) {
         super(t, l);
         desfase = random.nextFloat() * 60F;
         setMaxUpStep(1.0F);
-        xpReward = 6;
+        xpReward = 0;
     }
 
     public static AttributeSupplier.Builder atributos() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 26.0).add(Attributes.MOVEMENT_SPEED, 0.25)
-                .add(Attributes.ATTACK_DAMAGE, 6.0).add(Attributes.FOLLOW_RANGE, 24.0).add(Attributes.ARMOR, 2.0)
+                .add(Attributes.ATTACK_DAMAGE, 6.0).add(Attributes.FOLLOW_RANGE, 32.0).add(Attributes.ARMOR, 2.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.25);
     }
 
@@ -79,12 +124,14 @@ public class SoldadoHueco extends Monster {
         entityData.define(ESTADO, (byte) CALMA);
         entityData.define(ACCION, "");
         entityData.define(ACCION_T, 0);
+        entityData.define(ACCION_YAW, 0F);
+        entityData.define(CUBIERTO, false);
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new Vigilar());
+        goalSelector.addGoal(1, new Pelear());
         goalSelector.addGoal(5, new Ronda());
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -102,6 +149,10 @@ public class SoldadoHueco extends Monster {
         return v == LANZA || v == MAZA ? "nasal" : "capacete";
     }
 
+    public boolean tieneEscudo() {
+        return !getOffhandItem().isEmpty();
+    }
+
     public void ponerVariante(int v) {
         entityData.set(VARIANTE, (byte) v);
         setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(switch (v) {
@@ -111,9 +162,24 @@ public class SoldadoHueco extends Monster {
             default -> Armas.ESPADA_LARGA.get();
         }));
         setItemSlot(EquipmentSlot.OFFHAND, v == HACHA ? ItemStack.EMPTY : new ItemStack(Armas.ESCUDO.get()));
-        // (de momento no suelta lo que lleva: lo que suelta va con la pelea)
+        // (lo que suelta, con las runas: parte 13b2b)
         setDropChance(EquipmentSlot.MAINHAND, 0F);
         setDropChance(EquipmentSlot.OFFHAND, 0F);
+    }
+
+    /** Lo que pega de mas o de menos lo que lleva (con la espada, 1). */
+    private float fuerza() {
+        return switch (variante()) {
+            case LANZA -> 1.08F;
+            case HACHA -> 1.15F;
+            case MAZA -> 1.1F;
+            default -> 1F;
+        };
+    }
+
+    /** Hasta donde ataca (bloques, del centro al del otro). */
+    private double alcance() {
+        return variante() == LANZA ? 3.5 : 2.5;
     }
 
     @Override
@@ -150,7 +216,8 @@ public class SoldadoHueco extends Monster {
         return entityData.get(ESTADO);
     }
 
-    /** Lo ultimo que ha hecho de una vez (la animacion: "alerta") y cuando empezo (la hora del mundo). */
+    /** Lo ultimo que ha hecho de una vez (una animacion: "alerta", "tajo", "bloqueo"...), cuando empezo (la hora del mundo) y
+     * hacia donde (yaw). */
     public String accion() {
         return entityData.get(ACCION);
     }
@@ -159,20 +226,96 @@ public class SoldadoHueco extends Monster {
         return entityData.get(ACCION_T);
     }
 
-    private void hacer(String accion) {
-        entityData.set(ACCION, accion);
-        entityData.set(ACCION_T, (int) level().getGameTime());
+    public float accionYaw() {
+        return entityData.get(ACCION_YAW);
     }
 
-    /** Ve a alguien: el respingo y en guardia. */
-    public void alertar() {
+    /** Si esta cubierto con el escudo. */
+    public boolean cubierto() {
+        return entityData.get(CUBIERTO);
+    }
+
+    /** Los segundos desde que empezo lo que hace ({@code pt}: la fraccion del tick, en el cliente). */
+    public float tAccion(float pt) {
+        return (level().getGameTime() - accionDesde() + pt) / 20F;
+    }
+
+    /** El clip de lo que hace ahora (null: nada, o ya acabo). */
+    public Animaciones.Clip clipAccion() {
+        String a = accion();
+        if (a.isEmpty()) return null;
+        Animaciones an = Animaciones.de("soldado_hueco");
+        if (!an.tiene(a)) return null;
+        Animaciones.Clip c = an.clip(a);
+        float t = tAccion(0F);
+        return t >= 0F && t <= c.largo ? c : null;
+    }
+
+    /** Si esta haciendo algo de una vez (no puede hacer otra cosa). */
+    public boolean ocupado() {
+        return clipAccion() != null;
+    }
+
+    public static boolean esGolpe(String a) {
+        return "tajo".equals(a) || "reves".equals(a) || "estocada".equals(a) || "escudo".equals(a);
+    }
+
+    /** Si se le puede dar el golpe critico ahora (con la guardia rota o desviado, en su `abierto`): para la parte 13b3. */
+    public boolean abierto() {
+        Animaciones.Clip c = clipAccion();
+        if (c == null || c.abierto == null) return false;
+        float t = tAccion(0F);
+        return t >= c.abierto[0] && t <= c.abierto[1];
+    }
+
+    /** Empieza a hacer algo (en el servidor): lo que va al cliente y se para. */
+    public void hacer(String accion, float yaw) {
+        entityData.set(ACCION, accion);
+        entityData.set(ACCION_T, (int) level().getGameTime());
+        entityData.set(ACCION_YAW, Mth.wrapDegrees(yaw));
+        golpeados.clear();
+        barridoHasta = 0F;
+        if (!level().isClientSide) {
+            getNavigation().stop();
+            setYRot(Mth.wrapDegrees(yaw));
+            yBodyRot = getYRot();
+            if (esGolpe(accion)) ataques++;
+        }
+    }
+
+    public void cubrir(boolean si) {
+        if (cubierto() != si) entityData.set(CUBIERTO, si);
+    }
+
+    /** Ve a alguien: el respingo, en guardia, y avisa a los de cerca. */
+    public void alertar(LivingEntity quien) {
         if (estado() == ALERTA) return;
         entityData.set(ESTADO, (byte) ALERTA);
-        hacer("alerta");
+        // (el respingo, si no esta haciendo otra cosa: si le han dado por la espalda, ya se esta tambaleando)
+        if (!ocupado()) hacer("alerta", quien != null ? yawHacia(quien) : getYRot());
+        if (quien == null || level().isClientSide) return;
+        long ahora = level().getGameTime();
+        for (SoldadoHueco o : level().getEntitiesOfClass(SoldadoHueco.class, getBoundingBox().inflate(AVISA),
+                x -> x != this && x.isAlive() && x.estado() == CALMA && x.avisadoPor == null)) {
+            o.avisadoPor = quien;
+            o.avisoEn = ahora + 6 + random.nextInt(14);
+            avisos++;
+        }
+    }
+
+    /** Sin el argumento: se pone alerta sin nadie (para la prueba). */
+    public void alertar() {
+        alertar(null);
     }
 
     public void calmar() {
         entityData.set(ESTADO, (byte) CALMA);
+        cubrir(false);
+    }
+
+    /** Avisado por otro (para la prueba: a quien). */
+    public LivingEntity avisado() {
+        return avisadoPor;
     }
 
     @Override
@@ -180,45 +323,300 @@ public class SoldadoHueco extends Monster {
         return false;
     }
 
-    /** Si ve a ese jugador (para ponerse alerta): vivo, no espectador ni en creativo, a la vista. */
-    private boolean loVe(Player p, double lejos) {
-        return p.isAlive() && !p.isSpectator() && !p.isCreative() && distanceToSqr(p) < lejos * lejos && hasLineOfSight(p);
+    public float yawHacia(Entity e) {
+        return (float) (Mth.atan2(e.getZ() - getZ(), e.getX() - getX()) * Mth.RAD_TO_DEG) - 90F;
     }
 
-    /** Vigila: si ve a alguien, se pone alerta y le mira (en guardia, sin moverse); si se va lejos o deja de verle, se calma. */
-    final class Vigilar extends Goal {
-        private Player quien;
-        private int sinVerle;
+    private double distanciaA(Entity e) {
+        double dx = e.getX() - getX(), dz = e.getZ() - getZ();
+        return Math.sqrt(dx * dx + dz * dz);
+    }
 
-        Vigilar() {
+    /** Si vale como enemigo (vivo, no espectador ni en creativo). */
+    private static boolean valido(LivingEntity e) {
+        return e != null && e.isAlive() && !e.isSpectator() && !(e instanceof Player p && p.isCreative());
+    }
+
+    /** Si ve a ese jugador (para ponerse alerta): vivo, no espectador ni en creativo, a la vista. */
+    private boolean loVe(Player p, double lejos) {
+        return valido(p) && distanceToSqr(p) < lejos * lejos && hasLineOfSight(p);
+    }
+
+    // ------------------------------------------------------------------ la pelea (en el servidor)
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!level().isClientSide && isAlive()) tickPelea();
+    }
+
+    private void tickPelea() {
+        long ahora = level().getGameTime();
+        if (ahora >= aguanteDesde && aguanteEscudo < AGUANTE_ESCUDO) aguanteEscudo = Math.min(AGUANTE_ESCUDO, aguanteEscudo + 0.9F);
+        if (ahora - posturaDesde > 60) postura = 0F;
+        // aturdido (le han desviado el golpe; o una maza): abierto
+        boolean aturdido = Postura.aturdido(this);
+        if (aturdido && !aturdidoAntes) {
+            Animaciones.Clip c = clipAccion();
+            boolean atacaba = c != null && esGolpe(accion());
+            hacer(atacaba ? "desviado" : "tambaleo_fuerte", getYRot());
+            cubrir(false);
+            siguiente = null;
+            if (atacaba) desviados++;
+        }
+        aturdidoAntes = aturdido;
+        Animaciones.Clip c = clipAccion();
+        if (c == null) {
+            siguiente = null;
+            return;
+        }
+        String a = accion();
+        float t = tAccion(0F);
+        LivingEntity obj = getTarget();
+        // mientras se prepara, sigue al enemigo con el golpe
+        if (esGolpe(a) && obj != null && c.corta != null && t < c.corta[0] - 0.08F)
+            entityData.set(ACCION_YAW, Mth.approachDegrees(accionYaw(), yawHacia(obj), 9F));
+        float yaw = accionYaw();
+        setYRot(yaw);
+        yBodyRot = yaw;
+        yHeadRot = yaw;
+        // se echa adelante (o atras) lo del golpe
+        if (c.avance != null && t >= c.avance[0] && t <= c.avance[1] + 0.025F) {
+            double porTick = c.avance[2] / ((c.avance[1] - c.avance[0]) * 20.0);
+            boolean topa = porTick > 0 && obj != null && distanciaA(obj) < 1.15;
+            if (!topa) {
+                double r = Math.toRadians(yaw);
+                move(MoverType.SELF, new Vec3(-Math.sin(r) * porTick, 0, Math.cos(r) * porTick));
+            }
+        }
+        // el sonido del tajo al empezar a cortar
+        if (c.corta != null && t >= c.corta[0] && t - 0.05F < c.corta[0]) sonidoGolpe(a);
+        barrer(c, t);
+        // el siguiente golpe de la tanda
+        if (siguiente != null && t >= encadena(a, c)) {
+            String s = siguiente;
+            siguiente = null;
+            hacer(s, obj != null ? yawHacia(obj) : yaw);
+        }
+    }
+
+    /** Desde cuando sigue el siguiente golpe de la tanda (segundos). */
+    private static float encadena(String a, Animaciones.Clip c) {
+        if (c.combo != null) return c.combo[1];
+        return "estocada".equals(a) ? 1.0F : c.largo;
+    }
+
+    private void sonidoGolpe(String a) {
+        float tono = switch (variante()) {
+            case LANZA -> 1.15F;
+            case HACHA -> 0.88F;
+            case MAZA -> 0.8F;
+            default -> 0.96F;
+        };
+        SoundEvent s = "escudo".equals(a) ? Armas.TAJO_FUERTE.get() : Armas.TAJO.get();
+        level().playSound(null, getX(), getY() + 1.2, getZ(), s, SoundSource.HOSTILE, 0.85F, tono * (0.92F + random.nextFloat() * 0.12F));
+    }
+
+    /** Lo que barre el arma (o el escudo) en este tick: a quien toca le da (una vez por golpe). */
+    private void barrer(Animaciones.Clip c, float t) {
+        if (c.corta == null || !(level() instanceof ServerLevel)) return;
+        float desde = Math.max(barridoHasta, c.corta[0]), hasta = Math.min(t, c.corta[1]);
+        if (t > barridoHasta) barridoHasta = t;
+        if (hasta <= desde - 1e-4F) return;
+        String a = accion();
+        boolean escudo = "escudo".equals(a);
+        Arma arma = getMainHandItem().getItem() instanceof Arma x ? x : null;
+        if (!escudo && arma == null) return;
+        var seres = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4.5),
+                s -> s != this && s instanceof Player && valido(s));
+        if (seres.isEmpty()) return;
+        int pasos = 4;
+        Vec3[] antes = null;
+        for (int k = 0; k <= pasos; k++) {
+            float tk = desde + (hasta - desde) * k / pasos;
+            Vec3[] h = escudo ? HojaHueco.escudo(this, c, tk, accionYaw()) : HojaHueco.hoja(this, c, tk, accionYaw(), arma);
+            for (LivingEntity s : seres) {
+                if (golpeados.contains(s.getId())) continue;
+                AABB caja = s.getBoundingBox().inflate(escudo ? 0.3 : Combate.HOJA);
+                boolean toca = caja.contains(h[1]) || caja.clip(h[0], h[1]).isPresent();
+                if (!toca && antes != null) {
+                    Vec3 m0 = antes[0].add(antes[1]).scale(0.5), m1 = h[0].add(h[1]).scale(0.5);
+                    toca = caja.clip(antes[1], h[1]).isPresent() || caja.clip(m0, m1).isPresent();
+                }
+                if (toca) {
+                    golpeados.add(s.getId());
+                    dar(s, a, h);
+                }
+            }
+            antes = h;
+        }
+    }
+
+    /** El golpe a s: el dano (con lo del jugador: rodar, parar y desviar, en {@code Defensa}), la sangre y el empujon. */
+    private void dar(LivingEntity s, String a, Vec3[] h) {
+        float dano = fuerza() * switch (a) {
+            case "reves" -> REVES;
+            case "estocada" -> ESTOCADA;
+            case "escudo" -> ESCUDO;
+            default -> TAJO;
+        };
+        s.invulnerableTime = 0;
+        boolean dio = s.hurt(damageSources().mobAttack(this), dano);
+        boolean parado = s instanceof Player p && Combate.de(p).bloqueadoEn == level().getGameTime();
+        golpesDados++;
+        ultimoGolpe = a + (dio ? parado ? " (parado)" : " (" + dano + ")" : " (no le hizo nada)");
+        if (!(level() instanceof ServerLevel sl)) return;
+        if (dio && !parado) {
+            Vec3 donde = s.getBoundingBox().clip(h[0], h[1]).orElse(s.getBoundingBox().getCenter());
+            Efectos.golpe(sl, s, donde, h[1].subtract(h[0]).normalize(), dano);
+        }
+        if (dio && "escudo".equals(a)) s.knockback(parado ? 0.5 : 0.9, getX() - s.getX(), getZ() - s.getZ());
+    }
+
+    // ------------------------------------------------------------------ lo que le pasa
+
+    /** Si lo que le da viene de delante (a menos de 80 grados de hacia donde mira). */
+    private boolean deDelante(DamageSource s) {
+        Vec3 desde = s.getSourcePosition();
+        if (desde == null) return false;
+        double dx = desde.x - getX(), dz = desde.z - getZ();
+        if (dx * dx + dz * dz < 1e-6) return true;
+        float hacia = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        return Math.abs(Mth.wrapDegrees(hacia - getYRot())) <= 80F;
+    }
+
+    @Override
+    public boolean hurt(DamageSource s, float dano) {
+        if (level().isClientSide || isDeadOrDying() || isInvulnerableTo(s)) return super.hurt(s, dano);
+        Entity quien = s.getEntity() != null ? s.getEntity() : s.getDirectEntity();
+        boolean golpe = quien != null && !s.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        // cubierto con el escudo, lo de delante: lo para (a costa de su aguante; sin aguante, la guardia se rompe)
+        if (golpe && cubierto() && tieneEscudo() && deDelante(s) && !"guardia_rota".equals(accion())) {
+            parar(dano);
+            return false;
+        }
+        boolean dio = super.hurt(s, dano);
+        if (dio && golpe && isAlive()) {
+            if (quien instanceof LivingEntity le && valido(le) && getTarget() == null) {
+                setTarget(le);
+                avisadoPor = le;
+                avisoEn = level().getGameTime();
+            }
+            tambalear(dano);
+        }
+        return dio;
+    }
+
+    private void parar(float dano) {
+        long ahora = level().getGameTime();
+        float coste = 12F + dano * 1.4F;
+        aguanteDesde = ahora + 30;
+        if (aguanteEscudo < coste) {
+            aguanteEscudo = 0F;
+            rotas++;
+            siguiente = null;
+            cubrir(false);
+            hacer("guardia_rota", getYRot());
+            efectos(Armas.GUARDIA_ROTA.get(), 16);
+            return;
+        }
+        aguanteEscudo -= coste;
+        parados++;
+        hacer("bloqueo", getYRot());
+        efectos(Armas.BLOQUEAR.get(), 10);
+    }
+
+    /** Un golpe que le llega: se tambalea (corta lo que hacia), salvo en lo fuerte de su ataque si aguanta su postura. */
+    private void tambalear(float dano) {
+        long ahora = level().getGameTime();
+        postura += dano;
+        posturaDesde = ahora;
+        Animaciones.Clip c = clipAccion();
+        String a = accion();
+        float t = tAccion(0F);
+        boolean firme = c != null && esGolpe(a) && c.corta != null && t >= c.corta[0] - 0.25F && t <= c.corta[1];
+        if (firme && postura < POSTURA) return;
+        // abierto (la guardia rota, desviado): sigue abierto (el critico)
+        if (c != null && c.abierto != null) return;
+        postura = 0F;
+        siguiente = null;
+        cubrir(false);
+        tambaleos++;
+        hacer(dano >= 9F ? "tambaleo_fuerte" : "tambaleo", getYRot());
+    }
+
+    /** El sonido y las chispas delante del escudo. */
+    private void efectos(SoundEvent sonido, int chispas) {
+        if (!(level() instanceof ServerLevel sl)) return;
+        double r = Math.toRadians(getYRot());
+        Vec3 donde = position().add(-Math.sin(r) * 0.6 + Math.cos(r) * 0.1, 1.35, Math.cos(r) * 0.6 + Math.sin(r) * 0.1);
+        sl.playSound(null, donde.x, donde.y, donde.z, sonido, SoundSource.HOSTILE, 1.0F, 0.9F + random.nextFloat() * 0.12F);
+        for (int i = 0; i < chispas; i++) {
+            double vx = -Math.sin(r) * 0.12 + (random.nextDouble() - 0.5) * 0.34;
+            double vy = 0.06 + random.nextDouble() * 0.2;
+            double vz = Math.cos(r) * 0.12 + (random.nextDouble() - 0.5) * 0.34;
+            sl.sendParticles(Particulas.CHISPA.get(), donde.x, donde.y, donde.z, 0, vx, vy, vz, 1.0);
+        }
+    }
+
+    // ------------------------------------------------------------------ la IA
+
+    /**
+     * La pelea: al ver a alguien (o avisado por otro), alerta y a por el. Lejos, corre; cerca, se acerca en guardia; a tiro y sin
+     * esperar, ataca (lo que elige segun lo que lleva y lo cerca que esta, y a veces un segundo golpe); si no, le rodea (de lado,
+     * a veces cubierto con el escudo; demasiado cerca, se aparta). Cuando le atacan, se cubre con el escudo o, sin el, se
+     * aparta de un salto atras.
+     */
+    final class Pelear extends Goal {
+        private LivingEntity obj;
+        private int sinVerle, rodeo, espera, recalcular;
+        private float lado = 1F;
+        private boolean cubreRodeando;
+        private long cubrirHasta;
+        private double reaccionado = -1;
+        private double velocidad;
+
+        Pelear() {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
 
         @Override
         public boolean canUse() {
-            Player p = level().getNearestPlayer(SoldadoHueco.this, 14.0);
-            if (p == null || !loVe(p, 14.0)) return false;
-            quien = p;
+            if (avisadoPor != null && level().getGameTime() >= avisoEn) {
+                LivingEntity a = avisadoPor;
+                avisadoPor = null;
+                if (valido(a) && distanceToSqr(a) < ESCAPA * ESCAPA) {
+                    obj = a;
+                    return true;
+                }
+            }
+            Player p = level().getNearestPlayer(SoldadoHueco.this, VE);
+            if (p == null || !loVe(p, VE)) return false;
+            obj = p;
             return true;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return quien != null && quien.isAlive() && !quien.isSpectator() && !quien.isCreative()
-                    && distanceToSqr(quien) < 20 * 20 && sinVerle < 60;
+            return obj != null && valido(obj) && distanceToSqr(obj) < ESCAPA * ESCAPA && sinVerle < 120;
         }
 
         @Override
         public void start() {
             sinVerle = 0;
-            getNavigation().stop();
-            alertar();
+            espera = 14 + random.nextInt(18);
+            rodeo = 0;
+            velocidad = 0;
+            setTarget(obj);
+            alertar(obj);
         }
 
         @Override
         public void stop() {
-            quien = null;
+            obj = null;
+            setTarget(null);
             calmar();
+            getNavigation().stop();
         }
 
         @Override
@@ -226,16 +624,98 @@ public class SoldadoHueco extends Monster {
             return true;
         }
 
+        private void ir(double v) {
+            if (velocidad != v || recalcular-- <= 0 || getNavigation().isDone()) {
+                getNavigation().moveTo(obj, v);
+                velocidad = v;
+                recalcular = 10;
+            }
+        }
+
         @Override
         public void tick() {
-            if (quien == null) return;
-            sinVerle = hasLineOfSight(quien) ? 0 : sinVerle + 1;
-            getLookControl().setLookAt(quien, 30F, 30F);
-            // el cuerpo, hacia el (despacio)
-            double dx = quien.getX() - getX(), dz = quien.getZ() - getZ();
-            float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90F;
-            setYRot(Mth.approachDegrees(getYRot(), yaw, 6F));
+            if (obj == null) return;
+            sinVerle = hasLineOfSight(obj) ? 0 : sinVerle + 1;
+            getLookControl().setLookAt(obj, 30F, 30F);
+            if (ocupado() || Postura.aturdido(SoldadoHueco.this)) {
+                velocidad = 0;
+                return;
+            }
+            long ahora = level().getGameTime();
+            setYRot(Mth.approachDegrees(getYRot(), yawHacia(obj), 15F));
             yBodyRot = getYRot();
+            entityData.set(ACCION_YAW, Mth.wrapDegrees(getYRot()));
+            double d = distanciaA(obj);
+            double alc = alcance();
+            // le atacan: se cubre con el escudo o, sin el, se aparta
+            if (obj instanceof Player p && d < 5.0) {
+                Combate.Estado e = Combate.de(p);
+                Animaciones.Clip pc = Combate.clipActual(p, e);
+                if (pc != null && pc.corta != null && e.inicio != reaccionado) {
+                    reaccionado = e.inicio;
+                    float r = random.nextFloat();
+                    if (tieneEscudo() && r < 0.6F) cubrirHasta = ahora + (long) (pc.largo * 20F) + 6;
+                    else if (!tieneEscudo() && r < 0.45F && d < 3.2) {
+                        cubrir(false);
+                        hacer("paso_atras", getYRot());
+                        return;
+                    }
+                }
+            }
+            // lejos: corre
+            if (d > 8.0) {
+                cubrir(false);
+                ir(CORRER);
+                return;
+            }
+            if (espera > 0) espera--;
+            // a tiro: ataca
+            if (espera <= 0 && d <= alc && ahora >= cubrirHasta) {
+                cubrir(false);
+                atacar(d);
+                espera = 24 + random.nextInt(36);
+                rodeo = 0;
+                velocidad = 0;
+                return;
+            }
+            boolean cubre = tieneEscudo() && (ahora < cubrirHasta || (cubreRodeando && rodeo > 0 && d <= alc + 2.0));
+            cubrir(cubre);
+            // cerca: se acerca en guardia
+            if (d > alc + 0.9) {
+                ir(GUARDIA);
+                return;
+            }
+            // a tiro, esperando: le rodea (y se aparta si esta demasiado cerca)
+            if (velocidad != 0) {
+                getNavigation().stop();
+                velocidad = 0;
+            }
+            if (rodeo <= 0) {
+                rodeo = 24 + random.nextInt(40);
+                lado = random.nextBoolean() ? 1F : -1F;
+                cubreRodeando = tieneEscudo() && random.nextFloat() < 0.5F;
+            }
+            rodeo--;
+            float adelante = d < alc - 1.0 ? -1F : d > alc + 0.3 ? 0.5F : 0F;
+            getMoveControl().strafe(adelante * 0.3F, lado * 0.3F);
+        }
+
+        private void atacar(double d) {
+            float r = random.nextFloat();
+            String g;
+            switch (variante()) {
+                case LANZA -> g = d < 1.8 && r < 0.3F ? "escudo" : "estocada";
+                case HACHA -> g = "tajo";
+                case MAZA -> g = d < 1.8 && r < 0.25F ? "escudo" : "tajo";
+                default -> g = d < 1.8 && r < 0.2F ? "escudo" : d > 2.2 || r < 0.35F ? "estocada" : "tajo";
+            }
+            hacer(g, yawHacia(obj));
+            float s = random.nextFloat();
+            siguiente = switch (g) {
+                case "tajo" -> s < (variante() == HACHA ? 0.6F : variante() == MAZA ? 0.4F : 0.55F) ? "reves" : null;
+                case "estocada" -> variante() == LANZA && s < 0.35F ? "estocada" : null;
+                default -> null;
+            };
         }
     }
 
@@ -273,9 +753,6 @@ public class SoldadoHueco extends Monster {
             getNavigation().moveTo(x, y, z, ANDAR);
         }
     }
-
-    /** Lo que se multiplica la velocidad para la ronda (a unos 1,15 bloques por segundo, lo de su animacion de andar). */
-    public static final double ANDAR = 0.56;
 
     // ------------------------------------------------------------------ morir: cae y se deshace en ceniza
 
@@ -315,8 +792,8 @@ public class SoldadoHueco extends Monster {
 
     @Override
     public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
-        // (tendido en el suelo, el cuerpo va mas alla de su caja)
-        return deathTime > 0 ? getBoundingBox().inflate(1.7, 0.2, 1.7) : super.getBoundingBoxForCulling();
+        // (tendido en el suelo, el cuerpo va mas alla de su caja; con un golpe, el arma)
+        return getBoundingBox().inflate(deathTime > 0 ? 1.7 : 1.4, 0.2, deathTime > 0 ? 1.7 : 1.4);
     }
 
     @Override
@@ -325,7 +802,12 @@ public class SoldadoHueco extends Monster {
         calmar();
     }
 
-    // ------------------------------------------------------------------ los sonidos (los suyos, con la pelea)
+    @Override
+    public boolean shouldDropExperience() {
+        return false;
+    }
+
+    // ------------------------------------------------------------------ los sonidos (los suyos y las voces: parte 13b2b)
 
     @Override
     protected SoundEvent getAmbientSound() {
@@ -346,6 +828,11 @@ public class SoldadoHueco extends Monster {
     public Vec3 delante() {
         double yaw = Math.toRadians(yBodyRot);
         return new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+    }
+
+    /** El aguante de su escudo (para la prueba). */
+    public float aguanteEscudo() {
+        return aguanteEscudo;
     }
 
     @Override

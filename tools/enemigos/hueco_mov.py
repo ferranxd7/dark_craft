@@ -10,7 +10,8 @@ hueso).
     guardia     listo para pelear: las rodillas dobladas, el escudo delante y el arma a punto (en bucle)
     muerte      el golpe que lo tira: se dobla, cae de rodillas y se derrumba de cara al suelo
 
-    python3 tools/enemigos/hueco_mov.py               # assets/darkcraft/animaciones/soldado_hueco.json
+    python3 tools/enemigos/hueco_mov.py               # assets/darkcraft/animaciones/soldado_hueco.json (con las de la
+                                                      # pelea, de hueco_pelea.py)
     python3 tools/enemigos/hueco_mov.py --vistas DIR  # tiras de fotogramas sin el juego
 """
 import json
@@ -284,10 +285,11 @@ def muestras(m, esq, fps=FPS):
 
 
 def guardar():
+    import hueco_pelea as P
     esq = H.esqueleto()
     nombres = [h.nombre for h in esq.huesos]
     clips = {}
-    for m in todas():
+    for m in todas() + P.todas():
         q, p = [], []
         usados = set()
         for pose in muestras(m, esq):
@@ -308,6 +310,8 @@ def guardar():
              "q": q, "p": p}
         if m.zancada:
             c["zancada"] = round(m.zancada, 4)
+        if m.nombre in P.COMBATE:
+            c["combate"] = {k: [round(x, 3) for x in v] for k, v in P.COMBATE[m.nombre].items()}
         clips[m.nombre] = c
     d = {"formato": 1, "fps": FPS, "huesos": nombres, "clips": clips}
     ruta = os.path.join(H.ASSETS, "animaciones", "soldado_hueco.json")
