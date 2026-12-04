@@ -397,12 +397,30 @@ def cara_de_corte(c):
     return None
 
 
+def _uv_dentro(uvs):
+    """Las uv de una cara metidas en 0..16 (el juego no deja salir de la textura): si se salen, se corren un numero entero de
+    texturas (asi no cambia el dibujo) y, si aun asi miden mas de 16 (una caja de mas de un bloque), se aprietan. Las que ya
+    estan dentro no se tocan."""
+    out = [list(q) for q in uvs]
+    for i in (0, 1):
+        lo, hi = min(q[i] for q in out), max(q[i] for q in out)
+        if lo >= -1e-6 and hi <= 16 + 1e-6:
+            continue
+        d = -16.0 * math.floor((lo + 1e-6) / 16.0)
+        lo, hi = lo + d, hi + d
+        k = 16.0 / (hi - lo) if hi - lo > 16.0 else 1.0
+        for q in out:
+            q[i] = min(16.0, max(0.0, (q[i] + d - lo) * k + (lo if k == 1.0 else 0.0)))
+    return [tuple(q) for q in out]
+
+
 def caras_de(P, ns):
     """Las caras de una pieza como las exporta Blender: los puntos redondeados a 4 decimales (como los vertices de la malla),
     las uv, la normal (la de los puntos) y lo de mas de 4 puntos en triangulos; sin las que no tienen 3 puntos distintos. Las
     de los huecos de `SIN_SOMBRA`, con "s": 0."""
     out = []
     for pts, uvs, h in P.caras:
+        uvs = _uv_dentro(uvs)
         q = [(round(p.x, 4), round(p.y, 4), round(p.z, 4)) for p in pts]
         if len(set(q)) < 3:
             continue
@@ -446,18 +464,80 @@ if ESCENA not in bpy.data.scenes:
 esc = bpy.data.scenes[ESCENA]
 bpy.context.window.scene = esc
 
+def _png(data):
+    # un PNG (de 8 bits, sin entrelazar: los del mod) a pixeles RGBA de 0 a 1, de abajo arriba como los quiere Blender; de las
+    # tiras de fotogramas (las animadas), solo el primero (todo en memoria: nada se escribe en el ordenador)
+    import zlib, struct
+    pos, idat, plte, trns = 8, b"", None, None
+    while pos < len(data):
+        n = struct.unpack(">I", data[pos:pos + 4])[0]
+        t, c = data[pos + 4:pos + 8], data[pos + 8:pos + 8 + n]
+        pos += 12 + n
+        if t == b"IHDR":
+            w, h, bd, ct = struct.unpack(">IIBB", c[:10])
+        elif t == b"PLTE":
+            plte = c
+        elif t == b"tRNS":
+            trns = c
+        elif t == b"IDAT":
+            idat += c
+        elif t == b"IEND":
+            break
+    bpp = {6: 4, 2: 3, 0: 1, 4: 2, 3: 1}[ct]
+    st = w * bpp
+    raw = zlib.decompress(idat)
+    filas, prev, i = [], bytearray(st), 0
+    for y in range(h):
+        f = raw[i]
+        ln = bytearray(raw[i + 1:i + 1 + st])
+        i += 1 + st
+        for x in range(st):
+            a = ln[x - bpp] if x >= bpp else 0
+            b, cc = prev[x], (prev[x - bpp] if x >= bpp else 0)
+            if f == 1:
+                ln[x] = (ln[x] + a) & 255
+            elif f == 2:
+                ln[x] = (ln[x] + b) & 255
+            elif f == 3:
+                ln[x] = (ln[x] + (a + b) // 2) & 255
+            elif f == 4:
+                p = a + b - cc
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - cc)
+                ln[x] = (ln[x] + (a if pa <= pb and pa <= pc else (b if pb <= pc else cc))) & 255
+        filas.append(ln)
+        prev = ln
+    if h > w and h % w == 0:
+        filas, h = filas[:w], w
+    px = []
+    for ln in reversed(filas):
+        for x in range(w):
+            if ct == 6:
+                r, g, b, a = ln[4 * x:4 * x + 4]
+            elif ct == 2:
+                (r, g, b), a = ln[3 * x:3 * x + 3], 255
+            elif ct == 4:
+                r = g = b = ln[2 * x]
+                a = ln[2 * x + 1]
+            elif ct == 3:
+                k = ln[x]
+                r, g, b = plte[3 * k:3 * k + 3]
+                a = trns[k] if trns and k < len(trns) else 255
+            else:
+                r = g = b = ln[x]
+                a = 255
+            px.extend((r / 255.0, g / 255.0, b / 255.0, a / 255.0))
+    return w, h, px
+
 def _imagen(tex):
     nom_img = "dc_tex_" + tex
     img = bpy.data.images.get(nom_img)
     if img is None and URL:
         try:
-            import urllib.request, tempfile, os
-            ruta = os.path.join(tempfile.gettempdir(), nom_img + ".png")
-            urllib.request.urlretrieve(URL + tex + ".png", ruta)
-            img = bpy.data.images.load(ruta)
-            img.name = nom_img
+            import urllib.request
+            w, h, px = _png(urllib.request.urlopen(URL + tex + ".png", timeout=30).read())
+            img = bpy.data.images.new(nom_img, w, h, alpha=True)
+            img.pixels = px
             img.pack()
-            os.remove(ruta)
         except Exception as ex:
             print("sin textura", tex, ex)
             img = None

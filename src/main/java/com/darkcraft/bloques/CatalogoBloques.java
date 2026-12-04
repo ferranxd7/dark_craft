@@ -555,6 +555,12 @@ public final class CatalogoBloques {
             new Material("vasijas", "%", SoundType.STONE, MapColor.TERRACOTTA_ORANGE, 0.6F, BlockSetType.STONE, WoodType.OAK, true, 0, "g", new double[]{2.0, 0.0, 2.0, 14.0, 11.0, 14.0}),
             new Material("barril_tumbado", "%", SoundType.WOOD, MapColor.WOOD, 2.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "g", new double[]{0.5, 0.0, 1.0, 15.5, 15.0, 15.0}),
             new Material("armas_pared", "%", SoundType.WOOD, MapColor.METAL, 1.5F, BlockSetType.STONE, WoodType.OAK, false, 0, "pn", new double[]{0.5, 0.0, 13.0, 15.5, 16.0, 16.0}),
+            new Material("trono_real", "%", SoundType.METAL, MapColor.GOLD, 3.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "g", new double[]{0.0, 0.0, 0.0, 16.0, 8.5, 16.0, 1.0, 8.5, 12.5, 15.0, 16.0, 16.0}),
+            new Material("arana_grande", "%", SoundType.CHAIN, MapColor.METAL, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 15, "cn", new double[]{6.0, 0.0, 6.0, 10.0, 16.0, 10.0}),
+            new Material("arana_grande_oro", "%", SoundType.CHAIN, MapColor.GOLD, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 15, "cn", new double[]{6.0, 0.0, 6.0, 10.0, 16.0, 10.0}),
+            new Material("candelabro_pie", "%", SoundType.METAL, MapColor.METAL, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 13, "", new double[]{5.0, 0.0, 5.0, 11.0, 16.0, 11.0}),
+            new Material("candelabro_pie_oro", "%", SoundType.METAL, MapColor.GOLD, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 13, "", new double[]{5.0, 0.0, 5.0, 11.0, 16.0, 11.0}),
+            new Material("esfera_armilar", "%", SoundType.METAL, MapColor.GOLD, 1.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "g", new double[]{3.0, 0.0, 3.0, 13.0, 16.0, 13.0}),
             new Material("cama_dosel_roja", "$", SoundType.WOOD, MapColor.COLOR_RED, 1.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", new double[]{0.0, 0.0, 0.0, 16.0, 9.6, 16.0}),
             new Material("cama_dosel_azul", "$", SoundType.WOOD, MapColor.COLOR_BLUE, 1.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", new double[]{0.0, 0.0, 0.0, 16.0, 9.6, 16.0}),
             new Material("telarana_rincon", "%", SoundType.WOOL, MapColor.WOOL, 0.1F, BlockSetType.STONE, WoodType.OAK, false, 0, "gn", new double[]{0.0, 4.0, 5.0, 11.0, 16.0, 16.0}),
@@ -563,6 +569,14 @@ public final class CatalogoBloques {
             new Material("carro", "$", SoundType.WOOD, MapColor.WOOD, 2.0F, BlockSetType.STONE, WoodType.OAK, false, 0, "", new double[]{0.0, 0.0, 0.0, 16.0, 13.0, 16.0}),
             new Material("pizarra_negra", "BEL<>", SoundType.DEEPSLATE_TILES, MapColor.COLOR_BLACK, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
             new Material("pizarra_musgo", "BEL<", SoundType.DEEPSLATE_TILES, MapColor.TERRACOTTA_CYAN, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "", null),
-            new Material("talla_casas", "*", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "568", null)
+            new Material("talla_casas", "*", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "568", null),
+            new Material("pared_ilusoria_sillar_puerto", "?", SoundType.STONE, MapColor.SAND, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "sillar_puerto", null),
+            new Material("pared_ilusoria_sillar_puerto_musgoso", "?", SoundType.STONE, MapColor.SAND, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "sillar_puerto_musgoso", null),
+            new Material("pared_ilusoria_carcava", "?", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "carcava", null),
+            new Material("pared_ilusoria_carcava_sucia", "?", SoundType.STONE, MapColor.COLOR_GRAY, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "carcava_sucia", null),
+            new Material("pared_ilusoria_sillar_puerto_liso", "?", SoundType.STONE, MapColor.SAND, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "sillar_puerto_liso", null),
+            new Material("pared_ilusoria_sillar_gris", "?", SoundType.STONE, MapColor.STONE, 1.5F, BlockSetType.STONE, WoodType.OAK, true, 0, "sillar_gris", null),
+            new Material("puerta_atajo_reja", "|", SoundType.METAL, MapColor.METAL, 4.0F, BlockSetType.STONE, WoodType.OAK, true, 0, "puerta_reja", null),
+            new Material("puerta_atajo_negra", "|", SoundType.WOOD, MapColor.COLOR_BLACK, 3.0F, BlockSetType.DARK_OAK, WoodType.OAK, false, 0, "puerta_herrada_negra", null)
     };
 }

@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/sillar_puerto_liso"
+      },
+      {
+        "model": "darkcraft:block/sillar_puerto_liso_2"
+      },
+      {
+        "model": "darkcraft:block/sillar_puerto_liso_3"
+      }
+    ]
+  }
+}

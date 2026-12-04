@@ -50,5 +50,7 @@ public class Rompible extends Block {
         if (hit.getType() != HitResult.Type.BLOCK) return;
         BlockPos pos = hit.getBlockPos();
         if (p.level().getBlockState(pos).getBlock() instanceof Rompible) p.serverLevel().destroyBlock(pos, true, p);
+        // (parte 12h4) la pared ilusoria: se desvanece con las que tiene pegadas
+        else if (p.level().getBlockState(pos).getBlock() instanceof ParedIlusoria) ParedIlusoria.desvanecer(p.serverLevel(), pos);
     }
 }

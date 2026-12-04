@@ -49,7 +49,8 @@ ANEJO_C = (10520.0, -4215.0)
 DENTRO = [(10712, -4258), (10745, -4280), (10790, -4287), (10835, -4277), (10868, -4262), (10856, -4222),
           (10852, -4180), (10850, -4140), (10855, -4095), (10830, -4080), (10770, -4084), (10726, -4100),
           (10703, -4140), (10717, -4165), (10717, -4205), (10702, -4228)]
-YA_DENTRO = 318              # el adarve de dentro (se anda a 318; las losas, a 317)
+YA_DENTRO = 322              # el adarve de dentro (se anda a 322; las losas, a 321: los pisos de las torres casan con los
+                             # del cuerpo, cada 8 desde 297)
 # la muralla de fuera: de la torre del nordeste de la de dentro, por el norte (con el foso seco), el borde de la garganta y
 # el sur, hasta la torre del sureste de la de dentro
 FUERA = [(10868, -4262), (10893, -4316), (10845, -4336), (10760, -4338), (10680, -4336), (10619, -4330),
@@ -236,6 +237,14 @@ class Castillo:
             b = self.tono(x, y, z)
         self.o.poner(x, y, z, b, **p)
 
+    def ilusoria(self, x, y, z, b=P):
+        """Una pared ilusoria (parte 12h4: los pasadizos secretos) de la piedra que `pon` pondria ahi (con su tono)."""
+        if self.ajeno(x, y, z):
+            return
+        if b == P:
+            b = self.tono(x, y, z)
+        self.o.poner(x, y, z, "pared_ilusoria_" + b)
+
     def get(self, x, y, z):
         return self.o.que(x, y, z) if self.o.dentro(x, y, z) else "#nada"
 
@@ -370,7 +379,7 @@ class Castillo:
             y += 8
         return sorted(out)
 
-    def torre_redonda(self, cx, cz, R, top, base=None, nivel=None, pasos=(), banderas=2, matacanes=True):
+    def torre_redonda(self, cx, cz, R, top, base=None, nivel=None, pasos=(), banderas=2, matacanes=True, escala=True):
         """Una torre redonda: el zocalo en talud hasta el terreno, el cilindro (dos de grueso), una imposta de piedra labrada en
         cada suelo, saeteras y ventanas altas, los suelos de losas cada 8 (con su hueco y la escalera de mano), los pasos del
         adarve (`pasos`: (y, direccion a lo largo)), los matacanes (la cornisa que sale bajo el pretil), el pretil almenado
@@ -430,11 +439,18 @@ class Castillo:
                     if int((ang + math.pi) / (2 * math.pi) * max(10, int(R * 5))) % 2 == 0:
                         self.pon(x, top + 1, z, P)
                         self.pon(x, top + 2, z, f"{L}_losa", type="bottom")
-        # la escalera de mano por los huecos de los suelos (contra la pared del este) y su hueco en cada suelo
-        xe = int(math.floor(fx + R - 2.6))
-        gl = self.cima(xe, cz)
-        for y in range(max(base, gl) + 1, top + 1):
-            self.pon(xe, y, cz, "escalera_mano_roble", facing="west")
+        # la escalera de mano por los huecos de los suelos y su hueco en cada suelo: pegada a la pared por dentro, al sureste
+        # (lejos de las ventanas de los cuatro vientos y de los pasos del adarve); `escala` False: ninguna (las que llevan una
+        # escalera de caracol); un numero: solo de esa altura a la azotea
+        if escala is not False:
+            ze = cz + int(R) // 2
+            xe = cx
+            while math.hypot(xe + 1.5 - fx, ze + 0.5 - fz) < R - 1.5:
+                xe += 1
+            gl = self.cima(xe, ze)
+            desde = max(base, gl) + 1 if escala is True else escala + 1
+            for y in range(desde, top + 1):
+                self.pon(xe, y, ze, "escalera_mano_roble", facing="west")
         # los pasos del adarve: dos de ancho y tres de alto de lado a lado, con el suelo
         for (yp, d) in pasos:
             ux, uz = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[d]
@@ -916,12 +932,15 @@ class Castillo:
                     yb = int(math.ceil(self.arco(x, va, vb, 232.0)))
                     for y in range(max(yb, g + 1), yb + 4):
                         self.pon(x, y, z, L if y == yb else P)
-        # las puertas de las torres de los dos extremos
+        # las puertas de las torres de los dos extremos: la del anejo, abierta; la de la muralla de dentro, la puerta del atajo
+        # (parte 12h4: solo se abre desde la torre; quien cruza el puente desde el anejo se la encuentra cerrada)
         for x in (10576, 10577, 10578, 10706, 10707):
             for dz in (-1, 0, 1):
                 self.pon(x, fl, z0 + dz, "losas_puerto")
                 for y in range(fl + 1, fl + 4):
-                    self.pon(x, y, z0 + dz, "minecraft:air")
+                    self.pon(x, y, z0 + dz, "minecraft:air" if x < 10700 or (dz == 0 and y < fl + 3) else P)
+        for (y, h) in ((fl + 1, "lower"), (fl + 2, "upper")):
+            self.pon(10707, y, z0, "puerta_atajo_negra", facing="west", half=h, hinge="left", open="false")
         self.sitios["puente_cubierto"] = (10620, PC_Y, PC_Z)
 
     # ------------------------------------------------------------------------------------------- los fosos
@@ -1138,7 +1157,8 @@ class Castillo:
         # las torres de las esquinas
         for (cx, cz, d1_, d2_) in ((x0, z0, "east", "south"), (x1, z0, "west", "south"), (x0, z1, "east", "north"),
                                    (x1, z1, "west", "north")):
-            self.torre_redonda(cx, cz, 7, Ya + 28, base=S, nivel=Ya, pasos=((Ya + 1, d1_), (Ya + 1, d2_)), banderas=2)
+            self.torre_redonda(cx, cz, 7, Ya + 28, base=S, nivel=Ya, pasos=((Ya + 1, d1_), (Ya + 1, d2_)), banderas=2,
+                               escala=Ya + 24)
 
     def gran_torre(self):
         """La gran torre (21 x 21 delante de la fachada del oeste del cuerpo): cuatro cuerpos que se estrechan (a 369, 425,
@@ -1192,9 +1212,6 @@ class Castillo:
                 # (las gargolas, en las dos caras junto a la esquina, mirando hacia fuera)
                 self.pon(gx + ix * 4, yb - 4, gz - iz, "gargola_piedra", facing=hacia(0, -iz))
                 self.pon(gx - ix, yb - 4, gz + iz * 4, "gargola_piedra", facing=hacia(-ix, 0))
-            # la escalera de mano del cuerpo (contra la pared del sur, por dentro; la de caracol, en la parte 12h2)
-            for y in range((S if n == 0 else ya) + 1, yb + 1):
-                self.pon(cx + 2, y, zb - gr, "escalera_mano_roble", facing="north")
             # contrafuertes en las esquinas del primer cuerpo (salen 2, con remates en talud)
             if n == 0:
                 for (gx, gz, ix, iz) in ((xa, za, -1, -1), (xb, za, 1, -1), (xa, zb, -1, 1), (xb, zb, 1, 1)):
@@ -1304,8 +1321,8 @@ class Castillo:
         gx_ae = 10590                                        # la puerta del este del anejo
         y_gp = max(self.cima0(10446 + dx, GRAN_PUERTA_Z + dz) for dx in range(-6, 7) for dz in range(-7, 8))
         PUERTAS = [  # (cx, cz, fuera, piso, top, torres)
-            (10717, PM_Z, "west", S, 334, 0),
-            (PUERTA_SUR_X, z_gi, "south", S, 334, 5),
+            (10717, PM_Z, "west", S, 338, 0),
+            (PUERTA_SUR_X, z_gi, "south", S, 338, 5),
             (10647, PM_Z, "west", DECK - 1, DECK + 22, 5),
             (PUERTA_SUR_X, z_gs, "south", yd, yd + 23, 5),
             (10446, GRAN_PUERTA_Z, "west", y_gp, y_gp + 24, 6),
@@ -1322,7 +1339,7 @@ class Castillo:
         for i, (x, z) in enumerate(DENTRO):
             prev, nxt = DENTRO[i - 1], DENTRO[(i + 1) % len(DENTRO)]
             redonda = i % 2 == 1 or i in (13, 14)
-            top = 350 if i in (13, 14) else (340 if redonda else 344)
+            top = 354 if i in (13, 14) else (344 if redonda else 348)
             plan.append(("dentro", x, z, redonda, top, [prev, nxt], mi))
         for (x, z) in ((10893, -4316), (10760, -4338), (10619, -4330), (10633, -4225), (10699, -4062), (10845, -3971),
                        (10858, -4060)):
@@ -1409,6 +1426,22 @@ class Castillo:
         print("cuerpo", "%.1f s" % (time.time() - t0))
         self.gran_torre()
         print("gran torre", "%.1f s" % (time.time() - t0))
+        # por dentro (parte 12h2)
+        import castillo_dentro
+        castillo_dentro.dentro(self)
+        print("por dentro", "%.1f s" % (time.time() - t0))
+        # el patio de armas, la capilla, el coliseo y el anejo por dentro (parte 12h3)
+        import castillo_patio
+        castillo_patio.patio(self)
+        print("patio y anejo", "%.1f s" % (time.time() - t0))
+        # los sotanos, las mazmorras, la cripta y las catacumbas (parte 12h4)
+        import castillo_sotanos
+        castillo_sotanos.sotanos(self)
+        print("sotanos", "%.1f s" % (time.time() - t0))
+        # lo de cada sala: los muebles, la luz y lo abandonado (parte 12h5)
+        import castillo_salas
+        castillo_salas.salas(self)
+        print("salas", "%.1f s" % (time.time() - t0))
         self.sitios.update({"puerta_oeste_dentro": (10717, S + 1, PM_Z), "puerta_sur_fuera": (PUERTA_SUR_X, yd + 1, z_gs),
                             "puerta_sur_dentro": (PUERTA_SUR_X, S + 1, z_gi), "gran_puerta": (10446, y_gp + 1, GRAN_PUERTA_Z)})
         self.o.unir()
@@ -1470,7 +1503,62 @@ def main():
             "10_foso": ((10560, 262, -4366), (10480, 250, -4342)),
             "11_puerta_sur": ((10790, 258, -3955), (10802, 270, -4000)),
             "12_cuerpo": ((10740, 310, -4300), (10800, 340, -4250)),
+            "13_trono": ((10798.5, 307.8, -4241.5), (10826, 309.6, -4241.5)),
+            "14_trono_estrado": ((10822.5, 311.5, -4241.5), (10798, 309, -4244)),
+            "15_pasillo": ((10800, 323.6, -4258), (10830, 323, -4258)),
+            "16_salon": ((10797, 311, -4262), (10829, 309, -4259)),
+            "17_escalera": ((10792, 300.6, -4226), (10788, 303, -4238)),
+            "18_coliseo": ((10507, 272, -4236), (10507, 258, -4268)),
+            "19_coliseo_fuera": ((10470, 262, -4205), (10507, 268, -4245)),
+            "20_capilla": ((10718, 302, -4152), (10745, 305, -4132)),
+            "21_patio": ((10724, 302, -4140), (10760, 330, -4228)),
+            "22_aljibe": ((10798.5, 292, -4225.5), (10820, 291, -4210)),
+            "23_mazmorras": ((10793.5, 284, -4260.5), (10830, 283, -4260.5)),
+            "24_cripta": ((10735.5, 292, -4132), (10766, 291, -4132)),
+            "25_catacumbas": ((10734, 276, -4160), (10734, 276, -4198)),
+            "26_aljibe_ilusoria": ((10822.5, 291.6, -4224), (10822.5, 291, -4229)),
+            "27_tesoro": ((10825.5, 292, -4238), (10819, 290, -4244)),
+            "28_celda_olvidada": ((10828.5, 283.5, -4270), (10827, 282.5, -4278)),
+            "29_tumba": ((10727.5, 292, -4130), (10722, 290.5, -4133)),
+            "30_cubierto_puerta": ((10700.5, 307.6, -4260.5), (10707.5, 307, -4260.5)),
+            "31_postigo": ((10774.5, 299.6, -4246), (10782.5, 299, -4248.5)),
+            "32_biblioteca": ((10796.5, 324.1, -4197.5), (10826, 322.5, -4193)),
+            "33_biblioteca_galeria": ((10828, 331.6, -4192), (10800, 323, -4196)),
+            "34_patio_restos": ((10726.5, 300.4, -4166.5), (10750, 298.5, -4196)),
+            "60_caracol": ((10787.5, 315.6, -4267.5), (10782.5, 318, -4267.5)),
         }
+        # las salas amuebladas (12h5): desde la puerta de cada cuarto, mirando dentro
+        di = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
+        op = {"north": "south", "south": "north", "west": "east", "east": "west"}
+        n = 35
+        for k in ("cocina_castillo", "cuartel", "consejo", "capilla", "estudio", "dormitorio_noble", "dormitorio_pobre",
+                  "armeria", "guardia", "almacen"):
+            st = c.sitios.get("cuarto_" + k)
+            if not st:
+                continue
+            mx, y, mz, (px, pz, f) = st
+            dx, dz = di[op[f]]
+            vistas["%d_cuarto_%s" % (n, k)] = ((px + 0.5 + dx * 0.8, y + 1.7, pz + 0.5 + dz * 0.8),
+                                              (mx + 0.5 + dx * 3, y + 0.2, mz + 0.5 + dz * 3))
+            n += 1
+        if "claustro" in c.sitios:
+            x, y, z = c.sitios["claustro"]
+            vistas["%d_claustro" % n] = ((x - 6.5, y + 4, z + 20.5), (x + 9, y, z + 3))
+            n += 1
+        if "pasillo_noble" in c.sitios:
+            x, y, z = c.sitios["pasillo_noble"]
+            vistas["%d_pasillo_noble" % n] = ((x + 0.5, y + 1.6, z + 0.5), (x + 0.5, y + 0.8, z - 30))
+            n += 1
+        for F in (321, 353, 441):
+            if "gran_torre_%d" % F in c.sitios:
+                x, y, z = c.sitios["gran_torre_%d" % F]
+                vistas["%d_gran_torre_%d" % (n, F)] = ((x + 6.5, y + 1.7, z - 5.5), (x - 4, y + 0.2, z + 5))
+                n += 1
+        if "torre_cuarto" in c.sitios:
+            x, y, z, r = c.sitios["torre_cuarto"]
+            e = max(1.0, (r - 2) * 0.7)
+            vistas["%d_torre_cuarto" % n] = ((x + 0.5 - e, y + 1.7, z + 0.5 - e), (x + 0.5 + e * 2, y + 0.2, z + 0.5 + e * 2))
+            n += 1
         solo = args[args.index("--solo") + 1].split(",") if "--solo" in args else None
         for nombre, (cam, mira) in vistas.items():
             if solo and nombre.split("_")[0] not in solo:

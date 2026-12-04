@@ -734,6 +734,21 @@ def modelos(H):
             f["uv"] = [0, 0, 16, 14]
     M["telarana_colgante"] = dict(t={"web": "telarana_hilos", "particle": "telarana_hilos"}, els=els,
                                   cajas=[(2, 2, 2, 14, 16, 14)], opc="n")
+    # (parte 12h5) los muebles del castillo hechos en Blender (`tools/blender/muebles3d.py`: sus caras, de
+    # `objetos_blender()`); aqui, sus texturas, la forma para chocar y las opciones (g mira a quien lo pone, c cuelga, n sin
+    # choque)
+    luces = {"cera": "cera_blanca", "mecha": "cera_negra", "llama": "llamita_natural"}
+    for bid, (t, cajas, opc) in {
+            "trono_real": ({"oro": "oro_liso", "labrado": "oro_labrado", "m": "madera_negra", "tela": "terciopelo_rojo",
+                            "piedra": "marmol_negro", "particle": "oro_liso"},
+                           [(0, 0, 0, 16, 8.5, 16), (1, 8.5, 12.5, 15, 16, 16)], "g"),
+            "arana_grande": (dict(luces, h="hierro_forjado", particle="hierro_forjado"), [(6, 0, 6, 10, 16, 10)], "cn"),
+            "arana_grande_oro": (dict(luces, h="oro_liso", particle="oro_liso"), [(6, 0, 6, 10, 16, 10)], "cn"),
+            "candelabro_pie": (dict(luces, h="hierro_forjado", particle="hierro_forjado"), [(5, 0, 5, 11, 16, 11)], ""),
+            "candelabro_pie_oro": (dict(luces, h="oro_liso", particle="oro_liso"), [(5, 0, 5, 11, 16, 11)], ""),
+            "esfera_armilar": ({"oro": "oro_liso", "m": "madera_negra", "globo": "bronce_liso", "particle": "oro_liso"},
+                               [(3, 0, 3, 13, 16, 13)], "g")}.items():
+        M[bid] = dict(t=t, els=[], cajas=cajas, opc=opc)
     # (parte 12g) los redondos, hechos en Blender (`tools/blender/objetos3d.py`): sus caras en lugar de las cajas (la forma
     # para chocar, `cajas`, es la de siempre)
     for bid, caras in objetos_blender().items():

@@ -585,7 +585,7 @@ public final class ClientCiTest {
             new VistaL("ecos_mediodia", -4700, 2300, 70, -4700, 2900, 10f, 6000),
             new VistaL("vael_suelo", 3700, -1500, 0.2, 3900, -1300, 4f, 6000),
             // (parte 12f: la tarde dorada de los Prados, el sol al oeste)
-            new VistaL("prados_hacia_el_sol", -6500, 6300, 30, -9000, 6300, -12f, 6000),
+            new VistaL("prados_hacia_el_sol", -6150, 6700, 22, -9000, 6700, -12f, 6000),
             new VistaL("prados_medianoche", Double.NaN, 0, 2, 0, 0, -8f, 18000),
             // (parte 12f: la luna grande y fria de dia, en Aurelia; antes, en los Prados)
             new VistaL("aurelia_luna_de_dia", -7200, 60, 22, -7900, 440, -24f, 18000),
@@ -1239,7 +1239,52 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_cubierto", 10655, 254, -4302, 10630, 300, -4262, 6000));
         l.add(new VistaS("puerto_castillo_anejo", 10405, 256, -4232, 10446, 266, -4217, 6000));
         l.add(new VistaS("puerto_castillo_foso", 10690, 255, -4362, 10760, 250, -4350, 6000));
-        l.add(new VistaS("puerto_castillo_adarve", 10755.5, 318, -4282, 10790.5, 318, -4287, 6000));
+        l.add(new VistaS("puerto_castillo_adarve", 10755.5, 322, -4282, 10790.5, 323, -4287, 6000));
+        // (parte 12h2) por dentro: la sala del trono desde la entrada y desde el estrado, el gran salon, un pasillo, la
+        // biblioteca, la escalera grande, el caracol de una torre y los puentes cubiertos entre torres
+        l.add(new VistaS("puerto_castillo_trono", 10799.5, 307, -4241.5, 10826, 310, -4241.5, 6000));
+        l.add(new VistaS("puerto_castillo_trono_estrado", 10822.5, 309, -4241.5, 10798, 309, -4244, 6000));
+        l.add(new VistaS("puerto_castillo_salon", 10797.5, 306, -4261.5, 10829, 309, -4259, 6000));
+        l.add(new VistaS("puerto_castillo_pasillo", 10800.5, 322, -4258.5, 10830, 323, -4258, 6000));
+        l.add(new VistaS("puerto_castillo_biblioteca", 10798.5, 322, -4196.5, 10828, 326, -4194, 6000));
+        l.add(new VistaS("puerto_castillo_escalera", 10792.5, 298, -4226.5, 10788, 303, -4238, 6000));
+        l.add(new VistaS("puerto_castillo_caracol", 10787.5, 314, -4267.5, 10782.5, 318, -4267.5, 6000));
+        l.add(new VistaS("puerto_castillo_puentes", 10755, 392, -4250, 10782, 388, -4248, 6000));
+        // (parte 12h3) el patio de armas, la capilla por fuera y por dentro, el coliseo desde las gradas, desde la arena y por
+        // fuera, los cuarteles y el patio de practicas
+        l.add(new VistaS("puerto_castillo_patio_armas", 10728.5, 302, -4150.5, 10760, 326, -4228, 6000));
+        l.add(new VistaS("puerto_castillo_capilla", 10718.5, 298, -4152.5, 10745, 306, -4132, 6000));
+        l.add(new VistaS("puerto_castillo_capilla_dentro", 10733.5, 298, -4132.5, 10771, 302, -4132.5, 6000));
+        l.add(new VistaS("puerto_castillo_coliseo", 10507.5, 270, -4236.5, 10507.5, 256, -4266, 6000));
+        l.add(new VistaS("puerto_castillo_coliseo_arena", 10507.5, 255, -4250.5, 10507.5, 268, -4280, 6000));
+        l.add(new VistaS("puerto_castillo_coliseo_fuera", 10470.5, 255, -4205.5, 10507, 268, -4245, 6000));
+        l.add(new VistaS("puerto_castillo_cuarteles", 10520.5, 255, -4130.5, 10490, 260, -4108, 6000));
+        // (parte 12h4) por debajo: el aljibe, las mazmorras, la sala del verdugo, la cripta y las catacumbas
+        l.add(new VistaS("puerto_castillo_aljibe", 10797.5, 290, -4225.5, 10820, 290, -4210, 6000));
+        l.add(new VistaS("puerto_castillo_mazmorras", 10793.5, 282, -4260.5, 10830, 282.5, -4260.5, 6000));
+        l.add(new VistaS("puerto_castillo_verdugo", 10794.5, 282, -4219.5, 10800, 282, -4219.5, 6000));
+        l.add(new VistaS("puerto_castillo_cripta", 10735.5, 290, -4132.5, 10766, 290, -4132.5, 6000));
+        l.add(new VistaS("puerto_castillo_catacumbas", 10734.5, 274, -4160.5, 10734.5, 274.5, -4198, 6000));
+        // (parte 12h4) los pasadizos secretos (detras de las paredes ilusorias) y los atajos (las puertas que solo se abren
+        // desde un lado)
+        l.add(new VistaS("puerto_castillo_tesoro", 10825.5, 290, -4238.5, 10819, 290.5, -4244, 6000));
+        l.add(new VistaS("puerto_castillo_celda_olvidada", 10828.5, 282, -4270.5, 10827, 282.5, -4278, 6000));
+        l.add(new VistaS("puerto_castillo_tumba", 10727.5, 290, -4129.5, 10722, 290.5, -4133, 6000));
+        l.add(new VistaS("puerto_castillo_atajo_cubierto", 10700.5, 306, -4260.5, 10707.5, 307, -4260.5, 6000));
+        l.add(new VistaS("puerto_castillo_postigo", 10774.5, 298, -4246, 10782.5, 299, -4248.5, 6000));
+        // (parte 12h5) lo de cada sala: desde la puerta de cada cuarto, mirando dentro; el claustro, un pasillo de los nobles,
+        // una torre y los restos del patio de armas
+        l.add(new VistaS("puerto_castillo_cocina", 10798.5, 298, -4260.3, 10798.5, 298.4, -4266.5, 6000));
+        l.add(new VistaS("puerto_castillo_cuartel", 10798.5, 298, -4194.7, 10798.5, 298.4, -4189.5, 6000));
+        l.add(new VistaS("puerto_castillo_consejo", 10835.3, 306, -4219.5, 10840.5, 306.4, -4219.5, 6000));
+        l.add(new VistaS("puerto_castillo_capilla_privada", 10835.3, 306, -4211.5, 10840.5, 306.4, -4211.5, 6000));
+        l.add(new VistaS("puerto_castillo_estudio", 10789.7, 306, -4251.5, 10784.5, 306.4, -4251.5, 6000));
+        l.add(new VistaS("puerto_castillo_dormitorio", 10789.7, 338, -4203.5, 10784.5, 338.4, -4203.5, 6000));
+        l.add(new VistaS("puerto_castillo_claustro", 10799.5, 302, -4203.5, 10815, 298, -4221, 6000));
+        l.add(new VistaS("puerto_castillo_pasillo_noble", 10832.5, 338, -4201.5, 10832.5, 339, -4232, 6000));
+        l.add(new VistaS("puerto_castillo_torre_cuarto", 10709, 306, -4261, 10719.5, 306.4, -4250.5, 6000));
+        l.add(new VistaS("puerto_castillo_gran_torre_aposentos", 10782.5, 354, -4233.5, 10772, 354.2, -4223, 6000));
+        l.add(new VistaS("puerto_castillo_patio_restos", 10726.5, 298, -4166.5, 10750, 298.5, -4196, 6000));
         l.add(new VistaS("puerto_castillo_mar", 11010, 330, -4090, 10800, 360, -4200, 6000));
         l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10800, 360, -4200, 18000));
         // (parte 11i) las puertas de madera tallada de las iglesias, de cerca: la portada mayor de la catedral, la de la capilla del
@@ -1376,8 +1421,10 @@ public final class ClientCiTest {
                 // (los Prados, por encima de las copas: en la build 134 la camara quedo dentro de un arbol; y no muy alta: a 70, en la
                 // build 137, todo lo que se veia del suelo quedaba a mas de 120, en la niebla del borde de lo que se dibuja —12
                 // chunks en la prueba, sin la lejania—)
-                {"prados", -6500, 6300, 26, -9000, 30, 6300, 6000}, {"prados_arbol", -6500, 6300, 26, 600, 300, -1800, 6000},
-                {"prados_medianoche", -6500, 6300, 26, -9000, 30, 6300, 18000},
+                // (desde la parte 12h5, sobre el Lago Velado, a 95 de su orilla del oeste: en la build 140, a 26 sobre el suelo en
+                // (-6500, 6300), la camara volvio a quedar dentro de un arbol —los arboles son 3 mas altos desde la 10e—)
+                {"prados", -6150, 6700, 22, -9000, 30, 6700, 6000}, {"prados_arbol", -6150, 6700, 22, 600, 300, -1800, 6000},
+                {"prados_medianoche", -6150, 6700, 22, -9000, 30, 6700, 18000},
                 {"hondaraiz", 300, 9500, 2, 1300, 70, 9500, 6000}, {"ecos", -4700, 2300, 70, -4700, 80, 2900, 6000},
                 {"aurelia", -7200, 60, 22, -7900, 560, 440, 6000}, {"sauceluto", -8610, -4300, 14, -8610, 50, -4600, 6000},
                 {"cefiro", -9400, 3000, 90, -11000, 80, 3200, 6000}, {"altiplano", -1800, -2000, 4, 600, 300, -1800, 6000},
@@ -2154,7 +2201,7 @@ public final class ClientCiTest {
         for (int k = primero; k < mats.length; k++) {
             final int kk = k, nn = n++;
             String f = mats[k].formas();
-            boolean alto = f.indexOf('<') >= 0 || f.indexOf('>') >= 0 || f.equals(")");
+            boolean alto = f.indexOf('<') >= 0 || f.indexOf('>') >= 0 || f.equals(")") || f.equals("|");
             final double dy = alto ? 3.6 : 1.9, dz = alto ? 6.5 : 3.2;
             final float pitch = alto ? 18f : 24f;
             atTicks(t, "Bloques: de cerca, " + mats[k].id(), m -> server(m, sp -> sp.teleportTo(sp.serverLevel(),
@@ -2332,8 +2379,9 @@ public final class ClientCiTest {
                 n += ps.length;
                 continue;
             }
-            if (f.equals(")")) {
-                // las puertas herradas (parte 11b): una cerrada en un muro y, al lado, una puerta doble (las dos hojas)
+            if (f.equals(")") || f.equals("|")) {
+                // las puertas herradas (parte 11b): una cerrada en un muro y, al lado, una puerta doble (las dos hojas); y las
+                // del atajo (parte 12h4)
                 for (int dx = 0; dx < 5; dx++)
                     for (int dy = 0; dy < 3; dy++) lvl.setBlock(new BlockPos(x + dx, y0 + dy, z0 + 2), bq("sillar_gris"), 2);
                 Object[][] hojas = {{0, net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT},

@@ -305,8 +305,11 @@
     "darkcraft:estante_pared",
     "darkcraft:barril_tumbado",
     "darkcraft:armas_pared",
+    "darkcraft:trono_real",
+    "darkcraft:esfera_armilar",
     "darkcraft:cama_dosel_roja",
     "darkcraft:cama_dosel_azul",
-    "darkcraft:carro"
+    "darkcraft:carro",
+    "darkcraft:puerta_atajo_negra"
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "darkcraft:block/carcava_sucia"
+      },
+      {
+        "model": "darkcraft:block/carcava_sucia_2"
+      },
+      {
+        "model": "darkcraft:block/carcava_sucia_3"
+      }
+    ]
+  }
+}

@@ -116,7 +116,7 @@ public final class CiTest {
             try {
                 puerto10u(lvl, log);
             } catch (Throwable t) {
-                log.println("Castillo 12h1: ERROR " + t);
+                log.println("Castillo 12h: ERROR " + t);
                 DarkCraftMod.LOGGER.error("[CI] puerto 10u", t);
             }
             soltar(lvl, "puerto 10u");
@@ -1663,7 +1663,9 @@ public final class CiTest {
                     if (ns.equals("minecraft") && !s2.isAir() && !s2.is(net.minecraft.world.level.block.Blocks.WATER)) mc++;
                 }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 
@@ -1734,7 +1736,9 @@ public final class CiTest {
                     }
         }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 
@@ -1907,7 +1911,9 @@ public final class CiTest {
                     }
         }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 
@@ -1969,7 +1975,9 @@ public final class CiTest {
                     }
         }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 
@@ -1980,21 +1988,83 @@ public final class CiTest {
      * (a 517), el tablero del Puente Mayor, el agua del foso, el fondo del foso seco y que no haya bloques de Minecraft (salvo el
      * agua) en el chunk de la gran torre y en el del Puente Mayor.
      */
+    /**
+     * Los atajos y las paredes ilusorias (parte 12h4), en el aire sobre el castillo: una puerta del atajo que mira al oeste no se
+     * abre desde el oeste y si desde el este (y, abierta, ya no se cierra), y una pared ilusoria de 2 x 2 se desvanece entera
+     * de un golpe (y la de al lado, de piedra de verdad, no). Devuelve cuantas cosas han ido mal.
+     */
+    private static int atajos12h4(ServerLevel lvl, StringBuilder sb) {
+        int mal = 0;
+        net.minecraft.core.BlockPos pa = new net.minecraft.core.BlockPos(10800, 460, -4170);
+        net.minecraft.world.level.block.Block atajo = com.darkcraft.bloques.Bloques.de("puerta_atajo_negra");
+        net.minecraft.world.level.block.Block piedra = com.darkcraft.bloques.Bloques.de("sillar_puerto");
+        net.minecraft.world.level.block.Block ilusoria = com.darkcraft.bloques.Bloques.de("pared_ilusoria_sillar_puerto");
+        if (atajo == null || piedra == null || ilusoria == null) {
+            sb.append(" los atajos: faltan bloques;");
+            return 1;
+        }
+        net.minecraft.world.level.block.state.BlockState abajo = atajo.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.WEST)
+                .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
+        lvl.setBlock(pa.below(), piedra.defaultBlockState(), 2);
+        lvl.setBlock(pa, abajo, 2);
+        lvl.setBlock(pa.above(), abajo.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+        net.minecraftforge.common.util.FakePlayer fp = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(lvl);
+        net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pa), net.minecraft.core.Direction.WEST, pa, false);
+        boolean[] abierta = new boolean[3];
+        double[] xs = {pa.getX() - 1.0, pa.getX() + 2.0, pa.getX() + 2.0};   // por delante, por detras y otra vez
+        for (int k = 0; k < 3; k++) {
+            fp.setPos(xs[k], pa.getY(), pa.getZ() + 0.5);
+            lvl.getBlockState(pa).use(lvl, fp, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            abierta[k] = lvl.getBlockState(pa).getValue(net.minecraft.world.level.block.DoorBlock.OPEN);
+        }
+        if (abierta[0] || !abierta[1] || !abierta[2]) mal++;
+        sb.append(" la puerta del atajo: por delante ").append(abierta[0] ? "se abre" : "no se abre").append(", por detras ")
+                .append(abierta[1] ? "se abre" : "no se abre").append(", otra vez ").append(abierta[2] ? "abierta" : "cerrada")
+                .append(";");
+        // la pared ilusoria: 2 x 2 y, al lado, una de piedra
+        for (int dx = 0; dx < 2; dx++)
+            for (int dy = 0; dy < 2; dy++)
+                lvl.setBlock(pa.offset(3 + dx, dy, 0), ilusoria.defaultBlockState(), 2);
+        lvl.setBlock(pa.offset(5, 0, 0), piedra.defaultBlockState(), 2);
+        int n = com.darkcraft.bloques.ParedIlusoria.desvanecer(lvl, pa.offset(3, 1, 0));
+        int quedan = 0;
+        for (int dx = 0; dx < 2; dx++)
+            for (int dy = 0; dy < 2; dy++)
+                if (!lvl.getBlockState(pa.offset(3 + dx, dy, 0)).isAir()) quedan++;
+        boolean piedraSigue = lvl.getBlockState(pa.offset(5, 0, 0)).is(piedra);
+        if (n != 4 || quedan != 0 || !piedraSigue) mal++;
+        sb.append(" la pared ilusoria: ").append(n).append(" desvanecidas, quedan ").append(quedan).append(", la piedra de al lado ")
+                .append(piedraSigue ? "sigue" : "no esta").append(";");
+        for (net.minecraft.core.BlockPos p : new net.minecraft.core.BlockPos[]{pa.below(), pa, pa.above(), pa.offset(5, 0, 0)})
+            lvl.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        return mal;
+    }
+
     private static void puerto10u(ServerLevel lvl, PrintWriter log) {
         com.darkcraft.mapa.ObrasDatos.Obra o = null;
         for (com.darkcraft.mapa.ObrasDatos.Obra ob : com.darkcraft.mapa.ObrasDatos.todas())
             if (ob.nombre.equals("puerto_castillo")) o = ob;
         if (o == null) {
-            log.println("Castillo 12h1: no esta la obra puerto_castillo; mal 1");
+            log.println("Castillo 12h: no esta la obra puerto_castillo; mal 1");
             return;
         }
-        StringBuilder sb = new StringBuilder("Castillo 12h1:");
+        StringBuilder sb = new StringBuilder("Castillo 12h:");
         int mal = 0;
         int[] cmp = obraEnMundo(lvl, o, 6, 15, sb);
         if (cmp[2] < cmp[1] || cmp[0] < 100) mal++;
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
         String[] claves = {"gallardete", "estandarte_puerto", "vidrio_emplomado_panel", "ventana_alta_abajo", "reja_forjada",
-                "estatua_caballero", "brasero", "escudo_pared", "gargola_piedra", "puerta_iglesia", "minecraft:water"};
+                "estatua_caballero", "brasero", "escudo_pared", "gargola_piedra", "puerta_iglesia", "minecraft:water",
+                "puerta_herrada_negra", "trono_real", "antorcha_pared", "columna_palida", "losas_puerto_escalera",
+                "arena_dorada", "altar_piedra", "banco_roble", "jergon", "armadura", "trono_piedra", "puerta_reja",
+                "sarcofago", "osario", "arcon_oro", "picota", "puerta_atajo_reja", "puerta_atajo_negra", "arcon_hierro",
+                "arcon_roble", "arana_grande_oro", "arana_grande", "candelabro_pie_oro", "esfera_armilar", "mesa_caoba",
+                "silla_alta", "polvo", "telarana_rincon", "hierba_verde", "estatua_orante", "cama_dosel_roja",
+                "cama_dosel_azul", "escritorio", "estanteria_caoba", "velas_derretidas", "monton_huesos"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
@@ -2005,11 +2075,32 @@ public final class CiTest {
                     for (String c : claves) {
                         if (id.equals(c.contains(":") ? c : "darkcraft:" + c)) cuenta.merge(c, t[2 * k], Integer::sum);
                     }
+                    if (id.startsWith("darkcraft:pared_ilusoria_")) cuenta.merge("pared_ilusoria", t[2 * k], Integer::sum);
                 }
             }
+        // (parte 12h4) los pasadizos secretos y los atajos: tres trozos de pared ilusoria (22 celdas) y cuatro puertas del atajo
+        if (cuenta.getOrDefault("pared_ilusoria", 0) < 20 || cuenta.getOrDefault("puerta_atajo_reja", 0) != 4
+                || cuenta.getOrDefault("puerta_atajo_negra", 0) != 4 || cuenta.getOrDefault("arcon_hierro", 0) < 1
+                || cuenta.getOrDefault("arcon_roble", 0) < 1) mal++;
+        // (parte 12h5) lo de cada sala: los muebles hechos en Blender (el trono real, las aranas grandes, los candelabros de
+        // pie, la esfera armilar), las mesas y sillas, las camas con dosel, el jardin del claustro y lo abandonado
+        if (cuenta.getOrDefault("trono_real", 0) != 1 || cuenta.getOrDefault("arana_grande_oro", 0) < 6
+                || cuenta.getOrDefault("arana_grande", 0) < 3 || cuenta.getOrDefault("candelabro_pie_oro", 0) < 10
+                || cuenta.getOrDefault("esfera_armilar", 0) < 1 || cuenta.getOrDefault("mesa_caoba", 0) < 30
+                || cuenta.getOrDefault("silla_alta", 0) < 80 || cuenta.getOrDefault("polvo", 0) < 2000
+                || cuenta.getOrDefault("telarana_rincon", 0) < 500 || cuenta.getOrDefault("hierba_verde", 0) < 300
+                || cuenta.getOrDefault("estatua_orante", 0) != 1 || cuenta.getOrDefault("escritorio", 0) < 20
+                || cuenta.getOrDefault("cama_dosel_roja", 0) + cuenta.getOrDefault("cama_dosel_azul", 0) < 30
+                || cuenta.getOrDefault("estanteria_caoba", 0) < 30 || cuenta.getOrDefault("velas_derretidas", 0) < 200
+                || cuenta.getOrDefault("monton_huesos", 0) < 15) mal++;
         if (cuenta.getOrDefault("gallardete", 0) < 30 || cuenta.getOrDefault("estandarte_puerto", 0) < 120
                 || cuenta.getOrDefault("vidrio_emplomado_panel", 0) < 1000 || cuenta.getOrDefault("estatua_caballero", 0) < 8
-                || cuenta.getOrDefault("reja_forjada", 0) < 10 || cuenta.getOrDefault("minecraft:water", 0) < 2000) mal++;
+                || cuenta.getOrDefault("reja_forjada", 0) < 10 || cuenta.getOrDefault("minecraft:water", 0) < 2000
+                || cuenta.getOrDefault("puerta_herrada_negra", 0) < 200
+                || cuenta.getOrDefault("antorcha_pared", 0) < 100 || cuenta.getOrDefault("arena_dorada", 0) < 1000
+                || cuenta.getOrDefault("altar_piedra", 0) < 1 || cuenta.getOrDefault("jergon", 0) < 30
+                || cuenta.getOrDefault("puerta_reja", 0) < 20 || cuenta.getOrDefault("sarcofago", 0) < 8
+                || cuenta.getOrDefault("osario", 0) < 100 || cuenta.getOrDefault("arcon_oro", 0) < 6) mal++;
         sb.append(" en la obra ").append(cuenta).append(";");
         // en el mundo: el asta de la gran torre, el tablero del Puente Mayor, el agua del foso del anejo y el fondo del foso seco
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
@@ -2018,8 +2109,27 @@ public final class CiTest {
         String asta = que.apply(new int[]{10776, 517, -4228});
         String tablero = que.apply(new int[]{10621, 255, -4185}), encima = que.apply(new int[]{10621, 256, -4185});
         String foso = que.apply(new int[]{10500, 248, -4353}), seco = que.apply(new int[]{10760, 245, -4350});
+        // (parte 12h2) el trono en su estrado y el suelo de la sala del trono
+        String trono = que.apply(new int[]{10826, 309, -4242}), suelo = que.apply(new int[]{10805, 305, -4242});
+        // (parte 12h3) la arena del coliseo y el aire encima
+        String arena = que.apply(new int[]{10507, 254, -4262}), sobre = que.apply(new int[]{10507, 256, -4262});
+        // (parte 12h4) el agua del aljibe y el aire del pasillo de las mazmorras
+        String aljibe = que.apply(new int[]{10810, 289, -4215}), mazmorra = que.apply(new int[]{10810, 283, -4261});
+        if (!aljibe.equals("water") || !mazmorra.equals("air")) mal++;
+        // (parte 12h5) una arana grande de la sala del trono, la mesa del gran salon y la fuente y un arbol del claustro
+        String arana = que.apply(new int[]{10804, 329, -4242}), mesa = que.apply(new int[]{10799, 306, -4261});
+        String fuente = que.apply(new int[]{10811, 297, -4215}), orante = que.apply(new int[]{10812, 299, -4215});
+        String arbol = que.apply(new int[]{10804, 298, -4221});
+        if (!arana.equals("arana_grande_oro") || !mesa.equals("mesa_caoba") || !fuente.equals("water")
+                || !orante.equals("estatua_orante") || !arbol.equals("tronco_roble")) mal++;
+        sb.append(" la arana del trono: ").append(arana).append(", la mesa del salon: ").append(mesa).append(", la fuente: ")
+                .append(fuente).append(" (").append(orante).append("), el arbol del claustro: ").append(arbol).append(";");
+        sb.append(" el aljibe: ").append(aljibe).append(", las mazmorras: ").append(mazmorra).append(";");
+        if (!arena.equals("arena_dorada") || !sobre.equals("air")) mal++;
+        sb.append(" la arena del coliseo: ").append(arena).append(" (encima ").append(sobre).append(");");
         if (!asta.equals("gallardete") || !tablero.equals("losas_puerto") || !encima.equals("air") || !foso.equals("water")
-                || !seco.equals("air")) mal++;
+                || !seco.equals("air") || !trono.equals("trono_real") || !suelo.equals("suelo_ajedrez")) mal++;
+        sb.append(" el trono: ").append(trono).append(" (suelo ").append(suelo).append(");");
         sb.append(" el asta de la gran torre (517): ").append(asta).append(", el tablero del Puente Mayor: ").append(tablero)
                 .append(" (encima ").append(encima).append("), el foso del anejo: ").append(foso).append(", el foso seco: ")
                 .append(seco).append(";");
@@ -2035,7 +2145,9 @@ public final class CiTest {
                     }
         }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 
@@ -2193,7 +2305,9 @@ public final class CiTest {
                     }
         }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 
@@ -2254,7 +2368,9 @@ public final class CiTest {
                     }
         }
         if (mc > 0) mal++;
-        sb.append(" bloques de Minecraft: ").append(mc).append("; mal ").append(mal);
+        sb.append(" bloques de Minecraft: ").append(mc).append(";");
+        mal += atajos12h4(lvl, sb);
+        sb.append(" mal ").append(mal);
         log.println(sb);
     }
 

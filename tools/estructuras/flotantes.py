@@ -472,6 +472,9 @@ def asentar(o, cimas, apoyos=(), log=print, max_cadena=24):
         if c:
             for i in np.unique(v[pr]):
                 hecho["mitad sola (%s)" % pal[i].split("[")[0].replace("darkcraft:", "")] += int((v[pr] == i).sum())
+            if os.environ.get("ASENTAR_VER"):
+                for (X, Y, Z) in np.argwhere(pr)[:20]:
+                    log("   quito la mitad sola %s en %s" % (pal[v[X, Y, Z]], (X + o.x0, Y + o.y0, Z + o.z0)))
             v[pr] = AIRE
             cambios += c
             lleno &= ~pr

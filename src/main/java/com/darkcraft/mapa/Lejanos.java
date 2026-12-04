@@ -125,6 +125,8 @@ public final class Lejanos {
         for (String suf : new String[]{"_escalera", "_losa", "_muro", "_rampa", "_cornisa", "_arco"})
             if (id.endsWith(suf)) return ns + id.substring(0, id.length() - suf.length());
         if (id.startsWith("racimo_")) return ns + "hojas_" + id.substring(7);
+        // (parte 12h4: la pared ilusoria, de lejos, su piedra)
+        if (id.startsWith("pared_ilusoria_")) return ns + id.substring(15);
         return b;
     }
 

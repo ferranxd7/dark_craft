@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **03-12-2026, 23:50**.
+Última actualización: **04-12-2026, 05:40**.
 
 ---
 
@@ -19,7 +19,7 @@ de empezar** con los cambios nuevos.
 |---|---|---|---|
 | 1 | Los bloques | 8 % | **100 %** |
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
-| 3 | Las obras (estructuras) | 20 % | ~53 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
+| 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
 | 5 | Enemigos y combate | 12 % | 0 % |
 | 6 | Jefes | 12 % | 0 % |
@@ -62,8 +62,23 @@ de empezar** con los cambios nuevos.
     arcos sobre pilas que salen del río), las dos escalinatas con estatuas y braseros, el Puente Cubierto entre torres, el
     cuerpo principal de nueve pisos alrededor del claustro y la gran torre (220 sobre el cerro); azoteas con almenas y muchos
     estandartes; las ventanas no se encienden (está abandonado). Los molinos, un poco más al sur (build 140).
-  - ⬜ 2.ª, el cuerpo principal por dentro; 3.ª, el coliseo, el anejo y el patio de armas; 4.ª, los sótanos, las mazmorras,
-    las criptas y los pasadizos; 5.ª, lo de cada sala.
+  - ✅ 2.ª parte, el cuerpo principal por dentro: la sala del trono (de dos pisos de alto, con su galería, dos filas de
+    columnas, el estrado y el trono), las alas con los pasillos y los cuartos de cada piso, el gran salón, la biblioteca con su
+    galería, la tesorería tras su reja, la sala de guardia, las escaleras de caracol de las torres y de la gran torre, la
+    escalera grande y tres puentes cubiertos entre torres (build 145).
+  - ✅ 3.ª, el patio de armas (con la estatua del caballero y los braseros), la capilla con sus vidrieras, el coliseo (la arena,
+    las gradas y el palco) y el anejo por dentro: los cuarteles, las cuadras, la sala de guardia y el patio de prácticas
+    (build 145).
+  - ✅ 4.ª, por debajo: dos sótanos (las bodegas, los almacenes, el aljibe con sus columnas, las mazmorras con sus celdas y la
+    sala del verdugo), la cripta de la capilla con sus sarcófagos y las catacumbas de osarios; los **pasadizos secretos**,
+    detrás de paredes que parecen de piedra y se desvanecen de un golpe (la cámara del tesoro, la celda olvidada y la tumba
+    escondida), y los **atajos**, puertas que solo se abren desde un lado y después se quedan abiertas (build 145).
+  - ✅ 5.ª, lo de cada sala: unos 140 cuartos amueblados según el piso y el ala (cocinas con su hogar, almacenes, armerías,
+    cuarteles, salas, estudios, el consejo, capillas, bibliotecas, los dormitorios de los nobles con camas con dosel y los de
+    los criados), los pisos de la gran torre, las torres de las murallas, los pasillos con alfombras, tapices y armaduras, el
+    claustro con su jardín, la fuente y sus árboles, y todo abandonado: polvo, telarañas y los restos de la última pelea
+    (huesos, armas clavadas, escudos rotos y sangre). Muebles nuevos hechos en Blender: el trono real, las arañas grandes de
+    hierro y de oro, los candelabros de pie y la esfera armilar (build 145).
 
 **Lo siguiente**
 - ⬜ Los enemigos de la Ciudad Portuaria (con su formulario).

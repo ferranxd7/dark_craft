@@ -1218,9 +1218,12 @@ def adornos():
     return _ADORNOS, _DOBLES
 
 
-def _item_display(alto=False):
-    """Como se ve un adorno en la mano y en el inventario (los de dos de alto, mas pequenos)."""
+def _item_display(alto=False, ancho=16.0):
+    """Como se ve un adorno en la mano y en el inventario (los de dos de alto, mas pequenos; los anchos, como la arana grande
+    de tres bloques, mas pequenos todavia)."""
     k = 0.42 if alto else 0.625
+    if ancho > 24:
+        k = min(k, 0.625 * 16.0 / ancho)
     return {"gui": {"rotation": [30, 225, 0], "translation": [0, -3 if alto else 0, 0], "scale": [k, k, k]},
             "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]},
             "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]},
@@ -1327,6 +1330,16 @@ def escribir_puerta_herrada(m):
     return [bid]
 
 
+def escribir_copia(m):
+    """La pared ilusoria y la puerta del atajo (parte 12h4, formas ? y |): el estado y el objeto, los mismos que los del bloque
+    del que toman el aspecto (las opciones: la piedra o la puerta); sus modelos y texturas son los de ese."""
+    bid, base = m["id"], m["opciones"]
+    for sub in ("blockstates", os.path.join("models", "item")):
+        with open(os.path.join(ASSETS, sub, base + ".json"), encoding="utf-8") as f:
+            j(os.path.join(ASSETS, sub, bid + ".json"), json.load(f))
+    return [bid]
+
+
 def escribir_adorno(m):
     """Un adorno de la parte 8o: su modelo (de `adornos.modelos()`, mirando al norte), su estado (girado si mira a quien lo
     pone o si es de pared) y su objeto."""
@@ -1361,7 +1374,13 @@ def escribir_adorno(m):
     else:
         j(os.path.join(ASSETS, "blockstates", bid + ".json"), {"variants": {"": {"model": B_ + bid}}})
     alto = max([e["to"][1] for e in d["els"]] or [0]) > 20
-    j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": B_ + bid, "display": _item_display(alto)})
+    ancho = 16.0
+    if d.get("caras"):
+        # (parte 12h5: los de Blender, por lo que miden sus caras)
+        pts = [q for c in d["caras"] for q in c["p"]]
+        alto = alto or max(q[1] for q in pts) > 20
+        ancho = max(max(q[0] for q in pts) - min(q[0] for q in pts), max(q[2] for q in pts) - min(q[2] for q in pts))
+    j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": B_ + bid, "display": _item_display(alto, ancho)})
     return [bid]
 
 
@@ -2812,6 +2831,18 @@ MATERIALES = [
            dureza=0.6),
     ADORNO("barril_tumbado", "Barril en su burro", "Barrel on a Rack", 2123, dureza=2.0),
     ADORNO("armas_pared", "Soporte de armas", "Weapon Rack", 2124, mapa="METAL", dureza=1.5),
+    # (parte 12h5) los muebles del castillo hechos en Blender (`tools/blender/muebles3d.py`): el trono real, la arana grande
+    # (tres bloques de ancho), el candelabro de pie (dos de alto) y la esfera armilar
+    ADORNO("trono_real", "Trono real", "Royal Throne", 2150, mapa="GOLD", sonido="METAL", dureza=3.0),
+    ADORNO("arana_grande", "Araña grande de hierro", "Great Iron Chandelier", 2151, mapa="METAL", sonido="CHAIN",
+           herramienta="pickaxe", dureza=1.5, luz=15),
+    ADORNO("arana_grande_oro", "Araña grande dorada", "Great Golden Chandelier", 2152, mapa="GOLD", sonido="CHAIN",
+           herramienta="pickaxe", dureza=1.5, luz=15),
+    ADORNO("candelabro_pie", "Candelabro de pie de hierro", "Iron Standing Candelabrum", 2153, mapa="METAL", sonido="METAL",
+           herramienta="pickaxe", dureza=1.5, luz=13),
+    ADORNO("candelabro_pie_oro", "Candelabro de pie dorado", "Golden Standing Candelabrum", 2154, mapa="GOLD",
+           sonido="METAL", herramienta="pickaxe", dureza=1.5, luz=13),
+    ADORNO("esfera_armilar", "Esfera armilar", "Armillary Sphere", 2155, mapa="GOLD", sonido="METAL", dureza=1.0),
     DOBLE("cama_dosel_roja", "Cama con dosel roja", "Red Canopy Bed", 2125, mapa="COLOR_RED", dureza=1.0),
     DOBLE("cama_dosel_azul", "Cama con dosel azul", "Blue Canopy Bed", 2126, mapa="COLOR_BLUE", dureza=1.0),
     # lo de las casas abandonadas (respuesta 20: "abandonadas, con polvo y telaranas") y el carro de las calles (respuesta 10)
@@ -2836,6 +2867,21 @@ MATERIALES = [
                             6: "sillar_puerto_musgoso", 7: "sillar_oscuro", 8: "carcava_sucia", 9: "madera_negra",
                             10: "sillar_gris"}),
 ]
+# ---- parte 12h4 (el castillo de la Ciudad Portuaria por debajo): los pasadizos secretos y los atajos. La pared ilusoria (forma
+# ?, `bloques/ParedIlusoria`): se ve como su piedra (sus estados y su objeto son los de esa piedra: `opciones`) y se desvanece
+# de un golpe, como las de Elden Ring; y la puerta del atajo (forma |, `bloques/PuertaAtajo`): la reja o la puerta herrada (sus
+# modelos, los de la puerta de `opciones`) que solo se abre desde un lado y, abierta, ya no se cierra
+for _base, _sem in (("sillar_puerto", 2140), ("sillar_puerto_musgoso", 2141), ("carcava", 2142), ("carcava_sucia", 2143),
+                    ("sillar_puerto_liso", 2146), ("sillar_gris", 2147)):
+    _b = next(_m for _m in MATERIALES if _m["id"] == _base)
+    MATERIALES.append(M("pared_ilusoria_" + _base, "Pared ilusoria de " + _b["es"][0].lower() + _b["es"][1:],
+                        "Illusory " + _b["en"], None, formas="?", sonido=_b["sonido"], mapa=_b["mapa"], semilla=_sem,
+                        dureza=_b["dureza"], variantes=1, opciones=_base))
+MATERIALES.append(OBRA("puerta_atajo_reja", "Reja del atajo", "Shortcut Gate", "|", 2144, mapa="METAL", sonido="METAL",
+                       dureza=4.0, opciones="puerta_reja"))
+MATERIALES.append(M("puerta_atajo_negra", "Puerta del atajo", "Shortcut Door", None, formas="|", sonido="WOOD",
+                    mapa="COLOR_BLACK", semilla=2145, dureza=3.0, herramienta="axe", juego="DARK_OAK", variantes=1,
+                    opciones="puerta_herrada_negra"))
 # (la corteza de la palmera, pintada a mano: no la de las especies de la parte 8e)
 POR_ID_10I = {m["id"]: m for m in MATERIALES}
 POR_ID_10I["corteza_palmera"]["receta"] = Ds.t_corteza_palmera
@@ -2882,7 +2928,7 @@ FORMAS = {"B": "", "E": "_escalera", "L": "_losa", "M": "_muro", "V": "_valla", 
 # y ataud, z gargola, S busto y F jaula colgante
 SIN_SUFIJO = ("C", "X", "N", "H", "R", "Q", "U", "O", "K", "G", "Y", "A", "W", "I", "Z", "f", "s", "v", "c", "p", "a", "l", "t",
               "m", "h", "b", "k", "o", "e", "j", "i", "r", "d", "g", "n", "q", "u", "w", "x", "y", "z", "S", "F",
-              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~", "%", "$", "@", "*", "(", ")")
+              "1", "2", "3", "4", "5", "6", "7", "8", "#", "!", "+", "&", "~", "%", "$", "@", "*", "(", ")", "?", "|")
 NOMBRE_FORMA_ES = {"B": "{}", "E": "Escalera de {}", "L": "Losa de {}", "M": "Muro de {}", "V": "Valla de {}",
                    "P": "Cancela de {}", "D": "Puerta de {}", "T": "Trampilla de {}", "J": "Panel de {}", "^": "Arco de {}",
                    "=": "Cornisa de {}", "/": "Rampa de {}", "<": "{} (liso)", ">": "{} (chapitel)"}
@@ -2929,7 +2975,8 @@ def texturas(m):
         for k in range(2):
             out[f"fuego_{c}_{k}"] = _img(F.llamas(s + 37 * k, RAMPAS["f_" + c]))
             ANIM[f"fuego_{c}_{k}"] = 1
-    elif m["formas"] in ("s", "v", "c", "p", "a", "l", "t", "m", "h", "b", "k", "o", "e", "j", "i", "r", "%", "$", "@", "*", "(", ")") + DECORACION + VIVOS + OBRAS:
+    elif m["formas"] in ("s", "v", "c", "p", "a", "l", "t", "m", "h", "b", "k", "o", "e", "j", "i", "r", "%", "$", "@", "*", "(", ")",
+                         "?", "|") + DECORACION + VIVOS + OBRAS:
         out = {}
     elif m["receta"] is None and "N" not in m["formas"]:
         out = {}   # (sus texturas son de las sueltas: las alfombras de la parte 8i)
@@ -3892,6 +3939,8 @@ def escribir_material(m):
         return escribir_valla_troncos(m)
     if m["formas"] == ")":
         return escribir_puerta_herrada(m)
+    if m["formas"] in ("?", "|"):
+        return escribir_copia(m)
     if m["formas"] == "$":
         return escribir_doble(m)
     if m["formas"] == "@":
@@ -4228,7 +4277,7 @@ def botin(ids):
             entrada["functions"] = [{"function": "minecraft:set_count", "count": 2, "add": False, "conditions": [
                 {"condition": "minecraft:block_state_property", "block": "darkcraft:" + bid, "properties": {"type": "double"}}]},
                 {"function": "minecraft:explosion_decay"}]
-        if bid.endswith("_puerta") or bid in PUERTAS_ESP or (bid in POR_ID and POR_ID[bid]["formas"] == ")"):
+        if bid.endswith("_puerta") or bid in PUERTAS_ESP or (bid in POR_ID and POR_ID[bid]["formas"] in (")", "|")):
             entrada["conditions"] = [{"condition": "minecraft:block_state_property", "block": "darkcraft:" + bid,
                                       "properties": {"half": "lower"}}]
         if bid in POR_ID and POR_ID[bid]["formas"] == "$":
@@ -4261,6 +4310,10 @@ def etiquetas():
             if f == ")":
                 tags["doors"].append(bid)
                 tags["wooden_doors"].append(bid)
+            if f == "|":
+                tags["doors"].append(bid)
+                if madera:
+                    tags["wooden_doors"].append(bid)
             if f == "(":
                 tags["fences"].append(bid)
                 tags["wooden_fences"].append(bid)
@@ -4318,6 +4371,9 @@ def textos():
             en["block.darkcraft." + bid] = NOMBRE_FORMA_EN[f].format(m["en"])
     es["itemGroup.darkcraft.bloques"] = "Dark Craft · Bloques"
     en["itemGroup.darkcraft.bloques"] = "Dark Craft · Blocks"
+    # (parte 12h4: lo que dice la puerta del atajo desde el lado que no se abre)
+    es["block.darkcraft.atajo.cerrado"] = "No se abre desde este lado"
+    en["block.darkcraft.atajo.cerrado"] = "It won't open from this side"
     # los nombres de los bloques (los demas idiomas, si faltan, salen en ingles); lo que no es de los bloques (los biomas y
     # el mundo, que los escribe tools/mapa/exportar.py) se queda como estaba
     for nombre, d in (("es_es", es), ("en_us", en)):
