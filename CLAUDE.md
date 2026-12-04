@@ -1996,6 +1996,43 @@ criticos) y despues lo demas.
   que saltar—, el fuerte) y la daga (los tres ligeros —el tercero tiene que ser el tercero— y el veneno); capturas
   `cliente_armas<NN>_<que>`.
 
+### Parte 13a5b: el mandoble y la lanza, a dos manos
+
+- **Las armas** (`Armas`; `Arma.dosManos` y `Arma.peso`, con `aDosManos(peso)`): **el mandoble** (`mandoble`: 11 de dano, corta de
+  3,4 a 22,4; para el 70 %, estabilidad 0,55; sus golpes cuestan 1,6 veces el aguante —`Combate.coste(p, clip)`— y mientras golpea
+  no le tambalean: `hiper` en los ligeros) y **la lanza** (`lanza`: 6,5, de 13 a 25,6 —la hoja y el asta de delante—; 45 % y 0,3;
+  1,1). Sus modelos (`armas3d.py`): el mandoble (la hoja de 15 con la acanaladura en la primera mitad, los ganchos de parar, el
+  ricasso forrado de cuero, la guarda en cruz grande con los gavilanes curvados y los dos aros —`anillo`—, el puno de 9 para las
+  dos manos y el pomo de pera —`torno_z`: lo redondo a lo largo de z—) y la lanza (el asta de fresno —la textura nueva
+  `arma_asta_fresno`—, el regaton, la atadura de cuero, el cubo con sus anillos y el clavo y la hoja de laurel con su nervio,
+  `hoja_lanza`). En primera persona las largas se ven mas pequenas (`display`: `min(0,68, 17 / largo)`).
+- **Las dos manos** (`tools/combate/dosmanos.py` y `Mov.dos_manos`): la izquierda coge el puno `dist` pixeles por debajo de la
+  derecha (negativo: por encima, hacia la punta, la lanza; `dist` puede cambiar con el tiempo: en las estocadas el asta corre por
+  la mano de delante) con la hoja de la derecha; los dos hombros se meten un poco hacia dentro y hacia delante (`hombros`: el
+  desplazamiento de los huesos `brazo_d` / `brazo_i`, que el juego mezcla con los giros; los brazos del juego son cortos para lo
+  anchos que son los hombros). **Las manos van en los ejes del pecho** (`Mov.arma(..., marco="pecho")`: como si el cuerpo
+  estuviera derecho; el golpe sale de lo que se tuercen la cadera, la cintura y el pecho) y **cada agarre se ajusta para que
+  lleguen las dos** (`dosmanos.cabe`: las munecas a menos de 6,8 de sus hombros —el brazo del juego llega a 7,12— y los punos
+  fuera del pecho; `ajustar_claves` pone otra clave en medio donde a medio camino no llegarian). Las direcciones que tienen que ir
+  hacia un sitio del mundo (la lanza hacia delante aunque el cuerpo este de lado) se pasan al pecho con `al_pecho`. Para revisar:
+  `movimientos.alcance(m, esq)` (lo que le falta a cada mano para llegar; en las de dos manos, como mucho medio pixel) y las vistas
+  (`vista_cuerpo`: la caja de cada arma, `m.vista`).
+- **Sus animaciones** (`mandoble.py` y `lanza.py`, cada una con su `COMBATE`): el mandoble (la guardia en diagonal, llevarlo en el
+  hombro derecho, el tajo en diagonal desde el hombro hasta abajo a la izquierda, el reves que sube, el golpe de arriba abajo
+  hasta el suelo con un paso, la carga en alto detras de la cabeza, el fuerte y el salto corriendo; la punta nunca se mete en el
+  suelo) y la lanza (la guardia de lado con la lanza al frente, llevarla cruzada, la estocada recta y la alta con el asta que
+  corre por la mano de delante, el barrido de derecha a izquierda, la carga como un arpon por encima del hombro, la estocada
+  fuerte hacia abajo con un paso largo y la de correr). Sus guardias (`defensa.Guardia` con `dos`, `vista`, `ajustar` y
+  `desvio_giro`: lo que se vuelve el cuerpo al desviar; la lanza bloquea con el asta atravesada como un baston y al desviar la
+  sube).
+- **En el juego**: el animador pone `<tipo>_llevar` de las de dos manos en los dos brazos y del todo (`Animador`, `mBrazos`) y no
+  pone lo de la otra mano (`wSostI`); lo de la otra mano no se dibuja (`DibujoCuerpo`). El tajo suena mas grave con el mandoble y
+  mas agudo con la lanza. **El aguante se recupera tambien en el cliente** (`Combate.recuperar`, desde `CombateServidor.alTick` y
+  `EntradaCombate.tick`: antes en el cliente solo bajaba).
+- Pruebas: en el plan `combate`, `armas13a5b`: el mandoble contra un jabali (la guardia, los tres ligeros —el primero cuesta 19,2
+  de aguante en el cliente y en el servidor y un golpe en medio no le tambalea—, la carga, el fuerte y andando con el en el
+  hombro) y la lanza (la guardia, las estocadas, el barrido, la carga y el fuerte); capturas `cliente_armas08..19`.
+
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
 El usuario pidio (29-11-2026, ver `PLAN.md`, "Antes de la fase 3") un motor de shaders propio (Oculus cambiado "muchisimo" y
