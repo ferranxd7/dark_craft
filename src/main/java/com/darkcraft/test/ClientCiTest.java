@@ -3704,6 +3704,12 @@ public final class ClientCiTest {
         });
         atTicks(t + 174, "Armas: daga ligero 2", m -> pulsa(1));
         atTicks(t + 184, "Armas: daga ligero 3", m -> pulsa(1));
+        // (el tercero llega justo cuando acaba el segundo: tiene que seguir la cadena, no volver al primero)
+        atTicks(t + 190, "Armas: la cadena de la daga", m -> {
+            String g = golpeEn(m);
+            log("  armas: daga, el tercero: " + g);
+            if (!g.startsWith("daga_ligero_3")) mal[0]++;
+        });
         atTicks(t + 205, "captura: armas daga veneno", m -> shot(m, "cliente_armas07_daga_veneno"));
         atTicks(t + 210, "Armas: lo de la daga", m -> server(m, sp -> {
             var j = jabaliArmas == null ? null : (net.minecraft.world.entity.LivingEntity) sp.serverLevel().getEntity(jabaliArmas.getId());
