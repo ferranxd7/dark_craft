@@ -1761,7 +1761,8 @@ misma version con todo" (con lo de la build 53).
   `PISOS_TORRE`): cada piso, un cuarto alrededor de su caracol (la guardia, la armeria y el consejo de guerra abajo, los
   aposentos del senor en medio, cuarteles y almacenes arriba y los centinelas en lo mas alto); el hueco de la escalera y lo de
   su alrededor (6,3), libres, y lo de delante de las puertas de los puentes. **Los hogares**, sin nada en la boca y con lo de
-  delante libre (`c.hogar_boca`, `c.hogar_delante`). **El patio de armas** (`patio`):
+  delante libre (`c.hogar_boca`, `c.hogar_delante`). **Los caracoles de las esquinas**, con dos antorchas por vuelta en el muro
+  de la torre (`castillo_dentro.antorcha_muro`). **El patio de armas** (`patio`):
   barriles, cajas, fardos, armeros y armaduras contra los muros, 18 restos, y libres el centro de la estatua y los ejes de las
   puertas (es el sitio del jefe 1). Arreglado: las puertas de los puentes de las torres del cuerpo que cortaban una ventana alta
   ponen piedra en la mitad de arriba (`puentes_torres`, `puerta`: quedaba un hueco encima de la puerta); y `flotantes.asentar`

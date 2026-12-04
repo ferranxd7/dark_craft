@@ -400,6 +400,45 @@ def torres_cuerpo(c):
                         c.pon(x, y, z, "minecraft:air")
     t0, t1, u0, u1 = C.TORRE
     caracol(c, (t0 + t1) // 2, (u0 + u1) // 2, 4.5, S, 505, k_puerta=0, tope=False)
+    # (12h5) las antorchas de los caracoles de las esquinas, en el muro de la torre: dos por vuelta, a la altura de la cabeza
+    # de quien sube (en el sector a dos peldanos del rellano y en el que queda a seis)
+    for (cx, cz, k) in ((x0, z0, 1), (x1, z0, 3), (x0, z1, 7), (x1, z1, 5)):
+        for F in [S + 8 * m for m in range(12)]:
+            for (s_, dy) in ((2, 4), (6, 7)):
+                antorcha_muro(c, cx, cz, (k + s_) % 8, F + dy, Ya + 24)
+
+
+def antorcha_muro(c, cx, cz, k, y, ymax):
+    """Una antorcha en el muro de una torre redonda, por fuera de su caracol: hacia el sector k (de 45 grados) desde el
+    centro, en la celda de aire (a 4 o mas del centro) pegada al primer bloque del muro."""
+    if y > ymax:
+        return False
+    a = k * math.pi / 4
+    ux, uz = math.cos(a), math.sin(a)
+    prev = None
+    t = 3.6
+    while t < 8.0:
+        x = int(math.floor(cx + 0.5 + ux * t))
+        z = int(math.floor(cz + 0.5 + uz * t))
+        e = c.get(x, y, z)
+        if e not in ("minecraft:air", "#nada"):
+            if prev is None:
+                return False
+            px, pz = prev
+            # la celda de aire pegada al muro (de lado, no en diagonal): la de antes o una de las dos de la esquina
+            for (qx, qz) in ((px, pz), (x, pz), (px, z)):
+                if abs(qx - x) + abs(qz - z) != 1 or c.get(qx, y, qz) != "minecraft:air":
+                    continue
+                if math.hypot(qx - cx, qz - cz) < 4.0:
+                    continue
+                dx, dz = qx - x, qz - z
+                cara = "east" if dx > 0 else "west" if dx < 0 else "south" if dz > 0 else "north"
+                c.pon(qx, y, qz, "antorcha_pared", facing=cara)
+                return True
+            return False
+        prev = (x, z)
+        t += 0.25
+    return False
 
 
 def puentes_torres(c):

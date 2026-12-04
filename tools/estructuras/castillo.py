@@ -1525,6 +1525,7 @@ def main():
             "32_biblioteca": ((10796.5, 324.1, -4197.5), (10826, 322.5, -4193)),
             "33_biblioteca_galeria": ((10828, 331.6, -4192), (10800, 323, -4196)),
             "34_patio_restos": ((10726.5, 300.4, -4166.5), (10750, 298.5, -4196)),
+            "60_caracol": ((10787.5, 315.6, -4267.5), (10782.5, 318, -4267.5)),
         }
         # las salas amuebladas (12h5): desde la puerta de cada cuarto, mirando dentro
         di = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
