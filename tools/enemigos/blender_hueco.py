@@ -87,14 +87,21 @@ def bajar(ruta):
 
 __PNG__
 
+HECHAS = {}
+
 def imagen(ruta):
+    # (cada vez, la del commit que se pide: la de antes, fuera)
     nombre = "dc_tex_" + ruta.split("/")[-1][:-4]
-    img = bpy.data.images.get(nombre)
-    if img is None:
-        w, h, px = _png(bajar(ruta))
-        img = bpy.data.images.new(nombre, w, h, alpha=True)
-        img.pixels.foreach_set(px)
-        img.pack()
+    if nombre in HECHAS:
+        return HECHAS[nombre]
+    vieja = bpy.data.images.get(nombre)
+    if vieja is not None:
+        bpy.data.images.remove(vieja)
+    w, h, px = _png(bajar(ruta))
+    img = bpy.data.images.new(nombre, w, h, alpha=True)
+    img.pixels.foreach_set(px)
+    img.pack()
+    HECHAS[nombre] = img
     return img
 
 def material(nombre, img, emision=False):
@@ -152,9 +159,11 @@ nombres = [h["n"] for h in var["huesos"]]
 arm = bpy.data.armatures.new("dc_hueco_esqueleto")
 rig = bpy.data.objects.new("dc_hueco_esqueleto", arm)
 col.objects.link(rig)
-bpy.context.view_layer.objects.active = rig
-rig.select_set(True)
-bpy.ops.object.mode_set(mode="EDIT")
+vl = esc.view_layers[0]
+vl.objects.active = rig
+rig.select_set(True, view_layer=vl)
+with bpy.context.temp_override(scene=esc, view_layer=vl, active_object=rig, object=rig, selected_objects=[rig]):
+    bpy.ops.object.mode_set(mode="EDIT")
 eb = []
 for h in var["huesos"]:
     b = arm.edit_bones.new(h["n"])
@@ -167,7 +176,8 @@ for i, h in enumerate(var["huesos"]):
     if h["padre"] >= 0:
         eb[i].parent = eb[h["padre"]]
         eb[i].use_connect = False
-bpy.ops.object.mode_set(mode="OBJECT")
+with bpy.context.temp_override(scene=esc, view_layer=vl, active_object=rig, object=rig, selected_objects=[rig]):
+    bpy.ops.object.mode_set(mode="OBJECT")
 rig.show_in_front = True
 
 img = imagen("textures/entity/soldado_hueco.png")
@@ -251,7 +261,7 @@ def objeto(item, lado):
     ob.parent = rig
     ob.parent_type = "BONE"
     ob.parent_bone = "mano_" + lado
-    bpy.context.view_layer.update()
+    vl.update()
     # (colgado del hueso: que se quede donde esta)
     hb = rig.pose.bones["mano_" + lado]
     ob.matrix_parent_inverse = (rig.matrix_world @ hb.matrix @ Matrix.Translation(
@@ -286,7 +296,11 @@ for nombre, c in anims["clips"].items():
             pb.keyframe_insert("location", frame=f + 1)
     act["largo"] = c["largo"]
     act["bucle"] = c["bucle"]
-    act.frame_range = (1, nf)
+    try:
+        act.use_frame_range = True
+        act.frame_range = (1, nf)
+    except Exception:
+        pass
 rig.animation_data.action = bpy.data.actions["dc_hueco_quieto"]
 esc.frame_start, esc.frame_end = 1, len(anims["clips"]["quieto"]["q"])
 
@@ -298,7 +312,9 @@ if "dc_hueco_suelo" not in bpy.data.objects:
     col.objects.link(s)
     ms = bpy.data.materials.new("dc_hueco_suelo")
     ms.use_nodes = True
-    ms.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.16, 0.155, 0.15, 1)
+    pb_ = next((nd for nd in ms.node_tree.nodes if nd.type == "BSDF_PRINCIPLED"), None)
+    if pb_ is not None:
+        pb_.inputs["Base Color"].default_value = (0.16, 0.155, 0.15, 1)
     me.materials.append(ms)
 for nom, tipo, en, rot, fuerza in (("dc_hueco_sol", "SUN", (0, 0, 6), (math.radians(48), 0, math.radians(-35)), 3.2),
                                    ("dc_hueco_luz", "AREA", (2.5, -3, 3), (math.radians(55), 0, math.radians(38)), 260)):
@@ -323,7 +339,7 @@ if "dc_hueco_camara" not in bpy.data.objects:
 if esc.world is None:
     esc.world = bpy.data.worlds.new("dc_hueco_cielo")
 esc.world.use_nodes = True
-bg = esc.world.node_tree.nodes.get("Background")
+bg = next((nd for nd in esc.world.node_tree.nodes if nd.type == "BACKGROUND"), None)
 if bg:
     bg.inputs[0].default_value = (0.32, 0.34, 0.38, 1)
     bg.inputs[1].default_value = 0.6
