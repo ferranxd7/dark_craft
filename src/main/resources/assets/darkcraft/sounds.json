@@ -188,6 +188,19 @@
       }
     ]
   },
+  "enemigos.ceniza": {
+    "subtitle": "subtitles.darkcraft.enemigos.ceniza",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/ceniza_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/ceniza_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
   "gaviota.dano": {
     "subtitle": "subtitles.darkcraft.gaviota.dano",
     "sounds": [

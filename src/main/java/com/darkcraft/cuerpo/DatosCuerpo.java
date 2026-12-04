@@ -19,10 +19,15 @@ import java.util.Map;
  * x a la izquierda del personaje, y arriba desde los pies, z hacia delante), las partes de la malla (cada punto con su sitio en
  * reposo, su uv en pixeles de la textura, sus dos huesos y el peso del primero; las caras de cuatro puntos) y donde estan las
  * manos (para lo que se lleva en ellas). Se lee del jar una vez.
+ *
+ * <p>El formato 2 (los enemigos, parte 13b: {@code tools/enemigos/malla3d.py}) lleva ademas la normal de cada punto (la luz
+ * suave), triangulos ademas de caras de cuatro, el grupo de cada parte (lo que se lleva o no: el capacete, el yelmo de nasal) y
+ * su modo ("solido", "brilla": los ojos, a plena luz; "suma": su halo), y la escala del cuerpo (pixeles del modelo por bloque).
  */
 public final class DatosCuerpo {
     /** Una parte de la malla (la cabeza, el sombrero, el cuerpo, la chaqueta...: la capa 1 es la de fuera de la piel). */
-    public record Parte(String nombre, int capa, float[] pos, float[] uv, int[] a, int[] b, float[] wa, int[] caras) {
+    public record Parte(String nombre, int capa, float[] pos, float[] uv, int[] a, int[] b, float[] wa, int[] caras,
+                        float[] normales, int[] tris, String grupo, String modo) {
         public int puntos() {
             return wa.length;
         }
@@ -41,6 +46,8 @@ public final class DatosCuerpo {
     }
 
     public final int texAncho, texAlto;
+    /** Lo que mide un pixel del modelo en bloques (el jugador, 0,9375 / 16; los enemigos, 1 / 16). */
+    public final float escala;
     public final Map<String, Variante> variantes = new HashMap<>();
 
     private static final Map<String, DatosCuerpo> LEIDOS = new HashMap<>();
@@ -59,6 +66,14 @@ public final class DatosCuerpo {
         }
     }
 
+    private static int[] enteros(JsonObject p, String clave) {
+        if (!p.has(clave)) return new int[0];
+        JsonArray qs = p.getAsJsonArray(clave);
+        int[] out = new int[qs.size()];
+        for (int i = 0; i < out.length; i++) out[i] = qs.get(i).getAsInt();
+        return out;
+    }
+
     private static Map<String, float[]> puntos(JsonObject v, String clave) {
         Map<String, float[]> out = new HashMap<>();
         if (!v.has(clave)) return out;
@@ -73,6 +88,7 @@ public final class DatosCuerpo {
         JsonArray tex = o.getAsJsonArray("textura");
         texAncho = tex.get(0).getAsInt();
         texAlto = tex.get(1).getAsInt();
+        escala = o.has("escala") ? o.get("escala").getAsFloat() : 0.9375F / 16F;
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("variantes").entrySet()) {
             JsonObject v = e.getValue().getAsJsonObject();
             JsonArray hs = v.getAsJsonArray("huesos");
@@ -104,10 +120,16 @@ public final class DatosCuerpo {
                     b[i] = vs.get(k + 6).getAsInt();
                     wa[i] = vs.get(k + 7).getAsFloat();
                 }
-                JsonArray qs = p.getAsJsonArray("q");
-                int[] caras = new int[qs.size()];
-                for (int i = 0; i < caras.length; i++) caras[i] = qs.get(i).getAsInt();
-                partes.add(new Parte(p.get("nombre").getAsString(), p.get("capa").getAsInt(), pos, uv, a, b, wa, caras));
+                int[] caras = enteros(p, "q");
+                int[] tris = enteros(p, "t");
+                float[] nor = null;
+                if (p.has("n")) {
+                    JsonArray ns = p.getAsJsonArray("n");
+                    nor = new float[ns.size()];
+                    for (int i = 0; i < nor.length; i++) nor[i] = ns.get(i).getAsFloat();
+                }
+                partes.add(new Parte(p.get("nombre").getAsString(), p.get("capa").getAsInt(), pos, uv, a, b, wa, caras, nor, tris,
+                        p.has("grupo") ? p.get("grupo").getAsString() : null, p.has("modo") ? p.get("modo").getAsString() : "solido"));
             }
             variantes.put(e.getKey(), new Variante(nombres, padres, piv, partes, puntos(v, "manos"), puntos(v, "agarres")));
         }
