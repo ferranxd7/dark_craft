@@ -3902,6 +3902,158 @@ public final class ClientCiTest {
         return t2 + 150;
     }
 
+    /** Si ya se dio el golpe del desvio con el escudo (la prueba lo intenta unos ticks). */
+    private static boolean escudoHecho;
+
+    /**
+     * El hacha, la maza y el escudo (parte 13a5c): el hacha (en guardia, los tres ligeros y el fuerte contra un jabali), la maza
+     * (cuatro ligeros: el aturdir tiene que saltar) y la espada con el escudo (llevandolo, en guardia con el escudo —un golpe de
+     * delante no le quita nada—, el desvio con el escudo —el jabali aturdido— y un golpe de la espada con el escudo delante).
+     * Capturas {@code cliente_armas<NN>_<que>} (de la 20).
+     */
+    private static int armas13a5c(int t, int[] mal, boolean castillo) {
+        atTicks(t, "Armas: el hacha", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.options.hideGui = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 3.4;
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = -90F;
+            server(m, sp -> {
+                alSitio(sp);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.HACHA.get()));
+                jabaliDeArmas(sp, 2.2);
+                com.darkcraft.combate.Estados.SALTOS.clear();
+            });
+        });
+        atTicks(t + 10, "Armas: la camara del hacha", m -> com.darkcraft.client.combate.Camara.poner(150F, 12F));
+        atTicks(t + 24, "captura: armas hacha en guardia", m -> {
+            log("  armas: en la mano " + BuiltInRegistries.ITEM.getKey(m.player.getMainHandItem().getItem()) + "; " + cuerpo(m));
+            shot(m, "cliente_armas20_hacha_guardia");
+        });
+        atTicks(t + 28, "Armas: hacha ligero 1", m -> pulsa(1));
+        atTicks(t + 34, "captura: armas hacha ligero 1", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas21_hacha_ligero1");
+        });
+        atTicks(t + 44, "Armas: hacha ligero 2", m -> pulsa(1));
+        atTicks(t + 60, "Armas: hacha ligero 3", m -> pulsa(1));
+        atTicks(t + 90, "Armas: hacha fuerte", m -> pulsa(20));
+        atTicks(t + 113, "captura: armas hacha fuerte", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas22_hacha_fuerte");
+        });
+        atTicks(t + 140, "Armas: lo del hacha", m -> server(m, sp -> {
+            float v = vidaJabaliArmas(sp);
+            log(String.format(java.util.Locale.ROOT, "  armas: hacha: el jabali con %.1f de 200; lo ultimo: %s", v,
+                    com.darkcraft.combate.Combate.ultimo));
+            if (v < 0F || v > 200F - 16F) mal[0]++;
+        }));
+        // la maza: cuatro ligeros (el aturdir salta al cuarto)
+        atTicks(t + 145, "Armas: la maza", m -> server(m, sp -> {
+            alSitio(sp);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.MAZA.get()));
+            jabaliDeArmas(sp, 2.2);
+        }));
+        atTicks(t + 165, "Armas: maza ligero 1", m -> pulsa(1));
+        atTicks(t + 171, "captura: armas maza ligero 1", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas23_maza_ligero1");
+        });
+        atTicks(t + 181, "Armas: maza ligero 2", m -> pulsa(1));
+        atTicks(t + 197, "Armas: maza ligero 3", m -> pulsa(1));
+        atTicks(t + 225, "Armas: maza otra vez", m -> pulsa(1));
+        atTicks(t + 233, "captura: armas maza aturde", m -> shot(m, "cliente_armas24_maza_aturde"));
+        atTicks(t + 250, "Armas: lo de la maza", m -> server(m, sp -> {
+            float v = vidaJabaliArmas(sp);
+            int aturde = com.darkcraft.combate.Estados.SALTOS.getOrDefault(com.darkcraft.combate.Estados.Efecto.ATURDIR, 0);
+            log(String.format(java.util.Locale.ROOT, "  armas: maza: el jabali con %.1f de 200; el aturdir salto %d veces; lo ultimo: %s",
+                    v, aturde, com.darkcraft.combate.Combate.ultimo));
+            if (aturde < 1 || v > 200F - 16F) mal[0]++;
+        }));
+        // la espada con el escudo
+        atTicks(t + 255, "Armas: la espada y el escudo", m -> server(m, sp -> {
+            sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            alSitio(sp);
+            sp.setInvulnerable(false);
+            sp.setHealth(sp.getMaxHealth());
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESPADA_LARGA.get()));
+            sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                    new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESCUDO.get()));
+            jabaliDeArmas(sp, 2.4);
+            com.darkcraft.combate.Combate.de(sp).aguante = com.darkcraft.combate.Combate.AGUANTE;
+            com.darkcraft.combate.Defensa.parados = com.darkcraft.combate.Defensa.desviados = 0;
+        }));
+        atTicks(t + 262, "Armas: la camara del escudo", m -> com.darkcraft.client.combate.Camara.poner(135F, 12F));
+        atTicks(t + 275, "captura: armas escudo llevandolo", m -> {
+            log("  armas: con el escudo; " + cuerpo(m));
+            shot(m, "cliente_armas25_escudo_llevar");
+        });
+        atTicks(t + 280, "Armas: en guardia con el escudo", m -> m.options.keyUse.setDown(true));
+        atTicks(t + 294, "Armas: un golpe al escudo", m -> server(m, sp -> {
+            boolean conEscudo = sp.isUsingItem() && sp.getUseItem().getItem() instanceof com.darkcraft.combate.Escudo;
+            float quito = golpeDeArmas(sp, 6F);
+            log(String.format(java.util.Locale.ROOT, "  armas: en guardia con el escudo %s; un golpe de 6 le quito %.2f; parados %d; %s",
+                    conEscudo, quito, com.darkcraft.combate.Defensa.parados, com.darkcraft.combate.Combate.de(sp).clip));
+            if (!conEscudo || quito > 0.01F || com.darkcraft.combate.Defensa.parados < 1) mal[0]++;
+        }));
+        atTicks(t + 296, "captura: armas escudo parado", m -> shot(m, "cliente_armas26_escudo_parado"));
+        atTicks(t + 306, "captura: armas escudo en guardia", m -> {
+            log("  armas: en guardia con el escudo; " + cuerpo(m));
+            shot(m, "cliente_armas27_escudo_guardia");
+        });
+        atTicks(t + 310, "Armas: suelta el escudo", m -> m.options.keyUse.setDown(false));
+        // el desvio con el escudo: una guardia nueva y el golpe enseguida
+        atTicks(t + 330, "Armas: otra guardia con el escudo", m -> {
+            escudoHecho = false;
+            server(m, sp -> sp.setHealth(sp.getMaxHealth()));
+            m.options.keyUse.setDown(true);
+        });
+        for (int k = 331; k <= 342; k++)
+            atTicks(t + k, "Armas: el golpe al empezar la guardia del escudo", m -> server(m, sp -> {
+                if (escudoHecho || !com.darkcraft.combate.Arma.enGuardia(sp)) return;
+                escudoHecho = true;
+                float quito = golpeDeArmas(sp, 6F);
+                var j = jabaliArmas == null ? null : (net.minecraft.world.entity.LivingEntity) sp.serverLevel().getEntity(jabaliArmas.getId());
+                log(String.format(java.util.Locale.ROOT, "  armas: el desvio con el escudo: le quito %.2f; desviados %d; %s; el jabali aturdido %s",
+                        quito, com.darkcraft.combate.Defensa.desviados, com.darkcraft.combate.Combate.de(sp).clip,
+                        j != null && com.darkcraft.combate.Postura.aturdido(j)));
+                if (quito != 0F || com.darkcraft.combate.Defensa.desviados < 1 || j == null || !com.darkcraft.combate.Postura.aturdido(j))
+                    mal[0]++;
+            }));
+        atTicks(t + 344, "captura: armas escudo desvio", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas28_escudo_desvio");
+        });
+        atTicks(t + 352, "Armas: suelta el escudo otra vez", m -> m.options.keyUse.setDown(false));
+        // un golpe de la espada con el escudo delante
+        atTicks(t + 370, "Armas: espada con escudo", m -> pulsa(1));
+        atTicks(t + 376, "captura: armas escudo y espada", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas29_escudo_golpe");
+        });
+        atTicks(t + 395, "Armas: fin del hacha, la maza y el escudo", m -> {
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+            com.darkcraft.client.combate.Ajustes.distancia = 4.0;
+            server(m, sp -> {
+                if (jabaliArmas != null) {
+                    var j = sp.serverLevel().getEntity(jabaliArmas.getId());
+                    if (j != null) j.discard();
+                }
+                jabaliArmas = null;
+                sp.setInvulnerable(true);
+                sp.setHealth(sp.getMaxHealth());
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            });
+        });
+        return t + 405;
+    }
+
     /** Lo que hace el jugador ahora en el combate (para el informe). */
     private static String golpeEn(Minecraft m) {
         var e = com.darkcraft.combate.Combate.de(m.player);
@@ -4079,6 +4231,7 @@ public final class ClientCiTest {
         t = defensa13a4(t, mal, castillo);
         t = armas13a5(t, mal, castillo);
         t = armas13a5b(t, mal, castillo);
+        t = armas13a5c(t, mal, castillo);
         if (castillo) {
             // de espaldas a la gran torre: la camara, que iria dentro del muro, se acerca
             atTicks(t, "Combate: contra la pared", m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), 10764.5, py, -4232.5, 90F, 0F)));

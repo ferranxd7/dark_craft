@@ -40,7 +40,12 @@ TEXTURAS = {"espada_larga": {"hoja": "arma_acero_hoja", "guarda": "arma_acero_os
             "mandoble": {"hoja": "arma_acero_hoja", "guarda": "arma_acero_oscuro", "cuero": "arma_cuero_puno",
                          "pomo": "arma_acero_oscuro"},
             "lanza": {"hoja": "arma_acero_hoja", "hierro": "arma_acero_oscuro", "asta": "arma_asta_fresno",
-                      "cuero": "arma_cuero_puno"}}
+                      "cuero": "arma_cuero_puno"},
+            "hacha": {"hoja": "arma_acero_hoja", "hierro": "arma_acero_oscuro", "asta": "arma_asta_fresno",
+                      "cuero": "arma_cuero_puno"},
+            "maza": {"hierro": "arma_acero_oscuro", "hoja": "arma_acero_hoja", "cuero": "arma_cuero_puno"},
+            "escudo": {"cara": "arma_escudo", "dorso": "arma_escudo_dorso", "hierro": "arma_acero_oscuro",
+                       "cuero": "arma_cuero_puno"}}
 
 CODIGO_GEOMETRIA = r'''
 # ---------------------------------------------------------------- las armas
@@ -354,7 +359,148 @@ def lanza():
     hoja_lanza(P, 26.9, 33.7, 1.18, 0.34)
     return P
 
-MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga, "mandoble": mandoble, "lanza": lanza}
+def hoja_hacha(P, borde, hondo, grueso, cx=8.0, cy=8.0, hueco="hoja", filas=7, cols=6):
+    """La hoja del hacha hacia -y: `borde(u)` da (z de abajo, z de arriba) a cada hondura u (0 junto al ojo, 1 en el filo); la
+    hondura llega a `hondo` del eje en medio del filo y algo menos en las puntas (el filo curvo) y el grueso baja hasta el filo
+    (los biseles: la v de la textura de la hoja, de 4 junto al ojo a 16 en el filo)."""
+    def punto(i, j, lado):
+        u, w = i / filas, j / cols
+        za, zb = borde(u)
+        z = za + (zb - za) * w
+        prof = 0.86 + 0.14 * math.sin(math.pi * w)
+        y = cy - 0.6 - (hondo - 0.6) * u * (prof if u > 0 else 1.0)
+        t = grueso * (1.0 - 0.85 * u ** 1.4)
+        return Vector((cx + lado * t, y, z))
+    zs = [z for i in range(filas + 1) for z in borde(i / filas)]
+    z_min, z_max = min(zs), max(zs)
+    def uv(p, i):
+        return (16.0 * (p.z - z_min) / (z_max - z_min), 4.0 + 12.0 * i / filas)
+    for i in range(filas):
+        for j in range(cols):
+            for lado in (-1, 1):
+                pts = [punto(i, j, lado), punto(i, j + 1, lado), punto(i + 1, j + 1, lado), punto(i + 1, j, lado)]
+                cara_hacia(P, pts, [uv(pts[0], i), uv(pts[1], i), uv(pts[2], i + 1), uv(pts[3], i + 1)], hueco, (lado, 0, 0))
+        # el canto de abajo (la barba) y el de arriba
+        for j, signo in ((0, -1), (cols, 1)):
+            pts = [punto(i, j, -1), punto(i, j, 1), punto(i + 1, j, 1), punto(i + 1, j, -1)]
+            cara_hacia(P, pts, [(0.5, 4.0 + 12.0 * i / filas), (1.5, 4.0 + 12.0 * i / filas),
+                                (1.5, 4.0 + 12.0 * (i + 1) / filas), (0.5, 4.0 + 12.0 * (i + 1) / filas)], hueco, (0, 0, signo))
+    # el filo
+    for j in range(cols):
+        pts = [punto(filas, j, -1), punto(filas, j, 1), punto(filas, j + 1, 1), punto(filas, j + 1, -1)]
+        cara_hacia(P, pts, [(16.0 * j / cols, 15.6), (16.0 * j / cols, 16.0), (16.0 * (j + 1) / cols, 16.0),
+                            (16.0 * (j + 1) / cols, 15.6)], hueco, (0, -1, 0))
+
+def hacha():
+    """El hacha de guerra barbuda (de una mano): el mango de fresno con el puno de cuero y el remate, el ojo de hierro con su
+    cuna, la hoja con la barba que baja por el mango (el filo curvo, en bisel) y el pico de atras."""
+    P = Pieza()
+    torno_z(P, [(3.2, 0.3), (3.5, 0.62), (4.0, 0.58), (4.3, 0.5)], 8, "hierro", tapa_ini="hierro")
+    torno_z(P, [(4.3, 0.5), (12.0, 0.5), (19.0, 0.46), (22.6, 0.43)], 8, "asta", tapa_fin="asta")
+    puno(P, 4.6, 11.0, 0.52, 0.56, hueco="cuero")
+    # el ojo (alrededor del mango) y la cuna de arriba
+    bloque(P, (8.0, 8.1, 20.9), (1.3, 1.7, 2.8), "hierro")
+    bloque(P, (8.0, 8.0, 22.45), (0.5, 0.5, 0.3), "hierro")
+    # la hoja: arriba casi recta y la punta de arriba que sube un poco; abajo la barba, que baja junto al filo (curva)
+    def borde(u):
+        return (19.6 - 3.6 * u ** 2.2, 22.1 + 1.4 * u ** 2.0)
+    hoja_hacha(P, borde, 4.8, 0.36)
+    # el pico de atras
+    tubo(P, [(8.0, 8.9, 20.9), (8.0, 9.9, 20.8), (8.0, 10.9, 20.5)], [0.5, 0.32, 0.06], 6, math.pi / 6, [0.0] * 3, "hierro",
+         v_de=lambda q: 4.0 * q, tapa_ini="hierro")
+    return P
+
+def maza():
+    """La maza de pestanas (de una mano): el mango de hierro con el puno de cuero y el pomo, el collar y la cabeza de seis
+    pestanas en punta con el remate de arriba."""
+    P = Pieza()
+    torno_z(P, [(2.6, 0.3), (2.9, 0.68), (3.4, 0.6), (3.7, 0.45)], 8, "hierro", tapa_ini="hierro")
+    torno_z(P, [(3.7, 0.45), (12.0, 0.45), (17.2, 0.42)], 8, "hierro")
+    puno(P, 4.4, 11.0, 0.5, 0.55, hueco="cuero")
+    torno_z(P, [(16.4, 0.5), (16.7, 0.8), (17.3, 0.8), (17.6, 0.55)], 8, "hierro", tapa_ini="hierro", tapa_fin="hierro")
+    # el alma de la cabeza
+    torno_z(P, [(17.4, 0.62), (19.5, 0.7), (21.8, 0.6)], 8, "hierro", tapa_fin="hierro")
+    # las seis pestanas: cada una un perfil (radio, z) de grueso 0,36, girada alrededor del eje
+    perfil = [(0.5, 17.2), (1.6, 17.9), (2.35, 18.9), (2.35, 20.4), (1.7, 21.6), (0.5, 22.1)]
+    for k in range(6):
+        a = 2 * math.pi * k / 6 + math.pi / 6
+        ca, sa = math.cos(a), math.sin(a)
+        # el plano de la pestana: radial (ca, sa) y z; el grueso hacia (-sa, ca)
+        for lado in (-1, 1):
+            pts = [Vector((8.0 + r * ca - lado * 0.18 * sa, 8.0 + r * sa + lado * 0.18 * ca, z)) for r, z in perfil]
+            uvs = [(4.0 + r * 4.0, (z - 17.2) * 3.2) for r, z in perfil]
+            for t in range(1, len(pts) - 1):
+                cara_hacia(P, [pts[0], pts[t], pts[t + 1]], [uvs[0], uvs[t], uvs[t + 1]], "hoja", (-lado * sa, lado * ca, 0))
+        # el canto de la pestana
+        for (r0, z0), (r1, z1) in zip(perfil, perfil[1:]):
+            q = [Vector((8.0 + r0 * ca + l * 0.18 * sa, 8.0 + r0 * sa - l * 0.18 * ca, z0)) for l in (1, -1)] + \
+                [Vector((8.0 + r1 * ca - l * 0.18 * sa, 8.0 + r1 * sa + l * 0.18 * ca, z1)) for l in (1, -1)]
+            fuera = Vector((ca * (z1 - z0), sa * (z1 - z0), -(r1 - r0)))
+            cara_hacia(P, [q[0], q[1], q[2], q[3]], [(14.0, z0 * 0.5 % 16), (16.0, z0 * 0.5 % 16), (16.0, z1 * 0.5 % 16),
+                                                     (14.0, z1 * 0.5 % 16)], "hoja", fuera)
+    torno_z(P, [(21.8, 0.55), (22.4, 0.62), (23.2, 0.35), (23.6, 0.05)], 8, "hierro")
+    return P
+
+def escudo():
+    """El escudo de caballero (en el brazo izquierdo: su cara hacia el +x de la mano, su arriba hacia el +z, a lo largo del
+    antebrazo el y): las tablas abombadas con la cara pintada (el campo, la bordura y el arbol aureo) y el dorso de madera, el
+    canto, el reborde de hierro y las dos correas que lo sujetan al antebrazo."""
+    P = Pieza()
+    x0, grueso, bulto = 10.3, 0.55, 0.8
+    yc, ancho, z_arriba, z_recto, z_punta = 10.0, 5.6, 14.2, 8.6, 0.4
+    def media(z):
+        if z >= z_recto:
+            return ancho
+        q = (z_recto - z) / (z_recto - z_punta)
+        return ancho * math.sqrt(max(0.0, 1.0 - q * q))
+    def abombado(y, z):
+        a = (y - yc) / ancho
+        b = (z - (z_arriba + z_punta) / 2) / ((z_arriba - z_punta) / 2)
+        return bulto * max(0.0, 1.0 - 0.55 * a * a - 0.45 * b * b)
+    filas, cols = 12, 8
+    zs = [z_punta + (z_arriba - z_punta) * i / filas for i in range(filas + 1)]
+    def punto(i, j, cara):
+        z = zs[i]
+        w = media(z)
+        y = yc - w + 2 * w * j / cols
+        x = x0 + abombado(y, z) + (grueso if cara else 0.0)
+        return Vector((x, y, z))
+    def uv(p):
+        return (16.0 * (p.y - (yc - ancho)) / (2 * ancho), 16.0 * (z_arriba - p.z) / (z_arriba - z_punta))
+    for i in range(filas):
+        for j in range(cols):
+            for cara, hueco, signo in ((True, "cara", 1), (False, "dorso", -1)):
+                pts = [punto(i, j, cara), punto(i, j + 1, cara), punto(i + 1, j + 1, cara), punto(i + 1, j, cara)]
+                if (pts[0] - pts[1]).length < 1e-4:
+                    pts = [pts[0], pts[2], pts[3]]
+                uvs = [uv(p) for p in pts]
+                if not cara:
+                    uvs = [(16.0 - u, v) for u, v in uvs]
+                cara_hacia(P, pts, uvs, hueco, (signo, 0, 0))
+    # el canto (de la cara al dorso) por todo el contorno
+    contorno = [(i, 0) for i in range(filas, -1, -1)] + [(0, j) for j in range(1, cols + 1)] + \
+        [(i, cols) for i in range(1, filas + 1)] + [(filas, j) for j in range(cols - 1, 0, -1)]
+    for (i0, j0), (i1, j1) in zip(contorno, contorno[1:] + contorno[:1]):
+        a, b = punto(i0, j0, True), punto(i1, j1, True)
+        c, d = punto(i1, j1, False), punto(i0, j0, False)
+        if (a - b).length < 1e-4:
+            continue
+        medio = (a + b) / 2
+        fuera = Vector((0.0, medio.y - yc, medio.z - (z_arriba + z_punta) / 2))
+        cara_hacia(P, [a, b, c, d], [(0.0, 0.0), (2.0, 0.0), (2.0, 1.0), (0.0, 1.0)], "dorso", fuera)
+    # el reborde de hierro (un tubo por el contorno de la cara)
+    eje = []
+    for (i, j) in contorno + contorno[:1]:
+        p = punto(i, j, True)
+        eje.append((p.x - grueso * 0.45, p.y, p.z))
+    tubo(P, eje, [0.36] * len(eje), 5, 0.0, [0.0] * len(eje), "hierro", v_de=lambda q: 16.0 * q / len(eje), transporte=True)
+    # las correas del antebrazo (por dentro)
+    for y in (7.4, 12.0):
+        bloque(P, (x0 - 0.15, y, 8.0), (0.3, 1.1, 5.2), "cuero")
+    return P
+
+MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga, "mandoble": mandoble, "lanza": lanza, "hacha": hacha,
+           "maza": maza, "escudo": escudo}
 '''
 
 # ------------------------------------------------------------------ las texturas (128 x 128)
@@ -507,10 +653,70 @@ def tex_asta():
     return np.clip(col, 0, 1)
 
 
+def _arbol(X, Y, cx, cy, s):
+    """El arbol aureo (mascara): el de los estandartes de la ciudad (`tools/bloques/ciudad.py`)."""
+    sys.path.insert(0, os.path.join(RAIZ, "tools", "bloques"))
+    import ciudad
+    return ciudad._arbol_emblema(X, Y, cx, cy, s)
+
+
+def tex_escudo():
+    """La cara del escudo: el campo azul hondo pintado sobre las tablas (se adivinan las juntas), la bordura de oro siguiendo
+    el contorno (arriba recto, los lados rectos hasta media altura y en curva hasta la punta) y el arbol aureo en medio; la
+    pintura gastada (rayones, golpes que dejan ver la madera y algun corte), con mugre en los bordes."""
+    Y, X = np.mgrid[0:N, 0:N].astype(float) + 0.5
+    u, v = X / N * 16, Y / N * 16
+    # el contorno en la textura: arriba v=0; los lados rectos hasta v_recto; la curva hasta la punta (u=8, v=16)
+    v_recto = 16.0 * (14.2 - 8.6) / (14.2 - 0.4)
+    q = np.clip((v - v_recto) / (16.0 - v_recto), 0, 1)
+    media = np.where(v < v_recto, 8.0, 8.0 * np.sqrt(np.clip(1 - q * q, 0, 1)))
+    d_lado = media - np.abs(u - 8.0)                       # lo lejos del borde de los lados
+    d = np.minimum(d_lado, v)                               # y de arriba
+    madera = 0.42 + 0.05 * (_ruido(71, N, N, 3, 70) - 0.5) - 0.06 * (np.abs(((u + 0.3) % 3.2) - 1.6) < 0.08)
+    madera_rgb = np.stack([madera * 1.15, madera * 0.88, madera * 0.6], -1)
+    azul = np.array([0.12, 0.2, 0.42]) * (0.9 + 0.2 * (_ruido(72, N, N, 30, 30)[..., None] - 0.5))
+    oro = np.array([0.78, 0.6, 0.22]) * (0.88 + 0.25 * (_ruido(73, N, N, 6, 6)[..., None] - 0.5))
+    col = np.where(((d > 0.55) & (d < 1.45))[..., None], oro, azul)
+    arbol = _arbol(X, Y, N / 2, N * 0.5, 4.4)
+    col = np.where((arbol & (d > 1.6))[..., None], oro, col)
+    # la luz del abombado (mas claro arriba a la izquierda)
+    luz = 1.0 + 0.12 * (1 - (u + v) / 32) - 0.1 * np.clip((1.4 - d) / 1.4, 0, 1) * (d < 0.55)
+    col = col * luz[..., None]
+    # lo gastado: rayones, desconchones que dejan ver la madera y un corte
+    r = np.random.default_rng(74)
+    gasto = _ruido(75, N, N, 4, 4) > 0.9
+    for _ in range(9):
+        x0, y0 = r.uniform(0, N), r.uniform(0, N)
+        largo, ang = r.uniform(6, 20), r.uniform(0, np.pi)
+        t = np.clip(((X - x0) * np.cos(ang) + (Y - y0) * np.sin(ang)) / largo, 0, 1)
+        dist = np.hypot(X - (x0 + t * largo * np.cos(ang)), Y - (y0 + t * largo * np.sin(ang)))
+        gasto |= dist < 0.5
+    col = np.where(gasto[..., None], madera_rgb * 0.9, col)
+    mugre = np.clip((2.2 - d) / 2.2, 0, 1) * 0.25 + 0.08 * (_ruido(76, N, N, 12, 12) - 0.5)
+    col = col * (1 - mugre[..., None])
+    return np.clip(col, 0, 1)
+
+
+def tex_escudo_dorso():
+    """El dorso del escudo: las tablas (de arriba abajo) con su veta, las juntas y los clavos de las correas."""
+    Y, X = np.mgrid[0:N, 0:N].astype(float) + 0.5
+    tabla = (X // 26).astype(int)
+    tono = 0.4 + 0.05 * np.sin(tabla * 2.3)
+    veta = 0.05 * (_ruido(81, N, N, 2.2, 60) - 0.5) + 0.025 * (_ruido(82, N, N, 0.9, 14) - 0.5)
+    lum = tono + veta
+    lum = np.where((X % 26) < 1.2, lum - 0.12, lum)
+    for cy in (0.22, 0.78):
+        for cx in np.arange(13, N, 26):
+            lum = np.where(np.hypot(X - cx, Y - cy * N) < 1.6, 0.25, lum)
+    col = np.stack([lum * 1.12, lum * 0.86, lum * 0.58], -1)
+    return np.clip(col, 0, 1)
+
+
 def texturas():
     d = os.path.join(ASSETS, "textures", "block")
     for nombre, f in (("arma_acero_hoja", tex_hoja), ("arma_acero_oscuro", tex_acero_oscuro), ("arma_cuero_puno", tex_cuero),
-                      ("arma_katana_hoja", tex_katana), ("arma_tsuka_ito", tex_tsuka), ("arma_asta_fresno", tex_asta)):
+                      ("arma_katana_hoja", tex_katana), ("arma_tsuka_ito", tex_tsuka), ("arma_asta_fresno", tex_asta),
+                      ("arma_escudo", tex_escudo), ("arma_escudo_dorso", tex_escudo_dorso)):
         a = (f() * 255 + 0.5).astype(np.uint8)
         Image.fromarray(a, "RGB").convert("RGBA").save(os.path.join(d, nombre + ".png"))
 
@@ -563,6 +769,26 @@ def display(puntos):
     }
 
 
+def display_escudo(puntos):
+    """Como se ve el escudo: en el inventario y en un marco de cara (la cara pintada al frente, lo de arriba arriba); en primera
+    persona, en la mano izquierda delante y de cara; en el suelo, tumbado boca arriba."""
+    Rg = _vista((0, 1, 0), (0, 0, 1))
+    Rs = _vista((0, 0, -1), (0, 1, 0))
+    Rp = _vista((0.15, 1.0, 0.1), (0.3, 0.0, 1.0))
+    gui, suelo, primera = _euler_xyz(Rg), _euler_xyz(Rs), _euler_xyz(Rp)
+    alto = float(np.ptp(np.asarray(puntos, float)[:, 2]))
+    eg = round(14.5 / alto, 3)
+    return {
+        "gui": {"rotation": gui, "translation": _centrado(puntos, Rg, eg), "scale": [eg, eg, eg]},
+        "fixed": {"rotation": gui, "translation": _centrado(puntos, Rg, eg), "scale": [eg, eg, eg]},
+        "ground": {"rotation": suelo, "translation": _centrado(puntos, Rs, 0.5, sube=1.0), "scale": [0.5, 0.5, 0.5]},
+        "firstperson_lefthand": {"rotation": primera, "translation": [-2.0, -2.0, -4.0], "scale": [0.6, 0.6, 0.6]},
+        "firstperson_righthand": {"rotation": primera, "translation": [-2.0, -2.0, -4.0], "scale": [0.6, 0.6, 0.6]},
+        "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+        "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+    }
+
+
 def modelos():
     os.makedirs(SALIDA, exist_ok=True)
     M3.guardar(CODIGO_GEOMETRIA, SALIDA)
@@ -572,7 +798,7 @@ def modelos():
         t = {k: "darkcraft:block/" + v for k, v in huecos.items()}
         t["particle"] = t["hoja"] if "hoja" in t else next(iter(t.values()))
         m = {"loader": "darkcraft:poligonos", "render_type": "minecraft:solid", "textures": t, "caras": caras,
-             "gui_light": "front", "display": display(puntos)}
+             "gui_light": "front", "display": display_escudo(puntos) if nombre == "escudo" else display(puntos)}
         with open(os.path.join(ASSETS, "models", "item", nombre + ".json"), "w", encoding="utf-8") as f:
             json.dump(m, f, separators=(",", ":"))
             f.write("\n")

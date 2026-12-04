@@ -18,7 +18,7 @@ import espada as E
 # bloques: + hacia donde va, - hacia atras), combo (desde cuando se puede pedir lo siguiente y desde cuando empieza), rodar
 # (desde cuando se puede rodar), inmune (cuando no le hace nada un golpe) e hiper (cuando un golpe no le tambalea)
 # los tipos de arma con guardia (sus `<tipo>_bloquear`, `_bloquear_golpe` y `_desvio`)
-TIPOS = ("espada", "katana", "daga", "mandoble", "lanza")
+TIPOS = ("espada", "katana", "daga", "mandoble", "lanza", "hacha", "maza")
 
 COMBATE = {
     "rodar": {"avance": (0.03, 0.46, 3.1), "combo": (0.30, 0.56), "rodar": (0.56,), "inmune": (0.03, 0.43)},
@@ -312,6 +312,9 @@ def guardias():
     g["daga"] = daga.GUARDIA
     g["mandoble"] = mandoble.GUARDIA
     g["lanza"] = lanza.GUARDIA
+    import hacha
+    g["hacha"] = hacha.guardia_de("hacha")
+    g["maza"] = hacha.guardia_de("maza")
     return {k: v for k, v in g.items() if v is not None}
 
 

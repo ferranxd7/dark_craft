@@ -370,6 +370,8 @@ public final class Combate {
             case "katana" -> 1.12F;
             case "lanza" -> 1.22F;
             case "mandoble" -> 0.74F;
+            case "hacha" -> 0.9F;
+            case "maza" -> 0.8F;
             default -> 1F;
         };
         p.level().playSound(null, p.getX(), p.getY() + 1.2, p.getZ(),

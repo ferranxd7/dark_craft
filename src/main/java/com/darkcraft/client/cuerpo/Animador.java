@@ -35,7 +35,7 @@ public final class Animador {
     final Animaciones an = Animaciones.de("jugador");
     final int n = an.huesos.length;
     final int raiz, cadera, cintura, pecho, cabeza, brazoD, antebrazoD, manoD, brazoI, antebrazoI, manoI;
-    final boolean[] mArriba, mBrazoD, mBrazoI, mBrazos, mCabezaBrazoD;
+    final boolean[] mArriba, mBrazoD, mBrazoI, mBrazos, mCabezaBrazoD, mEscudo, mSinBrazoD;
     public final Pose pose = new Pose(n);
     private final Pose a = new Pose(n), b = new Pose(n), c = new Pose(n), mov = new Pose(n);
     private final Animaciones.Clip quieto, agachado, correr, saltar, aire, caer, aterrizar, sentado, sostenerD, sostenerI, golpe,
@@ -45,7 +45,7 @@ public final class Animador {
     private double ultimoT = Double.NaN;
     private float tiempo, fase, vel, dir, wMov, wCorrer, wAgachado, wAire, tAire, wCaer, tSalto = 9F, tAterrizar = 9F,
             wAterrizar, ladeo, yawAntes = Float.NaN;
-    private float wSostD, wSostI, wArco, wEscudo, wComer, wArma, wBloq;
+    private float wSostD, wSostI, wArco, wEscudo, wComer, wArma, wBloq, wLlevaEscudo, wBloqEscudo;
     private boolean enSueloAntes = true, saltando;
     private float yawPropio = Float.NaN;
 
@@ -71,6 +71,11 @@ public final class Animador {
         mBrazos = mascara(brazoD, antebrazoD, manoD, brazoI, antebrazoI, manoI);
         mArriba = mascara(cintura, pecho, cabeza, brazoD, antebrazoD, manoD, brazoI, antebrazoI, manoI);
         mCabezaBrazoD = mascara(cabeza, brazoD, antebrazoD, manoD);
+        // el escudo (parte 13a5c): el brazo izquierdo (y, en guardia, algo el cuerpo); y lo del combate con el escudo, todo menos
+        // el brazo derecho (que sigue con su arma)
+        mEscudo = mascara(cintura, pecho, brazoI, antebrazoI, manoI);
+        mSinBrazoD = new boolean[n];
+        for (int i = 0; i < n; i++) mSinBrazoD[i] = i != brazoD && i != antebrazoD && i != manoD;
         quieto = an.clip("quieto");
         agachado = an.clip("agachado");
         correr = an.clip("correr");
@@ -237,6 +242,20 @@ public final class Animador {
                 pose.mezclar(a, wArma * Math.max(wMov, wAire) * (arma.dosManos ? 1F : 0.85F), arma.dosManos ? mBrazos : mBrazoD);
             }
         }
+        // el escudo en el brazo izquierdo (parte 13a5c): llevandolo y, en guardia, delante del pecho
+        boolean conEscudo = e.getOffhandItem().getItem() instanceof com.darkcraft.combate.Escudo && !(arma != null && arma.dosManos)
+                && !e.isPassenger();
+        boolean bloqueaEscudo = conEscudo && e.isUsingItem() && e.getUseItem().getItem() instanceof com.darkcraft.combate.Escudo;
+        wLlevaEscudo = hacia(wLlevaEscudo, conEscudo ? 1F : 0F, dt, 0.12F);
+        wBloqEscudo = hacia(wBloqEscudo, bloqueaEscudo ? 1F : 0F, dt, 0.06F);
+        if (wLlevaEscudo > 0.01F && an.tiene("escudo_llevar")) {
+            an.clip("escudo_llevar").muestra(0F, a);
+            pose.mezclar(a, wLlevaEscudo, mBrazoI);
+        }
+        if (wBloqEscudo > 0.01F && an.tiene("escudo_bloquear")) {
+            an.clip("escudo_bloquear").muestra(tiempo, a);
+            pose.mezclar(a, wBloqEscudo, mEscudo);
+        }
         // en guardia (parte 13a4): el cuerpo de arriba con el arma cruzada delante, encima de quieto o andando
         boolean bloquea = arma != null && e.isUsingItem() && e.getUseItem().getItem() instanceof com.darkcraft.combate.Arma;
         wBloq = hacia(wBloq, bloquea ? 1F : 0F, dt, 0.06F);
@@ -250,7 +269,12 @@ public final class Animador {
             float tc = com.darkcraft.combate.Combate.tiempo((net.minecraft.world.entity.player.Player) e, ce, pt);
             cc.muestra(tc, a);
             float w = suave(tc / 0.07F) * (cc.bucle ? 1F : 1F - suave((tc - (cc.largo - 0.14F)) / 0.14F));
-            pose.mezclar(a, w, null);
+            pose.mezclar(a, w, cc.nombre.startsWith("escudo_") ? mSinBrazoD : null);
+            // (golpeando con el escudo en el otro brazo, el escudo sigue delante; rodando o tambaleandose, no)
+            if (wLlevaEscudo > 0.01F && cc.corta != null && an.tiene("escudo_llevar")) {
+                an.clip("escudo_llevar").muestra(0F, a);
+                pose.mezclar(a, wLlevaEscudo * w * 0.9F, mBrazoI);
+            }
             // (rodando o tambaleandose, la cabeza no mira hacia donde mira el jugador)
             if (cc.corta == null && !cc.nombre.endsWith("_pesado_carga") && !cc.nombre.endsWith("_bloquear_golpe")) wClip = w;
         }
@@ -260,7 +284,8 @@ public final class Animador {
         boolean derechaPrincipal = !(e instanceof Player p) || p.getMainArm() == HumanoidArm.RIGHT;
         ItemStack enD = derechaPrincipal ? principal : otra, enI = derechaPrincipal ? otra : principal;
         wSostD = hacia(wSostD, enD.isEmpty() || (arma != null && derechaPrincipal) ? 0F : 1F, dt, 0.12F);
-        wSostI = hacia(wSostI, enI.isEmpty() || (arma != null && arma.dosManos) ? 0F : 1F, dt, 0.12F);
+        wSostI = hacia(wSostI, enI.isEmpty() || (arma != null && arma.dosManos) || enI.getItem() instanceof com.darkcraft.combate.Escudo
+                ? 0F : 1F, dt, 0.12F);
         float conMov = 1F - 0.55F * wMov * (1 - wAgachado);
         if (wSostD > 0.01F) {
             sostenerD.muestra(0F, a);
