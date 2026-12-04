@@ -60,9 +60,27 @@ public final class ClientCiTest {
         DarkCraftMod.LOGGER.info("[CI cliente] {}", s);
     }
 
+    /**
+     * Una captura para el momento justo: se hace al acabar de dibujar el primer fotograma en que se cumple {@code capturaCuando}
+     * (con la fraccion del tick de ese fotograma) y entonces se llama a {@code capturaHecha} (que la hace). Desde un tick, la
+     * captura es el ultimo fotograma dibujado: con pocos fotogramas por segundo, de hasta 3 ticks antes (en la build 177 el
+     * hacha de un critico salia todavia en alto).
+     */
+    private static java.util.function.Predicate<Float> capturaCuando;
+    private static Consumer<Float> capturaHecha;
+
     @SubscribeEvent
     public static void onRender(TickEvent.RenderTickEvent e) {
-        if (!ON || e.phase != TickEvent.Phase.START) return;
+        if (!ON) return;
+        if (e.phase == TickEvent.Phase.END) {
+            if (capturaCuando != null && !done && capturaCuando.test(e.renderTickTime)) {
+                Consumer<Float> hecha = capturaHecha;
+                capturaCuando = null;
+                capturaHecha = null;
+                if (hecha != null) hecha.accept(e.renderTickTime);
+            }
+            return;
+        }
         frames++;
         long now = System.currentTimeMillis();
         if (now - fpsT >= 1000) {
@@ -4812,42 +4830,53 @@ public final class ClientCiTest {
             for (int i = 0; i < noms.length; i++)
                 noms[i] = String.format(java.util.Locale.ROOT, "cliente_critico%02d_%s", ++nCap, c.que()[i]);
             final int[] hechas = {0};
+            // (cada captura, en el fotograma en que el soldado llega a ese momento de su animacion: capturaCuando)
             for (int j = 1; j <= 150; j++)
                 atTicks(k + j, "· capturas del critico", m -> {
-                    if (hechas[0] >= noms.length) return;
-                    var cl = huecoCliente(m, 0);
-                    if (cl == null || !com.darkcraft.enemigos.SoldadoHueco.esCritico(cl.accion())) return;
-                    if (cl.tAccion(0F) < c.capturas()[hechas[0]]) return;
-                    var ej = com.darkcraft.combate.Combate.de(m.player);
-                    log(String.format(java.util.Locale.ROOT, "  critico: a %.2f s (el jugador %s a %.2f s): ", cl.tAccion(0F), ej.clip,
-                            ej.clip == null ? -1F : com.darkcraft.combate.Combate.tiempo(m.player, ej, 0F))
-                            + com.darkcraft.client.enemigos.AnimadorHueco.de(cl).resumen + (cl.deathTime > 0 ? " (muerto, cae " + cl.caeTicks()
-                            + ")" : ""));
-                    shot(m, noms[hechas[0]++]);
+                    if (hechas[0] >= noms.length || capturaCuando != null) return;
+                    final int i = hechas[0];
+                    capturaCuando = pt -> {
+                        var cl = huecoCliente(m, 0);
+                        return cl != null && com.darkcraft.enemigos.SoldadoHueco.esCritico(cl.accion()) && cl.tAccion(pt) >= c.capturas()[i];
+                    };
+                    capturaHecha = pt -> {
+                        var cl = huecoCliente(m, 0);
+                        var ej = com.darkcraft.combate.Combate.de(m.player);
+                        log(String.format(java.util.Locale.ROOT, "  critico: a %.2f s (el jugador %s a %.2f s): ", cl.tAccion(pt), ej.clip,
+                                ej.clip == null ? -1F : com.darkcraft.combate.Combate.tiempo(m.player, ej, pt))
+                                + com.darkcraft.client.enemigos.AnimadorHueco.de(cl).resumen + (cl.deathTime > 0 ? " (muerto, cae "
+                                + cl.caeTicks() + ")" : ""));
+                        shot(m, noms[i]);
+                        hechas[0] = i + 1;
+                    };
                 });
             for (int i = 2; i < 30; i++)
                 atTicks(k + i, "· lo que recibe", m -> server(m, sp -> {
                     if (h[0] != null && com.darkcraft.enemigos.SoldadoHueco.esCritico(h[0].accion())) recibio[0] = h[0].accion();
                 }));
             int dura = 154;
-            atTicks(k + dura, "Critico: lo de " + c.nombre(), m -> server(m, sp -> {
-                var s = h[0];
-                if (hechas[0] < noms.length) {
-                    log("  critico: " + c.nombre() + ": solo " + hechas[0] + " capturas de " + noms.length);
-                    mal[0]++;
-                }
-                boolean vivo = s.isAlive() && !s.isRemoved();
-                float hecho = vidaAntes[0] - (vivo ? s.getHealth() : 0F);
-                int empezo = com.darkcraft.combate.Critico.empezados - antes[0];
-                int golpes = com.darkcraft.combate.Critico.golpes - criticos[0];
-                log(String.format(java.util.Locale.ROOT, "  critico: %s: empezados %d, golpes %d (el ultimo: %s), recibio %s, vida %.1f de %.1f"
-                                + " (le quito %.1f), %s", c.nombre(), empezo, golpes, com.darkcraft.combate.Critico.ultimo, recibio[0],
-                        vivo ? s.getHealth() : 0F, vidaAntes[0], hecho, vivo ? "vivo: " + pelea(s, sp) : "se fue del mundo"));
-                if (empezo != 1 || !c.recibe().equals(recibio[0])) mal[0]++;
-                if (c.muere() ? vivo : (!vivo || golpes != 2 || hecho < 10F)) mal[0]++;
-                // (levantado: ya no recibe nada)
-                if (!c.muere() && s.enCritico()) mal[0]++;
-            }));
+            atTicks(k + dura, "Critico: lo de " + c.nombre(), m -> {
+                capturaCuando = null;
+                capturaHecha = null;
+                server(m, sp -> {
+                    var s = h[0];
+                    if (hechas[0] < noms.length) {
+                        log("  critico: " + c.nombre() + ": solo " + hechas[0] + " capturas de " + noms.length);
+                        mal[0]++;
+                    }
+                    boolean vivo = s.isAlive() && !s.isRemoved();
+                    float hecho = vidaAntes[0] - (vivo ? s.getHealth() : 0F);
+                    int empezo = com.darkcraft.combate.Critico.empezados - antes[0];
+                    int golpes = com.darkcraft.combate.Critico.golpes - criticos[0];
+                    log(String.format(java.util.Locale.ROOT, "  critico: %s: empezados %d, golpes %d (el ultimo: %s), recibio %s, vida %.1f de %.1f"
+                                    + " (le quito %.1f), %s", c.nombre(), empezo, golpes, com.darkcraft.combate.Critico.ultimo, recibio[0],
+                            vivo ? s.getHealth() : 0F, vidaAntes[0], hecho, vivo ? "vivo: " + pelea(s, sp) : "se fue del mundo"));
+                    if (empezo != 1 || !c.recibe().equals(recibio[0])) mal[0]++;
+                    if (c.muere() ? vivo : (!vivo || golpes != 2 || hecho < 10F)) mal[0]++;
+                    // (levantado: ya no recibe nada)
+                    if (!c.muere() && s.enCritico()) mal[0]++;
+                });
+            });
             t = k + dura + 8;
         }
         atTicks(t, "Critico: fin", m -> {
