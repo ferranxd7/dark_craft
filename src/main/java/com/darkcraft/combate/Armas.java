@@ -32,23 +32,25 @@ public final class Armas {
             () -> new Arma("katana", 6.5F, 1.7F, 14.4F, 0.55F, 0.3F, new Item.Properties().stacksTo(1)).con(Estados.Efecto.SANGRE, 34F));
     /** La daga: la hoja de 5,2 (corta de 1,5 a 6,7); muy deprisa y con veneno (38 cada golpe). */
     public static final RegistryObject<Arma> DAGA = OBJETOS.register("daga",
-            () -> new Arma("daga", 4.0F, 1.5F, 6.7F, 0.4F, 0.2F, new Item.Properties().stacksTo(1)).con(Estados.Efecto.VENENO, 38F));
+            () -> new Arma("daga", 4.0F, 1.5F, 6.7F, 0.4F, 0.2F, new Item.Properties().stacksTo(1)).con(Estados.Efecto.VENENO, 38F)
+                    .critico(5F));
     /**
      * El mandoble (parte 13a5b): a dos manos; la hoja de 15 con el ricasso (corta de 3,4 a 22,4); lento y pesado (los golpes, de
      * 11 y cuestan 1,6 veces el aguante; mientras golpea no le tambalean); en guardia para el 70 %.
      */
     public static final RegistryObject<Arma> MANDOBLE = OBJETOS.register("mandoble",
-            () -> new Arma("mandoble", 11.0F, 3.4F, 22.4F, 0.7F, 0.55F, new Item.Properties().stacksTo(1)).aDosManos(1.6F));
+            () -> new Arma("mandoble", 11.0F, 3.4F, 22.4F, 0.7F, 0.55F, new Item.Properties().stacksTo(1)).aDosManos(1.6F)
+                    .critico(3.5F));
     /** La lanza: a dos manos, la de atras en el agarre; la hoja de 7 en la punta (de 13 a 25,6: el asta de delante tambien da). */
     public static final RegistryObject<Arma> LANZA = OBJETOS.register("lanza",
             () -> new Arma("lanza", 6.5F, 13.0F, 25.6F, 0.45F, 0.3F, new Item.Properties().stacksTo(1)).aDosManos(1.1F));
     /** El hacha de guerra (parte 13a5c): de una mano, la hoja barbuda (corta de 8 a 15,8); pesada (1,25 de aguante). */
     public static final RegistryObject<Arma> HACHA = OBJETOS.register("hacha",
-            () -> new Arma("hacha", 8.5F, 8.0F, 15.8F, 0.5F, 0.3F, new Item.Properties().stacksTo(1)).pesa(1.25F));
+            () -> new Arma("hacha", 8.5F, 8.0F, 15.8F, 0.5F, 0.3F, new Item.Properties().stacksTo(1)).pesa(1.25F).critico(3.5F));
     /** La maza de pestanas: de una mano, la cabeza de 8,6 a 15,6; aturde (34 cada golpe: al tercero). */
     public static final RegistryObject<Arma> MAZA = OBJETOS.register("maza",
             () -> new Arma("maza", 8.0F, 8.6F, 15.6F, 0.5F, 0.35F, new Item.Properties().stacksTo(1)).pesa(1.3F)
-                    .con(Estados.Efecto.ATURDIR, 34F));
+                    .con(Estados.Efecto.ATURDIR, 34F).critico(3.5F));
     /** El escudo de caballero: en la mano izquierda; para todo lo de delante, con poco aguante. */
     public static final RegistryObject<Escudo> ESCUDO = OBJETOS.register("escudo",
             () -> new Escudo(1.0F, 0.72F, new Item.Properties().stacksTo(1)));
@@ -65,7 +67,8 @@ public final class Armas {
             GOLPE_CARNE = sonido("combate.golpe_carne"), GOLPE_MADERA = sonido("combate.golpe_madera"),
             BLOQUEAR = sonido("combate.bloquear"), DESVIO = sonido("combate.desvio"), GUARDIA_ROTA = sonido("combate.guardia_rota"),
             RODAR = sonido("combate.rodar"), PASO_ATRAS = sonido("combate.paso_atras"),
-            SANGRADO = sonido("combate.sangrado"), VENENO = sonido("combate.veneno");
+            SANGRADO = sonido("combate.sangrado"), VENENO = sonido("combate.veneno"),
+            CRITICO = sonido("combate.critico"), DESCLAVAR = sonido("combate.desclavar");
 
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("armas", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.armas")).icon(() -> new ItemStack(ESPADA_LARGA.get()))

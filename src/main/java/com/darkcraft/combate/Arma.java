@@ -40,6 +40,8 @@ public class Arma extends Item {
      */
     public boolean dosManos;
     public float peso = 1F;
+    /** Lo que multiplica su dano un golpe critico (parte 13b3; {@link Critico}: los dos golpes juntos). */
+    public float critico = 4F;
 
     public Arma(String tipo, float dano, float hojaDesde, float hojaHasta, float guardia, float estabilidad, Properties p) {
         super(p);
@@ -61,6 +63,12 @@ public class Arma extends Item {
     /** Lo que pesa (lo que cuestan de aguante sus golpes; al registrarla). */
     public Arma pesa(float peso) {
         this.peso = peso;
+        return this;
+    }
+
+    /** Lo que multiplica su dano un critico (al registrarla). */
+    public Arma critico(float veces) {
+        this.critico = veces;
         return this;
     }
 

@@ -109,10 +109,13 @@ public final class AnimadorHueco {
         int desde = e.accionDesde();
         Animaciones.Clip clipAcc = !acc.isEmpty() && an.tiene(acc) ? an.clip(acc) : null;
         float ta = (ahora - desde) / 20F;
-        boolean haciendo = clipAcc != null && ta >= 0F && ta < clipAcc.largo + 0.25F && e.deathTime <= 0;
+        // (muerto recibiendo un critico: sigue con su animacion hasta quedar tendido y se queda asi; parte 13b3)
+        boolean critMuerto = e.deathTime > 0 && clipAcc != null && e.tCriticoAlMorir() >= 0F;
+        if (critMuerto) ta = Math.min(ta, (clipAcc.tendido != null ? clipAcc.tendido[0] : clipAcc.largo) + 0.4F);
+        boolean haciendo = clipAcc != null && ta >= 0F && ta < clipAcc.largo + 0.25F && (e.deathTime <= 0 || critMuerto);
         // hacia donde mira el cuerpo: en lo que hace de una vez, lo suyo; alerta, hacia el enemigo (la cabeza); si no, el del juego
         float yawJuego = Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot);
-        float objetivoYaw = e.deathTime > 0 ? yawJuego : haciendo ? e.accionYaw()
+        float objetivoYaw = e.deathTime > 0 && !critMuerto ? yawJuego : haciendo ? e.accionYaw()
                 : e.estado() == SoldadoHueco.ALERTA ? Mth.rotLerp(pt, e.yHeadRotO, e.yHeadRot) : yawJuego;
         if (Float.isNaN(yaw) || e.deathTime > 0) yaw = objetivoYaw;
         else yaw = haciaAng(yaw, objetivoYaw, dt, haciendo ? 0.05F : 0.09F);
@@ -203,12 +206,12 @@ public final class AnimadorHueco {
         }
         // (la pose que se queda si empieza otra cosa: la de ahora entera)
         if (wAccion > 0.01F) antes.copiar(pose);
-        // la muerte
-        if (e.deathTime > 0) {
+        // la muerte (la de un critico ya va en lo que hace)
+        if (e.deathTime > 0 && !critMuerto) {
             float tm = (e.deathTime - 1 + pt) / 20F;
             muerte.muestra(tm, a);
             pose.mezclar(a, Math.min(1F, tm / 0.12F), null);
-        } else {
+        } else if (e.deathTime <= 0) {
             // la cabeza y el cuello, hacia donde mira (lo que haya de la cabeza al cuerpo)
             float yc = Mth.wrapDegrees(Mth.rotLerp(pt, e.yHeadRotO, e.yHeadRot) - yaw);
             yc = Mth.clamp(yc, -70F, 70F) * (1F - wAccion);

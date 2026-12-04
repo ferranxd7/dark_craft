@@ -95,17 +95,18 @@ public final class EntradaCombate {
             Combate.Peticion g = e.guardada;
             e.guardada = null;
             boolean rueda = g == Combate.Peticion.RODAR || g == Combate.Peticion.PASO_ATRAS;
-            String clip = Combate.decidir(p, e, g, ahora, p.isSprinting());
+            float y = rueda ? e.guardadaYaw : hacia(p);
+            String clip = Combate.decidir(p, e, g, ahora, p.isSprinting(), y);
             if (clip != null) {
-                empezar(p, e, clip, ahora, rueda ? e.guardadaYaw : hacia(p));
+                empezar(p, e, clip, ahora, y);
                 c = Combate.clipActual(p, e);
             }
         }
         // el paso de lo que hace (hasta topar con alguien: no se le pasa por encima)
         if (c != null && c.avance != null) {
             float t = Combate.tiempo(p, e, 0F);
-            if (t >= c.avance[0] && t < c.avance[1]) {
-                double v = c.avance[2] / ((c.avance[1] - c.avance[0]) * 20.0);
+            double v = c.avanceAhora(t, 0F);
+            if (v != 0) {
                 double r = Math.toRadians(e.yaw);
                 Vec3 dir = new Vec3(-Math.sin(r), 0, Math.cos(r)).scale(Math.signum(v));
                 v = Math.abs(v);
@@ -169,9 +170,10 @@ public final class EntradaCombate {
         yaw = Mth.wrapDegrees(yaw);
         Combate.Estado e = Combate.de(p);
         double ahora = p.level().getGameTime();
-        String clip = Combate.decidir(p, e, pide, ahora, p.isSprinting());
+        String clip = Combate.decidir(p, e, pide, ahora, p.isSprinting(), yaw);
         if (clip != null) {
-            // (lo cargado y el soltar, con el yaw del golpe de antes: se carga mirando hacia un sitio)
+            // (lo cargado y el soltar, con el yaw del golpe de antes: se carga mirando hacia un sitio; el critico, hacia el
+            // enemigo: lo pone empezar)
             if (pide == Combate.Peticion.SOLTAR) yaw = e.yaw;
             empezar(p, e, clip, ahora, yaw);
         } else if (e.guardada == pide) {
@@ -186,6 +188,9 @@ public final class EntradaCombate {
         Minecraft mc = Minecraft.getInstance();
         if (p.isUsingItem() && mc.gameMode != null) mc.gameMode.releaseUsingItem(p);
         boolean rueda = clip.equals("rodar") || clip.equals("paso_atras");
+        // (el critico, mirando al enemigo; parte 13b3)
+        if (com.darkcraft.combate.Critico.es(clip) && e.objetivo != null) yaw = e.objetivo.yaw();
+        e.objetivo = null;
         Combate.empezar(e, clip, ahora, yaw);
         Combate.gastar(e, Combate.coste(p, clip), ahora);
         if (!rueda) p.setYRot(yaw);

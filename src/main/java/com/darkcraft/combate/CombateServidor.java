@@ -25,7 +25,7 @@ public final class CombateServidor {
         if (!p.isAlive() || p.isSpectator()) return;
         Combate.Estado e = Combate.de(p);
         double ahora = p.level().getGameTime();
-        String clip = Combate.decidir(p, e, m.peticion(), ahora, m.corriendo());
+        String clip = Combate.decidir(p, e, m.peticion(), ahora, m.corriendo(), Mth.wrapDegrees(m.yaw()));
         if (clip == null) {
             if (e.guardada == m.peticion()) e.guardadaYaw = Mth.wrapDegrees(m.yaw());
             return;
@@ -37,11 +37,16 @@ public final class CombateServidor {
     static void empezar(ServerPlayer p, Combate.Estado e, String clip, double ahora, float yaw) {
         if (p.isUsingItem()) p.stopUsingItem();
         boolean rueda = clip.equals("rodar") || clip.equals("paso_atras");
+        // el critico: mirando al enemigo, que se pone en su sitio (parte 13b3)
+        Critico.Objetivo o = Critico.es(clip) ? e.objetivo : null;
+        e.objetivo = null;
+        if (o != null) yaw = o.yaw();
         if (!rueda) {
             p.setYRot(yaw);
             p.setYHeadRot(yaw);
         }
         Combate.empezar(e, clip, ahora, yaw);
+        if (o != null) Critico.empezar(p, e, o);
         Combate.gastar(e, Combate.coste(p, clip), ahora);
         empezados++;
         if (rueda)
@@ -64,7 +69,7 @@ public final class CombateServidor {
             Combate.Peticion g = e.guardada;
             e.guardada = null;
             boolean rueda = g == Combate.Peticion.RODAR || g == Combate.Peticion.PASO_ATRAS;
-            String clip = Combate.decidir(p, e, g, ahora, p.isSprinting());
+            String clip = Combate.decidir(p, e, g, ahora, p.isSprinting(), rueda ? e.guardadaYaw : e.yaw);
             if (clip != null) {
                 empezar(p, e, clip, ahora, rueda ? e.guardadaYaw : e.yaw);
                 c = Combate.clipActual(p, e);
@@ -86,5 +91,6 @@ public final class CombateServidor {
             if (ahora >= corta && ahora - 1 < corta) Combate.tajo(p, e, c);
         }
         Combate.barrer(p);
+        Critico.tick(p, e, c);
     }
 }

@@ -33,7 +33,8 @@ public final class Animaciones {
         public final boolean[] usa;
         /**
          * Lo del combate (los golpes; si no, null): cuando corta la hoja (desde, hasta), de cuando a cuando se echa hacia delante
-         * y cuantos bloques (desde, hasta, bloques), y desde cuando se puede pedir el siguiente y desde cuando empieza (segundos).
+         * y cuantos bloques (desde, hasta, bloques; puede haber varios tramos seguidos: {@link #avanceAhora}), y desde cuando se
+         * puede pedir el siguiente y desde cuando empieza (segundos).
          */
         public final float[] corta, avance, combo;
         /**
@@ -43,6 +44,12 @@ public final class Animaciones {
         public final float[] rodar, inmune, hiper;
         /** Cuando se le puede dar el golpe critico (los enemigos: con la guardia rota y desviado; parte 13b2). */
         public final float[] abierto;
+        /**
+         * Los golpes criticos (parte 13b3): cuando da cada uno de sus dos golpes y que parte del dano (t1, parte1, t2, parte2), a
+         * cuanto se pone el enemigo (bloques, de centro a centro) y, los de quien lo recibe, desde cuando esta tendido en el suelo
+         * (si muere ahi, se queda tendido y se deshace en ceniza). Null, nada.
+         */
+        public final float[] critico, distancia, tendido;
         private final float[][] q, p;
 
         Clip(String nombre, JsonObject c) {
@@ -63,6 +70,9 @@ public final class Animaciones {
             inmune = cb != null && cb.has("inmune") ? floats(cb.getAsJsonArray("inmune")) : null;
             hiper = cb != null && cb.has("hiper") ? floats(cb.getAsJsonArray("hiper")) : null;
             abierto = cb != null && cb.has("abierto") ? floats(cb.getAsJsonArray("abierto")) : null;
+            critico = cb != null && cb.has("critico") ? floats(cb.getAsJsonArray("critico")) : null;
+            distancia = cb != null && cb.has("distancia") ? floats(cb.getAsJsonArray("distancia")) : null;
+            tendido = cb != null && cb.has("tendido") ? floats(cb.getAsJsonArray("tendido")) : null;
             JsonArray qs = c.getAsJsonArray("q"), ps = c.getAsJsonArray("p");
             q = new float[qs.size()][];
             p = new float[ps.size()][];
@@ -77,6 +87,17 @@ public final class Animaciones {
 
         public int fotogramas() {
             return q.length;
+        }
+
+        /**
+         * Lo que se echa adelante por tick a los {@code t} segundos (bloques; negativo, atras; 0: nada): el tramo del
+         * {@link #avance} en el que cae t (con un poco de margen al final, {@code margen} segundos).
+         */
+        public double avanceAhora(float t, float margen) {
+            if (avance == null) return 0;
+            for (int k = 0; k + 2 < avance.length; k += 3)
+                if (t >= avance[k] && t < avance[k + 1] + margen) return avance[k + 2] / ((avance[k + 1] - avance[k]) * 20.0);
+            return 0;
         }
 
         /** La pose en el segundo t (en bucle da la vuelta; si no, se queda en el ultimo fotograma). */

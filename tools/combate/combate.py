@@ -424,6 +424,34 @@ def sonido_paso_atras(rng):
     return _norma(y, 0.6)
 
 
+def sonido_critico(rng):
+    """El golpe critico (parte 13b3): un golpe hondo y pesado, el crujido y la carne que se abre, humedo y largo."""
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    golpe = np.sin(2 * np.pi * (62 - 24 * t) * t) * _env(n, 0.002, 0.14)
+    sub = np.sin(2 * np.pi * 38 * t) * _env(n, 0.004, 0.2)
+    crujido = _banda(rng.standard_normal(n), 900, 4200) * _env(n, 0.001, 0.05) * (rng.random(n) < 0.45)
+    carne = _banda(rng.standard_normal(n), 300, 1500) * _env(n, 0.012, 0.22) * (1 + 0.7 * np.sin(2 * np.pi * 19 * t))
+    gotas = _banda(rng.standard_normal(n), 1400, 5200) * (rng.random(n) < 0.015) * _env(n, 0.08, 0.3)
+    return _norma(golpe * 1.0 + sub * 0.6 + crujido * 0.55 + carne * 0.65 + gotas * 0.7, 0.95)
+
+
+def sonido_desclavar(rng):
+    """Sacar la hoja (parte 13b3): el roce humedo de la carne a lo largo de la hoja y el chasquido al salir."""
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    roce = _banda(rng.standard_normal(n), 500, 2600) * np.exp(-((t - 0.16) ** 2) / (2 * 0.07 ** 2)) \
+        * (1 + 0.8 * np.sin(2 * np.pi * 27 * t))
+    metal = _barrido(rng, 0.6, 3200, 1500, ancho=0.3) * np.exp(-((t - 0.18) ** 2) / (2 * 0.06 ** 2))
+    k = int(0.26 * SR)
+    m = n - k
+    tt = np.arange(m) / SR
+    chas = np.zeros(n)
+    chas[k:] = _banda(rng.standard_normal(m), 700, 3000) * _env(m, 0.001, 0.05)
+    gotas = _banda(rng.standard_normal(n), 1500, 6000) * (rng.random(n) < 0.012) * _env(n, 0.2, 0.25)
+    return _norma(roce * 0.8 + metal * 0.25 + chas * 0.6 + gotas * 0.6, 0.85)
+
+
 SONIDOS = {
     "combate.tajo": ("Tajo de espada", "Sword swings", [("tajo_1", lambda r: sonido_tajo(r)), ("tajo_2", lambda r: sonido_tajo(r)),
                                                         ("tajo_3", lambda r: sonido_tajo(r))]),
@@ -440,6 +468,8 @@ SONIDOS = {
     "combate.paso_atras": ("Salta hacia atrás", "Backsteps", [("paso_atras_1", sonido_paso_atras)]),
     "combate.sangrado": ("Hemorragia", "Hemorrhage", [("sangrado_1", sonido_sangrado), ("sangrado_2", sonido_sangrado)]),
     "combate.veneno": ("Envenenado", "Poisoned", [("veneno_1", sonido_veneno)]),
+    "combate.critico": ("Golpe crítico", "Critical hit", [("critico_1", sonido_critico), ("critico_2", sonido_critico)]),
+    "combate.desclavar": ("Arranca el arma", "Weapon pulled out", [("desclavar_1", sonido_desclavar)]),
 }
 
 

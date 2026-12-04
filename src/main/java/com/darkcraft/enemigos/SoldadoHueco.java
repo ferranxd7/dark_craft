@@ -70,7 +70,7 @@ import java.util.Set;
  * su ataque (su postura). Si le desvian el golpe, se queda abierto. Al morir cae de rodillas, se derrumba de cara al suelo y se
  * deshace en ceniza.
  */
-public class SoldadoHueco extends Monster {
+public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criticable {
     public static final int ESPADA = 0, LANZA = 1, HACHA = 2, MAZA = 3;
     public static final int CALMA = 0, ALERTA = 1;
     /** Lo que dura caer (la animacion "muerte") y lo que tarda en deshacerse en ceniza (ticks). */
@@ -277,12 +277,74 @@ public class SoldadoHueco extends Monster {
         return "tajo".equals(a) || "reves".equals(a) || "estocada".equals(a) || "escudo".equals(a);
     }
 
-    /** Si se le puede dar el golpe critico ahora (con la guardia rota o desviado, en su `abierto`): para la parte 13b3. */
+    /** Si se le puede dar el golpe critico de frente ahora (con la guardia rota o desviado, en su `abierto`; parte 13b3). */
+    @Override
     public boolean abierto() {
         Animaciones.Clip c = clipAccion();
         if (c == null || c.abierto == null) return false;
         float t = tAccion(0F);
         return t >= c.abierto[0] && t <= c.abierto[1];
+    }
+
+    // ------------------------------------------------------------------ los golpes criticos (parte 13b3)
+
+    /** Si es una animacion de recibir un critico. */
+    public static boolean esCritico(String a) {
+        return a.startsWith("critico_") && a.endsWith("_recibe");
+    }
+
+    @Override
+    public boolean criticable() {
+        return isAlive() && !enCritico();
+    }
+
+    @Override
+    public boolean enCritico() {
+        return esCritico(accion()) && clipAccion() != null;
+    }
+
+    /**
+     * Recibe un critico (en el servidor): deja lo que hacia, se pone en su sitio mirando hacia alli (de espaldas o de cara al
+     * caballero: su animacion casa con la de el) y hace su animacion; y va a por el (avisa a los de cerca).
+     */
+    @Override
+    public void recibirCritico(String clip, float yaw, Vec3 donde, Player quien) {
+        siguiente = null;
+        postura = 0F;
+        cubrir(false);
+        getNavigation().stop();
+        setDeltaMovement(Vec3.ZERO);
+        moveTo(donde.x, donde.y, donde.z, Mth.wrapDegrees(yaw), 0F);
+        setYBodyRot(getYRot());
+        setYHeadRot(getYRot());
+        hacer(clip, yaw);
+        if (quien != null && valido(quien)) {
+            setTarget(quien);
+            alertar(quien);
+        }
+    }
+
+    /** El momento de su critico en que murio (segundos), o -1 si no murio recibiendo uno. */
+    public float tCriticoAlMorir() {
+        if (deathTime <= 0) return -1F;
+        String a = accion();
+        if (!esCritico(a)) return -1F;
+        Animaciones an = Animaciones.de("soldado_hueco");
+        if (!an.tiene(a)) return -1F;
+        float tm = (level().getGameTime() - deathTime - accionDesde()) / 20F;
+        return tm >= -0.1F && tm <= an.clip(a).largo ? Math.max(0F, tm) : -1F;
+    }
+
+    /**
+     * Lo que tarda en estar tendido al morir (ticks; despues se deshace en ceniza): la animacion de caer ({@link #CAE}) o, si murio
+     * recibiendo un critico, lo que le falta de la suya hasta quedar tendido (sigue con ella: no se levanta).
+     */
+    public int caeTicks() {
+        float tm = tCriticoAlMorir();
+        if (tm < 0F) return CAE;
+        Animaciones.Clip c = Animaciones.de("soldado_hueco").clip(accion());
+        float tendido = c.tendido != null ? c.tendido[0] : c.largo;
+        return Mth.clamp(Math.round((tendido + 0.45F - tm) * 20F), 10, 60);
     }
 
     /** Empieza a hacer algo (en el servidor): lo que va al cliente y se para. */
@@ -373,7 +435,8 @@ public class SoldadoHueco extends Monster {
         if (ahora - posturaDesde > 60) postura = 0F;
         // aturdido (le han desviado el golpe; o una maza): abierto
         boolean aturdido = Postura.aturdido(this);
-        if (aturdido && !aturdidoAntes) {
+        // (recibiendo un critico, nada: sigue con su animacion)
+        if (aturdido && !aturdidoAntes && !enCritico()) {
             Animaciones.Clip c = clipAccion();
             boolean atacaba = c != null && esGolpe(accion());
             hacer(atacaba ? "desviado" : "tambaleo_fuerte", getYRot());
@@ -397,10 +460,10 @@ public class SoldadoHueco extends Monster {
         setYRot(yaw);
         yBodyRot = yaw;
         yHeadRot = yaw;
-        // se echa adelante (o atras) lo del golpe
-        if (c.avance != null && t >= c.avance[0] && t <= c.avance[1] + 0.025F) {
-            double porTick = c.avance[2] / ((c.avance[1] - c.avance[0]) * 20.0);
-            boolean topa = porTick > 0 && obj != null && distanciaA(obj) < 1.15;
+        // se echa adelante (o atras) lo del golpe (recibiendo un critico, lo que le empujan: sin mirar si topa)
+        double porTick = c.avanceAhora(t, 0.025F);
+        if (porTick != 0) {
+            boolean topa = porTick > 0 && obj != null && distanciaA(obj) < 1.15 && !enCritico();
             if (!topa) {
                 double r = Math.toRadians(yaw);
                 move(MoverType.SELF, new Vec3(-Math.sin(r) * porTick, 0, Math.cos(r) * porTick));
@@ -506,6 +569,8 @@ public class SoldadoHueco extends Monster {
     @Override
     public boolean hurt(DamageSource s, float dano) {
         if (level().isClientSide || isDeadOrDying() || isInvulnerableTo(s)) return super.hurt(s, dano);
+        // recibiendo un critico: lo que le den le hace dano, pero ni para ni se tambalea (sigue con su animacion)
+        if (enCritico()) return super.hurt(s, dano);
         Entity quien = s.getEntity() != null ? s.getEntity() : s.getDirectEntity();
         boolean golpe = quien != null && !s.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         // cubierto con el escudo, lo de delante: lo para (a costa de su aguante; sin aguante, la guardia se rompe)
@@ -783,31 +848,55 @@ public class SoldadoHueco extends Monster {
     // ------------------------------------------------------------------ morir: cae y se deshace en ceniza
 
     @Override
+    public boolean isPushable() {
+        // (recibiendo un critico, ni le empujan ni empuja: su sitio lo pone su animacion)
+        return super.isPushable() && !enCritico();
+    }
+
+    @Override
     protected void tickDeath() {
         ++deathTime;
+        int cae = caeTicks();
         if (level().isClientSide) {
-            cenizas();
+            cenizas(cae);
         } else {
-            if (deathTime == CAE - 4)
+            // (si murio recibiendo un critico, sigue lo que le empujan: cae donde tiene que caer)
+            if (tCriticoAlMorir() >= 0F) {
+                Animaciones.Clip c = clipAccion();
+                double porTick = c == null ? 0 : c.avanceAhora(tAccion(0F), 0.025F);
+                if (porTick != 0) {
+                    double r = Math.toRadians(accionYaw());
+                    move(MoverType.SELF, new Vec3(-Math.sin(r) * porTick, 0, Math.cos(r) * porTick));
+                }
+            }
+            if (deathTime == cae - 4)
                 level().playSound(null, getX(), getY() + 0.5, getZ(), Enemigos.CENIZA.get(), SoundSource.HOSTILE, 0.9F,
                         0.9F + random.nextFloat() * 0.2F);
             // lo que suelta, al deshacerse
-            if (deathTime == CAE && muerte != null) {
+            if (deathTime == cae && muerte != null) {
                 DamageSource m = muerte;
                 muerte = null;
                 super.dropAllDeathLoot(m);
             }
-            if (deathTime >= MUERTE && !isRemoved()) remove(RemovalReason.KILLED);
+            if (deathTime >= cae + CENIZA && !isRemoved()) remove(RemovalReason.KILLED);
         }
     }
 
-    /** La ceniza que suelta mientras se deshace (y alguna brasa): por donde esta tendido (hacia delante de donde cayo). */
-    private void cenizas() {
-        if (deathTime < CAE - 6) return;
-        float f = (deathTime - (CAE - 6)) / (float) (CENIZA + 6);
+    /**
+     * La ceniza que suelta mientras se deshace (y alguna brasa): por donde esta tendido (hacia delante de donde cayo; de espaldas
+     * tras el critico de frente, hacia atras).
+     */
+    private void cenizas(int cae) {
+        if (deathTime < cae - 6) return;
+        float f = (deathTime - (cae - 6)) / (float) (CENIZA + 6);
         if (f > 1F) return;
-        double yaw = Math.toRadians(yBodyRot);
+        boolean critico = tCriticoAlMorir() >= 0F;
+        double yaw = Math.toRadians(critico ? accionYaw() : yBodyRot);
         double fx = -Math.sin(yaw), fz = Math.cos(yaw);
+        if (critico && "critico_frente_recibe".equals(accion())) {
+            fx = -fx;
+            fz = -fz;
+        }
         int n = (int) (7 * (1F - Math.abs(f - 0.45F)));
         for (int k = 0; k < n; k++) {
             // a lo largo del cuerpo tendido: de los pies (algo detras) a la cabeza (unos 1,3 por delante)
