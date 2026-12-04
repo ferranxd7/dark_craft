@@ -1548,6 +1548,11 @@ def main():
             x, y, z = c.sitios["pasillo_noble"]
             vistas["%d_pasillo_noble" % n] = ((x + 0.5, y + 1.6, z + 0.5), (x + 0.5, y + 0.8, z - 30))
             n += 1
+        for F in (321, 353, 441):
+            if "gran_torre_%d" % F in c.sitios:
+                x, y, z = c.sitios["gran_torre_%d" % F]
+                vistas["%d_gran_torre_%d" % (n, F)] = ((x + 6.5, y + 1.7, z - 5.5), (x - 4, y + 0.2, z + 5))
+                n += 1
         if "torre_cuarto" in c.sitios:
             x, y, z, r = c.sitios["torre_cuarto"]
             e = max(1.0, (r - 2) * 0.7)

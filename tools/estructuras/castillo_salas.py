@@ -831,6 +831,58 @@ def torres(c):
     return hechos
 
 
+# ------------------------------------------------------------------------------------------------ la gran torre
+# lo de cada piso de la gran torre (alrededor de su caracol): abajo la guardia, la armeria y el consejo de guerra; en medio
+# los aposentos del senor; arriba los cuarteles y los almacenes; en lo mas alto, los centinelas
+PISOS_TORRE = {305: "guardia", 313: "armeria", 321: "consejo", 329: "sala", 337: "estudio", 345: "biblioteca",
+               353: "dormitorio_noble", 361: "almacen", 369: "sala", 377: "cuartel", 385: "guardia", 393: "armeria",
+               401: "almacen", 409: "estudio", 417: "dormitorio_pobre", 425: "torre", 433: "almacen", 441: "cuartel",
+               449: "armeria", 457: "torre", 465: "almacen", 473: "torre", 481: "torre", 489: "torre", 497: "torre"}
+
+
+def gran_torre(c):
+    """Los pisos de la gran torre, cada uno un cuarto alrededor de la escalera de caracol de en medio (el hueco de la
+    escalera y lo de su alrededor, libres; tambien lo de delante de las puertas de los puentes y de las azoteas)."""
+    t0, t1, u0, u1 = C.TORRE
+    cx, cz = (t0 + t1) // 2, (u0 + u1) // 2
+    fx, fz = cx + 0.5, cz + 0.5
+    hechos = {}
+    for F, tipo in sorted(PISOS_TORRE.items()):
+        y = F + 1
+        e, gr = (0, 3) if F < 369 else (1, 2) if F < 425 else (2, 2) if F < 473 else (4, 2)
+        xa, xb, za, zb = t0 + e + gr, t1 - e - gr, u0 + e + gr, u1 - e - gr
+        cel = set()
+        for x in range(xa, xb + 1):
+            for z in range(za, zb + 1):
+                if math.hypot(x + 0.5 - fx, z + 0.5 - fz) < 4.6:
+                    continue
+                if c.get(x, y, z) == "minecraft:air" and c.get(x, y + 1, z) == "minecraft:air" \
+                        and _id(c.get(x, F, z)) == "losas_puerto":
+                    cel.add((x, z))
+        if len(cel) < 16:
+            continue
+        res = {p for p in cel if math.hypot(p[0] + 0.5 - fx, p[1] + 0.5 - fz) < 6.3}
+        for (x, z) in cel:
+            for dx, dz in DIRS.values():
+                q = (x + dx, z + dz)
+                if q in cel:
+                    continue
+                e2 = c.get(q[0], y, q[1])
+                if (_libre(c, q[0], y, q[1]) and math.hypot(q[0] + 0.5 - fx, q[1] + 0.5 - fz) >= 4.6) \
+                        or _id(e2).startswith(("escalera_mano", "puerta")):
+                    res.add((x, z))
+        s = Sala(c, 60013 * F + 17, noble=tipo == "dormitorio_noble")
+        q = s.cuarto(cel, sorted(res), y, F + 8, tipo)
+        getattr(s, "_c_" + tipo)(q)
+        s._abandono(q)
+        if s.r.random() < 0.35:
+            restos(c, s, q, 1 + int(s.r.integers(0, 2)))
+        hechos[tipo] = hechos.get(tipo, 0) + 1
+        if F in (321, 353, 441):
+            c.sitios["gran_torre_%d" % F] = (cx, y, cz)
+    return hechos
+
+
 # ------------------------------------------------------------------------------------------------ el patio de armas
 def patio(c):
     """El patio de armas (jefe 1): contra los muros, carros, barriles, cajas, fardos de paja, armeros y dianas (armaduras);
@@ -864,5 +916,6 @@ def salas(c):
     hechos = amueblar_cuartos(c)
     pasillos(c)
     n_t = torres(c)
+    g_t = gran_torre(c)
     patio(c)
-    print("salas: cuartos", hechos, "pisos de torres", n_t)
+    print("salas: cuartos", hechos, "pisos de torres", n_t, "la gran torre", g_t)

@@ -1757,7 +1757,11 @@ misma version con todo" (con lo de la build 53).
   cara a la fuente, hierba alta, helechos, flores, hiedra por los muros y tres puertas desde los pasillos. **Los pasillos**
   (`pasillos`): la alfombra roja en los pisos de los nobles y gastada a trozos en los demas, bancos, bustos, armaduras,
   jarrones, tapices, escudos y cuadros, y polvo. **Las torres** (`torres`: cada piso con techo de cada torre, sin las de los
-  caracoles): lo de los centinelas (`_c_torre`), la escalera de mano y los pasos, libres. **El patio de armas** (`patio`):
+  caracoles): lo de los centinelas (`_c_torre`), la escalera de mano y los pasos, libres. **La gran torre** (`gran_torre`,
+  `PISOS_TORRE`): cada piso, un cuarto alrededor de su caracol (la guardia, la armeria y el consejo de guerra abajo, los
+  aposentos del senor en medio, cuarteles y almacenes arriba y los centinelas en lo mas alto); el hueco de la escalera y lo de
+  su alrededor (6,3), libres, y lo de delante de las puertas de los puentes. **Los hogares**, sin nada en la boca y con lo de
+  delante libre (`c.hogar_boca`, `c.hogar_delante`). **El patio de armas** (`patio`):
   barriles, cajas, fardos, armeros y armaduras contra los muros, 18 restos, y libres el centro de la estatua y los ejes de las
   puertas (es el sitio del jefe 1). Arreglado: las puertas de los puentes de las torres del cuerpo que cortaban una ventana alta
   ponen piedra en la mitad de arriba (`puentes_torres`, `puerta`: quedaba un hueco encima de la puerta); y `flotantes.asentar`
@@ -1765,7 +1769,7 @@ misma version con todo" (con lo de la build 53).
   real, las aranas grandes, los candelabros de pie, la esfera armilar, las mesas, sillas, camas con dosel, estanterias, el
   polvo, las telaranas, el claustro, y en el mundo una arana del trono, la mesa del salon, la fuente y un arbol del claustro);
   cliente, `cliente_sitio<NN>_puerto_castillo_cocina`, `_cuartel`, `_consejo`, `_capilla_privada`, `_estudio`, `_dormitorio`,
-  `_claustro`, `_pasillo_noble`, `_torre_cuarto` y `_patio_restos`. Verlo sin el juego: `castillo.py --vistas carpeta --solo
+  `_claustro`, `_pasillo_noble`, `_torre_cuarto`, `_gran_torre_aposentos` y `_patio_restos`. Verlo sin el juego: `castillo.py --vistas carpeta --solo
   13,14,16,32,33,...` (de la 35 en adelante salen de los `sitios` de cada tipo de cuarto: desde su puerta, mirando dentro).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del

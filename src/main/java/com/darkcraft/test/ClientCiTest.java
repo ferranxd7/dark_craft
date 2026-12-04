@@ -1283,6 +1283,7 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_claustro", 10799.5, 302, -4203.5, 10815, 298, -4221, 6000));
         l.add(new VistaS("puerto_castillo_pasillo_noble", 10832.5, 338, -4201.5, 10832.5, 339, -4232, 6000));
         l.add(new VistaS("puerto_castillo_torre_cuarto", 10709, 306, -4261, 10719.5, 306.4, -4250.5, 6000));
+        l.add(new VistaS("puerto_castillo_gran_torre_aposentos", 10782.5, 354, -4233.5, 10772, 354.2, -4223, 6000));
         l.add(new VistaS("puerto_castillo_patio_restos", 10726.5, 298, -4166.5, 10750, 298.5, -4196, 6000));
         l.add(new VistaS("puerto_castillo_mar", 11010, 330, -4090, 10800, 360, -4200, 6000));
         l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10800, 360, -4200, 18000));
