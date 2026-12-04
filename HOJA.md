@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **04-12-2026, 22:58**.
+Última actualización: **05-12-2026, 00:47**.
 
 ---
 
@@ -21,12 +21,12 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~25 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta) |
+| 5 | Enemigos y combate | 12 % | ~28 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, y los golpes críticos por la espalda y de frente, con su animación) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
 | 9 | Amigos y final | 3 % | 0 % |
-| | **Total** | 100 % | **~47 %** |
+| | **Total** | 100 % | **~48 %** |
 
 ---
 
@@ -156,7 +156,16 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   malla (build 174).
 - ⬜ 13b (2c), **sus voces** (hechas con ElevenLabs: al verte, al atacar, al recibir, al morir y los gemidos de guardia):
   cuando adjuntes el archivo `soldado_hueco_voces_todas.wav` (desde aquí no se puede bajar).
-- ⬜ 13b (3), los golpes críticos: por la espalda, tras romperle la guardia y tras desviarle un golpe, con su animación.
+- ✅ 13b (3), **los golpes críticos**, como en Elden Ring: **por la espalda** (golpeando de cerca a un enemigo que no te
+  mira) y **de frente** cuando está abierto (con la guardia rota o tras desviarle un golpe). El caballero y el soldado hacen
+  cada uno su animación a la vez: con la espada, la katana y la daga, **la estocada que le atraviesa** (por la espalda, la
+  mano en su hombro, la empuja y la saca; de frente, le levanta con la hoja y se lo quita de una patada); con el mandoble y la
+  lanza, lo mismo a dos manos y desde más lejos (un paso atrás para coger impulso y la estocada con un paso adelante); con el
+  hacha y la maza, por la espalda **una patada en la corva que le hinca de rodillas y dos golpes de arriba abajo**, y de
+  frente se le van las piernas, el golpe se queda clavado y, al arrancarlo dando un paso atrás, se le cae de cara a los pies.
+  Dos golpes que hacen mucho daño (cuatro veces el del arma; la daga, cinco; las pesadas y el mandoble, tres y medio), sin
+  empujarle, con su sonido (al clavar y al arrancar) y mucha sangre; mientras, a ti no te hace nada ni te tambalea. Después
+  se levanta despacio; si muere en el crítico, sigue con su animación hasta quedar tendido y se deshace en ceniza (build 179).
 - ⬜ Después: los demás enemigos, el caballero gigante, los minijefes, los cuatro jefes del castillo, el resto de las 50 armas,
   ponerlos por toda la región, las casas cerradas, los barriles que ruedan o explotan, los mensajes en el suelo y los sonidos
   de ambiente.

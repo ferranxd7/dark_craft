@@ -2211,7 +2211,11 @@ demas.
 - Pruebas: el plan `enemigos` (y el completo, despues de la pelea): `critico13b3`, cinco casos con un soldado sin IA puesto a mano
   y el golpe ligero de siempre (`pulsa(1)`): por la espalda con la espada (con vida de mas: se levanta), de frente con la guardia
   rota, de frente desviado con el hacha (con su vida: muere en el critico y se va del mundo), por la espalda con el hacha y con el
-  mandoble; capturas `cliente_critico<NN>_<que>` y la linea `critico 13b3: mal N`.
+  mandoble; capturas `cliente_critico<NN>_<que>` y la linea `critico 13b3: mal N` (con las horas de empezar del jugador y del
+  soldado en el cliente y en el servidor: tienen que ser la misma). **Las capturas de un momento justo, al acabar de dibujar el
+  fotograma** (`ClientCiTest.capturaCuando` / `capturaHecha`, en `RenderTickEvent` END con su fraccion del tick): `shot` desde
+  un tick coge el ultimo fotograma dibujado, que con pocos fotogramas por segundo es de hasta 3 ticks antes (en la build 177 el
+  hacha de un critico salia todavia en alto y parecia que el jugador iba por detras del soldado; no: los dos empiezan a la vez).
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
