@@ -188,6 +188,12 @@ public final class ClientCiTest {
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
+        if (PLAN.equals("enemigos")) {
+            log("Plan: los enemigos (parte 13b: el soldado hueco)");
+            int fin = enemigos13b(20, true);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
         if (PLAN.equals("sitios") || PLAN.startsWith("sitios:")) {
             // ("sitios:<trozo>": solo los sitios cuyo nombre lleva ese trozo, p. ej. "sitios:aureo"; o alguno de varios separados por
             // "+", "sitios:puertas+fauna_viejo" —con comas no: portablemc parte por ellas los argumentos de Java—; mas deprisa)
@@ -199,6 +205,7 @@ public final class ClientCiTest {
         }
         // (parte 13a) la camara de tercera persona, fijar y los ajustes, donde aparece el jugador (sin el castillo: es corto)
         int fin = combate13a(20, false);
+        fin = enemigos13b(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -4080,6 +4087,198 @@ public final class ClientCiTest {
     private static net.minecraft.world.entity.Entity jabaliCombate;
     /** Donde estaba el jugador al empezar a andar (para ver hacia donde fue). */
     private static net.minecraft.world.phys.Vec3 desdeCombate;
+
+    // ------------------------------------------------------------------ los enemigos (parte 13b)
+
+    private static final java.util.List<com.darkcraft.enemigos.SoldadoHueco> HUECOS = new java.util.ArrayList<>();
+
+    /** El soldado hueco del cliente con el mismo numero que el del servidor (o null). */
+    private static com.darkcraft.enemigos.SoldadoHueco huecoCliente(Minecraft m, int k) {
+        if (m.level == null || k >= HUECOS.size()) return null;
+        return m.level.getEntity(HUECOS.get(k).getId()) instanceof com.darkcraft.enemigos.SoldadoHueco h ? h : null;
+    }
+
+    /**
+     * El soldado hueco (parte 13b1): cuatro soldados (la espada y el escudo con el capacete, la lanza y el escudo con el yelmo de
+     * nasal, el hacha con el capacete y la maza y el escudo con el nasal) en el patio de armas del castillo ({@code castillo}; si
+     * no, delante de donde este el jugador), quietos (de frente, de lado, de espaldas y la cara de cerca; de noche, los ojos), uno
+     * que anda (la ronda), otro que se pone alerta (el respingo y la guardia) y otro que muere (cae y se deshace en ceniza: tiene
+     * que irse del mundo). Capturas {@code cliente_hueco<NN>_<que>}; la linea "enemigos 13b1: ..." dice lo que fallo.
+     */
+    private static int enemigos13b(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        atTicks(t, "Enemigos: preparar", m -> {
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                if (castillo) {
+                    o[0] = 10730.5;
+                    o[1] = 298;
+                    o[2] = -4214.5;
+                } else {
+                    o[0] = Math.floor(sp.getX()) + 0.5;
+                    o[1] = -999;
+                    o[2] = Math.floor(sp.getZ()) + 0.5;
+                }
+                for (var h : HUECOS) if (lvl.getEntity(h.getId()) != null) h.discard();
+                HUECOS.clear();
+                // (primero el jugador, para que se cargue lo de alrededor; los soldados, cuando ya esta)
+                sp.teleportTo(lvl, o[0] - 1.5, castillo ? o[1] + 0.1 : sp.getY(), o[2], -90F, 8F);
+            });
+        });
+        t += castillo ? 600 : 60;
+        atTicks(t, "Enemigos: los soldados", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            // cuatro soldados en fila, mirando al oeste (al jugador)
+            for (int k = 0; k < 4; k++) {
+                var h = com.darkcraft.enemigos.Enemigos.SOLDADO_HUECO.get().create(lvl);
+                double x = o[0] + 4.0, z = o[2] - 2.55 + 1.7 * k;
+                double y = o[1] > -900 ? o[1] : lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        (int) Math.floor(x), (int) Math.floor(z));
+                h.moveTo(x, y, z, 90F, 0F);
+                h.setYBodyRot(90F);
+                h.setYHeadRot(90F);
+                h.setNoAi(true);
+                lvl.addFreshEntity(h);
+                h.preparar(k);
+                HUECOS.add(h);
+            }
+            sp.teleportTo(lvl, o[0] - 1.5, HUECOS.get(0).getY() + 0.1, o[2], -90F, 8F);
+            log("  enemigos: cuatro soldados huecos en " + (int) o[0] + "," + (int) HUECOS.get(0).getY() + "," + (int) o[2]);
+        }));
+        t += 40;
+        // el grupo
+        atTicks(t, "captura: hueco grupo", m -> {
+            StringBuilder sb = new StringBuilder("  enemigos: ");
+            for (int k = 0; k < 4; k++) {
+                var h = huecoCliente(m, k);
+                if (h == null) {
+                    sb.append("[").append(k).append(": no esta en el cliente] ");
+                    mal[0]++;
+                    continue;
+                }
+                sb.append("[").append(k).append(": ").append(h.variante()).append(" ").append(h.casco()).append(", ")
+                        .append(BuiltInRegistries.ITEM.getKey(h.getMainHandItem().getItem()).getPath()).append(" y ")
+                        .append(h.getOffhandItem().isEmpty() ? "nada" : BuiltInRegistries.ITEM.getKey(h.getOffhandItem().getItem()).getPath())
+                        .append("; ").append(com.darkcraft.client.enemigos.AnimadorHueco.de(h).resumen).append("] ");
+                if (h.variante() != k) mal[0]++;
+            }
+            log(sb.toString());
+            shot(m, "cliente_hueco01_grupo");
+        });
+        // de cerca: el de la espada de frente, de lado, de espaldas y la cara
+        double[][] vistas = {{2.3, 0.0, 0.0, -90F, 10F}, {0.0, -2.4, 4.0, 0F, 8F}, {0.0, 2.4, 4.0, 90F, 8F}, {1.15, 0.0, 1.15, -90F, -9F}};
+        String[] nombres = {"cliente_hueco02_frente", "cliente_hueco03_lado", "cliente_hueco04_espalda", "cliente_hueco05_cara"};
+        for (int k = 0; k < 4; k++) {
+            final int kk = k;
+            atTicks(t + 10 + k * 20, "Enemigos: " + nombres[k], m -> server(m, sp -> {
+                var h = HUECOS.get(0);
+                double[] v = vistas[kk];
+                // (delante del soldado: al oeste; de lado: al norte; de espaldas: al este)
+                double x = kk == 0 ? h.getX() - v[0] : kk == 3 ? h.getX() - v[0] : kk == 1 ? h.getX() + 0.2 : h.getX() + 2.4;
+                double z = kk == 1 ? h.getZ() - 2.4 : kk == 2 ? h.getZ() : h.getZ();
+                double y = kk == 3 ? h.getY() + 1.6 - 1.62 : h.getY() + (kk == 0 ? 0.45 : 0.4);
+                sp.teleportTo(sp.serverLevel(), x, y, z, (float) v[3], (float) v[4]);
+                sp.setYHeadRot((float) v[3]);
+            }));
+            atTicks(t + 22 + k * 20, "captura: " + nombres[k], m -> shot(m, nombres[kk]));
+        }
+        t += 100;
+        // de noche: los ojos
+        atTicks(t, "Enemigos: de noche", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(18000);
+            var h = HUECOS.get(1);
+            sp.teleportTo(sp.serverLevel(), h.getX() - 3.2, h.getY() + 0.2, h.getZ() + 0.4, -90F, 2F);
+        }));
+        // (el cliente recibe la hora cada 20 ticks)
+        atTicks(t + 32, "captura: hueco noche", m -> {
+            log("  enemigos: de noche, la hora en el cliente " + (m.level == null ? -1 : m.level.getDayTime() % 24000));
+            shot(m, "cliente_hueco06_noche");
+        });
+        atTicks(t + 36, "Enemigos: de dia otra vez", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(6000);
+            // (el que va a andar, con su IA unos ticks antes: si no, no esta en el suelo y no hace el camino)
+            HUECOS.get(3).setNoAi(false);
+        }));
+        t += 60;
+        // uno que anda (la ronda): el de la maza, hacia el oeste y vuelta
+        atTicks(t, "Enemigos: andar", m -> server(m, sp -> {
+            var h = HUECOS.get(3);
+            boolean camino = h.getNavigation().moveTo(h.getX() - 7.0, h.getY(), h.getZ() + 3.0, com.darkcraft.enemigos.SoldadoHueco.ANDAR);
+            log("  enemigos: el de la maza, en el suelo " + h.onGround() + ", el camino " + camino);
+            sp.teleportTo(sp.serverLevel(), h.getX() - 3.0, h.getY() + 0.3, h.getZ() + 5.0, -150F, 6F);
+        }));
+        atTicks(t + 40, "captura: hueco andar", m -> {
+            var h = huecoCliente(m, 3);
+            String r = h == null ? "no esta" : com.darkcraft.client.enemigos.AnimadorHueco.de(h).resumen;
+            log("  enemigos: andando: " + r);
+            if (h == null || !r.contains("andar 0.") && !r.contains("andar 1.")) mal[0]++;
+            if (h != null && com.darkcraft.client.enemigos.AnimadorHueco.de(h).resumen.contains("andar 0.00")) mal[0]++;
+            shot(m, "cliente_hueco07_andar");
+        });
+        atTicks(t + 52, "captura: hueco andar 2", m -> shot(m, "cliente_hueco08_andar2"));
+        t += 70;
+        // uno que se pone alerta (el de la lanza)
+        atTicks(t, "Enemigos: alerta", m -> server(m, sp -> {
+            var h = HUECOS.get(1);
+            sp.teleportTo(sp.serverLevel(), h.getX() - 3.4, h.getY() + 0.3, h.getZ() - 1.2, -70F, 6F);
+            h.alertar();
+        }));
+        atTicks(t + 8, "captura: hueco alerta", m -> shot(m, "cliente_hueco09_alerta"));
+        atTicks(t + 30, "captura: hueco guardia", m -> {
+            var h = huecoCliente(m, 1);
+            boolean ok = h != null && h.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA && "alerta".equals(h.accion());
+            log("  enemigos: alerta en el cliente " + ok + (h == null ? "" : "; " + com.darkcraft.client.enemigos.AnimadorHueco.de(h).resumen));
+            if (!ok) mal[0]++;
+            shot(m, "cliente_hueco10_guardia");
+        });
+        t += 40;
+        // uno que muere (el del hacha): cae, se deshace en ceniza y se va
+        atTicks(t, "Enemigos: muerte", m -> server(m, sp -> {
+            var h = HUECOS.get(2);
+            sp.teleportTo(sp.serverLevel(), h.getX() - 2.2, h.getY() + 0.6, h.getZ() - 2.6, -45F, 22F);
+            h.hurt(sp.damageSources().playerAttack(sp), 100F);
+            log("  enemigos: el del hacha, muerto " + h.isDeadOrDying());
+        }));
+        atTicks(t + 16, "captura: hueco cae", m -> shot(m, "cliente_hueco11_cae"));
+        atTicks(t + 36, "captura: hueco tendido", m -> shot(m, "cliente_hueco12_tendido"));
+        atTicks(t + 52, "captura: hueco ceniza", m -> {
+            var h = huecoCliente(m, 2);
+            log("  enemigos: deshaciendose: " + (h == null ? "ya no esta" : com.darkcraft.client.enemigos.AnimadorHueco.de(h).resumen
+                    + String.format(java.util.Locale.ROOT, ", ceniza %.2f", com.darkcraft.client.enemigos.DibujoHueco.ceniza(h, 0F))));
+            shot(m, "cliente_hueco13_ceniza");
+        });
+        atTicks(t + 64, "captura: hueco ceniza 2", m -> shot(m, "cliente_hueco14_ceniza2"));
+        atTicks(t + 100, "Enemigos: se ha ido", m -> server(m, sp -> {
+            var h = HUECOS.get(2);
+            boolean fuera = sp.serverLevel().getEntity(h.getId()) == null;
+            log("  enemigos: el muerto ya no esta en el mundo: " + fuera);
+            if (!fuera) mal[0]++;
+        }));
+        t += 110;
+        atTicks(t, "Enemigos: fin", m -> {
+            log("enemigos 13b1: mal " + mal[0]);
+            server(m, sp -> {
+                for (var h : HUECOS) if (sp.serverLevel().getEntity(h.getId()) != null) h.discard();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+            });
+        });
+        return t + 10;
+    }
+
 
     /**
      * La camara de tercera persona (parte 13a): detras del jugador, girada a su alrededor sin que el se mueva, el otro hombro, andando

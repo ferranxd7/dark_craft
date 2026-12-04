@@ -164,7 +164,14 @@ jobs:
           gh release delete "build-${{ github.run_number }}" --yes >/dev/null 2>&1 || true
           if ls build/libs/*.jar >/dev/null 2>&1 && grep -q "^OK" out/vanilla_informe.txt 2>/dev/null && [ "$PUBLICAR" = "si" ]; then
             { echo "Version automatica ${{ github.run_number }}. Se instala con instalar_mods.bat (en esta pagina)."; echo; echo '```'; cat out/creditos_mods.txt 2>/dev/null; echo '```'; } > out/notas.md
-            gh release create "build-${{ github.run_number }}" "${files[@]}" --title "Dark Craft - Build ${{ github.run_number }}" --notes-file out/notas.md --latest
+            # (si mientras tanto se ha publicado una mas nueva, que acabo antes, esta no le quita el sitio: la que se instala es
+            # siempre la ultima)
+            ultima=$(gh api "repos/${{ github.repository }}/releases/latest" --jq .tag_name 2>/dev/null | sed 's/^build-//')
+            if [ -n "$ultima" ] && [ "$ultima" -gt "${{ github.run_number }}" ] 2>/dev/null; then
+              gh release create "build-${{ github.run_number }}" "${files[@]}" --title "Dark Craft - Build ${{ github.run_number }}" --notes-file out/notas.md --latest=false
+            else
+              gh release create "build-${{ github.run_number }}" "${files[@]}" --title "Dark Craft - Build ${{ github.run_number }}" --notes-file out/notas.md --latest
+            fi
           elif ls build/libs/*.jar >/dev/null 2>&1 && grep -q "^OK" out/vanilla_informe.txt 2>/dev/null; then
             gh release create "build-${{ github.run_number }}" "${files[@]}" --title "Build ${{ github.run_number }} (en desarrollo)" --notes "Version de pruebas: no es la que se instala" --prerelease --latest=false
           else

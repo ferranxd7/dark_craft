@@ -1,0 +1,91 @@
+package com.darkcraft.enemigos;
+
+import com.darkcraft.DarkCraftMod;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+/**
+ * Los enemigos de Dark Craft (parte 13b; el formulario de 60 de los enemigos de la Ciudad Portuaria, en {@code FORMULARIOS.md}):
+ * sus tipos, sus sonidos y, para ponerlos a mano en el creativo, los objetos de invocarlos (pestana "Dark Craft · Enemigos").
+ * El primero, el soldado hueco ({@link SoldadoHueco}).
+ */
+public final class Enemigos {
+    private Enemigos() {}
+
+    public static final DeferredRegister<EntityType<?>> SERES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, DarkCraftMod.MODID);
+    public static final DeferredRegister<Item> OBJETOS = DeferredRegister.create(ForgeRegistries.ITEMS, DarkCraftMod.MODID);
+    public static final DeferredRegister<SoundEvent> SONIDOS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, DarkCraftMod.MODID);
+    public static final DeferredRegister<CreativeModeTab> PESTANAS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, DarkCraftMod.MODID);
+
+    public static final RegistryObject<EntityType<SoldadoHueco>> SOLDADO_HUECO = SERES.register("soldado_hueco",
+            () -> EntityType.Builder.<SoldadoHueco>of(SoldadoHueco::new, MobCategory.MONSTER).sized(0.62F, 1.95F)
+                    .clientTrackingRange(10).build(DarkCraftMod.MODID + ":soldado_hueco"));
+
+    public static final RegistryObject<Item> INVOCAR_SOLDADO_HUECO = OBJETOS.register("invocar_soldado_hueco",
+            () -> new Invocar(SOLDADO_HUECO::get, new Item.Properties()));
+
+    /** Al deshacerse en ceniza (de {@code tools/enemigos/enemigos.py}). */
+    public static final RegistryObject<SoundEvent> CENIZA = sonido("enemigos.ceniza");
+
+    public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("enemigos", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.darkcraft.enemigos")).icon(() -> new ItemStack(INVOCAR_SOLDADO_HUECO.get()))
+            .withTabsBefore(new ResourceLocation(DarkCraftMod.MODID, "armas"))
+            .displayItems((p, out) -> OBJETOS.getEntries().forEach(o -> out.accept(o.get()))).build());
+
+    private static RegistryObject<SoundEvent> sonido(String n) {
+        return SONIDOS.register(n, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(DarkCraftMod.MODID, n)));
+    }
+
+    public static void registrar(IEventBus modBus) {
+        SERES.register(modBus);
+        OBJETOS.register(modBus);
+        SONIDOS.register(modBus);
+        PESTANAS.register(modBus);
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(SOLDADO_HUECO.get(), SoldadoHueco.atributos().build()));
+    }
+
+    /** El objeto de invocar a un enemigo: donde se pulsa aparece uno (como sale en el mundo: su arma y su armadura al azar). */
+    public static final class Invocar extends Item {
+        private final java.util.function.Supplier<EntityType<? extends net.minecraft.world.entity.Mob>> tipo;
+
+        @SuppressWarnings("unchecked")
+        public Invocar(java.util.function.Supplier<? extends EntityType<?>> tipo, Properties p) {
+            super(p);
+            this.tipo = () -> (EntityType<? extends net.minecraft.world.entity.Mob>) tipo.get();
+        }
+
+        @Override
+        public InteractionResult useOn(UseOnContext c) {
+            if (!(c.getLevel() instanceof ServerLevel sl)) return InteractionResult.SUCCESS;
+            BlockPos p = c.getClickedPos();
+            Direction d = c.getClickedFace();
+            BlockPos donde = sl.getBlockState(p).getCollisionShape(sl, p).isEmpty() ? p : p.relative(d);
+            var e = tipo.get().spawn(sl, c.getItemInHand(), c.getPlayer(), donde, MobSpawnType.SPAWN_EGG, true,
+                    !p.equals(donde) && d == Direction.UP);
+            if (e != null && c.getPlayer() != null) {
+                e.setYRot(c.getPlayer().getYRot() + 180F);
+                e.yBodyRot = e.yHeadRot = e.getYRot();
+                if (!c.getPlayer().getAbilities().instabuild) c.getItemInHand().shrink(1);
+            }
+            return InteractionResult.CONSUME;
+        }
+    }
+}

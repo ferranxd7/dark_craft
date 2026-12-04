@@ -29,6 +29,89 @@ public final class ParticulasCombate {
         e.registerSpriteSet(Particulas.SANGRE.get(), s -> (t, l, x, y, z, dx, dy, dz) -> new Sangre(l, x, y, z, dx, dy, dz, s));
         e.registerSpriteSet(Particulas.MANCHA.get(), s -> (t, l, x, y, z, dx, dy, dz) -> new Mancha(l, x, y, z, s));
         e.registerSpriteSet(Particulas.CHISPA.get(), s -> (t, l, x, y, z, dx, dy, dz) -> new Chispa(l, x, y, z, dx, dy, dz, s));
+        e.registerSpriteSet(Particulas.CENIZA_HUECO.get(), s -> (t, l, x, y, z, dx, dy, dz) -> new Ceniza(l, x, y, z, dx, dy, dz, s));
+        e.registerSpriteSet(Particulas.BRASA_HUECO.get(), s -> (t, l, x, y, z, dx, dy, dz) -> new Brasa(l, x, y, z, dx, dy, dz, s));
+    }
+
+    /**
+     * La ceniza de un enemigo que se deshace (parte 13b1): un copo gris que sube con el calor, se mece, la lleva el aire (hacia un
+     * lado, siempre el mismo en cada copo) y, ya fria, cae despacio y se va.
+     */
+    static final class Ceniza extends TextureSheetParticle {
+        private final float lado, vaiven;
+
+        Ceniza(ClientLevel l, double x, double y, double z, double dx, double dy, double dz, SpriteSet s) {
+            super(l, x, y, z);
+            this.xd = dx;
+            this.yd = dy;
+            this.zd = dz;
+            this.lifetime = 40 + random.nextInt(40);
+            this.quadSize = 0.03F + random.nextFloat() * 0.05F;
+            this.gravity = -0.012F;
+            this.friction = 0.95F;
+            this.hasPhysics = false;
+            this.lado = random.nextFloat() * Mth.TWO_PI;
+            this.vaiven = 0.5F + random.nextFloat();
+            float g = 0.22F + random.nextFloat() * 0.2F;
+            rCol = g;
+            gCol = g * 0.97F;
+            bCol = g * 0.93F;
+            pickSprite(s);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            float f = age / (float) lifetime;
+            // sube al principio y luego cae despacio; el aire la lleva y se mece
+            gravity = f < 0.45F ? -0.012F : 0.004F;
+            xd += Mth.cos(lado) * 0.0012F + Mth.sin(age * 0.3F * vaiven) * 0.0015F;
+            zd += Mth.sin(lado) * 0.0012F + Mth.cos(age * 0.27F * vaiven) * 0.0015F;
+            alpha = f < 0.1F ? f * 10F : 1F - Math.max(0F, (f - 0.6F) / 0.4F);
+            oRoll = roll;
+            roll += 0.05F * vaiven;
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
+    }
+
+    /** Una brasa de los que se deshacen: sube deprisa, a plena luz, de amarillo a rojo, y se apaga. */
+    static final class Brasa extends TextureSheetParticle {
+        Brasa(ClientLevel l, double x, double y, double z, double dx, double dy, double dz, SpriteSet s) {
+            super(l, x, y, z);
+            this.xd = dx;
+            this.yd = dy;
+            this.zd = dz;
+            this.lifetime = 14 + random.nextInt(16);
+            this.quadSize = 0.012F + random.nextFloat() * 0.018F;
+            this.gravity = -0.02F;
+            this.friction = 0.94F;
+            this.hasPhysics = false;
+            pickSprite(s);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            float f = age / (float) lifetime;
+            rCol = 1F;
+            gCol = 0.75F - 0.5F * f;
+            bCol = 0.3F - 0.28F * f;
+            alpha = 1F - f * f;
+        }
+
+        @Override
+        protected int getLightColor(float pt) {
+            return 0xF000F0;
+        }
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
     }
 
     static final class Chispa extends TextureSheetParticle {

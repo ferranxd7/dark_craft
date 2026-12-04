@@ -63,6 +63,7 @@ class Mov:
         self.armas = []             # (lado, mano(t), hoja(t), filo(t), polo(t))
         self.dos = None             # a dos manos: (lo que hay de una mano a la otra a lo largo del puno, hombros, filo_i, codo_i)
         self.marco = None           # "pecho": las manos en los ejes del pecho
+        self.pies = {}              # lado -> f(t) -> giro del pie en el cuerpo (grados x, y, z): los que tienen pie (el soldado)
         self._agarres = {}          # donde se pidio cada mano en la ultima pose (para `alcance`)
 
     def giro(self, hueso, *claves):
@@ -99,6 +100,12 @@ class Mov:
         self.dos = (_escalar(dist), _funcion(hombros), _funcion(filo_i), _funcion(codo_i))
         return self
 
+    def pie(self, lado, giro):
+        """El giro del pie (en los ejes del cuerpo, grados x, y, z) tras la IK de su pierna: una funcion de t o claves; sin
+        nada, plano. Solo los cuerpos con pie (el soldado hueco)."""
+        self.pies[lado] = _funcion(giro)
+        return self
+
     def ik(self, cadena, objetivo, polo):
         """cadena: "pierna_d", "pierna_i", "brazo_d" o "brazo_i"; objetivo y polo: funciones de t (o vectores fijos), en los ejes
         del cuerpo."""
@@ -119,6 +126,13 @@ class Mov:
                 pose[h.nombre] = (q if q is not None else np.array([1.0, 0, 0, 0]), p)
         for cadena, objetivo, polo in self.iks:
             ik_cadena(esq, pose, cadena, np.asarray(objetivo(t), float), np.asarray(polo(t), float))
+            # (el pie, si lo hay: como se pida o plano en el cuerpo)
+            pie = "pie_" + cadena[-1]
+            if cadena.startswith("pierna") and pie in esq.i:
+                g = self.pies[cadena[-1]](t) if cadena[-1] in self.pies else (0.0, 0.0, 0.0)
+                mundo = esq.mundo(pose)
+                q_padre = esq.giro_mundo(mundo, "pierna_" + cadena[-1])
+                pose[pie] = (A.q_norm(A.q_mul(A.q_conj(q_padre), A.q_euler(*g))), None)
         if self.dos:
             hm = self.dos[1](t)
             pose["brazo_d"] = (np.array([1.0, 0, 0, 0]), np.array([hm[0], hm[1], hm[2]]))
@@ -137,7 +151,8 @@ class Mov:
             g, h, f, po = punto(mano(t)), vector(hoja(t)), vector(filo(t)), vector(polo(t))
             self._agarres[lado] = g
             q_mano = marco_mano(h, f)
-            muneca_en = g - A.q_rot(q_mano, C.AGARRE)
+            agarre = getattr(esq, "agarre", C.AGARRE)
+            muneca_en = g - A.q_rot(q_mano, agarre)
             ik_cadena(esq, pose, "brazo_" + lado, muneca_en, po)
             muneca(esq, pose, lado, h, f)
             if self.dos and lado == "d":
@@ -148,7 +163,7 @@ class Mov:
                 g = g - h * self.dos[0](t)
                 self._agarres["i"] = g
                 q_mano = marco_mano(h, f)
-                muneca_en = g - A.q_rot(q_mano, C.AGARRE)
+                muneca_en = g - A.q_rot(q_mano, agarre)
                 po = vector(self.dos[3](t)) if self.dos[3] is not None else po * np.array([-1.0, 1.0, 1.0])
                 ik_cadena(esq, pose, "brazo_i", muneca_en, po)
                 muneca(esq, pose, "i", h, f)
@@ -182,7 +197,8 @@ def ik_cadena(esq, pose, cadena, objetivo, polo):
     ha, hb = esq[a], esq[b]
     punta = esq[c].pivote if c else ha.pivote + (hb.pivote - ha.pivote) * 2 if cadena.startswith("pierna") else None
     if cadena.startswith("pierna"):
-        punta = np.array([hb.pivote[0], 0.0, hb.pivote[2]])
+        pie = "pie_" + cadena[-1]
+        punta = esq[pie].pivote if pie in esq.i else np.array([hb.pivote[0], 0.0, hb.pivote[2]])
     l1 = float(np.linalg.norm(hb.pivote - ha.pivote))
     l2 = float(np.linalg.norm(punta - hb.pivote))
     # (lo que se mueve el primero, si se mueve: el hombro hacia dentro de las armas a dos manos)

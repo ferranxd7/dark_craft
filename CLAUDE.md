@@ -19,7 +19,8 @@ bloques se siguen haciendo.
   (`ci/instalador.py`, para quien lo quiera), lo que se pone por defecto la primera vez (`arranque/`, `client/Lejania.java`)
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
-  `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo).
+  `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
   de 24.000 x 24.000 hecho a mano, un solo mapa: nada de ir de un mundo a otro; 20 regiones; el arbol aureo; solo terreno
@@ -1793,8 +1794,9 @@ vale para todas las regiones, tambien): el combate como Elden Ring y en tercera 
 efectos), enemigos propios hechos en Blender con animaciones "que flipas", cuatro jefes en el castillo... El orden: 13a el
 combate (13a1 la camara, 13a2 el cuerpo del caballero con sus animaciones, 13a3 los golpes con la espada larga, 13a4 rodar,
 bloquear y parar, la postura y el aguante, 13a5 las primeras armas: 13a5a la katana, la daga y los efectos, 13a5b el mandoble y
-la lanza, a dos manos, y 13a5c el hacha, la maza y el escudo), 13b el primer enemigo (el soldado hueco; con el, los golpes
-criticos) y despues lo demas.
+la lanza, a dos manos, y 13a5c el hacha, la maza y el escudo), 13b el primer enemigo (13b1 el soldado hueco: su cuerpo, su
+armadura, como se mueve y su muerte en ceniza; 13b2 la pelea: sus golpes, la guardia, el tambaleo, sus sonidos y voces y lo
+que suelta; 13b3 los golpes criticos) y despues lo demas.
 
 ### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
 
@@ -2062,6 +2064,59 @@ criticos) y despues lo demas.
   ligeros: el aturdir tiene que saltar) y la espada con el escudo (llevandolo; fijado al jabali —en guardia el jugador mira adonde
   mira la camara—, en guardia con el escudo un golpe de 6 no le quita nada; el desvio con el escudo; un golpe de la espada con el
   escudo delante); capturas `cliente_armas20..29`.
+
+### Parte 13b1: el soldado hueco (su cuerpo, su armadura, como se mueve y su muerte en ceniza)
+
+- **El cuerpo y la armadura** (`tools/enemigos/hueco.py`, con lo comun de `malla3d.py` y `pintura.py`): una malla de verdad, con
+  proporciones de verdad (unos 31,6 pixeles: 1,97 bloques; la cabeza, una septima parte), hecha como en Blender: piezas de secciones
+  a lo largo de un camino (`malla3d.tubo`: el tronco, los brazos, las piernas, la cofia, el casco —un perfil que da la vuelta—, la
+  bota y el pie) y laminas (`lamina`: la cara, la sobreveste, los faldones —con sus dos caras—, la falda de la cota en dos
+  mitades), cada punto con sus dos huesos y el peso del primero (como el caballero) y su normal (la luz suave). El esqueleto
+  (`esqueleto()`: los nombres del caballero mas `cuello`, `pie_d`/`pie_i` y los faldones `faldon_d1..3` y `faldon_a1..3`; el agarre,
+  1,35 por debajo de la muneca): la cota de malla hasta medio muslo (abierta delante y detras: cada mitad de la falda sigue a su
+  muslo), las mangas de malla hasta el codo, el gambeson acolchado y un brazal de cuero en el antebrazo, el puno cerrado con su
+  pulgar, las calzas de lana, las botas con la vuelta y el pie con su suela, la sobreveste azul con la cenefa de oro y el arbol
+  aureo (`ciudad._arbol_emblema`) y sus faldones rotos por abajo, el cinturon con la hebilla y la bolsa, la cofia de malla con la
+  esclavina (el borde de anillos de laton) y el hueco de la cara (transparente en la textura), la cara seca y hundida (`cara_z`:
+  las cuencas, los pomulos, las mejillas hundidas, la nariz pegada, los labios retirados) con los ojos en el fondo de las
+  cuencas (modo "brilla") y su halo (modo "suma"), y dos cascos (grupos: `capacete`, el de ala ancha, y `nasal`). **La textura**
+  (512 x 512, 8 texeles por pixel como los bloques): cada pieza tiene su rectangulo (`empaquetar`) y su pintor, que pinta texel a
+  texel sabiendo donde cae cada uno en el cuerpo (`Pieza.mapa`: el ruido en 3D sigue de una pieza a otra): la malla anillo a
+  anillo (`pintura.malla_anillos`), la tela con su trama, la suciedad y los bordes rotos (`tela`, `borde_roto`), el cuero, el
+  acero con su oxido, la piel seca (`piel`) y la cara pintada desde su forma (lo hundido, oscuro; los dientes, las arrugas).
+  `python3 tools/enemigos/enemigos.py` lo escribe todo (`cuerpos/soldado_hueco.json`, formato 2: con normales, triangulos, grupos
+  y modos; `textures/entity/soldado_hueco.png`; las animaciones; los textos, el objeto de invocar, las particulas y el sonido).
+  **Verlo sin el juego**: `vista_malla.c` (un dibujante en C para mallas: normales suaves, recortes, caras de atras quitadas, lo que
+  brilla con su halo, sombra del sol, de dia o de noche; `vista_malla.py`) y `hueco.vistas(carpeta)`; `hueco_mov.py --vistas DIR`
+  (tiras de fotogramas de cada animacion, con la espada y el escudo como cajas). **En Blender** (`tools/enemigos/blender_hueco.py`;
+  `codigo(commit)` arma en el Blender del usuario, por el MCP, la escena `DC_enemigos`: cada parte con su textura —bajada del
+  repositorio y metida en el .blend—, el esqueleto con todos los huesos hacia +Y y sin roll —asi su giro es el del juego—, los
+  grupos de vertices y el modificador, la espada y el escudo —los modelos de los objetos— colgados de las manos, y una accion por
+  animacion, con los faldones donde los deja la tela; con suelo, luces y camara; deja la escena de antes del usuario en la
+  ventana —`esc["anterior"]`—). Ejes de Blender: X = x / 16, Y = -z / 16, Z = y / 16.
+- **Las animaciones** (`tools/enemigos/hueco_mov.py`; `movimientos.Mov` sirve: con pie, la IK de la pierna llega al tobillo y el
+  pie se pone como pide `Mov.pie` o plano; el agarre, `esq.agarre`): `quieto` (encorvado, el arma baja, el escudo colgando, respira
+  mal y la cabeza da tirones), `andar` (la ronda a 1,15 bloques por segundo; `marcha`: los pies ruedan —el talon al pisar y la
+  bola al despegar— sin resbalar, las rodillas dobladas y un pie que arrastra), `correr`, `guardia`, `alerta` (el respingo; acaba
+  en la guardia) y `muerte` (se dobla, cae de rodillas y se derrumba de cara al suelo). Las espadas no se meten en el suelo.
+- **En el juego**: `enemigos/Enemigos` (el tipo `darkcraft:soldado_hueco`, 0,62 x 1,95; el objeto `invocar_soldado_hueco` —donde
+  se pulsa aparece uno— en la pestana "Dark Craft · Enemigos"; el sonido `enemigos.ceniza`) y `enemigos/SoldadoHueco` (26 de vida;
+  la variante —0 espada y escudo con capacete, 1 lanza y escudo con nasal, 2 hacha con capacete, 3 maza y escudo con nasal— con
+  las armas de Dark Craft; la ronda despacio alrededor de donde aparecio —`Ronda`, a `ANDAR` 0,56 de la velocidad: ~1,15 bloques
+  por segundo—; `Vigilar`: al ver a un jugador —no en creativo— a 14 se pone alerta y le mira en guardia hasta que se va; de
+  momento no ataca; lo que hace de una vez va al cliente con `ACCION` y `ACCION_T`). **Al morir** (`tickDeath`): cae (`CAE`, 34
+  ticks), se deshace en ceniza (`CENIZA`, 42: particulas `ceniza_hueco` y `brasa_hueco` por donde esta tendido) y se va del mundo.
+  En el cliente, `client/enemigos/DibujoHueco` (la malla con `client/cuerpo/DibujoMalla` —cada punto se calcula una vez, las
+  normales giradas, triangulos; y la ceniza: cara a cara, de la cabeza a los pies, al rojo por el borde, gris, se encoge y se la
+  lleva el aire— con `entityCutout`, o `entityTranslucentCull` mientras se deshace; los ojos y su halo con `RenderType.eyes`; las
+  armas en el agarre como las del caballero) y `client/enemigos/AnimadorHueco` (quieto o en guardia, andar y correr con la fase
+  por lo andado, en guardia de cintura para arriba, la alerta, la muerte, la cabeza y el cuello hacia donde mira; **los faldones**,
+  un pendulo con muelle que cuelga a plomo, se va atras al andar y no deja que los muslos lo atraviesen). La textura es suelta y
+  con mipmaps (`TexturaBarco.de("darkcraft:entity/soldado_hueco")`). Unos 6.400 puntos por soldado.
+- Pruebas: el plan `enemigos` (`gh workflow run build.yml -R ferranxd7/dark_craft --ref RAMA -f plan=enemigos`, unos 20 minutos; y
+  corto en el completo, despues del combate): cuatro soldados en el patio de armas (de frente, de lado, de espaldas, la cara y de
+  noche), uno que anda (su IA unos ticks antes: sin estar en el suelo no hace el camino), otro que se pone alerta y otro que muere
+  (cae, se deshace y se va del mundo); capturas `cliente_hueco<NN>_<que>` y la linea `enemigos 13b1: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
