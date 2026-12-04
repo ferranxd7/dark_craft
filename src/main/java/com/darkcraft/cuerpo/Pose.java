@@ -1,4 +1,4 @@
-package com.darkcraft.client.cuerpo;
+package com.darkcraft.cuerpo;
 
 /**
  * Una pose del cuerpo (parte 13a2): por hueso, su giro (cuaternion w, x, y, z) y su desplazamiento (pixeles), en los ejes de su

@@ -1,0 +1,54 @@
+package com.darkcraft.combate;
+
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+
+/**
+ * Un arma de Dark Craft (parte 13a3; el formulario de los enemigos: "un gran inventario de armas", "muy muy realistas", hechas en
+ * Blender: {@code tools/combate/armas3d.py}). No hace lo del juego (ni pica bloques ni se usa): los golpes los lleva el combate
+ * de Dark Craft ({@link Combate}): su tipo dice sus animaciones (las de {@code tools/combate/espada.py} para la espada) y sus
+ * numeros, el dano y la hoja (de donde a donde corta, en pixeles desde el agarre a lo largo de la hoja).
+ */
+public class Arma extends Item {
+    /** El tipo: el prefijo de sus animaciones ("espada": espada_ligero_1...). */
+    public final String tipo;
+    /** El dano de un golpe ligero (el fuerte, por {@link Combate#FUERTE}; cargado, por {@link Combate#CARGADO}). */
+    public final float dano;
+    /** La hoja: desde donde corta y hasta donde (pixeles del modelo desde el agarre, a lo largo de la hoja). */
+    public final float hojaDesde, hojaHasta;
+
+    public Arma(String tipo, float dano, float hojaDesde, float hojaHasta, Properties p) {
+        super(p);
+        this.tipo = tipo;
+        this.dano = dano;
+        this.hojaDesde = hojaDesde;
+        this.hojaHasta = hojaHasta;
+    }
+
+    @Override
+    public boolean canAttackBlock(BlockState estado, Level nivel, BlockPos sitio, Player jugador) {
+        return false;
+    }
+
+    @Override
+    public UseAnim getUseAnimation(ItemStack cosa) {
+        return UseAnim.NONE;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level nivel, Player jugador, InteractionHand mano) {
+        return InteractionResultHolder.pass(jugador.getItemInHand(mano));
+    }
+
+    /** El arma en la mano principal (null: ninguna). */
+    public static Arma de(Player p) {
+        return p.getMainHandItem().getItem() instanceof Arma a ? a : null;
+    }
+}

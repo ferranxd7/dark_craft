@@ -1,5 +1,7 @@
 package com.darkcraft.client.cuerpo;
 
+import com.darkcraft.cuerpo.Animaciones;
+import com.darkcraft.cuerpo.Pose;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -43,7 +45,7 @@ public final class Animador {
     private double ultimoT = Double.NaN;
     private float tiempo, fase, vel, dir, wMov, wCorrer, wAgachado, wAire, tAire, wCaer, tSalto = 9F, tAterrizar = 9F,
             wAterrizar, ladeo, yawAntes = Float.NaN;
-    private float wSostD, wSostI, wArco, wEscudo, wComer;
+    private float wSostD, wSostI, wArco, wEscudo, wComer, wArma;
     private boolean enSueloAntes = true, saltando;
     private float yawPropio = Float.NaN;
 
@@ -123,7 +125,11 @@ public final class Animador {
         boolean seMueve = mx * mx + mz * mz > 0.0004 || e.isPassenger();
         if (Float.isNaN(yawPropio)) yawPropio = yawCabezaMundo;
         float dif = Mth.wrapDegrees(yawCabezaMundo - yawPropio);
-        if (e.isPassenger()) yawPropio = Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot);   // (montado, el de la montura)
+        com.darkcraft.combate.Combate.Estado ce = e instanceof net.minecraft.world.entity.player.Player pl
+                ? com.darkcraft.combate.Combate.de(pl) : null;
+        Animaciones.Clip cc = ce != null ? com.darkcraft.combate.Combate.clipActual((net.minecraft.world.entity.player.Player) e, ce) : null;
+        if (cc != null) yawPropio += Mth.wrapDegrees(ce.yaw - yawPropio) * (float) (1 - Math.exp(-dt / 0.03));
+        else if (e.isPassenger()) yawPropio = Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot);   // (montado, el de la montura)
         else if (seMueve || e.isUsingItem() || e.getAttackAnim(pt) > 0F) yawPropio += dif * (float) (1 - Math.exp(-dt / 0.07));
         else if (Math.abs(dif) > 50F) yawPropio += (dif - Math.copySign(50F, dif));
         yawPropio = Mth.wrapDegrees(yawPropio);
@@ -216,11 +222,32 @@ public final class Animador {
             }
         }
 
+        // ---- el arma de Dark Craft en la mano: en guardia (quieto) y llevandola (andando); y el golpe, que manda en todo
+        com.darkcraft.combate.Arma arma = e.getMainHandItem().getItem() instanceof com.darkcraft.combate.Arma ar ? ar : null;
+        wArma = hacia(wArma, arma != null ? 1F : 0F, dt, 0.15F);
+        if (arma != null && wArma > 0.01F && !e.isPassenger()) {
+            String g = arma.tipo + "_guardia", l = arma.tipo + "_llevar";
+            if (an.tiene(g)) {
+                an.clip(g).muestra(tiempo, a);
+                pose.mezclar(a, wArma * (1 - wMov) * (1 - wAire), null);
+            }
+            if (an.tiene(l)) {
+                an.clip(l).muestra(0F, a);
+                pose.mezclar(a, wArma * Math.max(wMov, wAire) * 0.85F, mBrazoD);
+            }
+        }
+        if (cc != null) {
+            float tc = com.darkcraft.combate.Combate.tiempo((net.minecraft.world.entity.player.Player) e, ce, pt);
+            cc.muestra(tc, a);
+            float w = suave(tc / 0.07F) * (cc.bucle ? 1F : 1F - suave((tc - (cc.largo - 0.14F)) / 0.14F));
+            pose.mezclar(a, w, null);
+        }
+
         // ---- los brazos
         ItemStack principal = e.getMainHandItem(), otra = e.getOffhandItem();
         boolean derechaPrincipal = !(e instanceof Player p) || p.getMainArm() == HumanoidArm.RIGHT;
         ItemStack enD = derechaPrincipal ? principal : otra, enI = derechaPrincipal ? otra : principal;
-        wSostD = hacia(wSostD, enD.isEmpty() ? 0F : 1F, dt, 0.12F);
+        wSostD = hacia(wSostD, enD.isEmpty() || (arma != null && derechaPrincipal) ? 0F : 1F, dt, 0.12F);
         wSostI = hacia(wSostI, enI.isEmpty() ? 0F : 1F, dt, 0.12F);
         float conMov = 1F - 0.55F * wMov * (1 - wAgachado);
         if (wSostD > 0.01F) {
@@ -254,7 +281,7 @@ public final class Animador {
             pose.mezclar(a, wComer, mCabezaBrazoD);
         }
         // el golpe de siempre (lo que dura el del juego)
-        float g = e.getAttackAnim(pt);
+        float g = arma != null || cc != null ? 0F : e.getAttackAnim(pt);
         if (g > 0F) {
             golpe.muestra(g * golpe.largo, a);
             float w = suave(g / 0.12F) * (1 - suave((g - 0.75F) / 0.25F));

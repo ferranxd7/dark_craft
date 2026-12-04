@@ -250,6 +250,8 @@ public final class Camara {
     /** Si el jugador esta apuntando (pulsa golpear o usar, o usa algo: un arco, comer...). */
     static boolean apuntando(LocalPlayer p) {
         Minecraft mc = Minecraft.getInstance();
+        // (con un arma de Dark Craft, golpear no es apuntar: el golpe ya mira hacia donde toca)
+        if (com.darkcraft.combate.Arma.de(p) != null) return p.isUsingItem() || mc.screen == null && mc.options.keyUse.isDown();
         return p.isUsingItem() || mc.screen == null && (mc.options.keyAttack.isDown() || mc.options.keyUse.isDown());
     }
 

@@ -183,7 +183,7 @@ public final class ClientCiTest {
             return;
         }
         if (PLAN.equals("combate")) {
-            log("Plan: el combate (parte 13a: la camara en tercera persona, fijar al enemigo y los ajustes)");
+            log("Plan: el combate (parte 13a: la camara en tercera persona, fijar al enemigo, los ajustes, el cuerpo y la espada)");
             int fin = combate13a(20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
@@ -3224,6 +3224,189 @@ public final class ClientCiTest {
         return t + 30;
     }
 
+    /** El maniqui y el jabali de la prueba de la espada (se quitan al acabar). */
+    private static net.minecraft.world.entity.Entity maniquiCombate, jabaliSangre;
+    /** Donde empieza la prueba de la espada. */
+    private static double espadaX, espadaY, espadaZ;
+
+    /** Pide un golpe como si se pulsara el boton de golpear {@code ticks} ticks (1: ligero; 18: el fuerte cargado). */
+    private static void pulsa(int ticks) {
+        com.darkcraft.client.combate.EntradaCombate.pruebaTicks = ticks;
+        com.darkcraft.client.combate.EntradaCombate.alPulsar();
+    }
+
+    /** Vuelve el jugador al sitio de empezar, mirando al este (al maniqui). */
+    private static void alSitio(ServerPlayer sp) {
+        sp.teleportTo(sp.serverLevel(), espadaX, espadaY, espadaZ, -90F, 0F);
+        sp.setYHeadRot(-90F);
+    }
+
+    /**
+     * La espada larga (parte 13a3): con la espada en la mano y un maniqui delante (al este, a 1,9), la guardia, los tres golpes
+     * ligeros seguidos, el fuerte cargado, un golpe a un jabali viejo (la sangre y, despues, las manchas del suelo), la espada en
+     * primera persona (quieta y golpeando) y el inventario. En el informe, lo que empezo el servidor y lo que recibio el maniqui.
+     * Capturas {@code cliente_espada<NN>_<que>}.
+     */
+    private static int espada13a3(int t, int[] mal, boolean castillo) {
+        atTicks(t, "Espada: preparar", m -> {
+            sueltaTeclas(m);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.options.hideGui = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 3.4;
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = -90F;
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                espadaX = castillo ? 10730.5 : Math.floor(sp.getX()) + 0.5;
+                espadaZ = castillo ? -4214.5 : Math.floor(sp.getZ()) + 0.5;
+                espadaY = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        (int) Math.floor(espadaX), (int) Math.floor(espadaZ));
+                alSitio(sp);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESPADA_LARGA.get()));
+                sp.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.OBJETO_MANIQUI.get()));
+                com.darkcraft.combate.Maniqui mq = com.darkcraft.combate.Armas.MANIQUI.get().create(lvl);
+                double mx = espadaX + 1.9;
+                int my = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(mx),
+                        (int) Math.floor(espadaZ));
+                mq.moveTo(mx, my, espadaZ, 90F, 0F);
+                mq.setYBodyRot(90F);
+                mq.setYHeadRot(90F);
+                lvl.addFreshEntity(mq);
+                maniquiCombate = mq;
+                com.darkcraft.combate.CombateServidor.empezados = 0;
+                com.darkcraft.combate.Combate.ultimo = "-";
+                log(String.format(java.util.Locale.ROOT, "  espada: el jugador en %.1f %.1f %.1f, el maniqui en %.1f %d %.1f", espadaX,
+                        espadaY, espadaZ, mx, my, espadaZ));
+            });
+        });
+        atTicks(t + 30, "Espada: la camara de tres cuartos", m -> {
+            boolean arma = com.darkcraft.combate.Arma.de(m.player) != null;
+            log("  espada: en la mano " + BuiltInRegistries.ITEM.getKey(m.player.getMainHandItem().getItem()) + (arma ? "" : " (NO ES UN ARMA)"));
+            if (!arma) mal[0]++;
+            com.darkcraft.client.combate.Camara.poner(155F, 10F);
+        });
+        atTicks(t + 40, "captura: espada en guardia", m -> {
+            log("  " + cuerpo(m));
+            shot(m, "cliente_espada01_guardia");
+        });
+        // los tres ligeros seguidos (cada uno se pide cuando el de antes ya se puede cortar)
+        atTicks(t + 44, "Espada: ligero 1", m -> pulsa(1));
+        atTicks(t + 50, "captura: espada ligero 1", m -> {
+            log("  espada: " + golpeEn(m));
+            shot(m, "cliente_espada02_ligero1");
+        });
+        atTicks(t + 56, "Espada: ligero 2", m -> pulsa(1));
+        atTicks(t + 62, "captura: espada ligero 2", m -> {
+            log("  espada: " + golpeEn(m));
+            shot(m, "cliente_espada03_ligero2");
+        });
+        atTicks(t + 68, "Espada: ligero 3", m -> pulsa(1));
+        atTicks(t + 75, "captura: espada ligero 3", m -> {
+            log("  espada: " + golpeEn(m));
+            shot(m, "cliente_espada04_ligero3");
+        });
+        atTicks(t + 100, "Espada: lo de los ligeros", m -> server(m, sp -> {
+            var mq = (com.darkcraft.combate.Maniqui) sp.serverLevel().getEntity(maniquiCombate.getId());
+            int empezados = com.darkcraft.combate.CombateServidor.empezados;
+            log(String.format(java.util.Locale.ROOT, "  espada: ligeros: el servidor empezo %d golpes; el maniqui recibio %d (%.1f en total); el ultimo: %s",
+                    empezados, mq == null ? -1 : mq.golpes, mq == null ? 0F : mq.recibido, com.darkcraft.combate.Combate.ultimo));
+            if (empezados < 3 || mq == null || mq.golpes < 3) mal[0]++;
+            alSitio(sp);
+        }));
+        // el fuerte: cargando 0,9 s y soltado
+        atTicks(t + 110, "Espada: cargar el fuerte", m -> pulsa(18));
+        atTicks(t + 124, "captura: espada cargando", m -> {
+            log("  espada: " + golpeEn(m));
+            shot(m, "cliente_espada05_carga");
+        });
+        atTicks(t + 131, "captura: espada fuerte", m -> {
+            log("  espada: " + golpeEn(m));
+            shot(m, "cliente_espada06_fuerte");
+        });
+        atTicks(t + 150, "Espada: lo del fuerte", m -> server(m, sp -> {
+            var mq = (com.darkcraft.combate.Maniqui) sp.serverLevel().getEntity(maniquiCombate.getId());
+            log(String.format(java.util.Locale.ROOT, "  espada: fuerte: el maniqui recibio %d golpes; el ultimo de %.1f; %s",
+                    mq == null ? -1 : mq.golpes, mq == null ? 0F : mq.ultimo, com.darkcraft.combate.Combate.ultimo));
+            if (mq == null || mq.golpes < 4 || mq.ultimo < 7F * com.darkcraft.combate.Combate.FUERTE - 0.01F) mal[0]++;
+        }));
+        // la sangre: un jabali viejo quieto en el sitio del maniqui
+        atTicks(t + 154, "Espada: un jabali viejo", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            if (maniquiCombate != null) {
+                var mq = lvl.getEntity(maniquiCombate.getId());
+                if (mq != null) mq.discard();
+            }
+            com.darkcraft.fauna.Jabali j = com.darkcraft.fauna.Fauna.JABALI.get().create(lvl);
+            j.ponerTipo(com.darkcraft.fauna.Jabali.VIEJO);
+            double jx = espadaX + 1.9;
+            int jy = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(jx),
+                    (int) Math.floor(espadaZ));
+            j.moveTo(jx, jy, espadaZ, 0F, 0F);
+            j.setYBodyRot(0F);
+            j.setYHeadRot(0F);
+            j.setNoAi(true);
+            lvl.addFreshEntity(j);
+            jabaliSangre = j;
+            alSitio(sp);
+        }));
+        atTicks(t + 172, "Espada: golpe al jabali", m -> pulsa(1));
+        atTicks(t + 179, "captura: espada sangre", m -> {
+            log("  espada: " + golpeEn(m));
+            shot(m, "cliente_espada07_sangre");
+        });
+        atTicks(t + 184, "Espada: mirar al suelo", m -> com.darkcraft.client.combate.Camara.poner(150F, 48F));
+        atTicks(t + 215, "captura: espada manchas", m -> {
+            shot(m, "cliente_espada08_manchas");
+            server(m, sp -> {
+                var j = jabaliSangre == null ? null : (net.minecraft.world.entity.LivingEntity) sp.serverLevel().getEntity(jabaliSangre.getId());
+                log(String.format(java.util.Locale.ROOT, "  espada: el jabali viejo: vida %.1f de %.1f; %s", j == null ? -1F : j.getHealth(),
+                        j == null ? -1F : j.getMaxHealth(), com.darkcraft.combate.Combate.ultimo));
+                if (j == null || j.getHealth() >= j.getMaxHealth()) mal[0]++;
+            });
+        });
+        // en primera persona: quieta y golpeando (el brazo del juego)
+        atTicks(t + 220, "Espada: primera persona", m -> {
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            m.options.hideGui = false;
+            m.player.setYRot(-90F);
+            m.player.setXRot(12F);
+        });
+        atTicks(t + 228, "captura: espada en primera persona", m -> shot(m, "cliente_espada09_primera"));
+        atTicks(t + 230, "Espada: golpe en primera persona", m -> pulsa(1));
+        atTicks(t + 234, "captura: espada golpe en primera persona", m -> {
+            log("  espada: " + golpeEn(m));
+            shot(m, "cliente_espada10_primera_golpe");
+        });
+        atTicks(t + 250, "Espada: el inventario", m -> m.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(m.player)));
+        atTicks(t + 260, "captura: espada inventario", m -> shot(m, "cliente_espada11_inventario"));
+        atTicks(t + 265, "Espada: fin", m -> {
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+            com.darkcraft.client.combate.Ajustes.distancia = 4.0;
+            server(m, sp -> {
+                if (jabaliSangre != null) {
+                    var j = sp.serverLevel().getEntity(jabaliSangre.getId());
+                    if (j != null) j.discard();
+                }
+                jabaliSangre = maniquiCombate = null;
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                sp.getInventory().setItem(1, net.minecraft.world.item.ItemStack.EMPTY);
+            });
+        });
+        return t + 275;
+    }
+
+    /** Lo que hace el jugador ahora en el combate (para el informe). */
+    private static String golpeEn(Minecraft m) {
+        var e = com.darkcraft.combate.Combate.de(m.player);
+        var c = com.darkcraft.combate.Combate.clipActual(m.player, e);
+        return c == null ? "sin golpe" : String.format(java.util.Locale.ROOT, "%s a %.2f s, paso %d, carga %.2f, mira a %.0f", c.nombre,
+                com.darkcraft.combate.Combate.tiempo(m.player, e, 0F), e.paso, e.carga, net.minecraft.util.Mth.wrapDegrees(m.player.getYRot()));
+    }
+
     /** El jabali de la prueba de fijar (se quita al acabar). */
     private static net.minecraft.world.entity.Entity jabaliCombate;
     /** Donde estaba el jugador al empezar a andar (para ver hacia donde fue). */
@@ -3389,6 +3572,7 @@ public final class ClientCiTest {
         });
         t += 15;
         t = cuerpo13a(t, mal);
+        t = espada13a3(t, mal, castillo);
         if (castillo) {
             // de espaldas a la gran torre: la camara, que iria dentro del muro, se acerca
             atTicks(t, "Combate: contra la pared", m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), 10764.5, py, -4232.5, 90F, 0F)));

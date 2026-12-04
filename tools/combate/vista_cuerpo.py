@@ -67,7 +67,7 @@ def caras_arma(esq, mundo, lado="d", arma=ESPADA, mano=None):
     """Las caras de un arma en la mano (para dibujar): cajas en los ejes de la mano."""
     import animar as A
     if mano is None:
-        mano = C.manos_jugador()[lado]
+        mano = C.agarres_jugador()[lado]
     m = mundo["mano_" + lado]
     origen = (m @ np.array([*mano, 1.0]))[:3]
     R = m[:3, :3]

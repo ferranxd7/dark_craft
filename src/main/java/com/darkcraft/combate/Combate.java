@@ -1,0 +1,263 @@
+package com.darkcraft.combate;
+
+import com.darkcraft.cuerpo.Animaciones;
+import com.darkcraft.cuerpo.DatosCuerpo;
+import com.darkcraft.cuerpo.Huesos;
+import com.darkcraft.cuerpo.Pose;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
+
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/**
+ * El combate de Dark Craft (parte 13a3; el formulario de los enemigos: "como Elden Ring"): los golpes de las armas. Cada jugador
+ * tiene su {@link Estado} (en el servidor y en los clientes: lo que hace, desde cuando y hacia donde). Lo que pide el jugador
+ * (golpe ligero, golpe corriendo, cargar el fuerte y soltarlo: {@link Peticion}) lo decide {@link #decidir}: los ligeros van en
+ * cadena (1, 2, 3 y otra vez), cada uno se puede pedir desde su {@code combo[0]} (se guarda) y empieza en su {@code combo[1]}
+ * (corta lo de antes). Lo deciden igual el cliente (para que se vea al momento) y el servidor (el que manda: lo cuenta a los
+ * demas). Los tiempos van con la hora del mundo (en ticks, la misma en el servidor y en los clientes).
+ * <p>
+ * En el servidor, cada tick, la hoja del arma (de las animaciones: el agarre de la mano derecha y la hoja a lo largo de su +z, del
+ * {@link Arma#hojaDesde} al {@link Arma#hojaHasta}) barre lo de la ventana en la que corta y a quien toca le da (una vez por
+ * golpe): el dano del arma (por {@link #FUERTE} el fuerte, por {@link #CARGADO} cargado), con poco empujon, el sonido y la
+ * sangre ({@link Efectos}).
+ */
+public final class Combate {
+    private Combate() {}
+
+    public static final float FUERTE = 1.5F, CARGADO = 2.0F;
+    /** Lo que se tarda en soltar el boton para que sea un golpe ligero (si no, se carga el fuerte). */
+    public static final float CARGA_DESDE = 0.22F;
+    /** Cargado del todo (y se suelta solo): segundos de carga. */
+    public static final float CARGA_MAX = 1.1F;
+
+    public enum Peticion { LIGERO, CORRIENDO, CARGAR, SOLTAR }
+
+    /** Lo que hace un jugador. */
+    public static final class Estado {
+        /** La animacion (null: nada); el paso de la cadena de ligeros (1 a 3). */
+        public String clip;
+        public int paso;
+        /** Cuando empezo (la hora del mundo, en ticks) y hacia donde (yaw). */
+        public double inicio;
+        public float yaw;
+        /** El fuerte: cuando se empezo a cargar (ticks) y lo cargado al soltar (0 a 1). */
+        public double cargaInicio = -1;
+        public float carga;
+        /** Lo pedido mientras tanto (se hace en cuanto se pueda). */
+        public Peticion guardada;
+        /** A quien ha dado ya este golpe (ids). */
+        public final Set<Integer> golpeados = new HashSet<>();
+        /** La ultima hora (ticks) mirada del barrido. */
+        public double barridoHasta;
+
+        public boolean activo() {
+            return clip != null;
+        }
+    }
+
+    private static final Map<Player, Estado> ESTADOS = new WeakHashMap<>();
+
+    public static synchronized Estado de(Player p) {
+        return ESTADOS.computeIfAbsent(p, k -> new Estado());
+    }
+
+    public static Animaciones animaciones() {
+        return Animaciones.de("jugador");
+    }
+
+    /** Los segundos desde que empezo lo que hace ({@code pt}: la fraccion del tick, en el cliente). */
+    public static float tiempo(Player p, Estado e, float pt) {
+        return (float) ((p.level().getGameTime() + pt - e.inicio) / 20.0);
+    }
+
+    /** El clip que hace ahora (null: nada), con lo que ya ha acabado quitado. */
+    public static Animaciones.Clip clipActual(Player p, Estado e) {
+        if (e.clip == null) return null;
+        Animaciones an = animaciones();
+        if (!an.tiene(e.clip)) {
+            e.clip = null;
+            return null;
+        }
+        Animaciones.Clip c = an.clip(e.clip);
+        if (!c.bucle && tiempo(p, e, 0F) > c.largo) {
+            e.clip = null;
+            e.paso = 0;
+            return null;
+        }
+        return c;
+    }
+
+    /**
+     * Lo que pasa con lo que se pide ahora: el clip que empieza (o null: nada, o se guarda para luego). {@code ahora}: la hora del
+     * mundo (ticks); {@code corriendo}: si va esprintando.
+     */
+    public static String decidir(Player p, Estado e, Peticion pide, double ahora, boolean corriendo) {
+        Arma a = Arma.de(p);
+        if (a == null) return null;
+        Animaciones an = animaciones();
+        Animaciones.Clip c = clipActual(p, e);
+        float t = c == null ? 0F : (float) ((ahora - e.inicio) / 20.0);
+        boolean cargando = c != null && c.nombre.endsWith("_pesado_carga");
+        if (pide == Peticion.SOLTAR) {
+            if (!cargando) return null;
+            e.carga = Mth.clamp((float) ((ahora - e.cargaInicio) / 20.0) / CARGA_MAX, 0F, 1F);
+            return a.tipo + "_pesado";
+        }
+        // libre o en el corte del golpe de antes: empieza; antes de eso, se guarda (si ya se puede pedir)
+        boolean libre = c == null || (c.combo != null && t >= c.combo[1]) || (c.combo == null && !cargando && c.bucle);
+        if (!libre) {
+            if (c.combo != null && t >= c.combo[0]) e.guardada = pide;
+            return null;
+        }
+        return switch (pide) {
+            case LIGERO -> {
+                int siguiente = c != null && c.nombre.startsWith(a.tipo + "_ligero_") ? e.paso % 3 + 1 : 1;
+                String n = (corriendo && c == null ? a.tipo + "_corriendo" : a.tipo + "_ligero_" + siguiente);
+                yield an.tiene(n) ? n : null;
+            }
+            case CORRIENDO -> an.tiene(a.tipo + "_corriendo") ? a.tipo + "_corriendo" : null;
+            case CARGAR -> an.tiene(a.tipo + "_pesado_carga") ? a.tipo + "_pesado_carga" : null;
+            default -> null;
+        };
+    }
+
+    /** Empieza el clip (lo decidido) a la hora {@code ahora}, mirando hacia {@code yaw}. */
+    public static void empezar(Estado e, String clip, double ahora, float yaw) {
+        if (clip.endsWith("_ligero_1") || clip.endsWith("_ligero_2") || clip.endsWith("_ligero_3"))
+            e.paso = clip.charAt(clip.length() - 1) - '0';
+        else if (!clip.endsWith("_pesado")) e.paso = 0;
+        if (clip.endsWith("_pesado_carga")) {
+            e.cargaInicio = ahora;
+            e.carga = 0F;
+        }
+        e.clip = clip;
+        e.inicio = ahora;
+        e.yaw = yaw;
+        e.guardada = null;
+        e.golpeados.clear();
+        e.barridoHasta = ahora;
+    }
+
+    /** Si el jugador no puede andar (esta golpeando o cargando). */
+    public static boolean quieto(Player p) {
+        Estado e = de(p);
+        return clipActual(p, e) != null;
+    }
+
+    // ------------------------------------------------------------------ la hoja (para ver a quien da)
+
+    private static Matrix4f[] mats;
+
+    /**
+     * La hoja del arma en el mundo a los {@code t} segundos del clip: {base, punta}. El cuerpo (sin la pose de andar: la del clip
+     * entera) en el sitio del jugador, mirando hacia el yaw del golpe, a la escala del jugador.
+     */
+    public static synchronized Vec3[] hoja(Player p, Animaciones.Clip c, float t, float yaw, Arma a) {
+        DatosCuerpo.Variante var = DatosCuerpo.de("jugador").variantes.get("ancho");
+        Pose pose = new Pose(animaciones().huesos.length);
+        c.muestra(t, pose);
+        mats = Huesos.calcular(var, pose, mats);
+        int mano = var.indice("mano_d");
+        float[] g = var.agarres().get("d");
+        Matrix4f m = mats[mano];
+        Vector4f agarre = m.transform(new Vector4f(g[0], g[1], g[2], 1F));
+        Vector4f eje = m.transform(new Vector4f(0F, 0F, 1F, 0F));
+        float esc = 0.9375F / 16F;
+        double sy = Math.sin(Math.toRadians(-yaw)), cy = Math.cos(Math.toRadians(-yaw));
+        Vec3[] out = new Vec3[2];
+        for (int k = 0; k < 2; k++) {
+            float d = k == 0 ? a.hojaDesde : a.hojaHasta;
+            double x = (agarre.x + eje.x * d) * esc, y = (agarre.y + eje.y * d) * esc, z = (agarre.z + eje.z * d) * esc;
+            // el giro del cuerpo (como Axis.YP.rotationDegrees(-yaw)): x' = x cos + z sin, z' = -x sin + z cos
+            out[k] = new Vec3(p.getX() + x * cy + z * sy, p.getY() + y, p.getZ() - x * sy + z * cy);
+        }
+        return out;
+    }
+
+    /** Si se puede dar a e (vivo, no el jugador ni los suyos ni lo que no es de pelear). */
+    public static boolean blanco(Player p, Entity e) {
+        if (!(e instanceof LivingEntity le) || e == p || !le.isAlive() || e.isSpectator() || e instanceof ArmorStand) return false;
+        if (p.isAlliedTo(e) || (e instanceof OwnableEntity o && p.getUUID().equals(o.getOwnerUUID()))) return false;
+        if (e instanceof Player otro && !p.canHarmPlayer(otro)) return false;
+        return !e.isInvulnerable() || e instanceof Maniqui;
+    }
+
+    /** Lo que se mira del barrido en cada tick (lo ultimo que dio, para la prueba). */
+    public static String ultimo = "-";
+
+    /** Cada tick, en el servidor: si el golpe corta ahora, la hoja barre lo de este tick y da a quien toque. */
+    public static void barrer(ServerPlayer p) {
+        Estado e = de(p);
+        Animaciones.Clip c = clipActual(p, e);
+        Arma a = Arma.de(p);
+        if (c == null || c.corta == null || a == null) return;
+        double ahora = p.level().getGameTime();
+        double desde = Math.max(e.barridoHasta, e.inicio + c.corta[0] * 20.0), hasta = Math.min(ahora, e.inicio + c.corta[1] * 20.0);
+        if (ahora > e.barridoHasta) e.barridoHasta = ahora;
+        if (hasta <= desde - 1e-6) return;
+        boolean fuerte = c.nombre.endsWith("_pesado");
+        float dano = a.dano * (fuerte ? Mth.lerp(e.carga, FUERTE, CARGADO) : c.nombre.endsWith("_corriendo") ? 1.2F : 1F);
+        AABB zona = p.getBoundingBox().inflate(3.5);
+        var seres = p.level().getEntities(p, zona, x -> blanco(p, x));
+        if (seres.isEmpty()) return;
+        int pasos = 5;
+        Vec3[] antes = null;
+        for (int k = 0; k <= pasos; k++) {
+            double tk = desde + (hasta - desde) * k / pasos;
+            Vec3[] h = hoja(p, c, (float) ((tk - e.inicio) / 20.0), e.yaw, a);
+            for (Entity s : seres) {
+                if (e.golpeados.contains(s.getId())) continue;
+                AABB caja = s.getBoundingBox().inflate(0.12);
+                boolean toca = caja.contains(h[1]) || caja.clip(h[0], h[1]).isPresent();
+                // lo barrido entre la hoja de antes y esta (la punta y el medio)
+                if (!toca && antes != null) {
+                    Vec3 medio0 = antes[0].add(antes[1]).scale(0.5), medio1 = h[0].add(h[1]).scale(0.5);
+                    toca = caja.clip(antes[1], h[1]).isPresent() || caja.clip(medio0, medio1).isPresent();
+                }
+                if (toca) {
+                    e.golpeados.add(s.getId());
+                    dar(p, (LivingEntity) s, dano, h, c.nombre);
+                }
+            }
+            antes = h;
+        }
+    }
+
+    /** El golpe: el dano (sin la espera entre golpes del juego: los de la cadena van seguidos), poco empujon, sonido y sangre. */
+    private static void dar(ServerPlayer p, LivingEntity s, float dano, Vec3[] h, String clip) {
+        s.invulnerableTime = 0;
+        Efectos.empujonFlojo = true;
+        boolean dio;
+        try {
+            dio = s.hurt(p.damageSources().playerAttack(p), dano);
+        } finally {
+            Efectos.empujonFlojo = false;
+        }
+        Vec3 donde = s.getBoundingBox().clip(h[0], h[1]).orElse(s.getBoundingBox().getCenter());
+        ultimo = clip + " a " + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(s.getType()).getPath()
+                + (dio ? " (" + dano + ")" : " (no le hizo nada)");
+        if (p.level() instanceof ServerLevel sl) Efectos.golpe(sl, s, donde, h[1].subtract(h[0]).normalize(), dano);
+    }
+
+    /** Al empezar a cortar (en el servidor): el sonido del tajo. */
+    public static void tajo(ServerPlayer p, Estado e, Animaciones.Clip c) {
+        p.level().playSound(null, p.getX(), p.getY() + 1.2, p.getZ(),
+                c.nombre.endsWith("_pesado") ? Armas.TAJO_FUERTE.get() : Armas.TAJO.get(), SoundSource.PLAYERS, 0.9F,
+                0.92F + p.getRandom().nextFloat() * 0.16F);
+    }
+}

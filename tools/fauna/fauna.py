@@ -519,7 +519,9 @@ def textos(es, en):
         if os.path.exists(ruta):
             with open(ruta, encoding="utf-8") as f:
                 viejo = json.load(f)
-        viejo = {k: v for k, v in viejo.items() if not k.startswith(("entity.darkcraft.", "subtitles.darkcraft."))}
+        # (solo lo de los animales: el maniqui y los sonidos del combate son de tools/combate)
+        suyos = {"entity.darkcraft." + n for n in NOMBRES} | {"subtitles.darkcraft." + ev for ev in SONIDOS}
+        viejo = {k: v for k, v in viejo.items() if k not in suyos}
         viejo.update(d)
         with open(ruta, "w", encoding="utf-8") as f:
             json.dump(dict(sorted(viejo.items())), f, indent=2)

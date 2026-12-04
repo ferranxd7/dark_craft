@@ -1,4 +1,4 @@
-package com.darkcraft.client.cuerpo;
+package com.darkcraft.cuerpo;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -31,6 +31,11 @@ public final class Animaciones {
         public final float zancada;
         /** Los huesos que mueve (los demas, quietos: para mezclar solo lo suyo). */
         public final boolean[] usa;
+        /**
+         * Lo del combate (los golpes; si no, null): cuando corta la hoja (desde, hasta), de cuando a cuando se echa hacia delante
+         * y cuantos bloques (desde, hasta, bloques), y desde cuando se puede pedir el siguiente y desde cuando empieza (segundos).
+         */
+        public final float[] corta, avance, combo;
         private final float[][] q, p;
 
         Clip(String nombre, JsonObject c) {
@@ -43,6 +48,10 @@ public final class Animaciones {
             for (JsonElement h : c.getAsJsonArray("huesos")) {
                 for (int i = 0; i < huesos.length; i++) if (huesos[i].equals(h.getAsString())) usa[i] = true;
             }
+            JsonObject cb = c.has("combate") ? c.getAsJsonObject("combate") : null;
+            corta = cb != null && cb.has("corta") ? floats(cb.getAsJsonArray("corta")) : null;
+            avance = cb != null && cb.has("avance") ? floats(cb.getAsJsonArray("avance")) : null;
+            combo = cb != null && cb.has("combo") ? floats(cb.getAsJsonArray("combo")) : null;
             JsonArray qs = c.getAsJsonArray("q"), ps = c.getAsJsonArray("p");
             q = new float[qs.size()][];
             p = new float[ps.size()][];
@@ -97,6 +106,16 @@ public final class Animaciones {
                 out.p[j + 2] = pa[j + 2] + (pb[j + 2] - pa[j + 2]) * s;
             }
         }
+    }
+
+    private static float[] floats(JsonArray a) {
+        float[] f = new float[a.size()];
+        for (int i = 0; i < f.length; i++) f[i] = a.get(i).getAsFloat();
+        return f;
+    }
+
+    public boolean tiene(String nombre) {
+        return clips.containsKey(nombre);
     }
 
     private static final Map<String, Animaciones> LEIDAS = new HashMap<>();

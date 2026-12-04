@@ -62,18 +62,26 @@ TEXTOS = {
     "key.categories.darkcraft": ("Dark Craft", "Dark Craft"),
 }
 
-PREFIJOS = ("darkcraft.ajustes.", "key.darkcraft.", "key.categories.darkcraft")
+# las armas y lo del combate (los objetos, el maniqui y la pestana)
+TEXTOS.update({
+    "item.darkcraft.espada_larga": ("Espada larga", "Longsword"),
+    "item.darkcraft.maniqui": ("Maniquí de prácticas", "Training Dummy"),
+    "entity.darkcraft.maniqui": ("Maniquí de prácticas", "Training Dummy"),
+    "itemGroup.darkcraft.armas": ("Dark Craft · Armas", "Dark Craft · Weapons"),
+})
+
+PREFIJOS = ("darkcraft.ajustes.", "key.darkcraft.", "key.categories.darkcraft", "subtitles.darkcraft.combate.")
 
 
-def textos():
-    for i, nombre in enumerate(("es_es", "en_us")):
+def textos(es, en):
+    for nombre, d in (("es_es", es), ("en_us", en)):
         ruta = os.path.join(ASSETS, "lang", nombre + ".json")
         viejo = {}
         if os.path.exists(ruta):
             with open(ruta, encoding="utf-8") as f:
                 viejo = json.load(f)
-        viejo = {k: v for k, v in viejo.items() if not k.startswith(PREFIJOS)}
-        viejo.update({k: v[i] for k, v in TEXTOS.items()})
+        viejo = {k: v for k, v in viejo.items() if not k.startswith(PREFIJOS) and k not in TEXTOS}
+        viejo.update(d)
         with open(ruta, "w", encoding="utf-8") as f:
             json.dump(dict(sorted(viejo.items())), f, indent=2)
             f.write("\n")
@@ -150,12 +158,286 @@ def fijar():
     _guardar("fijar", lo)
 
 
+# ------------------------------------------------------------------ las particulas de la sangre
+
+PART = os.path.join(ASSETS, "textures", "particle")
+
+
+def particulas():
+    """Las gotas de sangre (4 dibujos de 8 x 8: una gota redonda con su brillo, de tamanos distintos) y las manchas del suelo (3
+    de 16 x 16: una salpicadura irregular con gotitas alrededor), y sus `particles/*.json`."""
+    os.makedirs(PART, exist_ok=True)
+    rng = np.random.default_rng(77)
+    for k, r in enumerate((1.4, 1.9, 2.4, 3.0)):
+        n = 8 * SS
+        c = (np.arange(n) + 0.5) / SS - 4
+        x, y = np.meshgrid(c, c)
+        d = np.hypot(x * (1.0 + 0.15 * k % 2), y)
+        a = np.clip(r - d + 0.5, 0, 1)
+        lum = 0.55 + 0.25 * np.clip(1 - np.hypot(x + r * 0.35, y + r * 0.35) / (r * 0.55), 0, 1)
+        col = np.stack([lum * 0.62, lum * 0.04, lum * 0.05, a], -1)
+        img = col.reshape(8, SS, 8, SS, 4).mean(axis=(1, 3))
+        Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8), "RGBA").save(os.path.join(PART, f"sangre_{k}.png"))
+    for k in range(3):
+        n = 16 * SS
+        c = (np.arange(n) + 0.5) / SS - 8
+        x, y = np.meshgrid(c, c)
+        ang = np.arctan2(y, x)
+        borde = 4.2 + 1.2 * np.sin(ang * 3 + k) + 0.8 * np.sin(ang * 7 + 2 * k) + 0.5 * np.sin(ang * 11 + k * 3)
+        a = np.clip(borde - np.hypot(x, y) + 0.5, 0, 1)
+        for _ in range(7):
+            gx, gy, gr = rng.uniform(-7, 7), rng.uniform(-7, 7), rng.uniform(0.4, 1.0)
+            a = np.maximum(a, np.clip(gr - np.hypot(x - gx, y - gy) + 0.5, 0, 1))
+        lum = 0.45 + 0.12 * np.clip(1 - np.hypot(x, y) / 6, 0, 1)
+        col = np.stack([lum * 0.55, lum * 0.03, lum * 0.04, a * 0.92], -1)
+        img = col.reshape(16, SS, 16, SS, 4).mean(axis=(1, 3))
+        Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8), "RGBA").save(os.path.join(PART, f"mancha_sangre_{k}.png"))
+    pj = os.path.join(ASSETS, "particles")
+    os.makedirs(pj, exist_ok=True)
+    for nombre, tex in (("sangre", [f"darkcraft:sangre_{k}" for k in range(4)]),
+                        ("mancha_sangre", [f"darkcraft:mancha_sangre_{k}" for k in range(3)])):
+        with open(os.path.join(pj, nombre + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"textures": tex}, f, indent=2)
+            f.write("\n")
+
+
+# ------------------------------------------------------------------ los sonidos
+
+SR = 44100
+
+
+def _env(n, ataque, caida):
+    t = np.arange(n) / SR
+    return np.minimum(1.0, t / max(ataque, 1e-4)) * np.exp(-np.maximum(0, t - ataque) / caida)
+
+
+def _banda(y, f0, f1):
+    from scipy.signal import butter, sosfilt
+    return sosfilt(butter(2, [f0, f1], btype="band", fs=SR, output="sos"), y)
+
+
+def _barrido(rng, dur, f_ini, f_fin, ancho=0.6):
+    """Ruido que pasa por un filtro que se mueve de f_ini a f_fin (un silbido: el aire que corta la hoja)."""
+    from scipy.signal import butter, sosfilt
+    n = int(dur * SR)
+    ruido = rng.standard_normal(n)
+    out = np.zeros(n)
+    trozos = 24
+    for k in range(trozos):
+        a, b = k * n // trozos, (k + 1) * n // trozos
+        f = f_ini * (f_fin / f_ini) ** (k / (trozos - 1))
+        sos = butter(2, [f * (1 - ancho / 2), f * (1 + ancho / 2)], btype="band", fs=SR, output="sos")
+        out[a:b] = sosfilt(sos, ruido[max(0, a - 2000):b])[-(b - a):]
+    return out
+
+
+def _norma(y, pico=0.85):
+    return y / max(1e-9, np.max(np.abs(y))) * pico
+
+
+def sonido_tajo(rng, fuerte=False):
+    dur = 0.42 if fuerte else 0.3
+    y = _barrido(rng, dur, 2600 if not fuerte else 1700, 520 if not fuerte else 330)
+    n = len(y)
+    t = np.arange(n) / SR
+    pico = 0.42 if fuerte else 0.38
+    env = np.exp(-((t / dur - pico) ** 2) / (2 * (0.16 if fuerte else 0.13) ** 2))
+    y = y * env
+    if fuerte:
+        y += 0.35 * _banda(rng.standard_normal(n), 90, 260) * env
+    return _norma(y, 0.8)
+
+
+def sonido_carne(rng):
+    n = int(0.45 * SR)
+    t = np.arange(n) / SR
+    golpe = np.sin(2 * np.pi * (95 - 40 * t) * t) * _env(n, 0.002, 0.07)
+    tajo = _banda(rng.standard_normal(n), 400, 3200) * _env(n, 0.001, 0.035)
+    chof = _banda(rng.standard_normal(n), 600, 1400) * _env(n, 0.01, 0.12) * (1 + 0.6 * np.sin(2 * np.pi * 23 * t))
+    return _norma(golpe * 1.0 + tajo * 0.7 + chof * 0.45, 0.9)
+
+
+def sonido_madera(rng):
+    n = int(0.5 * SR)
+    t = np.arange(n) / SR
+    tono = sum(a * np.sin(2 * np.pi * f * t) * _env(n, 0.001, d) for f, a, d in ((210, 1.0, 0.09), (470, 0.6, 0.06), (930, 0.35, 0.04)))
+    paja = _banda(rng.standard_normal(n), 2500, 9000) * _env(n, 0.003, 0.11) * (rng.random(n) < 0.25)
+    golpe = _banda(rng.standard_normal(n), 120, 900) * _env(n, 0.001, 0.03)
+    return _norma(tono * 0.8 + paja * 0.9 + golpe * 0.6, 0.85)
+
+
+SONIDOS = {
+    "combate.tajo": ("Tajo de espada", "Sword swings", [("tajo_1", lambda r: sonido_tajo(r)), ("tajo_2", lambda r: sonido_tajo(r)),
+                                                        ("tajo_3", lambda r: sonido_tajo(r))]),
+    "combate.tajo_fuerte": ("Tajo fuerte", "Heavy swing", [("tajo_fuerte_1", lambda r: sonido_tajo(r, True)),
+                                                           ("tajo_fuerte_2", lambda r: sonido_tajo(r, True))]),
+    "combate.golpe_carne": ("Golpe de espada", "Sword hits", [("golpe_carne_1", sonido_carne), ("golpe_carne_2", sonido_carne),
+                                                              ("golpe_carne_3", sonido_carne)]),
+    "combate.golpe_madera": ("Golpe al maniquí", "Dummy hit", [("golpe_madera_1", sonido_madera), ("golpe_madera_2", sonido_madera)]),
+}
+
+
+def sonidos(es, en):
+    import subprocess
+    import tempfile
+    import wave
+    salida = os.path.join(ASSETS, "sounds", "combate")
+    os.makedirs(salida, exist_ok=True)
+    sj_ruta = os.path.join(ASSETS, "sounds.json")
+    sj = {}
+    if os.path.exists(sj_ruta):
+        with open(sj_ruta, encoding="utf-8") as f:
+            sj = {k: v for k, v in json.load(f).items() if k not in SONIDOS}
+    semilla = 7700
+    for evento, (sub_es, sub_en, ficheros) in SONIDOS.items():
+        lista = []
+        for nombre, fn in ficheros:
+            semilla += 1
+            y = fn(np.random.default_rng(semilla))
+            with tempfile.TemporaryDirectory() as tmp:
+                wav = os.path.join(tmp, "s.wav")
+                with wave.open(wav, "wb") as w:
+                    w.setnchannels(1)
+                    w.setsampwidth(2)
+                    w.setframerate(SR)
+                    w.writeframes((np.clip(y, -1, 1) * 32767).astype("<i2").tobytes())
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "5",
+                                os.path.join(salida, nombre + ".ogg")], check=True)
+            lista.append({"name": "darkcraft:combate/" + nombre, "attenuation_distance": 24})
+        clave = "subtitles.darkcraft." + evento
+        sj[evento] = {"subtitle": clave, "sounds": lista}
+        es[clave], en[clave] = sub_es, sub_en
+    with open(sj_ruta, "w", encoding="utf-8") as f:
+        json.dump(dict(sorted(sj.items())), f, indent=2)
+        f.write("\n")
+
+# ------------------------------------------------------------------ el maniqui de practicas
+
+MODELOS = os.path.join(ASSETS, "models")
+
+
+def _caja(a, b, lados, tapas=None):
+    """Un elemento de a a b (pixeles) con la textura `lados` en los lados y `tapas` arriba y abajo."""
+    caras = {}
+    for n in ("north", "south", "east", "west"):
+        caras[n] = {"texture": "#" + lados}
+    for n in ("up", "down"):
+        caras[n] = {"texture": "#" + (tapas or lados)}
+    return {"from": list(a), "to": list(b), "faces": caras}
+
+
+def diana():
+    """La diana del pecho del maniqui (`textures/block/maniqui_diana.png`, 128 x 128): arpillera con su trama, tres anillos rojos
+    y crema pintados encima, gastados y con tajos de los golpes, y el borde deshilachado."""
+    n = 128
+    rng = np.random.default_rng(4242)
+    y, x = np.mgrid[0:n, 0:n].astype(float) + 0.5
+    # la arpillera: hilos de 4 pixeles que van por encima y por debajo
+    hx, hy = (x // 4).astype(int), (y // 4).astype(int)
+    encima = ((hx + hy) % 2 == 0)
+    fx, fy = (x % 4) / 4, (y % 4) / 4
+    hilo = np.where(encima, np.sin(fy * np.pi), np.sin(fx * np.pi))
+    ruido = rng.normal(0, 1, (n // 4 + 1, n // 4 + 1))[hy, hx]
+    base = np.array([0.56, 0.45, 0.31])
+    col = base[None, None, :] * (0.78 + 0.22 * hilo[..., None] + 0.05 * ruido[..., None])
+    # los anillos
+    r = np.hypot(x - n / 2, y - n / 2) / (n / 2)
+    th = np.arctan2(y - n / 2, x - n / 2)
+    r = r + (0.010 * np.sin(th * 3 + 1.0) + 0.006 * np.sin(th * 7 + 2.0)) * (r > 0.1)
+    rojo, crema = np.array([0.58, 0.10, 0.08]), np.array([0.86, 0.80, 0.66])
+    pintura = np.full((n, n, 3), np.nan)
+    for r0, r1, c in ((0, 0.17, rojo), (0.17, 0.35, crema), (0.35, 0.54, rojo), (0.54, 0.72, crema), (0.72, 0.86, rojo)):
+        dentro = (r >= r0) & (r < r1)
+        pintura[dentro] = c
+    pintado = ~np.isnan(pintura[..., 0])
+    # gastada: la pintura deja ver la trama y falta a manchas
+    gasto = rng.random((n // 8 + 1, n // 8 + 1))[(y // 8).astype(int), (x // 8).astype(int)]
+    alfa = np.where(pintado, 0.88 - 0.25 * hilo * (1 - encima) - 0.45 * (gasto > 0.86), 0.0)
+    pintura = np.nan_to_num(pintura)
+    col = col * (1 - alfa[..., None]) + pintura * alfa[..., None]
+    # los tajos de los golpes: rayas finas oscuras con su labio claro
+    for _ in range(7):
+        cx, cy = rng.uniform(20, 108, 2)
+        ang = rng.uniform(-0.9, 0.9) + (np.pi / 2 if rng.random() < 0.3 else 0)
+        largo = rng.uniform(14, 34)
+        ux, uy = np.cos(ang), np.sin(ang)
+        t = (x - cx) * ux + (y - cy) * uy
+        d = -(x - cx) * uy + (y - cy) * ux
+        en = (np.abs(t) < largo / 2) & (np.abs(d) < 1.2 * (1 - (2 * np.abs(t) / largo) ** 2) + 0.2)
+        col[en] *= 0.35
+        labio = (np.abs(t) < largo / 2) & (d > 0.8) & (d < 2.2)
+        col[labio] = col[labio] * 0.8 + 0.2
+    # el borde: deshilachado
+    borde = np.minimum(np.minimum(x, n - x), np.minimum(y, n - y))
+    fleco = borde < 3 + 3 * rng.random((n, n)) * ((x.astype(int) + y.astype(int)) % 3 == 0)
+    col[fleco] *= 0.72
+    img = np.dstack([np.clip(col, 0, 1), np.ones((n, n))])
+    Image.fromarray((img * 255).astype(np.uint8), "RGBA").save(
+        os.path.join(ASSETS, "textures", "block", "maniqui_diana.png"))
+
+
+def maniqui():
+    """El modelo del maniqui de practicas (`models/entity/maniqui.json`, lo dibuja client/combate/DibujoManiqui con la
+    entidad; el frente al norte) y el de su objeto (el mismo, pequeno): el poste de roble con los pies en cruz, el cuerpo de
+    paja atado con dos cuerdas y un parche de lona roja en el pecho (la diana), el travesano de los brazos con un manojo de paja
+    en cada punta y la cabeza de saco atada al cuello. Unos 30 pixeles de alto (1,9 bloques)."""
+    import sys
+    sys.path.insert(0, os.path.join(RAIZ, "tools", "bloques"))
+    import bloques as B
+    els = [
+        _caja((7.2, 1.5, 7.2), (8.8, 24.5, 8.8), "poste", "poste_tapa"),
+        _caja((3.0, 0.0, 7.2), (13.0, 1.5, 8.8), "poste", "poste_tapa"),
+        _caja((7.2, 0.0, 3.0), (8.8, 1.5, 13.0), "poste", "poste_tapa"),
+        _caja((4.0, 10.0, 5.0), (12.0, 22.0, 11.0), "paja", "paja_tapa"),
+        _caja((3.7, 12.6, 4.7), (12.3, 13.6, 11.3), "cuerda"),
+        _caja((3.7, 18.6, 4.7), (12.3, 19.6, 11.3), "cuerda"),
+        _caja((6.0, 14.0, 4.8), (10.0, 18.0, 5.0), "diana"),
+        _caja((-1.5, 19.2, 7.3), (17.5, 20.8, 8.7), "poste", "poste_tapa"),
+        _caja((-1.0, 17.0, 6.6), (1.6, 21.6, 9.4), "paja", "paja_tapa"),
+        _caja((14.4, 17.0, 6.6), (17.0, 21.6, 9.4), "paja", "paja_tapa"),
+        _caja((5.0, 23.0, 5.4), (11.0, 29.0, 10.6), "saco"),
+        _caja((5.7, 22.3, 6.1), (10.3, 23.3, 9.9), "cuerda"),
+        _caja((7.4, 29.0, 7.4), (8.6, 30.2, 8.6), "poste", "poste_tapa"),
+    ]
+    # el parche solo por delante (las demas caras quedan tapadas por la paja)
+    els[6]["faces"] = {"north": {"texture": "#diana", "uv": [0, 0, 16, 16]}, "east": {"texture": "#diana", "uv": [0, 0, 0.4, 16]},
+                       "west": {"texture": "#diana", "uv": [15.6, 0, 16, 16]}, "up": {"texture": "#diana", "uv": [0, 0, 16, 0.4]},
+                       "down": {"texture": "#diana", "uv": [0, 15.6, 16, 16]}}
+    b = "darkcraft:block/"
+    modelo = {"parent": "minecraft:block/block",
+              "textures": {"poste": b + "madera_roble_poste", "poste_tapa": b + "madera_roble_poste_tapa",
+                           "paja": b + "fardo_paja_lado", "paja_tapa": b + "fardo_paja_tapa", "cuerda": b + "cuerda_trenzada",
+                           "diana": b + "maniqui_diana", "saco": b + "saco", "particle": b + "fardo_paja_lado"},
+              "elements": els}
+    B.j(os.path.join(MODELOS, "entity", "maniqui.json"), modelo)
+    objeto = {"parent": "darkcraft:entity/maniqui", "gui_light": "side",
+              "display": {"gui": {"rotation": [25, 210, 0], "translation": [0, -3.3, 0], "scale": [0.36, 0.36, 0.36]},
+                          "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.22, 0.22, 0.22]},
+                          "fixed": {"rotation": [0, 180, 0], "translation": [0, -3.3, 0], "scale": [0.36, 0.36, 0.36]},
+                          "thirdperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 1.5, 1.5],
+                                                    "scale": [0.22, 0.22, 0.22]},
+                          "thirdperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 1.5, 1.5],
+                                                   "scale": [0.22, 0.22, 0.22]},
+                          "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0],
+                                                    "scale": [0.26, 0.26, 0.26]},
+                          "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 0, 0],
+                                                   "scale": [0.26, 0.26, 0.26]}}}
+    B.j(os.path.join(MODELOS, "item", "maniqui.json"), objeto)
+
+
 def main():
     os.makedirs(GUI, exist_ok=True)
-    textos()
+    es, en = {}, {}
+    sonidos(es, en)
+    for k, (a, b) in TEXTOS.items():
+        es[k], en[k] = a, b
+    textos(es, en)
     mira()
     fijar()
-    print("combate: %d textos, mira.png y fijar.png" % len(TEXTOS))
+    particulas()
+    diana()
+    maniqui()
+    print("combate: %d textos, mira.png, fijar.png, la sangre, el maniqui y %d sonidos" % (len(es), sum(len(v[2]) for v in SONIDOS.values())))
 
 
 if __name__ == "__main__":

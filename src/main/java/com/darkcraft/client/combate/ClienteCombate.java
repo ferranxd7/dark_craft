@@ -82,6 +82,7 @@ public final class ClienteCombate {
             if (e.phase == TickEvent.Phase.START) {
                 Fijar.tick(mc.player);
                 Camara.tick(mc.player);
+                EntradaCombate.tick(mc.player);
             } else {
                 vista(mc);
             }
@@ -134,11 +135,20 @@ public final class ClienteCombate {
         @SubscribeEvent
         public static void alMover(MovementInputUpdateEvent e) {
             Minecraft mc = Minecraft.getInstance();
-            if (e.getEntity() == mc.player) Camara.mover(mc.player, e.getInput());
+            if (e.getEntity() != mc.player) return;
+            if (EntradaCombate.parado(mc.player, e.getInput())) return;
+            Camara.mover(mc.player, e.getInput());
         }
 
         @SubscribeEvent
         public static void alGolpearOUsar(InputEvent.InteractionKeyMappingTriggered e) {
+            // con un arma de Dark Craft, el boton de golpear es del combate (ni golpe ni picar del juego; en primera persona, el
+            // brazo del juego se mueve al empezar el golpe: EntradaCombate.pedir)
+            if (e.isAttack() && EntradaCombate.alPulsar()) {
+                e.setCanceled(true);
+                e.setSwingHand(false);
+                return;
+            }
             if (e.isAttack() || e.isUseItem()) Camara.alGolpearOUsar(e.isUseItem());
         }
 
