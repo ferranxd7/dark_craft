@@ -186,7 +186,7 @@ public final class EntradaCombate {
         if (p.isUsingItem() && mc.gameMode != null) mc.gameMode.releaseUsingItem(p);
         boolean rueda = clip.equals("rodar") || clip.equals("paso_atras");
         Combate.empezar(e, clip, ahora, yaw);
-        Combate.gastar(e, Combate.coste(clip), ahora);
+        Combate.gastar(e, Combate.coste(p, clip), ahora);
         if (!rueda) p.setYRot(yaw);
         else if (clip.equals("rodar") && !primera() && Fijar.objetivo() == null) p.setYRot(yaw);
         // en primera persona, el brazo del juego (el cuerpo no se ve)

@@ -208,6 +208,14 @@ public final class Combate {
     }
 
     /** Lo que cuesta empezar este clip (de aguante). */
+    /** Lo que cuesta de aguante el clip con el arma que lleva (las pesadas, mas: {@link Arma#peso}). */
+    public static float coste(Player p, String clip) {
+        float c = coste(clip);
+        Arma a = Arma.de(p);
+        if (a != null && clip != null && clip.startsWith(a.tipo + "_")) c *= a.peso;
+        return c;
+    }
+
     public static float coste(String clip) {
         if (clip == null) return 0F;
         if (clip.equals("rodar")) return COSTE_RODAR;
@@ -354,6 +362,8 @@ public final class Combate {
         float tono = a == null ? 1F : switch (a.tipo) {
             case "daga" -> 1.35F;
             case "katana" -> 1.12F;
+            case "lanza" -> 1.22F;
+            case "mandoble" -> 0.74F;
             default -> 1F;
         };
         p.level().playSound(null, p.getX(), p.getY() + 1.2, p.getZ(),

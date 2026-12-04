@@ -232,8 +232,9 @@ public final class Animador {
                 pose.mezclar(a, wArma * (1 - wMov) * (1 - wAire), null);
             }
             if (an.tiene(l)) {
+                // (las de dos manos, en los dos brazos y del todo: si no, el vaiven de andar sacaba las manos del puno)
                 an.clip(l).muestra(0F, a);
-                pose.mezclar(a, wArma * Math.max(wMov, wAire) * 0.85F, mBrazoD);
+                pose.mezclar(a, wArma * Math.max(wMov, wAire) * (arma.dosManos ? 1F : 0.85F), arma.dosManos ? mBrazos : mBrazoD);
             }
         }
         // en guardia (parte 13a4): el cuerpo de arriba con el arma cruzada delante, encima de quieto o andando
@@ -259,7 +260,7 @@ public final class Animador {
         boolean derechaPrincipal = !(e instanceof Player p) || p.getMainArm() == HumanoidArm.RIGHT;
         ItemStack enD = derechaPrincipal ? principal : otra, enI = derechaPrincipal ? otra : principal;
         wSostD = hacia(wSostD, enD.isEmpty() || (arma != null && derechaPrincipal) ? 0F : 1F, dt, 0.12F);
-        wSostI = hacia(wSostI, enI.isEmpty() ? 0F : 1F, dt, 0.12F);
+        wSostI = hacia(wSostI, enI.isEmpty() || (arma != null && arma.dosManos) ? 0F : 1F, dt, 0.12F);
         float conMov = 1F - 0.55F * wMov * (1 - wAgachado);
         if (wSostD > 0.01F) {
             sostenerD.muestra(0F, a);

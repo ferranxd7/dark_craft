@@ -33,6 +33,13 @@ public class Arma extends Item {
      */
     public Estados.Efecto efecto;
     public float acumula;
+    /**
+     * A dos manos (parte 13a5b: el mandoble y la lanza; sus animaciones llevan las dos manos en el arma y lo de la otra mano no se
+     * ve) y lo que pesa: lo que cuestan de aguante sus golpes, por {@link Combate#coste(net.minecraft.world.entity.player.Player,
+     * String)}.
+     */
+    public boolean dosManos;
+    public float peso = 1F;
 
     public Arma(String tipo, float dano, float hojaDesde, float hojaHasta, float guardia, float estabilidad, Properties p) {
         super(p);
@@ -42,6 +49,13 @@ public class Arma extends Item {
         this.hojaHasta = hojaHasta;
         this.guardia = guardia;
         this.estabilidad = estabilidad;
+    }
+
+    /** A dos manos, con lo que pesa (al registrarla). */
+    public Arma aDosManos(float peso) {
+        this.dosManos = true;
+        this.peso = peso;
+        return this;
     }
 
     /** Con un efecto (al registrarla). */

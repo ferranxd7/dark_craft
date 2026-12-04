@@ -42,7 +42,7 @@ public final class CombateServidor {
             p.setYHeadRot(yaw);
         }
         Combate.empezar(e, clip, ahora, yaw);
-        Combate.gastar(e, Combate.coste(clip), ahora);
+        Combate.gastar(e, Combate.coste(p, clip), ahora);
         empezados++;
         if (rueda)
             p.level().playSound(null, p.getX(), p.getY() + 0.4, p.getZ(), clip.equals("rodar") ? Armas.RODAR.get() : Armas.PASO_ATRAS.get(),

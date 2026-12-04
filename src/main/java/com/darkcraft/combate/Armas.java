@@ -33,6 +33,15 @@ public final class Armas {
     /** La daga: la hoja de 5,2 (corta de 1,5 a 6,7); muy deprisa y con veneno (38 cada golpe). */
     public static final RegistryObject<Arma> DAGA = OBJETOS.register("daga",
             () -> new Arma("daga", 4.0F, 1.5F, 6.7F, 0.4F, 0.2F, new Item.Properties().stacksTo(1)).con(Estados.Efecto.VENENO, 38F));
+    /**
+     * El mandoble (parte 13a5b): a dos manos; la hoja de 15 con el ricasso (corta de 3,4 a 22,4); lento y pesado (los golpes, de
+     * 11 y cuestan 1,6 veces el aguante; mientras golpea no le tambalean); en guardia para el 70 %.
+     */
+    public static final RegistryObject<Arma> MANDOBLE = OBJETOS.register("mandoble",
+            () -> new Arma("mandoble", 11.0F, 3.4F, 22.4F, 0.7F, 0.55F, new Item.Properties().stacksTo(1)).aDosManos(1.6F));
+    /** La lanza: a dos manos, la de atras en el agarre; la hoja de 7 en la punta (de 13 a 25,6: el asta de delante tambien da). */
+    public static final RegistryObject<Arma> LANZA = OBJETOS.register("lanza",
+            () -> new Arma("lanza", 6.5F, 13.0F, 25.6F, 0.45F, 0.3F, new Item.Properties().stacksTo(1)).aDosManos(1.1F));
 
     public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> SERES = DeferredRegister.create(
             ForgeRegistries.ENTITY_TYPES, DarkCraftMod.MODID);

@@ -62,6 +62,24 @@ ESPADA = [((-0.8, -0.8, -3.6), (0.8, 0.8, -2.6), (160, 130, 60)),      # el pomo
           ((-0.25, -0.85, 2.0), (0.25, 0.85, 17.0), (195, 200, 210)),   # la hoja
           ((-0.2, -0.5, 17.0), (0.2, 0.5, 18.2), (195, 200, 210))]      # la punta
 
+# el mandoble (parte 13a5: las dos manos en el puno largo, la derecha en el agarre y la izquierda 3,8 mas abajo)
+MANDOBLE = [((-0.9, -0.9, -8.4), (0.9, 0.9, -6.5), (90, 90, 100)),          # el pomo
+            ((-0.55, -0.6, -6.5), (0.55, 0.6, 2.6), (60, 40, 30)),          # el puno
+            ((-0.5, -5.2, 2.6), (0.5, 5.2, 3.4), (90, 90, 100)),            # la guarda
+            ((-0.35, -0.95, 3.4), (0.35, 0.95, 6.9), (70, 50, 35)),         # el ricasso (con cuero)
+            ((-0.3, -2.0, 6.9), (0.3, 2.0, 7.4), (90, 90, 100)),            # los ganchos
+            ((-0.3, -1.25, 7.4), (0.3, 1.25, 20.8), (195, 200, 210)),       # la hoja
+            ((-0.2, -0.7, 20.8), (0.2, 0.7, 22.4), (195, 200, 210))]        # la punta
+
+# la lanza (la derecha detras, en el agarre; la izquierda 7 mas adelante)
+LANZA = [((-0.6, -0.6, -10.5), (0.6, 0.6, -9.3), (90, 90, 100)),           # el regaton
+         ((-0.5, -0.5, -9.3), (0.5, 0.5, 16.4), (120, 85, 50)),             # el asta
+         ((-0.65, -0.65, 16.4), (0.65, 0.65, 18.4), (90, 90, 100)),         # el cubo
+         ((-0.25, -1.15, 18.4), (0.25, 1.15, 23.5), (195, 200, 210)),       # la hoja
+         ((-0.15, -0.6, 23.5), (0.15, 0.6, 25.6), (195, 200, 210))]         # la punta
+
+ARMAS = {"espada": ESPADA, "mandoble": MANDOBLE, "lanza": LANZA}
+
 
 def caras_arma(esq, mundo, lado="d", arma=ESPADA, mano=None):
     """Las caras de un arma en la mano (para dibujar): cajas en los ejes de la mano."""
@@ -189,7 +207,8 @@ def tira(m, esq, malla, tex, n=8, vistas=("lado", "tres_cuartos")):
             t = m.largo * k / (n if m.bucle else max(1, n - 1))
             pose = m.pose(t, esq)
             partes = C.deformar(esq, malla, pose)
-            cajas = caras_arma(esq, esq.mundo(pose)) if getattr(m, "espada", False) else ()
+            cajas = caras_arma(esq, esq.mundo(pose), arma=ARMAS.get(getattr(m, "vista", "espada"), ESPADA)) \
+                if getattr(m, "espada", False) else ()
             cuadros.append(dibujar(partes, tex, cam, mira, ancho=180, alto=240, f=340.0, cajas=cajas))
         fila = Image.new("RGB", (180 * n, 240))
         for k, c in enumerate(cuadros):
@@ -202,7 +221,7 @@ def tira(m, esq, malla, tex, n=8, vistas=("lado", "tres_cuartos")):
     return out
 
 
-def vistas(carpeta, movs, solo=None):
+def vistas(carpeta, movs, solo=None, vistas_=("lado", "tres_cuartos"), n=8):
     os.makedirs(carpeta, exist_ok=True)
     esq = C.esqueleto_jugador()
     malla = C.malla_jugador()
@@ -210,5 +229,5 @@ def vistas(carpeta, movs, solo=None):
     for m in movs:
         if solo and not any(s in m.nombre for s in solo):
             continue
-        tira(m, esq, malla, tex).save(os.path.join(carpeta, m.nombre + ".png"))
+        tira(m, esq, malla, tex, n=n, vistas=vistas_).save(os.path.join(carpeta, m.nombre + ".png"))
         print("vista", m.nombre)

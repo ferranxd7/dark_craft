@@ -78,8 +78,11 @@ public final class DibujoCuerpo {
         // lo que lleva en las manos
         if (!p.isSpectator()) {
             boolean derechaPrincipal = p.getMainArm() == HumanoidArm.RIGHT;
-            mano(p, derechaPrincipal ? p.getMainHandItem() : p.getOffhandItem(), false, var, ps, buf, luz);
-            mano(p, derechaPrincipal ? p.getOffhandItem() : p.getMainHandItem(), true, var, ps, buf, luz);
+            // (con un arma a dos manos, la otra mano esta en el puno: lo de la otra mano no se ve)
+            ItemStack otra = p.getMainHandItem().getItem() instanceof com.darkcraft.combate.Arma a && a.dosManos
+                    ? ItemStack.EMPTY : p.getOffhandItem();
+            mano(p, derechaPrincipal ? p.getMainHandItem() : otra, false, var, ps, buf, luz);
+            mano(p, derechaPrincipal ? otra : p.getMainHandItem(), true, var, ps, buf, luz);
         }
         ps.popPose();
         nombre(p, pt, ps, buf, luz, r);
