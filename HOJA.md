@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **04-12-2026, 19:35**.
+Última actualización: **04-12-2026, 20:25**.
 
 ---
 
@@ -21,12 +21,12 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~16 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas y el mandoble y la lanza a dos manos) |
+| 5 | Enemigos y combate | 12 % | ~18 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, y el hacha, la maza y el escudo) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
 | 9 | Amigos y final | 3 % | 0 % |
-| | **Total** | 100 % | **~46 %** |
+| | **Total** | 100 % | **~47 %** |
 
 ---
 
@@ -124,7 +124,13 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   revés que sube, el golpe de arriba abajo hasta el suelo, la carga en alto y el fuerte, el salto corriendo y, al andar, en el
   hombro; pesa (sus golpes gastan más aguante) y mientras golpea no le tambalean. La lanza: de lado, las estocadas (el asta corre
   por la mano de delante), el barrido, la carga como un arpón y la estocada fuerte; bloquea con el asta atravesada (build 163).
-- ⬜ 13a (5c), el hacha, la maza y el escudo.
+- ✅ 13a (5c), **el hacha de guerra** (barbuda: la hoja con la barba y el filo curvo, el pico de atrás), **la maza de
+  pestañas** (aturde al tercer golpe) y **el escudo de caballero** (las tablas abombadas con la cara pintada —azul, la bordura
+  de oro y el árbol áureo, gastada— y el reborde de hierro). El hacha y la maza: el hachazo en diagonal desde el hombro, el
+  revés que sube, el golpe de arriba abajo con un paso, la carga detrás de la cabeza, el fuerte y el salto corriendo. **El
+  escudo en el brazo izquierdo** con un arma de una mano: con el botón derecho, la guardia del escudo (para todo lo que llega de
+  delante, gastando poco aguante), el desvío con el escudo (el que ataca se queda aturdido) y, golpeando con el arma, el escudo
+  sigue delante (build 166).
 - ⬜ 13b, el primer enemigo: el soldado hueco (Blender, animaciones, lo que hace, voces, sonidos, sangre, ceniza al morir, lo
   que suelta y el mensaje de muerte) y, con él, los golpes críticos (por la espalda, tras romperle la guardia y tras desviarle
   un golpe).

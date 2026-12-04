@@ -2033,6 +2033,36 @@ criticos) y despues lo demas.
   de aguante en el cliente y en el servidor y un golpe en medio no le tambalea—, la carga, el fuerte y andando con el en el
   hombro) y la lanza (la guardia, las estocadas, el barrido, la carga y el fuerte); capturas `cliente_armas08..19`.
 
+### Parte 13a5c: el hacha, la maza y el escudo
+
+- **Las armas** (`Armas`): **el hacha de guerra** (`hacha`: 8,5, corta de 8 a 15,8; 50 % y 0,3; pesa 1,25 —`Arma.pesa`—) y **la
+  maza de pestanas** (`maza`: 8, de 8,6 a 15,6; 50 % y 0,35; pesa 1,3; aturde, 34 por golpe: al tercero), de una mano y con los
+  mismos golpes (`tools/combate/hacha.py`, `todas(tipo)` y `combate(tipo)`: el hachazo en diagonal desde encima del hombro
+  derecho, el reves que sube con el filo por delante, el golpe de arriba abajo con un paso, la carga detras de la cabeza con el
+  brazo izquierdo delante, el fuerte hasta casi el suelo y el salto corriendo; la mano en los ejes del pecho y ajustada para que
+  llegue: `dosmanos.cabe1` y `golpe1`; sus guardias, `guardia_de(tipo)`). Sus modelos (`armas3d.py`): el hacha barbuda (el mango
+  de fresno con el puno y el remate, el ojo con su cuna, la hoja —`hoja_hacha`: una rejilla de hondura y alto, la barba que baja
+  junto al filo y el filo curvo, en bisel— y el pico de atras) y la maza (el mango de hierro, el collar, las seis pestanas en
+  punta —un perfil de grueso 0,36 girado— y el remate).
+- **El escudo de caballero** (`escudo`; la clase `combate/Escudo`: para el 100 % de lo de delante, estabilidad 0,72): en la mano
+  izquierda, con un arma de una mano (con una de dos manos no cuenta: `Escudo.de`). **El boton derecho con un escudo en la otra
+  mano es su guardia** (`Arma.use` lo deja pasar —`PASS`— y el juego prueba con la otra mano: `Escudo.use`); `Arma.enGuardia`
+  cuenta tambien el escudo y `Defensa.guardia(p)` da con que se para (el tipo de sus animaciones —"escudo"—, lo que para y la
+  estabilidad: el golpe parado, `escudo_bloquear_golpe`, y el desvio, `escudo_desvio`). El modelo (`armas3d.escudo`, en los ejes de
+  la mano: la cara hacia su +x, lo de arriba hacia su +z, a lo largo del antebrazo su y): las tablas abombadas con la cara
+  pintada (`arma_escudo`: el campo azul, la bordura de oro siguiendo el contorno y el arbol aureo —`ciudad._arbol_emblema`—, con
+  la pintura gastada) y el dorso (`arma_escudo_dorso`: las tablas y los clavos), el canto, el reborde de hierro y las dos
+  correas; como se ve en el inventario y en primera persona, `display_escudo`. Se dibuja en el antebrazo como las armas
+  (`DibujoCuerpo`). **Sus animaciones** (`tools/combate/escudo.py`, el brazo izquierdo con `Mov.arma("i", ...)` en los ejes del
+  pecho): `escudo_llevar` (el antebrazo delante y el escudo a la izquierda), `escudo_bloquear` (delante del pecho, el cuerpo un
+  poco vuelto), `escudo_bloquear_golpe` y `escudo_desvio` (sale hacia fuera apartando el golpe). En el animador: llevandolo, el
+  brazo izquierdo (`wLlevaEscudo`, `mBrazoI`; golpeando con el arma, el escudo sigue delante); en guardia, el brazo y el pecho
+  (`mEscudo`); lo del combate con el escudo, todo menos el brazo derecho (`mSinBrazoD`).
+- Pruebas: en el plan `combate`, `armas13a5c`: el hacha contra un jabali (la guardia, los tres ligeros y el fuerte), la maza (cinco
+  ligeros: el aturdir tiene que saltar) y la espada con el escudo (llevandolo; fijado al jabali —en guardia el jugador mira adonde
+  mira la camara—, en guardia con el escudo un golpe de 6 no le quita nada; el desvio con el escudo; un golpe de la espada con el
+  escudo delante); capturas `cliente_armas20..29`.
+
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
 El usuario pidio (29-11-2026, ver `PLAN.md`, "Antes de la fase 3") un motor de shaders propio (Oculus cambiado "muchisimo" y
