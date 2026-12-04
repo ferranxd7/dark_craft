@@ -2059,10 +2059,12 @@ public final class CiTest {
         java.util.Map<String, Integer> cuenta = new java.util.TreeMap<>();
         String[] claves = {"gallardete", "estandarte_puerto", "vidrio_emplomado_panel", "ventana_alta_abajo", "reja_forjada",
                 "estatua_caballero", "brasero", "escudo_pared", "gargola_piedra", "puerta_iglesia", "minecraft:water",
-                "puerta_herrada_negra", "trono_oro", "antorcha_pared", "columna_palida", "losas_puerto_escalera",
+                "puerta_herrada_negra", "trono_real", "antorcha_pared", "columna_palida", "losas_puerto_escalera",
                 "arena_dorada", "altar_piedra", "banco_roble", "jergon", "armadura", "trono_piedra", "puerta_reja",
                 "sarcofago", "osario", "arcon_oro", "picota", "puerta_atajo_reja", "puerta_atajo_negra", "arcon_hierro",
-                "arcon_roble"};
+                "arcon_roble", "arana_grande_oro", "arana_grande", "candelabro_pie_oro", "esfera_armilar", "mesa_caoba",
+                "silla_alta", "polvo", "telarana_rincon", "hierba_verde", "estatua_orante", "cama_dosel_roja",
+                "cama_dosel_azul", "escritorio", "estanteria_caoba", "velas_derretidas", "monton_huesos"};
         int[] t = new int[2 * 4096];
         for (int x = o.x0; x < o.x0 + o.sx; x++)
             for (int z = o.z0; z < o.z0 + o.sz; z++) {
@@ -2080,14 +2082,25 @@ public final class CiTest {
         if (cuenta.getOrDefault("pared_ilusoria", 0) < 20 || cuenta.getOrDefault("puerta_atajo_reja", 0) != 4
                 || cuenta.getOrDefault("puerta_atajo_negra", 0) != 4 || cuenta.getOrDefault("arcon_hierro", 0) < 1
                 || cuenta.getOrDefault("arcon_roble", 0) < 1) mal++;
+        // (parte 12h5) lo de cada sala: los muebles hechos en Blender (el trono real, las aranas grandes, los candelabros de
+        // pie, la esfera armilar), las mesas y sillas, las camas con dosel, el jardin del claustro y lo abandonado
+        if (cuenta.getOrDefault("trono_real", 0) != 1 || cuenta.getOrDefault("arana_grande_oro", 0) < 6
+                || cuenta.getOrDefault("arana_grande", 0) < 3 || cuenta.getOrDefault("candelabro_pie_oro", 0) < 10
+                || cuenta.getOrDefault("esfera_armilar", 0) < 1 || cuenta.getOrDefault("mesa_caoba", 0) < 30
+                || cuenta.getOrDefault("silla_alta", 0) < 80 || cuenta.getOrDefault("polvo", 0) < 2000
+                || cuenta.getOrDefault("telarana_rincon", 0) < 500 || cuenta.getOrDefault("hierba_verde", 0) < 300
+                || cuenta.getOrDefault("estatua_orante", 0) != 1 || cuenta.getOrDefault("escritorio", 0) < 20
+                || cuenta.getOrDefault("cama_dosel_roja", 0) + cuenta.getOrDefault("cama_dosel_azul", 0) < 30
+                || cuenta.getOrDefault("estanteria_caoba", 0) < 30 || cuenta.getOrDefault("velas_derretidas", 0) < 200
+                || cuenta.getOrDefault("monton_huesos", 0) < 15) mal++;
         if (cuenta.getOrDefault("gallardete", 0) < 30 || cuenta.getOrDefault("estandarte_puerto", 0) < 120
                 || cuenta.getOrDefault("vidrio_emplomado_panel", 0) < 1000 || cuenta.getOrDefault("estatua_caballero", 0) < 8
                 || cuenta.getOrDefault("reja_forjada", 0) < 10 || cuenta.getOrDefault("minecraft:water", 0) < 2000
-                || cuenta.getOrDefault("puerta_herrada_negra", 0) < 200 || cuenta.getOrDefault("trono_oro", 0) != 1
+                || cuenta.getOrDefault("puerta_herrada_negra", 0) < 200
                 || cuenta.getOrDefault("antorcha_pared", 0) < 100 || cuenta.getOrDefault("arena_dorada", 0) < 1000
                 || cuenta.getOrDefault("altar_piedra", 0) != 1 || cuenta.getOrDefault("jergon", 0) < 30
                 || cuenta.getOrDefault("puerta_reja", 0) < 20 || cuenta.getOrDefault("sarcofago", 0) < 8
-                || cuenta.getOrDefault("osario", 0) < 100 || cuenta.getOrDefault("arcon_oro", 0) != 3) mal++;
+                || cuenta.getOrDefault("osario", 0) < 100 || cuenta.getOrDefault("arcon_oro", 0) < 6) mal++;
         sb.append(" en la obra ").append(cuenta).append(";");
         // en el mundo: el asta de la gran torre, el tablero del Puente Mayor, el agua del foso del anejo y el fondo del foso seco
         net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
@@ -2103,11 +2116,19 @@ public final class CiTest {
         // (parte 12h4) el agua del aljibe y el aire del pasillo de las mazmorras
         String aljibe = que.apply(new int[]{10810, 289, -4215}), mazmorra = que.apply(new int[]{10810, 283, -4261});
         if (!aljibe.equals("water") || !mazmorra.equals("air")) mal++;
+        // (parte 12h5) una arana grande de la sala del trono, la mesa del gran salon y la fuente y un arbol del claustro
+        String arana = que.apply(new int[]{10804, 329, -4242}), mesa = que.apply(new int[]{10799, 306, -4261});
+        String fuente = que.apply(new int[]{10811, 297, -4215}), orante = que.apply(new int[]{10812, 299, -4215});
+        String arbol = que.apply(new int[]{10804, 298, -4221});
+        if (!arana.equals("arana_grande_oro") || !mesa.equals("mesa_caoba") || !fuente.equals("water")
+                || !orante.equals("estatua_orante") || !arbol.equals("tronco_roble")) mal++;
+        sb.append(" la arana del trono: ").append(arana).append(", la mesa del salon: ").append(mesa).append(", la fuente: ")
+                .append(fuente).append(" (").append(orante).append("), el arbol del claustro: ").append(arbol).append(";");
         sb.append(" el aljibe: ").append(aljibe).append(", las mazmorras: ").append(mazmorra).append(";");
         if (!arena.equals("arena_dorada") || !sobre.equals("air")) mal++;
         sb.append(" la arena del coliseo: ").append(arena).append(" (encima ").append(sobre).append(");");
         if (!asta.equals("gallardete") || !tablero.equals("losas_puerto") || !encima.equals("air") || !foso.equals("water")
-                || !seco.equals("air") || !trono.equals("trono_oro") || !suelo.equals("suelo_ajedrez")) mal++;
+                || !seco.equals("air") || !trono.equals("trono_real") || !suelo.equals("suelo_ajedrez")) mal++;
         sb.append(" el trono: ").append(trono).append(" (suelo ").append(suelo).append(");");
         sb.append(" el asta de la gran torre (517): ").append(asta).append(", el tablero del Puente Mayor: ").append(tablero)
                 .append(" (encima ").append(encima).append("), el foso del anejo: ").append(foso).append(", el foso seco: ")

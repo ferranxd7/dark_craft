@@ -1243,7 +1243,7 @@ public final class ClientCiTest {
         // (parte 12h2) por dentro: la sala del trono desde la entrada y desde el estrado, el gran salon, un pasillo, la
         // biblioteca, la escalera grande, el caracol de una torre y los puentes cubiertos entre torres
         l.add(new VistaS("puerto_castillo_trono", 10799.5, 307, -4241.5, 10826, 310, -4241.5, 6000));
-        l.add(new VistaS("puerto_castillo_trono_estrado", 10818.5, 306, -4248.5, 10797, 312, -4240, 6000));
+        l.add(new VistaS("puerto_castillo_trono_estrado", 10822.5, 309, -4241.5, 10798, 309, -4244, 6000));
         l.add(new VistaS("puerto_castillo_salon", 10797.5, 306, -4261.5, 10829, 309, -4259, 6000));
         l.add(new VistaS("puerto_castillo_pasillo", 10800.5, 322, -4258.5, 10830, 323, -4258, 6000));
         l.add(new VistaS("puerto_castillo_biblioteca", 10798.5, 322, -4196.5, 10828, 326, -4194, 6000));
@@ -1272,6 +1272,18 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_tumba", 10727.5, 290, -4129.5, 10722, 290.5, -4133, 6000));
         l.add(new VistaS("puerto_castillo_atajo_cubierto", 10700.5, 306, -4260.5, 10707.5, 307, -4260.5, 6000));
         l.add(new VistaS("puerto_castillo_postigo", 10774.5, 298, -4246, 10782.5, 299, -4248.5, 6000));
+        // (parte 12h5) lo de cada sala: desde la puerta de cada cuarto, mirando dentro; el claustro, un pasillo de los nobles,
+        // una torre y los restos del patio de armas
+        l.add(new VistaS("puerto_castillo_cocina", 10798.5, 298, -4260.3, 10798.5, 298.4, -4266.5, 6000));
+        l.add(new VistaS("puerto_castillo_cuartel", 10798.5, 298, -4194.7, 10798.5, 298.4, -4189.5, 6000));
+        l.add(new VistaS("puerto_castillo_consejo", 10835.3, 306, -4219.5, 10840.5, 306.4, -4219.5, 6000));
+        l.add(new VistaS("puerto_castillo_capilla_privada", 10835.3, 306, -4211.5, 10840.5, 306.4, -4211.5, 6000));
+        l.add(new VistaS("puerto_castillo_estudio", 10789.7, 306, -4251.5, 10784.5, 306.4, -4251.5, 6000));
+        l.add(new VistaS("puerto_castillo_dormitorio", 10789.7, 338, -4203.5, 10784.5, 338.4, -4203.5, 6000));
+        l.add(new VistaS("puerto_castillo_claustro", 10799.5, 302, -4203.5, 10815, 298, -4221, 6000));
+        l.add(new VistaS("puerto_castillo_pasillo_noble", 10832.5, 338, -4201.5, 10832.5, 339, -4232, 6000));
+        l.add(new VistaS("puerto_castillo_torre_cuarto", 10709, 306, -4261, 10719.5, 306.4, -4250.5, 6000));
+        l.add(new VistaS("puerto_castillo_patio_restos", 10726.5, 298, -4166.5, 10750, 298.5, -4196, 6000));
         l.add(new VistaS("puerto_castillo_mar", 11010, 330, -4090, 10800, 360, -4200, 6000));
         l.add(new VistaS("puerto_castillo_noche", 11010, 330, -4090, 10800, 360, -4200, 18000));
         // (parte 11i) las puertas de madera tallada de las iglesias, de cerca: la portada mayor de la catedral, la de la capilla del

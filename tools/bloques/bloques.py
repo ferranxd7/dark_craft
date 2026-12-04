@@ -1218,9 +1218,12 @@ def adornos():
     return _ADORNOS, _DOBLES
 
 
-def _item_display(alto=False):
-    """Como se ve un adorno en la mano y en el inventario (los de dos de alto, mas pequenos)."""
+def _item_display(alto=False, ancho=16.0):
+    """Como se ve un adorno en la mano y en el inventario (los de dos de alto, mas pequenos; los anchos, como la arana grande
+    de tres bloques, mas pequenos todavia)."""
     k = 0.42 if alto else 0.625
+    if ancho > 24:
+        k = min(k, 0.625 * 16.0 / ancho)
     return {"gui": {"rotation": [30, 225, 0], "translation": [0, -3 if alto else 0, 0], "scale": [k, k, k]},
             "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]},
             "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]},
@@ -1371,7 +1374,13 @@ def escribir_adorno(m):
     else:
         j(os.path.join(ASSETS, "blockstates", bid + ".json"), {"variants": {"": {"model": B_ + bid}}})
     alto = max([e["to"][1] for e in d["els"]] or [0]) > 20
-    j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": B_ + bid, "display": _item_display(alto)})
+    ancho = 16.0
+    if d.get("caras"):
+        # (parte 12h5: los de Blender, por lo que miden sus caras)
+        pts = [q for c in d["caras"] for q in c["p"]]
+        alto = alto or max(q[1] for q in pts) > 20
+        ancho = max(max(q[0] for q in pts) - min(q[0] for q in pts), max(q[2] for q in pts) - min(q[2] for q in pts))
+    j(os.path.join(ASSETS, "models", "item", bid + ".json"), {"parent": B_ + bid, "display": _item_display(alto, ancho)})
     return [bid]
 
 
@@ -2822,6 +2831,18 @@ MATERIALES = [
            dureza=0.6),
     ADORNO("barril_tumbado", "Barril en su burro", "Barrel on a Rack", 2123, dureza=2.0),
     ADORNO("armas_pared", "Soporte de armas", "Weapon Rack", 2124, mapa="METAL", dureza=1.5),
+    # (parte 12h5) los muebles del castillo hechos en Blender (`tools/blender/muebles3d.py`): el trono real, la arana grande
+    # (tres bloques de ancho), el candelabro de pie (dos de alto) y la esfera armilar
+    ADORNO("trono_real", "Trono real", "Royal Throne", 2150, mapa="GOLD", sonido="METAL", dureza=3.0),
+    ADORNO("arana_grande", "Araña grande de hierro", "Great Iron Chandelier", 2151, mapa="METAL", sonido="CHAIN",
+           herramienta="pickaxe", dureza=1.5, luz=15),
+    ADORNO("arana_grande_oro", "Araña grande dorada", "Great Golden Chandelier", 2152, mapa="GOLD", sonido="CHAIN",
+           herramienta="pickaxe", dureza=1.5, luz=15),
+    ADORNO("candelabro_pie", "Candelabro de pie de hierro", "Iron Standing Candelabrum", 2153, mapa="METAL", sonido="METAL",
+           herramienta="pickaxe", dureza=1.5, luz=13),
+    ADORNO("candelabro_pie_oro", "Candelabro de pie dorado", "Golden Standing Candelabrum", 2154, mapa="GOLD",
+           sonido="METAL", herramienta="pickaxe", dureza=1.5, luz=13),
+    ADORNO("esfera_armilar", "Esfera armilar", "Armillary Sphere", 2155, mapa="GOLD", sonido="METAL", dureza=1.0),
     DOBLE("cama_dosel_roja", "Cama con dosel roja", "Red Canopy Bed", 2125, mapa="COLOR_RED", dureza=1.0),
     DOBLE("cama_dosel_azul", "Cama con dosel azul", "Blue Canopy Bed", 2126, mapa="COLOR_BLUE", dureza=1.0),
     # lo de las casas abandonadas (respuesta 20: "abandonadas, con polvo y telaranas") y el carro de las calles (respuesta 10)

@@ -407,14 +407,21 @@ def puentes_torres(c):
     (a 337), y de la gran torre a las torres del noroeste y del suroeste del cuerpo (a 385, por encima de la azotea)."""
     x0, x1, z0, z1 = C.CUERPO
     t0, t1, u0, u1 = C.TORRE
+    def puerta(xa, ya, za, xb, yb, zb):
+        hueco(c, xa, ya, za, xb, yb, zb, suelo="losas_puerto")
+        # (si la puerta corta una ventana alta de la torre, la mitad de arriba se vuelve piedra: el dintel)
+        for x in range(xa, xb + 1):
+            for z in range(za, zb + 1):
+                if "ventana_alta_arriba" in c.get(x, yb + 1, z):
+                    c.pon(x, yb + 1, z, P)
     puente_cubierto(c, 10848, -4264, 10861, -4264, 337, "x")
-    hueco(c, 10845, 338, -4265, 10848, 340, -4263, suelo="losas_puerto")
-    hueco(c, 10862, 338, -4265, 10864, 340, -4263, suelo="losas_puerto")
+    puerta(10845, 338, -4265, 10848, 340, -4263)
+    puerta(10862, 338, -4265, 10864, 340, -4263)
     # (el segundo cuerpo de la gran torre va de u0 + 1 a u1 - 1: su muro, dos de grueso)
     puente_cubierto(c, x0, u0, x0, z0 + 7, 385, "z")
     puente_cubierto(c, x0, u1, x0, z1 - 7, 385, "z")
     for (za, zb) in ((u0 + 1, u0 + 3), (z0 + 3, z0 + 6), (u1 - 3, u1 - 1), (z1 - 6, z1 - 3)):
-        hueco(c, x0 - 1, 386, za, x0 + 1, 388, zb, suelo="losas_puerto")
+        puerta(x0 - 1, 386, za, x0 + 1, 388, zb)
     c.sitios["puente_torres"] = (x0, 386, (u0 + z0 + 7) // 2)
 
 

@@ -46,7 +46,7 @@ bloques se siguen haciendo.
 
 ## Los bloques (partes 8b a 8k)
 
-Hoy: **554 materiales, 1068 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p, los de las casas de la 10q, la piedra labrada y las tallas de la catedral de la 10t y la cuerda, el serrin, la lona y los tablones del astillero de la 10x; y la talla de las casas goticas de la 11c; y las paredes ilusorias y las puertas del atajo de la 12h4), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
+Hoy: **560 materiales, 1074 bloques** (con las rampas de la parte 10a, el fondo del mundo, `roca_fondo`, las hojas de la copa del arbol aureo, el suelo encharcado de la cienaga, lo del Yermo de Arena de las partes 10h y 10i, las piedras talladas del Paramo, las hojas de luz de los arboles aureos pequenos, la caliza de los acantilados de la Ciudad Portuaria, los bloques de la ciudad de la parte 10p, los de las casas de la 10q, la piedra labrada y las tallas de la catedral de la 10t y la cuerda, el serrin, la lona y los tablones del astillero de la 10x; y la talla de las casas goticas de la 11c; y las paredes ilusorias y las puertas del atajo de la 12h4; y los muebles del castillo hechos en Blender de la 12h5), con texturas de **128 x 128** desde el 28-11-2026 (antes 64: los pintores se
 disenaron a 64 y pintan a `P.N = 128` con la escala `P.E = 2` en lo que es tamano de diseno —hiladas, anchos, radios,
 biseles, bandas—, mientras los detalles de un pixel —poros, granos, grietas, filos— se quedan en un pixel y el ruido lleva
 una octava mas: el mismo dibujo con el doble de detalle; para volver a 64, `N = 64` en `pintor.py`; el agua del juego se
@@ -506,6 +506,23 @@ cajas de 0 a 16 mirando al norte, con las ayudas de `bloques.py` —`_Ayudas`: c
   `puerta_herrada_negra`; clase `bloques/PuertaAtajo`): solo se abre desde el lado de detras de su `facing` (el de quien la pone)
   y, abierta, ya no se cierra; desde el otro lado dice "No se abre desde este lado" (`block.darkcraft.atajo.cerrado`) y suena el
   cerrojo; la redstone no la mueve; en creativo, como una puerta cualquiera.
+
+### Parte 12h5: los muebles del castillo hechos en Blender
+
+- `tools/blender/muebles3d.py` (como `objetos3d.py`: la geometria pura de `modelos3d.BASE`; `--guardar` escribe
+  `tools/blender/objetos/<id>.json` y `--codigo <url_base>` los arma en el Blender del usuario, en la escena `DC_muebles`):
+  **el trono real** (`trono_real`, dos bloques de alto: la peana de marmol negro, el asiento con el cojin de terciopelo, los
+  brazos con sus bolas de oro, el respaldo alto con el panel de terciopelo, el remate apuntado con el medallon del arbol aureo
+  y los pinaculos de los lados; mira a quien lo pone), **las aranas grandes** (`arana_grande` de hierro y `arana_grande_oro`,
+  tres bloques de ancho: el eje torneado, dos aros —doce velas en el de fuera y seis en el de dentro— con sus radios y las
+  cadenas del aro al eje; cuelgan de una cadena, luz 15), **los candelabros de pie** (`candelabro_pie` y `_oro`, dos de alto:
+  el pie de tres patas con garras, el fuste torneado con sus nudos, cuatro brazos en curva y cinco velas; luz 13) y **la
+  esfera armilar** (`esfera_armilar`: el pie torneado, el meridiano, el ecuador, la ecliptica inclinada y el globo). `rustico.py` les pone su forma para chocar (cajas) y las caras de
+  Blender (`objetos_blender`); `bloques.py` (`_item_display` con `ancho`: lo que mide de ancho el modelo de Blender, para que
+  quepa en la mano y en el inventario). **Las uv de las piezas, siempre dentro de 0..16** (`modelos3d._uv_dentro`, en
+  `caras_de`: se corren de textura en textura enteras y, si pasan de 16, se encogen). **En el Blender del usuario nada se
+  guarda en su ordenador**: `_imagen` baja la textura del repositorio y la lee en memoria (`_png`, un lector de PNG en Python
+  puro: de las tiras animadas, el primer fotograma) y la mete en el `.blend` (`pack`).
 
 ### Parte 10a (fase 3): las rampas
 
@@ -1717,6 +1734,39 @@ misma version con todo" (con lo de la build 53).
   escalera de mano de las torres redondas va pegada a la pared por dentro (`torre_redonda`, al sureste: antes quedaba a uno de la
   pared) y las torres de las esquinas del cuerpo ya no tienen escalera de mano entera (el caracol sube hasta el ultimo piso, 393,
   y de ahi una corta a la azotea: `escala`).
+  **Parte 12h5, lo de cada sala** (el plan: "decoracion, luz y abandonado: polvo, telaranas y lo roto"):
+  `tools/estructuras/castillo_salas.py` (`salas(c)`, lo ultimo de `Castillo.hacer`). Cada cuarto se amuebla con lo de las casas
+  goticas (`Sala`, un `gotica.Casa` con sus ayudas —`_contra`, `_mesa`, `_en_pared`, `_colgar`, `_abandono`— y sus tipos de
+  cuarto, mas los del castillo: `_c_guardia`, `_c_cuartel`, `_c_consejo`, `_c_capilla`, `_c_tesoreria`, `_c_cocina_castillo` y
+  `_c_torre`; las coordenadas, un marco que mira al sur). **Los cuartos de las alas** (`cuartos`: detras de cada puerta, lo que
+  se llega andando sin pasar por otra; `tipo_de`, segun el piso y el ala: abajo las cocinas, almacenes, armerias, la guardia y
+  los cuarteles; en las plantas 1 y 2 salas, estudios, el consejo, capillas y armerias; en la 3 y la 4 estudios, bibliotecas y
+  salas; de la 5 a la 7 los dormitorios de los nobles —camas con dosel, el arcon a los pies, alacenas—; en la 8 los de los
+  criados; los de detras de una reja, tesorerias): ~140 cuartos, cada uno con lo de su tipo, abandonado (polvo a manchas,
+  telaranas en los rincones) y, en tres de cada diez, restos de la ultima pelea (`restos`: huesos, calaveras, escudos rotos,
+  espadas y lanzas clavadas, yelmos, flechas y sangre; sin choque); los dos pasos de delante de cada puerta, libres. **Las
+  salas grandes**: la del trono (el trono real, tres aranas grandes doradas colgadas de cadenas, candelabros de pie dorados a
+  los lados del trono y a lo largo de las columnas, tapices, el estandarte desgarrado y 22 restos), el gran salon (la mesa
+  larga de caoba con sillas de respaldo alto, lo de encima, el trono de piedra en la cabecera, tres aranas grandes doradas,
+  tapices, estandartes, escudos, armaduras y los hogares), la biblioteca (tres aranas grandes de hierro, mesas de lectura,
+  16 estanterias de tres de alto, atriles, el escritorio, la esfera armilar, candelabros de pie de hierro, libros por el suelo
+  y 10 estanterias en la galeria) y la capilla (candelabros de pie y la arana grande dorada). **Los hogares** (`hogar`: de
+  ladrillo cocido con su fuego, las jambas, la repisa con velas y la jarra y la campana) en las cocinas y en el salon. **El
+  claustro** (la mitad del sur): andadores de losas alrededor y en cruz, el jardin de hierba, la fuente (el pilon de 5 x 5 con
+  agua y lenteja y la estatua de la orante sobre su pedestal), cuatro arboles (`arbolito`: robles y fresnos), setos, bancos de
+  cara a la fuente, hierba alta, helechos, flores, hiedra por los muros y tres puertas desde los pasillos. **Los pasillos**
+  (`pasillos`): la alfombra roja en los pisos de los nobles y gastada a trozos en los demas, bancos, bustos, armaduras,
+  jarrones, tapices, escudos y cuadros, y polvo. **Las torres** (`torres`: cada piso con techo de cada torre, sin las de los
+  caracoles): lo de los centinelas (`_c_torre`), la escalera de mano y los pasos, libres. **El patio de armas** (`patio`):
+  barriles, cajas, fardos, armeros y armaduras contra los muros, 18 restos, y libres el centro de la estatua y los ejes de las
+  puertas (es el sitio del jefe 1). Arreglado: las puertas de los puentes de las torres del cuerpo que cortaban una ventana alta
+  ponen piedra en la mitad de arriba (`puentes_torres`, `puerta`: quedaba un hueco encima de la puerta); y `flotantes.asentar`
+  dice donde quita cada mitad sola (con `ASENTAR_VER=1`). Pruebas: servidor, la linea `Castillo 12h: ...` (tambien el trono
+  real, las aranas grandes, los candelabros de pie, la esfera armilar, las mesas, sillas, camas con dosel, estanterias, el
+  polvo, las telaranas, el claustro, y en el mundo una arana del trono, la mesa del salon, la fuente y un arbol del claustro);
+  cliente, `cliente_sitio<NN>_puerto_castillo_cocina`, `_cuartel`, `_consejo`, `_capilla_privada`, `_estudio`, `_dormitorio`,
+  `_claustro`, `_pasillo_noble`, `_torre_cuarto` y `_patio_restos`. Verlo sin el juego: `castillo.py --vistas carpeta --solo
+  13,14,16,32,33,...` (de la 35 en adelante salen de los `sitios` de cada tipo de cuarto: desde su puerta, mirando dentro).
 - Vistas sin el juego: `catedral.py --vistas carpeta [--solo 8,9,...] [--terreno]` (las 8-12 son del puente: solo calcula
   las caras de lo que hace falta —las dos obras a la vez no caben en la memoria—; `--terreno` pone la capa de arriba del
   terreno alrededor del puente).

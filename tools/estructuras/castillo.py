@@ -1438,6 +1438,10 @@ class Castillo:
         import castillo_sotanos
         castillo_sotanos.sotanos(self)
         print("sotanos", "%.1f s" % (time.time() - t0))
+        # lo de cada sala: los muebles, la luz y lo abandonado (parte 12h5)
+        import castillo_salas
+        castillo_salas.salas(self)
+        print("salas", "%.1f s" % (time.time() - t0))
         self.sitios.update({"puerta_oeste_dentro": (10717, S + 1, PM_Z), "puerta_sur_fuera": (PUERTA_SUR_X, yd + 1, z_gs),
                             "puerta_sur_dentro": (PUERTA_SUR_X, S + 1, z_gi), "gran_puerta": (10446, y_gp + 1, GRAN_PUERTA_Z)})
         self.o.unir()
@@ -1499,8 +1503,8 @@ def main():
             "10_foso": ((10560, 262, -4366), (10480, 250, -4342)),
             "11_puerta_sur": ((10790, 258, -3955), (10802, 270, -4000)),
             "12_cuerpo": ((10740, 310, -4300), (10800, 340, -4250)),
-            "13_trono": ((10799, 312, -4236), (10826, 310, -4243)),
-            "14_trono_estrado": ((10821, 316, -4247), (10797, 312, -4240)),
+            "13_trono": ((10798.5, 307.8, -4241.5), (10826, 309.6, -4241.5)),
+            "14_trono_estrado": ((10822.5, 311.5, -4241.5), (10798, 309, -4244)),
             "15_pasillo": ((10800, 323.6, -4258), (10830, 323, -4258)),
             "16_salon": ((10797, 311, -4262), (10829, 309, -4259)),
             "17_escalera": ((10792, 300.6, -4226), (10788, 303, -4238)),
@@ -1518,7 +1522,37 @@ def main():
             "29_tumba": ((10727.5, 292, -4130), (10722, 290.5, -4133)),
             "30_cubierto_puerta": ((10700.5, 307.6, -4260.5), (10707.5, 307, -4260.5)),
             "31_postigo": ((10774.5, 299.6, -4246), (10782.5, 299, -4248.5)),
+            "32_biblioteca": ((10796.5, 324.1, -4197.5), (10826, 322.5, -4193)),
+            "33_biblioteca_galeria": ((10828, 331.6, -4192), (10800, 323, -4196)),
+            "34_patio_restos": ((10726.5, 300.4, -4166.5), (10750, 298.5, -4196)),
         }
+        # las salas amuebladas (12h5): desde la puerta de cada cuarto, mirando dentro
+        di = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
+        op = {"north": "south", "south": "north", "west": "east", "east": "west"}
+        n = 35
+        for k in ("cocina_castillo", "cuartel", "consejo", "capilla", "estudio", "dormitorio_noble", "dormitorio_pobre",
+                  "armeria", "guardia", "almacen"):
+            st = c.sitios.get("cuarto_" + k)
+            if not st:
+                continue
+            mx, y, mz, (px, pz, f) = st
+            dx, dz = di[op[f]]
+            vistas["%d_cuarto_%s" % (n, k)] = ((px + 0.5 + dx * 0.8, y + 1.7, pz + 0.5 + dz * 0.8),
+                                              (mx + 0.5 + dx * 3, y + 0.2, mz + 0.5 + dz * 3))
+            n += 1
+        if "claustro" in c.sitios:
+            x, y, z = c.sitios["claustro"]
+            vistas["%d_claustro" % n] = ((x - 6.5, y + 4, z + 20.5), (x + 9, y, z + 3))
+            n += 1
+        if "pasillo_noble" in c.sitios:
+            x, y, z = c.sitios["pasillo_noble"]
+            vistas["%d_pasillo_noble" % n] = ((x + 0.5, y + 1.6, z + 0.5), (x + 0.5, y + 0.8, z - 30))
+            n += 1
+        if "torre_cuarto" in c.sitios:
+            x, y, z, r = c.sitios["torre_cuarto"]
+            e = max(1.0, (r - 2) * 0.7)
+            vistas["%d_torre_cuarto" % n] = ((x + 0.5 - e, y + 1.7, z + 0.5 - e), (x + 0.5 + e * 2, y + 0.2, z + 0.5 + e * 2))
+            n += 1
         solo = args[args.index("--solo") + 1].split(",") if "--solo" in args else None
         for nombre, (cam, mira) in vistas.items():
             if solo and nombre.split("_")[0] not in solo:
