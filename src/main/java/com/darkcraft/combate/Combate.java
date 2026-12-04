@@ -321,6 +321,9 @@ public final class Combate {
 
     /** El golpe: el dano (sin la espera entre golpes del juego: los de la cadena van seguidos), poco empujon, sonido y sangre. */
     private static void dar(ServerPlayer p, LivingEntity s, float dano, Vec3[] h, String clip) {
+        Arma a = Arma.de(p);
+        // (los efectos que dan dano de mas: fuego, sagrado, almas y la magia arcana)
+        if (a != null && a.efecto != null && !a.efecto.acumula) dano += dano * a.acumula;
         s.invulnerableTime = 0;
         Efectos.empujonFlojo = true;
         boolean dio;
@@ -332,13 +335,22 @@ public final class Combate {
         Vec3 donde = s.getBoundingBox().clip(h[0], h[1]).orElse(s.getBoundingBox().getCenter());
         ultimo = clip + " a " + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(s.getType()).getPath()
                 + (dio ? " (" + dano + ")" : " (no le hizo nada)");
-        if (p.level() instanceof ServerLevel sl) Efectos.golpe(sl, s, donde, h[1].subtract(h[0]).normalize(), dano);
+        if (p.level() instanceof ServerLevel sl) {
+            Efectos.golpe(sl, s, donde, h[1].subtract(h[0]).normalize(), dano);
+            if (dio && a != null) Estados.golpe(sl, s, a, dano, p);
+        }
     }
 
-    /** Al empezar a cortar (en el servidor): el sonido del tajo. */
+    /** Al empezar a cortar (en el servidor): el sonido del tajo (mas agudo cuanto mas ligera el arma). */
     public static void tajo(ServerPlayer p, Estado e, Animaciones.Clip c) {
+        Arma a = Arma.de(p);
+        float tono = a == null ? 1F : switch (a.tipo) {
+            case "daga" -> 1.35F;
+            case "katana" -> 1.12F;
+            default -> 1F;
+        };
         p.level().playSound(null, p.getX(), p.getY() + 1.2, p.getZ(),
-                c.nombre.endsWith("_pesado") ? Armas.TAJO_FUERTE.get() : Armas.TAJO.get(), SoundSource.PLAYERS, 0.9F,
-                0.92F + p.getRandom().nextFloat() * 0.16F);
+                c.nombre.endsWith("_pesado") ? Armas.TAJO_FUERTE.get() : Armas.TAJO.get(), SoundSource.PLAYERS,
+                a != null && a.tipo.equals("daga") ? 0.7F : 0.9F, tono * (0.92F + p.getRandom().nextFloat() * 0.16F));
     }
 }

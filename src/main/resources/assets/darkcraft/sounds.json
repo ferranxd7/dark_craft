@@ -136,6 +136,19 @@
       }
     ]
   },
+  "combate.sangrado": {
+    "subtitle": "subtitles.darkcraft.combate.sangrado",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/sangrado_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/sangrado_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "combate.tajo": {
     "subtitle": "subtitles.darkcraft.combate.tajo",
     "sounds": [
@@ -162,6 +175,15 @@
       },
       {
         "name": "darkcraft:combate/tajo_fuerte_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.veneno": {
+    "subtitle": "subtitles.darkcraft.combate.veneno",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/veneno_1",
         "attenuation_distance": 24
       }
     ]

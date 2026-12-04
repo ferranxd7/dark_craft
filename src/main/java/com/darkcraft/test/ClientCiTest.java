@@ -183,7 +183,7 @@ public final class ClientCiTest {
             return;
         }
         if (PLAN.equals("combate")) {
-            log("Plan: el combate (parte 13a: la camara en tercera persona, fijar al enemigo, los ajustes, el cuerpo, la espada y la defensa)");
+            log("Plan: el combate (parte 13a: la camara en tercera persona, fijar al enemigo, los ajustes, el cuerpo, la espada, la defensa y las armas)");
             int fin = combate13a(20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
@@ -3611,6 +3611,123 @@ public final class ClientCiTest {
         return t + 270;
     }
 
+    /** El jabali de la prueba de las armas (con mucha vida; se quita al acabar). */
+    private static net.minecraft.world.entity.Entity jabaliArmas;
+
+    /** Un jabali viejo quieto con 200 de vida a {@code d} al este del sitio de la prueba. */
+    private static void jabaliDeArmas(ServerPlayer sp, double d) {
+        ServerLevel lvl = sp.serverLevel();
+        if (jabaliArmas != null) {
+            var viejo = lvl.getEntity(jabaliArmas.getId());
+            if (viejo != null) viejo.discard();
+        }
+        com.darkcraft.fauna.Jabali j = com.darkcraft.fauna.Fauna.JABALI.get().create(lvl);
+        j.ponerTipo(com.darkcraft.fauna.Jabali.VIEJO);
+        j.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200.0);
+        j.setHealth(200F);
+        double jx = espadaX + d;
+        int jy = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(jx),
+                (int) Math.floor(espadaZ));
+        j.moveTo(jx, jy, espadaZ, 90F, 0F);
+        j.setYBodyRot(90F);
+        j.setYHeadRot(90F);
+        j.setNoAi(true);
+        lvl.addFreshEntity(j);
+        jabaliArmas = j;
+    }
+
+    /**
+     * Las primeras armas (parte 13a5): la katana (en guardia, los tres ligeros contra un jabali —al tercero salta el sangrado— y el
+     * fuerte) y la daga (en guardia y los tres ligeros: el veneno). Capturas {@code cliente_armas<NN>_<que>}.
+     */
+    private static int armas13a5(int t, int[] mal, boolean castillo) {
+        atTicks(t, "Armas: la katana", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.options.hideGui = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 3.4;
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = -90F;
+            server(m, sp -> {
+                alSitio(sp);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.KATANA.get()));
+                jabaliDeArmas(sp, 1.9);
+                com.darkcraft.combate.Estados.SALTOS.clear();
+            });
+        });
+        atTicks(t + 20, "Armas: la camara de tres cuartos", m -> com.darkcraft.client.combate.Camara.poner(155F, 10F));
+        atTicks(t + 30, "captura: armas katana en guardia", m -> {
+            log("  armas: en la mano " + BuiltInRegistries.ITEM.getKey(m.player.getMainHandItem().getItem()) + "; " + cuerpo(m));
+            shot(m, "cliente_armas01_katana_guardia");
+        });
+        atTicks(t + 34, "Armas: katana ligero 1", m -> pulsa(1));
+        atTicks(t + 39, "captura: armas katana ligero 1", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas02_katana_ligero1");
+        });
+        atTicks(t + 46, "Armas: katana ligero 2", m -> pulsa(1));
+        atTicks(t + 58, "Armas: katana ligero 3", m -> pulsa(1));
+        atTicks(t + 64, "captura: armas katana sangrado", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas03_katana_sangrado");
+        });
+        atTicks(t + 84, "Armas: lo de la katana", m -> server(m, sp -> {
+            var j = jabaliArmas == null ? null : (net.minecraft.world.entity.LivingEntity) sp.serverLevel().getEntity(jabaliArmas.getId());
+            int sangre = com.darkcraft.combate.Estados.SALTOS.getOrDefault(com.darkcraft.combate.Estados.Efecto.SANGRE, 0);
+            log(String.format(java.util.Locale.ROOT, "  armas: katana: el jabali con %.1f de 200; el sangrado salto %d veces; lo ultimo: %s",
+                    j == null ? -1F : j.getHealth(), sangre, com.darkcraft.combate.Combate.ultimo));
+            if (sangre < 1 || j == null || j.getHealth() > 200F - 19F) mal[0]++;
+            alSitio(sp);
+        }));
+        atTicks(t + 92, "Armas: katana fuerte", m -> pulsa(18));
+        atTicks(t + 113, "captura: armas katana fuerte", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas04_katana_fuerte");
+        });
+        // la daga
+        atTicks(t + 140, "Armas: la daga", m -> server(m, sp -> {
+            alSitio(sp);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.DAGA.get()));
+            jabaliDeArmas(sp, 1.6);
+        }));
+        atTicks(t + 160, "captura: armas daga en guardia", m -> {
+            log("  armas: en la mano " + BuiltInRegistries.ITEM.getKey(m.player.getMainHandItem().getItem()) + "; " + cuerpo(m));
+            shot(m, "cliente_armas05_daga_guardia");
+        });
+        atTicks(t + 164, "Armas: daga ligero 1", m -> pulsa(1));
+        atTicks(t + 168, "captura: armas daga ligero 1", m -> {
+            log("  armas: " + golpeEn(m));
+            shot(m, "cliente_armas06_daga_ligero1");
+        });
+        atTicks(t + 174, "Armas: daga ligero 2", m -> pulsa(1));
+        atTicks(t + 184, "Armas: daga ligero 3", m -> pulsa(1));
+        atTicks(t + 205, "captura: armas daga veneno", m -> shot(m, "cliente_armas07_daga_veneno"));
+        atTicks(t + 210, "Armas: lo de la daga", m -> server(m, sp -> {
+            var j = jabaliArmas == null ? null : (net.minecraft.world.entity.LivingEntity) sp.serverLevel().getEntity(jabaliArmas.getId());
+            int veneno = com.darkcraft.combate.Estados.SALTOS.getOrDefault(com.darkcraft.combate.Estados.Efecto.VENENO, 0);
+            boolean activo = j != null && com.darkcraft.combate.Estados.activo(j, com.darkcraft.combate.Estados.Efecto.VENENO);
+            log(String.format(java.util.Locale.ROOT, "  armas: daga: el jabali con %.1f de 200; el veneno salto %d veces (ahora %s); lo ultimo: %s",
+                    j == null ? -1F : j.getHealth(), veneno, activo ? "envenenado" : "sin veneno", com.darkcraft.combate.Combate.ultimo));
+            if (veneno < 1 || !activo) mal[0]++;
+        }));
+        atTicks(t + 220, "Armas: fin", m -> {
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+            com.darkcraft.client.combate.Ajustes.distancia = 4.0;
+            server(m, sp -> {
+                if (jabaliArmas != null) {
+                    var j = sp.serverLevel().getEntity(jabaliArmas.getId());
+                    if (j != null) j.discard();
+                }
+                jabaliArmas = null;
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            });
+        });
+        return t + 230;
+    }
+
     /** Lo que hace el jugador ahora en el combate (para el informe). */
     private static String golpeEn(Minecraft m) {
         var e = com.darkcraft.combate.Combate.de(m.player);
@@ -3786,6 +3903,7 @@ public final class ClientCiTest {
         t = cuerpo13a(t, mal);
         t = espada13a3(t, mal, castillo);
         t = defensa13a4(t, mal, castillo);
+        t = armas13a5(t, mal, castillo);
         if (castillo) {
             // de espaldas a la gran torre: la camara, que iria dentro del muro, se acerca
             atTicks(t, "Combate: contra la pared", m -> server(m, sp -> sp.teleportTo(sp.serverLevel(), 10764.5, py, -4232.5, 90F, 0F)));

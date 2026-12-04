@@ -33,7 +33,10 @@ SALIDA = os.path.join(AQUI, "armas")
 
 # los huecos de textura de cada arma (texturas de aqui: textures/block/<nombre>.png)
 TEXTURAS = {"espada_larga": {"hoja": "arma_acero_hoja", "guarda": "arma_acero_oscuro", "cuero": "arma_cuero_puno",
-                             "pomo": "arma_acero_oscuro"}}
+                             "pomo": "arma_acero_oscuro"},
+            "katana": {"hoja": "arma_katana_hoja", "tsuba": "arma_acero_oscuro", "ito": "arma_tsuka_ito", "oro": "oro_gastado"},
+            "daga": {"hoja": "arma_acero_hoja", "guarda": "arma_acero_oscuro", "cuero": "arma_cuero_puno",
+                     "pomo": "arma_acero_oscuro"}}
 
 CODIGO_GEOMETRIA = r'''
 # ---------------------------------------------------------------- las armas
@@ -168,7 +171,92 @@ def espada_larga():
     pomo_rueda(P, 4.1, 1.0, 0.36)
     return P
 
-MODELOS = {"espada_larga": espada_larga}
+# la v de cada punto de la seccion de la katana (el filo, la hira, la shinogi, el shinogi-ji y el mune; y por el otro lado)
+V_KATANA = [16.0, 12.0, 8.0, 4.0, 0.0, 4.0, 8.0, 12.0]
+
+def hoja_katana(P, z0, z1, ancho, grueso, sori, kissaki, cx=8.0, cy=8.0, hueco="hoja"):
+    """La hoja de la katana: la seccion shinogi-zukuri (ocho puntos: el filo, la hira con el hamon, la shinogi, el shinogi-ji y el
+    mune en pico; y lo mismo por el otro lado), de z0 a z1, curvada hacia el lomo (+y) `sori` pixeles en la punta, y el kissaki:
+    en los ultimos `kissaki` pixeles la seccion se encoge hacia el lomo en un cuarto de circulo (el filo sube en curva hasta la
+    punta, que queda en la linea del lomo)."""
+    def seccion(w, t):
+        s = 0.35 * w
+        return [(0.0, -w), (t * 0.55, -0.45 * w), (t, s), (t * 0.62, 0.84 * w), (0.0, w),
+                (-t * 0.62, 0.84 * w), (-t, s), (-t * 0.55, -0.45 * w)]
+    estaciones = [z0 + (z1 - kissaki - z0) * i / 8 for i in range(9)]
+    estaciones += [z1 - kissaki + kissaki * k / 6 for k in range(1, 6)]
+    secciones = []
+    for z in estaciones:
+        f = (z - z0) / (z1 - z0)
+        w = ancho * (1.0 - 0.18 * min(1.0, (z - z0) / (z1 - kissaki - z0)))
+        t = grueso * (1.0 - 0.28 * f)
+        sec = seccion(w, t)
+        if z > z1 - kissaki:
+            q = (z - (z1 - kissaki)) / kissaki
+            k = math.sqrt(max(0.0, 1.0 - q * q))
+            sec = [(x * k, w + (y - w) * k) for x, y in sec]
+        yc = cy + sori * f * f
+        secciones.append((z, [(cx + x, yc + y) for x, y in sec]))
+    def u_de(z):
+        return 16.0 * (z - z0) / (z1 - z0)
+    for (za, sa), (zb, sb) in zip(secciones, secciones[1:]):
+        n = len(sa)
+        for j in range(n):
+            j2 = (j + 1) % n
+            pts = [Vector((sa[j][0], sa[j][1], za)), Vector((sa[j2][0], sa[j2][1], za)),
+                   Vector((sb[j2][0], sb[j2][1], zb)), Vector((sb[j][0], sb[j][1], zb))]
+            uvs = [(u_de(za), V_KATANA[j]), (u_de(za), V_KATANA[j2]), (u_de(zb), V_KATANA[j2]), (u_de(zb), V_KATANA[j])]
+            cm = Vector((sum(p[0] for p in sa) / n, sum(p[1] for p in sa) / n, (za + zb) / 2))
+            cara_hacia(P, pts, uvs, hueco, (pts[0] + pts[1] + pts[2] + pts[3]) / 4 - cm)
+    # la punta
+    zf, sf = secciones[-1]
+    yt = cy + sori + ancho * (1.0 - 0.18)
+    tip = Vector((cx, yt, z1))
+    n = len(sf)
+    for j in range(n):
+        j2 = (j + 1) % n
+        a = Vector((sf[j][0], sf[j][1], zf))
+        b = Vector((sf[j2][0], sf[j2][1], zf))
+        cara_hacia(P, [a, b, tip], [(u_de(zf), V_KATANA[j]), (u_de(zf), V_KATANA[j2]), (16.0, 2.0)], hueco,
+                   (a + b) / 2 - Vector((cx, (sum(p[1] for p in sf) / n), zf)))
+    # la base (contra el habaki)
+    z, s0 = secciones[0]
+    cara_hacia(P, [Vector((x, y, z)) for x, y in s0], [(8 + (x - cx) * 2, 8 + (y - cy) * 2) for x, y in s0], hueco,
+               (0, 0, -1))
+
+def tsuba(P, z, rx, ry, grueso, cx=8.0, cy=8.0, hueco="tsuba"):
+    """La tsuba: un disco ovalado (de canto a lo largo de la hoja) con su borde (seppa: una lamina dorada a cada lado)."""
+    lados = 14
+    def disco(a, b, g, z_, h):
+        eje = [(cx, cy, z_ - g), (cx, cy, z_ + g)]
+        tubo(P, eje, [1.0, 1.0], lados, 0.0, [0.0, 0.0], h, v_de=lambda i: 4.0 * i, tapa_ini=h, tapa_fin=h, dir_eje=(0, 0, 1),
+             mover=lambda i, j, q: Vector((cx + (q.x - cx) * a, cy + (q.y - cy) * b, q.z)),
+             uv_tapa=lambda p, c: (8 + (p - c).x * 3, 8 + (p - c).y * 3))
+    disco(rx, ry, grueso, z, hueco)
+    disco(rx * 0.62, ry * 0.62, grueso * 1.6, z, "oro")
+
+def katana():
+    """La katana: la hoja curva de 12,5 con su hamon y el kissaki, el habaki dorado, la tsuba ovalada, el fuchi, la tsuka
+    forrada de ito (para las dos manos) y el kashira."""
+    P = Pieza()
+    hoja_katana(P, 9.7, 22.4, 0.62, 0.24, 0.9, 1.9)
+    bloque(P, (8.0, 8.05, 10.05), (0.75, 1.5, 0.9), "oro")              # el habaki
+    tsuba(P, 9.4, 1.35, 1.2, 0.17)
+    bloque(P, (8.0, 8.0, 8.9), (1.08, 1.32, 0.6), "oro")                # el fuchi
+    puno(P, 3.8, 8.6, 0.46, 0.58, hueco="ito")
+    bloque(P, (8.0, 8.0, 3.55), (1.02, 1.26, 0.5), "oro")               # el kashira
+    return P
+
+def daga():
+    """La daga: la hoja de 5,2 en rombo, la guarda corta, el puno de cuero y un pomo pequeno."""
+    P = Pieza()
+    hoja(P, 9.5, 14.7, 0.5, 0.2, punta=1.7)
+    guarda_cruz(P, 9.2, 1.55, 0.26, 0.85, 0.18)
+    puno(P, 6.2, 9.0, 0.4, 0.46)
+    pomo_rueda(P, 5.55, 0.62, 0.26)
+    return P
+
+MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga}
 '''
 
 # ------------------------------------------------------------------ las texturas (128 x 128)
@@ -249,9 +337,62 @@ def tex_cuero():
     return np.clip(col, 0, 1)
 
 
+def tex_katana():
+    """La hoja de la katana (la v: de 0 a 32 el mune, de 32 a 64 el shinogi-ji, de 64 a 96 la hira y de 96 a 128 lo de cerca del
+    filo): el acero pulido azulado con su grano (hada) a lo largo, el shinogi-ji bruñido mas oscuro, el mune claro y el hamon: la
+    linea ondulada (midare) entre el acero y el filo templado, blanco y como de escarcha (nie y nioi), que llega al filo
+    brillante."""
+    v = np.arange(N)[:, None] * np.ones((1, N))
+    u = np.ones((N, 1)) * np.arange(N)[None, :]
+    hada = 0.035 * (_ruido(41, N, N, 40, 1.5) - 0.5) + 0.02 * (_ruido(42, N, N, 9, 0.8) - 0.5)
+    lum = 0.6 + hada
+    col = np.stack([lum * 0.93, lum * 0.98, lum * 1.06], -1)
+    # el mune (lo de arriba) y el shinogi-ji (bruñido, oscuro)
+    mune = v < 32
+    shin = (v >= 32) & (v < 64)
+    col = np.where(mune[..., None], col * 0.9 + 0.05, col)
+    col = np.where(shin[..., None], col * 0.62, col)
+    # el hamon: la linea, ondulada a lo largo (dos ondas y ruido) entre la hira y el filo
+    linea = 100 + 7 * np.sin(u / N * 2 * np.pi * 5) + 4 * np.sin(u / N * 2 * np.pi * 13 + 1.3) + 6 * (_ruido(43, N, N, 10, 128)[0][None, :] - 0.5)
+    d = v - linea
+    templado = np.clip(d / 3.0 + 0.5, 0, 1)
+    nioi = np.exp(-(d / 2.2) ** 2) * 0.22                     # la neblina blanca de la linea
+    nie = (_ruido(44, N, N, 1.2, 1.2) > 0.86) * np.exp(-(d / 4.0) ** 2) * 0.25
+    blanco = np.array([0.86, 0.88, 0.9])
+    hoja_ = (v >= 64)[..., None]
+    mezcla = templado[..., None] * 0.55
+    col = np.where(hoja_, col * (1 - mezcla) + blanco * mezcla + (nioi + nie)[..., None], col)
+    # el filo: brillante en la ultima fila
+    col = np.where((v >= 124)[..., None], np.minimum(1.0, col + 0.15), col)
+    return np.clip(col, 0, 1)
+
+
+def tex_tsuka():
+    """El ito de la tsuka: la cinta de seda negra azulada cruzada en rombos sobre la piel de raya (samegawa: blanca con
+    granitos), cada cinta con su brillo y su sombra donde pasa por debajo de la otra."""
+    v = np.arange(N)[:, None] * np.ones((1, N))
+    u = np.ones((N, 1)) * np.arange(N)[None, :]
+    a = (u + v) % 32.0
+    b = (u - v) % 32.0
+    cinta_a = np.abs(a - 16) < 9.5
+    cinta_b = np.abs(b - 16) < 9.5
+    same = 0.78 + 0.08 * (_ruido(51, N, N, 1.5, 1.5) - 0.5) + 0.06 * ((_ruido(52, N, N, 2.2, 2.2) > 0.7) * 1.0)
+    col = np.stack([same * 0.97, same * 0.95, same * 0.86], -1)
+    for cinta, q, enc in ((cinta_a, a, (v // 16) % 2 == 0), (cinta_b, b, (v // 16) % 2 == 1)):
+        brillo = 0.13 + 0.07 * np.cos((q - 16) / 9.5 * np.pi / 2) ** 2 + 0.02 * (_ruido(53, N, N, 3, 3) - 0.5)
+        seda = np.stack([brillo * 0.8, brillo * 0.86, brillo * 1.25], -1)
+        col = np.where((cinta & enc)[..., None], seda, col)
+    # donde se cruzan y la otra va encima, la de debajo con su sombra
+    for cinta, enc in ((cinta_a, (v // 16) % 2 == 1), (cinta_b, (v // 16) % 2 == 0)):
+        sombra = np.stack([np.full((N, N), 0.09), np.full((N, N), 0.1), np.full((N, N), 0.15)], -1)
+        col = np.where((cinta & enc & ~(cinta_a & cinta_b))[..., None], sombra * 1.3, col)
+    return np.clip(col, 0, 1)
+
+
 def texturas():
     d = os.path.join(ASSETS, "textures", "block")
-    for nombre, f in (("arma_acero_hoja", tex_hoja), ("arma_acero_oscuro", tex_acero_oscuro), ("arma_cuero_puno", tex_cuero)):
+    for nombre, f in (("arma_acero_hoja", tex_hoja), ("arma_acero_oscuro", tex_acero_oscuro), ("arma_cuero_puno", tex_cuero),
+                      ("arma_katana_hoja", tex_katana), ("arma_tsuka_ito", tex_tsuka)):
         a = (f() * 255 + 0.5).astype(np.uint8)
         Image.fromarray(a, "RGB").convert("RGBA").save(os.path.join(d, nombre + ".png"))
 

@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "darkcraft:sangre"
+    "darkcraft:sangre",
+    "darkcraft:hemorragia",
+    "darkcraft:veneno",
+    "darkcraft:congelacion",
+    "darkcraft:quemadura"
   ]
 }

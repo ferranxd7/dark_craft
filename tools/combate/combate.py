@@ -67,10 +67,51 @@ TEXTOS = {
 # las armas y lo del combate (los objetos, el maniqui y la pestana)
 TEXTOS.update({
     "item.darkcraft.espada_larga": ("Espada larga", "Longsword"),
+    "item.darkcraft.katana": ("Katana", "Katana"),
+    "item.darkcraft.daga": ("Daga", "Dagger"),
     "item.darkcraft.maniqui": ("Maniquí de prácticas", "Training Dummy"),
     "entity.darkcraft.maniqui": ("Maniquí de prácticas", "Training Dummy"),
     "itemGroup.darkcraft.armas": ("Dark Craft · Armas", "Dark Craft · Weapons"),
 })
+
+# los danos de los efectos de las armas (parte 13a5): su mensaje de muerte (solo y con quien fue)
+DANOS = {
+    "hemorragia": (("%1$s se ha desangrado", "%1$s bled out"),
+                   ("%1$s se ha desangrado por %2$s", "%1$s was bled out by %2$s")),
+    "veneno": (("%1$s ha muerto envenenado", "%1$s was poisoned to death"),
+               ("%1$s ha muerto envenenado por %2$s", "%1$s was poisoned to death by %2$s")),
+    "congelacion": (("%1$s ha muerto congelado", "%1$s froze to death"),
+                    ("%1$s ha muerto congelado por %2$s", "%1$s was frozen to death by %2$s")),
+    "quemadura": (("%1$s ha ardido hasta morir", "%1$s burned to death"),
+                  ("%1$s ha ardido hasta morir por %2$s", "%1$s was burned to death by %2$s")),
+}
+for _n, (_solo, _con) in DANOS.items():
+    TEXTOS["death.attack.darkcraft." + _n] = _solo
+    TEXTOS["death.attack.darkcraft." + _n + ".player"] = _con
+
+
+def danos():
+    """Los tipos de dano de los efectos (`data/darkcraft/damage_type/<nombre>.json`: sin escalar con la dificultad) y en las
+    etiquetas del juego que no los para la armadura ni empujan (sin quitar lo que ya hay en ellas: el pantano de sangre)."""
+    datos = os.path.join(RAIZ, "src", "main", "resources", "data")
+    d = os.path.join(datos, "darkcraft", "damage_type")
+    os.makedirs(d, exist_ok=True)
+    for n in DANOS:
+        with open(os.path.join(d, n + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"message_id": "darkcraft." + n, "scaling": "never", "exhaustion": 0.0}, f, indent=2)
+            f.write("\n")
+    for etiqueta in ("bypasses_armor", "no_impact"):
+        ruta = os.path.join(datos, "minecraft", "tags", "damage_type", etiqueta + ".json")
+        t = {"replace": False, "values": []}
+        if os.path.exists(ruta):
+            with open(ruta, encoding="utf-8") as f:
+                t = json.load(f)
+        for n in DANOS:
+            if "darkcraft:" + n not in t["values"]:
+                t["values"].append("darkcraft:" + n)
+        with open(ruta, "w", encoding="utf-8") as f:
+            json.dump(t, f, indent=2)
+            f.write("\n")
 
 PREFIJOS = ("darkcraft.ajustes.", "key.darkcraft.", "key.categories.darkcraft", "subtitles.darkcraft.combate.")
 
@@ -340,6 +381,31 @@ def sonido_rodar(rng):
     return _norma(y, 0.75)
 
 
+def sonido_sangrado(rng):
+    """La hemorragia: un golpe sordo y humedo y el chorro (ruido que salpica, con gotas)."""
+    n = int(0.8 * SR)
+    t = np.arange(n) / SR
+    golpe = np.sin(2 * np.pi * (70 - 30 * t) * t) * _env(n, 0.003, 0.09)
+    chorro = _banda(rng.standard_normal(n), 500, 3500) * _env(n, 0.01, 0.25) * (1 + 0.5 * np.sin(2 * np.pi * 17 * t))
+    gotas = _banda(rng.standard_normal(n), 1500, 6000) * (rng.random(n) < 0.02) * _env(n, 0.05, 0.35)
+    return _norma(golpe * 0.9 + chorro * 0.6 + gotas * 0.8, 0.9)
+
+
+def sonido_veneno(rng):
+    """El veneno: un silbido que burbujea."""
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    silbido = _banda(rng.standard_normal(n), 2500, 7000) * _env(n, 0.05, 0.3)
+    burbujas = np.zeros(n)
+    for _ in range(14):
+        k = int(rng.uniform(0.02, 0.7) * SR)
+        m = min(n - k, int(0.04 * SR))
+        tt = np.arange(m) / SR
+        f = rng.uniform(300, 900)
+        burbujas[k:k + m] += np.sin(2 * np.pi * (f + 4000 * tt) * tt) * np.exp(-tt / 0.012)
+    return _norma(silbido * 0.5 + burbujas * 0.8, 0.75)
+
+
 def sonido_paso_atras(rng):
     """El paso atras: el roce de las botas en el suelo y un golpe flojo al caer."""
     n = int(0.45 * SR)
@@ -367,6 +433,8 @@ SONIDOS = {
     "combate.guardia_rota": ("Guardia rota", "Guard broken", [("guardia_rota_1", sonido_guardia_rota)]),
     "combate.rodar": ("Rueda por el suelo", "Rolls", [("rodar_1", sonido_rodar), ("rodar_2", sonido_rodar)]),
     "combate.paso_atras": ("Salta hacia atrás", "Backsteps", [("paso_atras_1", sonido_paso_atras)]),
+    "combate.sangrado": ("Hemorragia", "Hemorrhage", [("sangrado_1", sonido_sangrado), ("sangrado_2", sonido_sangrado)]),
+    "combate.veneno": ("Envenenado", "Poisoned", [("veneno_1", sonido_veneno)]),
 }
 
 
@@ -532,6 +600,7 @@ def main():
     particulas()
     diana()
     maniqui()
+    danos()
     print("combate: %d textos, mira.png, fijar.png, la sangre, el maniqui y %d sonidos" % (len(es), sum(len(v[2]) for v in SONIDOS.values())))
 
 

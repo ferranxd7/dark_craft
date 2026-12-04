@@ -17,15 +17,19 @@ import espada as E
 # lo que usa el juego de cada una (`Combate`; segundos desde que empieza): avance (de cuando a cuando se mueve y cuanto, en
 # bloques: + hacia donde va, - hacia atras), combo (desde cuando se puede pedir lo siguiente y desde cuando empieza), rodar
 # (desde cuando se puede rodar), inmune (cuando no le hace nada un golpe) e hiper (cuando un golpe no le tambalea)
+# los tipos de arma con guardia (sus `<tipo>_bloquear`, `_bloquear_golpe` y `_desvio`)
+TIPOS = ("espada", "katana", "daga")
+
 COMBATE = {
     "rodar": {"avance": (0.03, 0.46, 3.1), "combo": (0.30, 0.56), "rodar": (0.56,), "inmune": (0.03, 0.43)},
     "paso_atras": {"avance": (0.02, 0.28, -1.5), "combo": (0.18, 0.36), "rodar": (0.36,), "inmune": (0.02, 0.24)},
-    "espada_bloquear_golpe": {"avance": (0.0, 0.12, -0.25), "combo": (0.10, 0.24), "rodar": (0.14,)},
-    "espada_desvio": {"combo": (0.08, 0.20), "rodar": (0.16,)},
     "guardia_rota": {"avance": (0.0, 0.3, -0.6), "rodar": (0.95,)},
     "tambaleo": {"avance": (0.0, 0.16, -0.35), "combo": (0.26, 0.40), "rodar": (0.32,)},
     "tambaleo_fuerte": {"avance": (0.0, 0.34, -0.9), "combo": (0.62, 0.84), "rodar": (0.78,)},
 }
+for _t in TIPOS:
+    COMBATE[_t + "_bloquear_golpe"] = {"avance": (0.0, 0.12, -0.25), "combo": (0.10, 0.24), "rodar": (0.14,)}
+    COMBATE[_t + "_desvio"] = {"combo": (0.08, 0.20), "rodar": (0.16,)}
 
 
 def _brazos_sueltos(m, claves):
@@ -115,56 +119,72 @@ BLOQ_FILO = (0.0, 0.25, 1.0)
 BLOQ_CODO = (-1.0, -0.6, -0.2)
 
 
-def espada_bloquear():
-    """En guardia con la espada (en bucle; el juego la pone en el cuerpo de arriba encima de quieto o andando): la hoja cruzada
-    delante, el cuerpo encogido detras, el brazo izquierdo levantado y respirando."""
+class Guardia:
+    """La guardia de un tipo de arma: la mano (el agarre), la hoja, el filo y el codo en guardia (bloqueando) y en la guardia de
+    siempre (a la que vuelve despues de desviar), el brazo izquierdo (giro y codo) y lo que se aparta la mano al parar un golpe
+    y al desviarlo."""
+    def __init__(self, tipo, mano, hoja, filo, codo, g_mano, g_hoja, g_filo, g_codo, brazo_i=((-62.0, -26.0, -6.0), 86.0),
+                 empuje=(-0.4, 1.4, -3.0), desvio_mano=(-8.0, 22.0, 6.0), desvio_hoja=(-0.70, 0.62, 0.36),
+                 desvio_fin=(-10.0, 21.0, 4.0), desvio_hoja_fin=(-0.82, 0.40, 0.42)):
+        self.tipo, self.mano, self.hoja, self.filo, self.codo = tipo, mano, hoja, filo, codo
+        self.g_mano, self.g_hoja, self.g_filo, self.g_codo = g_mano, g_hoja, g_filo, g_codo
+        self.brazo_i, self.empuje = brazo_i, empuje
+        self.desvio_mano, self.desvio_hoja, self.desvio_fin, self.desvio_hoja_fin = desvio_mano, desvio_hoja, desvio_fin, \
+            desvio_hoja_fin
+
+
+def bloquear(g):
+    """En guardia (en bucle; el juego la pone en el cuerpo de arriba encima de quieto o andando): el arma delante, el cuerpo
+    encogido detras, el brazo izquierdo levantado y respirando."""
     T = 2.0
-    m = Mov("espada_bloquear", T)
+    m = Mov(g.tipo + "_bloquear", T)
     m.espada = True
     m.giro_f("cintura", lambda t: (6.0, -8.0, 0.0))
     m.giro_f("pecho", lambda t: (6.0 + 1.0 * math.sin(2 * math.pi * 2 * t / T), -6.0, 0.0))
     m.giro_f("cabeza", lambda t: (-10.0, 14.0, 0.0))
     sube = lambda t: 0.2 * math.sin(2 * math.pi * 2 * t / T)  # noqa: E731
-    m.arma("d", lambda t: np.array(BLOQ_MANO) + (0.0, sube(t), 0.0), BLOQ_HOJA, BLOQ_FILO, BLOQ_CODO)
-    m.giro_f("brazo_i", lambda t: (-62.0, -26.0, -6.0))
-    m.giro_f("antebrazo_i", lambda t: (-86.0, 0.0, 0.0))
+    m.arma("d", lambda t: np.array(g.mano) + (0.0, sube(t), 0.0), g.hoja, g.filo, g.codo)
+    m.giro_f("brazo_i", lambda t: g.brazo_i[0])
+    m.giro_f("antebrazo_i", lambda t: (-g.brazo_i[1], 0.0, 0.0))
     return pies_quietos(m, ancho=2.3, delante_i=1.6, delante_d=-1.2, abre=12.0)
 
 
-def espada_bloquear_golpe():
-    """El golpe parado (0,35 s): la espada y el cuerpo empujados hacia atras, y vuelve a la guardia."""
+def bloquear_golpe(g):
+    """El golpe parado (0,35 s): el arma y el cuerpo empujados hacia atras, y vuelve a la guardia."""
     L = 0.35
-    m = Mov("espada_bloquear_golpe", L, bucle=False)
+    m = Mov(g.tipo + "_bloquear_golpe", L, bucle=False)
     m.espada = True
     m.giro("cadera", (0.00, (0.0, -4.0, 0.0)), (0.06, (-8.0, -6.0, 0.0)), (0.35, (0.0, -4.0, 0.0)))
     m.mover("cadera", (0.00, (0.0, -0.8, 0.0)), (0.06, (0.0, -1.8, -1.2)), (0.35, (0.0, -0.8, 0.0)))
     m.giro("cintura", (0.00, (6.0, -8.0, 0.0)), (0.06, (-4.0, -12.0, 0.0)), (0.35, (6.0, -8.0, 0.0)))
     m.giro("pecho", (0.00, (6.0, -6.0, 0.0)), (0.06, (-6.0, -10.0, 0.0)), (0.35, (6.0, -6.0, 0.0)))
     m.giro("cabeza", (0.00, (-10.0, 14.0, 0.0)), (0.06, (6.0, 18.0, 0.0)), (0.35, (-10.0, 14.0, 0.0)))
-    m.arma("d", [(0.00, BLOQ_MANO), (0.06, (-3.8, 21.0, 4.6)), (0.35, BLOQ_MANO)],
-           [(0.00, BLOQ_HOJA), (0.06, (0.56, 0.80, 0.18)), (0.35, BLOQ_HOJA)],
-           BLOQ_FILO, BLOQ_CODO)
-    m.giro("brazo_i", (0.00, (-62.0, -26.0, -6.0)), (0.06, (-54.0, -22.0, -2.0)), (0.35, (-62.0, -26.0, -6.0)))
-    m.giro("antebrazo_i", (0.00, (-86.0, 0.0, 0.0)), (0.35, (-86.0, 0.0, 0.0)))
+    hoja_atras = np.array(g.hoja) + (-0.06, 0.08, -0.12)
+    m.arma("d", [(0.00, g.mano), (0.06, tuple(np.array(g.mano) + g.empuje)), (0.35, g.mano)],
+           [(0.00, g.hoja), (0.06, tuple(hoja_atras / np.linalg.norm(hoja_atras))), (0.35, g.hoja)],
+           g.filo, g.codo)
+    bi = g.brazo_i[0]
+    m.giro("brazo_i", (0.00, bi), (0.06, (bi[0] + 8.0, bi[1] + 4.0, bi[2] + 4.0)), (0.35, bi))
+    m.giro("antebrazo_i", (0.00, (-g.brazo_i[1], 0.0, 0.0)), (0.35, (-g.brazo_i[1], 0.0, 0.0)))
     return pies_quietos(m, ancho=2.3, delante_i=1.6, delante_d=-1.2, abre=12.0)
 
 
-def espada_desvio():
-    """El desvio (parar el golpe en el momento justo, 0,45 s): la espada sale hacia fuera y a la derecha apartando el golpe, el
+def desvio(g):
+    """El desvio (parar el golpe en el momento justo, 0,45 s): el arma sale hacia fuera y a la derecha apartando el golpe, el
     cuerpo se vuelve con ella y queda abierto un instante, listo para devolverlo."""
     L = 0.45
-    m = Mov("espada_desvio", L, bucle=False)
+    m = Mov(g.tipo + "_desvio", L, bucle=False)
     m.espada = True
     m.giro("cadera", (0.00, (0.0, -4.0, 0.0)), (0.08, (2.0, 10.0, 0.0)), (0.22, (2.0, 14.0, 0.0)), (0.45, (0.0, -10.0, 0.0)))
     m.mover("cadera", (0.00, (0.0, -0.8, 0.0)), (0.08, (0.0, -1.6, 0.6)), (0.45, (0.0, -0.9, 0.0)))
     m.giro("cintura", (0.00, (6.0, -8.0, 0.0)), (0.08, (4.0, 12.0, 0.0)), (0.22, (4.0, 16.0, 0.0)), (0.45, (2.0, -4.0, 0.0)))
     m.giro("pecho", (0.00, (6.0, -6.0, 0.0)), (0.08, (2.0, 16.0, 0.0)), (0.22, (2.0, 20.0, 0.0)), (0.45, (-1.0, -2.0, 0.0)))
     m.giro("cabeza", (0.00, (-10.0, 14.0, 0.0)), (0.08, (-6.0, -18.0, 0.0)), (0.45, (-2.0, 10.0, 0.0)))
-    m.arma("d", [(0.00, BLOQ_MANO), (0.08, (-8.0, 22.0, 6.0)), (0.22, (-10.0, 21.0, 4.0)), (0.45, E.GUARDIA_MANO)],
-           [(0.00, BLOQ_HOJA), (0.08, (-0.70, 0.62, 0.36)), (0.22, (-0.82, 0.40, 0.42)), (0.45, E.GUARDIA_HOJA)],
-           [(0.00, BLOQ_FILO), (0.08, (-0.4, 0.0, 0.9)), (0.45, E.GUARDIA_FILO)],
-           [(0.00, BLOQ_CODO), (0.08, (-1.0, -0.3, -0.4)), (0.45, E.GUARDIA_CODO)])
-    m.giro("brazo_i", (0.00, (-62.0, -26.0, -6.0)), (0.08, (-20.0, -4.0, 26.0)), (0.45, (-10.0, -6.0, 9.0)))
+    m.arma("d", [(0.00, g.mano), (0.08, g.desvio_mano), (0.22, g.desvio_fin), (0.45, g.g_mano)],
+           [(0.00, g.hoja), (0.08, g.desvio_hoja), (0.22, g.desvio_hoja_fin), (0.45, g.g_hoja)],
+           [(0.00, g.filo), (0.08, (-0.4, 0.0, 0.9)), (0.45, g.g_filo)],
+           [(0.00, g.codo), (0.08, (-1.0, -0.3, -0.4)), (0.45, g.g_codo)])
+    m.giro("brazo_i", (0.00, g.brazo_i[0]), (0.08, (-20.0, -4.0, 26.0)), (0.45, (-10.0, -6.0, 9.0)))
     m.giro("antebrazo_i", (0.00, (-86.0, 0.0, 0.0)), (0.08, (-30.0, 0.0, 0.0)), (0.45, (-26.0, 0.0, 0.0)))
     return pies_quietos(m, ancho=2.3, delante_i=1.8, delante_d=-1.4, abre=12.0)
 
@@ -232,6 +252,22 @@ def tambaleo_fuerte():
     return _tambaleo("tambaleo_fuerte", 0.95, 1.7)
 
 
+GUARDIAS = {"espada": Guardia("espada", BLOQ_MANO, BLOQ_HOJA, BLOQ_FILO, BLOQ_CODO, E.GUARDIA_MANO, E.GUARDIA_HOJA,
+                              E.GUARDIA_FILO, E.GUARDIA_CODO)}
+
+
+def guardias():
+    """Las guardias de todos los tipos (las de cada arma las pone su modulo)."""
+    import katana
+    import daga
+    g = dict(GUARDIAS)
+    g["katana"] = katana.GUARDIA
+    g["daga"] = daga.GUARDIA
+    return g
+
+
 def todas():
-    return [rodar(), paso_atras(), espada_bloquear(), espada_bloquear_golpe(), espada_desvio(), guardia_rota(), tambaleo(),
-            tambaleo_fuerte()]
+    movs = [rodar(), paso_atras(), guardia_rota(), tambaleo(), tambaleo_fuerte()]
+    for g in guardias().values():
+        movs += [bloquear(g), bloquear_golpe(g), desvio(g)]
+    return movs
