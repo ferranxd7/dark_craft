@@ -1792,7 +1792,8 @@ El formulario de 60 preguntas de los enemigos de la Ciudad Portuaria esta en `FO
 vale para todas las regiones, tambien): el combate como Elden Ring y en tercera persona, armas muy realistas (unas 50, con
 efectos), enemigos propios hechos en Blender con animaciones "que flipas", cuatro jefes en el castillo... El orden: 13a el
 combate (13a1 la camara, 13a2 el cuerpo del caballero con sus animaciones, 13a3 los golpes con la espada larga, 13a4 rodar,
-bloquear y parar, la postura y el aguante, 13a5 las primeras armas), 13b el primer enemigo (el soldado hueco; con el, los golpes
+bloquear y parar, la postura y el aguante, 13a5 las primeras armas: 13a5a la katana, la daga y los efectos, 13a5b el mandoble y
+la lanza, a dos manos, y 13a5c el hacha, la maza y el escudo), 13b el primer enemigo (el soldado hueco; con el, los golpes
 criticos) y despues lo demas.
 
 ### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
@@ -1961,6 +1962,39 @@ criticos) y despues lo demas.
   dificultad en normal): rodar de lado (y un golpe en medio, que no le quita nada), el paso atras, un golpe parado (le quita el
   40 %), la guardia rota (con el aguante a 5), el desvio (el golpe en cuanto empieza la guardia nueva: nada y el jabali
   aturdido) y los tambaleos; capturas `cliente_defensa<NN>_<que>`.
+
+### Parte 13a5a: la katana, la daga y los efectos de las armas
+
+- **Las armas** (`combate/Armas`): **la katana** (`katana`: 6,5 de dano, corta de 1,7 a 14,4; en guardia para el 55 %, estabilidad
+  0,3; sangra, 34 por golpe) y **la daga** (`daga`: 4, de 1,5 a 6,7; 40 % y 0,2; envenena, 38 por golpe). Sus modelos, en
+  `armas3d.py` como la espada: la katana (`hoja_katana`: la seccion shinogi-zukuri de ocho puntos, curvada hacia el lomo, el
+  kissaki; el habaki dorado, la `tsuba` ovalada con su seppa, el fuchi, la tsuka forrada de ito y el kashira; texturas
+  `arma_katana_hoja` —el acero azulado con su grano, el shinogi-ji brunido y el hamon ondulado con su nioi y su nie— y
+  `arma_tsuka_ito` —la seda cruzada en rombos sobre la piel de raya—) y la daga (la hoja en rombo, la guarda corta, el puno de
+  cuero y el pomo).
+- **Sus animaciones** (`tools/combate/katana.py` y `daga.py`, las mismas que la espada: guardia, llevar, los tres ligeros, la carga,
+  el fuerte y el de correr, cada una con su `COMBATE`): la katana en seigan, el tajo horizontal, el reves que sube y el corte
+  vertical con un paso, la carga en jodan y el kesa giri; la daga, muy deprisa y de cerca (la punalada recta, el tajo corto y la
+  punalada larga echandose encima; la carga junto al hombro). Las de la guardia, de cada tipo (`defensa.Guardia`: la mano, la
+  hoja, el filo y el codo bloqueando y en la guardia de siempre, el brazo izquierdo y lo que se aparta al parar y al desviar;
+  `defensa.TIPOS` y `guardias()`, que junta las de cada modulo): `<tipo>_bloquear`, `_bloquear_golpe` y `_desvio`. El tajo
+  suena mas agudo con la katana y, con la daga, mas agudo aun y mas flojo (`Combate.tajo`).
+- **Los efectos** (`combate/Estados`, en el servidor; `Arma.efecto` y `acumula`, con `Arma.con`): **sangre, veneno, escarcha y
+  aturdir se acumulan** golpe a golpe (`acumula` por golpe; cuando llega a la resistencia, 100, salta y se vacia; si en 3 s no
+  se acumula mas, baja 12 por segundo): la hemorragia (el 10 % de la vida que puede tener mas 6, de golpe, con un chorro de
+  sangre y su sonido), el veneno (medio corazon por segundo 12 s), la congelacion (el 8 % mas 4 y, 10 s, mas despacio y un 20 %
+  mas de dano) y el aturdimiento (1,5 s, `Postura`); **fuego, sagrado, almas y la magia arcana dan dano de mas** en cada golpe
+  (`acumula` es la fraccion; el fuego, una de cada cuatro veces, quema 4 s). Las particulas, las de los fuegos de cada color
+  (`Fuegos`: la sangre roja, el veneno verde, la escarcha blanca, lo sagrado dorado, las almas azules, lo arcano morado). Los
+  danos propios `darkcraft:hemorragia`, `veneno`, `congelacion` y `quemadura` (`data/darkcraft/damage_type`; no los para la
+  armadura ni empujan: las etiquetas `bypasses_armor` y `no_impact`) con su mensaje de muerte, que dice quien fue (`combate.py`,
+  `DANOS`, en los idiomas). Los sonidos `combate.sangrado` y `combate.veneno`. `Estados.SALTOS` cuenta lo que ha saltado (para
+  las pruebas); `Estados.activo(ser, efecto)`.
+- **La cadena de los ligeros** sigue si el siguiente se pide hasta 0,35 s despues de acabar el de antes (`Combate.CADENA`, 7
+  ticks; `Estado.finCadena`): con la daga, que acaba muy deprisa, el tercero volvia al primero.
+- Pruebas: en el plan `combate`, `armas13a5`: la katana contra un jabali viejo (la guardia, los tres ligeros —el sangrado tiene
+  que saltar—, el fuerte) y la daga (los tres ligeros —el tercero tiene que ser el tercero— y el veneno); capturas
+  `cliente_armas<NN>_<que>`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

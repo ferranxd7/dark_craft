@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **04-12-2026, 18:50**.
+Última actualización: **04-12-2026, 18:55**.
 
 ---
 
@@ -21,7 +21,7 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~12 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga y la defensa: rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante) |
+| 5 | Enemigos y combate | 12 % | ~14 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes y los efectos de las armas) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
@@ -109,7 +109,16 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   al recibir un golpe (flojo o fuerte, cortando lo que hacías; cargando el golpe fuerte no te tambaleas). El aguante se gasta
   con los golpes, al rodar y al parar golpes, y se recupera solo (de momento solo manda en la guardia: sin la barra no se ve).
   Con sus sonidos y las chispas del metal (build 157).
-- ⬜ 13a (5), las primeras armas, muy realistas, hechas en Blender con sus animaciones.
+- ✅ 13a (5a), la **katana** y la **daga**, hechas pieza a pieza (la katana con su hoja curva, el hamon ondulado del temple, la
+  punta, la tsuba ovalada y el puño con la cinta cruzada en rombos; la daga con su hoja en rombo) y con sus golpes (la katana:
+  la guardia con la punta a los ojos del otro, el tajo horizontal, el revés que sube, el corte vertical, la carga en alto y el
+  gran corte en diagonal; la daga: puñaladas y tajos cortos, muy deprisa) y su guardia. **Los efectos de las armas**: la
+  sangre, el veneno, la escarcha y el aturdir se acumulan golpe a golpe y, al llenarse, saltan (la hemorragia que quita de
+  golpe, el veneno que dura, la congelación que frena y hace recibir más, el aturdimiento); el fuego, lo sagrado, las almas y
+  la magia arcana hacen daño de más (el fuego, a veces, quema). Cada uno con sus partículas de su color, su sonido y su
+  mensaje de muerte. La katana sangra y la daga envenena (build 160).
+- ⬜ 13a (5b), el mandoble y la lanza, a dos manos.
+- ⬜ 13a (5c), el hacha, la maza y el escudo.
 - ⬜ 13b, el primer enemigo: el soldado hueco (Blender, animaciones, lo que hace, voces, sonidos, sangre, ceniza al morir, lo
   que suelta y el mensaje de muerte) y, con él, los golpes críticos (por la espalda, tras romperle la guardia y tras desviarle
   un golpe).
