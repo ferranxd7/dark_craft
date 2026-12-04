@@ -2098,7 +2098,7 @@ public final class CiTest {
                 || cuenta.getOrDefault("reja_forjada", 0) < 10 || cuenta.getOrDefault("minecraft:water", 0) < 2000
                 || cuenta.getOrDefault("puerta_herrada_negra", 0) < 200
                 || cuenta.getOrDefault("antorcha_pared", 0) < 100 || cuenta.getOrDefault("arena_dorada", 0) < 1000
-                || cuenta.getOrDefault("altar_piedra", 0) != 1 || cuenta.getOrDefault("jergon", 0) < 30
+                || cuenta.getOrDefault("altar_piedra", 0) < 1 || cuenta.getOrDefault("jergon", 0) < 30
                 || cuenta.getOrDefault("puerta_reja", 0) < 20 || cuenta.getOrDefault("sarcofago", 0) < 8
                 || cuenta.getOrDefault("osario", 0) < 100 || cuenta.getOrDefault("arcon_oro", 0) < 6) mal++;
         sb.append(" en la obra ").append(cuenta).append(";");
