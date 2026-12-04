@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **04-12-2026, 20:25**.
+Última actualización: **04-12-2026, 21:35**.
 
 ---
 
@@ -21,7 +21,7 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~18 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, y el hacha, la maza y el escudo) |
+| 5 | Enemigos y combate | 12 % | ~22 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones y su muerte en ceniza) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
@@ -131,9 +131,23 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   escudo en el brazo izquierdo** con un arma de una mano: con el botón derecho, la guardia del escudo (para todo lo que llega de
   delante, gastando poco aguante), el desvío con el escudo (el que ataca se queda aturdido) y, golpeando con el arma, el escudo
   sigue delante (build 166).
-- ⬜ 13b, el primer enemigo: el soldado hueco (Blender, animaciones, lo que hace, voces, sonidos, sangre, ceniza al morir, lo
-  que suelta y el mensaje de muerte) y, con él, los golpes críticos (por la espalda, tras romperle la guardia y tras desviarle
-  un golpe).
+- ✅ 13b (1), **el soldado hueco**, el primer enemigo: un soldado del castillo que se ha quedado hueco y sigue de guardia. Con
+  **proporciones de verdad** (casi 2 bloques; la cabeza, una séptima parte) y hecho como en Blender, pieza a pieza: la cota de
+  malla hasta medio muslo (abierta delante y detrás: se abre al andar), las mangas de malla, el gambesón acolchado con su brazal
+  de cuero, la sobreveste azul de la ciudad con el árbol áureo y la cenefa de oro (gastada, manchada y rota por abajo), el
+  cinturón con su hebilla y su bolsa, las calzas y las botas, la cofia de malla con su esclavina y **la cara seca y hundida con
+  los ojos que brillan** en el fondo de las cuencas (de noche se ven de lejos); el capacete de ala ancha o el yelmo de nasal, y
+  la espada y el escudo, la lanza, el hacha o la maza. La textura, pintada texel a texel (la malla anillo a anillo). **Los
+  faldones se mueven como una tela** (cuelgan a plomo, se van atrás al andar y los muslos no los atraviesan). Sus animaciones:
+  quieto (encorvado, respira mal y la cabeza da tirones), la ronda (despacio, un pie que arrastra; los pies ruedan sin
+  resbalar), correr, la alerta al verte (un respingo y sube el escudo) y la guardia. **Al morir cae de rodillas, se derrumba y
+  se deshace en ceniza** (cara a cara, al rojo por el borde, y se la lleva el aire). Armado también en Blender (la escena
+  «DC_enemigos», con su esqueleto, sus pesos y sus animaciones). Se invoca con «Invocar un soldado hueco» (pestaña «Dark Craft ·
+  Enemigos»). De momento no ataca: la pelea va en la parte siguiente (build 170).
+- ⬜ 13b (2), la pelea del soldado hueco: sus golpes (tajos, estocada, golpe de escudo), la guardia con el escudo, el tambaleo,
+  la guardia rota y el desvío, rodear y esquivar, avisar a los de cerca, sus sonidos y **voces** (ElevenLabs), lo que suelta
+  (runas y a veces su arma o su escudo) y el mensaje de muerte.
+- ⬜ 13b (3), los golpes críticos: por la espalda, tras romperle la guardia y tras desviarle un golpe, con su animación.
 - ⬜ Después: los demás enemigos, el caballero gigante, los minijefes, los cuatro jefes del castillo, el resto de las 50 armas,
   ponerlos por toda la región, las casas cerradas, los barriles que ruedan o explotan, los mensajes en el suelo y los sonidos
   de ambiente.
