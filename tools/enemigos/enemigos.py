@@ -1,6 +1,7 @@
-"""Lo de los enemigos que no es su cuerpo (parte 13b): los textos (los nombres en los idiomas), el dibujo del objeto de
-invocarlos, los dibujos de las particulas de la ceniza y sus sonidos; y, de paso, el cuerpo y las animaciones de cada uno
-(`hueco.py`, `hueco_mov.py`).
+"""Lo de los enemigos que no es su cuerpo (parte 13b): los textos (los nombres en los idiomas y el mensaje de muerte), el dibujo
+del objeto de invocarlos, los dibujos de las particulas de la ceniza, el tipo de dano de sus golpes, el dibujo de las runas (la
+moneda) y sus sonidos (la ceniza, los pasos con la cota de malla); y, de paso, el cuerpo y las animaciones de cada uno
+(`hueco.py`, `hueco_mov.py`, `hueco_pelea.py`).
 
     python3 tools/enemigos/enemigos.py            # todo
     python3 tools/enemigos/enemigos.py --textos   # solo los textos
@@ -25,6 +26,9 @@ TEXTOS = {
     "entity.darkcraft.soldado_hueco": ("Soldado hueco", "Hollow Soldier"),
     "item.darkcraft.invocar_soldado_hueco": ("Invocar un soldado hueco", "Summon a Hollow Soldier"),
     "itemGroup.darkcraft.enemigos": ("Dark Craft · Enemigos", "Dark Craft · Enemies"),
+    # el mensaje de muerte de los golpes de los enemigos (parte 13b2: "el nombre y todo del mod")
+    "death.attack.darkcraft.enemigo": ("%1$s cayó ante %2$s", "%1$s fell to %2$s"),
+    "death.attack.darkcraft.enemigo.item": ("%1$s cayó ante %2$s y su %3$s", "%1$s fell to %2$s and their %3$s"),
 }
 PREFIJOS = ("subtitles.darkcraft.enemigos.",)
 
@@ -98,6 +102,63 @@ def icono_hueco():
         f.write("\n")
 
 
+# ------------------------------------------------------------------ el dano de sus golpes y la runa
+
+def danos():
+    """El tipo de dano de los golpes de los enemigos (`data/darkcraft/damage_type/golpe_enemigo.json`: como el de los monstruos
+    del juego, escala con la dificultad, con su mensaje de muerte)."""
+    d = os.path.join(RAIZ, "src", "main", "resources", "data", "darkcraft", "damage_type")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "golpe_enemigo.json"), "w", encoding="utf-8") as f:
+        json.dump({"message_id": "darkcraft.enemigo", "scaling": "when_caused_by_living_non_player", "exhaustion": 0.1}, f,
+                  indent=2)
+        f.write("\n")
+
+
+def runa():
+    """El dibujo de las runas (la moneda: abajo a la derecha, 64 x 64 suavizado, `textures/gui/runa.png`): un trazo de oro que
+    brilla, como una runa escrita a pincel (un arco, el palo que lo cruza y dos trazos cortos), con su halo."""
+    n, ss = 64, 4
+    m = n * ss
+    Y, X = (np.mgrid[0:m, 0:m].astype(float) + 0.5) / ss
+    c = 32.0
+
+    def trazo(x0, y0, x1, y1, g0, g1):
+        # un trazo de pincel: de grueso g0 a g1 (la distancia al segmento menor que el grueso de ese punto)
+        dx, dy = x1 - x0, y1 - y0
+        t = np.clip(((X - x0) * dx + (Y - y0) * dy) / (dx * dx + dy * dy), 0, 1)
+        d = np.hypot(X - (x0 + t * dx), Y - (y0 + t * dy))
+        return d - (g0 + (g1 - g0) * t)
+
+    r = np.hypot(X - c, Y - c - 2)
+    ang = np.arctan2(Y - c - 2, X - c)
+    arco = np.abs(r - 17) - (2.6 - 1.4 * np.abs(np.sin(ang * 0.5)))
+    arco = np.where((ang > -2.6) & (ang < 0.9), 99.0, arco)
+    palo = trazo(c + 2, 8, c - 3, 57, 3.4, 1.6)
+    corto1 = trazo(c - 13, 20, c - 3, 27, 1.2, 2.6)
+    corto2 = trazo(c + 6, 34, c + 15, 41, 2.6, 1.1)
+    d = np.minimum.reduce([arco, palo, corto1, corto2])
+    lleno = np.clip(0.5 - d, 0, 1)
+    halo = np.exp(-np.maximum(d, 0) / 4.5) * 0.55
+    # el oro: claro en el centro del trazo, mas oscuro en el borde
+    cen = np.clip(-d / 2.5, 0, 1)
+    rr = 196 + 59 * cen
+    gg = 140 + 92 * cen
+    bb = 58 + 110 * cen ** 2
+    a = np.clip(lleno + halo * (1 - lleno), 0, 1)
+    col = np.stack([np.where(lleno > 0, rr, 255), np.where(lleno > 0, gg, 214), np.where(lleno > 0, bb, 120)], -1)
+    img = np.concatenate([col * a[..., None], a[..., None]], -1)
+    img = img.reshape(n, ss, n, ss, 4).mean(axis=(1, 3))
+    rgb = img[..., :3] / np.maximum(img[..., 3:], 1e-6)
+    out = np.concatenate([rgb, img[..., 3:] * 255], -1)
+    gui = os.path.join(ASSETS, "textures", "gui")
+    os.makedirs(gui, exist_ok=True)
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA").save(os.path.join(gui, "runa.png"))
+    with open(os.path.join(gui, "runa.png.mcmeta"), "w", encoding="utf-8") as f:
+        json.dump({"texture": {"blur": True}}, f, indent=2)
+        f.write("\n")
+
+
 # ------------------------------------------------------------------ las particulas de la ceniza
 
 def particulas():
@@ -162,8 +223,38 @@ def sonido_ceniza(rng):
     return y / max(1e-9, np.max(np.abs(y))) * 0.8
 
 
+def sonido_pasos_malla(rng):
+    """Los pasos del soldado (0,5 s): la cota de malla que tintinea con el golpe del paso (muchos anillos que chocan: chasquidos
+    agudos y cortos que se juntan y se apagan) y el roce del cuero."""
+    from scipy.signal import butter, sosfilt
+    dur = 0.5
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    # los anillos: chasquidos metalicos (dos o tres parciales inarmonicos), mas al principio
+    for _ in range(70):
+        t0 = 0.01 + rng.gamma(1.6, 0.045)
+        i = int(t0 * SR)
+        if i >= n - 400:
+            continue
+        largo = int(SR * (0.006 + rng.random() * 0.02))
+        largo = min(largo, n - i)
+        k = np.arange(largo) / SR
+        f = 3200 + rng.random() * 5200
+        golpe = (np.sin(2 * np.pi * f * k) + 0.6 * np.sin(2 * np.pi * f * 2.76 * k + 1.1) + 0.35 * np.sin(2 * np.pi * f * 5.4 * k))
+        y[i:i + largo] += golpe * np.exp(-k / (0.002 + rng.random() * 0.006)) * (0.25 + rng.random() * 0.75) * np.exp(-t0 / 0.18)
+    # el roce del cuero y el golpe sordo del pie
+    roce = sosfilt(butter(2, [400, 2400], btype="band", fs=SR, output="sos"), rng.standard_normal(n))
+    roce *= np.exp(-t / 0.08) * 0.18
+    sordo = np.sin(2 * np.pi * 70 * t) * np.exp(-t / 0.035) * 0.5
+    y = y * 0.22 + roce + sordo
+    return y / max(1e-9, np.max(np.abs(y))) * 0.7
+
+
 SONIDOS = {
     "enemigos.ceniza": ("Se deshace en ceniza", "Crumbles to ash", [("ceniza_1", sonido_ceniza), ("ceniza_2", sonido_ceniza)]),
+    "enemigos.pasos_malla": ("Pasos con cota de malla", "Chainmail footsteps",
+                             [("malla_%d" % k, sonido_pasos_malla) for k in range(1, 5)]),
 }
 
 
@@ -207,6 +298,8 @@ def main():
         hueco_mov.guardar()
         icono_hueco()
         particulas()
+        danos()
+        runa()
         sonidos(es, en)
     else:
         for evento, (a, b, _) in SONIDOS.items():

@@ -118,7 +118,9 @@ public final class ClientCiTest {
             if (mc.player != null && mc.player.isCreative()) mc.player.getAbilities().flying = true;
             while (next < steps.size() && t >= steps.get(next).at) {
                 Step s = steps.get(next++);
-                log(s.what + "  | fps=" + fps + " | " + (mc.level != null ? mc.levelRenderer.getChunkStatistics() : "fuera del mundo"));
+                // (los que empiezan por "·", sin apuntar: los que miran algo cada tick)
+                if (!s.what.startsWith("·"))
+                    log(s.what + "  | fps=" + fps + " | " + (mc.level != null ? mc.levelRenderer.getChunkStatistics() : "fuera del mundo"));
                 s.run.accept(mc);
             }
         } catch (Throwable ex) {
@@ -4313,6 +4315,15 @@ public final class ClientCiTest {
      * dice lo que fallo.
      */
     private static int pelea13b2(int t0, boolean castillo) {
+        // (los pasos de esta parte, al final, por orden de cuando van: aqui se ponen desordenados —los que miran algo cada tick—
+        // y uno no puede quedarse esperando al de antes)
+        int primero = steps.size();
+        int fin = pelea13b2Pasos(t0, castillo);
+        steps.subList(primero, steps.size()).sort(java.util.Comparator.comparingInt(Step::at));
+        return fin;
+    }
+
+    private static int pelea13b2Pasos(int t0, boolean castillo) {
         int t = t0;
         final int[] mal = {0};
         final double[] o = new double[3];
@@ -4326,8 +4337,9 @@ public final class ClientCiTest {
             m.setCameraEntity(m.player);
             com.darkcraft.client.combate.Camara.pruebaCI = true;
             m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
-            com.darkcraft.client.combate.Ajustes.distancia = 4.4;
-            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+            com.darkcraft.client.combate.Ajustes.distancia = 5.4;
+            // (lo que hace el jugador, hacia el este: hacia el soldado)
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = -90F;
             PELEA_VISTO.clear();
             server(m, sp -> {
                 ServerLevel lvl = sp.serverLevel();
@@ -4366,16 +4378,14 @@ public final class ClientCiTest {
             h[0] = nuevoHueco(sp.serverLevel(), o[0] + 7.0, o[2], 90F, com.darkcraft.enemigos.SoldadoHueco.ESPADA, true);
             log("  pelea: un soldado de espada y escudo a 7 del jugador, con su IA");
         }));
-        atTicks(t + 24, "Pelea: fijado", m -> {
-            var c = huecoCliente(m, 0);
-            if (c != null) com.darkcraft.client.combate.Fijar.fijar(c);
-        });
+        // (la camara de lado, desde el sur: el jugador a la izquierda y el soldado a la derecha)
+        atTicks(t + 24, "Pelea: la camara de lado", m -> com.darkcraft.client.combate.Camara.poner(162F, 12F));
         // la pelea libre: 14 s; cada tick se mira si hace algo nuevo (la primera vez, una captura); el jugador golpea de vez en cuando
         String[][] cosas = {{"alerta", "cliente_pelea01_alerta"}, {"golpe", "cliente_pelea02_golpe"}, {"cubierto", "cliente_pelea04_cubierto"},
                 {"rodea", "cliente_pelea05_rodea"}};
         for (int k = 30; k <= 310; k++) {
             final int kk = k;
-            atTicks(t + k, "Pelea: libre", m -> {
+            atTicks(t + k, "· pelea libre", m -> {
                 var c = huecoCliente(m, 0);
                 if (c == null) return;
                 var an = com.darkcraft.client.enemigos.AnimadorHueco.de(c);
@@ -4418,8 +4428,9 @@ public final class ClientCiTest {
                 }
         }));
         // a mano: cubierto con el escudo, a 1,9 delante del jugador; el jugador le golpea hasta romperle la guardia
+        final boolean[] rotaVista = {false};
         atTicks(t + 4, "Pelea: cubierto", m -> {
-            com.darkcraft.client.combate.Fijar.soltar();
+            com.darkcraft.client.combate.Camara.poner(162F, 12F);
             server(m, sp -> {
                 var s = h[0];
                 s.setNoAi(true);
@@ -4435,10 +4446,6 @@ public final class ClientCiTest {
                 com.darkcraft.enemigos.SoldadoHueco.parados = com.darkcraft.enemigos.SoldadoHueco.rotas = 0;
             });
         });
-        atTicks(t + 8, "Pelea: fijado otra vez", m -> {
-            var c = huecoCliente(m, 0);
-            if (c != null) com.darkcraft.client.combate.Fijar.fijar(c);
-        });
         for (int k = 0; k < 6; k++) {
             final int kk = k;
             atTicks(t + 14 + k * 26, "Pelea: golpe al escudo", m -> {
@@ -4453,13 +4460,23 @@ public final class ClientCiTest {
             shot(m, "cliente_pelea06_bloqueo");
         });
         for (int k = 30; k <= 175; k++)
-            atTicks(t + k, "Pelea: la guardia rota", m -> {
+            atTicks(t + k, "· la guardia rota", m -> {
                 var c = huecoCliente(m, 0);
                 if (c != null && "guardia_rota".equals(c.accion()) && c.tAccion(0F) > 0.45F && PELEA_VISTO.add("rota")) {
                     log("  pelea: la guardia rota: " + com.darkcraft.client.enemigos.AnimadorHueco.de(c).resumen);
                     shot(m, "cliente_pelea07_guardia_rota");
-                    server(m, sp -> log("  pelea: abierto (el critico) " + h[0].abierto()));
                 }
+                // (en el servidor: al romperse, la vida entera —lo parado no le hizo nada— y, un poco despues, abierto)
+                server(m, sp -> {
+                    var s = h[0];
+                    if (!"guardia_rota".equals(s.accion()) || rotaVista[0]) return;
+                    float ta = s.tAccion(0F);
+                    if (ta < 0.5F || ta > 1.2F) return;
+                    rotaVista[0] = true;
+                    log(String.format(java.util.Locale.ROOT, "  pelea: la guardia rota a %.2f s: abierto (el critico) %s; vida %.1f",
+                            ta, s.abierto(), s.getHealth()));
+                    if (!s.abierto() || s.getHealth() < s.getMaxHealth()) mal[0]++;
+                });
             });
         t += 180;
         atTicks(t, "Pelea: lo del escudo", m -> server(m, sp -> {
@@ -4467,8 +4484,7 @@ public final class ClientCiTest {
             log(String.format(java.util.Locale.ROOT, "  pelea: paro %d golpes, guardias rotas %d, vida %.1f (de %.1f)",
                     com.darkcraft.enemigos.SoldadoHueco.parados, com.darkcraft.enemigos.SoldadoHueco.rotas, s.getHealth(), s.getMaxHealth()));
             if (com.darkcraft.enemigos.SoldadoHueco.parados < 2 || com.darkcraft.enemigos.SoldadoHueco.rotas < 1) mal[0]++;
-            if (s.getHealth() < s.getMaxHealth()) mal[0]++;
-            if (!PELEA_VISTO.contains("rota")) mal[0]++;
+            if (!rotaVista[0] || !PELEA_VISTO.contains("rota")) mal[0]++;
             s.cubrir(false);
             s.setHealth(s.getMaxHealth());
             com.darkcraft.enemigos.SoldadoHueco.tambaleos = 0;
@@ -4476,7 +4492,7 @@ public final class ClientCiTest {
         // sin el escudo: un golpe le tambalea
         atTicks(t + 6, "Pelea: tambaleo", m -> pulsa(1));
         for (int k = 8; k <= 40; k++)
-            atTicks(t + k, "Pelea: el tambaleo", m -> {
+            atTicks(t + k, "· el tambaleo", m -> {
                 var c = huecoCliente(m, 0);
                 if (c != null && c.accion().startsWith("tambaleo") && c.tAccion(0F) > 0.06F && PELEA_VISTO.add("tambaleo"))
                     shot(m, "cliente_pelea08_tambaleo");
@@ -4498,7 +4514,7 @@ public final class ClientCiTest {
             com.darkcraft.enemigos.SoldadoHueco.desviados = 0;
         }));
         for (int k = 11; k <= 24; k++)
-            atTicks(t + k, "Pelea: la guardia del jugador", m -> server(m, sp -> {
+            atTicks(t + k, "· la guardia del jugador", m -> server(m, sp -> {
                 // (la guardia con el escudo, 2 ticks antes de que corte el tajo: dentro de las del desvio)
                 if (tajo[0] == 0 || sp.isUsingItem() || sp.level().getGameTime() < tajo[0] + 8) return;
                 var e = com.darkcraft.combate.Combate.de(sp);
@@ -4509,7 +4525,7 @@ public final class ClientCiTest {
                 sp.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
             }));
         for (int k = 14; k <= 50; k++)
-            atTicks(t + k, "Pelea: desviado", m -> {
+            atTicks(t + k, "· desviado", m -> {
                 var c = huecoCliente(m, 0);
                 if (c != null && "desviado".equals(c.accion()) && c.tAccion(0F) > 0.3F && PELEA_VISTO.add("desviado"))
                     shot(m, "cliente_pelea09_desviado");
@@ -4521,30 +4537,32 @@ public final class ClientCiTest {
             if (com.darkcraft.combate.Defensa.desviados < 1 || com.darkcraft.enemigos.SoldadoHueco.desviados < 1) mal[0]++;
             sp.stopUsingItem();
         }));
-        // su estocada, parada con el escudo (la guardia de antes: no desvia)
+        // su estocada, parada con el escudo: la guardia (la tecla de usar, como el jugador) un segundo antes (no desvia)
+        atTicks(t + 8, "Pelea: la guardia", m -> {
+            server(m, sp -> {
+                var s = h[0];
+                s.moveTo(sp.getX() + 2.6, sp.getY(), sp.getZ(), 90F, 0F);
+                s.setYRot(90F);
+                com.darkcraft.combate.Defensa.parados = 0;
+            });
+            m.options.keyUse.setDown(true);
+        });
         atTicks(t + 30, "Pelea: su estocada", m -> server(m, sp -> {
-            var s = h[0];
-            s.moveTo(sp.getX() + 2.6, sp.getY(), sp.getZ(), 90F, 0F);
-            com.darkcraft.combate.Defensa.parados = 0;
-            var e = com.darkcraft.combate.Combate.de(sp);
-            double ahora = sp.level().getGameTime();
-            e.puedeParar = false;
-            e.guardiaDesde = ahora - 40;
-            e.ultimaGuardia = ahora;
-            sp.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
-            s.hacer("estocada", s.yawHacia(sp));
+            log("  pelea: el jugador en guardia " + com.darkcraft.combate.Arma.enGuardia(sp));
+            h[0].hacer("estocada", h[0].yawHacia(sp));
         }));
         atTicks(t + 43, "captura: pelea estocada", m -> shot(m, "cliente_pelea10_estocada"));
         t += 64;
-        atTicks(t, "Pelea: lo de la estocada", m -> server(m, sp -> {
-            log(String.format(java.util.Locale.ROOT, "  pelea: el jugador paro %d (el ultimo: %s)", com.darkcraft.combate.Defensa.parados,
-                    com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe));
-            if (com.darkcraft.combate.Defensa.parados < 1) mal[0]++;
-            sp.stopUsingItem();
-        }));
+        atTicks(t, "Pelea: lo de la estocada", m -> {
+            m.options.keyUse.setDown(false);
+            server(m, sp -> {
+                log(String.format(java.util.Locale.ROOT, "  pelea: el jugador paro %d (el ultimo: %s)", com.darkcraft.combate.Defensa.parados,
+                        com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe));
+                if (com.darkcraft.combate.Defensa.parados < 1) mal[0]++;
+            });
+        });
         // avisar: uno que ve al jugador (a 8) y otro mas alla (a 16: no le ve) que se entera por el
         atTicks(t + 6, "Pelea: avisar", m -> {
-            com.darkcraft.client.combate.Fijar.soltar();
             server(m, sp -> {
                 ServerLevel lvl = sp.serverLevel();
                 for (var x : HUECOS) if (lvl.getEntity(x.getId()) != null) x.discard();
@@ -4556,7 +4574,7 @@ public final class ClientCiTest {
                 sp.setYHeadRot(-90F);
             });
         });
-        atTicks(t + 10, "Pelea: la camara", m -> com.darkcraft.client.combate.Camara.poner(-60F, 12F));
+        atTicks(t + 10, "Pelea: la camara", m -> com.darkcraft.client.combate.Camara.poner(-70F, 12F));
         atTicks(t + 60, "captura: pelea avisado", m -> {
             var c = huecoCliente(m, 1);
             log("  pelea: el avisado: " + (c == null ? "-" : com.darkcraft.client.enemigos.AnimadorHueco.de(c).resumen));
@@ -4570,10 +4588,57 @@ public final class ClientCiTest {
                     h[1] == null ? "-" : pelea(h[1], sp)));
             if (com.darkcraft.enemigos.SoldadoHueco.avisos < 1 || !alerta) mal[0]++;
         }));
-        t += 6;
+        // las runas y lo que suelta: el jugador mata al de la lanza (que suelte su arma y su escudo, para verlo)
+        final double[] dondeMuere = new double[3];
+        atTicks(t + 4, "Pelea: matar", m -> server(m, sp -> {
+            var s = h[1];
+            com.darkcraft.enemigos.SoldadoHueco.sueltaSiempre = true;
+            com.darkcraft.runas.Runas.poner(sp, 0);
+            com.darkcraft.runas.Runas.dadas = 0;
+            s.setNoAi(true);
+            s.moveTo(sp.getX() + 2.2, sp.getY(), sp.getZ(), 90F, 0F);
+            dondeMuere[0] = s.getX();
+            dondeMuere[1] = s.getY();
+            dondeMuere[2] = s.getZ();
+            s.hurt(sp.damageSources().playerAttack(sp), 1000F);
+        }));
+        atTicks(t + 8, "Pelea: la interfaz", m -> {
+            m.options.hideGui = false;
+            com.darkcraft.client.combate.Camara.poner(-100F, 14F);
+        });
+        atTicks(t + 14, "captura: pelea runas", m -> {
+            log("  pelea: runas en el cliente " + com.darkcraft.client.runas.HudRunas.total() + " (se ven "
+                    + com.darkcraft.client.runas.HudRunas.mostradas() + ")");
+            shot(m, "cliente_pelea12_runas");
+        });
+        atTicks(t + 16, "Pelea: sin la interfaz", m -> m.options.hideGui = true);
+        atTicks(t + 54, "captura: pelea suelta", m -> shot(m, "cliente_pelea13_suelta"));
+        atTicks(t + 56, "Pelea: lo que suelta", m -> {
+            // el mensaje de muerte de sus golpes (con los textos del cliente)
+            String msg = net.minecraft.network.chat.Component.translatable("death.attack.darkcraft.enemigo", m.player.getDisplayName(),
+                    net.minecraft.network.chat.Component.translatable("entity.darkcraft.soldado_hueco")).getString();
+            log("  pelea: el mensaje de muerte: " + msg);
+            if (msg.startsWith("death.")) mal[0]++;
+            int runasCliente = com.darkcraft.client.runas.HudRunas.total();
+            server(m, sp -> {
+                var sueltas = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(dondeMuere[0] - 3, dondeMuere[1] - 1, dondeMuere[2] - 3, dondeMuere[0] + 3,
+                                dondeMuere[1] + 3, dondeMuere[2] + 3));
+                StringBuilder sb = new StringBuilder();
+                for (var c : sueltas) sb.append(BuiltInRegistries.ITEM.getKey(c.getItem().getItem()).getPath()).append(" ");
+                int runas = com.darkcraft.runas.Runas.de(sp);
+                log(String.format(java.util.Locale.ROOT, "  pelea: runas %d (dadas %d; en el cliente %d); suelta: %s", runas,
+                        com.darkcraft.runas.Runas.dadas, runasCliente, sb.toString().trim()));
+                if (runas < com.darkcraft.enemigos.SoldadoHueco.RUNAS || runasCliente != runas || sueltas.size() < 2) mal[0]++;
+                for (var c : sueltas) c.discard();
+                com.darkcraft.enemigos.SoldadoHueco.sueltaSiempre = false;
+            });
+        });
+        t += 60;
         atTicks(t, "Pelea: fin", m -> {
             log("pelea 13b2: mal " + mal[0]);
             com.darkcraft.client.combate.Fijar.soltar();
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
             m.options.keyUse.setDown(false);
             server(m, sp -> {
                 for (var x : HUECOS) if (sp.serverLevel().getEntity(x.getId()) != null) x.discard();

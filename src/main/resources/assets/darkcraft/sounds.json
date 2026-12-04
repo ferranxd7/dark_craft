@@ -201,6 +201,27 @@
       }
     ]
   },
+  "enemigos.pasos_malla": {
+    "subtitle": "subtitles.darkcraft.enemigos.pasos_malla",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/malla_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/malla_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/malla_3",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/malla_4",
+        "attenuation_distance": 20
+      }
+    ]
+  },
   "gaviota.dano": {
     "subtitle": "subtitles.darkcraft.gaviota.dano",
     "sounds": [

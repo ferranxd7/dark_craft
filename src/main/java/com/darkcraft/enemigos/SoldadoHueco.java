@@ -7,7 +7,14 @@ import com.darkcraft.combate.Efectos;
 import com.darkcraft.combate.Particulas;
 import com.darkcraft.combate.Postura;
 import com.darkcraft.cuerpo.Animaciones;
+import com.darkcraft.runas.Runas;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -76,6 +83,14 @@ public class SoldadoHueco extends Monster {
     public static final float TAJO = 5F, REVES = 4.5F, ESTOCADA = 6F, ESCUDO = 2F;
     /** El aguante del escudo y su postura (lo que aguanta de golpes mientras ataca sin tambalearse). */
     public static final float AGUANTE_ESCUDO = 70F, POSTURA = 14F;
+    /** Las runas que da al morir (de mas a mas y el de la lanza o el hacha algo mas) y lo que suelta (su arma, su escudo). */
+    public static final int RUNAS = 36, RUNAS_MAS = 16;
+    public static final float SUELTA_ARMA = 0.08F, SUELTA_ESCUDO = 0.06F;
+    /** El dano de los golpes de los enemigos (su mensaje de muerte: "cayo ante..."). */
+    public static final ResourceKey<DamageType> GOLPE = ResourceKey.create(Registries.DAMAGE_TYPE,
+            new ResourceLocation("darkcraft", "golpe_enemigo"));
+    /** Para la prueba: que suelte siempre su arma y su escudo. */
+    public static boolean sueltaSiempre;
 
     private static final EntityDataAccessor<Byte> VARIANTE = SynchedEntityData.defineId(SoldadoHueco.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(SoldadoHueco.class, EntityDataSerializers.BYTE);
@@ -96,6 +111,8 @@ public class SoldadoHueco extends Monster {
     private float aguanteEscudo = AGUANTE_ESCUDO, postura;
     private long aguanteDesde, posturaDesde;
     private boolean aturdidoAntes;
+    /** De que murio (lo que suelta, al deshacerse en ceniza). */
+    private DamageSource muerte;
     /** Avisado por otro: a por quien y desde cuando (ticks). */
     private LivingEntity avisadoPor;
     private long avisoEn;
@@ -461,7 +478,8 @@ public class SoldadoHueco extends Monster {
             default -> TAJO;
         };
         s.invulnerableTime = 0;
-        boolean dio = s.hurt(damageSources().mobAttack(this), dano);
+        boolean dio = s.hurt(new DamageSource(level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(GOLPE), this),
+                dano);
         boolean parado = s instanceof Player p && Combate.de(p).bloqueadoEn == level().getGameTime();
         golpesDados++;
         ultimoGolpe = a + (dio ? parado ? " (parado)" : " (" + dano + ")" : " (no le hizo nada)");
@@ -765,6 +783,12 @@ public class SoldadoHueco extends Monster {
             if (deathTime == CAE - 4)
                 level().playSound(null, getX(), getY() + 0.5, getZ(), Enemigos.CENIZA.get(), SoundSource.HOSTILE, 0.9F,
                         0.9F + random.nextFloat() * 0.2F);
+            // lo que suelta, al deshacerse
+            if (deathTime == CAE && muerte != null) {
+                DamageSource m = muerte;
+                muerte = null;
+                super.dropAllDeathLoot(m);
+            }
             if (deathTime >= MUERTE && !isRemoved()) remove(RemovalReason.KILLED);
         }
     }
@@ -800,6 +824,25 @@ public class SoldadoHueco extends Monster {
     public void die(DamageSource fuente) {
         super.die(fuente);
         calmar();
+        // las runas, para quien le mato (salen del cuerpo hacia el)
+        if (!level().isClientSide && fuente.getEntity() instanceof ServerPlayer p) {
+            int n = RUNAS + random.nextInt(RUNAS_MAS + 1) + (variante() == LANZA ? 4 : variante() == HACHA ? 8 : 0);
+            Runas.dar(p, n, position().add(0, 0.9, 0));
+        }
+    }
+
+    /** Lo que suelta (su arma, a veces; su escudo, a veces), cuando se deshace en ceniza: aqui solo se apunta de que murio. */
+    @Override
+    protected void dropAllDeathLoot(DamageSource fuente) {
+        muerte = fuente;
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource fuente, int saqueo, boolean jugador) {
+        if (!jugador && !sueltaSiempre) return;
+        if (sueltaSiempre || random.nextFloat() < SUELTA_ARMA + saqueo * 0.02F) spawnAtLocation(getMainHandItem().copy());
+        if (tieneEscudo() && (sueltaSiempre || random.nextFloat() < SUELTA_ESCUDO + saqueo * 0.02F))
+            spawnAtLocation(getOffhandItem().copy());
     }
 
     @Override
@@ -822,6 +865,14 @@ public class SoldadoHueco extends Monster {
     @Override
     protected SoundEvent getDeathSound() {
         return null;
+    }
+
+    /** Los pasos: el del suelo, flojo, y la cota de malla que tintinea. */
+    @Override
+    protected void playStepSound(BlockPos sitio, BlockState estado) {
+        var s = estado.getSoundType(level(), sitio, this);
+        playSound(s.getStepSound(), s.getVolume() * 0.12F, s.getPitch());
+        playSound(Enemigos.PASOS_MALLA.get(), 0.32F, 0.9F + random.nextFloat() * 0.2F);
     }
 
     /** Lo de delante del cuerpo (para la prueba). */
