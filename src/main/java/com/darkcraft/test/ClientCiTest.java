@@ -1252,7 +1252,7 @@ public final class ClientCiTest {
         l.add(new VistaS("puerto_castillo_puentes", 10755, 392, -4250, 10782, 388, -4248, 6000));
         // (parte 12h3) el patio de armas, la capilla por fuera y por dentro, el coliseo desde las gradas, desde la arena y por
         // fuera, los cuarteles y el patio de practicas
-        l.add(new VistaS("puerto_castillo_patio_armas", 10728.5, 298, -4150.5, 10760, 326, -4228, 6000));
+        l.add(new VistaS("puerto_castillo_patio_armas", 10728.5, 302, -4150.5, 10760, 326, -4228, 6000));
         l.add(new VistaS("puerto_castillo_capilla", 10718.5, 298, -4152.5, 10745, 306, -4132, 6000));
         l.add(new VistaS("puerto_castillo_capilla_dentro", 10733.5, 298, -4132.5, 10771, 302, -4132.5, 6000));
         l.add(new VistaS("puerto_castillo_coliseo", 10507.5, 270, -4236.5, 10507.5, 256, -4266, 6000));
