@@ -45,10 +45,10 @@ public final class Armas {
     /** El hacha de guerra (parte 13a5c): de una mano, la hoja barbuda (corta de 8 a 15,8); pesada (1,25 de aguante). */
     public static final RegistryObject<Arma> HACHA = OBJETOS.register("hacha",
             () -> new Arma("hacha", 8.5F, 8.0F, 15.8F, 0.5F, 0.3F, new Item.Properties().stacksTo(1)).pesa(1.25F));
-    /** La maza de pestanas: de una mano, la cabeza de 8,6 a 15,6; aturde (30 cada golpe). */
+    /** La maza de pestanas: de una mano, la cabeza de 8,6 a 15,6; aturde (34 cada golpe: al tercero). */
     public static final RegistryObject<Arma> MAZA = OBJETOS.register("maza",
             () -> new Arma("maza", 8.0F, 8.6F, 15.6F, 0.5F, 0.35F, new Item.Properties().stacksTo(1)).pesa(1.3F)
-                    .con(Estados.Efecto.ATURDIR, 30F));
+                    .con(Estados.Efecto.ATURDIR, 34F));
     /** El escudo de caballero: en la mano izquierda; para todo lo de delante, con poco aguante. */
     public static final RegistryObject<Escudo> ESCUDO = OBJETOS.register("escudo",
             () -> new Escudo(1.0F, 0.72F, new Item.Properties().stacksTo(1)));
