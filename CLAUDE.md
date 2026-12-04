@@ -1837,6 +1837,41 @@ primer enemigo (el soldado hueco) y despues lo demas.
   camara y el jugador hacia el), de lado a su alrededor, soltar, F5 dos veces, contra la pared y las dos pantallas; capturas
   `cliente_combate<NN>_<que>` y la linea `combate 13a: mal N` (tiene que ser 0).
 
+### Parte 13a2: el cuerpo del caballero (con codos y rodillas) y sus animaciones
+
+- **El cuerpo** (`tools/combate/cuerpo.py` -> `assets/darkcraft/cuerpos/jugador.json`, variantes "ancho" y "fino": la piel de
+  Steve y de Alex): el esqueleto (raiz, cadera, cintura, pecho, cabeza, brazo, antebrazo y mano de cada lado, muslo y pierna;
+  ejes x a la izquierda del personaje, y arriba desde los pies, z delante, en pixeles; cada hueso gira en su pivote como los
+  ModelPart: `W_padre . T(pivote + desplazamiento) . R(giro) . T(-pivote)`) y la malla: las cajas de la plantilla de 64 x 64 de la
+  piel (y su capa de fuera, un poco mas grande) cortadas en anillos alrededor de cada articulacion, cada punto con dos huesos y el
+  peso del primero (el codo y la cintura en 4 pixeles, la rodilla en 4, la muneca en 1,5): se doblan sin agujeros. La mano gira
+  en la muneca (3 por encima de la punta del brazo); el agarre de las armas, 1,5 por debajo (`agarres`); donde pone el juego lo
+  que se lleva, la punta del brazo (`manos`).
+- **Las animaciones** (`tools/combate/movimientos.py` -> `assets/darkcraft/animaciones/jugador.json`, muestreadas a 30 por
+  segundo: por hueso el cuaternion y el desplazamiento; `animar.py`: curvas como las de Blender —Hermite con la pendiente
+  automatica y plana en los maximos— e IK de dos huesos): quieto, `trotar` en ocho direcciones (sufijos `_di`, `_i`, `_ai`, `_a`,
+  `_ad`, `_d`, `_dd`; lo de siempre al andar: el juego anda a 4,3 bloques por segundo, lo que corre un caballero de Elden Ring),
+  `correr`, `agachado` y `agachado_andar` (ocho), `saltar`, `aire`, `caer`, `aterrizar`, `sentado`, `sostener_d/i`, `golpe`,
+  `arco`, `escudo` y `comer`. Las de andar salen de `zancadas` (el camino de cada pie con IK: apoyado va hacia atras lo que avanza
+  el cuerpo; la cadera que baja para que la pierna llegue; de lado, la cadera se vuelve hacia donde va y el pecho no) y su fase
+  va con lo andado en el juego (`zancada`, bloques por vuelta). Sin el juego: `python3 tools/combate/movimientos.py --vistas DIR`
+  (`vista_cuerpo.py`: tiras de fotogramas de lado y de tres cuartos con una piel de prueba).
+- **En el juego**: `client/cuerpo/Animador` (por jugador: lo que se mueve y hacia donde contado desde el cuerpo, en el suelo,
+  agachado, corriendo, en el aire, montado, lo que lleva y usa; mezcla las animaciones —las dos direcciones de al lado— y encima
+  los brazos, la cabeza hacia donde mira y el ladeo en las curvas; su propio yaw del cuerpo: andando, el de la cabeza —el del
+  juego se volvia hacia donde se anda y fijado a un enemigo no le miraba—, quieto se queda hasta que la cabeza pasa de 50 grados;
+  el tiempo, el del jugador: la sombra de los shaders no lo adelanta dos veces), `DibujoCuerpo` (la malla con los pesos, la luz,
+  rojo al recibir un golpe, invisible, espectador; lo de las manos —con translate y mulPose, que mulPoseMatrix no gira las
+  normales—; el nombre con el evento de Forge y el mixin `NombreEntidad`, un @Invoker de `shouldShowName` y `renderNameTag`) y
+  `ClienteCuerpo` (`RenderPlayerEvent.Pre`: lo cancela y dibuja el suyo; dormido, nadando, con alas o el tridente, el del juego;
+  si falla, el del juego para siempre: `roto`). Los datos (`DatosCuerpo`, `Animaciones`, `Pose`, `Huesos`) son comunes
+  (`com.darkcraft.cuerpo`): el servidor los usara para la hoja de las armas. La armadura del juego no se ve en este cuerpo (la
+  del mod vendra con el caballero).
+- Pruebas: en el plan `combate`, `cliente_cuerpo<NN>_<que>` (quieto de frente, trotar, correr, saltar, agachado, con un farol,
+  el golpe y fijado de lado) con lo que hace el animador en el informe (`cuerpo: vel ... dir ...`).
+- Arreglado de paso: el objeto de las camas con dosel no se cargaba (sus cortinas se salian de -16; `escribir_doble` lo recorta
+  y `validar.py` mira ahora los elementos de los objetos).
+
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
 El usuario pidio (29-11-2026, ver `PLAN.md`, "Antes de la fase 3") un motor de shaders propio (Oculus cambiado "muchisimo" y
