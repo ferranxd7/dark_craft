@@ -81,8 +81,8 @@ public final class DibujoCuerpo {
             // (con un arma a dos manos, la otra mano esta en el puno: lo de la otra mano no se ve)
             ItemStack otra = p.getMainHandItem().getItem() instanceof com.darkcraft.combate.Arma a && a.dosManos
                     ? ItemStack.EMPTY : p.getOffhandItem();
-            mano(p, derechaPrincipal ? p.getMainHandItem() : otra, false, var, ps, buf, luz);
-            mano(p, derechaPrincipal ? otra : p.getMainHandItem(), true, var, ps, buf, luz);
+            mano(p, derechaPrincipal ? p.getMainHandItem() : otra, false, var, ps, buf, luz, anim.yawCuerpo(), pt);
+            mano(p, derechaPrincipal ? otra : p.getMainHandItem(), true, var, ps, buf, luz, anim.yawCuerpo(), pt);
         }
         ps.popPose();
         nombre(p, pt, ps, buf, luz, r);
@@ -144,7 +144,7 @@ public final class DibujoCuerpo {
      * manos del juego).
      */
     private static void mano(AbstractClientPlayer p, ItemStack cosa, boolean izquierda, DatosCuerpo.Variante var, PoseStack ps,
-                             MultiBufferSource buf, int luz) {
+                             MultiBufferSource buf, int luz, float yaw, float pt) {
         if (cosa.isEmpty()) return;
         int hueso = var.indice(izquierda ? "mano_i" : "mano_d");
         float[] h = var.manos().get(izquierda ? "i" : "d");
@@ -155,8 +155,12 @@ public final class DibujoCuerpo {
             if (g == null) return;
             ps.pushPose();
             Vector4f ag = mats[hueso].transform(new Vector4f(g[0], g[1], g[2], 1F));
+            Quaternionf giro = mats[hueso].getNormalizedRotation(new Quaternionf());
+            // (la antorcha de brea: su fuego, parte 13d1)
+            if (com.darkcraft.client.combate.FuegoAntorcha.es(cosa) && p.deathTime <= 0)
+                com.darkcraft.client.combate.FuegoAntorcha.avivar(p, pt, yaw, ESCALA, ag, giro);
             ps.translate(ag.x, ag.y, ag.z);
-            ps.mulPose(mats[hueso].getNormalizedRotation(new Quaternionf()));
+            ps.mulPose(giro);
             ps.scale(16F, 16F, 16F);
             Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(p, cosa, ItemDisplayContext.NONE,
                     izquierda, ps, buf, luz);

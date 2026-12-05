@@ -16,5 +16,6 @@ public final class ClienteEnemigos {
     public static void alRegistrarDibujos(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(Enemigos.SOLDADO_HUECO.get(), DibujoHueco::new);
         e.registerEntityRenderer(Enemigos.CABALLERO_ACORAZADO.get(), DibujoHueco::new);
+        e.registerEntityRenderer(Enemigos.ALDEANO_ENLOQUECIDO.get(), DibujoHueco::new);
     }
 }

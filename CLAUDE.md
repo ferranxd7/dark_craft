@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -1798,8 +1798,8 @@ bloquear y parar, la postura y el aguante, 13a5 las primeras armas: 13a5a la kat
 la lanza, a dos manos, y 13a5c el hacha, la maza y el escudo), 13b el primer enemigo (13b1 el soldado hueco: su cuerpo, su
 armadura, como se mueve y su muerte en ceniza; 13b2 la pelea: sus golpes, la guardia, el tambaleo, rodear y avisar, las runas y
 lo que suelta; 13b2c sus voces de ElevenLabs, cuando el usuario adjunte el archivo; 13b3 los golpes criticos), 13c el segundo,
-el caballero acorazado (13c1 su cuerpo, su armadura, como se mueve, la capa y su muerte en ceniza; 13c2 su pelea) y despues lo
-demas.
+el caballero acorazado (13c1 su cuerpo, su armadura, como se mueve, la capa y su muerte en ceniza; 13c2 su pelea), 13d el
+tercero, el aldeano enloquecido (13d1 su cuerpo, sus armas —las del pueblo— y como se mueve; 13d2 su pelea) y despues lo demas.
 
 ### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
 
@@ -2310,6 +2310,63 @@ demas.
   critico de frente, la estocada desde 3,8 (le llega) y la tanda del tajo y el reves (dos golpes dados); el de la espada y el
   escudo, el salto desde 4,2 (se echa adelante 2 o mas y da), el aguante de su escudo (100) y 12 s con su IA (que ataque);
   capturas `cliente_cabpelea<NN>_<que>` y la linea `caballero 13c2: mal N`.
+
+### Parte 13d1: el aldeano enloquecido (su cuerpo, las armas del pueblo y como se mueve)
+
+- **El cuerpo** (`tools/enemigos/aldeano.py`, con el esqueleto del soldado: valen sus herramientas, sus reacciones, su muerte en
+  ceniza y los criticos que recibe; el mandil cuelga de los huesos de sus faldones): la gente del pueblo que ha perdido la cabeza
+  ("gente del pueblo enloquecida", "los del pueblo queman"), viva pero consumida y sin armadura: el sayo de lana hasta debajo de la
+  rodilla (remendado, chamuscado, con manchas y agujeros, el bajo deshilachado; abierto delante y detras: cada mitad de la falda
+  sigue a su muslo), las mangas hasta la muneca, la cuerda de esparto con su bolsa, los calzones con las espinillas vendadas con
+  trapos, los zapatos de cuero, la capucha con su esclavina rota y la cara (palida y hundida, ojeras, las venas negras, las cejas
+  levantadas, la boca abierta gritando con los dientes, barba de dias, una quemadura y sangre; los ojos, amarillos como una llama,
+  que brillan con su halo); y los grupos `sombrero` (de fieltro, de ala ancha) y `mandil` (el de cuero del carnicero, con sangre).
+  Tres texturas de 512 x 512 (`aldeano_enloquecido`, `_gris`, `_rojo`: la ropa parda, gris o roja; el mismo reparto). Verlo sin el
+  juego: `python3 tools/enemigos/aldeano.py --vistas DIR`.
+- **Las armas del pueblo** (`tools/combate/armas3d.py`, como las de la 13a; tambien para el jugador, en la pestana de las armas):
+  **la cuchilla de carnicero** (`cuchilla`: la hoja ancha y rectangular, `hoja_plana`, con el lomo gordo y el filo en bisel, y el
+  mango con tres remaches; tipo "hacha", 6 de dano, sangra 30), **la hoz** (`hoz`: la media luna con el filo por dentro; "hacha",
+  5,5, sangra 40), **el garrote claveteado** (`garrote`: el palo nudoso que engorda con nudos y clavos; "maza", 7, pesa 1,2, aturde
+  26), **la antorcha de brea** (`antorcha_brea`: el palo, la cabeza de trapos y la llama —tres planos cruzados por las dos caras con
+  la textura animada `arma_llamarada`, 32 fotogramas pintados en `tex_llamarada`: sale apretada de los trapos, se hincha y sube en
+  lenguas—; "maza", 4, quema: un 60 % de fuego) y **la horca** (`horca`: el palo largo y tres dientes de lado a lado en la x del
+  objeto: con las manos de la lanza quedan tumbados; "lanza", a dos manos). Las texturas nuevas: `arma_acero_viejo` (el acero sin
+  pulir con la patina, el oxido que se come el lomo, picaduras, regueros de sangre seca y el filo afinado con mellas, de la v 104 en
+  adelante), `arma_madera_vieja` y `arma_garrote`. **Las caras a plena luz** (`"l": 1` en las caras del cargador
+  `darkcraft:poligonos`; `modelos3d.A_PLENA_LUZ`, el hueco `llama`): `ModeloPoligonos` les pone la luz entera (`uv2` 240, 240: el
+  juego coge lo mas alto entre eso y la luz del sitio) y sin oclusion; los modelos con `RECORTADAS`, `cutout`. **El fuego de la
+  antorcha en la mano** (`client/combate/FuegoAntorcha`, lo llaman `DibujoHueco` y `DibujoCuerpo`): de la punta de la llama (14,5
+  pixeles desde el agarre por la antorcha) salen chispas que suben, algo de humo y el chisporroteo (las llamas de las particulas de
+  los fuegos, no: para una antorcha son grandes y en la build 187 parecian bolas de fuego delante de la cara); el sitio sale de las
+  cuentas con el agarre y el giro de la mano, no de la matriz de dibujar (la de la sombra de los shaders es otra). La llama del
+  modelo, de colores vivos (con los bordes rojo oscuro, de dia parecia una hoja roja).
+- **Las animaciones** (`tools/enemigos/aldeano_mov.py`; el esqueleto del soldado: los hombros en (+-3,05, 25, -0,3)): con una mano
+  y la antorcha en la izquierda, `quieto` (encorvado, jadea deprisa, la cabeza ladeada que da tirones, el arma que tiembla y la
+  antorcha en alto), `andar` (la ronda a 1,2 bloques por segundo, cojeando), `correr` (4,8, echado hacia delante con el arma en alto
+  y la antorcha delante), `alerta` (1,2 s: se endereza, echa la cabeza atras y grita con los brazos abiertos —la antorcha y el arma
+  arriba— y se agacha), `guardia` (agachado, la antorcha echada hacia el enemigo y el arma en alto junto al hombro) y
+  `guardia_andar[_i, _d, _a]`; con la horca (prefijo `dos_`: la derecha detras y la izquierda 7 mas adelante en el palo,
+  `DIST_HORCA`), `dos_quieto` y `dos_andar` (cruzada delante con los dientes arriba), `dos_correr` (por delante, los dientes al
+  frente), `dos_guardia` (de lado, los dientes a la altura del pecho del otro), `dos_alerta` y `dos_guardia_andar[...]`. **La
+  antorcha, derecha aunque el pecho se eche hacia delante**: las posturas con `_pb` (la hoja y el filo en los ejes del cuerpo,
+  pasados a los del pecho con lo que se inclina cada clip: `INC_*`). Y lo que vale tal cual (`prestadas`): del soldado `bloquear`,
+  `bloqueo`, los tambaleos, `guardia_rota`, `desviado`, `paso_atras`, la muerte y los criticos que recibe; del caballero con el
+  mandoble, `dos_tambaleo[_fuerte]`, `dos_desviado` y `dos_paso_atras`. 34 clips. Revisar: `python3 tools/enemigos/aldeano_mov.py
+  --vistas DIR [--solo ...] [--camaras ...]` (las armas como cajas) y `--alcance` (lo que le falta a cada mano: tiene que ser 0).
+- **En el juego**: `enemigos/AldeanoEnloquecido` (sale de `SoldadoHueco`; `Enemigos.ALDEANO_ENLOQUECIDO`, 0,6 x 1,9, y el objeto
+  `invocar_aldeano_enloquecido`): cuatro variantes (`CUCHILLA`, `HORCA`, `HOZ` y `GARROTE`; las de una mano con la antorcha en la
+  otra), la ropa (`ROPA`: el color y si lleva el sombrero —45 %— y el mandil —el de la cuchilla, 85 %; los demas, 15 %—), 20 de vida,
+  sin armadura y sin aguante al empujon, mas deprisa que el soldado (`ANDAR_K` 0,66, `GUARDIA_K` 0,59, `CORRER_K` 1,32), de 22 a 34
+  runas, a veces suelta la antorcha (10 %) y los pasos, solo los del suelo. **De momento no ataca** (`ataca()` false: se acerca en
+  guardia y le rodea; su pelea, en la 13d2). `SoldadoHueco.tieneEscudo()` mira ahora que sea un `Escudo` (la antorcha no cubre).
+- En Blender (`blender_hueco.py <commit> aldeano|aldeano_horca`): el de la cuchilla y la antorcha con el sombrero y el mandil y el
+  de la horca, al lado de los otros.
+- Pruebas: el plan `aldeanos` (`-f plan=aldeanos`, unos 15 minutos; tambien en el `enemigos` y, corto, en el completo),
+  `aldeano13d1`: como salen en el mundo (de 60: las cuatro cosas, los tres colores, sombreros, mandiles y antorchas), cuatro en el
+  patio de armas (de cerca, el de la horca de lado, de espaldas, el sombrero y la cara), de noche (el fuego de las antorchas: tiene
+  que salir 20 veces o mas), uno que anda y corre (3 bloques en 1 s o mas), las alertas (`dos_alerta` con la horca; el grito con la
+  cuchilla), uno con su IA que se acerca (a menos de 4,5) sin atacar, un golpe que le tambalea y uno que muere y se va; capturas
+  `cliente_aldeano<NN>_<que>` y la linea `aldeano 13d1: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

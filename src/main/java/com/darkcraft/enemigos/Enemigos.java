@@ -25,7 +25,8 @@ import net.minecraftforge.registries.RegistryObject;
 /**
  * Los enemigos de Dark Craft (parte 13b; el formulario de 60 de los enemigos de la Ciudad Portuaria, en {@code FORMULARIOS.md}):
  * sus tipos, sus sonidos y, para ponerlos a mano en el creativo, los objetos de invocarlos (pestana "Dark Craft · Enemigos").
- * El primero, el soldado hueco ({@link SoldadoHueco}); el segundo, el caballero acorazado ({@link CaballeroAcorazado}, parte 13c).
+ * El primero, el soldado hueco ({@link SoldadoHueco}); el segundo, el caballero acorazado ({@link CaballeroAcorazado}, parte 13c);
+ * el tercero, el aldeano enloquecido ({@link AldeanoEnloquecido}, parte 13d).
  */
 public final class Enemigos {
     private Enemigos() {}
@@ -43,10 +44,16 @@ public final class Enemigos {
             () -> EntityType.Builder.<CaballeroAcorazado>of(CaballeroAcorazado::new, MobCategory.MONSTER).sized(0.68F, 2.0F)
                     .clientTrackingRange(10).build(DarkCraftMod.MODID + ":caballero_acorazado"));
 
+    public static final RegistryObject<EntityType<AldeanoEnloquecido>> ALDEANO_ENLOQUECIDO = SERES.register("aldeano_enloquecido",
+            () -> EntityType.Builder.<AldeanoEnloquecido>of(AldeanoEnloquecido::new, MobCategory.MONSTER).sized(0.6F, 1.9F)
+                    .clientTrackingRange(10).build(DarkCraftMod.MODID + ":aldeano_enloquecido"));
+
     public static final RegistryObject<Item> INVOCAR_SOLDADO_HUECO = OBJETOS.register("invocar_soldado_hueco",
             () -> new Invocar(SOLDADO_HUECO::get, new Item.Properties()));
     public static final RegistryObject<Item> INVOCAR_CABALLERO_ACORAZADO = OBJETOS.register("invocar_caballero_acorazado",
             () -> new Invocar(CABALLERO_ACORAZADO::get, new Item.Properties()));
+    public static final RegistryObject<Item> INVOCAR_ALDEANO_ENLOQUECIDO = OBJETOS.register("invocar_aldeano_enloquecido",
+            () -> new Invocar(ALDEANO_ENLOQUECIDO::get, new Item.Properties()));
 
     /** Al deshacerse en ceniza, los pasos con la cota de malla y con las placas (de {@code tools/enemigos/enemigos.py}). */
     public static final RegistryObject<SoundEvent> CENIZA = sonido("enemigos.ceniza"), PASOS_MALLA = sonido("enemigos.pasos_malla"),
@@ -69,6 +76,7 @@ public final class Enemigos {
         modBus.addListener((EntityAttributeCreationEvent e) -> {
             e.put(SOLDADO_HUECO.get(), SoldadoHueco.atributos().build());
             e.put(CABALLERO_ACORAZADO.get(), CaballeroAcorazado.atributos().build());
+            e.put(ALDEANO_ENLOQUECIDO.get(), AldeanoEnloquecido.atributos().build());
         });
     }
 

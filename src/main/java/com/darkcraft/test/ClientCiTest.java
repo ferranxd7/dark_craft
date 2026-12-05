@@ -215,6 +215,13 @@ public final class ClientCiTest {
             fin = critico13b3(fin + 20, true);
             fin = caballero13c1(fin + 20, true);
             fin = caballero13c2(fin + 20, true);
+            fin = aldeano13d1(fin + 20, true);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
+        if (PLAN.equals("aldeanos")) {
+            log("Plan: el aldeano enloquecido (parte 13d: su cuerpo, sus armas y como se mueve)");
+            int fin = aldeano13d1(20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -241,6 +248,7 @@ public final class ClientCiTest {
         fin = critico13b3(fin + 20, false);
         fin = caballero13c1(fin + 20, false);
         fin = caballero13c2(fin + 20, false);
+        fin = aldeano13d1(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -4606,6 +4614,367 @@ public final class ClientCiTest {
             log("caballero 13c1: mal " + mal[0]);
             server(m, sp -> {
                 for (var c : CABALLEROS) if (sp.serverLevel().getEntity(c.getId()) != null) c.discard();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+            });
+        });
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ el aldeano enloquecido (parte 13d1)
+
+    private static final java.util.List<com.darkcraft.enemigos.AldeanoEnloquecido> ALDEANOS = new java.util.ArrayList<>();
+
+    private static com.darkcraft.enemigos.AldeanoEnloquecido aldeanoCliente(Minecraft m, int k) {
+        if (m.level == null || k >= ALDEANOS.size()) return null;
+        return m.level.getEntity(ALDEANOS.get(k).getId()) instanceof com.darkcraft.enemigos.AldeanoEnloquecido c ? c : null;
+    }
+
+    private static String resumenAldeano(Minecraft m, int k) {
+        var c = aldeanoCliente(m, k);
+        return c == null ? "no esta en el cliente" : com.darkcraft.client.enemigos.AnimadorHueco.de(c).resumen;
+    }
+
+    /**
+     * El aldeano enloquecido (parte 13d1): como salen en el mundo (de 60: las cuatro cosas, los tres colores, el sombrero y el
+     * mandil), cuatro en fila (la cuchilla, la horca, la hoz y el garrote; con la antorcha los de una mano) de cerca, de noche (el
+     * fuego de las antorchas), uno que anda y corre, las alertas (con la horca y con la cuchilla), uno con su IA que se acerca al
+     * jugador y le rodea sin atacar (su pelea, en la 13d2), un golpe que le tambalea y uno que muere (cae, se deshace en ceniza y
+     * se va). Capturas {@code cliente_aldeano<NN>_<que>}; la linea "aldeano 13d1: ..." dice lo que fallo.
+     */
+    private static int aldeano13d1(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        final int[] fuegoAntes = {0};
+        atTicks(t, "Aldeanos: preparar", m -> {
+            sueltaTeclas(m);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                if (castillo) {
+                    o[0] = 10730.5;
+                    o[1] = 298;
+                    o[2] = -4214.5;
+                } else {
+                    o[0] = Math.floor(sp.getX()) + 0.5;
+                    o[1] = -999;
+                    o[2] = Math.floor(sp.getZ()) + 0.5;
+                }
+                for (var c : ALDEANOS) if (lvl.getEntity(c.getId()) != null) c.discard();
+                ALDEANOS.clear();
+                sp.teleportTo(lvl, o[0] - 1.5, castillo ? o[1] + 0.1 : sp.getY(), o[2], -90F, 8F);
+            });
+        });
+        t += castillo ? 600 : 60;
+        atTicks(t, "Aldeanos: en el servidor", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            // como salen en el mundo (de 60)
+            int[] cosas = new int[4], colores = new int[3];
+            int sombreros = 0, mandiles = 0, mandilCuchilla = 0, antorchas = 0;
+            for (int k = 0; k < 60; k++) {
+                var c = com.darkcraft.enemigos.Enemigos.ALDEANO_ENLOQUECIDO.get().create(lvl);
+                c.moveTo(o[0], 400, o[2], 0F, 0F);
+                c.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(c.blockPosition()), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG,
+                        null, null);
+                cosas[c.variante()]++;
+                colores[c.ropa()]++;
+                if (c.lleva("sombrero")) sombreros++;
+                if (c.lleva("mandil")) {
+                    mandiles++;
+                    if (c.variante() == com.darkcraft.enemigos.AldeanoEnloquecido.CUCHILLA) mandilCuchilla++;
+                }
+                if (c.llevaAntorcha()) antorchas++;
+                c.discard();
+            }
+            var a = com.darkcraft.enemigos.Enemigos.ALDEANO_ENLOQUECIDO.get().create(lvl);
+            a.ponerVariante(com.darkcraft.enemigos.AldeanoEnloquecido.HOZ);
+            boolean bien = cosas[0] > 0 && cosas[1] > 0 && cosas[2] > 0 && cosas[3] > 0 && colores[0] > 0 && colores[1] > 0
+                    && colores[2] > 0 && sombreros > 5 && sombreros < 50 && antorchas == 60 - cosas[1] && a.llevaAntorcha()
+                    && !a.tieneEscudo() && a.getMaxHealth() == (float) com.darkcraft.enemigos.AldeanoEnloquecido.VIDA;
+            log("  aldeanos: de 60, cuchilla " + cosas[0] + ", horca " + cosas[1] + ", hoz " + cosas[2] + ", garrote " + cosas[3]
+                    + "; pardos " + colores[0] + ", grises " + colores[1] + ", rojos " + colores[2] + "; sombreros " + sombreros
+                    + ", mandiles " + mandiles + " (" + mandilCuchilla + " de los de la cuchilla), antorchas " + antorchas
+                    + "; uno a mano: vida " + a.getMaxHealth() + ", antorcha " + a.llevaAntorcha() + ", escudo " + a.tieneEscudo()
+                    + (bien ? "" : "  MAL"));
+            if (!bien) mal[0]++;
+            a.discard();
+        }));
+        t += 10;
+        atTicks(t, "Aldeanos: los aldeanos", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            // cuatro en fila, mirando al oeste (al jugador): la variante, el color, el sombrero y el mandil
+            int[][] cosas = {{com.darkcraft.enemigos.AldeanoEnloquecido.CUCHILLA, 0, 1, 1}, {com.darkcraft.enemigos.AldeanoEnloquecido.HORCA, 1, 0, 0},
+                    {com.darkcraft.enemigos.AldeanoEnloquecido.HOZ, 2, 1, 0}, {com.darkcraft.enemigos.AldeanoEnloquecido.GARROTE, 0, 0, 1}};
+            for (int k = 0; k < 4; k++) {
+                var c = com.darkcraft.enemigos.Enemigos.ALDEANO_ENLOQUECIDO.get().create(lvl);
+                double x = o[0] + 4.0, z = o[2] - 2.7 + 1.8 * k;
+                double y = o[1] > -900 ? o[1] : lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        (int) Math.floor(x), (int) Math.floor(z));
+                c.moveTo(x, y, z, 90F, 0F);
+                c.setYBodyRot(90F);
+                c.setYHeadRot(90F);
+                c.setNoAi(true);
+                lvl.addFreshEntity(c);
+                c.preparar(cosas[k][0], cosas[k][1], cosas[k][2] == 1, cosas[k][3] == 1);
+                ALDEANOS.add(c);
+            }
+            sp.teleportTo(lvl, o[0] - 1.8, ALDEANOS.get(0).getY() + 0.1, o[2], -90F, 8F);
+            log("  aldeanos: cuatro aldeanos enloquecidos en " + (int) o[0] + "," + (int) ALDEANOS.get(0).getY() + "," + (int) o[2]);
+        }));
+        t += 40;
+        atTicks(t, "captura: aldeano grupo", m -> {
+            StringBuilder sb = new StringBuilder("  aldeanos: ");
+            String[] texturas = {"darkcraft:entity/aldeano_enloquecido", "darkcraft:entity/aldeano_enloquecido_gris",
+                    "darkcraft:entity/aldeano_enloquecido_rojo", "darkcraft:entity/aldeano_enloquecido"};
+            for (int k = 0; k < 4; k++) {
+                var c = aldeanoCliente(m, k);
+                if (c == null) {
+                    sb.append("[").append(k).append(": no esta en el cliente] ");
+                    mal[0]++;
+                    continue;
+                }
+                sb.append("[").append(k).append(": ").append(c.variante()).append(" ").append(c.textura())
+                        .append(c.lleva("sombrero") ? " con sombrero" : "").append(c.lleva("mandil") ? " y mandil" : "").append(", ")
+                        .append(BuiltInRegistries.ITEM.getKey(c.getMainHandItem().getItem()).getPath()).append(" y ")
+                        .append(c.getOffhandItem().isEmpty() ? "nada" : BuiltInRegistries.ITEM.getKey(c.getOffhandItem().getItem()).getPath())
+                        .append(", estilo \"").append(c.estilo()).append("\"; ").append(resumenAldeano(m, k)).append("] ");
+                if (!c.textura().equals(texturas[k]) || c.llevaAntorcha() == (k == 1) || c.estilo().equals("dos_") != (k == 1)) mal[0]++;
+            }
+            log(sb.toString());
+            shot(m, "cliente_aldeano01_grupo");
+        });
+        // de cerca: el de la cuchilla de frente, el de la horca de lado, el de la hoz de espaldas y de frente (el sombrero), la cara
+        // del del garrote (la capucha)
+        String[] nombres = {"cliente_aldeano02_frente", "cliente_aldeano03_horca_lado", "cliente_aldeano04_espalda",
+                "cliente_aldeano05_sombrero", "cliente_aldeano06_cara"};
+        for (int k = 0; k < 5; k++) {
+            final int kk = k;
+            atTicks(t + 10 + k * 20, "Aldeanos: " + nombres[k], m -> server(m, sp -> {
+                var c = ALDEANOS.get(switch (kk) { case 0 -> 0; case 1 -> 1; case 2, 3 -> 2; default -> 3; });
+                double x, y, z;
+                float yaw, pitch;
+                switch (kk) {
+                    case 0 -> { x = c.getX() - 2.4; y = c.getY() + 0.4; z = c.getZ() + 0.4; yaw = -100F; pitch = 10F; }
+                    case 1 -> { x = c.getX() + 0.2; y = c.getY() + 0.4; z = c.getZ() - 2.8; yaw = 0F; pitch = 8F; }
+                    case 2 -> { x = c.getX() + 2.6; y = c.getY() + 0.45; z = c.getZ(); yaw = 90F; pitch = 10F; }
+                    case 3 -> { x = c.getX() - 2.2; y = c.getY() + 0.5; z = c.getZ() - 0.6; yaw = -75F; pitch = 10F; }
+                    default -> { x = c.getX() - 1.2; y = c.getY() + 0.08; z = c.getZ() + 0.1; yaw = -94F; pitch = -5F; }
+                }
+                sp.teleportTo(sp.serverLevel(), x, y, z, yaw, pitch);
+                sp.setYHeadRot(yaw);
+            }));
+            atTicks(t + 22 + k * 20, "captura: " + nombres[k], m -> shot(m, nombres[kk]));
+        }
+        t += 120;
+        // de noche: el fuego de las antorchas
+        atTicks(t, "Aldeanos: de noche", m -> {
+            fuegoAntes[0] = com.darkcraft.client.combate.FuegoAntorcha.veces;
+            server(m, sp -> {
+                sp.serverLevel().setDayTime(18000);
+                var c = ALDEANOS.get(0);
+                sp.teleportTo(sp.serverLevel(), c.getX() - 3.2, c.getY() + 0.5, c.getZ() + 1.6, -115F, 6F);
+            });
+        });
+        atTicks(t + 34, "captura: aldeano noche", m -> {
+            int veces = com.darkcraft.client.combate.FuegoAntorcha.veces - fuegoAntes[0];
+            log("  aldeanos: de noche, el fuego de las antorchas ha salido " + veces + " veces");
+            if (veces < 20) mal[0]++;
+            shot(m, "cliente_aldeano07_noche");
+        });
+        atTicks(t + 40, "Aldeanos: de noche, de lejos", m -> server(m, sp -> {
+            var c = ALDEANOS.get(1);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 6.5, c.getY() + 1.4, c.getZ(), -90F, 10F);
+        }));
+        atTicks(t + 56, "captura: aldeano noche lejos", m -> shot(m, "cliente_aldeano08_noche_grupo"));
+        atTicks(t + 60, "Aldeanos: de dia otra vez", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(6000);
+            // (el que va a andar y a correr, con su IA unos ticks antes: si no, no esta en el suelo y no hace el camino)
+            ALDEANOS.get(2).setNoAi(false);
+        }));
+        t += 80;
+        // uno que anda (la ronda): el de la hoz, hacia el oeste
+        atTicks(t, "Aldeanos: andar", m -> server(m, sp -> {
+            var c = ALDEANOS.get(2);
+            boolean camino = c.getNavigation().moveTo(c.getX() - 7.0, c.getY(), c.getZ() + 2.0, com.darkcraft.enemigos.AldeanoEnloquecido.ANDAR_K);
+            log("  aldeanos: el de la hoz, en el suelo " + c.onGround() + ", el camino " + camino);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 1.0, c.getY() + 0.5, c.getZ() + 4.2, -165F, 8F);
+        }));
+        atTicks(t + 40, "captura: aldeano andar", m -> {
+            String r = resumenAldeano(m, 2);
+            log("  aldeanos: andando: " + r);
+            if (!(valorResumen(r, "andar ") > 0.2F)) mal[0]++;
+            shot(m, "cliente_aldeano09_andar");
+        });
+        t += 60;
+        atTicks(t, "Aldeanos: correr", m -> server(m, sp -> {
+            var c = ALDEANOS.get(2);
+            boolean camino = c.getNavigation().moveTo(c.getX() + 10.0, c.getY(), c.getZ() - 1.0, com.darkcraft.enemigos.AldeanoEnloquecido.CORRER_K);
+            log("  aldeanos: el de la hoz corre, el camino " + camino);
+            sp.teleportTo(sp.serverLevel(), c.getX() + 5.0, c.getY() + 0.6, c.getZ() + 4.6, 160F, 8F);
+        }));
+        final double[] desde = new double[3];
+        atTicks(t + 2, "Aldeanos: correr, desde", m -> server(m, sp -> {
+            var c = ALDEANOS.get(2);
+            desde[0] = c.getX();
+            desde[2] = c.getZ();
+        }));
+        atTicks(t + 22, "captura: aldeano correr", m -> {
+            String r = resumenAldeano(m, 2);
+            log("  aldeanos: corriendo: " + r);
+            if (!(valorResumen(r, "correr ") > 0.2F)) mal[0]++;
+            shot(m, "cliente_aldeano10_correr");
+        });
+        atTicks(t + 22, "Aldeanos: lo que corre", m -> server(m, sp -> {
+            var c = ALDEANOS.get(2);
+            double v = Math.hypot(c.getX() - desde[0], c.getZ() - desde[2]) / 1.0;
+            log(String.format(java.util.Locale.ROOT, "  aldeanos: en 1 s ha corrido %.2f bloques", v));
+            if (v < 3.0) mal[0]++;
+        }));
+        atTicks(t + 30, "captura: aldeano correr 2", m -> shot(m, "cliente_aldeano11_correr2"));
+        atTicks(t + 50, "Aldeanos: parar", m -> server(m, sp -> {
+            var c = ALDEANOS.get(2);
+            c.getNavigation().stop();
+            c.setNoAi(true);
+        }));
+        t += 60;
+        // las alertas: el de la horca (grita con ella en alto y la baja: dos_alerta) y el de la cuchilla
+        atTicks(t, "Aldeanos: alerta con la horca", m -> server(m, sp -> {
+            var c = ALDEANOS.get(1);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 3.2, c.getY() + 0.35, c.getZ() - 1.6, -62F, 6F);
+            c.alertar();
+        }));
+        atTicks(t + 7, "captura: aldeano alerta horca", m -> {
+            String r = resumenAldeano(m, 1);
+            log("  aldeanos: alerta con la horca: " + r);
+            if (!r.contains("dos_alerta")) mal[0]++;
+            shot(m, "cliente_aldeano12_alerta_horca");
+        });
+        atTicks(t + 34, "captura: aldeano guardia horca", m -> {
+            var c = aldeanoCliente(m, 1);
+            boolean ok = c != null && c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA && "dos_alerta".equals(c.clipDe("alerta"));
+            log("  aldeanos: en guardia con la horca " + ok + "; " + resumenAldeano(m, 1));
+            if (!ok) mal[0]++;
+            shot(m, "cliente_aldeano13_guardia_horca");
+        });
+        atTicks(t + 40, "Aldeanos: alerta con la cuchilla", m -> server(m, sp -> {
+            var c = ALDEANOS.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 3.0, c.getY() + 0.35, c.getZ() + 1.4, -115F, 6F);
+            c.alertar();
+        }));
+        atTicks(t + 47, "captura: aldeano grita", m -> {
+            String r = resumenAldeano(m, 0);
+            log("  aldeanos: grita: " + r);
+            if (!r.contains(" alerta ")) mal[0]++;
+            shot(m, "cliente_aldeano14_grita");
+        });
+        atTicks(t + 74, "captura: aldeano guardia", m -> {
+            log("  aldeanos: en guardia con la cuchilla: " + resumenAldeano(m, 0));
+            shot(m, "cliente_aldeano15_guardia");
+        });
+        t += 80;
+        // uno con su IA (el del garrote) contra el jugador (en supervivencia, sin dano): se acerca y le rodea sin atacar
+        final int[] ataquesAntes = {0};
+        final double[] minDist = {99};
+        atTicks(t, "Aldeanos: con su IA", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getAbilities().flying = false;
+            sp.onUpdateAbilities();
+            sp.setInvulnerable(false);
+            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                    20 * 60, 4, false, false));
+            var c = ALDEANOS.get(3);
+            c.calmar();
+            sp.teleportTo(lvl, c.getX() - 9.0, c.getY() + 0.05, c.getZ(), -90F, 4F);
+            sp.setYHeadRot(-90F);
+            c.setNoAi(false);
+            ataquesAntes[0] = com.darkcraft.enemigos.SoldadoHueco.ataques;
+        }));
+        atTicks(t + 4, "Aldeanos: la camara", m -> {
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 6.0;
+            com.darkcraft.client.combate.Camara.poner(150F, 14F);
+        });
+        for (int k = 10; k <= 200; k += 10) {
+            final int kk = k;
+            atTicks(t + k, "· aldeano con su IA", m -> server(m, sp -> {
+                var c = ALDEANOS.get(3);
+                minDist[0] = Math.min(minDist[0], c.distanceTo(sp));
+                if (kk == 60 || kk == 140)
+                    log(String.format(java.util.Locale.ROOT, "  aldeanos: con su IA a %.1f, %s, %s", c.distanceTo(sp),
+                            c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA ? "alerta" : "calma", c.accion().isEmpty() ? "-" : c.accion()));
+            }));
+        }
+        atTicks(t + 70, "captura: aldeano acecha", m -> shot(m, "cliente_aldeano16_acecha"));
+        atTicks(t + 150, "captura: aldeano rodea", m -> {
+            log("  aldeanos: rodeando: " + resumenAldeano(m, 3));
+            shot(m, "cliente_aldeano17_rodea");
+        });
+        atTicks(t + 205, "Aldeanos: con su IA, fin", m -> {
+            server(m, sp -> {
+                var c = ALDEANOS.get(3);
+                int ataques = com.darkcraft.enemigos.SoldadoHueco.ataques - ataquesAntes[0];
+                boolean ok = minDist[0] < 4.5 && ataques == 0;
+                log(String.format(java.util.Locale.ROOT, "  aldeanos: con su IA se ha acercado hasta %.1f, ataques %d%s", minDist[0], ataques,
+                        ok ? "" : "  MAL"));
+                if (!ok) mal[0]++;
+                c.setNoAi(true);
+                c.getNavigation().stop();
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+            });
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        t += 215;
+        // un golpe le tambalea (el de la cuchilla)
+        atTicks(t, "Aldeanos: un golpe", m -> server(m, sp -> {
+            var c = ALDEANOS.get(0);
+            c.calmar();
+            c.hacer("", c.getYRot());
+            sp.teleportTo(sp.serverLevel(), c.getX() - 2.6, c.getY() + 0.3, c.getZ() + 1.4, -118F, 8F);
+            c.hurt(sp.damageSources().playerAttack(sp), 4F);
+            log("  aldeanos: el golpe: " + c.accion() + ", vida " + c.getHealth());
+            if (!c.accion().startsWith("tambaleo")) mal[0]++;
+        }));
+        atTicks(t + 7, "captura: aldeano tambaleo", m -> shot(m, "cliente_aldeano18_tambaleo"));
+        t += 30;
+        // uno que muere (el de la horca): cae, se deshace en ceniza y se va
+        atTicks(t, "Aldeanos: muerte", m -> server(m, sp -> {
+            var c = ALDEANOS.get(1);
+            c.calmar();
+            sp.teleportTo(sp.serverLevel(), c.getX() - 2.4, c.getY() + 0.7, c.getZ() - 2.6, -45F, 22F);
+            c.hurt(sp.damageSources().playerAttack(sp), 500F);
+            log("  aldeanos: el de la horca, muerto " + c.isDeadOrDying());
+        }));
+        atTicks(t + 16, "captura: aldeano cae", m -> shot(m, "cliente_aldeano19_cae"));
+        atTicks(t + 52, "captura: aldeano ceniza", m -> shot(m, "cliente_aldeano20_ceniza"));
+        atTicks(t + 100, "Aldeanos: se ha ido", m -> server(m, sp -> {
+            var c = ALDEANOS.get(1);
+            boolean fuera = sp.serverLevel().getEntity(c.getId()) == null;
+            log("  aldeanos: el muerto ya no esta en el mundo: " + fuera);
+            if (!fuera) mal[0]++;
+        }));
+        t += 110;
+        atTicks(t, "Aldeanos: fin", m -> {
+            log("aldeano 13d1: mal " + mal[0]);
+            server(m, sp -> {
+                for (var c : ALDEANOS) if (sp.serverLevel().getEntity(c.getId()) != null) c.discard();
                 sp.setGameMode(GameType.SURVIVAL);
                 sp.getAbilities().flying = false;
                 sp.onUpdateAbilities();

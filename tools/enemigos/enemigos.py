@@ -2,7 +2,7 @@
 dibujo de los objetos de invocarlos, los dibujos de las particulas de la ceniza, el tipo de dano de sus golpes, el dibujo de las
 runas (la moneda) y sus sonidos (la ceniza, los pasos con la cota de malla y con las placas); y, de paso, el cuerpo y las
 animaciones de cada uno (el soldado hueco: `hueco.py`, `hueco_mov.py`, `hueco_pelea.py`; el caballero acorazado: `caballero.py`,
-`caballero_mov.py`).
+`caballero_mov.py`; el aldeano enloquecido: `aldeano.py`, `aldeano_mov.py`).
 
     python3 tools/enemigos/enemigos.py            # todo
     python3 tools/enemigos/enemigos.py --textos   # solo los textos
@@ -29,6 +29,8 @@ TEXTOS = {
     "entity.darkcraft.caballero_acorazado": ("Caballero acorazado", "Armored Knight"),
     "entity.darkcraft.caballero_acorazado.capitan": ("Capitán de los caballeros", "Knight Captain"),
     "item.darkcraft.invocar_caballero_acorazado": ("Invocar un caballero acorazado", "Summon an Armored Knight"),
+    "entity.darkcraft.aldeano_enloquecido": ("Aldeano enloquecido", "Maddened Villager"),
+    "item.darkcraft.invocar_aldeano_enloquecido": ("Invocar un aldeano enloquecido", "Summon a Maddened Villager"),
     "itemGroup.darkcraft.enemigos": ("Dark Craft · Enemigos", "Dark Craft · Enemies"),
     # el mensaje de muerte de los golpes de los enemigos (parte 13b2: "el nombre y todo del mod")
     "death.attack.darkcraft.enemigo": ("%1$s cayó ante %2$s", "%1$s fell to %2$s"),
@@ -168,6 +170,70 @@ def icono_caballero():
     Image.fromarray(img.astype(np.uint8), "RGBA").save(ruta)
     modelo = {"parent": "minecraft:item/generated", "textures": {"layer0": "darkcraft:item/invocar_caballero_acorazado"}}
     with open(os.path.join(ASSETS, "models", "item", "invocar_caballero_acorazado.json"), "w", encoding="utf-8") as f:
+        json.dump(modelo, f, indent=2)
+        f.write("\n")
+
+
+def icono_aldeano():
+    """El dibujo del objeto de invocar al aldeano enloquecido (32 x 32): la cabeza con la capucha roja, la cara palida y
+    consumida con los ojos que brillan amarillos y la boca abierta gritando, y la antorcha encendida a un lado."""
+    n = 32
+    Y, X = np.mgrid[0:n, 0:n].astype(float) + 0.5
+    img = np.zeros((n, n, 4))
+    cx, cy = 13.5, 16.5
+    # la capucha: una gota redonda con la esclavina que se abre abajo
+    cap = ((X - cx) / 9.0) ** 2 + ((Y - cy) / 10.0) ** 2 < 1
+    cap |= (np.abs(X - cx) < 9.5 + (Y - 22.0) * 0.9) & (Y >= 22.0) & (Y < 29.5)
+    luz = np.clip(1.25 - (X - 8.0) / 18.0 - (Y - 8.0) / 40.0, 0.5, 1.3)
+    tela = np.array([118, 46, 34])
+    img[cap, :3] = tela[None, :] * luz[cap][:, None]
+    img[cap, 3] = 255
+    # la trama de la lana
+    tr = cap & (((X.astype(int) + Y.astype(int)) % 3) == 0)
+    img[tr, :3] *= 0.86
+    # el hueco de la cara y la cara (palida, hundida)
+    hueco = ((X - cx) / 5.2) ** 2 + ((Y - 17.2) / 6.6) ** 2 < 1
+    img[hueco & cap, :3] = [20, 14, 12]
+    cara = ((X - cx) / 4.4) ** 2 + ((Y - 17.6) / 5.8) ** 2 < 1
+    piel = np.array([176, 150, 122]) * np.clip(1.15 - (X - 10.0) / 16.0, 0.6, 1.15)[..., None]
+    img[cara, :3] = piel[cara]
+    # las cuencas oscuras y los ojos que brillan
+    for ox in (-2.0, 2.0):
+        cu = cara & (((X - cx - ox) / 1.6) ** 2 + ((Y - 15.6) / 1.2) ** 2 < 1)
+        img[cu, :3] = [60, 40, 34]
+        o = cara & (((X - cx - ox) / 0.95) ** 2 + ((Y - 15.6) / 0.7) ** 2 < 1)
+        img[o, :3] = [255, 214, 72]
+    # la boca abierta (gritando), con los dientes de arriba
+    boca = cara & (((X - cx) / 1.7) ** 2 + ((Y - 20.6) / 1.4) ** 2 < 1)
+    img[boca, :3] = [34, 8, 8]
+    dientes = boca & (Y < 19.9)
+    img[dientes, :3] = [196, 180, 150]
+    # la sangre de la comisura
+    s_ = cara & (np.abs(X - (cx + 1.3)) < 0.5) & (Y > 21.0) & (Y < 23.0)
+    img[s_, :3] = [120, 14, 14]
+    # la antorcha: el palo, la cabeza de trapos y la llama
+    palo = (np.abs(X - 26.5 + (Y - 30.0) * 0.12) < 0.9) & (Y > 13.0) & (Y < 31.0)
+    img[palo, :3] = [92, 62, 38]
+    img[palo, 3] = 255
+    cabeza = ((X - 26.0) / 1.9) ** 2 + ((Y - 12.4) / 2.4) ** 2 < 1
+    img[cabeza, :3] = [40, 30, 24]
+    img[cabeza, 3] = 255
+    llama = ((X - 26.0) / 3.0) ** 2 + ((Y - 7.0) / 5.4) ** 2 < 1
+    llama &= ~cabeza
+    nucleo = ((X - 26.0) / 1.6) ** 2 + ((Y - 8.2) / 3.0) ** 2 < 1
+    img[llama, :3] = [236, 110, 24]
+    img[llama & (Y > 6.5), :3] = [252, 168, 42]
+    img[nucleo & llama, :3] = [255, 236, 150]
+    img[llama, 3] = 255
+    from scipy import ndimage
+    dentro = img[..., 3] > 0
+    borde = ndimage.binary_dilation(dentro) & ~dentro
+    img[borde, :3] = [16, 12, 10]
+    img[borde, 3] = 255
+    ruta = os.path.join(ASSETS, "textures", "item", "invocar_aldeano_enloquecido.png")
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGBA").save(ruta)
+    modelo = {"parent": "minecraft:item/generated", "textures": {"layer0": "darkcraft:item/invocar_aldeano_enloquecido"}}
+    with open(os.path.join(ASSETS, "models", "item", "invocar_aldeano_enloquecido.json"), "w", encoding="utf-8") as f:
         json.dump(modelo, f, indent=2)
         f.write("\n")
 
@@ -404,6 +470,8 @@ def sonidos(es, en):
 def main():
     es, en = {}, {}
     if "--textos" not in sys.argv:
+        import aldeano
+        import aldeano_mov
         import caballero
         import caballero_mov
         import hueco
@@ -412,8 +480,11 @@ def main():
         hueco_mov.guardar()
         caballero.guardar()
         caballero_mov.guardar()
+        aldeano.guardar()
+        aldeano_mov.guardar()
         icono_hueco()
         icono_caballero()
+        icono_aldeano()
         particulas()
         danos()
         runa()
