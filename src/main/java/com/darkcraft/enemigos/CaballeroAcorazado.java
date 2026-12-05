@@ -175,7 +175,7 @@ public class CaballeroAcorazado extends SoldadoHueco {
 
     /**
      * Hasta donde ataca (de centro a centro; lo que llega cada golpe, sin moverse el otro: con el mandoble, el tajo 3,0, el reves
-     * 2,8, el de arriba abajo 3,2 y la estocada 4,3; con la espada, el tajo 2,65 y la estocada 3,7; con la maza, el tajo 2,5).
+     * 3,1, el de arriba abajo 3,2 y la estocada 4,3; con la espada, el tajo 2,65 y la estocada 3,7; con la maza, el tajo 2,5).
      */
     @Override
     protected double alcance() {
@@ -246,6 +246,10 @@ public class CaballeroAcorazado extends SoldadoHueco {
         return capitan() ? base * GOLPE_CAPITAN : base;
     }
 
+    /**
+     * Lo que empuja: el de escudo, el de arriba abajo, el salto y la estocada con el mandoble. (El tajo, no: el tambaleo ya echa
+     * atras al que lo recibe, y con el empujon el reves de la tanda ya no le llegaba.)
+     */
     @Override
     protected double empujon(String a) {
         return switch (a) {
@@ -253,7 +257,7 @@ public class CaballeroAcorazado extends SoldadoHueco {
             case "golpe" -> 0.6;
             case "salto" -> 0.7;
             case "estocada" -> variante() == MANDOBLE ? 0.35 : 0.0;
-            default -> variante() == MANDOBLE ? 0.25 : 0.0;
+            default -> 0.0;
         };
     }
 

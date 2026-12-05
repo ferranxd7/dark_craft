@@ -47,7 +47,7 @@ D_PIE_D, D_PIE_I = CM.DOS_PIE_D, CM.DOS_PIE_I
 # un golpe casi no le tambalea) y `suelo` (cuando el arma da contra el suelo y, si se queda clavada, cuando la saca)
 COMBATE = {
     "dos_tajo": {"corta": (0.66, 0.82), "avance": (0.56, 0.82, 0.8), "combo": (0.88, 0.94), "hiper": (0.3, 0.82)},
-    "dos_reves": {"corta": (0.30, 0.48), "avance": (0.22, 0.48, 0.5), "hiper": (0.1, 0.48)},
+    "dos_reves": {"corta": (0.30, 0.48), "avance": (0.12, 0.48, 0.85), "hiper": (0.1, 0.48)},
     "dos_golpe": {"corta": (0.86, 0.98), "avance": (0.72, 0.96, 0.7), "hiper": (0.3, 0.98), "suelo": (0.95, 1.37)},
     "dos_estocada": {"corta": (0.62, 0.76), "avance": (0.54, 0.76, 1.6), "hiper": (0.3, 0.76)},
     "dos_paso_atras": {"avance": (0.04, 0.32, -1.3)},
@@ -144,7 +144,9 @@ def dos_tajo():
 
 def dos_reves():
     """El reves a dos manos (1,25 s): el segundo de la tanda; de donde acaba el tajo (abajo a la izquierda) lleva el mandoble
-    atras a la izquierda y lo pasa de lado a lado, algo de abajo arriba, hasta la derecha (corta de 0,30 a 0,48) y vuelve."""
+    atras a la izquierda y lo pasa de lado a lado, algo de abajo arriba, hasta la derecha (corta de 0,30 a 0,48) con un paso
+    adelante del pie derecho (se echa adelante 0,85 bloques: asi llega aunque el del tajo se haya ido atras tambaleandose) y vuelve
+    a la guardia (el pie izquierdo otra vez delante)."""
     L = 1.25
     m = Mov("dos_reves", L, bucle=False)
     T = _torso(m, [(0.00,) + TORSO_FIN_TAJO,
@@ -161,9 +163,13 @@ def dos_reves():
                 (0.46, (-4.2, 22.4, 7.0), "tajo", 50.0, REVES_ARRIBA, (-0.9, -0.5, -0.2)),
                 (0.62, (-5.0, 22.8, 4.6), "tajo", 75.0, REVES_ARRIBA, (-1.0, -0.4, -0.3)),
                 (L,) + GUARDIA])
-    _pies(m, [(0.0, PIE_FIN_TAJO_D), (0.3, (-2.4, TOBILLO, -6.0)), (0.48, (-2.4, TOBILLO, -6.8)),
-              (0.72, (-2.4, TOBILLO + 0.8, -4.4)), (0.98, D_PIE_D), (L, D_PIE_D)],
-          [(0.0, PIE_FIN_TAJO_I), (0.48, (1.9, TOBILLO, 4.8)), (0.8, (1.8, TOBILLO + 0.5, 3.4)), (L, D_PIE_I)])
+    # el pie derecho pasa delante (se levanta, va adelante con el cuerpo y apoya a 0,38); el izquierdo se queda (se arrastra un
+    # poco mientras el cuerpo pasa); despues, el izquierdo otra vez delante y el derecho atras, a la guardia
+    _pies(m, [(0.0, PIE_FIN_TAJO_D), (0.1, (-2.4, TOBILLO, -5.4)), (0.24, (-2.3, TOBILLO + 1.7, -1.6)),
+              (0.38, (-2.2, TOBILLO, 2.6)), (0.48, (-2.2, TOBILLO, -1.2)), (0.9, (-2.2, TOBILLO, -1.2)),
+              (1.0, (-2.3, TOBILLO + 0.8, -1.8)), (1.12, D_PIE_D), (L, D_PIE_D)],
+          [(0.0, PIE_FIN_TAJO_I), (0.12, PIE_FIN_TAJO_I), (0.3, (1.9, TOBILLO, 1.4)), (0.48, (1.9, TOBILLO, -3.0)),
+           (0.6, (1.9, TOBILLO, -3.0)), (0.74, (1.8, TOBILLO + 1.4, 0.0)), (0.88, D_PIE_I), (L, D_PIE_I)])
     return m
 
 

@@ -2278,14 +2278,14 @@ demas.
   dos manos —`_torso`, el cuello y la cabeza deshacen lo que se tuerce: miran al enemigo— y la mano derecha por claves con la hoja
   y el filo en los ejes del cuerpo, pasados a los del pecho con lo torcido de cada momento —`_claves_pecho`—; la izquierda en el
   puno) `dos_tajo` (del hombro derecho en diagonal hasta abajo a la izquierda con un paso; se ve venir: 0,58 s), `dos_reves` (el
-  segundo de la tanda: de donde acaba el tajo barre de lado a lado), `dos_golpe` (por encima de la cabeza y de arriba abajo hasta
+  segundo de la tanda: de donde acaba el tajo barre de lado a lado con un paso adelante), `dos_golpe` (por encima de la cabeza y de arriba abajo hasta
   el suelo: se queda clavado de 0,95 a 1,37, el hueco para castigarle), `dos_estocada` (lo recoge junto a la cadera y se lanza
   con un paso largo: se echa adelante 1,6), `dos_tambaleo[_fuerte]`, `dos_desviado` (el mandoble despedido por encima del hombro,
   abierto) y `dos_paso_atras`; con el escudo, `salto` (se agacha, salta 2,8 hacia delante y cae con un tajo de arriba abajo). Lo
   nuevo de `COMBATE`: `hiper` (en lo fuerte de sus golpes) y `suelo` (cuando el arma da contra el suelo y, si se queda clavada,
   cuando la saca: `Animaciones.Clip.suelo`). Revisar: `python3 tools/enemigos/caballero_pelea.py --vistas DIR [--solo ...]
   [--camaras lado,tres_cuartos,frente,arriba]` (y lo que le falta a cada mano) y `--alcance` (**hasta donde llega cada golpe** de
-  centro a centro si el otro no se mueve, con lo que se echa adelante: con el mandoble el tajo 3,0, el reves 2,8, el de arriba
+  centro a centro si el otro no se mueve, con lo que se echa adelante: con el mandoble el tajo 3,0, el reves 3,1, el de arriba
   abajo 3,2 y la estocada 4,3; el salto 5,0 con la espada y 4,9 con la maza; con la espada el tajo 2,65 y la estocada 3,7; con la
   maza el tajo 2,5). Lo mas bajo de la hoja (que no se meta en el suelo), `puntas(m)`.
 - **En el juego**: `SoldadoHueco` tiene los ganchos de la pelea (`atacar(obj, d)` —el golpe y el siguiente de la tanda, con
@@ -2297,7 +2297,8 @@ demas.
   soldado (la espada alcanza 2,5; la maza 2,3) y desde 3,4 a 4,7 el salto (25 % cada 1,5 s). El dano (antes de la dificultad):
   con el mandoble 8 el tajo, 7 el reves, 11 el de arriba abajo y 9 la estocada; con la espada 6, 5, 7 la estocada, 3 el escudo y
   8 el salto; con la maza 6,5, 5,5, 3 y 9; el capitan, 1,25 veces. Empuja el de escudo (1), el de arriba abajo (0,6), el salto
-  (0,7) y los del mandoble un poco. En lo fuerte de sus golpes aguanta 1,8 veces su postura (32 de golpes seguidos; el capitan,
+  (0,7) y la estocada con el mandoble (0,35); el tajo no (el tambaleo ya echa atras al que lo recibe: con el empujon el reves de
+  la tanda no le llegaba, build 184; el reves, ademas, con un paso adelante del pie derecho: se echa adelante 0,85). En lo fuerte de sus golpes aguanta 1,8 veces su postura (32 de golpes seguidos; el capitan,
   47); su escudo aguanta 100 (el capitan, 130); casi nunca se aparta (20 %). **El arma contra el suelo** (`contraElSuelo`, con el
   `suelo` del clip): el ruido del bloque que golpea, grave, un choque de metal y el polvo de ese bloque; al sacarla,
   `combate.desclavar`. Desviado con el mandoble, `dos_desviado` (abierto: el critico de frente, el de recibir del soldado).

@@ -4629,8 +4629,15 @@ public final class ClientCiTest {
         return c;
     }
 
-    /** Pone al caballero a mano delante del jugador (al este, a {@code d}), quieto y sin hacer nada, mirandole. */
-    private static void caballeroDelante(com.darkcraft.enemigos.CaballeroAcorazado k, ServerPlayer sp, double d) {
+    /**
+     * Pone al jugador en {@code o} mirando al este y al caballero a mano delante de el (al este, a {@code d}), quieto y sin hacer
+     * nada, mirandole. (Los tambaleos van echando atras al jugador: en la build 184 acabo contra el muro del patio y las capturas
+     * salian tapadas.)
+     */
+    private static void caballeroDelante(com.darkcraft.enemigos.CaballeroAcorazado k, ServerPlayer sp, double[] o, double d) {
+        sp.teleportTo(sp.serverLevel(), o[0], o[1] + 0.05, o[2], -90F, 6F);
+        sp.setYHeadRot(-90F);
+        sp.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         k.setNoAi(true);
         k.getNavigation().stop();
         k.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
@@ -4760,7 +4767,7 @@ public final class ClientCiTest {
             com.darkcraft.client.combate.Ajustes.distancia = 6.0;
             com.darkcraft.client.combate.Camara.poner(200F, 10F);
             server(m, sp -> {
-                caballeroDelante(c[0], sp, 2.6);
+                caballeroDelante(c[0], sp, o, 2.6);
                 sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
                 sp.stopUsingItem();
                 // (con hambre: asi no se cura solo mientras se mira lo que le quito)
@@ -4796,13 +4803,13 @@ public final class ClientCiTest {
         // lo fuerte de sus golpes: un golpe de 20 le tambalea quieto (su postura es 18) y no mientras ataca (32,4)
         final boolean[] tamb = {false, false};
         atTicks(t, "Caballeros (pelea): un golpe quieto", m -> server(m, sp -> {
-            caballeroDelante(c[0], sp, 2.6);
+            caballeroDelante(c[0], sp, o, 2.6);
             c[0].hurt(sp.damageSources().playerAttack(sp), 20F);
             tamb[0] = c[0].accion().startsWith("tambaleo") || c[0].accion().startsWith("dos_tambaleo");
             log("  caballero pelea: quieto, un golpe de 20: " + pelea(c[0], sp));
         }));
         atTicks(t + 40, "Caballeros (pelea): su golpe otra vez", m -> server(m, sp -> {
-            caballeroDelante(c[0], sp, 2.6);
+            caballeroDelante(c[0], sp, o, 2.6);
             c[0].hacer("golpe", c[0].yawHacia(sp));
         }));
         atTicks(t + 52, "Caballeros (pelea): un golpe mientras ataca", m -> server(m, sp -> {
@@ -4816,7 +4823,7 @@ public final class ClientCiTest {
         final long[] tajo = {0};
         atTicks(t, "Caballeros (pelea): su tajo", m -> server(m, sp -> {
             c[0].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200.0);
-            caballeroDelante(c[0], sp, 2.4);
+            caballeroDelante(c[0], sp, o, 2.4);
             c[0].hacer("tajo", c[0].yawHacia(sp));
             tajo[0] = sp.level().getGameTime();
             com.darkcraft.combate.Defensa.desviados = 0;
@@ -4860,7 +4867,7 @@ public final class ClientCiTest {
         t += 150;
         // la estocada desde lejos (3,8): se echa adelante y le llega
         atTicks(t, "Caballeros (pelea): la estocada", m -> server(m, sp -> {
-            caballeroDelante(c[0], sp, 3.8);
+            caballeroDelante(c[0], sp, o, 3.8);
             com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
         }));
         atTicks(t + 4, "Caballeros (pelea): su estocada", m -> server(m, sp -> c[0].hacer("estocada", c[0].yawHacia(sp))));
@@ -4874,7 +4881,7 @@ public final class ClientCiTest {
         t += 44;
         // la tanda: el tajo y el reves que le sigue
         atTicks(t, "Caballeros (pelea): la tanda", m -> server(m, sp -> {
-            caballeroDelante(c[0], sp, 2.4);
+            caballeroDelante(c[0], sp, o, 2.4);
             com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
             c[0].golpePrueba("tajo", "reves", sp);
         }));
@@ -4893,7 +4900,10 @@ public final class ClientCiTest {
         final net.minecraft.world.phys.Vec3[] antesSalto = {null};
         atTicks(t, "Caballeros (pelea): el del escudo", m -> server(m, sp -> {
             c[0].discard();
-            c[1] = nuevoCaballero(sp.serverLevel(), sp.getX() + 4.2, sp.getZ(), 90F, com.darkcraft.enemigos.CaballeroAcorazado.ESPADA_ESCUDO,
+            sp.teleportTo(sp.serverLevel(), o[0], o[1] + 0.05, o[2], -90F, 6F);
+            sp.setYHeadRot(-90F);
+            sp.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            c[1] = nuevoCaballero(sp.serverLevel(), o[0] + 4.2, o[2], 90F, com.darkcraft.enemigos.CaballeroAcorazado.ESPADA_ESCUDO,
                     false, false);
             com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
         }));
@@ -4921,7 +4931,7 @@ public final class ClientCiTest {
         t += 86;
         // y un rato de pelea con su IA, desde 6
         atTicks(t, "Caballeros (pelea): el del escudo con su IA", m -> server(m, sp -> {
-            caballeroDelante(c[1], sp, 6.0);
+            caballeroDelante(c[1], sp, o, 6.0);
             c[1].setNoAi(false);
             com.darkcraft.enemigos.SoldadoHueco.ataques = 0;
             com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
