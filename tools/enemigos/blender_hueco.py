@@ -144,6 +144,9 @@ def material(nombre, img, emision=False):
         m.blend_method = "CLIP"
     except Exception:
         pass
+    # (las caras de atras no se ven, como en el juego: si no, el forro de la cofia del carcelero, que mira hacia dentro, le tapaba
+    # la cara)
+    m.use_backface_culling = True
     return m
 
 def B(x, y, z):
