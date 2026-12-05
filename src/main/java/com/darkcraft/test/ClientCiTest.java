@@ -210,7 +210,7 @@ public final class ClientCiTest {
         }
         if (PLAN.equals("enemigos")) {
             log("Plan: los enemigos (parte 13b: el soldado hueco, su pelea y los criticos; parte 13c: el caballero acorazado; 13d: el"
-                    + " aldeano enloquecido; 13e: los tiradores)");
+                    + " aldeano enloquecido; 13e: los tiradores; 13f: el verdugo y el carcelero)");
             int fin = enemigos13b(20, true);
             fin = pelea13b2(fin + 20, true);
             fin = critico13b3(fin + 20, true);
@@ -221,6 +221,7 @@ public final class ClientCiTest {
             fin = tirador13e1(fin + 20, true);
             fin = tirador13e2(fin + 20, true);
             fin = ballestero13e2b(fin + 20, true);
+            fin = verdugo13f1(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -229,6 +230,12 @@ public final class ClientCiTest {
             int fin = tirador13e1(20, true);
             fin = tirador13e2(fin + 20, true);
             fin = ballestero13e2b(fin + 20, true);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
+        if (PLAN.equals("verdugos")) {
+            log("Plan: el verdugo y el carcelero (parte 13f: sus cuerpos, sus armas y como se mueven)");
+            int fin = verdugo13f1(20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -267,6 +274,7 @@ public final class ClientCiTest {
         fin = tirador13e1(fin + 20, false);
         fin = tirador13e2(fin + 20, false);
         fin = ballestero13e2b(fin + 20, false);
+        fin = verdugo13f1(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -5323,6 +5331,391 @@ public final class ClientCiTest {
                 if (BALLESTERO != null && lvl.getEntity(BALLESTERO.getId()) != null) BALLESTERO.discard();
                 if (DIANA_BALLESTERO != null && lvl.getEntity(DIANA_BALLESTERO.getId()) != null) DIANA_BALLESTERO.discard();
                 for (var e : lvl.getEntitiesOfClass(com.darkcraft.combate.Proyectil.class, sp.getBoundingBox().inflate(40))) e.discard();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+            });
+        });
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ el verdugo y el carcelero (parte 13f1)
+
+    private static final java.util.List<com.darkcraft.enemigos.SoldadoHueco> VERDUGOS = new java.util.ArrayList<>();
+
+    private static com.darkcraft.enemigos.SoldadoHueco verdugoCliente(Minecraft m, int k) {
+        if (m.level == null || k >= VERDUGOS.size()) return null;
+        return m.level.getEntity(VERDUGOS.get(k).getId()) instanceof com.darkcraft.enemigos.SoldadoHueco c ? c : null;
+    }
+
+    private static String resumenVerdugo(Minecraft m, int k) {
+        var c = verdugoCliente(m, k);
+        return c == null ? "no esta en el cliente" : com.darkcraft.client.enemigos.AnimadorHueco.de(c).resumen;
+    }
+
+    /**
+     * El verdugo y el carcelero (parte 13f1): como salen en el mundo (el verdugo con el hacha o la espada de verdugo a dos manos y
+     * el estilo "dos_"; el carcelero con la porra o el bracamarte y el farol en la otra mano), cuatro en fila (los dos verdugos —la
+     * capucha negra y la roja— y los dos carceleros —el cuero pardo y el negro—) de cerca (de frente, de lado, de espaldas, la cara
+     * y el farol), de noche (los ojos y el resplandor del farol), el verdugo que anda arrastrando el arma y corre, el carcelero que
+     * anda con el farol que se mece, las alertas, uno con su IA que se acerca (su pelea, en la 13f2: no ataca), los golpes (el
+     * verdugo aguanta uno flojo sin tambalearse; el carcelero no) y uno que muere (cae, se deshace en ceniza y se va). Capturas
+     * {@code cliente_verdugo<NN>_<que>}; la linea "verdugo 13f1: ..." dice lo que fallo.
+     */
+    private static int verdugo13f1(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        atTicks(t, "Verdugos: preparar", m -> {
+            sueltaTeclas(m);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                if (castillo) {
+                    o[0] = 10730.5;
+                    o[1] = 298;
+                    o[2] = -4214.5;
+                } else {
+                    o[0] = Math.floor(sp.getX()) + 0.5;
+                    o[1] = -999;
+                    o[2] = Math.floor(sp.getZ()) + 0.5;
+                }
+                for (var c : VERDUGOS) if (lvl.getEntity(c.getId()) != null) c.discard();
+                VERDUGOS.clear();
+                sp.teleportTo(lvl, o[0] - 1.5, castillo ? o[1] + 0.1 : sp.getY(), o[2], -90F, 8F);
+            });
+        });
+        t += castillo ? 600 : 60;
+        atTicks(t, "Verdugos: en el servidor", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var v = com.darkcraft.enemigos.Enemigos.VERDUGO.get().create(lvl);
+            v.moveTo(o[0], 400, o[2], 0F, 0F);
+            v.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(v.blockPosition()), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null, null);
+            var c = com.darkcraft.enemigos.Enemigos.CARCELERO.get().create(lvl);
+            c.moveTo(o[0], 400, o[2], 0F, 0F);
+            c.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(c.blockPosition()), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null, null);
+            boolean bien = (v.getMainHandItem().is(com.darkcraft.combate.Armas.HACHA_VERDUGO.get())
+                    || v.getMainHandItem().is(com.darkcraft.combate.Armas.ESPADA_VERDUGO.get())) && v.getOffhandItem().isEmpty()
+                    && (c.getMainHandItem().is(com.darkcraft.combate.Armas.PORRA.get())
+                    || c.getMainHandItem().is(com.darkcraft.combate.Armas.BRACAMARTE.get())) && c.llevaFarol()
+                    && v.estilo().equals("dos_") && c.estilo().isEmpty() && "dos_alerta".equals(v.clipDe("alerta"))
+                    && "alerta".equals(c.clipDe("alerta")) && !v.tieneEscudo() && !c.tieneEscudo()
+                    && v.getMaxHealth() == (float) com.darkcraft.enemigos.Verdugo.VIDA
+                    && c.getMaxHealth() == (float) com.darkcraft.enemigos.Carcelero.VIDA
+                    && !v.getType().getDescription().getString().startsWith("entity.")
+                    && !c.getType().getDescription().getString().startsWith("entity.");
+            log("  verdugos: el verdugo lleva " + BuiltInRegistries.ITEM.getKey(v.getMainHandItem().getItem()).getPath() + ", " + v.textura()
+                    + ", vida " + v.getMaxHealth() + ", \"" + v.getType().getDescription().getString() + "\", su alerta " + v.clipDe("alerta")
+                    + "; el carcelero " + BuiltInRegistries.ITEM.getKey(c.getMainHandItem().getItem()).getPath() + " y "
+                    + BuiltInRegistries.ITEM.getKey(c.getOffhandItem().getItem()).getPath() + ", " + c.textura() + ", vida " + c.getMaxHealth()
+                    + ", \"" + c.getType().getDescription().getString() + "\"" + (bien ? "" : "  MAL"));
+            if (!bien) mal[0]++;
+            v.discard();
+            c.discard();
+        }));
+        t += 10;
+        atTicks(t, "Verdugos: los cuatro", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            // en fila, mirando al oeste (al jugador): el verdugo del hacha (capucha negra), el de la espada (roja), el carcelero de la
+            // porra (cuero pardo) y el del bracamarte (negro)
+            for (int k = 0; k < 4; k++) {
+                com.darkcraft.enemigos.SoldadoHueco c = k < 2 ? com.darkcraft.enemigos.Enemigos.VERDUGO.get().create(lvl)
+                        : com.darkcraft.enemigos.Enemigos.CARCELERO.get().create(lvl);
+                double x = o[0] + 4.0, z = o[2] - 3.3 + 2.2 * k;
+                double y = o[1] > -900 ? o[1] : lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        (int) Math.floor(x), (int) Math.floor(z));
+                c.moveTo(x, y, z, 90F, 0F);
+                c.setYBodyRot(90F);
+                c.setYHeadRot(90F);
+                c.setNoAi(true);
+                lvl.addFreshEntity(c);
+                if (c instanceof com.darkcraft.enemigos.Verdugo v) v.preparar(k == 0 ? com.darkcraft.enemigos.Verdugo.HACHA_V
+                        : com.darkcraft.enemigos.Verdugo.ESPADA_V, k == 0 ? com.darkcraft.enemigos.Verdugo.NEGRA : com.darkcraft.enemigos.Verdugo.ROJA);
+                if (c instanceof com.darkcraft.enemigos.Carcelero ca) ca.preparar(k == 2 ? com.darkcraft.enemigos.Carcelero.PORRA
+                        : com.darkcraft.enemigos.Carcelero.BRACAMARTE, k == 2 ? com.darkcraft.enemigos.Carcelero.PARDO : com.darkcraft.enemigos.Carcelero.NEGRO);
+                VERDUGOS.add(c);
+            }
+            sp.teleportTo(lvl, o[0] - 2.2, VERDUGOS.get(0).getY() + 0.1, o[2], -90F, 8F);
+            log("  verdugos: dos verdugos y dos carceleros en " + (int) o[0] + "," + (int) VERDUGOS.get(0).getY() + "," + (int) o[2]);
+        }));
+        t += 40;
+        atTicks(t, "captura: verdugos grupo", m -> {
+            StringBuilder sb = new StringBuilder("  verdugos: ");
+            for (int k = 0; k < 4; k++) {
+                var c = verdugoCliente(m, k);
+                if (c == null) {
+                    sb.append("[").append(k).append(": no esta en el cliente] ");
+                    mal[0]++;
+                    continue;
+                }
+                sb.append("[").append(k).append(": ").append(c.textura()).append(", ")
+                        .append(c.getMainHandItem().isEmpty() ? "nada" : BuiltInRegistries.ITEM.getKey(c.getMainHandItem().getItem()).getPath())
+                        .append(" y ").append(c.getOffhandItem().isEmpty() ? "nada" : BuiltInRegistries.ITEM.getKey(c.getOffhandItem().getItem()).getPath())
+                        .append(", estilo \"").append(c.estilo()).append("\"; ").append(resumenVerdugo(m, k)).append("] ");
+                if (c.estilo().equals("dos_") != (k < 2)) mal[0]++;
+            }
+            log(sb.toString());
+            shot(m, "cliente_verdugo01_grupo");
+        });
+        // de cerca: el verdugo de frente, de lado y de espaldas (la soga y las correas), el de la espada, la cara del verdugo (los
+        // ojos por los agujeros); el carcelero de frente, de lado (las llaves), de espaldas (los grilletes), la cara y el farol
+        String[] nombres = {"cliente_verdugo02_verdugo", "cliente_verdugo03_verdugo_lado", "cliente_verdugo04_verdugo_espalda",
+                "cliente_verdugo05_verdugo_espada", "cliente_verdugo06_cara_verdugo", "cliente_verdugo07_carcelero",
+                "cliente_verdugo08_carcelero_llaves", "cliente_verdugo09_carcelero_espalda", "cliente_verdugo10_cara_carcelero",
+                "cliente_verdugo11_farol"};
+        for (int k = 0; k < nombres.length; k++) {
+            final int kk = k;
+            atTicks(t + 10 + k * 20, "Verdugos: " + nombres[k], m -> server(m, sp -> {
+                var c = VERDUGOS.get(switch (kk) { case 0, 1, 2, 4 -> 0; case 3 -> 1; case 8 -> 3; default -> 2; });
+                double x, y, z;
+                float yaw, pitch;
+                switch (kk) {
+                    case 0, 3, 5 -> { x = c.getX() - 2.7; y = c.getY() + 0.4; z = c.getZ() + 0.5; yaw = -100F; pitch = 10F; }
+                    case 1 -> { x = c.getX() + 0.2; y = c.getY() + 0.4; z = c.getZ() - 3.0; yaw = 0F; pitch = 8F; }
+                    case 2 -> { x = c.getX() + 2.8; y = c.getY() + 0.45; z = c.getZ() - 0.5; yaw = 80F; pitch = 10F; }
+                    case 6 -> { x = c.getX() - 1.7; y = c.getY() + 0.15; z = c.getZ() - 1.9; yaw = -42F; pitch = 22F; }
+                    case 7 -> { x = c.getX() + 2.7; y = c.getY() + 0.45; z = c.getZ() + 0.5; yaw = 80F; pitch = 10F; }
+                    case 9 -> { x = c.getX() - 1.6; y = c.getY() - 0.1; z = c.getZ() + 1.7; yaw = -135F; pitch = 24F; }
+                    default -> { x = c.getX() - 1.25; y = c.getY() + 0.12; z = c.getZ() + 0.1; yaw = -94F; pitch = -5F; }
+                }
+                sp.teleportTo(sp.serverLevel(), x, y, z, yaw, pitch);
+                sp.setYHeadRot(yaw);
+            }));
+            atTicks(t + 22 + k * 20, "captura: " + nombres[k], m -> shot(m, nombres[kk]));
+        }
+        t += 10 + nombres.length * 20 + 10;
+        // de noche: los ojos y el resplandor del farol
+        atTicks(t, "Verdugos: de noche", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(18000);
+            var c = VERDUGOS.get(1);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 6.0, c.getY() + 1.0, c.getZ() + 1.1, -90F, 8F);
+        }));
+        atTicks(t + 20, "captura: verdugos noche", m -> shot(m, "cliente_verdugo12_noche"));
+        atTicks(t + 24, "Verdugos: el farol de cerca, de noche", m -> server(m, sp -> {
+            var c = VERDUGOS.get(2);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 2.6, c.getY() + 0.2, c.getZ() + 1.6, -118F, 16F);
+        }));
+        atTicks(t + 40, "captura: farol noche", m -> shot(m, "cliente_verdugo13_farol_noche"));
+        atTicks(t + 46, "Verdugos: de dia otra vez", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(6000);
+            // (los que van a andar, con su IA unos ticks antes: si no, no estan en el suelo y no hacen el camino)
+            VERDUGOS.get(1).setNoAi(false);
+            VERDUGOS.get(3).setNoAi(false);
+        }));
+        t += 60;
+        // el verdugo de la espada anda (arrastrandola) y el carcelero del bracamarte, con el farol que se mece
+        final float[] vaiven = {0F};
+        atTicks(t, "Verdugos: andar", m -> server(m, sp -> {
+            var v = VERDUGOS.get(1);
+            var c = VERDUGOS.get(3);
+            boolean a = v.getNavigation().moveTo(v.getX() - 7.0, v.getY(), v.getZ() + 1.5, com.darkcraft.enemigos.Verdugo.ANDAR_K);
+            boolean b = c.getNavigation().moveTo(c.getX() - 7.0, c.getY(), c.getZ() - 1.0, com.darkcraft.enemigos.Carcelero.ANDAR_K);
+            log("  verdugos: andan, los caminos " + a + " y " + b);
+            sp.teleportTo(sp.serverLevel(), v.getX() - 2.0, v.getY() + 0.5, v.getZ() + 5.0, -160F, 10F);
+        }));
+        // (los pasos, en el orden de su hora)
+        for (int k = 4; k <= 58; k += 2) {
+            atTicks(t + k, "· el farol que se mece", m -> vaiven[0] = Math.max(vaiven[0],
+                    com.darkcraft.client.enemigos.FarolCarcelero.vaiven(VERDUGOS.get(3).getId())));
+            if (k == 40) atTicks(t + 40, "captura: verdugo andar", m -> {
+                String r = resumenVerdugo(m, 1);
+                log("  verdugos: el verdugo andando: " + r);
+                if (!(valorResumen(r, "andar ") > 0.2F)) mal[0]++;
+                shot(m, "cliente_verdugo14_arrastra");
+            });
+            if (k == 46) atTicks(t + 46, "Verdugos: al carcelero", m -> server(m, sp -> {
+                var c = VERDUGOS.get(3);
+                sp.teleportTo(sp.serverLevel(), c.getX() - 1.0, c.getY() + 0.5, c.getZ() + 4.6, 170F, 10F);
+            }));
+        }
+        atTicks(t + 58, "captura: carcelero andar", m -> {
+            String r = resumenVerdugo(m, 3);
+            log(String.format(java.util.Locale.ROOT, "  verdugos: el carcelero andando: %s; el farol se ha ido %.3f", r, vaiven[0]));
+            if (!(valorResumen(r, "andar ") > 0.2F) || vaiven[0] < 0.01F) mal[0]++;
+            shot(m, "cliente_verdugo15_carcelero_anda");
+        });
+        t += 70;
+        // el verdugo corre (por los ticks del servidor)
+        final double[] desde = new double[3];
+        atTicks(t, "Verdugos: correr", m -> server(m, sp -> {
+            var v = VERDUGOS.get(1);
+            boolean camino = v.getNavigation().moveTo(v.getX() + 10.0, v.getY(), v.getZ() - 0.5, com.darkcraft.enemigos.Verdugo.CORRER_K);
+            log("  verdugos: el verdugo corre, el camino " + camino);
+            sp.teleportTo(sp.serverLevel(), v.getX() + 5.0, v.getY() + 0.6, v.getZ() + 4.6, 160F, 8F);
+            desde[0] = v.getX();
+            desde[2] = v.getZ();
+            desde[1] = sp.serverLevel().getGameTime();
+        }));
+        final float[] corre = {0F};
+        for (int k = 10; k <= 22; k++) {
+            final int kk = k;
+            atTicks(t + k, kk == 22 ? "captura: verdugo correr" : "· verdugo corriendo", m -> {
+                String r = resumenVerdugo(m, 1);
+                float v = valorResumen(r, "correr ");
+                if (!Float.isNaN(v)) corre[0] = Math.max(corre[0], v);
+                if (kk < 22) return;
+                log("  verdugos: corriendo: " + r + String.format(java.util.Locale.ROOT, " (lo mas: %.2f)", corre[0]));
+                if (!(corre[0] > 0.2F)) mal[0]++;
+                shot(m, "cliente_verdugo16_corre");
+            });
+        }
+        atTicks(t + 22, "Verdugos: lo que corre", m -> server(m, sp -> {
+            var v = VERDUGOS.get(1);
+            double seg = Math.max(0.2, (sp.serverLevel().getGameTime() - desde[1]) / 20.0);
+            double d = Math.hypot(v.getX() - desde[0], v.getZ() - desde[2]) / seg;
+            log(String.format(java.util.Locale.ROOT, "  verdugos: en 1 s ha corrido %.2f bloques (en %.2f s del servidor)", d, seg));
+            if (d < 2.3) mal[0]++;
+        }));
+        atTicks(t + 50, "Verdugos: parar", m -> server(m, sp -> {
+            for (int k : new int[]{1, 3}) {
+                var c = VERDUGOS.get(k);
+                c.getNavigation().stop();
+                c.setNoAi(true);
+            }
+        }));
+        t += 60;
+        // las alertas: el verdugo levanta el arma del suelo; el carcelero levanta el farol
+        atTicks(t, "Verdugos: alerta del verdugo", m -> server(m, sp -> {
+            var c = VERDUGOS.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 3.2, c.getY() + 0.4, c.getZ() + 1.6, -118F, 6F);
+            c.alertar();
+        }));
+        atTicks(t + 12, "captura: verdugo alerta", m -> {
+            String r = resumenVerdugo(m, 0);
+            log("  verdugos: alerta del verdugo: " + r);
+            if (!r.contains(" dos_alerta ")) mal[0]++;
+            shot(m, "cliente_verdugo17_alerta");
+        });
+        atTicks(t + 40, "captura: verdugo en guardia", m -> {
+            var c = verdugoCliente(m, 0);
+            boolean ok = c != null && c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA;
+            log("  verdugos: el verdugo en guardia " + ok + "; " + resumenVerdugo(m, 0));
+            if (!ok) mal[0]++;
+            shot(m, "cliente_verdugo18_guardia");
+        });
+        atTicks(t + 46, "Verdugos: alerta del carcelero", m -> server(m, sp -> {
+            var c = VERDUGOS.get(2);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 3.2, c.getY() + 0.4, c.getZ() + 1.6, -118F, 6F);
+            c.alertar();
+        }));
+        atTicks(t + 56, "captura: carcelero alerta", m -> {
+            String r = resumenVerdugo(m, 2);
+            log("  verdugos: alerta del carcelero: " + r);
+            if (!r.contains(" alerta ")) mal[0]++;
+            shot(m, "cliente_verdugo19_carcelero_alerta");
+        });
+        atTicks(t + 84, "captura: carcelero en guardia", m -> {
+            log("  verdugos: el carcelero en guardia: " + resumenVerdugo(m, 2));
+            shot(m, "cliente_verdugo20_carcelero_guardia");
+        });
+        t += 92;
+        // uno con su IA (el verdugo del hacha) contra el jugador (en supervivencia, sin dano): se le acerca (no ataca: la 13f2)
+        final double[] minDist = {99};
+        final float[] vida = {0F};
+        atTicks(t, "Verdugos: con su IA", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getAbilities().flying = false;
+            sp.onUpdateAbilities();
+            sp.setInvulnerable(false);
+            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                    20 * 60, 4, false, false));
+            var c = VERDUGOS.get(0);
+            c.calmar();
+            sp.teleportTo(lvl, c.getX() - 9.0, c.getY() + 0.05, c.getZ(), -90F, 4F);
+            sp.setYHeadRot(-90F);
+            vida[0] = sp.getHealth();
+            c.setNoAi(false);
+        }));
+        atTicks(t + 4, "Verdugos: la camara", m -> {
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 6.0;
+            com.darkcraft.client.combate.Camara.poner(150F, 14F);
+        });
+        for (int k = 20; k <= 160; k += 10) {
+            final int kk = k;
+            atTicks(t + k, "· verdugo con su IA", m -> server(m, sp -> {
+                var c = VERDUGOS.get(0);
+                minDist[0] = Math.min(minDist[0], c.distanceTo(sp));
+            }));
+            if (k == 100) atTicks(t + 100, "captura: verdugo se acerca", m -> {
+                log("  verdugos: con su IA: " + resumenVerdugo(m, 0));
+                shot(m, "cliente_verdugo21_se_acerca");
+            });
+        }
+        atTicks(t + 165, "Verdugos: con su IA, fin", m -> {
+            server(m, sp -> {
+                var c = VERDUGOS.get(0);
+                boolean ok = minDist[0] < 4.5 && sp.getHealth() >= vida[0] - 0.01F;
+                log(String.format(java.util.Locale.ROOT, "  verdugos: con su IA lo mas cerca %.1f (tiene que ser menos de 4,5), el jugador"
+                        + " %.1f de %.1f (no ataca hasta la 13f2)%s", minDist[0], sp.getHealth(), vida[0], ok ? "" : "  MAL"));
+                if (!ok) mal[0]++;
+                c.setNoAi(true);
+                c.getNavigation().stop();
+                c.calmar();
+                c.hacer("", c.getYRot());
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+            });
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        t += 175;
+        // los golpes: el verdugo aguanta uno flojo sin tambalearse y el siguiente le tambalea; el carcelero, al primero
+        atTicks(t, "Verdugos: los golpes", m -> server(m, sp -> {
+            var v = VERDUGOS.get(0);
+            var c = VERDUGOS.get(2);
+            v.calmar();
+            c.calmar();
+            v.hacer("", v.getYRot());
+            c.hacer("", c.getYRot());
+            sp.teleportTo(sp.serverLevel(), v.getX() - 2.8, v.getY() + 0.3, v.getZ() + 1.6, -118F, 8F);
+            v.hurt(sp.damageSources().playerAttack(sp), 4F);
+            String primero = v.accion();
+            v.hurt(sp.damageSources().playerAttack(sp), 10F);
+            String segundo = v.accion();
+            c.hurt(sp.damageSources().playerAttack(sp), 4F);
+            boolean ok = !primero.startsWith("tambaleo") && segundo.startsWith("tambaleo") && c.accion().startsWith("tambaleo");
+            log("  verdugos: el verdugo, al primer golpe \"" + primero + "\" y al segundo \"" + segundo + "\" (" + v.clipDe(segundo)
+                    + "); el carcelero \"" + c.accion() + "\"" + (ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+        }));
+        atTicks(t + 7, "captura: verdugo tambaleo", m -> shot(m, "cliente_verdugo22_tambaleo"));
+        t += 30;
+        // uno que muere (el carcelero del bracamarte): cae, se deshace en ceniza y se va
+        atTicks(t, "Verdugos: muerte", m -> server(m, sp -> {
+            var c = VERDUGOS.get(3);
+            c.calmar();
+            sp.teleportTo(sp.serverLevel(), c.getX() - 2.4, c.getY() + 0.7, c.getZ() - 2.6, -45F, 22F);
+            c.hurt(sp.damageSources().playerAttack(sp), 500F);
+            log("  verdugos: el carcelero, muerto " + c.isDeadOrDying());
+        }));
+        atTicks(t + 16, "captura: carcelero cae", m -> shot(m, "cliente_verdugo23_cae"));
+        atTicks(t + 52, "captura: carcelero ceniza", m -> shot(m, "cliente_verdugo24_ceniza"));
+        atTicks(t + 100, "Verdugos: se ha ido", m -> server(m, sp -> {
+            var c = VERDUGOS.get(3);
+            boolean fuera = sp.serverLevel().getEntity(c.getId()) == null;
+            log("  verdugos: el muerto ya no esta en el mundo: " + fuera);
+            if (!fuera) mal[0]++;
+        }));
+        t += 110;
+        atTicks(t, "Verdugos: fin", m -> {
+            log("verdugo 13f1: mal " + mal[0]);
+            server(m, sp -> {
+                for (var c : VERDUGOS) if (sp.serverLevel().getEntity(c.getId()) != null) c.discard();
                 sp.setGameMode(GameType.SURVIVAL);
                 sp.getAbilities().flying = false;
                 sp.onUpdateAbilities();

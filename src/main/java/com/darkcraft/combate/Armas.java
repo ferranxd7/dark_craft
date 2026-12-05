@@ -74,6 +74,27 @@ public final class Armas {
     public static final RegistryObject<Arma> HORCA = OBJETOS.register("horca",
             () -> new Arma("lanza", 6.0F, 17.0F, 25.7F, 0.35F, 0.2F, new Item.Properties().stacksTo(1)).aDosManos(1.0F));
 
+    // las del verdugo y el carcelero (parte 13f1; las puede coger el jugador: las dos del verdugo con los golpes del mandoble, la
+    // porra con los de la maza y el bracamarte con los de la espada)
+    /** El hacha de verdugo: a dos manos, la hoja grande en media luna (corta de 7,4 a 16); muy pesada y sangra (40 cada golpe). */
+    public static final RegistryObject<Arma> HACHA_VERDUGO = OBJETOS.register("hacha_verdugo",
+            () -> new Arma("mandoble", 12.5F, 7.4F, 16.0F, 0.6F, 0.5F, new Item.Properties().stacksTo(1)).aDosManos(1.75F)
+                    .con(Estados.Efecto.SANGRE, 40F).critico(4F));
+    /** La espada de verdugo: a dos manos, la hoja ancha de punta roma (corta de 2,2 a 16); sangra (36 cada golpe). */
+    public static final RegistryObject<Arma> ESPADA_VERDUGO = OBJETOS.register("espada_verdugo",
+            () -> new Arma("mandoble", 11.5F, 2.2F, 16.0F, 0.65F, 0.5F, new Item.Properties().stacksTo(1)).aDosManos(1.6F)
+                    .con(Estados.Efecto.SANGRE, 36F).critico(4F));
+    /** La porra herrada: de una mano, lo gordo con los zunchos de 4 a 15; aturde (30 cada golpe). */
+    public static final RegistryObject<Arma> PORRA = OBJETOS.register("porra",
+            () -> new Arma("maza", 7.5F, 4.0F, 15.0F, 0.45F, 0.3F, new Item.Properties().stacksTo(1)).pesa(1.2F)
+                    .con(Estados.Efecto.ATURDIR, 30F));
+    /** El bracamarte: de una mano, la hoja de un filo que se ensancha (corta de 1,8 a 13,8); sangra (28 cada golpe). */
+    public static final RegistryObject<Arma> BRACAMARTE = OBJETOS.register("bracamarte",
+            () -> new Arma("espada", 7.0F, 1.8F, 13.8F, 0.5F, 0.3F, new Item.Properties().stacksTo(1)).con(Estados.Efecto.SANGRE, 28F));
+    /** El farol del carcelero (en su otra mano; lo cuelga el cliente: {@code client/enemigos/FarolCarcelero}): no sale en la pestana. */
+    public static final RegistryObject<Item> FAROL_CARCELERO = OBJETOS.register("farol_carcelero",
+            () -> new Item(new Item.Properties().stacksTo(1)));
+
     // las de tirar (parte 13e1: las de los tiradores huecos; el jugador, mas adelante: no salen en la pestana)
     /** La ballesta de acero: el virote, de 9 (antes de la dificultad). */
     public static final RegistryObject<ArmaDistancia> BALLESTA = OBJETOS.register("ballesta",
@@ -120,7 +141,7 @@ public final class Armas {
             .title(Component.translatable("itemGroup.darkcraft.armas")).icon(() -> new ItemStack(ESPADA_LARGA.get()))
             .withTabsBefore(new ResourceLocation(DarkCraftMod.MODID, "bloques"))
             .displayItems((p, out) -> OBJETOS.getEntries().forEach(o -> {
-                if (!(o.get() instanceof ArmaDistancia) && !(o.get() instanceof Municion)) out.accept(o.get());
+                if (!(o.get() instanceof ArmaDistancia) && !(o.get() instanceof Municion) && o != FAROL_CARCELERO) out.accept(o.get());
             })).build());
 
     private static RegistryObject<SoundEvent> sonido(String n) {

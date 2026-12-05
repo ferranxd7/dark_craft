@@ -2,7 +2,8 @@
 dibujo de los objetos de invocarlos, los dibujos de las particulas de la ceniza, el tipo de dano de sus golpes, el dibujo de las
 runas (la moneda) y sus sonidos (la ceniza, los pasos con la cota de malla y con las placas); y, de paso, el cuerpo y las
 animaciones de cada uno (el soldado hueco: `hueco.py`, `hueco_mov.py`, `hueco_pelea.py`; el caballero acorazado: `caballero.py`,
-`caballero_mov.py`; el aldeano enloquecido: `aldeano.py`, `aldeano_mov.py`; los tiradores: `tirador.py`, `tirador_mov.py`).
+`caballero_mov.py`; el aldeano enloquecido: `aldeano.py`, `aldeano_mov.py`; los tiradores: `tirador.py`, `tirador_mov.py`; el
+verdugo y el carcelero: `verdugo.py`, `verdugo_mov.py`, `carcelero.py`, `carcelero_mov.py`).
 
     python3 tools/enemigos/enemigos.py            # todo
     python3 tools/enemigos/enemigos.py --textos   # solo los textos
@@ -35,6 +36,10 @@ TEXTOS = {
     "item.darkcraft.invocar_ballestero_hueco": ("Invocar un ballestero hueco", "Summon a Hollow Crossbowman"),
     "entity.darkcraft.arquero_hueco": ("Arquero hueco", "Hollow Archer"),
     "item.darkcraft.invocar_arquero_hueco": ("Invocar un arquero hueco", "Summon a Hollow Archer"),
+    "entity.darkcraft.verdugo": ("Verdugo", "Executioner"),
+    "item.darkcraft.invocar_verdugo": ("Invocar un verdugo", "Summon an Executioner"),
+    "entity.darkcraft.carcelero": ("Carcelero", "Jailer"),
+    "item.darkcraft.invocar_carcelero": ("Invocar un carcelero", "Summon a Jailer"),
     "itemGroup.darkcraft.enemigos": ("Dark Craft · Enemigos", "Dark Craft · Enemies"),
     # el mensaje de muerte de los golpes de los enemigos (parte 13b2: "el nombre y todo del mod")
     "death.attack.darkcraft.enemigo": ("%1$s cayó ante %2$s", "%1$s fell to %2$s"),
@@ -344,6 +349,111 @@ def icono_aldeano():
         f.write("\n")
 
 
+def icono_verdugo():
+    """El dibujo del objeto de invocar al verdugo (32 x 32): la capucha negra en punta con los dos agujeros donde arden los ojos, la
+    esclavina rota sobre los hombros desnudos y la cabeza del hacha a un lado."""
+    n = 32
+    Y, X = np.mgrid[0:n, 0:n].astype(float) + 0.5
+    img = np.zeros((n, n, 4))
+    cx = 13.0
+    luz = np.clip(1.25 - (X - 8.0) / 18.0 - (Y - 6.0) / 40.0, 0.5, 1.3)
+    # los hombros desnudos
+    hom = (np.abs(X - cx) < 10.5) & (Y > 24.0) & (((X - cx) / 11.0) ** 2 + ((Y - 33.0) / 9.5) ** 2 < 1)
+    img[hom, :3] = np.array([150, 132, 112])[None, :] * luz[hom][:, None]
+    img[hom, 3] = 255
+    # la capucha: en punta arriba (algo echada atras) y redonda abajo, con la esclavina
+    alto = (Y > 1.5) & (Y < 20.0)
+    ancho = 7.6 * np.clip((Y - 1.5) / 11.0, 0, 1) ** 0.7
+    cap = alto & (np.abs(X - cx - 0.6 * np.clip((10.0 - Y) / 8.0, 0, 1)) < ancho)
+    jir = 26.0 + 1.4 * np.abs(np.sin(X * 1.7)) + 0.8 * np.sin(X * 0.9)
+    esc = (np.abs(X - cx) < 7.8 + (Y - 18.0) * 1.1) & (Y >= 17.0) & (Y < jir)
+    tela = cap | esc
+    img[tela, :3] = np.array([42, 36, 36])[None, :] * luz[tela][:, None]
+    img[tela, 3] = 255
+    tr = tela & (((X.astype(int) + Y.astype(int)) % 3) == 0)
+    img[tr, :3] *= 0.8
+    # la costura de delante y la sangre
+    cos = cap & (np.abs(X - cx) < 0.5) & (Y < 9.0)
+    img[cos, :3] = [24, 20, 20]
+    san = tela & (((X - 9.5) / 2.0) ** 2 + ((Y - 22.0) / 1.5) ** 2 < 1)
+    img[san, :3] = [70, 14, 12]
+    # los agujeros y los ojos que arden
+    for ox in (-2.3, 2.3):
+        h = cap & (((X - cx - ox) / 1.6) ** 2 + ((Y - 13.0 + 0.25 * ox * (X - cx - ox)) / 0.9) ** 2 < 1)
+        img[h, :3] = [10, 6, 6]
+        o = cap & (((X - cx - ox) / 0.9) ** 2 + ((Y - 13.0) / 0.55) ** 2 < 1)
+        img[o, :3] = [255, 120, 30]
+        o2 = cap & (((X - cx - ox) / 0.45) ** 2 + ((Y - 13.0) / 0.3) ** 2 < 1)
+        img[o2, :3] = [255, 230, 160]
+    # la cabeza del hacha (la hoja en media luna) a la derecha y el mango
+    mango = (np.abs(X - 27.2) < 0.8) & (Y > 3.0) & (Y < 31.0)
+    img[mango, :3] = [96, 66, 40]
+    img[mango, 3] = 255
+    hoja = (((X - 27.5) / 5.2) ** 2 + ((Y - 9.0) / 7.0) ** 2 < 1) & (X < 27.0) & (X > 21.0)
+    img[hoja, :3] = np.array([150, 152, 158])[None, :] * luz[hoja][:, None]
+    img[hoja, 3] = 255
+    filo = hoja & (((X - 27.5) / 5.2) ** 2 + ((Y - 9.0) / 7.0) ** 2 > 0.72)
+    img[filo, :3] = [205, 208, 214]
+    san2 = hoja & (((X - 24.0) / 1.6) ** 2 + ((Y - 12.0) / 2.0) ** 2 < 1)
+    img[san2, :3] = [110, 18, 14]
+    _guardar_icono(img, "invocar_verdugo")
+
+
+def icono_carcelero():
+    """El dibujo del objeto de invocar al carcelero (32 x 32): la cofia de cuero con la cara seca y los ojos que brillan, y el farol
+    encendido colgando a un lado."""
+    n = 32
+    Y, X = np.mgrid[0:n, 0:n].astype(float) + 0.5
+    img = np.zeros((n, n, 4))
+    cx, cy = 12.5, 15.5
+    luz = np.clip(1.25 - (X - 8.0) / 18.0 - (Y - 8.0) / 40.0, 0.5, 1.3)
+    cof = ((X - cx) / 7.6) ** 2 + ((Y - cy) / 8.8) ** 2 < 1
+    cof |= (np.abs(X - cx) < 8.0 + (Y - 21.0) * 1.0) & (Y >= 21.0) & (Y < 28.5 + 0.8 * np.abs(np.sin(X * 1.3)))
+    img[cof, :3] = np.array([112, 76, 48])[None, :] * luz[cof][:, None]
+    img[cof, 3] = 255
+    cos = cof & ((np.abs(X - cx) < 0.45) & (Y < 9.0) | (np.abs(Y - 24.2) < 0.45))
+    img[cos, :3] = [60, 40, 26]
+    tach = cof & (np.abs(Y - 26.0) < 0.6) & ((X.astype(int) % 3) == 0)
+    img[tach, :3] = [200, 170, 90]
+    hueco = ((X - cx) / 4.2) ** 2 + ((Y - 16.4) / 5.2) ** 2 < 1
+    img[hueco & cof, :3] = [18, 14, 12]
+    _cara_hueca(img, X, Y, cx, 16.6, 3.5, 4.3)
+    # el farol: el aro, el tejadillo, las ventanas de cuerno encendidas y la reja
+    aro = (np.abs(np.hypot(X - 26.0, Y - 9.6) - 1.4) < 0.5) & (Y < 10.0)
+    img[aro, :3] = [70, 70, 76]
+    img[aro, 3] = 255
+    tej = (Y > 10.5) & (Y < 13.0) & (np.abs(X - 26.0) < (Y - 10.5) * 1.5 + 0.6)
+    img[tej, :3] = [60, 60, 66]
+    img[tej, 3] = 255
+    cuerpo = (np.abs(X - 26.0) < 3.4) & (Y >= 13.0) & (Y < 22.0)
+    img[cuerpo, :3] = [56, 56, 62]
+    img[cuerpo, 3] = 255
+    vent = (np.abs(X - 26.0) < 2.5) & (Y >= 14.0) & (Y < 21.0)
+    g = np.clip(1.0 - np.hypot((X - 26.0) / 3.0, (Y - 17.6) / 4.5), 0, 1)
+    img[vent, :3] = (np.array([200, 120, 40])[None, :] + np.array([55, 110, 120])[None, :] * g[vent][:, None])
+    reja = vent & ((np.abs(X - 26.0) < 0.4) | (np.abs(Y - 17.5) < 0.4))
+    img[reja, :3] = [48, 44, 44]
+    base = (np.abs(X - 26.0) < 3.8) & (Y >= 22.0) & (Y < 23.2)
+    img[base, :3] = [46, 46, 52]
+    img[base, 3] = 255
+    _guardar_icono(img, "invocar_carcelero")
+
+
+def resplandor_farol():
+    """El brillo del farol del carcelero (64 x 64; se suma: lo negro no hace nada): calido, fuerte en medio y que se apaga suave."""
+    n = 64
+    Y, X = np.mgrid[0:n, 0:n].astype(float) + 0.5
+    r = np.hypot(X - n / 2, Y - n / 2) / (n / 2)
+    g = np.clip(1.0 - r, 0, 1) ** 2.2
+    nucleo = np.clip(1.0 - r / 0.25, 0, 1) ** 2
+    img = np.zeros((n, n, 4))
+    img[..., 0] = 255 * np.clip(0.62 * g + 0.3 * nucleo, 0, 1)
+    img[..., 1] = 255 * np.clip(0.36 * g + 0.25 * nucleo, 0, 1)
+    img[..., 2] = 255 * np.clip(0.12 * g + 0.15 * nucleo, 0, 1)
+    img[..., 3] = 255
+    Image.fromarray(img.astype(np.uint8), "RGBA").save(os.path.join(ASSETS, "textures", "entity", "resplandor_farol.png"))
+
+
 # ------------------------------------------------------------------ el dano de sus golpes y la runa
 
 def danos():
@@ -533,12 +643,48 @@ def sonido_pasos_placas(rng):
     return y / max(1e-9, np.max(np.abs(y))) * 0.75
 
 
+def sonido_pasos_pesados(rng):
+    """Los pasos del verdugo (0,5 s): el golpe hondo y sordo de un pie grande y pesado (y el cuero de las botas que cruje)."""
+    from scipy.signal import butter, sosfilt
+    dur = 0.5
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    sordo = np.sin(2 * np.pi * (46 + 10 * rng.random()) * t + 1.5 * np.exp(-t / 0.025)) * np.exp(-t / 0.07)
+    sordo += sosfilt(butter(2, [60, 300], btype="band", fs=SR, output="sos"), rng.standard_normal(n)) * np.exp(-t / 0.04) * 0.7
+    cruje = sosfilt(butter(2, [700, 2600], btype="band", fs=SR, output="sos"), rng.standard_normal(n))
+    cruje *= np.exp(-np.maximum(0, t - 0.03) / 0.05) * np.clip(t / 0.02, 0, 1) * 0.22
+    y = sordo + cruje
+    return y / max(1e-9, np.max(np.abs(y))) * 0.8
+
+
+def sonido_llaves(rng):
+    """Las llaves del carcelero al andar (0,45 s): unas llaves grandes de hierro que chocan entre si y con el aro (golpecitos
+    metalicos con sus parciales, que suenan un poco) y algun roce."""
+    dur = 0.45
+    n = int(dur * SR)
+    y = np.zeros(n)
+    for _ in range(7 + int(rng.integers(0, 5))):
+        t0 = 0.005 + rng.gamma(1.5, 0.05)
+        i = int(t0 * SR)
+        if i >= n - 200:
+            continue
+        k = np.arange(n - i) / SR
+        f = 1700 + rng.random() * 2600
+        parc = [(1.0, 1.0), (2.32, 0.55), (3.91, 0.32), (5.6, 0.18)]
+        g = sum(a * np.sin(2 * np.pi * f * m * k + rng.random() * 6.28) * np.exp(-k / (0.045 / m ** 0.6)) for m, a in parc)
+        y[i:] += g * (0.35 + rng.random() * 0.65) * np.exp(-t0 / 0.25)
+    return y / max(1e-9, np.max(np.abs(y))) * 0.6
+
+
 SONIDOS = {
     "enemigos.ceniza": ("Se deshace en ceniza", "Crumbles to ash", [("ceniza_1", sonido_ceniza), ("ceniza_2", sonido_ceniza)]),
     "enemigos.pasos_malla": ("Pasos con cota de malla", "Chainmail footsteps",
                              [("malla_%d" % k, sonido_pasos_malla) for k in range(1, 5)]),
     "enemigos.pasos_placas": ("Pasos con armadura de placas", "Plate armor footsteps",
                               [("placas_%d" % k, sonido_pasos_placas) for k in range(1, 5)]),
+    # (parte 13f1) los pasos pesados del verdugo y las llaves del carcelero
+    "enemigos.pasos_pesados": ("Pasos pesados", "Heavy footsteps", [("pesados_%d" % k, sonido_pasos_pesados) for k in range(1, 4)]),
+    "enemigos.llaves": ("Tintineo de llaves", "Keys jingle", [("llaves_%d" % k, sonido_llaves) for k in range(1, 4)]),
 }
 
 
@@ -592,6 +738,17 @@ def main():
         import tirador_mov
         tirador.guardar()
         tirador_mov.guardar()
+        import carcelero
+        import carcelero_mov
+        import verdugo
+        import verdugo_mov
+        verdugo.guardar()
+        verdugo_mov.guardar()
+        carcelero.guardar()
+        carcelero_mov.guardar()
+        icono_verdugo()
+        icono_carcelero()
+        resplandor_farol()
         icono_hueco()
         icono_caballero()
         icono_aldeano()

@@ -7,11 +7,14 @@ animaciones como acciones (una por cada una: "dc_hueco_quieto", "dc_hueco_andar"
 luces y una camara. Los enemigos (`ENEMIGOS`): el soldado hueco (la espada y el escudo con el capacete), el caballero acorazado
 (el mandoble, el almete y la capa) y su capitan (el almete con el penacho, la capa con el arbol aureo y los filos dorados) y el
 aldeano enloquecido (parte 13d1: el de la cuchilla y la antorcha, con el sombrero y el mandil, y el de la horca) y los tiradores
-(parte 13e1: el ballestero con la ballesta armada y el arquero con el arco largo), uno al lado del otro; la capa, donde la deja
-el juego quieto (a plomo, o pegada a la espalda si el pecho se inclina hacia delante). El arma suelta de las manos (parte 13e2b:
-la ballesta al armarla, la pista "arma" de las animaciones) va en un hueso "arma" que copia la mano derecha salvo en esas.
+(parte 13e1: el ballestero con la ballesta armada y el arquero con el arco largo) y el verdugo y el carcelero (parte 13f1: el
+verdugo con el hacha o la espada de verdugo y el carcelero con la porra o el bracamarte y el farol, que cuelga del puno a plomo:
+`COLGADOS`), uno al lado del otro; la capa, donde la deja el juego quieto (a plomo, o pegada a la espalda si el pecho se inclina
+hacia delante). El arma suelta de las manos (parte 13e2b: la ballesta al armarla, la pista "arma" de las animaciones) va en un
+hueso "arma" que copia la mano derecha salvo en esas.
 
-    python3 tools/enemigos/blender_hueco.py <commit> [soldado|caballero|capitan|aldeano|aldeano_horca|ballestero|arquero]
+    python3 tools/enemigos/blender_hueco.py <commit> [soldado|caballero|capitan|aldeano|aldeano_horca|ballestero|arquero|
+                                                      verdugo|verdugo_espada|carcelero|carcelero_bracamarte]
                                                     # el codigo en /tmp/dc_blender_<enemigo>.py
 
 Ejes: los del juego (x a la izquierda del personaje, y arriba, z delante; pixeles) a los de Blender (metros: 1 bloque, 1 m):
@@ -253,6 +256,10 @@ for parte in var["partes"]:
         ob.hide_render = True
         ob.hide_viewport = True
 
+# (parte 13f1) lo que cuelga del puno a plomo (el farol del carcelero: en el juego se mece como un pendulo, FarolCarcelero): sus
+# puntos desde el aro, con su +z hacia arriba, y el objeto sigue el sitio del agarre (un vacio colgado de la mano) sin girar con ella
+COLGADOS = ("farol_carcelero",)
+
 # la espada y el escudo (los modelos de los objetos del juego), en el agarre de cada mano
 def objeto(item, lado):
     m = json.loads(bajar("models/item/" + item + ".json"))
@@ -263,12 +270,17 @@ def objeto(item, lado):
         ruta = "textures/" + tex.split(":")[1] + ".png"
         mats[k] = material("dc_" + tex.split("/")[-1], imagen(ruta))
     g = var["agarres"][lado]
+    colgado = item in COLGADOS
     verts, caras, uvs, mi = [], [], [], []
     claves = list(mats.keys())
     for c in m["caras"]:
         idx = []
         for p, uv in zip(c["p"], c["uv"]):
-            verts.append(B(g[0] + p[0] - 8, g[1] + p[1] - 8, g[2] + p[2] - 8))
+            if colgado:
+                # (colgado del aro: el +z del objeto hacia arriba, Z, y su +x hacia X; desde el agarre)
+                verts.append(Vector(((p[0] - 8) / 16.0, (p[1] - 8) / 16.0, (p[2] - 8) / 16.0)))
+            else:
+                verts.append(B(g[0] + p[0] - 8, g[1] + p[1] - 8, g[2] + p[2] - 8))
             uvs.append((uv[0] / 16.0, 1.0 - uv[1] / 16.0))
             idx.append(len(verts) - 1)
         caras.append(idx)
@@ -284,9 +296,24 @@ def objeto(item, lado):
         me.materials.append(mats[k])
     ob = bpy.data.objects.new(PREF + "_" + item, me)
     col.objects.link(ob)
+    hueso = "arma" if ARMA_LIBRE and lado == "d" else "mano_" + lado
+    if colgado:
+        # el vacio en el agarre, colgado de la mano; el farol va donde el (sin girar)
+        emp = bpy.data.objects.new(PREF + "_agarre_" + item, None)
+        col.objects.link(emp)
+        emp.empty_display_size = 0.03
+        emp.parent = rig
+        emp.parent_type = "BONE"
+        emp.parent_bone = hueso
+        emp.location = B(*g)
+        vl.update()
+        hb = rig.pose.bones[hueso]
+        emp.matrix_parent_inverse = (hb.matrix @ Matrix.Translation((0, hb.length, 0))).inverted()
+        cl = ob.constraints.new("COPY_LOCATION")
+        cl.target = emp
+        return
     ob.parent = rig
     ob.parent_type = "BONE"
-    hueso = "arma" if ARMA_LIBRE and lado == "d" else "mano_" + lado
     ob.parent_bone = hueso
     vl.update()
     # (colgado del hueso: que se quede donde esta; sus puntos ya van en los ejes del esqueleto, que puede estar movido)
@@ -455,6 +482,15 @@ ENEMIGOS = {
                    (("ballesta_armada", "d"),), 5.6),
     "arquero": ("tirador_hueco", "dc_arquero", "textures/entity/tirador_hueco_arquero.png",
                 ("cofia", "bacinete", "brigantina", "aljaba_virotes"), (("arco_largo", "i"),), 7.0),
+    # (parte 13f1) el verdugo (el hacha a dos manos con la capucha negra, la espada con la roja) y el carcelero (la porra o el
+    # bracamarte y el farol colgado; el cuero pardo o el negro). (Los prefijos, que ninguno empiece por otro: al volver a armar
+    # uno se borra lo que empieza por el suyo.)
+    "verdugo": ("verdugo", "dc_verdugo_negro", "textures/entity/verdugo.png", (), (("hacha_verdugo", "d"),), 8.6),
+    "verdugo_espada": ("verdugo", "dc_verdugo_rojo", "textures/entity/verdugo_rojo.png", (), (("espada_verdugo", "d"),), 10.2),
+    "carcelero": ("carcelero", "dc_carcelero_pardo", "textures/entity/carcelero.png", (),
+                  (("porra", "d"), ("farol_carcelero", "i")), 11.8),
+    "carcelero_bracamarte": ("carcelero", "dc_carcelero_negro", "textures/entity/carcelero_negro.png", (),
+                             (("bracamarte", "d"), ("farol_carcelero", "i")), 13.4),
 }
 
 

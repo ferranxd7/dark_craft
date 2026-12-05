@@ -26,6 +26,8 @@ public final class ClienteEnemigos {
         e.registerEntityRenderer(Enemigos.ALDEANO_ENLOQUECIDO.get(), DibujoHueco::new);
         e.registerEntityRenderer(Enemigos.BALLESTERO_HUECO.get(), DibujoHueco::new);
         e.registerEntityRenderer(Enemigos.ARQUERO_HUECO.get(), DibujoHueco::new);
+        e.registerEntityRenderer(Enemigos.VERDUGO.get(), DibujoHueco::new);
+        e.registerEntityRenderer(Enemigos.CARCELERO.get(), DibujoHueco::new);
         e.registerEntityRenderer(Armas.PROYECTIL.get(), com.darkcraft.client.combate.DibujoProyectil::new);
     }
 
