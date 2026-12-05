@@ -96,6 +96,12 @@ public final class AnimadorHueco {
      */
     public int pasos, golpes, pasoPie;
     public float pasoFuerza, golpeFuerza;
+    /**
+     * Los pisotones (parte 13h2: lo dicen sus animaciones, {@code pisotones}: cuando, que pie y lo fuerte) y los golpes del arma
+     * contra el suelo (su {@code suelo}: el golpe de arriba abajo que se clava): cuantos lleva, el pie y lo fuerte del ultimo.
+     */
+    public int pisotones, pisotonPie, armazos;
+    public float pisotonFuerza;
     private float taAntes = -1F, tmAntes = -1F;
     /**
      * Lo que mide el cuerpo respecto a uno de los normales (1; el caballero gigante, 2): la capa de algo tan grande se mece mas
@@ -153,6 +159,16 @@ public final class AnimadorHueco {
         return out.set(out.x * c - out.z * sn, out.y, out.x * sn + out.z * c);
     }
 
+    /**
+     * Donde esta un punto del arma de la mano derecha con la pose de ahora (parte 13h2: la hoja clavada en el suelo, para el
+     * polvo): a {@code largo} pixeles del agarre a lo largo del arma; {@code out}, en bloques desde los pies del ser.
+     */
+    public org.joml.Vector3f puntoArma(float largo, float escala, org.joml.Vector3f out) {
+        float[] g = var.agarres().get("d");
+        if (g == null) return out.set(0F, 0F, 0F);
+        return punto("mano_d", g[0], g[1], g[2] + largo, escala, out);
+    }
+
     /** El pivote de un hueso (pixeles del cuerpo en reposo); null si no lo tiene. */
     public float[] pivote(String hueso) {
         int i = hSi(hueso);
@@ -169,6 +185,17 @@ public final class AnimadorHueco {
                 pasos++;
                 pasoPie = k;
                 pasoFuerza = fuerza * Math.min(1F, peso);
+            }
+        }
+    }
+
+    /** Si entre antes y ahora (segundos) ha pisado con todo su peso (de tres en tres: cuando, que pie y lo fuerte). */
+    private void pisotear(float[] p, float antes, float ahora) {
+        for (int k = 0; k + 2 < p.length; k += 3) {
+            if (antes < p[k] && ahora >= p[k]) {
+                pisotones++;
+                pisotonPie = (int) p[k + 1];
+                pisotonFuerza = p[k + 2];
             }
         }
     }
@@ -340,8 +367,10 @@ public final class AnimadorHueco {
             wAccion = Mth.clamp(w, 0F, 1F);
             clipAcc.muestra(Math.min(ta, clipAcc.largo), a);
             pose.mezclar(a, wAccion, null);
-            // (lo que da contra el suelo: un pisoton)
+            // (lo que da contra el suelo: el cuerpo, un pisoton, el arma)
             if (clipAcc.impactos != null) golpear(clipAcc.impactos, taAntes, ta, 0.8F);
+            if (clipAcc.pisotones != null) pisotear(clipAcc.pisotones, taAntes, ta);
+            if (clipAcc.suelo != null && taAntes < clipAcc.suelo[0] && ta >= clipAcc.suelo[0]) armazos++;
             taAntes = ta;
         }
         // (la pose que se queda si empieza otra cosa: la de ahora entera)

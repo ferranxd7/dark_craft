@@ -997,6 +997,42 @@ def sonido_gigante_caida(rng):
     return y / max(1e-9, np.max(np.abs(y))) * 0.95
 
 
+def sonido_gigante_pisoton(rng):
+    """El caballero gigante pisa con todo su peso (1,6 s; parte 13h2): el golpe sordo y hondo que baja de tono, la tierra que se
+    agrieta con un chasquido, las placas de la armadura que suenan con el golpe, las piedrecitas que saltan y el retumbo que se va."""
+    from scipy.signal import butter, sosfilt
+    dur = 1.6
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f0 = 42 + 30 * np.exp(-t / 0.05)
+    golpe = np.sin(2 * np.pi * np.cumsum(f0) / SR) * np.exp(-t / 0.32)
+    golpe += sosfilt(butter(2, [30, 200], btype="band", fs=SR, output="sos"), rng.standard_normal(n)) * np.exp(-t / 0.18) * 1.2
+    grieta = sosfilt(butter(2, [400, 2600], btype="band", fs=SR, output="sos"), rng.standard_normal(n))
+    grieta *= np.clip(t / 0.004, 0, 1) * np.exp(-t / 0.06) * 0.9
+    placas = np.zeros(n)
+    for g in range(5):
+        t0 = 0.01 + rng.gamma(1.3, 0.05)
+        i = int(t0 * SR)
+        if i >= n - 1000:
+            continue
+        k = np.arange(n - i) / SR
+        f = 260 + rng.random() * 380
+        placas[i:] += sum(a * np.sin(2 * np.pi * f * m * k + rng.random() * 6.28) * np.exp(-k / (0.16 / m ** 0.5))
+                          for m, a in ((1.0, 1.0), (2.43, 0.55), (3.9, 0.35), (5.4, 0.2))) * (0.5 + 0.5 * rng.random())
+    piedras = np.zeros(n)
+    for g in range(14):
+        i = int((0.05 + rng.gamma(1.6, 0.09)) * SR)
+        if i >= n - 600:
+            continue
+        L = 500
+        piedras[i:i + L] += rng.standard_normal(L) * np.exp(-np.arange(L) / 70.0) * (0.2 + 0.4 * rng.random())
+    piedras = sosfilt(butter(2, [1200, 6000], btype="band", fs=SR, output="sos"), piedras)
+    retumbo = sosfilt(butter(2, [18, 70], btype="band", fs=SR, output="sos"), rng.standard_normal(n)) * \
+        np.clip(t / 0.05, 0, 1) * np.exp(-t / 0.7) * 0.7
+    y = golpe + grieta + placas * 0.12 + piedras * 0.5 + retumbo
+    return y / max(1e-9, np.max(np.abs(y))) * 0.95
+
+
 SONIDOS = {
     "enemigos.ceniza": ("Se deshace en ceniza", "Crumbles to ash", [("ceniza_1", sonido_ceniza), ("ceniza_2", sonido_ceniza)]),
     "enemigos.pasos_malla": ("Pasos con cota de malla", "Chainmail footsteps",
@@ -1020,6 +1056,9 @@ SONIDOS = {
                               [("gigante_paso_%d" % k, sonido_gigante_paso) for k in range(1, 5)], 40),
     "enemigos.gigante_caida": ("Algo enorme cae al suelo", "Something huge hits the ground",
                                [("gigante_caida_%d" % k, sonido_gigante_caida) for k in range(1, 3)], 56),
+    # (parte 13h2) el pisoton del gigante
+    "enemigos.gigante_pisoton": ("Un gigante pisa con fuerza", "Giant stomps",
+                                 [("gigante_pisoton_%d" % k, sonido_gigante_pisoton) for k in range(1, 3)], 48),
 }
 
 

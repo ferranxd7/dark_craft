@@ -28,7 +28,9 @@ import java.util.WeakHashMap;
  * el suelo con todo el cuerpo ({@link AnimadorHueco#golpes}: al caer de rodillas y al derrumbarse al morir, el pisoton de la
  * alerta), el golpe, mucho polvo y la sacudida grande. Lo hace el cliente con la animacion de cada uno (asi va con los pies, y
  * cada uno lo ve y lo oye con lo suyo); los gigantes de cerca se animan cada tick aunque no se vean (detras de la camara tambien
- * tiembla el suelo).
+ * tiembla el suelo). Desde la parte 13h2, su pelea: los pisotones ({@link AnimadorHueco#pisotones}: el golpe sordo, la onda de
+ * polvo alrededor del pie y una sacudida grande) y la alabarda que se clava en el suelo ({@link AnimadorHueco#armazos}: el polvo
+ * donde muerde y la sacudida).
  */
 @Mod.EventBusSubscriber(modid = DarkCraftMod.MODID, value = Dist.CLIENT)
 public final class PasosGigante {
@@ -47,7 +49,7 @@ public final class PasosGigante {
     public static float temblor;
     /** Para la prueba: lo mas que ha temblado, los pasos y los golpes que ha visto y el polvo que ha levantado. */
     public static float temblorMax;
-    public static int pasosVistos, golpesVistos, polvo;
+    public static int pasosVistos, golpesVistos, polvo, pisotonesVistos, armazosVistos;
     private static long ticks;
 
     @SubscribeEvent
@@ -61,7 +63,7 @@ public final class PasosGigante {
             AnimadorHueco an = AnimadorHueco.de(g);
             // (aunque no se dibuje: sus pasos van con su animacion)
             an.actualizar(g, 0F);
-            int[] v = VISTOS.computeIfAbsent(g, k -> new int[]{an.pasos, an.golpes});
+            int[] v = VISTOS.computeIfAbsent(g, k -> new int[]{an.pasos, an.golpes, an.pisotones, an.armazos});
             while (v[0] < an.pasos) {
                 v[0]++;
                 pisa(mc, g, an);
@@ -69,6 +71,14 @@ public final class PasosGigante {
             while (v[1] < an.golpes) {
                 v[1]++;
                 golpe(mc, g, an);
+            }
+            while (v[2] < an.pisotones) {
+                v[2]++;
+                pisoton(mc, g, an);
+            }
+            while (v[3] < an.armazos) {
+                v[3]++;
+                armazo(mc, g, an);
             }
         }
     }
@@ -105,6 +115,34 @@ public final class PasosGigante {
             polvo(mc, g.getX() + cab.x * u, g.getY(), g.getZ() + cab.z * u, 0.6, (int) (6 + 8 * f), 0.18 + 0.16 * f);
         }
         temblar(mc, g.getX(), g.getY(), g.getZ(), 0.55F + 0.5F * f, TIEMBLA_GOLPE);
+    }
+
+    /** Un pisoton (parte 13h2): el golpe sordo, la onda de polvo alrededor del pie y la sacudida grande. */
+    private static void pisoton(Minecraft mc, CaballeroGigante g, AnimadorHueco an) {
+        pisotonesVistos++;
+        float esc = DatosCuerpo.de(g.cuerpo()).escala;
+        String pie = an.pisotonPie == 0 ? "pie_d" : "pie_i";
+        float[] pv = an.pivote(pie);
+        Vector3f p = pv == null ? TMP.set(0F, 0F, 0F) : an.punto(pie, pv[0], 0.2F, pv[2] + 0.8F, esc, TMP);
+        double x = g.getX() + p.x, y = g.getY(), z = g.getZ() + p.z;
+        float f = an.pisotonFuerza;
+        mc.level.playLocalSound(x, y, z, Enemigos.GIGANTE_PISOTON.get(), SoundSource.HOSTILE, 1.4F + 1.2F * f,
+                0.9F + mc.level.random.nextFloat() * 0.1F, false);
+        // (la onda: dos anillos de polvo que salen deprisa a ras de suelo)
+        polvo(mc, x, y, z, 0.5, 12 + (int) (22 * f), 0.3 + 0.25 * f);
+        polvo(mc, x, y, z, 1.4 * f + 0.4, 10 + (int) (24 * f), 0.18 + 0.2 * f);
+        temblar(mc, x, y, z, 0.5F + 0.55F * f, TIEMBLA_GOLPE);
+    }
+
+    /** La alabarda que se clava en el suelo (parte 13h2): el polvo donde muerde y la sacudida (el golpe lo pone el servidor). */
+    private static void armazo(Minecraft mc, CaballeroGigante g, AnimadorHueco an) {
+        armazosVistos++;
+        float esc = DatosCuerpo.de(g.cuerpo()).escala;
+        Vector3f p = an.puntoArma(15F, esc, TMP);
+        double x = g.getX() + p.x, y = g.getY(), z = g.getZ() + p.z;
+        mc.level.playLocalSound(x, y, z, Enemigos.GIGANTE_PASO.get(), SoundSource.HOSTILE, 1.6F, 0.72F, false);
+        polvo(mc, x, y, z, 0.6, 18, 0.24);
+        temblar(mc, x, y, z, 0.7F, TIEMBLA_GOLPE);
     }
 
     /** El polvo del suelo de debajo (las particulas de ese bloque) que sale hacia fuera a ras de suelo. */

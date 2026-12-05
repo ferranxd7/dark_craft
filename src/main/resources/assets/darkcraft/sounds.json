@@ -435,6 +435,19 @@
       }
     ]
   },
+  "enemigos.gigante_pisoton": {
+    "subtitle": "subtitles.darkcraft.enemigos.gigante_pisoton",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/gigante_pisoton_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "darkcraft:enemigos/gigante_pisoton_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
   "enemigos.llaves": {
     "subtitle": "subtitles.darkcraft.enemigos.llaves",
     "sounds": [

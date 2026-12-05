@@ -228,12 +228,14 @@ public final class ClientCiTest {
             fin = perro13g1(fin + 20, true);
             fin = perro13g2(fin + 20, true);
             fin = gigante13h1(fin + 20, true);
+            fin = gigante13h2(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
         if (PLAN.equals("gigantes")) {
-            log("Plan: el caballero gigante (parte 13h: su cuerpo, la alabarda, como se mueve y sus pasos)");
+            log("Plan: el caballero gigante (parte 13h: su cuerpo, la alabarda, como se mueve, sus pasos y su pelea)");
             int fin = gigante13h1(20, true);
+            fin = gigante13h2(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -305,6 +307,7 @@ public final class ClientCiTest {
         fin = perro13g1(arena(fin + 10) + 10, false);
         fin = perro13g2(arena(fin + 10) + 10, false);
         fin = gigante13h1(arena(fin + 10) + 10, false);
+        fin = gigante13h2(arena(fin + 10) + 10, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -6365,7 +6368,8 @@ public final class ClientCiTest {
             var c = GIGANTES.get(0);
             sp.teleportTo(sp.serverLevel(), c.getX() - 6.0, c.getY() + 1.4, c.getZ() + 2.4, -112F, -2F);
             sp.setYHeadRot(-112F);
-            golpesAntes[0] = com.darkcraft.client.enemigos.PasosGigante.golpesVistos;
+            golpesAntes[0] = com.darkcraft.client.enemigos.PasosGigante.golpesVistos
+                    + com.darkcraft.client.enemigos.PasosGigante.pisotonesVistos;
             com.darkcraft.client.enemigos.PasosGigante.temblorMax = 0F;
             c.alertar();
         }));
@@ -6377,7 +6381,8 @@ public final class ClientCiTest {
         });
         atTicks(t + 40, "captura: gigante guardia", m -> {
             var c = giganteCliente(m, 0);
-            int g = com.darkcraft.client.enemigos.PasosGigante.golpesVistos - golpesAntes[0];
+            int g = com.darkcraft.client.enemigos.PasosGigante.golpesVistos + com.darkcraft.client.enemigos.PasosGigante.pisotonesVistos
+                    - golpesAntes[0];
             boolean ok = c != null && c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA && g >= 1
                     && com.darkcraft.client.enemigos.PasosGigante.temblorMax > 0.15F;
             log("  gigante: en guardia " + (c != null && c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA) + ", el pisoton "
@@ -6391,7 +6396,7 @@ public final class ClientCiTest {
         }));
         atTicks(t + 54, "captura: gigante guardia de lado", m -> shot(m, "cliente_gigante13_guardia_lado"));
         t += 64;
-        // con su IA contra el jugador (en supervivencia, sin dano): se acerca en guardia (no ataca hasta la 13h2)
+        // con su IA contra el jugador (en supervivencia, sin dano: la resistencia): se acerca en guardia (y desde la 13h2, ataca)
         final double[] minDist = {99};
         final float[] vida = {0F};
         atTicks(t, "Gigante: con su IA", m -> server(m, sp -> {
@@ -6433,7 +6438,7 @@ public final class ClientCiTest {
                 var c = GIGANTES.get(0);
                 boolean ok = minDist[0] < 5.5 && sp.getHealth() >= vida[0] - 0.01F;
                 log(String.format(java.util.Locale.ROOT, "  gigante: con su IA lo mas cerca %.1f (tiene que ser menos de 5,5), el jugador %.1f"
-                        + " de %.1f (no ataca hasta la 13h2)%s", minDist[0], sp.getHealth(), vida[0], ok ? "" : "  MAL"));
+                        + " de %.1f (sin dano: la resistencia)%s", minDist[0], sp.getHealth(), vida[0], ok ? "" : "  MAL"));
                 if (!ok) mal[0]++;
                 c.setNoAi(true);
                 c.getNavigation().stop();
@@ -6509,6 +6514,375 @@ public final class ClientCiTest {
                 sp.onUpdateAbilities();
                 sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
             });
+        });
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ la pelea del caballero gigante (parte 13h2)
+
+    private static com.darkcraft.enemigos.CaballeroGigante nuevoGigante(ServerLevel lvl, double x, double y, double z, float yaw,
+                                                                        boolean ia) {
+        var c = com.darkcraft.enemigos.Enemigos.CABALLERO_GIGANTE.get().create(lvl);
+        c.moveTo(x, y, z, yaw, 0F);
+        c.setYBodyRot(yaw);
+        c.setYHeadRot(yaw);
+        c.setNoAi(!ia);
+        lvl.addFreshEntity(c);
+        c.preparar(0);
+        GIGANTES.add(c);
+        return c;
+    }
+
+    private static String pisotonesGigante() {
+        return String.format(java.util.Locale.ROOT, "pisotones %d, la alabarda en el suelo %d, polvo %d, temblor max %.2f",
+                com.darkcraft.client.enemigos.PasosGigante.pisotonesVistos, com.darkcraft.client.enemigos.PasosGigante.armazosVistos,
+                com.darkcraft.client.enemigos.PasosGigante.polvo, com.darkcraft.client.enemigos.PasosGigante.temblorMax);
+    }
+
+    /**
+     * La pelea del caballero gigante (parte 13h2): con su IA contra el jugador quieto (sin dano: resistencia), que de vez en cuando
+     * le golpea (la primera vez que corta cada golpe, una captura); despues, a mano (sin IA) y al jugador sin la resistencia: el
+     * barrido desde 3 (le quita 12 y le aparta), el reves, la tanda (los dos empiezan), el golpe de arriba abajo desde 3,6 (le
+     * quita 17; la alabarda se clava en el suelo: el polvo y el temblor en el cliente), la estocada desde 5,6 (se echa adelante y le
+     * da), el pisoton desde 1,8 (la onda: le quita 9 y le aparta; el polvo y el temblor), su postura (quieto, un golpe de 40 le
+     * tambalea; en lo fuerte de su golpe de arriba abajo, no) y su barrido desviado con el escudo. Capturas
+     * {@code cliente_gigpelea<NN>_<que>}; la linea "gigante 13h2: ..." dice lo que fallo.
+     */
+    private static int gigante13h2(int t0, boolean castillo) {
+        int primero = steps.size();
+        int fin = gigante13h2Pasos(t0, castillo);
+        steps.subList(primero, steps.size()).sort(java.util.Comparator.comparingInt(Step::at));
+        return fin;
+    }
+
+    private static int gigante13h2Pasos(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        final com.darkcraft.enemigos.CaballeroGigante[] c = new com.darkcraft.enemigos.CaballeroGigante[1];
+        final java.util.Set<String> vistos = new java.util.TreeSet<>();
+        final float[] vida = {0F};
+        atTicks(t, "Gigante (pelea): preparar", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 7.0;
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = -90F;
+            PELEA_VISTO.clear();
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                for (var x : GIGANTES) if (lvl.getEntity(x.getId()) != null) x.discard();
+                GIGANTES.clear();
+                if (castillo) {
+                    o[0] = 10728.5;
+                    o[2] = -4214.5;
+                    o[1] = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(o[0]),
+                            (int) Math.floor(o[2]));
+                } else {
+                    int x = (int) Math.floor(sp.getX()), z = (int) Math.floor(sp.getZ());
+                    o[1] = sueloLlano(lvl, x, z, 10, 18, 12);
+                    o[0] = x + 0.5;
+                    o[2] = z + 0.5;
+                }
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(false);
+                conResistencia(sp);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESPADA_LARGA.get()));
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESCUDO.get()));
+                sp.teleportTo(lvl, o[0], o[1] + 0.05, o[2], -90F, 6F);
+                sp.setYHeadRot(-90F);
+                com.darkcraft.combate.Estados.olvidar(sp);
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = com.darkcraft.enemigos.SoldadoHueco.ataques = 0;
+                com.darkcraft.enemigos.SoldadoHueco.tambaleos = 0;
+                com.darkcraft.combate.Defensa.tambaleos = 0;
+            });
+        });
+        atTicks(t + 20, "Gigante (pelea): el gigante", m -> server(m, sp -> {
+            c[0] = nuevoGigante(sp.serverLevel(), o[0] + 10.0, o[1], o[2], 90F, true);
+            // (con vida de mas: el jugador le golpea de vez en cuando y despues se le hacen cosas a mano)
+            c[0].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000.0);
+            c[0].setHealth(2000F);
+            log("  gigante pelea: a 10 del jugador, con su IA");
+        }));
+        atTicks(t + 24, "Gigante (pelea): la camara de lado", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 7.0;
+            com.darkcraft.client.combate.Camara.poner(195F, 12F);
+        });
+        String[][] golpes = {{"barrido", "cliente_gigpelea01_barrido"}, {"reves", "cliente_gigpelea02_reves"},
+                {"golpe", "cliente_gigpelea03_golpe"}, {"estocada", "cliente_gigpelea04_estocada"}, {"pisoton", "cliente_gigpelea05_pisoton"}};
+        for (int k = 30; k <= 560; k++) {
+            final int kk = k;
+            atTicks(t + k, "· gigante pelea libre", m -> {
+                var k0 = giganteCliente(m, 0);
+                if (k0 == null) return;
+                String acc = k0.accion();
+                var clip = k0.clipAccion();
+                float ta = k0.tAccion(0F);
+                if (clip != null && clip.corta != null && com.darkcraft.enemigos.SoldadoHueco.esGolpe(acc) && ta >= clip.corta[0]
+                        && ta <= clip.corta[1]) {
+                    vistos.add(acc);
+                    for (String[] g : golpes)
+                        if (g[0].equals(acc) && PELEA_VISTO.add("g:" + acc)) {
+                            log("  gigante pelea: " + acc + ": " + resumenGigante(m, 0));
+                            shot(m, g[1]);
+                        }
+                }
+                if (kk % 90 == 0) pulsa(1);
+                if (kk % 60 == 0) server(m, sp -> {
+                    if (c[0] != null) log("  gigante pelea: " + pelea(c[0], sp));
+                });
+            });
+        }
+        t += 570;
+        atTicks(t, "Gigante (pelea): lo de la pelea libre", m -> server(m, sp -> {
+            log(String.format(java.util.Locale.ROOT, "  gigante pelea: empezo %d golpes y dio %d (el ultimo: %s); se vieron cortar %s; el"
+                            + " jugador se tambaleo %d veces", com.darkcraft.enemigos.SoldadoHueco.ataques,
+                    com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, vistos,
+                    com.darkcraft.combate.Defensa.tambaleos));
+            if (com.darkcraft.enemigos.SoldadoHueco.ataques < 2 || com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || vistos.isEmpty())
+                mal[0]++;
+        }));
+        // a mano: el barrido desde 3, al jugador sin la resistencia (su dano en normal: 12) y le aparta
+        final net.minecraft.world.phys.Vec3[] antes = {null, null};
+        atTicks(t + 4, "Gigante (pelea): el barrido", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 7.5;
+            com.darkcraft.client.combate.Camara.poner(205F, 14F);
+            server(m, sp -> {
+                enemigoDelante(c[0], sp, o, 3.0);
+                sinResistencia(sp);
+                vida[0] = sp.getHealth();
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            });
+        });
+        atTicks(t + 10, "Gigante (pelea): su barrido", m -> server(m, sp -> {
+            antes[1] = sp.position();
+            c[0].hacer("barrido", c[0].yawHacia(sp));
+        }));
+        atTicks(t + 10 + 14, "captura: gigante barrido preparado", m -> {
+            log("  gigante pelea: el barrido, preparado: " + resumenGigante(m, 0));
+            shot(m, "cliente_gigpelea06_barrido_atras");
+        });
+        atTicks(t + 10 + 20, "captura: gigante barrido corta", m -> shot(m, "cliente_gigpelea07_barrido_corta"));
+        atTicks(t + 10 + 50, "Gigante (pelea): lo del barrido", m -> server(m, sp -> {
+            float quito = vida[0] - sp.getHealth();
+            double aparta = antes[1] == null ? 0 : sp.position().distanceTo(antes[1]);
+            log(String.format(java.util.Locale.ROOT, "  gigante pelea: el barrido le quito %.1f al jugador (de %.1f) y le aparto %.2f; dados %d"
+                    + " (%s)", quito, vida[0], aparta, com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                    com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("barrido")
+                    || quito < 11F || quito > 13F || aparta < 0.5) mal[0]++;
+        }));
+        t += 10 + 56;
+        // el reves solo (de la izquierda a la derecha) y la tanda del barrido y el reves (los dos empiezan)
+        atTicks(t, "Gigante (pelea): el reves", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 3.0);
+            sinResistencia(sp);
+            vida[0] = sp.getHealth();
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            c[0].hacer("reves", c[0].yawHacia(sp));
+        }));
+        atTicks(t + 9, "captura: gigante reves", m -> {
+            log("  gigante pelea: el reves: " + resumenGigante(m, 0));
+            shot(m, "cliente_gigpelea08_reves_corta");
+        });
+        atTicks(t + 40, "Gigante (pelea): lo del reves", m -> server(m, sp -> {
+            float quito = vida[0] - sp.getHealth();
+            log(String.format(java.util.Locale.ROOT, "  gigante pelea: el reves le quito %.1f; dados %d (%s)", quito,
+                    com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("reves")
+                    || quito < 9F) mal[0]++;
+        }));
+        final int[] ataquesAntes = {0};
+        atTicks(t + 46, "Gigante (pelea): la tanda", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 3.0);
+            conResistencia(sp);
+            ataquesAntes[0] = com.darkcraft.enemigos.SoldadoHueco.ataques;
+            c[0].golpePrueba("barrido", "reves", sp);
+        }));
+        atTicks(t + 46 + 44, "Gigante (pelea): lo de la tanda", m -> server(m, sp -> {
+            int n = com.darkcraft.enemigos.SoldadoHueco.ataques - ataquesAntes[0];
+            log("  gigante pelea: la tanda del barrido y el reves: empezo " + n + " (" + pelea(c[0], sp) + ")");
+            if (n < 2) mal[0]++;
+        }));
+        t += 46 + 50;
+        // el golpe de arriba abajo desde 3,6: le quita 17; la alabarda se clava en el suelo (el polvo y el temblor en el cliente)
+        final int[] armazosAntes = {0};
+        atTicks(t, "Gigante (pelea): el golpe de arriba abajo", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 7.5;
+            com.darkcraft.client.combate.Camara.poner(215F, 12F);
+            server(m, sp -> {
+                enemigoDelante(c[0], sp, o, 3.6);
+                sinResistencia(sp);
+                vida[0] = sp.getHealth();
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+                armazosAntes[0] = com.darkcraft.client.enemigos.PasosGigante.armazosVistos;
+                com.darkcraft.client.enemigos.PasosGigante.temblorMax = 0F;
+                c[0].hacer("golpe", c[0].yawHacia(sp));
+            });
+        });
+        atTicks(t + 14, "captura: gigante golpe arriba", m -> {
+            log("  gigante pelea: el golpe, arriba: " + resumenGigante(m, 0));
+            shot(m, "cliente_gigpelea09_golpe_arriba");
+        });
+        atTicks(t + 30, "captura: gigante golpe clavado", m -> {
+            log("  gigante pelea: el golpe, clavado: " + resumenGigante(m, 0) + "; " + pisotonesGigante());
+            shot(m, "cliente_gigpelea10_golpe_clavado");
+        });
+        atTicks(t + 44, "Gigante (pelea): lo del golpe", m -> {
+            int a = com.darkcraft.client.enemigos.PasosGigante.armazosVistos - armazosAntes[0];
+            float tiembla = com.darkcraft.client.enemigos.PasosGigante.temblorMax;
+            server(m, sp -> {
+                float quito = vida[0] - sp.getHealth();
+                log(String.format(java.util.Locale.ROOT, "  gigante pelea: el golpe le quito %.1f (de %.1f); dados %d (%s); la alabarda en el"
+                                + " suelo %d, temblor %.2f", quito, vida[0], com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                        com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, a, tiembla));
+                if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("golpe")
+                        || quito < 15F || a < 1 || tiembla < 0.3F) mal[0]++;
+            });
+        });
+        t += 56;
+        // la estocada desde 5,6: se echa adelante (2,4) y le da
+        atTicks(t, "Gigante (pelea): la estocada", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 5.6);
+            conResistencia(sp);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            antes[0] = c[0].position();
+            c[0].hacer("estocada", c[0].yawHacia(sp));
+        }));
+        atTicks(t + 12, "captura: gigante estocada recogida", m -> shot(m, "cliente_gigpelea11_estocada_recogida"));
+        atTicks(t + 18, "captura: gigante estocada", m -> {
+            log("  gigante pelea: la estocada: " + resumenGigante(m, 0));
+            shot(m, "cliente_gigpelea12_estocada");
+        });
+        atTicks(t + 40, "Gigante (pelea): lo de la estocada", m -> server(m, sp -> {
+            double ade = antes[0] == null ? 0 : c[0].position().distanceTo(antes[0]);
+            log(String.format(java.util.Locale.ROOT, "  gigante pelea: la estocada desde 5,6: se echo adelante %.2f; dados %d (%s)", ade,
+                    com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("estocada")
+                    || ade < 1.6) mal[0]++;
+        }));
+        t += 50;
+        // el pisoton desde 1,8: la onda le quita 9 y le aparta; el polvo y el temblor en el cliente
+        final int[] pisotonesAntes = {0};
+        atTicks(t, "Gigante (pelea): el pisoton", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 7.0;
+            com.darkcraft.client.combate.Camara.poner(230F, 16F);
+            server(m, sp -> {
+                enemigoDelante(c[0], sp, o, 1.8);
+                sinResistencia(sp);
+                vida[0] = sp.getHealth();
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+                antes[1] = sp.position();
+                pisotonesAntes[0] = com.darkcraft.client.enemigos.PasosGigante.pisotonesVistos;
+                com.darkcraft.client.enemigos.PasosGigante.temblorMax = 0F;
+                c[0].hacer("pisoton", c[0].yawHacia(sp));
+            });
+        });
+        atTicks(t + 12, "captura: gigante pisoton rodilla", m -> {
+            log("  gigante pelea: el pisoton, la rodilla arriba: " + resumenGigante(m, 0));
+            shot(m, "cliente_gigpelea13_pisoton_rodilla");
+        });
+        atTicks(t + 18, "captura: gigante pisoton", m -> shot(m, "cliente_gigpelea14_pisoton_onda"));
+        atTicks(t + 36, "Gigante (pelea): lo del pisoton", m -> {
+            int n = com.darkcraft.client.enemigos.PasosGigante.pisotonesVistos - pisotonesAntes[0];
+            float tiembla = com.darkcraft.client.enemigos.PasosGigante.temblorMax;
+            server(m, sp -> {
+                float quito = vida[0] - sp.getHealth();
+                double aparta = antes[1] == null ? 0 : sp.position().distanceTo(antes[1]);
+                log(String.format(java.util.Locale.ROOT, "  gigante pelea: el pisoton le quito %.1f y le aparto %.2f; dados %d (%s); en el"
+                                + " cliente %d pisotones, temblor %.2f", quito, aparta, com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                        com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, n, tiembla));
+                if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("pisoton")
+                        || quito < 7.5F || aparta < 0.5 || n < 1 || tiembla < 0.4F) mal[0]++;
+            });
+        });
+        t += 46;
+        // su postura: quieto, un golpe de 40 le tambalea; en lo fuerte de su golpe de arriba abajo, otro de 40 no
+        final String[] tamb = {"", ""};
+        atTicks(t, "Gigante (pelea): un golpe quieto", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 3.4);
+            conResistencia(sp);
+            c[0].invulnerableTime = 0;
+            c[0].hurt(sp.damageSources().playerAttack(sp), 40F);
+            tamb[0] = c[0].accion();
+        }));
+        atTicks(t + 4, "captura: gigante tambaleo", m -> shot(m, "cliente_gigpelea15_tambaleo"));
+        atTicks(t + 75, "Gigante (pelea): un golpe en su golpe", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 3.6);
+            c[0].hacer("golpe", c[0].yawHacia(sp));
+        }));
+        atTicks(t + 75 + 12, "Gigante (pelea): el golpe en medio", m -> server(m, sp -> {
+            c[0].invulnerableTime = 0;
+            c[0].hurt(sp.damageSources().playerAttack(sp), 40F);
+            tamb[1] = c[0].accion();
+            boolean ok = tamb[0].equals("tambaleo_fuerte") && tamb[1].equals("golpe");
+            log("  gigante pelea: quieto, un golpe de 40: \"" + tamb[0] + "\"; preparando su golpe, otro: \"" + tamb[1] + "\""
+                    + (ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+        }));
+        t += 75 + 60;
+        // su barrido, desviado con el escudo del jugador al empezar la guardia justo antes de que le llegue
+        final long[] barrido = {0};
+        atTicks(t, "Gigante (pelea): su barrido, al escudo", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 3.0);
+            conResistencia(sp);
+            c[0].hacer("barrido", c[0].yawHacia(sp));
+            barrido[0] = sp.level().getGameTime();
+            com.darkcraft.combate.Defensa.desviados = 0;
+            com.darkcraft.enemigos.SoldadoHueco.desviados = 0;
+        }));
+        for (int k = 1; k <= 26; k++)
+            atTicks(t + k, "· la guardia del jugador", m -> server(m, sp -> {
+                // (la guardia con el escudo, 2 ticks antes de que el barrido le llegue —corta desde 0,90 s—: dentro de las del desvio)
+                if (barrido[0] == 0 || sp.isUsingItem() || sp.level().getGameTime() < barrido[0] + 17) return;
+                var e = com.darkcraft.combate.Combate.de(sp);
+                double ahora = sp.level().getGameTime();
+                e.puedeParar = true;
+                e.guardiaDesde = ahora;
+                e.ultimaGuardia = ahora;
+                sp.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+            }));
+        for (int k = 18; k <= 44; k++)
+            atTicks(t + k, "· desviado", m -> {
+                var k0 = giganteCliente(m, 0);
+                if (k0 != null && "desviado".equals(k0.accion()) && k0.tAccion(0F) > 0.25F && PELEA_VISTO.add("g:desviado")) {
+                    log("  gigante pelea: desviado: " + resumenGigante(m, 0));
+                    shot(m, "cliente_gigpelea16_desviado");
+                    server(m, sp -> sp.stopUsingItem());
+                }
+            });
+        atTicks(t + 48, "Gigante (pelea): lo del desvio", m -> server(m, sp -> {
+            log(String.format(java.util.Locale.ROOT, "  gigante pelea: desviados (el jugador) %d, (el gigante) %d; %s",
+                    com.darkcraft.combate.Defensa.desviados, com.darkcraft.enemigos.SoldadoHueco.desviados, pelea(c[0], sp)));
+            if (com.darkcraft.combate.Defensa.desviados < 1 || com.darkcraft.enemigos.SoldadoHueco.desviados < 1) mal[0]++;
+            sp.stopUsingItem();
+        }));
+        t += 60;
+        atTicks(t, "Gigante (pelea): fin", m -> {
+            server(m, sp -> {
+                for (var x : GIGANTES) if (sp.serverLevel().getEntity(x.getId()) != null) x.discard();
+                GIGANTES.clear();
+                sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+                sp.getFoodData().setFoodLevel(20);
+                sp.setHealth(sp.getMaxHealth());
+                sp.clearFire();
+                com.darkcraft.combate.Estados.olvidar(sp);
+            });
+            log("gigante 13h2: mal " + mal[0]);
+            com.darkcraft.client.combate.Fijar.soltar();
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
         });
         return t + 10;
     }

@@ -17,8 +17,9 @@ y lo del soldado y del caballero que vale tal cual (`bloquear`, que el animador 
 atras a dos manos).
 
 Para el juego, en `combate` de cada clip: `pisadas` (en las de andar: cuando pisa cada pie, en fraccion de la vuelta: el suelo
-tiembla, sale el polvo y suena el paso) e `impactos` (en las de una vez: cuando da contra el suelo con todo el cuerpo: al caer de
-rodillas, al derrumbarse, el pisoton de la alerta).
+tiembla, sale el polvo y suena el paso), `impactos` (en las de una vez: cuando da contra el suelo con todo el cuerpo: al caer de
+rodillas, al derrumbarse) y `pisotones` (cuando pisa con todo su peso, con que pie y lo fuerte: el de la alerta). Su pelea (parte
+13h2: el barrido, el reves, el golpe de arriba abajo, la estocada y el pisoton), en `gigante_pelea.py`; van en el mismo JSON.
 
     python3 tools/enemigos/gigante_mov.py                            # assets/darkcraft/animaciones/caballero_gigante.json
     python3 tools/enemigos/gigante_mov.py --vistas DIR [--solo ...]   # tiras de fotogramas con la alabarda de verdad
@@ -112,10 +113,10 @@ def _fija(p, desp=(0.0, 0.0, 0.0)):
 # las posturas (el agarre, la hoja, hacia donde va la hoja de hacha —su "filo"— y el codo)
 # de pie a su derecha: el regaton en el suelo junto al pie; la hoja de hacha hacia delante y afuera (el pico, hacia atras: lejos
 # del yelmo) y el asta algo abierta (ejes del cuerpo)
-Q_REPOSO = postura((-4.6, 15.3, 0.95), (-0.1, 0.99, 0.08), (-0.7, 0.0, 0.7), (-0.45, -0.25, -0.85))
+Q_REPOSO = postura((-4.6, 15.3, 0.95), (-0.1, 0.99, 0.08), (-0.4, 0.0, 0.92), (-0.45, -0.25, -0.85))
 IZQ_COLGANDO = postura((4.45, 15.4, 0.7), (0.05, -0.2, 0.98), (0.0, -0.98, -0.2), (0.3, -0.6, -0.7))
 # llevandola de pie al andar (ejes del pecho): la mano algo mas arriba (el regaton no toca el suelo)
-Q_LLEVAR = postura((-4.5, 16.9, 2.2), (-0.08, 0.98, 0.18), (-0.7, 0.0, 0.7), (-0.5, -0.3, -0.8))
+Q_LLEVAR = postura((-4.9, 16.9, 2.2), (-0.1, 0.98, 0.18), (-0.4, 0.0, 0.92), (-0.5, -0.3, -0.8))
 IZQ_ANDAR = postura((4.5, 15.7, 0.9), (0.05, -0.2, 0.98), (0.0, -0.98, -0.2), (0.3, -0.6, -0.7))
 # cruzada delante, corriendo (la cabeza arriba a la izquierda)
 _H_CRUZ = nrm((0.42, 0.85, 0.3))
@@ -142,7 +143,7 @@ def _guardia_punto():
 
 _HG, _FG = _gg(nrm((0.08, -0.24, 0.97)), (-1.0, -0.3, 0.0))
 Q_GUARDIA = (_guardia_punto(), nrm(_HG), orto(_HG, _FG), (-1.0, -0.5, -0.5))
-_HA, _FA = _gg(nrm((0.15, 0.95, 0.3)), (-0.6, 0.0, 0.8))
+_HA, _FA = _gg(nrm((-0.05, 0.95, 0.3)), (-0.2, -0.3, 0.95))
 Q_ALTA = ((-3.4, 21.0, 4.4), nrm(_HA), orto(_HA, _FA), (-1.0, -0.3, -0.3))
 
 
@@ -317,7 +318,8 @@ def prestadas():
 
 
 def todas():
-    return propias() + [muerte()] + prestadas()
+    import gigante_pelea as GP
+    return propias() + [muerte()] + prestadas() + GP.todas()
 
 
 def combate():
@@ -335,9 +337,12 @@ def combate():
             out[k] = d
     for n in ("dos_andar", "dos_correr", "dos_guardia_andar", "dos_guardia_andar_i", "dos_guardia_andar_d", "dos_guardia_andar_a"):
         out[n] = {"pisadas": (0.0, 0.5)}
-    # (al caer: las rodillas en el suelo y el cuerpo; en la alerta, el pisoton)
+    # (al caer: las rodillas en el suelo y el cuerpo; en la alerta, el pisoton del pie izquierdo, menos fuerte que el de la pelea)
     out["muerte"] = {"impactos": (0.62 * MUERTE_K, 1.17 * MUERTE_K)}
-    out["dos_alerta"] = {"impactos": (ALERTA_PISOTON,)}
+    out["dos_alerta"] = {"pisotones": (ALERTA_PISOTON, 1.0, 0.6)}
+    # (su pelea, parte 13h2: el avance ya va en bloques del mundo)
+    import gigante_pelea as GP
+    out.update(GP.COMBATE)
     return out
 
 

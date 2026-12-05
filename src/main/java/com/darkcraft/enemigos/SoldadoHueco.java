@@ -304,6 +304,34 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         return "escudo".equals(a) ? 0.3 : Combate.HOJA;
     }
 
+    /**
+     * La caja de quien puede recibir el golpe a (la suya, ensanchada para ver si le toca; parte 13h2: la onda del pisoton del
+     * gigante, mucho de lado y poco de alto: saltando se esquiva).
+     */
+    protected AABB cajaGolpe(LivingEntity s, String a) {
+        return s.getBoundingBox().inflate(grosor(a));
+    }
+
+    /** Hasta donde mira si hay alguien a quien darle con lo que barre su arma (bloques alrededor de su caja). */
+    protected double lejosBarrido() {
+        return 4.5;
+    }
+
+    /** A que distancia de su enemigo deja de echarse adelante con un golpe (de centro a centro: topa con el). */
+    protected double topa() {
+        return 1.15;
+    }
+
+    /** Lo que se vuelve hacia su enemigo mientras prepara el primer golpe (grados por tick). */
+    protected float giroPreparando() {
+        return 9F;
+    }
+
+    /** Lo que se vuelve hacia su enemigo cuando no esta haciendo nada (grados por tick). */
+    protected float giroPelea() {
+        return 15F;
+    }
+
     /** Si el golpe hace sangrar (las gotas que saltan; el antorchazo de los aldeanos, no). */
     protected boolean sangra(String a) {
         return true;
@@ -486,7 +514,10 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
                     // y el barrigazo)
                     "ejecucion", "arrastre", "farolazo", "barrigazo",
                     // (los del perro de guerra, parte 13g2: el mordisco, la dentellada y la sacudida; y su salto)
-                    "mordisco", "dentellada", "sacudida" -> true;
+                    "mordisco", "dentellada", "sacudida",
+                    // (los del caballero gigante, parte 13h2: el pisoton; el barrido, el reves, el golpe de arriba abajo y la
+                    // estocada ya estaban)
+                    "pisoton" -> true;
             default -> false;
         };
     }
@@ -693,7 +724,8 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         if (esGolpe(a) && obj != null && c.corta != null) {
             int k = proximoCorte(c, t);
             if (k >= 0 && t < c.corta[k] - 0.08F && (k == 0 || t > c.corta[k - 1]))
-                entityData.set(ACCION_YAW, Mth.approachDegrees(accionYaw(), yawHacia(obj), k == 0 ? 9F : giroEntreGolpes()));
+                entityData.set(ACCION_YAW, Mth.approachDegrees(accionYaw(), yawHacia(obj),
+                        k == 0 ? giroPreparando() : giroEntreGolpes()));
         }
         float yaw = accionYaw();
         setYRot(yaw);
@@ -702,7 +734,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         // se echa adelante (o atras) lo del golpe (recibiendo un critico, lo que le empujan: sin mirar si topa)
         double porTick = c.avanceAhora(t, 0.025F);
         if (porTick != 0) {
-            boolean topa = porTick > 0 && obj != null && distanciaA(obj) < 1.15 && !enCritico();
+            boolean topa = porTick > 0 && obj != null && distanciaA(obj) < topa() && !enCritico();
             if (!topa) {
                 double r = Math.toRadians(yaw);
                 move(MoverType.SELF, new Vec3(-Math.sin(r) * porTick, 0, Math.cos(r) * porTick));
@@ -741,9 +773,11 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
     }
 
     private void sonidoGolpe(String a) {
+        SoundEvent s = sonidoDe(a);
+        // (sin sonido: lo pone el cliente con su animacion, como el pisoton del gigante)
+        if (s == null) return;
         float tono = tonoGolpe();
-        level().playSound(null, getX(), getY() + 1.2, getZ(), sonidoDe(a), SoundSource.HOSTILE, 0.85F,
-                tono * (0.92F + random.nextFloat() * 0.12F));
+        level().playSound(null, getX(), getY() + 1.2, getZ(), s, SoundSource.HOSTILE, 0.85F, tono * (0.92F + random.nextFloat() * 0.12F));
     }
 
     /** Su arma da contra el suelo ({@code golpe}: el golpe, con su polvo) o la saca de el. */
@@ -812,10 +846,9 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
     }
 
     private void barrerTramo(Animaciones.Clip c, String a, float desde, float hasta) {
-        var seres = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4.5),
+        var seres = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(lejosBarrido()),
                 s -> s != this && s instanceof Player && valido(s));
         if (seres.isEmpty()) return;
-        double grosor = grosor(a);
         int pasos = 4;
         Vec3[] antes = null;
         for (int k = 0; k <= pasos; k++) {
@@ -824,7 +857,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
             if (h == null) return;
             for (LivingEntity s : seres) {
                 if (golpeados.contains(s.getId())) continue;
-                AABB caja = s.getBoundingBox().inflate(grosor);
+                AABB caja = cajaGolpe(s, a);
                 boolean toca = caja.contains(h[1]) || caja.clip(h[0], h[1]).isPresent();
                 if (!toca && antes != null) {
                     Vec3 m0 = antes[0].add(antes[1]).scale(0.5), m1 = h[0].add(h[1]).scale(0.5);
@@ -1035,7 +1068,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
                 return;
             }
             long ahora = level().getGameTime();
-            setYRot(Mth.approachDegrees(getYRot(), yawHacia(obj), 15F));
+            setYRot(Mth.approachDegrees(getYRot(), yawHacia(obj), giroPelea()));
             yBodyRot = getYRot();
             entityData.set(ACCION_YAW, Mth.wrapDegrees(getYRot()));
             double d = distanciaA(obj);
