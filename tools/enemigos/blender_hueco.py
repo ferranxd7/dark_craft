@@ -5,10 +5,12 @@ y sin roll: asi el giro de cada hueso en Blender es el del juego), los pesos (un
 de esqueleto), los ojos que brillan (emision), lo que lleva en las manos (los modelos de los objetos del juego) y sus
 animaciones como acciones (una por cada una: "dc_hueco_quieto", "dc_hueco_andar"...). En la escena "DC_enemigos", con un suelo,
 luces y una camara. Los enemigos (`ENEMIGOS`): el soldado hueco (la espada y el escudo con el capacete), el caballero acorazado
-(el mandoble, el almete y la capa) y su capitan (el almete con el penacho, la capa con el arbol aureo y los filos dorados), uno
-al lado del otro; la capa, donde la deja el juego quieto (a plomo, o pegada a la espalda si el pecho se inclina hacia delante).
+(el mandoble, el almete y la capa) y su capitan (el almete con el penacho, la capa con el arbol aureo y los filos dorados) y el
+aldeano enloquecido (parte 13d1: el de la cuchilla y la antorcha, con el sombrero y el mandil, y el de la horca), uno al lado del
+otro; la capa, donde la deja el juego quieto (a plomo, o pegada a la espalda si el pecho se inclina hacia delante).
 
-    python3 tools/enemigos/blender_hueco.py <commit> [soldado|caballero|capitan]   # el codigo en /tmp/dc_blender_<enemigo>.py
+    python3 tools/enemigos/blender_hueco.py <commit> [soldado|caballero|capitan|aldeano|aldeano_horca]
+                                                    # el codigo en /tmp/dc_blender_<enemigo>.py
 
 Ejes: los del juego (x a la izquierda del personaje, y arriba, z delante; pixeles) a los de Blender (metros: 1 bloque, 1 m):
 X = x / 16, Y = -z / 16, Z = y / 16 (el soldado mira hacia -Y, como en la vista de frente de Blender).
@@ -409,6 +411,11 @@ ENEMIGOS = {
                   (("mandoble", "d"),), -1.4),
     "capitan": ("caballero_acorazado", "dc_capitan", "textures/entity/caballero_acorazado_capitan.png", ("cimera",),
                 (("mandoble", "d"),), 1.4),
+    # (parte 13d1) el aldeano enloquecido: el de la cuchilla y la antorcha con el sombrero y el mandil, y el de la horca
+    "aldeano": ("aldeano_enloquecido", "dc_aldeano", "textures/entity/aldeano_enloquecido.png", (),
+                (("cuchilla", "d"), ("antorcha_brea", "i")), 2.8),
+    "aldeano_horca": ("aldeano_enloquecido", "dc_aldeano_horca", "textures/entity/aldeano_enloquecido_gris.png", ("sombrero", "mandil"),
+                      (("horca", "d"),), 4.2),
 }
 
 

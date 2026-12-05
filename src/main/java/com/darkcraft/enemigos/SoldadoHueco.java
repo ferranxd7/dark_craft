@@ -247,8 +247,9 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         return v == LANZA || v == MAZA ? "nasal" : "capacete";
     }
 
+    /** Si lleva escudo en la otra mano (la antorcha de los aldeanos, parte 13d1, no es un escudo). */
     public boolean tieneEscudo() {
-        return !getOffhandItem().isEmpty();
+        return getOffhandItem().getItem() instanceof com.darkcraft.combate.Escudo;
     }
 
     public void ponerVariante(int v) {

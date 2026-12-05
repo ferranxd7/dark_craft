@@ -93,8 +93,8 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
         // lo que lleva en las manos (al morir se le cae; se va con la ceniza)
         if (ceniza < 0.3F) {
             float suelta = suelta(e, pt);
-            mano(e, e.getMainHandItem(), false, var, ps, buf, luz, suelta);
-            mano(e, e.getOffhandItem(), true, var, ps, buf, luz, suelta);
+            mano(e, e.getMainHandItem(), false, var, ps, buf, luz, suelta, anim.yaw, datos.escala, pt);
+            mano(e, e.getOffhandItem(), true, var, ps, buf, luz, suelta, anim.yaw, datos.escala, pt);
         }
         ps.popPose();
         super.render(e, yaw, pt, ps, buf, luz);
@@ -152,7 +152,7 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
      * escudo a la izquierda, boca arriba).
      */
     private static void mano(SoldadoHueco e, ItemStack cosa, boolean izquierda, DatosCuerpo.Variante var, PoseStack ps,
-                             MultiBufferSource buf, int luz, float suelta) {
+                             MultiBufferSource buf, int luz, float suelta, float yaw, float escala, float pt) {
         if (cosa.isEmpty()) return;
         int hueso = var.indice(izquierda ? "mano_i" : "mano_d");
         float[] g = var.agarres().get(izquierda ? "i" : "d");
@@ -192,6 +192,9 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
             ag.set(Mth.lerp(f, ag.x, px), Mth.lerp(f, ag.y, py), Mth.lerp(f, ag.z, pz), 1F);
             giro.slerp(suelo, f);
         }
+        // (la antorcha de los aldeanos: su fuego, parte 13d1)
+        if (com.darkcraft.client.combate.FuegoAntorcha.es(cosa))
+            com.darkcraft.client.combate.FuegoAntorcha.avivar(e, pt, yaw, escala, ag, giro);
         ps.translate(ag.x, ag.y, ag.z);
         ps.mulPose(giro);
         ps.scale(16F, 16F, 16F);

@@ -55,6 +55,25 @@ public final class Armas {
     public static final RegistryObject<Escudo> ESCUDO = OBJETOS.register("escudo",
             () -> new Escudo(1.0F, 0.72F, new Item.Properties().stacksTo(1)));
 
+    // las armas del pueblo (parte 13d1: las de los aldeanos enloquecidos; las puede coger el jugador, con los golpes del hacha, la
+    // maza y la lanza)
+    /** La cuchilla de carnicero: la hoja ancha (corta de 2,9 a 11,8); sangra (30 cada golpe). */
+    public static final RegistryObject<Arma> CUCHILLA = OBJETOS.register("cuchilla",
+            () -> new Arma("hacha", 6.0F, 2.9F, 11.8F, 0.35F, 0.15F, new Item.Properties().stacksTo(1)).con(Estados.Efecto.SANGRE, 30F));
+    /** La hoz: la media luna corta (de 2,6 a 8,2), deprisa; sangra mucho (40 cada golpe). */
+    public static final RegistryObject<Arma> HOZ = OBJETOS.register("hoz",
+            () -> new Arma("hacha", 5.5F, 2.6F, 8.2F, 0.3F, 0.15F, new Item.Properties().stacksTo(1)).con(Estados.Efecto.SANGRE, 40F));
+    /** El garrote claveteado: lo gordo de 5 a 14,7; pesado y aturde (26 cada golpe). */
+    public static final RegistryObject<Arma> GARROTE = OBJETOS.register("garrote",
+            () -> new Arma("maza", 7.0F, 5.0F, 14.7F, 0.4F, 0.25F, new Item.Properties().stacksTo(1)).pesa(1.2F)
+                    .con(Estados.Efecto.ATURDIR, 26F));
+    /** La antorcha de brea: la cabeza y la llama (de 6,6 a 13); poco golpe, pero quema (un 60 % de dano de fuego). */
+    public static final RegistryObject<Arma> ANTORCHA = OBJETOS.register("antorcha_brea",
+            () -> new Arma("maza", 4.0F, 6.6F, 13.0F, 0.25F, 0.1F, new Item.Properties().stacksTo(1)).con(Estados.Efecto.FUEGO, 0.6F));
+    /** La horca: a dos manos, como la lanza; los dientes de 17 a 25,7. */
+    public static final RegistryObject<Arma> HORCA = OBJETOS.register("horca",
+            () -> new Arma("lanza", 6.0F, 17.0F, 25.7F, 0.35F, 0.2F, new Item.Properties().stacksTo(1)).aDosManos(1.0F));
+
     public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> SERES = DeferredRegister.create(
             ForgeRegistries.ENTITY_TYPES, DarkCraftMod.MODID);
     public static final RegistryObject<net.minecraft.world.entity.EntityType<Maniqui>> MANIQUI = SERES.register("maniqui",

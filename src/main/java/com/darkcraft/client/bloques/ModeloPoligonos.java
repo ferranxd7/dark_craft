@@ -31,7 +31,8 @@ import java.util.function.Function;
  * {@code darkcraft:poligonos} (lo registra {@link ClienteBloques}). En el JSON, {@code "caras"}: cada una con {@code "t"} (la
  * textura, sin #), {@code "p"} (3 o 4 puntos en 1/16, ya en su orden hacia fuera), {@code "uv"} (los suyos, en 0..16),
  * {@code "n"} (la normal), si esta en una cara del bloque, {@code "c"} (la cara: el juego la quita cuando el vecino la
- * tapa) y, si va sin sombra (las llamas, como las de los modelos de caja con {@code "shade": false}), {@code "s": 0}. Todo lo
+ * tapa), si va sin sombra (las llamas, como las de los modelos de caja con {@code "shade": false}), {@code "s": 0} y, si va a
+ * plena luz (la llama de la antorcha de los aldeanos, parte 13d1: reluce tambien a oscuras), {@code "l": 1}. Todo lo
  * calcula {@code tejados.py} o lo hecho en Blender ({@code tools/blender}, parte 12g: las vallas y los objetos); el giro del
  * estado se aplica aqui.
  */
@@ -39,7 +40,8 @@ public final class ModeloPoligonos implements IUnbakedGeometry<ModeloPoligonos> 
     public static final IGeometryLoader<ModeloPoligonos> CARGADOR =
             (json, ctx) -> new ModeloPoligonos(GsonHelper.getAsJsonArray(json, "caras"));
 
-    private record Cara(String textura, float[][] puntos, float[][] uv, float[] normal, Direction corte, boolean sombra) {}
+    private record Cara(String textura, float[][] puntos, float[][] uv, float[] normal, Direction corte, boolean sombra,
+                        boolean luz) {}
 
     private final List<Cara> caras = new ArrayList<>();
 
@@ -59,7 +61,8 @@ public final class ModeloPoligonos implements IUnbakedGeometry<ModeloPoligonos> 
             float[] nn = {n.get(0).getAsFloat(), n.get(1).getAsFloat(), n.get(2).getAsFloat()};
             Direction corte = o.has("c") ? Direction.byName(o.get("c").getAsString()) : null;
             boolean sombra = !o.has("s") || o.get("s").getAsInt() != 0;
-            caras.add(new Cara(GsonHelper.getAsString(o, "t"), pts, uvs, nn, corte, sombra));
+            boolean luz = o.has("l") && o.get("l").getAsInt() != 0;
+            caras.add(new Cara(GsonHelper.getAsString(o, "t"), pts, uvs, nn, corte, sombra, luz));
         }
     }
 
@@ -89,13 +92,15 @@ public final class ModeloPoligonos implements IUnbakedGeometry<ModeloPoligonos> 
             q.setDirection(direccion(n));
             q.setTintIndex(-1);
             q.setShade(c.sombra());
-            q.setHasAmbientOcclusion(true);
+            q.setHasAmbientOcclusion(!c.luz());
             for (int k = 0; k < 4; k++) {
                 int i = Math.min(k, p.length - 1);   // (el triangulo, con el ultimo punto repetido)
                 q.vertex(p[i][0], p[i][1], p[i][2]);
                 q.color(255, 255, 255, 255);
                 q.uv(tex.getU(c.uv()[i][0]), tex.getV(c.uv()[i][1]));
-                q.uv2(0, 0);
+                // (a plena luz: el juego coge lo mas alto entre esto y la luz del sitio —Forge, applyBakedLighting—)
+                if (c.luz()) q.uv2(240, 240);
+                else q.uv2(0, 0);
                 q.normal(n[0], n[1], n[2]);
                 q.endVertex();
             }

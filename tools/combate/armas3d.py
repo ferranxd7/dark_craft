@@ -45,7 +45,16 @@ TEXTURAS = {"espada_larga": {"hoja": "arma_acero_hoja", "guarda": "arma_acero_os
                       "cuero": "arma_cuero_puno"},
             "maza": {"hierro": "arma_acero_oscuro", "hoja": "arma_acero_hoja", "cuero": "arma_cuero_puno"},
             "escudo": {"cara": "arma_escudo", "dorso": "arma_escudo_dorso", "hierro": "arma_acero_oscuro",
-                       "cuero": "arma_cuero_puno"}}
+                       "cuero": "arma_cuero_puno"},
+            # (las del pueblo, parte 13d1)
+            "cuchilla": {"hoja": "arma_acero_viejo", "madera": "arma_madera_vieja", "laton": "oro_gastado",
+                         "hierro": "arma_acero_oscuro"},
+            "hoz": {"hoja": "arma_acero_viejo", "madera": "arma_madera_vieja", "hierro": "arma_acero_oscuro"},
+            "garrote": {"nudosa": "arma_garrote", "hierro": "arma_acero_oscuro"},
+            "antorcha_brea": {"madera": "arma_madera_vieja", "trapo": "antorcha_trapo", "llama": "arma_llamarada"},
+            "horca": {"asta": "arma_madera_vieja", "hierro": "arma_acero_viejo"}}
+# (las que se dibujan recortadas: la llama de la antorcha)
+RECORTADAS = {"antorcha_brea"}
 
 CODIGO_GEOMETRIA = r'''
 # ---------------------------------------------------------------- las armas
@@ -499,8 +508,149 @@ def escudo():
         bloque(P, (x0 - 0.15, y, 8.0), (0.3, 1.1, 5.2), "cuero")
     return P
 
+
+# ---------------------------------------------------------------- las del pueblo (parte 13d1: las del aldeano enloquecido)
+def hoja_plana(P, z0, z1, y_lomo, y_filo, grueso, hueco="hoja", filas=6, cols=6, cx=8.0, cy=8.0, punta=0.0):
+    """Una hoja plana y ancha (la de la cuchilla): del lomo (y_lomo, recto y gordo) al filo (y_filo: el bisel en el ultimo
+    tercio, afilado), de z0 a z1; `punta`: lo que se recorta la esquina de abajo del final (en diagonal)."""
+    def punto(i, j, lado):
+        u, w = i / filas, j / cols
+        y = y_lomo + (y_filo - y_lomo) * u
+        z = z0 + (z1 - z0) * w
+        if punta and w > 0.5:
+            z -= punta * max(0.0, u - 0.3) / 0.7 * (w - 0.5) * 2
+        t = grueso * (1.0 if u < 0.62 else max(0.05, 1.0 - (u - 0.62) / 0.38))
+        return Vector((cx + lado * t, y, z))
+    def uv(i, j):
+        return (16.0 * j / cols, 4.0 + 12.0 * i / filas)
+    for i in range(filas):
+        for j in range(cols):
+            for lado in (-1, 1):
+                pts = [punto(i, j, lado), punto(i, j + 1, lado), punto(i + 1, j + 1, lado), punto(i + 1, j, lado)]
+                cara_hacia(P, pts, [uv(i, j), uv(i, j + 1), uv(i + 1, j + 1), uv(i + 1, j)], hueco, (lado, 0, 0))
+    for j in range(cols):
+        for i, signo, v0, v1 in ((0, 1, 0.5, 1.5), (filas, -1, 15.6, 16.0)):
+            pts = [punto(i, j, -1), punto(i, j, 1), punto(i, j + 1, 1), punto(i, j + 1, -1)]
+            cara_hacia(P, pts, [(16.0 * j / cols, v0), (16.0 * j / cols, v1), (16.0 * (j + 1) / cols, v1),
+                                (16.0 * (j + 1) / cols, v0)], hueco, (0, signo, 0))
+    for i in range(filas):
+        for j, signo in ((0, -1), (cols, 1)):
+            pts = [punto(i, j, -1), punto(i, j, 1), punto(i + 1, j, 1), punto(i + 1, j, -1)]
+            cara_hacia(P, pts, [(0.5, 4.0 + 12.0 * i / filas), (1.5, 4.0 + 12.0 * i / filas),
+                                (1.5, 4.0 + 12.0 * (i + 1) / filas), (0.5, 4.0 + 12.0 * (i + 1) / filas)], hueco, (0, 0, signo))
+
+def cuchilla():
+    """La cuchilla de carnicero: el mango de madera vieja con tres remaches de laton, la virola y la hoja ancha y rectangular
+    (el lomo recto y gordo, el filo en bisel abajo y la esquina de la punta algo comida), vieja, manchada y con oxido."""
+    P = Pieza()
+    torno_z(P, [(4.0, 0.36), (4.3, 0.5), (6.0, 0.52), (8.0, 0.55), (10.0, 0.52), (10.6, 0.48)], 8, "madera", tapa_ini="madera")
+    for z in (5.4, 7.5, 9.6):
+        bloque(P, (8.0, 8.0, z), (1.18, 0.32, 0.32), "laton")
+    torno_z(P, [(10.4, 0.6), (11.1, 0.58)], 8, "hierro", tapa_ini="hierro", tapa_fin="hierro")
+    hoja_plana(P, 10.9, 19.8, 8.75, 3.6, 0.24, punta=0.9)
+    return P
+
+def hoz():
+    """La hoz: el mango de madera vieja, la virola y la hoja en media luna en el plano del mango (sube del mango, se curva
+    hacia un lado y vuelve con la punta hacia abajo; el filo, por dentro de la curva, y el lomo por fuera)."""
+    P = Pieza()
+    torno_z(P, [(3.6, 0.42), (4.0, 0.52), (8.0, 0.56), (10.8, 0.5), (11.2, 0.46)], 8, "madera", tapa_ini="madera")
+    torno_z(P, [(11.0, 0.55), (12.0, 0.5)], 8, "hierro", tapa_ini="hierro", tapa_fin="hierro")
+    yc, zc, R = 8.0 - 3.3, 12.6, 3.45
+    n = 12
+    th0, th1 = math.radians(-8), math.radians(222)
+    def borde(k, lado, filo):
+        th = th0 + (th1 - th0) * k / n
+        f = k / n
+        w = 1.2 * (1.0 - f) ** 0.8 + 0.04
+        r = R + (-0.75 * w if filo else 0.25 * w)
+        t = (0.03 if filo else 0.17 * (1.0 - 0.5 * f))
+        return Vector((8.0 + lado * t, yc + r * math.cos(th), zc + r * math.sin(th)))
+    for k in range(n):
+        u0, u1 = 16.0 * k / n, 16.0 * (k + 1) / n
+        for lado in (-1, 1):
+            pts = [borde(k, lado, False), borde(k + 1, lado, False), borde(k + 1, lado, True), borde(k, lado, True)]
+            cara_hacia(P, pts, [(u0, 4.0), (u1, 4.0), (u1, 16.0), (u0, 16.0)], "hoja", (lado, 0, 0))
+        for filo, v0, v1 in ((False, 0.5, 1.5), (True, 15.6, 16.0)):
+            pts = [borde(k, -1, filo), borde(k, 1, filo), borde(k + 1, 1, filo), borde(k + 1, -1, filo)]
+            th = th0 + (th1 - th0) * (k + 0.5) / n
+            fuera = (0, math.cos(th) * (-1 if filo else 1), math.sin(th) * (-1 if filo else 1))
+            cara_hacia(P, pts, [(u0, v0), (u0, v1), (u1, v1), (u1, v0)], "hoja", fuera)
+    return P
+
+def _radio_en(perfil, z):
+    for (za, ra), (zb, rb) in zip(perfil, perfil[1:]):
+        if za <= z <= zb:
+            return ra + (rb - ra) * (z - za) / (zb - za)
+    return perfil[-1][1]
+
+def garrote():
+    """El garrote: un palo nudoso de roble que engorda hacia la cabeza, con nudos y clavos de hierro clavados en lo gordo."""
+    P = Pieza()
+    perfil = [(2.6, 0.3), (3.0, 0.62), (3.5, 0.6), (4.0, 0.5), (8.0, 0.55), (11.5, 0.66), (13.5, 0.85), (15.5, 1.08),
+              (17.0, 1.25), (18.5, 1.36), (20.0, 1.42), (21.2, 1.36), (22.0, 1.12), (22.5, 0.7), (22.75, 0.2)]
+    torno_z(P, perfil, 9, "nudosa", tapa_ini="nudosa")
+    # los nudos (bultos) y los clavos
+    for z, a, nudo in ((12.6, 40, True), (16.2, 200, True), (19.4, 310, True), (15.2, 20, False), (16.6, 140, False),
+                       (17.8, 260, False), (18.9, 60, False), (19.6, 200, False), (20.4, 320, False), (17.2, 330, False),
+                       (19.1, 110, False), (21.0, 240, False), (14.4, 280, False)):
+        r = _radio_en(perfil, z)
+        ang = math.radians(a)
+        ca, sa = math.cos(ang), math.sin(ang)
+        if nudo:
+            tubo(P, [(8.0 + (r - 0.25) * ca, 8.0 + (r - 0.25) * sa, z - 0.4), (8.0 + (r + 0.12) * ca, 8.0 + (r + 0.12) * sa, z),
+                     (8.0 + (r - 0.25) * ca, 8.0 + (r - 0.25) * sa, z + 0.4)], [0.2, 0.42, 0.2], 6, 0.0, [0.0] * 3, "nudosa",
+                 v_de=lambda q: 4.0 * q, tapa_ini="nudosa", tapa_fin="nudosa")
+        else:
+            tubo(P, [(8.0 + (r - 0.1) * ca, 8.0 + (r - 0.1) * sa, z), (8.0 + (r + 0.6) * ca, 8.0 + (r + 0.6) * sa, z + 0.08)],
+                 [0.11, 0.03], 4, 0.0, [0.0, 0.0], "hierro", v_de=lambda q: 4.0 * q, tapa_ini="hierro")
+            bloque(P, (8.0 + (r + 0.02) * ca, 8.0 + (r + 0.02) * sa, z), (0.3, 0.3, 0.3), "hierro")
+    return P
+
+def llama_z(P, cx, cy, z0, ancho, alto, hueco="llama"):
+    """Una llama a lo largo de z (la de la antorcha): tres planos que se cruzan, por las dos caras (sin sombra, a plena luz)."""
+    w = ancho / 2
+    for ang in (0, 60, 120):
+        a = math.radians(ang)
+        dx, dy = w * math.cos(a), w * math.sin(a)
+        pts = [(cx - dx, cy - dy, z0), (cx + dx, cy + dy, z0), (cx + dx, cy + dy, z0 + alto), (cx - dx, cy - dy, z0 + alto)]
+        uvs = [(0, 16), (16, 16), (16, 0), (0, 0)]
+        n = (-math.sin(a), math.cos(a), 0)
+        cara_hacia(P, pts, uvs, hueco, n)
+        cara_hacia(P, list(reversed(pts)), list(reversed(uvs)), hueco, (-n[0], -n[1], 0))
+
+def antorcha():
+    """La antorcha: un palo de madera vieja, la cabeza de trapos con brea (gorda e irregular) y la llama."""
+    P = Pieza()
+    torno_z(P, [(2.8, 0.36), (3.1, 0.48), (9.0, 0.5), (14.0, 0.54), (15.4, 0.56)], 8, "madera", tapa_ini="madera")
+    torno_z(P, [(14.6, 0.62), (15.2, 0.92), (16.4, 1.04), (17.6, 1.0), (18.6, 0.86), (19.1, 0.5)], 9, "trapo",
+            tapa_fin="trapo")
+    for z, a in ((15.6, 30), (17.0, 160), (18.1, 280)):
+        ang = math.radians(a)
+        bloque(P, (8.0 + 0.95 * math.cos(ang), 8.0 + 0.95 * math.sin(ang), z), (0.4, 0.4, 0.5), "trapo")
+    llama_z(P, 8.0, 8.0, 15.4, 4.6, 10.5)
+    return P
+
+def horca():
+    """La horca de aventar: el palo largo de madera vieja, la virola, el travesano y los tres dientes de hierro (los de los lados
+    salen de las puntas del travesano), viejos y con oxido."""
+    P = Pieza()
+    torno_z(P, [(-2.0, 0.3), (-1.8, 0.48), (8.0, 0.5), (16.0, 0.48), (23.4, 0.46)], 8, "asta", tapa_ini="asta")
+    torno_z(P, [(22.8, 0.58), (24.6, 0.52), (25.2, 0.44)], 8, "hierro", tapa_ini="hierro")
+    # (los dientes, de lado a lado en la x del objeto: con las manos como las de la lanza —los antebrazos hacia abajo— quedan
+    # tumbados, uno al lado de otro)
+    tubo(P, [(6.05, 8.0, 25.7), (7.0, 8.0, 25.3), (8.0, 8.0, 25.15), (9.0, 8.0, 25.3), (9.95, 8.0, 25.7)], [0.24] * 5, 6, 0.0,
+         [0.0] * 5, "hierro", v_de=lambda q: 4.0 * q, tapa_ini="hierro", tapa_fin="hierro")
+    for dy in (-1.95, 0.0, 1.95):
+        eje = [(8.0 + dy, 8.0, 25.3 if dy == 0 else 25.6), (8.0 + dy * 1.02, 8.1, 28.0), (8.0 + dy * 1.03, 8.25, 30.5),
+               (8.0 + dy * 1.02, 8.4, 32.6), (8.0 + dy, 8.5, 33.7)]
+        tubo(P, eje, [0.22, 0.19, 0.16, 0.12, 0.02], 5, 0.0, [0.0] * 5, "hierro", v_de=lambda q: 4.0 * q,
+             tapa_ini="hierro")
+    return P
+
 MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga, "mandoble": mandoble, "lanza": lanza, "hacha": hacha,
-           "maza": maza, "escudo": escudo}
+           "maza": maza, "escudo": escudo, "cuchilla": cuchilla, "hoz": hoz, "garrote": garrote, "antorcha_brea": antorcha,
+           "horca": horca}
 '''
 
 # ------------------------------------------------------------------ las texturas (128 x 128)
@@ -653,6 +803,149 @@ def tex_asta():
     return np.clip(col, 0, 1)
 
 
+def tex_acero_viejo():
+    """El acero viejo de las armas del pueblo (la cuchilla, la hoz, los dientes de la horca): oscuro y sin pulir, con las rayas
+    del uso a lo largo (la u), la patina a manchas grandes, el oxido que se come el lomo y sale a rodales (granulado, con
+    picaduras), la sangre seca en regueros que bajan hacia el filo y el filo afinado de la piedra (de la v 104 en adelante: lo
+    que va del lomo, en la v 32, al filo, en la 128; mas claro y con mellas). Lo de encima de la v 32 (los dientes de la horca, la
+    virola), el mismo acero sin filo."""
+    v = np.arange(N)[:, None] * np.ones((1, N))
+    u = np.ones((N, 1)) * np.arange(N)[None, :]
+    lum = 0.43 + 0.035 * (_ruido(70, N, N, 40, 1.3) - 0.5) + 0.02 * (_ruido(69, N, N, 12, 0.9) - 0.5)
+    lum = lum - 0.07 * np.clip((_ruido(71, N, N, 56, 30) - 0.35) * 1.6, 0, 1)
+    # el filo afinado: el bisel mas claro y la raya brillante del final, con mellas (sin brillo y oscuras)
+    bisel = np.clip((v - 104) / 10.0, 0, 1)
+    lum = lum + 0.09 * bisel + 0.1 * (v >= 124)
+    mella_col = _ruido(75, N, 1, 5, 1)[0] > 0.7
+    mella = (v >= 120) & mella_col[None, :] & (v >= 128 - 4 * _ruido(76, N, 1, 2, 1)[0][None, :] - 1)
+    lum = np.where(mella, lum * 0.55, lum)
+    col = np.stack([lum * 0.97, lum * 0.99, lum * 1.04], -1)
+    # el oxido: el lomo comido y rodales (granulado; nunca en lo afinado)
+    lomo = np.clip(1.0 - np.abs(v - 34) / 10.0, 0, 1) * (v >= 26)
+    rod = np.clip((_ruido(72, N, N, 22, 16) - 0.6) * 3.2, 0, 1)
+    grano = _ruido(73, N, N, 1.6, 1.6)
+    oxi = np.clip(np.maximum(lomo * (0.55 + 0.6 * _ruido(74, N, N, 6, 4)), rod) * (1.0 - bisel) + (v < 26) * rod * 0.8, 0, 1)
+    oxi = oxi * (0.75 + 0.25 * grano)
+    tono = 0.5 + 0.5 * _ruido(77, N, N, 5, 5)
+    oxc = np.stack([0.3 + 0.16 * tono, 0.16 + 0.08 * tono, 0.09 + 0.03 * tono], -1)
+    col = col * (1 - oxi[..., None]) + oxc * oxi[..., None]
+    pic = (grano > 0.86) & (oxi > 0.35)
+    col = np.where(pic[..., None], col * 0.62, col)
+    # la sangre seca: regueros que bajan hacia el filo (y alguna mancha), parda
+    r = np.random.default_rng(78)
+    san = np.zeros((N, N))
+    for _ in range(5):
+        # un reguero que nace fino de una salpicadura, se tuerce un poco, engorda al bajar y acaba en su gota
+        x0, y0 = r.uniform(0, N), r.uniform(50, 92)
+        largo, ancho = r.uniform(12, 30), r.uniform(1.1, 1.8)
+        du = (u - x0 + N / 2) % N - N / 2
+        t = (v - y0) / largo
+        tc = np.clip(t, 0, 1)
+        x = du - 1.1 * np.sin(tc * 5.0 + x0) * tc
+        w = ancho * (0.4 + 0.45 * tc)
+        san = np.maximum(san, 0.85 * np.clip(1.0 - np.abs(x) / w, 0, 1) ** 0.5 * (t > 0) * (t < 1))
+        gx = 1.1 * np.sin(5.0 + x0)
+        san = np.maximum(san, np.clip(1.0 - np.sqrt((du - gx) ** 2 + (v - y0 - largo) ** 2) / (ancho * 1.05), 0, 1) ** 0.4)
+        salp = np.clip(1.0 - np.sqrt((du / 9.0) ** 2 + ((v - y0) / 5.0) ** 2), 0, 1)
+        san = np.maximum(san, 0.8 * np.clip(salp * 2.0 - 1.4 * _ruido(int(x0) + 300, N, N, 2.5, 2.5), 0, 1) ** 0.6)
+    san = np.maximum(san, 0.7 * np.clip((_ruido(79, N, N, 9, 7) - 0.74) * 4, 0, 1) * (v > 60))
+    san = np.clip(san, 0, 1) * (0.62 + 0.25 * _ruido(80, N, N, 4, 4))
+    col = col * (1 - san[..., None]) + np.array([0.24, 0.05, 0.04]) * san[..., None]
+    return np.clip(col, 0, 1)
+
+
+def tex_llamarada(fotogramas=32):
+    """La llama de la antorcha de brea (parte 13d1): sale apretada de los trapos (abajo, la mitad del ancho), se hincha hasta
+    casi todo el ancho a un tercio de alto (envuelve la cabeza) y sube estrechandose en tres o cuatro lenguas que ondean y
+    parpadean; el ruido sube un numero entero de vueltas en la animacion (se repite sin salto), el corazon blanco y amarillo
+    abajo y en medio, los bordes naranjas y las puntas rojas, y alguna chispa suelta. Color seguido (no la rampa de los
+    bloques) y la transparencia recortada. Devuelve la tira rgba (fotogramas * N, N, 4)."""
+    sys.path.insert(0, os.path.join(RAIZ, "tools", "bloques"))
+    from pintor import ruido as _rr
+    n = N
+    rng = np.random.default_rng(130)
+    ys, xs = np.mgrid[0:n, 0:n] + 0.5
+    y = (n - ys) / n                 # 0 abajo, 1 arriba
+    x = (xs - n / 2) / (n / 2)       # -1..1
+    turb = _rr(131, base=4, octavas=3, n=n)
+    turb2 = _rr(132, base=8, octavas=2, n=n)
+    lenguas = [dict(cx=rng.uniform(-0.45, 0.45), alto=rng.uniform(0.72, 0.97), ancho=rng.uniform(0.16, 0.26),
+                    parpadeo=int(rng.integers(1, 4)), fase=rng.uniform(0, 2 * math.pi), olas=int(rng.integers(1, 3)),
+                    ola=rng.uniform(0.06, 0.14)) for _ in range(4)]
+    chispas = [dict(x=rng.uniform(-0.6, 0.6), y0=rng.uniform(0, 1), vel=int(rng.integers(1, 3)), fase=rng.uniform(0, 6.28))
+               for _ in range(7)]
+    fuego = np.array([[0.0, 0.25, 0.04, 0.01], [0.3, 0.62, 0.12, 0.02], [0.5, 0.9, 0.36, 0.05], [0.7, 1.0, 0.62, 0.16],
+                      [0.86, 1.0, 0.84, 0.42], [1.0, 1.0, 0.97, 0.82]])
+    tira = np.zeros((fotogramas * n, n, 4), np.uint8)
+    for t in range(fotogramas):
+        f = t / fotogramas
+        off = int(round(f * n * 2)) % n
+        T = np.roll(turb, -off, axis=0)
+        T2 = np.roll(turb2, -(2 * off) % n, axis=0)
+        # el cuerpo: apretado abajo, hinchado a un tercio, que se cierra arriba (con su vaiven)
+        vaiven = 0.07 * np.sin(2 * math.pi * (f * 2 + y * 0.9)) * y
+        r = np.where(y < 0.32, 0.5 + 0.38 * np.sin(np.clip(y / 0.32, 0, 1) * math.pi / 2),
+                     0.88 * np.clip(1.0 - (y - 0.32) / 0.5, 0, 1) ** 0.85)
+        dx = np.abs(x - vaiven)
+        cuerpo = np.clip(1.0 - dx / (r + 1e-6), 0, 1) ** 0.6 * (r > 0)
+        inten = cuerpo * (0.75 + 0.25 * np.clip(1.0 - y / 0.6, 0, 1))
+        for L in lenguas:
+            h = L["alto"] * (0.82 + 0.18 * math.sin(2 * math.pi * L["parpadeo"] * f + L["fase"]))
+            sw = L["ola"] * np.sin(2 * math.pi * (L["olas"] * f + y * 1.2) + L["fase"]) * y
+            d = np.abs(x - L["cx"] * np.clip(y / 0.5, 0.3, 1.0) - sw)
+            perfil = np.clip(1.0 - (y - 0.25) / (h - 0.25 + 1e-6), 0, 1) ** 0.55 * (y > 0.25)
+            e = np.clip(1.0 - d / (L["ancho"] * perfil + 1e-6), 0, 1) ** 0.7 * (y < h)
+            inten = np.maximum(inten, e * (0.55 + 0.45 * np.clip(1.0 - y / h, 0, 1)))
+        v = inten * (0.5 + 0.62 * T + 0.25 * (T2 - 0.5)) - 0.1 * y
+        m = v > 0.25
+        luz = np.clip((v - 0.25) / 0.62 + 0.45 * np.clip(1.0 - y / 0.45, 0, 1) * np.clip(1.0 - dx / 0.6, 0, 1), 0, 1)
+        col = np.stack([np.interp(luz, fuego[:, 0], fuego[:, k]) for k in (1, 2, 3)], -1)
+        img = np.zeros((n, n, 4))
+        img[..., :3] = col
+        img[..., 3] = np.where(m, 1.0, 0.0)
+        for c in chispas:
+            cy = (c["y0"] + f * c["vel"]) % 1.0
+            if cy < 0.55:
+                continue
+            cx = c["x"] + 0.05 * math.sin(2 * math.pi * f * 3 + c["fase"])
+            px, py = int((cx + 1) * n / 2), int((1 - cy) * n)
+            if 0 <= px < n - 1 and 0 <= py < n - 1:
+                img[py:py + 2, px:px + 2, :3] = (1.0, 0.86, 0.5)
+                img[py:py + 2, px:px + 2, 3] = 1.0
+        tira[t * n:(t + 1) * n] = (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
+    return tira
+
+
+def tex_madera_vieja():
+    """La madera vieja de los mangos y los palos: la del asta, oscura, sucia de manos y de hollin, con grietas a lo largo."""
+    col = tex_asta() * np.array([0.62, 0.58, 0.55])
+    v = np.arange(N)[:, None] * np.ones((1, N))
+    u = np.ones((N, 1)) * np.arange(N)[None, :]
+    mug = np.clip((_ruido(81, N, N, 18, 30) - 0.45) * 1.6, 0, 1)[..., None]
+    col = col * (1 - 0.4 * mug) + np.array([0.08, 0.06, 0.05]) * 0.4 * mug
+    gri = (np.abs(_ruido(82, N, N, 3, 90) - 0.5) < 0.02)[..., None]
+    col = np.where(gri, col * 0.45, col)
+    return np.clip(col, 0, 1)
+
+
+def tex_garrote():
+    """La madera del garrote: roble basto con la veta retorcida, nudos oscuros con sus anillos, golpes y manchas de sangre."""
+    v = np.arange(N)[:, None] * np.ones((1, N))
+    u = np.ones((N, 1)) * np.arange(N)[None, :]
+    torc = (u + 0.35 * v) % N
+    veta = 0.08 * (_ruido(91, N, N, 2.0, 40) - 0.5) + 0.05 * (_ruido(92, N, N, 1.0, 12) - 0.5)
+    lum = 0.36 + veta + 0.05 * (_ruido(93, N, N, 20, 20) - 0.5) + 0.03 * np.sin(torc / N * 2 * np.pi * 6)
+    r = np.random.default_rng(94)
+    for _ in range(5):
+        cu, cv = r.uniform(0, N), r.uniform(0, N)
+        d = np.sqrt(((u - cu + N / 2) % N - N / 2) ** 2 * 2.5 + ((v - cv + N / 2) % N - N / 2) ** 2)
+        lum = lum - 0.16 * np.exp(-(d / 3.0) ** 2) + 0.05 * np.cos(d * 1.4) * np.exp(-(d / 7) ** 2)
+    col = np.stack([lum * 1.1, lum * 0.86, lum * 0.62], -1)
+    san = np.clip((_ruido(95, N, N, 9, 9) - 0.64) * 4, 0, 1)[..., None] * (v > 48)[..., None]
+    col = col * (1 - 0.7 * san) + np.array([0.22, 0.04, 0.03]) * 0.7 * san
+    return np.clip(col, 0, 1)
+
+
 def _arbol(X, Y, cx, cy, s):
     """El arbol aureo (mascara): el de los estandartes de la ciudad (`tools/bloques/ciudad.py`)."""
     sys.path.insert(0, os.path.join(RAIZ, "tools", "bloques"))
@@ -716,9 +1009,15 @@ def texturas():
     d = os.path.join(ASSETS, "textures", "block")
     for nombre, f in (("arma_acero_hoja", tex_hoja), ("arma_acero_oscuro", tex_acero_oscuro), ("arma_cuero_puno", tex_cuero),
                       ("arma_katana_hoja", tex_katana), ("arma_tsuka_ito", tex_tsuka), ("arma_asta_fresno", tex_asta),
-                      ("arma_escudo", tex_escudo), ("arma_escudo_dorso", tex_escudo_dorso)):
+                      ("arma_escudo", tex_escudo), ("arma_escudo_dorso", tex_escudo_dorso),
+                      ("arma_acero_viejo", tex_acero_viejo), ("arma_madera_vieja", tex_madera_vieja),
+                      ("arma_garrote", tex_garrote)):
         a = (f() * 255 + 0.5).astype(np.uint8)
         Image.fromarray(a, "RGB").convert("RGBA").save(os.path.join(d, nombre + ".png"))
+    # (la llama de la antorcha, animada: un tick por fotograma, como el fuego de los bloques)
+    Image.fromarray(tex_llamarada(), "RGBA").save(os.path.join(d, "arma_llamarada.png"))
+    with open(os.path.join(d, "arma_llamarada.png.mcmeta"), "w", encoding="utf-8") as fh:
+        json.dump({"animation": {"frametime": 1}}, fh)
 
 
 # ------------------------------------------------------------------ los modelos
@@ -797,7 +1096,8 @@ def modelos():
         puntos = [p[:3] for c in caras for p in c["p"]]
         t = {k: "darkcraft:block/" + v for k, v in huecos.items()}
         t["particle"] = t["hoja"] if "hoja" in t else next(iter(t.values()))
-        m = {"loader": "darkcraft:poligonos", "render_type": "minecraft:solid", "textures": t, "caras": caras,
+        m = {"loader": "darkcraft:poligonos", "render_type": "minecraft:cutout" if nombre in RECORTADAS else "minecraft:solid",
+             "textures": t, "caras": caras,
              "gui_light": "front", "display": display_escudo(puntos) if nombre == "escudo" else display(puntos)}
         with open(os.path.join(ASSETS, "models", "item", nombre + ".json"), "w", encoding="utf-8") as f:
             json.dump(m, f, separators=(",", ":"))

@@ -17,8 +17,10 @@ import json
 import math
 import os
 
-# los huecos que van sin sombra (como las llamas de los modelos de caja: "shade": false)
+# los huecos que van sin sombra (como las llamas de los modelos de caja: "shade": false) y los que van a plena luz ("l": 1; las
+# llamas de las antorchas de la parte 13d1: relucen tambien a oscuras)
 SIN_SOMBRA = {"llama"}
+A_PLENA_LUZ = {"llama"}
 
 BASE = r'''
 # ---------------------------------------------------------------- lo que se arma: caras con su hueco y sus uv
@@ -435,6 +437,8 @@ def caras_de(P, ns):
                 c["c"] = corte
             if h in SIN_SOMBRA:
                 c["s"] = 0
+            if h in A_PLENA_LUZ:
+                c["l"] = 1
             out.append(c)
     return out
 
