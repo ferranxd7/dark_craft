@@ -45,6 +45,11 @@ public final class Animaciones {
         /** Cuando se le puede dar el golpe critico (los enemigos: con la guardia rota y desviado; parte 13b2). */
         public final float[] abierto;
         /**
+         * Cuando su arma da contra el suelo y, si se queda clavada, cuando la saca (los enemigos: el golpe de arriba abajo y el
+         * salto del caballero acorazado; parte 13c2). Null, nunca.
+         */
+        public final float[] suelo;
+        /**
          * Los golpes criticos (parte 13b3): cuando da cada uno de sus dos golpes y que parte del dano (t1, parte1, t2, parte2), a
          * cuanto se pone el enemigo (bloques, de centro a centro) y, los de quien lo recibe, desde cuando esta tendido en el suelo
          * (si muere ahi, se queda tendido y se deshace en ceniza). Null, nada.
@@ -70,6 +75,7 @@ public final class Animaciones {
             inmune = cb != null && cb.has("inmune") ? floats(cb.getAsJsonArray("inmune")) : null;
             hiper = cb != null && cb.has("hiper") ? floats(cb.getAsJsonArray("hiper")) : null;
             abierto = cb != null && cb.has("abierto") ? floats(cb.getAsJsonArray("abierto")) : null;
+            suelo = cb != null && cb.has("suelo") ? floats(cb.getAsJsonArray("suelo")) : null;
             critico = cb != null && cb.has("critico") ? floats(cb.getAsJsonArray("critico")) : null;
             distancia = cb != null && cb.has("distancia") ? floats(cb.getAsJsonArray("distancia")) : null;
             tendido = cb != null && cb.has("tendido") ? floats(cb.getAsJsonArray("tendido")) : null;

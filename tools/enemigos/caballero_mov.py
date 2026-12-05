@@ -309,15 +309,18 @@ def propias():
 
 
 def todas():
-    """Las suyas y las del soldado que valen tal cual (su guardia, la muerte, la pelea y los criticos que recibe)."""
-    return propias() + [HM.guardia(), HM.muerte()] + P.todas() + HC.todas()
+    """Las suyas, las de su pelea (`caballero_pelea.py`: con el mandoble y el salto) y las del soldado que valen tal cual (su
+    guardia, la muerte, la pelea con el escudo y los criticos que recibe)."""
+    import caballero_pelea as CP
+    return propias() + CP.todas() + [HM.guardia(), HM.muerte()] + P.todas() + HC.todas()
 
 
 def guardar():
     esq = K.esqueleto()
     nombres = [h.nombre for h in esq.huesos]
     clips = {}
-    combate = {**P.COMBATE, **HC.COMBATE}
+    import caballero_pelea as CP
+    combate = {**P.COMBATE, **HC.COMBATE, **CP.COMBATE}
     for m in todas():
         q, p = [], []
         usados = set()

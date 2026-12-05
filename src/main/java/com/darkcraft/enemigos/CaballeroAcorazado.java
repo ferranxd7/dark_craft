@@ -10,6 +10,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -33,7 +34,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * celada de cimera, sin capa) o la maza y el escudo (la celada y la capa); y uno de cada diez es capitan ({@link #capitan}: el
  * almete con su penacho de crines, la capa con el arbol aureo, los filos dorados de sus placas, mas vida y mas runas). Mas lento
  * y mas pesado que el soldado (la ronda despacio, derecho; corre como puede), con mucha armadura y su postura: aguanta unos
- * cuantos golpes seguidos sin tambalearse. Todavia no ataca: sus golpes, su escudo y su pelea van en la parte 13c2.
+ * cuantos golpes seguidos sin tambalearse.
+ *
+ * <p>Su pelea (parte 13c2; la del soldado, {@link SoldadoHueco.Pelear}, con sus golpes y sus numeros): con el mandoble, el tajo
+ * en diagonal desde el hombro (y a veces el reves que le sigue), el golpe de arriba abajo hasta el suelo (se queda clavado un
+ * momento: el hueco para castigarle) y, algo lejos, la estocada con un paso largo ({@code caballero_pelea.py}); con el escudo, los
+ * golpes del soldado y, desde lejos, el salto con un tajo de arriba abajo. Pega mas que el soldado (el capitan, mas aun), en lo
+ * fuerte de sus golpes casi no se tambalea ({@link #posturaHiper}), su escudo aguanta mas y casi nunca se aparta.
  */
 public class CaballeroAcorazado extends SoldadoHueco {
     public static final int MANDOBLE = 0, ESPADA_ESCUDO = 1, MAZA_ESCUDO = 2;
@@ -48,11 +55,23 @@ public class CaballeroAcorazado extends SoldadoHueco {
     public static final float RUNAS_CAPITAN = 2.4F;
     /** Uno de cada tantos es capitan. */
     public static final float CAPITANES = 0.1F;
-    /** Su postura: lo que aguanta de golpes seguidos sin tambalearse (el capitan, mas). */
-    public static final float POSTURA_K = 18F, POSTURA_CAPITAN = 26F;
+    /** Su postura: lo que aguanta de golpes seguidos sin tambalearse (el capitan, mas); en lo fuerte de sus golpes, tantas veces mas. */
+    public static final float POSTURA_K = 18F, POSTURA_CAPITAN = 26F, POSTURA_HIPER = 1.8F;
+    /** El aguante de su escudo (el capitan, mas). */
+    public static final float AGUANTE_K = 100F, AGUANTE_CAPITAN = 130F;
+    /** Lo que pega el capitan de mas. */
+    public static final float GOLPE_CAPITAN = 1.25F;
+    /** Desde donde salta (con el escudo; de centro a centro: el salto le echa 2,8 bloques adelante y su arma llega a unos 5). */
+    public static final double SALTO_DESDE = 3.4, SALTO_HASTA = 4.7;
+    /** Hasta donde, mas alla de lo que alcanza, mete la estocada con el mandoble (se echa 1,6 adelante: llega a unos 4,2). */
+    public static final double ESTOCADA_MAS = 1.1;
 
     private static final EntityDataAccessor<Boolean> CAPITAN = SynchedEntityData.defineId(CaballeroAcorazado.class,
             EntityDataSerializers.BOOLEAN);
+
+    /** (en el servidor) la tirada de los golpes desde lejos: cada 1,5 s una nueva (asi no salta siempre que se acerca). */
+    private long tiradaEn;
+    private float tirada = 1F;
 
     public CaballeroAcorazado(EntityType<? extends CaballeroAcorazado> t, Level l) {
         super(t, l);
@@ -134,18 +153,121 @@ public class CaballeroAcorazado extends SoldadoHueco {
     }
 
     @Override
-    protected boolean ataca() {
-        return false;
-    }
-
-    @Override
     protected float posturaFirme() {
         return capitan() ? POSTURA_CAPITAN : POSTURA_K;
     }
 
     @Override
+    protected float posturaHiper() {
+        return posturaFirme() * POSTURA_HIPER;
+    }
+
+    @Override
+    protected float aguanteEscudoMax() {
+        return capitan() ? AGUANTE_CAPITAN : AGUANTE_K;
+    }
+
+    /** Casi nunca se aparta (con el mandoble, el unico sin escudo: aguanta y contesta). */
+    @Override
+    protected float apartarse() {
+        return 0.2F;
+    }
+
+    /**
+     * Hasta donde ataca (de centro a centro; lo que llega cada golpe, sin moverse el otro: con el mandoble, el tajo 3,0, el reves
+     * 3,1, el de arriba abajo 3,2 y la estocada 4,3; con la espada, el tajo 2,65 y la estocada 3,7; con la maza, el tajo 2,5).
+     */
+    @Override
     protected double alcance() {
-        return variante() == MANDOBLE ? 3.2 : 2.6;
+        return switch (variante()) {
+            case MANDOBLE -> 2.9;
+            case MAZA_ESCUDO -> 2.3;
+            default -> 2.5;
+        };
+    }
+
+    // ------------------------------------------------------------------ sus golpes (parte 13c2)
+
+    @Override
+    protected void atacar(LivingEntity obj, double d) {
+        float r = random.nextFloat(), s = random.nextFloat();
+        switch (variante()) {
+            case MANDOBLE -> {
+                // de cerca, el tajo (y a veces el reves) o el golpe de arriba abajo; algo mas lejos, a veces, la estocada
+                String g = d > 2.4 && r < 0.4F ? "estocada" : r < 0.32F ? "golpe" : "tajo";
+                golpear(g, "tajo".equals(g) && s < 0.55F ? "reves" : null, obj);
+            }
+            case MAZA_ESCUDO -> {
+                String g = d < 1.8 && r < 0.25F ? "escudo" : "tajo";
+                golpear(g, "tajo".equals(g) && s < 0.5F ? "reves" : null, obj);
+            }
+            default -> {
+                String g = d < 1.8 && r < 0.2F ? "escudo" : d > 2.2 || r < 0.35F ? "estocada" : "tajo";
+                golpear(g, "tajo".equals(g) && s < 0.6F ? "reves" : null, obj);
+            }
+        }
+    }
+
+    /** Desde lejos: con el mandoble, la estocada (algo mas alla de lo que alcanza); con el escudo, el salto. */
+    @Override
+    protected String deLejos(double d) {
+        long ahora = level().getGameTime();
+        if (ahora >= tiradaEn) {
+            tiradaEn = ahora + 30;
+            tirada = random.nextFloat();
+        }
+        if (variante() == MANDOBLE) return d <= alcance() + ESTOCADA_MAS && tirada < 0.3F ? "estocada" : null;
+        return d >= SALTO_DESDE && d <= SALTO_HASTA && tirada < 0.25F ? "salto" : null;
+    }
+
+    @Override
+    protected float danoDe(String a) {
+        float base = switch (variante()) {
+            case MANDOBLE -> switch (a) {
+                case "reves" -> 7F;
+                case "golpe" -> 11F;
+                case "estocada" -> 9F;
+                default -> 8F;
+            };
+            case MAZA_ESCUDO -> switch (a) {
+                case "reves" -> 5.5F;
+                case "escudo" -> 3F;
+                case "salto" -> 9F;
+                default -> 6.5F;
+            };
+            default -> switch (a) {
+                case "reves" -> 5F;
+                case "estocada" -> 7F;
+                case "escudo" -> 3F;
+                case "salto" -> 8F;
+                default -> 6F;
+            };
+        };
+        return capitan() ? base * GOLPE_CAPITAN : base;
+    }
+
+    /**
+     * Lo que empuja: el de escudo, el de arriba abajo, el salto y la estocada con el mandoble. (El tajo, no: el tambaleo ya echa
+     * atras al que lo recibe, y con el empujon el reves de la tanda ya no le llegaba.)
+     */
+    @Override
+    protected double empujon(String a) {
+        return switch (a) {
+            case "escudo" -> 1.0;
+            case "golpe" -> 0.6;
+            case "salto" -> 0.7;
+            case "estocada" -> variante() == MANDOBLE ? 0.35 : 0.0;
+            default -> 0.0;
+        };
+    }
+
+    @Override
+    protected float tonoGolpe() {
+        return switch (variante()) {
+            case MANDOBLE -> 0.84F;
+            case MAZA_ESCUDO -> 0.8F;
+            default -> 0.96F;
+        };
     }
 
     @Override

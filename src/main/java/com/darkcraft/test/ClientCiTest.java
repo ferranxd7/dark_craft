@@ -214,12 +214,14 @@ public final class ClientCiTest {
             fin = pelea13b2(fin + 20, true);
             fin = critico13b3(fin + 20, true);
             fin = caballero13c1(fin + 20, true);
+            fin = caballero13c2(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
         if (PLAN.equals("caballeros")) {
-            log("Plan: el caballero acorazado (parte 13c)");
+            log("Plan: el caballero acorazado (parte 13c: su cuerpo y su pelea)");
             int fin = caballero13c1(20, true);
+            fin = caballero13c2(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -238,6 +240,7 @@ public final class ClientCiTest {
         fin = pelea13b2(fin + 20, false);
         fin = critico13b3(fin + 20, false);
         fin = caballero13c1(fin + 20, false);
+        fin = caballero13c2(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -4354,7 +4357,7 @@ public final class ClientCiTest {
      * este el jugador), quietos (de frente, de lado, de espaldas —la capa—, la cara de cerca, el capitan de frente y de espaldas; de
      * noche, los ojos), uno que anda (la ronda: la capa se mece), otro que corre (la capa se va hacia atras), las alertas (con el
      * mandoble: del hombro a la guardia a dos manos; con el escudo) y otro que muere (cae y se deshace en ceniza: tiene que irse del
-     * mundo). Y en el servidor: que salgan las tres cosas y algun capitan, la vida del capitan, su nombre y que no ataca todavia.
+     * mundo). Y en el servidor: que salgan las tres cosas y algun capitan, la vida del capitan y su nombre.
      * Capturas {@code cliente_caballero<NN>_<que>}; la linea "caballero 13c1: ..." dice lo que fallo.
      */
     private static int caballero13c1(int t0, boolean castillo) {
@@ -4607,6 +4610,369 @@ public final class ClientCiTest {
                 sp.getAbilities().flying = false;
                 sp.onUpdateAbilities();
             });
+        });
+        return t + 10;
+    }
+
+    private static com.darkcraft.enemigos.CaballeroAcorazado nuevoCaballero(ServerLevel lvl, double x, double z, float yaw, int variante,
+                                                                            boolean capitan, boolean ia) {
+        var c = com.darkcraft.enemigos.Enemigos.CABALLERO_ACORAZADO.get().create(lvl);
+        int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x),
+                (int) Math.floor(z));
+        c.moveTo(x, y, z, yaw, 0F);
+        c.setYBodyRot(yaw);
+        c.setYHeadRot(yaw);
+        c.setNoAi(!ia);
+        lvl.addFreshEntity(c);
+        c.preparar(variante, capitan);
+        CABALLEROS.add(c);
+        return c;
+    }
+
+    /**
+     * Pone al jugador en {@code o} mirando al este y al caballero a mano delante de el (al este, a {@code d}), quieto y sin hacer
+     * nada, mirandole. (Los tambaleos van echando atras al jugador: en la build 184 acabo contra el muro del patio y las capturas
+     * salian tapadas.)
+     */
+    private static void caballeroDelante(com.darkcraft.enemigos.CaballeroAcorazado k, ServerPlayer sp, double[] o, double d) {
+        sp.teleportTo(sp.serverLevel(), o[0], o[1] + 0.05, o[2], -90F, 6F);
+        sp.setYHeadRot(-90F);
+        sp.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        k.setNoAi(true);
+        k.getNavigation().stop();
+        k.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        k.setHealth(k.getMaxHealth());
+        k.moveTo(sp.getX() + d, sp.getY(), sp.getZ(), 90F, 0F);
+        k.hacer("", 90F);
+        k.setYRot(90F);
+        k.setYBodyRot(90F);
+        k.setYHeadRot(90F);
+        k.cubrir(false);
+    }
+
+    /**
+     * La pelea del caballero acorazado (parte 13c2): el del mandoble con su IA contra el jugador quieto (sin dano: resistencia), que
+     * de vez en cuando le golpea (la primera vez de cada golpe, una captura); despues, a mano (sin IA): el golpe de arriba abajo al
+     * jugador sin la resistencia (su dano: 11), lo fuerte de sus golpes (un golpe de 20 le tambalea quieto y no mientras ataca), su
+     * tajo desviado (dos_desviado, abierto) y el critico de frente, la estocada desde lejos (3,8) y la tanda del tajo y el reves; y
+     * el de la espada y el escudo: el salto desde 4,2, el aguante de su escudo y un rato de pelea con su IA. Capturas
+     * {@code cliente_cabpelea<NN>_<que>}; la linea "caballero 13c2: ..." dice lo que fallo.
+     */
+    private static int caballero13c2(int t0, boolean castillo) {
+        // (los pasos, por orden de cuando van: los que miran algo cada tick se ponen despues de las capturas)
+        int primero = steps.size();
+        int fin = caballero13c2Pasos(t0, castillo);
+        steps.subList(primero, steps.size()).sort(java.util.Comparator.comparingInt(Step::at));
+        return fin;
+    }
+
+    private static int caballero13c2Pasos(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        final com.darkcraft.enemigos.CaballeroAcorazado[] c = new com.darkcraft.enemigos.CaballeroAcorazado[2];
+        final java.util.Set<String> vistos = new java.util.TreeSet<>();
+        atTicks(t, "Caballeros (pelea): preparar", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 7.0;
+            // (lo que hace el jugador, hacia el este: hacia el caballero)
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = -90F;
+            PELEA_VISTO.clear();
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                for (var x : CABALLEROS) if (lvl.getEntity(x.getId()) != null) x.discard();
+                CABALLEROS.clear();
+                o[0] = castillo ? 10730.5 : Math.floor(sp.getX()) + 0.5;
+                o[2] = castillo ? -4214.5 : Math.floor(sp.getZ()) + 0.5;
+                o[1] = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(o[0]),
+                        (int) Math.floor(o[2]));
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(false);
+                sp.setHealth(sp.getMaxHealth());
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                        20 * 900, 4, false, false));
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESPADA_LARGA.get()));
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESCUDO.get()));
+                sp.teleportTo(lvl, o[0], o[1] + 0.05, o[2], -90F, 6F);
+                sp.setYHeadRot(-90F);
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = com.darkcraft.enemigos.SoldadoHueco.parados = 0;
+                com.darkcraft.enemigos.SoldadoHueco.rotas = com.darkcraft.enemigos.SoldadoHueco.desviados = 0;
+                com.darkcraft.enemigos.SoldadoHueco.tambaleos = com.darkcraft.enemigos.SoldadoHueco.avisos = 0;
+                com.darkcraft.enemigos.SoldadoHueco.ataques = 0;
+                com.darkcraft.combate.Defensa.parados = com.darkcraft.combate.Defensa.desviados = 0;
+                com.darkcraft.combate.Defensa.tambaleos = com.darkcraft.combate.Defensa.rotas = 0;
+            });
+        });
+        // el del mandoble, con su IA, a 7 al este
+        atTicks(t + 20, "Caballeros (pelea): el del mandoble", m -> server(m, sp -> {
+            c[0] = nuevoCaballero(sp.serverLevel(), o[0] + 7.0, o[2], 90F, com.darkcraft.enemigos.CaballeroAcorazado.MANDOBLE, false, true);
+            log("  caballero pelea: uno del mandoble a 7 del jugador, con su IA");
+        }));
+        atTicks(t + 24, "Caballeros (pelea): la camara de lado", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 7.5;
+            com.darkcraft.client.combate.Camara.poner(190F, 12F);
+        });
+        // la pelea libre: 20 s; cada tick se mira lo que hace (la primera vez que corta cada golpe, una captura)
+        String[][] golpes = {{"tajo", "cliente_cabpelea01_tajo"}, {"reves", "cliente_cabpelea02_reves"},
+                {"golpe", "cliente_cabpelea03_golpe"}, {"estocada", "cliente_cabpelea04_estocada"}};
+        for (int k = 30; k <= 430; k++) {
+            final int kk = k;
+            atTicks(t + k, "· caballero pelea libre", m -> {
+                var k0 = caballeroCliente(m, 0);
+                if (k0 == null) return;
+                String acc = k0.accion();
+                var clip = k0.clipAccion();
+                float ta = k0.tAccion(0F);
+                if (clip != null && clip.corta != null && com.darkcraft.enemigos.SoldadoHueco.esGolpe(acc) && ta >= clip.corta[0]
+                        && ta <= clip.corta[1]) {
+                    vistos.add(acc);
+                    for (String[] g : golpes)
+                        if (g[0].equals(acc) && PELEA_VISTO.add("c:" + acc)) {
+                            log("  caballero pelea: " + acc + ": " + resumenCaballero(m, 0));
+                            shot(m, g[1]);
+                        }
+                }
+                if (kk % 80 == 0) pulsa(1);
+                if (kk % 40 == 0) server(m, sp -> {
+                    if (c[0] != null) log("  caballero pelea: " + pelea(c[0], sp) + "; el jugador: " + com.darkcraft.combate.Combate.de(sp).clip);
+                });
+            });
+        }
+        t += 440;
+        atTicks(t, "Caballeros (pelea): lo de la pelea libre", m -> server(m, sp -> {
+            log(String.format(java.util.Locale.ROOT, "  caballero pelea: empezo %d golpes y dio %d (el ultimo: %s); se vieron cortar %s;"
+                            + " el jugador se tambaleo %d veces; el caballero se tambaleo %d", com.darkcraft.enemigos.SoldadoHueco.ataques,
+                    com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, vistos,
+                    com.darkcraft.combate.Defensa.tambaleos, com.darkcraft.enemigos.SoldadoHueco.tambaleos));
+            if (com.darkcraft.enemigos.SoldadoHueco.ataques < 2 || com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || vistos.isEmpty())
+                mal[0]++;
+        }));
+        // a mano: el golpe de arriba abajo, al jugador sin la resistencia (su dano en normal: 11 de los 20)
+        final float[] vidaAntes = {0F};
+        atTicks(t + 4, "Caballeros (pelea): el golpe", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 6.0;
+            com.darkcraft.client.combate.Camara.poner(200F, 10F);
+            server(m, sp -> {
+                caballeroDelante(c[0], sp, o, 2.6);
+                sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+                sp.stopUsingItem();
+                // (con hambre: asi no se cura solo mientras se mira lo que le quito)
+                sp.getFoodData().setFoodLevel(16);
+                sp.getFoodData().setSaturation(0F);
+                sp.setHealth(sp.getMaxHealth());
+                vidaAntes[0] = sp.getHealth();
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            });
+        });
+        atTicks(t + 10, "Caballeros (pelea): su golpe", m -> server(m, sp -> c[0].hacer("golpe", c[0].yawHacia(sp))));
+        atTicks(t + 25, "captura: caballero golpe arriba", m -> {
+            log("  caballero pelea: el golpe, arriba: " + resumenCaballero(m, 0));
+            shot(m, "cliente_cabpelea05_golpe_arriba");
+        });
+        atTicks(t + 30, "captura: caballero golpe abajo", m -> shot(m, "cliente_cabpelea06_golpe_suelo"));
+        atTicks(t + 40, "Caballeros (pelea): lo del golpe", m -> {
+            String r = resumenCaballero(m, 0);
+            server(m, sp -> {
+                float quito = vidaAntes[0] - sp.getHealth();
+                log(String.format(java.util.Locale.ROOT, "  caballero pelea: el golpe le quito %.1f al jugador (de %.1f); dados %d (%s); en el cliente %s",
+                        quito, vidaAntes[0], com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, r));
+                if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("golpe")
+                        || quito < 10.4F || quito > 11.6F || !r.contains("dos_golpe")) mal[0]++;
+                sp.getFoodData().setFoodLevel(20);
+                sp.getFoodData().setSaturation(5F);
+                sp.setHealth(sp.getMaxHealth());
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                        20 * 900, 4, false, false));
+            });
+        });
+        t += 50;
+        // lo fuerte de sus golpes: un golpe de 20 le tambalea quieto (su postura es 18) y no mientras ataca (32,4)
+        final boolean[] tamb = {false, false};
+        atTicks(t, "Caballeros (pelea): un golpe quieto", m -> server(m, sp -> {
+            caballeroDelante(c[0], sp, o, 2.6);
+            c[0].hurt(sp.damageSources().playerAttack(sp), 20F);
+            tamb[0] = c[0].accion().startsWith("tambaleo") || c[0].accion().startsWith("dos_tambaleo");
+            log("  caballero pelea: quieto, un golpe de 20: " + pelea(c[0], sp));
+        }));
+        atTicks(t + 40, "Caballeros (pelea): su golpe otra vez", m -> server(m, sp -> {
+            caballeroDelante(c[0], sp, o, 2.6);
+            c[0].hacer("golpe", c[0].yawHacia(sp));
+        }));
+        atTicks(t + 52, "Caballeros (pelea): un golpe mientras ataca", m -> server(m, sp -> {
+            c[0].hurt(sp.damageSources().playerAttack(sp), 20F);
+            tamb[1] = !"golpe".equals(c[0].accion());
+            log("  caballero pelea: atacando, un golpe de 20: " + pelea(c[0], sp));
+            if (!tamb[0] || tamb[1]) mal[0]++;
+        }));
+        t += 90;
+        // su tajo, desviado con el escudo del jugador al empezar la guardia: dos_desviado (abierto) y el critico de frente
+        final long[] tajo = {0};
+        atTicks(t, "Caballeros (pelea): su tajo", m -> server(m, sp -> {
+            c[0].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200.0);
+            caballeroDelante(c[0], sp, o, 2.4);
+            c[0].hacer("tajo", c[0].yawHacia(sp));
+            tajo[0] = sp.level().getGameTime();
+            com.darkcraft.combate.Defensa.desviados = 0;
+            com.darkcraft.enemigos.SoldadoHueco.desviados = 0;
+        }));
+        for (int k = 1; k <= 16; k++)
+            atTicks(t + k, "· la guardia del jugador", m -> server(m, sp -> {
+                // (la guardia con el escudo, 2 ticks antes de que corte el tajo: dentro de las del desvio)
+                if (tajo[0] == 0 || sp.isUsingItem() || sp.level().getGameTime() < tajo[0] + 11) return;
+                var e = com.darkcraft.combate.Combate.de(sp);
+                double ahora = sp.level().getGameTime();
+                e.puedeParar = true;
+                e.guardiaDesde = ahora;
+                e.ultimaGuardia = ahora;
+                sp.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+            }));
+        final boolean[] abierto = {false};
+        for (int k = 14; k <= 34; k++)
+            atTicks(t + k, "· desviado", m -> {
+                var k0 = caballeroCliente(m, 0);
+                if (k0 != null && "desviado".equals(k0.accion()) && k0.tAccion(0F) > 0.35F && PELEA_VISTO.add("c:desviado")) {
+                    log("  caballero pelea: desviado: " + resumenCaballero(m, 0) + "; abierto " + k0.abierto());
+                    abierto[0] = k0.abierto() && resumenCaballero(m, 0).contains("dos_desviado");
+                    shot(m, "cliente_cabpelea07_desviado");
+                    server(m, sp -> sp.stopUsingItem());
+                }
+            });
+        // el critico de frente (abierto, desde 0,25 s del desviado), con el golpe de siempre
+        atTicks(t + 26, "Caballeros (pelea): el critico", m -> pulsa(1));
+        atTicks(t + 48, "captura: caballero critico", m -> shot(m, "cliente_cabpelea08_critico"));
+        atTicks(t + 50, "Caballeros (pelea): lo del desvio", m -> server(m, sp -> {
+            log(String.format(java.util.Locale.ROOT, "  caballero pelea: desviados (el jugador) %d, (el caballero) %d; abierto %s; %s",
+                    com.darkcraft.combate.Defensa.desviados, com.darkcraft.enemigos.SoldadoHueco.desviados, abierto[0], pelea(c[0], sp)));
+            if (com.darkcraft.combate.Defensa.desviados < 1 || com.darkcraft.enemigos.SoldadoHueco.desviados < 1 || !abierto[0]) mal[0]++;
+            if (!c[0].enCritico()) {
+                log("  caballero pelea: no esta recibiendo el critico");
+                mal[0]++;
+            }
+            sp.stopUsingItem();
+        }));
+        t += 150;
+        // la estocada desde lejos (3,8): se echa adelante y le llega
+        atTicks(t, "Caballeros (pelea): la estocada", m -> server(m, sp -> {
+            caballeroDelante(c[0], sp, o, 3.8);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+        }));
+        atTicks(t + 4, "Caballeros (pelea): su estocada", m -> server(m, sp -> c[0].hacer("estocada", c[0].yawHacia(sp))));
+        atTicks(t + 19, "captura: caballero estocada", m -> shot(m, "cliente_cabpelea09_estocada_lejos"));
+        atTicks(t + 36, "Caballeros (pelea): lo de la estocada", m -> server(m, sp -> {
+            log("  caballero pelea: la estocada desde 3,8: dados " + com.darkcraft.enemigos.SoldadoHueco.golpesDados + " ("
+                    + com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe + "); " + pelea(c[0], sp));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("estocada"))
+                mal[0]++;
+        }));
+        t += 44;
+        // la tanda: el tajo y el reves que le sigue
+        atTicks(t, "Caballeros (pelea): la tanda", m -> server(m, sp -> {
+            caballeroDelante(c[0], sp, o, 2.4);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            c[0].golpePrueba("tajo", "reves", sp);
+        }));
+        atTicks(t + 26, "captura: caballero reves", m -> {
+            log("  caballero pelea: el reves: " + resumenCaballero(m, 0));
+            shot(m, "cliente_cabpelea10_reves");
+        });
+        atTicks(t + 50, "Caballeros (pelea): lo de la tanda", m -> server(m, sp -> {
+            log("  caballero pelea: la tanda: dados " + com.darkcraft.enemigos.SoldadoHueco.golpesDados + " ("
+                    + com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe + "); " + pelea(c[0], sp));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 2 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("reves"))
+                mal[0]++;
+        }));
+        t += 56;
+        // el de la espada y el escudo: el salto desde 4,2
+        final net.minecraft.world.phys.Vec3[] antesSalto = {null};
+        atTicks(t, "Caballeros (pelea): el del escudo", m -> server(m, sp -> {
+            c[0].discard();
+            sp.teleportTo(sp.serverLevel(), o[0], o[1] + 0.05, o[2], -90F, 6F);
+            sp.setYHeadRot(-90F);
+            sp.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            c[1] = nuevoCaballero(sp.serverLevel(), o[0] + 4.2, o[2], 90F, com.darkcraft.enemigos.CaballeroAcorazado.ESPADA_ESCUDO,
+                    false, false);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+        }));
+        atTicks(t + 4, "Caballeros (pelea): la camara del salto", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 7.0;
+            com.darkcraft.client.combate.Camara.poner(195F, 10F);
+        });
+        atTicks(t + 40, "Caballeros (pelea): su salto", m -> server(m, sp -> {
+            antesSalto[0] = c[1].position();
+            c[1].hacer("salto", c[1].yawHacia(sp));
+        }));
+        atTicks(t + 52, "captura: caballero salto", m -> {
+            log("  caballero pelea: el salto: " + resumenCaballero(m, 1));
+            shot(m, "cliente_cabpelea11_salto");
+        });
+        atTicks(t + 58, "captura: caballero salto cae", m -> shot(m, "cliente_cabpelea12_salto_cae"));
+        atTicks(t + 80, "Caballeros (pelea): lo del salto", m -> server(m, sp -> {
+            double salto = antesSalto[0] == null ? 0 : c[1].position().distanceTo(antesSalto[0]);
+            log(String.format(java.util.Locale.ROOT, "  caballero pelea: el salto desde 4,2: se echo adelante %.2f (ahora a %.1f); dados %d (%s);"
+                            + " el escudo aguanta %.0f", salto, c[1].distanceTo(sp), com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                    com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, c[1].aguanteEscudo()));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("salto")
+                    || salto < 2.0 || c[1].aguanteEscudo() < 99F) mal[0]++;
+        }));
+        t += 86;
+        // y un rato de pelea con su IA, desde 6
+        atTicks(t, "Caballeros (pelea): el del escudo con su IA", m -> server(m, sp -> {
+            caballeroDelante(c[1], sp, o, 6.0);
+            c[1].setNoAi(false);
+            com.darkcraft.enemigos.SoldadoHueco.ataques = 0;
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+        }));
+        for (int k = 6; k <= 246; k++) {
+            final int kk = k;
+            atTicks(t + k, "· caballero del escudo", m -> {
+                var k1 = caballeroCliente(m, 1);
+                if (k1 == null) return;
+                String acc = k1.accion();
+                var clip = k1.clipAccion();
+                float ta = k1.tAccion(0F);
+                if (clip != null && clip.corta != null && com.darkcraft.enemigos.SoldadoHueco.esGolpe(acc) && ta >= clip.corta[0]
+                        && ta <= clip.corta[1]) {
+                    vistos.add("escudo:" + acc);
+                    if (PELEA_VISTO.add("c1:golpe")) {
+                        log("  caballero pelea: el del escudo, " + acc + ": " + resumenCaballero(m, 1));
+                        shot(m, "cliente_cabpelea13_escudo_" + acc);
+                    }
+                }
+                if (kk % 60 == 0) server(m, sp -> log("  caballero pelea (escudo): " + pelea(c[1], sp)));
+            });
+        }
+        t += 250;
+        atTicks(t, "Caballeros (pelea): fin", m -> {
+            server(m, sp -> {
+                log(String.format(java.util.Locale.ROOT, "  caballero pelea: el del escudo empezo %d golpes y dio %d (%s); se vieron cortar %s",
+                        com.darkcraft.enemigos.SoldadoHueco.ataques, com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                        com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, vistos));
+                if (com.darkcraft.enemigos.SoldadoHueco.ataques < 1) mal[0]++;
+                for (var x : CABALLEROS) if (sp.serverLevel().getEntity(x.getId()) != null) x.discard();
+                CABALLEROS.clear();
+                sp.stopUsingItem();
+                sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+                sp.setHealth(sp.getMaxHealth());
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            });
+            log("caballero 13c2: mal " + mal[0]);
+            com.darkcraft.client.combate.Fijar.soltar();
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+            m.options.keyUse.setDown(false);
         });
         return t + 10;
     }
