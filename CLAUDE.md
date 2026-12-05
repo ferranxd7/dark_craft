@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a y el carcelero desde la 13f2b) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -2666,6 +2666,37 @@ su pelea) y despues lo demas (los perros de guerra, el caballero gigante, los mi
   le tambalea quieto y no en el golpe del verdugo, el arrastre desde 4,6 (chispas, se echa adelante 2 o mas y da), el barrido (le
   aparta 0,3 o mas), la tanda del hachazo y el reves, su hachazo desviado con el escudo (dos_desviado, abierto) y el critico de
   frente; y 14 s el de la espada con su IA; capturas `cliente_verpelea<NN>_<que>` y la linea `verdugo 13f2a: mal N`.
+
+### Parte 13f2b: la pelea del carcelero
+
+- **Las animaciones** (`tools/enemigos/carcelero_pelea.py`; `carcelero_mov.todas()` y `combate()` las juntan con las demas: 26
+  clips), las de un guardian gordo y bruto (sin estilo, la porra o el bracamarte en la derecha y el farol en la izquierda):
+  `tajo` (el porrazo: la porra atras por encima del hombro derecho torciendo el cuerpo —se ve venir: 0,42 s— y abajo en diagonal
+  con un paso del pie izquierdo; el primero de la tanda, `combo`), `reves` (de abajo a la izquierda sube cruzando hasta la
+  derecha con un paso del derecho), `golpe` (la porra por encima de la cabeza y abajo de golpe hasta el suelo con un paso; da en
+  el suelo a los 0,79 —`suelo`— y se queda un momento abajo), `farolazo` (el farol atras a la izquierda y de lado a lado por
+  delante a la altura de la cara; quema) y `barrigazo` (se encoge, echa los brazos atras y se echa encima con la tripa por
+  delante, dos pasos cortos; se echa adelante 1,5). Como `aldeano_pelea.py`: el cuerpo por claves desde su guardia (`_torso`), las
+  manos por claves (la porra con `_porra`, el farol con `_farol`: solo el puno; en el juego cuelga y se mece) y los pies por
+  claves en el mundo con el `avance` restado (`_pies`). Revisar: `python3 tools/enemigos/carcelero_pelea.py --vistas DIR [--solo
+  ...] [--camaras ...] [--bracamarte]` y `--alcance` (lo que le falta a cada mano y pie —tiene que ser 0—, hasta donde llega cada
+  golpe —con la porra el porrazo 2,39, el reves 2,33 y el golpe 2,44; el farolazo 1,76 y el barrigazo, echandose encima, 2,46— y
+  lo mas bajo del arma).
+- **En el juego**: `Carcelero` ataca (`atacar`: de cerca —hasta 1,7— a veces el farolazo; si no, el golpe de arriba abajo, el
+  barrigazo o el porrazo, a veces con el reves; `deLejos`: el barrigazo hasta 2,8, una tirada cada 1,5 s), el dano (el porrazo
+  6,5, el reves 5,5, el golpe 9, el farolazo 3 y el barrigazo 3; con el bracamarte, 0,95 veces los de la porra), lo que empuja
+  (el barrigazo 1,3, el golpe 0,4), **lo que golpea** (`golpea`: el farolazo, lo que cuelga de la mano izquierda —`HojaHueco.colgado`:
+  de 2 a 9 pixeles por debajo del puno, a plomo, como lo dibuja el cliente—; el barrigazo, la tripa —`HojaHueco.tripa`: de lado a
+  lado por delante de la cintura, siguiendo al hueso—; con su `grosor`), **el farol quema** (`Estados.quemar`, 3 s) y no hace
+  sangrar, el barrigazo tampoco, y lo demas, lo de su arma (`Estados.golpe`: la porra aturde, el bracamarte sangra); en lo fuerte
+  de sus golpes aguanta 1,6 veces su postura y espera de 1 a 2,3 s entre ataques. `SoldadoHueco.esGolpe` cuenta el farolazo y el
+  barrigazo.
+- Pruebas: en el plan `verdugos` (y en el `enemigos` y el completo), `carcelero13f2b`: el de la porra con su IA contra el jugador
+  (sin dano, 20 s: que empiece dos golpes o mas y de alguno; la primera vez que corta cada golpe, una captura); a mano: el golpe
+  de arriba abajo al jugador sin la resistencia (le quita 9), el farolazo de cerca (le prende fuego), el barrigazo desde 2,4 (se
+  echa adelante 0,8 o mas, da y le aparta 0,4 o mas), cuatro porrazos (salta el aturdir), la tanda del porrazo y el reves y lo
+  fuerte de su porrazo (un golpe de 10 le tambalea quieto y no mientras ataca); y 12 s el del bracamarte con su IA; capturas
+  `cliente_carpelea<NN>_<que>` y la linea `carcelero 13f2b: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
