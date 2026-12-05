@@ -5137,13 +5137,18 @@ public final class ClientCiTest {
             BALLESTERO.calmar();
             BALLESTERO.setNoAi(false);
         }));
+        // (fijado: se mueve de lado y en la build 201 se salia del dibujo)
+        atTicks(t + 8, "Ballestero: fijarlo", m -> {
+            var b = ballesteroCliente(m);
+            if (b != null) com.darkcraft.client.combate.Fijar.fijar(b);
+        });
         // con su IA (30 s): las capturas en su momento (apuntando, al disparar, el virote en el aire y armandola)
         final String[] momentos = {"apuntar", "disparo", "armar", "armar", "armar", "armar"};
         final float[] cuando = {0.25F, 0.03F, 0.6F, 1.2F, 2.2F, 2.6F};
         final String[] noms = {"cliente_ballesta01_apunta", "cliente_ballesta02_dispara", "cliente_ballesta03_en_el_suelo",
                 "cliente_ballesta04_tira_de_la_cuerda", "cliente_ballesta05_virote_en_la_mano", "cliente_ballesta06_armada"};
         final int[] hechas = {0};
-        final float[] tirando = {-1F, -1F};
+        final float[] tirando = {-1F, -1F, -1F};
         for (int k = 8; k <= 600; k++) {
             final int kk = k;
             atTicks(t + k, "· el ballestero con su IA", m -> {
@@ -5161,6 +5166,7 @@ public final class ClientCiTest {
                         if (i == 3) {
                             tirando[0] = arm;
                             tirando[1] = an.armaPeso;
+                            tirando[2] = (float) Math.sqrt(Math.pow(b.getX() - b.xo, 2) + Math.pow(b.getZ() - b.zo, 2)) * 20F;
                         }
                         log(String.format(java.util.Locale.ROOT, "  ballestero: %s a %.2f s, armada %.2f (la suelta %.2f), cargada %s; %s",
                                 b.accion(), b.tAccion(pt), arm, an.armaPeso, b.cargada(), an.resumen));
@@ -5175,14 +5181,15 @@ public final class ClientCiTest {
             });
         }
         t += 605;
+        atTicks(t, "Ballestero: soltarlo", m -> com.darkcraft.client.combate.Fijar.soltar());
         atTicks(t, "Ballestero: lo de su IA", m -> server(m, sp -> {
             var b = BALLESTERO;
             boolean ok = b.disparados >= 2 && com.darkcraft.combate.Proyectil.impactos >= 1 && hechas[0] >= 5
-                    && Math.abs(tirando[0] - 0.25F) < 0.01F && tirando[1] > 0.9F;
+                    && Math.abs(tirando[0] - 0.25F) < 0.01F && tirando[1] > 0.9F && tirando[2] < 0.05F;
             log(String.format(java.util.Locale.ROOT, "  ballestero: con su IA ha disparado %d (salieron %d, dieron %d), capturas %d de %d;"
-                            + " tirando de la cuerda, la ballesta %.2f y suelta %.2f; el jugador, vida %.1f%s", b.disparados,
-                    com.darkcraft.combate.Proyectil.disparados, com.darkcraft.combate.Proyectil.impactos, hechas[0], noms.length,
-                    tirando[0], tirando[1], sp.getHealth(), ok ? "" : "  MAL"));
+                            + " tirando de la cuerda, la ballesta %.2f, suelta %.2f y se mueve %.2f por segundo; el jugador, vida %.1f%s",
+                    b.disparados, com.darkcraft.combate.Proyectil.disparados, com.darkcraft.combate.Proyectil.impactos, hechas[0],
+                    noms.length, tirando[0], tirando[1], tirando[2], sp.getHealth(), ok ? "" : "  MAL"));
             if (!ok) mal[0]++;
             b.setNoAi(true);
             b.getNavigation().stop();

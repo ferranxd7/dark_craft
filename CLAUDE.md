@@ -2560,7 +2560,9 @@ demas.
   encima) y al cabo de un rato al azar (de 0,5 a 1,7 s; `disparaEnseguida` para las pruebas) `disparo`: el virote
   (`Proyectil.VIROTE`, 2,9 por tick, 9 de dano, `FALLA` 0,007) sale del centro del virote en el tablero (`SALIDA`, girado con el
   pitch alrededor de la cintura y con el yaw, como el arquero) con `combate.ballesta_disparo`. Si le cortan al armarla (un golpe
-  que le tambalea), vuelve a empezar. Los tres sonidos, de `combate.py` (al final).
+  que le tambalea), vuelve a empezar. Los tres sonidos, de `combate.py` (al final). **Lo de andar de lado se quita a mano**
+  (`setXxa(0)` y `setZza(0)` en `SoldadoHueco.hacer` y en `Tirar` cuando no se mueve: el `MoveControl` del juego solo lo pone al
+  pedir `strafe` y no lo quita; en la build 201 el ballestero seguia resbalando de lado mientras armaba la ballesta, y sin IA mas).
 - Pruebas: en el plan `tiradores` (y en el `enemigos` y el completo), `ballestero13e2b`: el ballestero con su IA contra el jugador
   (sin dano, 30 s: tiene que disparar 2 o mas y dar alguno; capturas en su momento —apuntando, al disparar, la ballesta en el suelo,
   tirando de la cuerda con la ballesta en 0,25 en el cliente y suelta de las manos, el virote en la mano y armada—), a mano un
