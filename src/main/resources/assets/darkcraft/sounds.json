@@ -71,6 +71,19 @@
       }
     ]
   },
+  "combate.arrastre": {
+    "subtitle": "subtitles.darkcraft.combate.arrastre",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/arrastre_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/arrastre_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "combate.ballesta_disparo": {
     "subtitle": "subtitles.darkcraft.combate.ballesta_disparo",
     "sounds": [

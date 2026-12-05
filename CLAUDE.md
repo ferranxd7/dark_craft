@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -2633,6 +2633,39 @@ su pelea) y despues lo demas (los perros de guerra, el caballero gigante, los mi
   se tiene que ir 0,01 o mas), las alertas (`dos_alerta` y `alerta`), uno con su IA que se acerca (a menos de 4,5, sin atacar),
   los golpes (al verdugo uno de 4 no le tambalea y el de 10 de despues si; al carcelero, el primero) y uno que muere y se va;
   capturas `cliente_verdugo<NN>_<que>` y la linea `verdugo 13f1: mal N`.
+
+### Parte 13f2a: la pelea del verdugo
+
+- **Las animaciones** (`tools/enemigos/verdugo_pelea.py`; `verdugo_mov.todas()` y `combate()` las juntan con las demas: 26 clips),
+  lentas y pesadisimas, con el estilo "dos_": `dos_tajo` (el hachazo: del hombro derecho, torciendo el cuerpo hasta que la cabeza
+  del hacha queda detras —se ve venir: 0,62 s—, en diagonal hasta abajo a la izquierda con un paso largo; el pie derecho se
+  arrastra detras), `dos_reves` (el segundo de la tanda, el `combo`), `dos_ejecucion` (el golpe del verdugo: sube el arma por
+  encima de la cabeza, la aguanta arriba hasta 0,95 y la baja de arriba abajo con todo el cuerpo; se queda clavada en el suelo de
+  1,09 a 1,78 —`suelo`—, tira de ella dos veces y la arranca), `dos_barrido` (agachado, el arma atras a la derecha y de lado a lado
+  a la altura de las rodillas: el plano del barrido, `BARRE_A` / `BARRE_ADELANTE`) y `dos_arrastre` (desde lejos: baja el arma
+  al suelo y corre hacia el arrastrandola —de 0,34 a 1,12, `arrastra`— y la sube de abajo arriba; se echa adelante 3,35). Las
+  manos en el mango (`_dos`; `_dos_cuerpo_y_pecho`: claves en los ejes del cuerpo para lo que tiene que quedar en su sitio —la
+  clavada, el barrido, el arrastre— pasadas a los del pecho con la pose de cada momento), los pies por claves en el mundo con el
+  `avance` restado (`_pies`, como en `aldeano_pelea.py`). La clavada (`CLAVADA`): el mango hacia delante y abajo 55 grados con el
+  filo abajo: el hacha muerde el suelo (-1,5) y la espada se queda a un pixel. Revisar: `python3 tools/enemigos/verdugo_pelea.py
+  --vistas DIR [--solo ...] [--camaras ...] [--espada]` y `--alcance [--solo ...]` (lo que le falta a cada mano y pie, hasta donde
+  llega cada golpe —el hachazo 2,57, el reves 2,7, el golpe del verdugo 2,62, el barrido 2,32 y el arrastre 5,34— y lo mas bajo
+  del arma, con el modelo de verdad).
+- **En el juego**: `Verdugo` ataca (`atacar`: de cerca el barrido —hasta 2,2—, el golpe del verdugo o el hachazo, a veces con el
+  reves; `deLejos`: el arrastre de 3,4 a 5,6, una tirada cada 1,5 s), el dano (el hachazo 10, el reves 8, el golpe del verdugo
+  14, el barrido 8,5, el arrastre 11; con la espada, 0,92 veces), lo que empuja (el barrido 0,95, el arrastre 0,75, el golpe del
+  verdugo 0,5), en lo fuerte de sus golpes aguanta 2,2 veces su postura (26,4), sus armas hacen sangrar al jugador
+  (`alDar` → `Estados.golpe`) y espera de 1,2 a 2,4 s entre ataques. **El arma arrastrando por el suelo** (`SoldadoHueco.arrastrar`,
+  con el `arrastra` del clip: `Animaciones.Clip.arrastra`): cada tick, chispas de metal donde la punta toca el suelo, algo del
+  polvo de ese bloque y, cada cuarto de segundo, el ruido (`combate.arrastre`, de `combate.py`: el hierro que rasca la piedra a
+  tirones); `SoldadoHueco.arrastres` lo cuenta para la prueba. `Estados.olvidar(ser)`: quita lo acumulado (la prueba; despues, los
+  puntos de descanso).
+- Pruebas: en el plan `verdugos` (y en el `enemigos` y el completo), `verdugo13f2a`: el del hacha con su IA contra el jugador
+  (sin dano, 24 s: que ataque dos veces o mas y de alguna; la primera vez que corta cada golpe, una captura); a mano: el golpe del
+  verdugo al jugador sin la resistencia (le quita 14; la sangre se le acumula), tres hachazos (salta la hemorragia), un golpe de 20
+  le tambalea quieto y no en el golpe del verdugo, el arrastre desde 4,6 (chispas, se echa adelante 2 o mas y da), el barrido (le
+  aparta 0,3 o mas), la tanda del hachazo y el reves, su hachazo desviado con el escudo (dos_desviado, abierto) y el critico de
+  frente; y 14 s el de la espada con su IA; capturas `cliente_verpelea<NN>_<que>` y la linea `verdugo 13f2a: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

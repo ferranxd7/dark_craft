@@ -49,6 +49,8 @@ public final class Animaciones {
          * salto del caballero acorazado; parte 13c2). Null, nunca.
          */
         public final float[] suelo;
+        /** De cuando a cuando el arma va arrastrando por el suelo (el arrastre del verdugo, parte 13f2a: las chispas). Null, nunca. */
+        public final float[] arrastra;
         /**
          * Los golpes criticos (parte 13b3): cuando da cada uno de sus dos golpes y que parte del dano (t1, parte1, t2, parte2), a
          * cuanto se pone el enemigo (bloques, de centro a centro) y, los de quien lo recibe, desde cuando esta tendido en el suelo
@@ -88,6 +90,7 @@ public final class Animaciones {
             hiper = cb != null && cb.has("hiper") ? floats(cb.getAsJsonArray("hiper")) : null;
             abierto = cb != null && cb.has("abierto") ? floats(cb.getAsJsonArray("abierto")) : null;
             suelo = cb != null && cb.has("suelo") ? floats(cb.getAsJsonArray("suelo")) : null;
+            arrastra = cb != null && cb.has("arrastra") ? floats(cb.getAsJsonArray("arrastra")) : null;
             critico = cb != null && cb.has("critico") ? floats(cb.getAsJsonArray("critico")) : null;
             distancia = cb != null && cb.has("distancia") ? floats(cb.getAsJsonArray("distancia")) : null;
             tendido = cb != null && cb.has("tendido") ? floats(cb.getAsJsonArray("tendido")) : null;

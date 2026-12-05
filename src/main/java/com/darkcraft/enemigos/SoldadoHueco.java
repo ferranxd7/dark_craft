@@ -121,6 +121,8 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
 
     /** Para la prueba: golpes dados (y a quien), parados con el escudo, guardias rotas, desviados, tambaleos y avisos. */
     public static int golpesDados, parados, rotas, desviados, tambaleos, avisos, ataques;
+    /** (para la prueba) los ticks en que algun arma ha ido arrastrando por el suelo con sus chispas (parte 13f2a). */
+    public static int arrastres;
     public static String ultimoGolpe = "-";
 
     public SoldadoHueco(EntityType<? extends SoldadoHueco> t, Level l) {
@@ -474,7 +476,9 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
             // (los de los aldeanos, parte 13d2: el frenesi, el antorchazo, se abalanza; con la horca, la clava, el barrido y la
             // embestida)
             case "tajo", "reves", "estocada", "escudo", "golpe", "salto", "frenesi", "antorcha", "abalanza", "clavar", "barrido",
-                    "embestida" -> true;
+                    "embestida",
+                    // (los del verdugo, parte 13f2a: el golpe del verdugo y el arrastre)
+                    "ejecucion", "arrastre" -> true;
             default -> false;
         };
     }
@@ -705,6 +709,8 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         if (c.suelo != null)
             for (int k = 0; k < c.suelo.length; k++)
                 if (t >= c.suelo[k] && t - 0.05F < c.suelo[k]) contraElSuelo(c, c.suelo[k], k == 0);
+        // el arma arrastrando por el suelo (el arrastre del verdugo): las chispas, el polvo y el ruido del hierro en la piedra
+        if (c.arrastra != null && t >= c.arrastra[0] && t <= c.arrastra[1]) arrastrar(c, t);
         // el siguiente golpe de la tanda
         if (siguiente != null && t >= encadena(a, c)) {
             String s = siguiente;
@@ -754,6 +760,27 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
             sl.playSound(null, punta.x, y, punta.z, Armas.DESCLAVAR.get(), SoundSource.HOSTILE, 0.6F, 0.8F);
             sl.sendParticles(particula, punta.x, y, punta.z, 8, 0.15, 0.04, 0.15, 0.06);
         }
+    }
+
+    /** Su arma va arrastrando por el suelo (cada tick): chispas donde la punta toca el suelo, algo de polvo y el ruido. */
+    private void arrastrar(Animaciones.Clip c, float t) {
+        if (!(level() instanceof ServerLevel sl) || !(getMainHandItem().getItem() instanceof Arma arma)) return;
+        Vec3 punta = HojaHueco.hoja(this, c, t, accionYaw(), arma)[1];
+        BlockPos b = BlockPos.containing(punta.x, punta.y - 0.25, punta.z);
+        BlockState st = sl.getBlockState(b);
+        if (st.isAir()) {
+            b = b.below();
+            st = sl.getBlockState(b);
+        }
+        if (st.isAir()) return;
+        double y = b.getY() + 1.03;
+        arrastres++;
+        sl.sendParticles(Particulas.CHISPA.get(), punta.x, y, punta.z, 2 + random.nextInt(3), 0.08, 0.02, 0.08, 0.14);
+        if (tickCount % 3 == 0)
+            sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, st),
+                    punta.x, y, punta.z, 2, 0.12, 0.02, 0.12, 0.05);
+        if (tickCount % 5 == 0)
+            sl.playSound(null, punta.x, y, punta.z, Armas.ARRASTRE.get(), SoundSource.HOSTILE, 0.6F, 0.85F + random.nextFloat() * 0.2F);
     }
 
     /**

@@ -258,7 +258,7 @@ def propias():
     return [dos_quieto(), dos_andar(), dos_correr(), dos_alerta(), dos_guardia()] + andares()
 
 
-# lo del soldado y del caballero que vale tal cual (lo que le pasa; sus golpes, en la 13f2)
+# lo del soldado y del caballero que vale tal cual (lo que le pasa; sus golpes, de verdugo_pelea.py: parte 13f2a)
 DEL_SOLDADO = ("bloquear", "bloqueo", "guardia_rota")
 DEL_CABALLERO = ("dos_tambaleo", "dos_tambaleo_fuerte", "dos_desviado", "dos_paso_atras")
 
@@ -272,15 +272,17 @@ def prestadas():
 
 
 def todas():
-    return propias() + prestadas()
+    import verdugo_pelea as VP
+    return propias() + prestadas() + VP.todas()
 
 
 def combate():
     import caballero_pelea as CP
     import hueco_critico as HC
     import hueco_pelea as P
-    return {k: v for k, v in {**P.COMBATE, **HC.COMBATE, **CP.COMBATE}.items()
-            if k in DEL_SOLDADO or k in DEL_CABALLERO or k in HC.COMBATE}
+    import verdugo_pelea as VP
+    return {**{k: v for k, v in {**P.COMBATE, **HC.COMBATE, **CP.COMBATE}.items()
+               if k in DEL_SOLDADO or k in DEL_CABALLERO or k in HC.COMBATE}, **VP.COMBATE}
 
 
 def guardar(nombre=VE.NOMBRE, clips_de=None, comb=None, quien="verdugo"):
