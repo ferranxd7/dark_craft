@@ -107,6 +107,8 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
     // (en el servidor) lo de la pelea
     private final Set<Integer> golpeados = new HashSet<>();
     private float barridoHasta;
+    /** El tramo de `corta` que se esta barriendo (los golpes de varios: el frenesi de los aldeanos, parte 13d2). */
+    private int ventana = -1;
     private String siguiente;
     private float aguanteEscudo = AGUANTE_ESCUDO, postura;
     private long aguanteDesde, posturaDesde;
@@ -281,6 +283,47 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         return "escudo".equals(a) ? 0.9 : 0.0;
     }
 
+    /** El sonido de un golpe al empezar a cortar: el silbido (el de escudo, el de arriba abajo y el salto: el fuerte). */
+    protected SoundEvent sonidoDe(String a) {
+        return "escudo".equals(a) || "golpe".equals(a) || "salto".equals(a) ? Armas.TAJO_FUERTE.get() : Armas.TAJO.get();
+    }
+
+    /**
+     * Lo que golpea en el golpe a, a los t segundos de su clip: {base, punta} (el arma; en el golpe de escudo, el escudo), o null.
+     * (Los aldeanos, parte 13d2: el antorchazo, con la antorcha de la otra mano.)
+     */
+    protected Vec3[] golpea(String a, Animaciones.Clip c, float t) {
+        if ("escudo".equals(a)) return HojaHueco.escudo(this, c, t, accionYaw());
+        return getMainHandItem().getItem() instanceof Arma arma ? HojaHueco.hoja(this, c, t, accionYaw(), arma) : null;
+    }
+
+    /** Lo que se ensancha la caja de quien lo recibe para ver si le toca (la hoja; el escudo, algo mas). */
+    protected double grosor(String a) {
+        return "escudo".equals(a) ? 0.3 : Combate.HOJA;
+    }
+
+    /** Si el golpe hace sangrar (las gotas que saltan; el antorchazo de los aldeanos, no). */
+    protected boolean sangra(String a) {
+        return true;
+    }
+
+    /**
+     * Despues de dar un golpe (a quien, cual, su dano, si le hizo algo y si lo paro): lo de mas (los aldeanos, parte 13d2: la
+     * antorcha que quema y lo de sus armas: la sangre, aturdir).
+     */
+    protected void alDar(ServerLevel sl, LivingEntity s, String a, float dano, boolean dio, boolean parado) {
+    }
+
+    /** Lo que espera despues de atacar antes del siguiente ataque (ticks). */
+    protected int esperaTras() {
+        return 24 + random.nextInt(36);
+    }
+
+    /** Lo que se vuelve hacia el enemigo entre un golpe y otro de los que dan varios (grados por tick). */
+    protected float giroEntreGolpes() {
+        return 6F;
+    }
+
     /** El tono del silbido de sus golpes (lo que lleva: la lanza, mas agudo; el hacha y la maza, mas grave). */
     protected float tonoGolpe() {
         return switch (variante()) {
@@ -427,8 +470,13 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
     }
 
     public static boolean esGolpe(String a) {
-        return "tajo".equals(a) || "reves".equals(a) || "estocada".equals(a) || "escudo".equals(a) || "golpe".equals(a)
-                || "salto".equals(a);
+        return switch (a) {
+            // (los de los aldeanos, parte 13d2: el frenesi, el antorchazo, se abalanza; con la horca, la clava, el barrido y la
+            // embestida)
+            case "tajo", "reves", "estocada", "escudo", "golpe", "salto", "frenesi", "antorcha", "abalanza", "clavar", "barrido",
+                    "embestida" -> true;
+            default -> false;
+        };
     }
 
     /** Si se le puede dar el golpe critico de frente ahora (con la guardia rota o desviado, en su `abierto`; parte 13b3). */
@@ -508,6 +556,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         entityData.set(ACCION_YAW, Mth.wrapDegrees(yaw));
         golpeados.clear();
         barridoHasta = 0F;
+        ventana = -1;
         if (!level().isClientSide) {
             getNavigation().stop();
             setYRot(Mth.wrapDegrees(yaw));
@@ -608,9 +657,12 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         String a = accion();
         float t = tAccion(0F);
         LivingEntity obj = getTarget();
-        // mientras se prepara, sigue al enemigo con el golpe
-        if (esGolpe(a) && obj != null && c.corta != null && t < c.corta[0] - 0.08F)
-            entityData.set(ACCION_YAW, Mth.approachDegrees(accionYaw(), yawHacia(obj), 9F));
+        // mientras se prepara, sigue al enemigo con el golpe (y entre un tramo y otro de los golpes de varios: el frenesi)
+        if (esGolpe(a) && obj != null && c.corta != null) {
+            int k = proximoCorte(c, t);
+            if (k >= 0 && t < c.corta[k] - 0.08F && (k == 0 || t > c.corta[k - 1]))
+                entityData.set(ACCION_YAW, Mth.approachDegrees(accionYaw(), yawHacia(obj), k == 0 ? 9F : giroEntreGolpes()));
+        }
         float yaw = accionYaw();
         setYRot(yaw);
         yBodyRot = yaw;
@@ -624,8 +676,10 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
                 move(MoverType.SELF, new Vec3(-Math.sin(r) * porTick, 0, Math.cos(r) * porTick));
             }
         }
-        // el sonido del tajo al empezar a cortar
-        if (c.corta != null && t >= c.corta[0] && t - 0.05F < c.corta[0]) sonidoGolpe(a);
+        // el sonido del tajo al empezar a cortar (cada tramo)
+        if (c.corta != null)
+            for (int k = 0; k + 1 < c.corta.length; k += 2)
+                if (t >= c.corta[k] && t - 0.05F < c.corta[k]) sonidoGolpe(a);
         barrer(c, t);
         // el arma contra el suelo (el golpe de arriba abajo y el salto del caballero): el golpe y el polvo; y al sacarla, su sonido
         if (c.suelo != null)
@@ -639,6 +693,13 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         }
     }
 
+    /** El primer tramo de `corta` que no ha empezado a los t segundos (su indice: 0, 2, 4...), o -1. */
+    private static int proximoCorte(Animaciones.Clip c, float t) {
+        for (int k = 0; k + 1 < c.corta.length; k += 2)
+            if (t < c.corta[k]) return k;
+        return -1;
+    }
+
     /** Desde cuando sigue el siguiente golpe de la tanda (segundos). */
     private static float encadena(String a, Animaciones.Clip c) {
         if (c.combo != null) return c.combo[1];
@@ -647,9 +708,8 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
 
     private void sonidoGolpe(String a) {
         float tono = tonoGolpe();
-        // (el de escudo, el de arriba abajo y el salto: el silbido fuerte)
-        SoundEvent s = "escudo".equals(a) || "golpe".equals(a) || "salto".equals(a) ? Armas.TAJO_FUERTE.get() : Armas.TAJO.get();
-        level().playSound(null, getX(), getY() + 1.2, getZ(), s, SoundSource.HOSTILE, 0.85F, tono * (0.92F + random.nextFloat() * 0.12F));
+        level().playSound(null, getX(), getY() + 1.2, getZ(), sonidoDe(a), SoundSource.HOSTILE, 0.85F,
+                tono * (0.92F + random.nextFloat() * 0.12F));
     }
 
     /** Su arma da contra el suelo ({@code golpe}: el golpe, con su polvo) o la saca de el. */
@@ -676,27 +736,40 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         }
     }
 
-    /** Lo que barre el arma (o el escudo) en este tick: a quien toca le da (una vez por golpe). */
+    /**
+     * Lo que barre el arma (o el escudo, o la antorcha) en este tick: a quien toca le da (una vez por golpe; en los golpes de
+     * varios tramos, una vez por tramo: el frenesi).
+     */
     private void barrer(Animaciones.Clip c, float t) {
         if (c.corta == null || !(level() instanceof ServerLevel)) return;
-        float desde = Math.max(barridoHasta, c.corta[0]), hasta = Math.min(t, c.corta[1]);
+        float antes = barridoHasta;
         if (t > barridoHasta) barridoHasta = t;
-        if (hasta <= desde - 1e-4F) return;
         String a = accion();
-        boolean escudo = "escudo".equals(a);
-        Arma arma = getMainHandItem().getItem() instanceof Arma x ? x : null;
-        if (!escudo && arma == null) return;
+        for (int k = 0; k + 1 < c.corta.length; k += 2) {
+            float desde = Math.max(antes, c.corta[k]), hasta = Math.min(t, c.corta[k + 1]);
+            if (hasta <= desde - 1e-4F) continue;
+            if (k != ventana) {
+                ventana = k;
+                golpeados.clear();
+            }
+            barrerTramo(c, a, desde, hasta);
+        }
+    }
+
+    private void barrerTramo(Animaciones.Clip c, String a, float desde, float hasta) {
         var seres = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4.5),
                 s -> s != this && s instanceof Player && valido(s));
         if (seres.isEmpty()) return;
+        double grosor = grosor(a);
         int pasos = 4;
         Vec3[] antes = null;
         for (int k = 0; k <= pasos; k++) {
             float tk = desde + (hasta - desde) * k / pasos;
-            Vec3[] h = escudo ? HojaHueco.escudo(this, c, tk, accionYaw()) : HojaHueco.hoja(this, c, tk, accionYaw(), arma);
+            Vec3[] h = golpea(a, c, tk);
+            if (h == null) return;
             for (LivingEntity s : seres) {
                 if (golpeados.contains(s.getId())) continue;
-                AABB caja = s.getBoundingBox().inflate(escudo ? 0.3 : Combate.HOJA);
+                AABB caja = s.getBoundingBox().inflate(grosor);
                 boolean toca = caja.contains(h[1]) || caja.clip(h[0], h[1]).isPresent();
                 if (!toca && antes != null) {
                     Vec3 m0 = antes[0].add(antes[1]).scale(0.5), m1 = h[0].add(h[1]).scale(0.5);
@@ -721,12 +794,13 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         golpesDados++;
         ultimoGolpe = a + (dio ? parado ? " (parado)" : " (" + dano + ")" : " (no le hizo nada)");
         if (!(level() instanceof ServerLevel sl)) return;
-        if (dio && !parado) {
+        if (dio && !parado && sangra(a)) {
             Vec3 donde = s.getBoundingBox().clip(h[0], h[1]).orElse(s.getBoundingBox().getCenter());
             Efectos.golpe(sl, s, donde, h[1].subtract(h[0]).normalize(), dano);
         }
         double empuja = empujon(a);
         if (dio && empuja > 0) s.knockback(parado ? empuja * 0.55 : empuja, getX() - s.getX(), getZ() - s.getZ());
+        alDar(sl, s, a, dano, dio, parado);
     }
 
     // ------------------------------------------------------------------ lo que le pasa
@@ -747,7 +821,9 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         // recibiendo un critico: lo que le den le hace dano, pero ni para ni se tambalea (sigue con su animacion)
         if (enCritico()) return super.hurt(s, dano);
         Entity quien = s.getEntity() != null ? s.getEntity() : s.getDirectEntity();
-        boolean golpe = quien != null && !s.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        // (lo que hacen los efectos de las armas —la hemorragia, el veneno, la quemadura: no_impact— no es un golpe: no lo para el
+        // escudo ni le tambalea)
+        boolean golpe = quien != null && !s.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !s.is(DamageTypeTags.NO_IMPACT);
         // cubierto con el escudo, lo de delante: lo para (a costa de su aguante; sin aguante, la guardia se rompe)
         if (golpe && cubierto() && tieneEscudo() && deDelante(s) && !"guardia_rota".equals(accion())) {
             parar(dano);
@@ -793,7 +869,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         String a = accion();
         float t = tAccion(0F);
         boolean firme = c != null && esGolpe(a) && (c.hiper != null ? t >= c.hiper[0] && t <= c.hiper[1]
-                : c.corta != null && t >= c.corta[0] - 0.25F && t <= c.corta[1]);
+                : c.corta != null && t >= c.corta[0] - 0.25F && t <= c.corta[c.corta.length - 1]);
         if (firme && postura < posturaHiper()) return;
         // (con su armadura aguanta unos cuantos golpes seguidos)
         if (postura < posturaFirme()) return;
@@ -936,7 +1012,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
             if (listo && d <= alc && ataca()) {
                 cubrir(false);
                 atacar(obj, d);
-                espera = 24 + random.nextInt(36);
+                espera = esperaTras();
                 rodeo = 0;
                 velocidad = 0;
                 return;
@@ -947,7 +1023,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
                 if (g != null) {
                     cubrir(false);
                     golpear(g, null, obj);
-                    espera = 30 + random.nextInt(36);
+                    espera = esperaTras() + 6;
                     rodeo = 0;
                     velocidad = 0;
                     return;

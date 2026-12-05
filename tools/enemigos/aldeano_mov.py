@@ -19,7 +19,7 @@ grita con los brazos abiertos (la antorcha y el arma arriba) y se agacha para pe
     dos_alerta  grita con la horca en alto y la baja hacia el enemigo
     dos_guardia_andar[_i, _d, _a]
 y lo del soldado que vale tal cual (lo que le pasa —el tambaleo, desviado, el paso atras—, la muerte y los criticos que recibe;
-con la horca, lo del caballero con el mandoble).
+con la horca, lo del caballero con el mandoble). Sus golpes (parte 13d2), en `aldeano_pelea.py`.
 
     python3 tools/enemigos/aldeano_mov.py               # assets/darkcraft/animaciones/aldeano_enloquecido.json
     python3 tools/enemigos/aldeano_mov.py --vistas DIR  # tiras de fotogramas sin el juego (y lo que le falta a cada mano)
@@ -442,7 +442,7 @@ def propias():
         + [dos_quieto(), dos_andar(), dos_correr(), dos_guardia(), dos_alerta()] + dos_andares()
 
 
-# lo del soldado y del caballero que vale tal cual (lo que le pasa; la pelea, en la parte 13d2)
+# lo del soldado y del caballero que vale tal cual (lo que le pasa; sus golpes, en aldeano_pelea.py)
 DEL_SOLDADO = ("bloquear", "bloqueo", "tambaleo", "tambaleo_fuerte", "guardia_rota", "desviado", "paso_atras")
 DEL_CABALLERO = ("dos_tambaleo", "dos_tambaleo_fuerte", "dos_desviado", "dos_paso_atras")
 
@@ -455,16 +455,25 @@ def prestadas():
             + [HM.muerte()] + HC.todas())
 
 
+def pelea():
+    """Sus golpes (parte 13d2: `aldeano_pelea.py`)."""
+    import aldeano_pelea as AP
+    return AP.todas()
+
+
 def todas():
-    return propias() + prestadas()
+    return propias() + pelea() + prestadas()
 
 
 def combate():
+    import aldeano_pelea as AP
     import caballero_pelea as CP
     import hueco_critico as HC
     import hueco_pelea as P
-    return {k: v for k, v in {**P.COMBATE, **HC.COMBATE, **CP.COMBATE}.items()
-            if k in DEL_SOLDADO or k in DEL_CABALLERO or k in HC.COMBATE}
+    out = {k: v for k, v in {**P.COMBATE, **HC.COMBATE, **CP.COMBATE}.items()
+           if k in DEL_SOLDADO or k in DEL_CABALLERO or k in HC.COMBATE}
+    out.update(AP.COMBATE)
+    return out
 
 
 def guardar():

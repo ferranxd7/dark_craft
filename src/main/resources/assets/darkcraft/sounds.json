@@ -136,11 +136,33 @@
       }
     ]
   },
+  "combate.llamarada": {
+    "subtitle": "subtitles.darkcraft.combate.llamarada",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/llamarada_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/llamarada_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "combate.paso_atras": {
     "subtitle": "subtitles.darkcraft.combate.paso_atras",
     "sounds": [
       {
         "name": "darkcraft:combate/paso_atras_1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.quemadura": {
+    "subtitle": "subtitles.darkcraft.combate.quemadura",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/quemadura_1",
         "attenuation_distance": 24
       }
     ]

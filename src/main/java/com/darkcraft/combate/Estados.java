@@ -39,7 +39,8 @@ import java.util.WeakHashMap;
  * <li><b>Veneno</b>: medio corazon cada segundo durante 12 s (con el veneno verde que sale de el).</li>
  * <li><b>Escarcha</b> (la congelacion): el 8 % de la vida mas 4 y, 10 s, va mas despacio y recibe un 20 % mas.</li>
  * <li><b>Aturdir</b>: se queda aturdido 1,5 s ({@link Postura}).</li>
- * <li><b>Fuego</b>: una de cada cuatro veces, quema 4 s (medio corazon cada 0,5 s, con sus llamas).</li>
+ * <li><b>Fuego</b>: una de cada cuatro veces, quema 4 s (medio corazon cada 0,5 s, con sus llamas); la antorcha de los aldeanos
+ * enloquecidos (parte 13d2), siempre ({@link #quemar}). El agua y la lluvia lo apagan.</li>
  * </ul>
  * Las particulas son las del fuego de cada color de Dark Craft ({@link Fuegos}) y la sangre del combate; los danos, los de Dark
  * Craft ({@code darkcraft:hemorragia}, {@code veneno}, {@code congelacion} y {@code quemadura}: no los para la armadura y el
@@ -114,7 +115,7 @@ public final class Estados {
      * Despues del golpe de un arma con efecto: acumula (y, si llega, salta) o, los que dan dano de mas (eso ya va en el golpe:
      * {@code Combate.dar}), sus chispas y, el fuego, a veces la quemadura. Devuelve lo de mas que daria (para la prueba).
      */
-    public static float golpe(ServerLevel sl, LivingEntity s, Arma a, float dano, Player quien) {
+    public static float golpe(ServerLevel sl, LivingEntity s, Arma a, float dano, Entity quien) {
         if (a.efecto == null || !s.isAlive()) return 0F;
         Efecto f = a.efecto;
         long ahora = sl.getGameTime();
@@ -144,7 +145,7 @@ public final class Estados {
         return 0F;
     }
 
-    private static void saltar(ServerLevel sl, LivingEntity s, Efecto f, Player quien) {
+    private static void saltar(ServerLevel sl, LivingEntity s, Efecto f, Entity quien) {
         SALTOS.merge(f, 1, Integer::sum);
         long ahora = sl.getGameTime();
         switch (f) {
@@ -177,10 +178,33 @@ public final class Estados {
             case ATURDIR -> {
                 Postura.aturdir(s, 30);
                 chispas(sl, s, f, 20);
+                // (el jugador aturdido por un enemigo, parte 13d2: se tambalea fuerte)
+                if (s instanceof net.minecraft.server.level.ServerPlayer p) Defensa.tambaleo(p, Combate.de(p), "tambaleo_fuerte", ahora);
             }
             default -> {
             }
         }
+    }
+
+    /**
+     * Le prende fuego (la antorcha de los aldeanos, parte 13d2): quema {@code ticks} (o lo que le quedaba, si es mas), medio
+     * corazon cada 0,5 s con sus llamas; el agua y la lluvia lo apagan. Al prenderse, el sonido y una llamarada.
+     */
+    public static void quemar(ServerLevel sl, LivingEntity s, int ticks, Entity quien) {
+        if (!s.isAlive() || s.isInWaterRainOrBubble()) return;
+        long ahora = sl.getGameTime();
+        boolean ya;
+        synchronized (Estados.class) {
+            Cuenta c = de(s);
+            long hasta = c.hasta.getOrDefault(Efecto.FUEGO, 0L);
+            ya = hasta > ahora;
+            c.hasta.put(Efecto.FUEGO, Math.max(hasta, ahora + ticks));
+            c.quien = new WeakReference<>(quien);
+        }
+        SALTOS.merge(Efecto.FUEGO, 1, Integer::sum);
+        if (!ya) sl.playSound(null, s.getX(), s.getY() + 1, s.getZ(), Armas.QUEMADURA.get(), SoundSource.HOSTILE, 0.9F,
+                0.9F + sl.random.nextFloat() * 0.2F);
+        chispas(sl, s, Efecto.FUEGO, ya ? 6 : 16);
     }
 
     /** Las chispas o llamas del color del efecto alrededor de quien lo recibe. */
@@ -227,6 +251,12 @@ public final class Estados {
                         s.hurt(dano(sl, VENENO, quien), 1F);
                         chispas(sl, s, Efecto.VENENO, 3);
                     });
+                // (el agua y la lluvia apagan el fuego)
+                if (c.hasta.getOrDefault(Efecto.FUEGO, 0L) > ahora && s.isInWaterRainOrBubble()) {
+                    c.hasta.remove(Efecto.FUEGO);
+                    hacer.add(() -> sl.playSound(null, s.getX(), s.getY() + 1, s.getZ(),
+                            net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5F, 1.4F));
+                }
                 if (c.hasta.getOrDefault(Efecto.FUEGO, 0L) > ahora && ahora % 10 == 0)
                     hacer.add(() -> {
                         s.invulnerableTime = 0;

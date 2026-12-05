@@ -50,9 +50,13 @@ public final class Defensa {
     /** Para la prueba: los golpes esquivados rodando, parados, desviados, guardias rotas y tambaleos. */
     public static int esquivados, parados, desviados, rotas, tambaleos;
 
-    /** Si es un golpe de alguien (no fuego, caidas, ahogarse...). */
+    /**
+     * Si es un golpe de alguien (no fuego, caidas, ahogarse... ni lo que hacen los efectos de las armas: la hemorragia, el veneno,
+     * la quemadura, que estan en {@code minecraft:no_impact}; si no, cada vez que quemaba se tambaleaba y hasta lo podia desviar).
+     */
     static boolean golpe(DamageSource s) {
-        return (s.getEntity() != null || s.getDirectEntity() != null) && !s.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        return (s.getEntity() != null || s.getDirectEntity() != null) && !s.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && !s.is(DamageTypeTags.NO_IMPACT);
     }
 
     /** Si el golpe le llega de delante (de donde esta lo que le da, a menos de {@link #DELANTE} de hacia donde mira). */
