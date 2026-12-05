@@ -5483,7 +5483,7 @@ public final class ClientCiTest {
                     case 0, 3, 5 -> { x = c.getX() - 2.7; y = c.getY() + 0.4; z = c.getZ() + 0.5; yaw = -100F; pitch = 10F; }
                     case 1 -> { x = c.getX() + 0.2; y = c.getY() + 0.4; z = c.getZ() - 3.0; yaw = 0F; pitch = 8F; }
                     case 2 -> { x = c.getX() + 2.8; y = c.getY() + 0.45; z = c.getZ() - 0.5; yaw = 80F; pitch = 10F; }
-                    case 6 -> { x = c.getX() - 1.7; y = c.getY() + 0.15; z = c.getZ() - 1.9; yaw = -42F; pitch = 22F; }
+                    case 6 -> { x = c.getX() - 1.05; y = c.getY() - 0.42; z = c.getZ() - 0.85; yaw = -51F; pitch = 14F; }
                     case 7 -> { x = c.getX() + 2.7; y = c.getY() + 0.45; z = c.getZ() + 0.5; yaw = 80F; pitch = 10F; }
                     case 9 -> { x = c.getX() - 1.6; y = c.getY() - 0.1; z = c.getZ() + 1.7; yaw = -135F; pitch = 24F; }
                     default -> { x = c.getX() - 1.25; y = c.getY() + 0.12; z = c.getZ() + 0.1; yaw = -94F; pitch = -5F; }
@@ -5514,34 +5514,41 @@ public final class ClientCiTest {
         }));
         t += 60;
         // el verdugo de la espada anda (arrastrandola) y el carcelero del bracamarte, con el farol que se mece
-        final float[] vaiven = {0F};
+        final float[] vaiven = {0F}, anda = {0F, 0F};
         atTicks(t, "Verdugos: andar", m -> server(m, sp -> {
             var v = VERDUGOS.get(1);
             var c = VERDUGOS.get(3);
             boolean a = v.getNavigation().moveTo(v.getX() - 7.0, v.getY(), v.getZ() + 1.5, com.darkcraft.enemigos.Verdugo.ANDAR_K);
             boolean b = c.getNavigation().moveTo(c.getX() - 7.0, c.getY(), c.getZ() - 1.0, com.darkcraft.enemigos.Carcelero.ANDAR_K);
             log("  verdugos: andan, los caminos " + a + " y " + b);
-            sp.teleportTo(sp.serverLevel(), v.getX() - 2.0, v.getY() + 0.5, v.getZ() + 5.0, -160F, 10F);
+            // (delante de el y a un lado: a los 2 s pasa a unos 3 bloques, de tres cuartos)
+            sp.teleportTo(sp.serverLevel(), v.getX() - 3.0, v.getY() + 0.3, v.getZ() - 2.6, -25F, 8F);
         }));
-        // (los pasos, en el orden de su hora)
+        // (los pasos, en el orden de su hora; lo que andan, lo mas de varias muestras: con el servidor cargado, en una sola salia
+        // poco)
         for (int k = 4; k <= 58; k += 2) {
-            atTicks(t + k, "· el farol que se mece", m -> vaiven[0] = Math.max(vaiven[0],
-                    com.darkcraft.client.enemigos.FarolCarcelero.vaiven(VERDUGOS.get(3).getId())));
+            atTicks(t + k, "· andan y el farol que se mece", m -> {
+                vaiven[0] = Math.max(vaiven[0], com.darkcraft.client.enemigos.FarolCarcelero.vaiven(VERDUGOS.get(3).getId()));
+                float a = valorResumen(resumenVerdugo(m, 1), "andar "), b = valorResumen(resumenVerdugo(m, 3), "andar ");
+                if (!Float.isNaN(a)) anda[0] = Math.max(anda[0], a);
+                if (!Float.isNaN(b)) anda[1] = Math.max(anda[1], b);
+            });
             if (k == 40) atTicks(t + 40, "captura: verdugo andar", m -> {
                 String r = resumenVerdugo(m, 1);
-                log("  verdugos: el verdugo andando: " + r);
-                if (!(valorResumen(r, "andar ") > 0.2F)) mal[0]++;
+                log(String.format(java.util.Locale.ROOT, "  verdugos: el verdugo andando: %s (lo mas: %.2f)", r, anda[0]));
+                if (!(anda[0] > 0.5F)) mal[0]++;
                 shot(m, "cliente_verdugo14_arrastra");
             });
-            if (k == 46) atTicks(t + 46, "Verdugos: al carcelero", m -> server(m, sp -> {
+            if (k == 44) atTicks(t + 44, "Verdugos: al carcelero", m -> server(m, sp -> {
                 var c = VERDUGOS.get(3);
-                sp.teleportTo(sp.serverLevel(), c.getX() - 1.0, c.getY() + 0.5, c.getZ() + 4.6, 170F, 10F);
+                sp.teleportTo(sp.serverLevel(), c.getX() - 2.6, c.getY() + 0.3, c.getZ() - 1.9, -50F, 8F);
             }));
         }
         atTicks(t + 58, "captura: carcelero andar", m -> {
             String r = resumenVerdugo(m, 3);
-            log(String.format(java.util.Locale.ROOT, "  verdugos: el carcelero andando: %s; el farol se ha ido %.3f", r, vaiven[0]));
-            if (!(valorResumen(r, "andar ") > 0.2F) || vaiven[0] < 0.01F) mal[0]++;
+            log(String.format(java.util.Locale.ROOT, "  verdugos: el carcelero andando: %s (lo mas: %.2f); el farol se ha ido %.3f", r,
+                    anda[1], vaiven[0]));
+            if (!(anda[1] > 0.5F) || vaiven[0] < 0.01F) mal[0]++;
             shot(m, "cliente_verdugo15_carcelero_anda");
         });
         t += 70;
@@ -5642,7 +5649,8 @@ public final class ClientCiTest {
             com.darkcraft.client.combate.Camara.pruebaCI = true;
             m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             com.darkcraft.client.combate.Ajustes.distancia = 6.0;
-            com.darkcraft.client.combate.Camara.poner(150F, 14F);
+            // (detras del jugador, que mira al este, hacia el verdugo: el verdugo un poco a la izquierda)
+            com.darkcraft.client.combate.Camara.poner(-60F, 14F);
         });
         for (int k = 20; k <= 160; k += 10) {
             final int kk = k;
