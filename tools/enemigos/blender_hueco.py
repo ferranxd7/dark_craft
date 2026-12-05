@@ -416,13 +416,16 @@ for nombre, c in anims["clips"].items():
         act.frame_range = (1, nf)
     except Exception:
         pass
-rig.animation_data.action = bpy.data.actions[PREF + "_quieto"]
-esc.frame_start, esc.frame_end = 1, len(anims["clips"]["quieto"]["q"])
+# (de pie: "quieto"; el verdugo, que siempre lleva el arma a dos manos, no tiene mas que "dos_quieto")
+QUIETO = "quieto" if "quieto" in anims["clips"] else "dos_quieto"
+rig.animation_data.action = bpy.data.actions[PREF + "_" + QUIETO]
+esc.frame_start, esc.frame_end = 1, len(anims["clips"][QUIETO]["q"])
 
-# el suelo, las luces y la camara
+# el suelo (de lado a lado de todos: de -8 a 16 en X), las luces y la camara
+SUELO = [(-8, -6, 0), (16, -6, 0), (16, 6, 0), (-8, 6, 0)]
 if "dc_hueco_suelo" not in bpy.data.objects:
     me = bpy.data.meshes.new("dc_hueco_suelo")
-    me.from_pydata([(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [], [(0, 1, 2, 3)])
+    me.from_pydata(SUELO, [], [(0, 1, 2, 3)])
     s = bpy.data.objects.new("dc_hueco_suelo", me)
     col.objects.link(s)
     ms = bpy.data.materials.new("dc_hueco_suelo")
@@ -431,6 +434,12 @@ if "dc_hueco_suelo" not in bpy.data.objects:
     if pb_ is not None:
         pb_.inputs["Base Color"].default_value = (0.16, 0.155, 0.15, 1)
     me.materials.append(ms)
+else:
+    me = bpy.data.objects["dc_hueco_suelo"].data
+    if len(me.vertices) == 4:
+        for v_, p_ in zip(me.vertices, SUELO):
+            v_.co = p_
+        me.update()
 for nom, tipo, en, rot, fuerza in (("dc_hueco_sol", "SUN", (0, 0, 6), (math.radians(48), 0, math.radians(-35)), 3.2),
                                    ("dc_hueco_luz", "AREA", (2.5, -3, 3), (math.radians(55), 0, math.radians(38)), 260)):
     if nom in bpy.data.objects:
