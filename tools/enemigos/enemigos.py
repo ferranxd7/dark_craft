@@ -45,6 +45,9 @@ TEXTOS = {
     "item.darkcraft.invocar_perro_guerra": ("Invocar un perro de guerra", "Summon a War Hound"),
     "entity.darkcraft.caballero_gigante": ("Caballero gigante", "Giant Knight"),
     "item.darkcraft.invocar_caballero_gigante": ("Invocar un caballero gigante", "Summon a Giant Knight"),
+    # (parte 13i1) los minijefes: el Segador
+    "entity.darkcraft.segador": ("El Segador", "The Reaper"),
+    "item.darkcraft.invocar_segador": ("Invocar al Segador", "Summon the Reaper"),
     "itemGroup.darkcraft.enemigos": ("Dark Craft · Enemigos", "Dark Craft · Enemies"),
     # el mensaje de muerte de los golpes de los enemigos (parte 13b2: "el nombre y todo del mod")
     "death.attack.darkcraft.enemigo": ("%1$s cayó ante %2$s", "%1$s fell to %2$s"),
@@ -494,6 +497,66 @@ def icono_perro():
         img[pin, :3] = [150, 150, 156]
         img[pin, 3] = 255
     _guardar_icono(img, "invocar_perro_guerra")
+
+
+def icono_segador():
+    """El dibujo del objeto de invocar al Segador (32 x 32): el sombrero de paja de frente (la copa y el ala ancha), debajo el saco
+    de arpillera con los dos ojos que arden y la boca cosida, y la hoja de la guadana que asoma por encima, a un lado."""
+    n = 32
+    Y, X = np.mgrid[0:n, 0:n].astype(float) + 0.5
+    img = np.zeros((n, n, 4))
+    cx = 16.0
+    luz = np.clip(1.25 - (X - 8.0) / 20.0 - (Y - 6.0) / 34.0, 0.55, 1.3)
+    # la hoja de la guadana (detras, arriba a la derecha: un arco que baja hacia la izquierda)
+    r = np.hypot(X - 8.0, Y - 26.0)
+    ang = np.degrees(np.arctan2(-(Y - 26.0), X - 8.0))
+    hoja = (r > 18.0) & (r < 21.0 - 2.4 * np.clip((ang - 20.0) / 60.0, 0, 1)) & (ang > 18.0) & (ang < 82.0)
+    img[hoja, :3] = np.array([118, 116, 110])[None, :] * luz[hoja][:, None]
+    img[hoja & (r > 20.2 - 2.4 * np.clip((ang - 20.0) / 60.0, 0, 1))] = [190, 188, 180, 255]
+    img[hoja, 3] = 255
+    # el saco (la cabeza): la arpillera con su trama
+    saco = ((X - cx) / 6.2) ** 2 + ((Y - 20.5) / 7.6) ** 2 < 1
+    trama = (((X.astype(int) + Y.astype(int)) % 2) == 0)
+    c_saco = np.where(trama[..., None], np.array([142, 116, 74]), np.array([112, 90, 56]))
+    img[saco, :3] = c_saco[saco] * luz[saco][:, None]
+    img[saco, 3] = 255
+    # la sombra del ala sobre el saco
+    sombra = saco & (Y < 17.5)
+    img[sombra, :3] *= 0.45
+    # los ojos que arden y su resplandor
+    for ox in (cx - 2.6, cx + 2.6):
+        d = np.hypot((X - ox) / 1.5, (Y - 17.0) / 1.2)
+        res = saco & (d < 2.4)
+        img[res, :3] = img[res, :3] * 0.6 + np.array([180, 70, 10]) * 0.4
+        img[d < 1.0, :3] = [255, 150, 40]
+        img[d < 0.55, :3] = [255, 236, 170]
+        img[d < 1.0, 3] = 255
+        # la sangre que cae
+        reg = (np.abs(X - ox) < 0.5) & (Y > 18.0) & (Y < 22.5 + (ox > cx) * 1.5)
+        img[reg & saco, :3] = [70, 10, 8]
+    # la boca cosida
+    boca = saco & (np.abs(Y - 23.6) < 0.5) & (np.abs(X - cx) < 3.2)
+    img[boca, :3] = [30, 20, 12]
+    for k in range(-3, 4, 2):
+        pun = saco & (np.abs(X - cx - k) < 0.5) & (np.abs(Y - 23.6) < 1.3)
+        img[pun, :3] = [200, 180, 130]
+    # la cuerda del cuello
+    cue = (np.abs(Y - 27.6) < 0.8) & (np.abs(X - cx) < 4.6)
+    img[cue, :3] = [128, 108, 70]
+    img[cue, 3] = 255
+    # el sombrero de paja: la copa y el ala (la trenza en bandas) y la cinta
+    copa = (np.abs(X - cx) < 4.2 - 0.25 * np.clip(9.0 - Y, 0, 9)) & (Y > 4.0) & (Y < 14.0)
+    ala = (((X - cx) / 15.0) ** 2 + ((Y - 14.2) / 2.6) ** 2 < 1)
+    paja = copa | ala
+    banda = (np.floor(Y * 1.6) % 2 == 0)
+    c_paja = np.where(banda[..., None], np.array([206, 176, 108]), np.array([176, 146, 84]))
+    img[paja, :3] = c_paja[paja] * luz[paja][:, None]
+    img[paja, 3] = 255
+    cinta = copa & (Y > 11.0) & (Y < 13.0)
+    img[cinta, :3] = [64, 26, 20]
+    roto = ala & (((X - cx) / 15.0) ** 2 + ((Y - 14.2) / 2.6) ** 2 > 0.8) & ((X.astype(int) * 7 + Y.astype(int) * 3) % 5 == 0)
+    img[roto, 3] = 0
+    _guardar_icono(img, "invocar_segador")
 
 
 def icono_gigante():
@@ -1033,6 +1096,36 @@ def sonido_gigante_pisoton(rng):
     return y / max(1e-9, np.max(np.abs(y))) * 0.95
 
 
+def sonido_paja(rng):
+    """Los pasos del Segador (0,55 s): la coroza de paja que cruje y roza (muchas pajas secas que se doblan y chocan: chasquidos
+    cortos y secos en tandas, sobre un siseo de roce que sube y se apaga) y el golpe sordo del pie."""
+    from scipy.signal import butter, sosfilt
+    dur = 0.55
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    # el roce de las pajas: ruido filtrado (agudo y seco) que sube con el paso y se apaga
+    roce = sosfilt(butter(2, [1800, 7000], btype="band", fs=SR, output="sos"), rng.standard_normal(n))
+    env = (1 - np.exp(-t / 0.02)) * np.exp(-t / 0.16)
+    y += roce * env * 0.35
+    # los crujidos: chasquidos secos (impulsos filtrados), en dos tandas
+    for tanda, t0b in ((0, 0.015), (1, 0.12 + rng.random() * 0.06)):
+        for _ in range(26 if tanda == 0 else 14):
+            t0 = t0b + rng.gamma(1.4, 0.03)
+            i = int(t0 * SR)
+            if i >= n - 300:
+                continue
+            largo = min(n - i, int(SR * (0.002 + rng.random() * 0.006)))
+            k = np.arange(largo) / SR
+            ch = rng.standard_normal(largo) * np.exp(-k / (0.0008 + rng.random() * 0.002))
+            y[i:i + largo] += ch * (0.3 + rng.random() * 0.7) * (1.0 if tanda == 0 else 0.55)
+    y = sosfilt(butter(2, 900, btype="high", fs=SR, output="sos"), y)
+    # el golpe sordo del pie
+    sordo = np.sin(2 * np.pi * 72 * t) * np.exp(-t / 0.03) * 0.35
+    y = y + sordo
+    return y / max(1e-9, np.max(np.abs(y))) * 0.62
+
+
 SONIDOS = {
     "enemigos.ceniza": ("Se deshace en ceniza", "Crumbles to ash", [("ceniza_1", sonido_ceniza), ("ceniza_2", sonido_ceniza)]),
     "enemigos.pasos_malla": ("Pasos con cota de malla", "Chainmail footsteps",
@@ -1059,6 +1152,8 @@ SONIDOS = {
     # (parte 13h2) el pisoton del gigante
     "enemigos.gigante_pisoton": ("Un gigante pisa con fuerza", "Giant stomps",
                                  [("gigante_pisoton_%d" % k, sonido_gigante_pisoton) for k in range(1, 3)], 48),
+    # (parte 13i1) los pasos del Segador: la coroza de paja que cruje
+    "enemigos.paja": ("Cruje la paja", "Straw rustles", [("paja_%d" % k, sonido_paja) for k in range(1, 5)]),
 }
 
 
@@ -1130,6 +1225,11 @@ def main():
         import gigante_mov
         gigante.guardar()
         gigante_mov.guardar()
+        import segador
+        import segador_mov
+        segador.guardar()
+        segador_mov.guardar()
+        icono_segador()
         icono_gigante()
         icono_verdugo()
         icono_carcelero()

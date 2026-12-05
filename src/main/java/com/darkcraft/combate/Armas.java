@@ -98,6 +98,14 @@ public final class Armas {
     public static final RegistryObject<Arma> ALABARDA = OBJETOS.register("alabarda",
             () -> new Arma("lanza", 9.5F, 10.0F, 22.2F, 0.5F, 0.4F, new Item.Properties().stacksTo(1)).aDosManos(1.4F)
                     .critico(3.5F));
+    /**
+     * La guadana (parte 13i1: la del Segador; la puede coger el jugador, con los golpes del mandoble): a dos manos, la derecha en el
+     * agarre y la izquierda 7 mas abajo; la hoja, larga y curva, perpendicular al astil en lo alto (lo que corta, de momento, lo de
+     * arriba del astil: de 14 a 24,5; la hoja de lado, con su pelea, parte 13i2). Sangra (34 cada golpe).
+     */
+    public static final RegistryObject<Arma> GUADANA = OBJETOS.register("guadana",
+            () -> new Arma("mandoble", 10.5F, 14.0F, 24.5F, 0.45F, 0.35F, new Item.Properties().stacksTo(1)).aDosManos(1.45F)
+                    .con(Estados.Efecto.SANGRE, 34F).critico(3.5F));
     /** El farol del carcelero (en su otra mano; lo cuelga el cliente: {@code client/enemigos/FarolCarcelero}): no sale en la pestana. */
     public static final RegistryObject<Item> FAROL_CARCELERO = OBJETOS.register("farol_carcelero",
             () -> new Item(new Item.Properties().stacksTo(1)));
