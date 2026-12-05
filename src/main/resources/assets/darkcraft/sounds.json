@@ -477,6 +477,95 @@
       }
     ]
   },
+  "enemigos.perro_ganido": {
+    "subtitle": "subtitles.darkcraft.enemigos.perro_ganido",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/perro_ganido_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_ganido_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_ganido_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "enemigos.perro_grunido": {
+    "subtitle": "subtitles.darkcraft.enemigos.perro_grunido",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/perro_grunido_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_grunido_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_grunido_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "enemigos.perro_ladrido": {
+    "subtitle": "subtitles.darkcraft.enemigos.perro_ladrido",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/perro_ladrido_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_ladrido_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_ladrido_3",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_ladrido_4",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "enemigos.perro_muerte": {
+    "subtitle": "subtitles.darkcraft.enemigos.perro_muerte",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/perro_muerte_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_muerte_2",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "enemigos.perro_pasos": {
+    "subtitle": "subtitles.darkcraft.enemigos.perro_pasos",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/perro_pasos_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_pasos_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_pasos_3",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_pasos_4",
+        "attenuation_distance": 20
+      }
+    ]
+  },
   "gaviota.dano": {
     "subtitle": "subtitles.darkcraft.gaviota.dano",
     "sounds": [

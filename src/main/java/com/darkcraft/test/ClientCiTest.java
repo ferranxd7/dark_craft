@@ -210,7 +210,7 @@ public final class ClientCiTest {
         }
         if (PLAN.equals("enemigos")) {
             log("Plan: los enemigos (parte 13b: el soldado hueco, su pelea y los criticos; parte 13c: el caballero acorazado; 13d: el"
-                    + " aldeano enloquecido; 13e: los tiradores; 13f: el verdugo y el carcelero)");
+                    + " aldeano enloquecido; 13e: los tiradores; 13f: el verdugo y el carcelero; 13g: el perro de guerra)");
             int fin = enemigos13b(20, true);
             fin = pelea13b2(fin + 20, true);
             fin = critico13b3(fin + 20, true);
@@ -224,6 +224,13 @@ public final class ClientCiTest {
             fin = verdugo13f1(fin + 20, true);
             fin = verdugo13f2a(fin + 20, true);
             fin = carcelero13f2b(fin + 20, true);
+            fin = perro13g1(fin + 20, true);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
+        if (PLAN.equals("perros")) {
+            log("Plan: el perro de guerra (parte 13g: su cuerpo, como se mueve)");
+            int fin = perro13g1(20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -281,6 +288,7 @@ public final class ClientCiTest {
         fin = verdugo13f1(fin + 20, false);
         fin = verdugo13f2a(fin + 20, false);
         fin = carcelero13f2b(fin + 20, false);
+        fin = perro13g1(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -3322,14 +3330,19 @@ public final class ClientCiTest {
      * lado de (x, z), a la altura de lo mas alto del suelo de ahi, sin nada encima (24 de alto). Devuelve la y donde se pisa.
      */
     private static int sueloLlano(ServerLevel lvl, int x, int z) {
+        return sueloLlano(lvl, x, z, 4, 9, 5);
+    }
+
+    /** Como {@link #sueloLlano(ServerLevel, int, int)}, de {@code oeste} al oeste a {@code este} al este y {@code lado} a cada lado. */
+    private static int sueloLlano(ServerLevel lvl, int x, int z, int oeste, int este, int lado) {
         int y0 = lvl.getMinBuildHeight();
-        for (int dx = -4; dx <= 9; dx++)
-            for (int dz = -5; dz <= 5; dz++)
+        for (int dx = -oeste; dx <= este; dx++)
+            for (int dz = -lado; dz <= lado; dz++)
                 y0 = Math.max(y0, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz));
         var losa = com.darkcraft.bloques.Bloques.de("enlosado").defaultBlockState();
         var aire = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
-        for (int dx = -4; dx <= 9; dx++)
-            for (int dz = -5; dz <= 5; dz++) {
+        for (int dx = -oeste; dx <= este; dx++)
+            for (int dz = -lado; dz <= lado; dz++) {
                 lvl.setBlock(new net.minecraft.core.BlockPos(x + dx, y0 - 1, z + dz), losa, 2);
                 for (int dy = 0; dy < 24; dy++) lvl.setBlock(new net.minecraft.core.BlockPos(x + dx, y0 + dy, z + dz), aire, 2);
             }
@@ -5733,6 +5746,345 @@ public final class ClientCiTest {
                 sp.setGameMode(GameType.SURVIVAL);
                 sp.getAbilities().flying = false;
                 sp.onUpdateAbilities();
+            });
+        });
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ el perro de guerra (parte 13g1)
+
+    private static final java.util.List<com.darkcraft.enemigos.PerroGuerra> PERROS = new java.util.ArrayList<>();
+
+    private static com.darkcraft.enemigos.PerroGuerra perroCliente(Minecraft m, int k) {
+        if (m.level == null || k >= PERROS.size()) return null;
+        return m.level.getEntity(PERROS.get(k).getId()) instanceof com.darkcraft.enemigos.PerroGuerra c ? c : null;
+    }
+
+    private static String resumenPerro(Minecraft m, int k) {
+        var c = perroCliente(m, k);
+        return c == null ? "no esta en el cliente" : com.darkcraft.client.enemigos.AnimadorPerro.de(c).resumen;
+    }
+
+    /**
+     * El perro de guerra (parte 13g1): como salen en el mundo (el pelo, el jaco y la cadena al azar; sin armas, sin criticos), tres
+     * en fila (el pardo con el jaco y la cadena, el gris sin nada y el negro con el jaco) de cerca (de frente, de lado, de espaldas,
+     * la cara y el jaco), de noche (los ojos), uno que anda, trota y corre (al galope: mas que el jugador), la alerta (gruñe), la
+     * guardia, uno con su IA que se acerca y le rodea (su pelea, en la 13g2: no muerde), los golpes (el tambaleo y el fuerte) y uno
+     * que muere (cae de lado, se deshace en ceniza y se va). Capturas {@code cliente_perro<NN>_<que>}; la linea "perro 13g1: ..."
+     * dice lo que fallo.
+     */
+    private static int perro13g1(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        atTicks(t, "Perros: preparar", m -> {
+            sueltaTeclas(m);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                if (castillo) {
+                    o[0] = 10730.5;
+                    o[1] = 298;
+                    o[2] = -4214.5;
+                } else {
+                    // (un suelo llano grande: anda, trota y corre de un lado a otro y, con su IA, viene corriendo desde 11)
+                    int x = (int) Math.floor(sp.getX()), z = (int) Math.floor(sp.getZ());
+                    o[1] = sueloLlano(lvl, x, z, 10, 14, 8);
+                    o[0] = x + 0.5;
+                    o[2] = z + 0.5;
+                }
+                for (var c : PERROS) if (lvl.getEntity(c.getId()) != null) c.discard();
+                PERROS.clear();
+                sp.teleportTo(lvl, o[0] - 1.5, o[1] + 0.1, o[2], -90F, 8F);
+            });
+        });
+        t += castillo ? 600 : 60;
+        atTicks(t, "Perros: en el servidor", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            int[] pelos = new int[3];
+            int jaco = 0, cadena = 0;
+            boolean bien = true;
+            for (int k = 0; k < 40; k++) {
+                var p = com.darkcraft.enemigos.Enemigos.PERRO_GUERRA.get().create(lvl);
+                p.moveTo(o[0], 400, o[2], 0F, 0F);
+                p.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(p.blockPosition()), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null,
+                        null);
+                pelos[p.pelo()]++;
+                if (p.conJaco()) jaco++;
+                if (p.conCadena()) cadena++;
+                bien &= p.getMainHandItem().isEmpty() && p.getOffhandItem().isEmpty() && !p.criticable() && !p.tieneEscudo()
+                        && p.getMaxHealth() == (float) com.darkcraft.enemigos.PerroGuerra.VIDA && "alerta".equals(p.clipDe("alerta"))
+                        && !p.getType().getDescription().getString().startsWith("entity.");
+                p.discard();
+            }
+            bien &= pelos[0] > 0 && pelos[1] > 0 && pelos[2] > 0 && jaco > 0 && jaco < 40 && cadena > 0 && cadena < 40;
+            log(String.format(java.util.Locale.ROOT, "  perros: de 40, pardos %d, grises %d y negros %d; con el jaco %d y con la cadena %d;"
+                            + " \"%s\"%s", pelos[0], pelos[1], pelos[2], jaco, cadena,
+                    com.darkcraft.enemigos.Enemigos.PERRO_GUERRA.get().getDescription().getString(), bien ? "" : "  MAL"));
+            if (!bien) mal[0]++;
+        }));
+        t += 10;
+        atTicks(t, "Perros: los tres", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            // en fila, mirando al oeste (al jugador): el pardo con el jaco y la cadena, el gris sin nada y el negro con el jaco
+            int[] pelo = {com.darkcraft.enemigos.PerroGuerra.PARDO, com.darkcraft.enemigos.PerroGuerra.GRIS,
+                    com.darkcraft.enemigos.PerroGuerra.NEGRO};
+            for (int k = 0; k < 3; k++) {
+                var c = com.darkcraft.enemigos.Enemigos.PERRO_GUERRA.get().create(lvl);
+                double x = o[0] + 4.0, z = o[2] - 2.4 + 2.4 * k;
+                c.moveTo(x, o[1], z, 90F, 0F);
+                c.setYBodyRot(90F);
+                c.setYHeadRot(90F);
+                c.setNoAi(true);
+                lvl.addFreshEntity(c);
+                c.preparar(pelo[k], k != 1, k == 0);
+                PERROS.add(c);
+            }
+            sp.teleportTo(lvl, o[0] - 1.6, PERROS.get(0).getY() + 0.1, o[2], -90F, 10F);
+            log("  perros: tres en " + (int) o[0] + "," + (int) PERROS.get(0).getY() + "," + (int) o[2]);
+        }));
+        t += 40;
+        atTicks(t, "captura: perros grupo", m -> {
+            StringBuilder sb = new StringBuilder("  perros: ");
+            for (int k = 0; k < 3; k++) {
+                var c = perroCliente(m, k);
+                if (c == null) {
+                    sb.append("[").append(k).append(": no esta en el cliente] ");
+                    mal[0]++;
+                    continue;
+                }
+                sb.append("[").append(k).append(": ").append(c.textura()).append(c.conJaco() ? ", jaco" : "")
+                        .append(c.conCadena() ? ", cadena" : "").append("; ").append(resumenPerro(m, k)).append("] ");
+            }
+            log(sb.toString());
+            shot(m, "cliente_perro01_grupo");
+        });
+        // de cerca: el pardo de frente, de lado (el jaco y la cadena) y de espaldas; la cara; el gris de lado (las costillas) y el negro
+        String[] nombres = {"cliente_perro02_frente", "cliente_perro03_lado", "cliente_perro04_espalda", "cliente_perro05_cara",
+                "cliente_perro06_gris", "cliente_perro07_negro"};
+        for (int k = 0; k < nombres.length; k++) {
+            final int kk = k;
+            atTicks(t + 10 + k * 20, "Perros: " + nombres[k], m -> server(m, sp -> {
+                var c = PERROS.get(kk == 4 ? 1 : kk == 5 ? 2 : 0);
+                double x, y, z;
+                float yaw, pitch;
+                switch (kk) {
+                    case 0 -> { x = c.getX() - 2.3; y = c.getY() - 0.2; z = c.getZ() + 0.4; yaw = -100F; pitch = 16F; }
+                    case 1, 4 -> { x = c.getX() + 0.1; y = c.getY() - 0.15; z = c.getZ() - 2.6; yaw = 0F; pitch = 14F; }
+                    case 2 -> { x = c.getX() + 2.5; y = c.getY() + 0.1; z = c.getZ() - 0.6; yaw = 80F; pitch = 20F; }
+                    case 3 -> { x = c.getX() - 2.2; y = c.getY() - 0.52; z = c.getZ() - 0.9; yaw = -57F; pitch = 4F; }
+                    default -> { x = c.getX() - 2.2; y = c.getY() - 0.1; z = c.getZ() - 1.4; yaw = -58F; pitch = 16F; }
+                }
+                sp.teleportTo(sp.serverLevel(), x, y, z, yaw, pitch);
+                sp.setYHeadRot(yaw);
+            }));
+            atTicks(t + 22 + k * 20, "captura: " + nombres[k], m -> shot(m, nombres[kk]));
+        }
+        t += 10 + nombres.length * 20 + 10;
+        // de noche: los ojos
+        atTicks(t, "Perros: de noche", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(18000);
+            var c = PERROS.get(1);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 5.0, c.getY() + 0.6, c.getZ() + 0.2, -90F, 8F);
+        }));
+        atTicks(t + 20, "captura: perros noche", m -> shot(m, "cliente_perro08_noche"));
+        atTicks(t + 26, "Perros: de dia otra vez", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(6000);
+            // (el que va a andar, con su IA unos ticks antes: si no, no esta en el suelo y no hace el camino)
+            PERROS.get(1).setNoAi(false);
+        }));
+        t += 40;
+        // el gris anda (al paso), despues trota y despues corre (al galope); la camara al sur, donde va a pasar
+        final float[] maxW = {0F, 0F, 0F};
+        final double[] desde = new double[3];
+        String[] marcha = {"paso", "trote", "galope"};
+        double[] velK = {com.darkcraft.enemigos.PerroGuerra.ANDAR_K, 0.8, com.darkcraft.enemigos.PerroGuerra.CORRER_K};
+        double[] hasta = {-9.0, 9.0, -12.0}, camX = {-2.0, 3.5, -4.0};
+        int[] captura = {36, 30, 16};
+        String[] fotos = {"cliente_perro09_paso", "cliente_perro10_trote", "cliente_perro11_galope"};
+        for (int j = 0; j < 3; j++) {
+            final int jj = j;
+            final int tj = t + j * 70;
+            atTicks(tj, "Perros: " + marcha[j], m -> server(m, sp -> {
+                var c = PERROS.get(1);
+                boolean camino = c.getNavigation().moveTo(c.getX() + hasta[jj], c.getY(), c.getZ() + 0.3, velK[jj]);
+                log("  perros: " + marcha[jj] + ", el camino " + camino);
+                sp.teleportTo(sp.serverLevel(), c.getX() + camX[jj], c.getY() + 0.5, c.getZ() + 5.0, 180F, 14F);
+                sp.setYHeadRot(180F);
+                desde[0] = c.getX();
+                desde[2] = c.getZ();
+                desde[1] = sp.serverLevel().getGameTime();
+            }));
+            for (int k = 4; k <= captura[j] + 8; k += 2) {
+                atTicks(tj + k, "· el perro " + marcha[j], m -> {
+                    float w = valorResumen(resumenPerro(m, 1), marcha[jj] + " ");
+                    if (!Float.isNaN(w)) maxW[jj] = Math.max(maxW[jj], w);
+                });
+                if (k == captura[j]) atTicks(tj + k, "captura: perro " + marcha[j], m -> shot(m, fotos[jj]));
+            }
+            atTicks(tj + captura[j] + 10, "Perros: " + marcha[j] + ", lo que ha hecho", m -> {
+                log(String.format(java.util.Locale.ROOT, "  perros: %s: %s (lo mas: %.2f)", marcha[jj], resumenPerro(m, 1), maxW[jj]));
+                if (!(maxW[jj] > (jj == 2 ? 0.3F : 0.4F))) mal[0]++;
+            });
+            if (j == 2) atTicks(tj + 18, "Perros: lo que corre", m -> server(m, sp -> {
+                var c = PERROS.get(1);
+                double seg = Math.max(0.2, (sp.serverLevel().getGameTime() - desde[1]) / 20.0);
+                double d = Math.hypot(c.getX() - desde[0], c.getZ() - desde[2]) / seg;
+                log(String.format(java.util.Locale.ROOT, "  perros: al galope, %.2f bloques por segundo (en %.2f s del servidor; el jugador"
+                        + " corre a 5,6)", d, seg));
+                if (d < 4.5) mal[0]++;
+            }));
+        }
+        t += 3 * 70;
+        atTicks(t, "Perros: parar", m -> server(m, sp -> {
+            var c = PERROS.get(1);
+            c.getNavigation().stop();
+            c.setNoAi(true);
+        }));
+        t += 10;
+        // la alerta (gruñe) y la guardia
+        final int[] ruidos = {0};
+        atTicks(t, "Perros: alerta", m -> server(m, sp -> {
+            var c = PERROS.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 2.6, c.getY() + 0.1, c.getZ() + 1.4, -118F, 12F);
+            ruidos[0] = com.darkcraft.enemigos.PerroGuerra.grunidos;
+            c.alertar();
+        }));
+        atTicks(t + 10, "captura: perro alerta", m -> {
+            String r = resumenPerro(m, 0);
+            log("  perros: la alerta: " + r);
+            if (!r.contains(" alerta ")) mal[0]++;
+            shot(m, "cliente_perro12_alerta");
+        });
+        atTicks(t + 40, "captura: perro guardia", m -> {
+            var c = perroCliente(m, 0);
+            boolean ok = c != null && c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA;
+            log("  perros: en guardia " + ok + "; " + resumenPerro(m, 0));
+            if (!ok) mal[0]++;
+            shot(m, "cliente_perro13_guardia");
+        });
+        atTicks(t + 42, "Perros: gruñe", m -> server(m, sp -> {
+            int g = com.darkcraft.enemigos.PerroGuerra.grunidos - ruidos[0];
+            log("  perros: gruñidos al ponerse alerta: " + g);
+            if (g < 1) mal[0]++;
+        }));
+        t += 50;
+        // uno con su IA (el negro) contra el jugador (en supervivencia, sin dano): se acerca corriendo y le rodea (no muerde)
+        final double[] minDist = {99};
+        final float[] vida = {0F};
+        atTicks(t, "Perros: con su IA", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getAbilities().flying = false;
+            sp.onUpdateAbilities();
+            sp.setInvulnerable(false);
+            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                    20 * 60, 4, false, false));
+            var c = PERROS.get(2);
+            c.calmar();
+            sp.teleportTo(lvl, c.getX() - 11.0, c.getY() + 0.05, c.getZ(), -90F, 4F);
+            sp.setYHeadRot(-90F);
+            vida[0] = sp.getHealth();
+            c.setNoAi(false);
+        }));
+        atTicks(t + 4, "Perros: la camara", m -> {
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 6.0;
+            com.darkcraft.client.combate.Camara.poner(-60F, 14F);
+        });
+        for (int k = 10; k <= 160; k += 5) {
+            final int kk = k;
+            atTicks(t + k, "· perro con su IA", m -> server(m, sp -> minDist[0] = Math.min(minDist[0], PERROS.get(2).distanceTo(sp))));
+            if (k == 60) atTicks(t + 60, "captura: perro se acerca", m -> {
+                log("  perros: con su IA: " + resumenPerro(m, 2));
+                shot(m, "cliente_perro14_se_acerca");
+            });
+            if (k == 130) atTicks(t + 130, "captura: perro rodea", m -> {
+                log("  perros: rodeando: " + resumenPerro(m, 2));
+                shot(m, "cliente_perro15_rodea");
+            });
+        }
+        atTicks(t + 165, "Perros: con su IA, fin", m -> {
+            server(m, sp -> {
+                var c = PERROS.get(2);
+                boolean ok = minDist[0] < 4.0 && sp.getHealth() >= vida[0] - 0.01F;
+                log(String.format(java.util.Locale.ROOT, "  perros: con su IA lo mas cerca %.1f (tiene que ser menos de 4), el jugador %.1f"
+                        + " de %.1f (no muerde hasta la 13g2)%s", minDist[0], sp.getHealth(), vida[0], ok ? "" : "  MAL"));
+                if (!ok) mal[0]++;
+                c.setNoAi(true);
+                c.getNavigation().stop();
+                c.calmar();
+                c.hacer("", c.getYRot());
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+            });
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        t += 175;
+        // los golpes: uno flojo le tambalea y uno fuerte, el tambaleo fuerte
+        atTicks(t, "Perros: los golpes", m -> server(m, sp -> {
+            var c = PERROS.get(0);
+            c.calmar();
+            c.hacer("", c.getYRot());
+            sp.teleportTo(sp.serverLevel(), c.getX() - 2.4, c.getY() + 0.1, c.getZ() + 1.4, -118F, 12F);
+            c.hurt(sp.damageSources().playerAttack(sp), 3F);
+            String primero = c.accion();
+            boolean ok = primero.equals("tambaleo");
+            log("  perros: un golpe flojo: \"" + primero + "\"" + (ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+        }));
+        atTicks(t + 4, "captura: perro tambaleo", m -> shot(m, "cliente_perro16_tambaleo"));
+        atTicks(t + 30, "Perros: un golpe fuerte", m -> server(m, sp -> {
+            var c = PERROS.get(0);
+            c.hurt(sp.damageSources().playerAttack(sp), 10F);
+            boolean ok = c.accion().equals("tambaleo_fuerte");
+            log("  perros: un golpe fuerte: \"" + c.accion() + "\"" + (ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+        }));
+        atTicks(t + 34, "captura: perro tambaleo fuerte", m -> shot(m, "cliente_perro17_tambaleo_fuerte"));
+        t += 60;
+        // uno que muere (el gris): cae de lado, se deshace en ceniza y se va
+        atTicks(t, "Perros: muerte", m -> server(m, sp -> {
+            var c = PERROS.get(1);
+            c.calmar();
+            sp.teleportTo(sp.serverLevel(), c.getX() - 2.2, c.getY() + 0.8, c.getZ() - 2.0, -45F, 26F);
+            c.hurt(sp.damageSources().playerAttack(sp), 500F);
+            log("  perros: el gris, muerto " + c.isDeadOrDying());
+        }));
+        atTicks(t + 24, "captura: perro cae", m -> {
+            log("  perros: muriendo: " + resumenPerro(m, 1));
+            shot(m, "cliente_perro18_cae");
+        });
+        atTicks(t + 52, "captura: perro ceniza", m -> shot(m, "cliente_perro19_ceniza"));
+        atTicks(t + 100, "Perros: se ha ido", m -> server(m, sp -> {
+            var c = PERROS.get(1);
+            boolean fuera = sp.serverLevel().getEntity(c.getId()) == null;
+            log("  perros: el muerto ya no esta en el mundo: " + fuera);
+            if (!fuera) mal[0]++;
+        }));
+        t += 110;
+        atTicks(t, "Perros: fin", m -> {
+            log("perro 13g1: mal " + mal[0]);
+            server(m, sp -> {
+                for (var c : PERROS) if (sp.serverLevel().getEntity(c.getId()) != null) c.discard();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
             });
         });
         return t + 10;

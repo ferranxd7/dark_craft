@@ -3,7 +3,8 @@ dibujo de los objetos de invocarlos, los dibujos de las particulas de la ceniza,
 runas (la moneda) y sus sonidos (la ceniza, los pasos con la cota de malla y con las placas); y, de paso, el cuerpo y las
 animaciones de cada uno (el soldado hueco: `hueco.py`, `hueco_mov.py`, `hueco_pelea.py`; el caballero acorazado: `caballero.py`,
 `caballero_mov.py`; el aldeano enloquecido: `aldeano.py`, `aldeano_mov.py`; los tiradores: `tirador.py`, `tirador_mov.py`; el
-verdugo y el carcelero: `verdugo.py`, `verdugo_mov.py`, `carcelero.py`, `carcelero_mov.py`).
+verdugo y el carcelero: `verdugo.py`, `verdugo_mov.py`, `carcelero.py`, `carcelero_mov.py`; el perro de guerra: `perro.py`,
+`perro_mov.py`, y sus ruidos, que se hacen con lo de `tools/fauna/fauna.py`).
 
     python3 tools/enemigos/enemigos.py            # todo
     python3 tools/enemigos/enemigos.py --textos   # solo los textos
@@ -40,6 +41,8 @@ TEXTOS = {
     "item.darkcraft.invocar_verdugo": ("Invocar un verdugo", "Summon an Executioner"),
     "entity.darkcraft.carcelero": ("Carcelero", "Jailer"),
     "item.darkcraft.invocar_carcelero": ("Invocar un carcelero", "Summon a Jailer"),
+    "entity.darkcraft.perro_guerra": ("Perro de guerra", "War Hound"),
+    "item.darkcraft.invocar_perro_guerra": ("Invocar un perro de guerra", "Summon a War Hound"),
     "itemGroup.darkcraft.enemigos": ("Dark Craft · Enemigos", "Dark Craft · Enemies"),
     # el mensaje de muerte de los golpes de los enemigos (parte 13b2: "el nombre y todo del mod")
     "death.attack.darkcraft.enemigo": ("%1$s cayó ante %2$s", "%1$s fell to %2$s"),
@@ -439,6 +442,58 @@ def icono_carcelero():
     _guardar_icono(img, "invocar_carcelero")
 
 
+def icono_perro():
+    """El dibujo del objeto de invocar al perro de guerra (32 x 32): la cabeza de mastin de lado (atigrada, la cara negra, el ojo
+    que brilla amarillo verdoso, los colmillos y la baba) y el collar con pinchos."""
+    n = 32
+    Y, X = np.mgrid[0:n, 0:n].astype(float) + 0.5
+    img = np.zeros((n, n, 4))
+    luz = np.clip(1.25 - (X - 6.0) / 22.0 - (Y - 6.0) / 30.0, 0.55, 1.3)
+    # el cuello (abajo a la izquierda) y el craneo
+    cuello = ((X - 9.0) / 7.5) ** 2 + ((Y - 24.0) / 8.0) ** 2 < 1
+    craneo = ((X - 13.0) / 8.0) ** 2 + ((Y - 13.0) / 7.0) ** 2 < 1
+    morro = (X > 16.0) & (X < 28.5) & (Y > 11.0) & (Y < 21.0) & (((X - 22.0) / 7.0) ** 4 + ((Y - 16.0) / 5.0) ** 4 < 1)
+    oreja = ((X - 10.5) / 3.0) ** 2 + ((Y - 9.5 - 0.6 * (X - 10.5)) / 4.6) ** 2 < 1
+    pelo = cuello | craneo | morro
+    base = np.array([96, 74, 52])
+    img[pelo, :3] = base[None, :] * luz[pelo][:, None]
+    img[pelo, 3] = 255
+    # el atigrado
+    rayas = pelo & (np.sin(X * 1.3 + Y * 0.45) > 0.55)
+    img[rayas, :3] *= 0.55
+    # la cara negra (el morro) y la oreja
+    careta = morro | (pelo & (X > 17.0))
+    img[careta, :3] = np.array([34, 28, 24])[None, :] * luz[careta][:, None]
+    img[oreja, :3] = [40, 32, 28]
+    img[oreja, 3] = 255
+    # la trufa, la boca abierta con los colmillos y la baba
+    trufa = ((X - 28.0) / 1.6) ** 2 + ((Y - 13.5) / 1.4) ** 2 < 1
+    img[trufa, :3] = [12, 10, 10]
+    img[trufa, 3] = 255
+    boca = (X > 18.5) & (X < 28.0) & (np.abs(Y - 18.6 - 0.1 * (X - 18.5)) < 1.1)
+    img[boca, :3] = [90, 22, 20]
+    for cx in (25.5, 21.5):
+        col = (np.abs(X - cx) < 0.6) & (Y > 16.8) & (Y < 19.8)
+        img[col, :3] = [225, 214, 180]
+    baba = (np.abs(X - 23.5) < 0.5) & (Y > 20.0) & (Y < 24.0)
+    img[baba, :3] = [150, 175, 60]
+    img[baba, 3] = 255
+    # el ojo que brilla
+    ojo = ((X - 18.0) / 1.5) ** 2 + ((Y - 12.0) / 1.0) ** 2 < 1
+    img[ojo, :3] = [190, 230, 60]
+    ojo2 = ((X - 18.0) / 0.7) ** 2 + ((Y - 12.0) / 0.5) ** 2 < 1
+    img[ojo2, :3] = [250, 255, 200]
+    # el collar con pinchos
+    collar = (np.abs(X - 9.0 - 0.18 * (Y - 22.0)) < 1.3) & (Y > 16.0) & (Y < 31.0)
+    img[collar, :3] = [58, 40, 30]
+    img[collar, 3] = 255
+    for py in (18.5, 23.0, 27.5):
+        pin = (np.abs(Y - py) < 0.7 * (1 - (X - 6.0) / 3.5)) & (X > 3.5) & (X < 7.5)
+        img[pin, :3] = [150, 150, 156]
+        img[pin, 3] = 255
+    _guardar_icono(img, "invocar_perro_guerra")
+
+
 def resplandor_farol():
     """El brillo del farol del carcelero (64 x 64; se suma: lo negro no hace nada): calido, fuerte en medio y que se apaga suave."""
     n = 64
@@ -676,6 +731,121 @@ def sonido_llaves(rng):
     return y / max(1e-9, np.max(np.abs(y))) * 0.6
 
 
+# ------------------------------------------------------------------ el perro de guerra (parte 13g1)
+
+def _fauna():
+    sys.path.insert(0, os.path.join(AQUI, "..", "fauna"))
+    import fauna
+    return fauna
+
+
+def _grunido_perro(F, rng, dur, f=95, fuerza=1.0, sube=0.0):
+    """El gruñido de un mastin: una nota muy grave y rota (temblor, subarmonicos y los golpes de la voz, unos 14 por segundo), con
+    la boca casi cerrada (los formantes bajos) y el aire por la nariz; `sube`: al final se abre la boca (el gruñido que enseña los
+    dientes)."""
+    f0 = F.contorno([(0, f * 0.92), (0.25, f * 1.06), (0.6, f * 0.98), (1, f * (0.9 + 0.25 * sube))], dur)
+    n = len(f0)
+    abre = F.contorno([(0, 0.0), (0.6, 0.0), (1, sube)], dur)
+    forma = F.Formantes([(330 + 260 * abre, 140, 1.0), (880 + 300 * abre, 240, 0.6), (2100, 460, 0.28)], suelo=0.012,
+                        ceros=[(700, 110, 0.45)], caida=3200)
+    v = F.voz(f0, forma, rng, jitter=0.07, jitter_rapido=110, shimmer=0.28, subarm=0.55, nmax=90)
+    v = v / (np.abs(v).max() + 1e-9)
+    t = np.arange(n) / F.SR
+    golpes = 0.62 + 0.38 * np.abs(np.sin(np.pi * 14.0 * t + 0.6 * F.ruido_suave(n, 6, rng)))
+    a = F.aire(n, lambda fr, tt: F.Formantes([(450, 260, 1.0), (1300, 450, 0.45)], suelo=0.02, caida=2600)(fr), rng)
+    env = F.envolvente([(0, 0), (0.1, 0.75), (0.35, 1.0), (0.8, 0.85), (1, 0)], dur)
+    return (v * golpes + 0.2 * a) * env * fuerza
+
+
+def sonido_perro_grunido(rng):
+    F = _fauna()
+    d = 1.0 + rng.random() * 0.6
+    y = _grunido_perro(F, rng, d, 88 + rng.random() * 18, 1.0, sube=rng.random() * 0.7)
+    return F.norma(y, 0.8)
+
+
+def _ladrido(F, rng, dur=0.26, f=300, fuerza=1.0):
+    """Un ladrido de mastin ("¡guau!", grave y ronco): el golpe de aire al empezar, la nota que sube y cae, la boca que se abre y
+    se cierra (los formantes suben y bajan) y el final soplado."""
+    f0 = F.contorno([(0, f * 0.85), (0.18, f * 1.18), (0.55, f * 1.05), (1, f * 0.7)], dur)
+    n = len(f0)
+    abre = F.contorno([(0, 0.2), (0.25, 1.0), (0.7, 0.8), (1, 0.3)], dur)
+    forma = F.Formantes([(420 + 260 * abre, 180, 1.0), (1050 + 450 * abre, 300, 0.7), (2400 + 300 * abre, 520, 0.35),
+                         (3600, 700, 0.12)], suelo=0.02, caida=4200)
+    v = F.voz(f0, forma, rng, jitter=0.045, jitter_rapido=150, shimmer=0.25, subarm=0.4, nmax=70)
+    v = v / (np.abs(v).max() + 1e-9)
+    a = F.aire(n, lambda fr, tt: F.Formantes([(700, 400, 1.0), (1700, 600, 0.6), (3000, 800, 0.3)], suelo=0.03)(fr), rng)
+    golpe = F.envolvente([(0, 0), (0.03, 1.0), (0.12, 0.2), (1, 0.0)], dur)
+    env = F.envolvente([(0, 0), (0.06, 1.0), (0.45, 0.85), (0.8, 0.4), (1, 0)], dur)
+    return (v * env + a * (0.35 * golpe + 0.12 * env)) * fuerza
+
+
+def sonido_perro_ladrido(rng):
+    F = _fauna()
+    f = 270 + rng.random() * 70
+    if rng.random() < 0.5:
+        y = _ladrido(F, rng, 0.24 + rng.random() * 0.06, f)
+    else:
+        y = F.junta(_ladrido(F, rng, 0.22, f), F.silencio(0.11 + rng.random() * 0.05), _ladrido(F, rng, 0.25, f * 0.95, 0.9))
+    return F.norma(y, 0.85)
+
+
+def sonido_perro_ganido(rng):
+    """El gañido al recibir un golpe: agudo, corto, que sube y cae (y a veces otro mas flojo)."""
+    F = _fauna()
+    dur = 0.2 + rng.random() * 0.08
+    f = 820 + rng.random() * 200
+    f0 = F.contorno([(0, f * 0.85), (0.25, f * 1.3), (1, f * 0.7)], dur)
+    n = len(f0)
+    forma = F.Formantes([(1100, 380, 1.0), (2300, 600, 0.55), (3600, 800, 0.2)], suelo=0.03, caida=5200)
+    v = F.voz(f0, forma, rng, jitter=0.025, jitter_rapido=120, shimmer=0.15, subarm=0.18)
+    v = v / (np.abs(v).max() + 1e-9)
+    y = v * F.envolvente([(0, 0), (0.08, 1.0), (0.6, 0.8), (1, 0)], dur)
+    if rng.random() < 0.6:
+        d2 = 0.14
+        f0b = F.contorno([(0, f * 0.95), (0.3, f * 1.1), (1, f * 0.65)], d2)
+        v2 = F.voz(f0b, forma, rng, jitter=0.03, jitter_rapido=120, shimmer=0.15, subarm=0.2)
+        v2 = v2 / (np.abs(v2).max() + 1e-9) * F.envolvente([(0, 0), (0.1, 0.7), (1, 0)], d2)
+        y = F.junta(y, F.silencio(0.05), v2)
+    return F.norma(y, 0.8)
+
+
+def sonido_perro_muerte(rng):
+    """Al morir: un gemido largo que se apaga (baja y tiembla) y el ultimo aliento."""
+    F = _fauna()
+    dur = 0.85 + rng.random() * 0.25
+    f = 640 + rng.random() * 120
+    f0 = F.contorno([(0, f * 1.1), (0.2, f), (0.7, f * 0.7), (1, f * 0.45)], dur)
+    n = len(f0)
+    forma = F.Formantes([(900, 340, 1.0), (2000, 520, 0.45), (3200, 700, 0.15)], suelo=0.03, caida=4500)
+    v = F.voz(f0, forma, rng, jitter=0.04, jitter_rapido=60, shimmer=0.3, subarm=0.25)
+    v = v / (np.abs(v).max() + 1e-9)
+    t = np.arange(n) / F.SR
+    v *= 0.75 + 0.25 * np.sin(2 * np.pi * 7.0 * t)
+    y = v * F.envolvente([(0, 0), (0.05, 1.0), (0.5, 0.7), (1, 0)], dur)
+    n2 = F.muestras(0.45)
+    a = F.aire(n2, lambda fr, tt: F.Formantes([(600, 400, 1.0), (1500, 600, 0.4)], suelo=0.02, caida=2500)(fr), rng)
+    a = a * F.envolvente([(0, 0), (0.2, 0.5), (1, 0)], 0.45)
+    return F.norma(F.junta(y, F.silencio(0.08), a), 0.75)
+
+
+def sonido_perro_pasos(rng):
+    """Los pasos del perro (0,16 s): el golpe blando de la pata y las unas que chascan en la piedra."""
+    from scipy.signal import butter, sosfilt
+    dur = 0.16
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    blando = sosfilt(butter(2, [80, 700], btype="band", fs=SR, output="sos"), rng.standard_normal(n)) * np.exp(-t / 0.018)
+    y = blando
+    for _ in range(2 + int(rng.integers(0, 3))):
+        t0 = rng.random() * 0.05
+        i = int(t0 * SR)
+        k = np.arange(n - i) / SR
+        f = 2600 + rng.random() * 3000
+        y[i:] += np.sin(2 * np.pi * f * k) * np.exp(-k / 0.0025) * (0.25 + rng.random() * 0.35)
+    return y / max(1e-9, np.max(np.abs(y))) * 0.6
+
+
 SONIDOS = {
     "enemigos.ceniza": ("Se deshace en ceniza", "Crumbles to ash", [("ceniza_1", sonido_ceniza), ("ceniza_2", sonido_ceniza)]),
     "enemigos.pasos_malla": ("Pasos con cota de malla", "Chainmail footsteps",
@@ -685,6 +855,12 @@ SONIDOS = {
     # (parte 13f1) los pasos pesados del verdugo y las llaves del carcelero
     "enemigos.pasos_pesados": ("Pasos pesados", "Heavy footsteps", [("pesados_%d" % k, sonido_pasos_pesados) for k in range(1, 4)]),
     "enemigos.llaves": ("Tintineo de llaves", "Keys jingle", [("llaves_%d" % k, sonido_llaves) for k in range(1, 4)]),
+    # (parte 13g1) el perro de guerra (al final: asi los de antes salen con las mismas semillas)
+    "enemigos.perro_grunido": ("Gruñe un perro", "Dog growls", [("perro_grunido_%d" % k, sonido_perro_grunido) for k in range(1, 4)]),
+    "enemigos.perro_ladrido": ("Ladra un perro", "Dog barks", [("perro_ladrido_%d" % k, sonido_perro_ladrido) for k in range(1, 5)]),
+    "enemigos.perro_ganido": ("Un perro gañe", "Dog yelps", [("perro_ganido_%d" % k, sonido_perro_ganido) for k in range(1, 4)]),
+    "enemigos.perro_muerte": ("Muere un perro", "Dog dies", [("perro_muerte_%d" % k, sonido_perro_muerte) for k in range(1, 3)]),
+    "enemigos.perro_pasos": ("Pasos de un perro", "Dog footsteps", [("perro_pasos_%d" % k, sonido_perro_pasos) for k in range(1, 5)]),
 }
 
 
@@ -746,8 +922,13 @@ def main():
         verdugo_mov.guardar()
         carcelero.guardar()
         carcelero_mov.guardar()
+        import perro
+        import perro_mov
+        perro.guardar()
+        perro_mov.guardar()
         icono_verdugo()
         icono_carcelero()
+        icono_perro()
         resplandor_farol()
         icono_hueco()
         icono_caballero()

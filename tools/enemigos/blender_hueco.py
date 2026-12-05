@@ -9,12 +9,14 @@ luces y una camara. Los enemigos (`ENEMIGOS`): el soldado hueco (la espada y el 
 aldeano enloquecido (parte 13d1: el de la cuchilla y la antorcha, con el sombrero y el mandil, y el de la horca) y los tiradores
 (parte 13e1: el ballestero con la ballesta armada y el arquero con el arco largo) y el verdugo y el carcelero (parte 13f1: el
 verdugo con el hacha o la espada de verdugo y el carcelero con la porra o el bracamarte y el farol, que cuelga del puno a plomo:
-`COLGADOS`), uno al lado del otro; la capa, donde la deja el juego quieto (a plomo, o pegada a la espalda si el pecho se inclina
+`COLGADOS`) y los perros de guerra (parte 13g1: el pardo con el jaco y la cadena, el gris y el negro con el jaco; sin faldones
+ni nada en las manos), uno al lado del otro; la capa, donde la deja el juego quieto (a plomo, o pegada a la espalda si el pecho se inclina
 hacia delante). El arma suelta de las manos (parte 13e2b: la ballesta al armarla, la pista "arma" de las animaciones) va en un
 hueso "arma" que copia la mano derecha salvo en esas.
 
     python3 tools/enemigos/blender_hueco.py <commit> [soldado|caballero|capitan|aldeano|aldeano_horca|ballestero|arquero|
-                                                      verdugo|verdugo_espada|carcelero|carcelero_bracamarte]
+                                                      verdugo|verdugo_espada|carcelero|carcelero_bracamarte|perro|
+                                                      perro_gris|perro_negro]
                                                     # el codigo en /tmp/dc_blender_<enemigo>.py
 
 Ejes: los del juego (x a la izquierda del personaje, y arriba, z delante; pixeles) a los de Blender (metros: 1 bloque, 1 m):
@@ -363,6 +365,8 @@ def capa(q):
     return max(-inc, 0.0)
 
 CON_CAPA = "capa_1" in hs
+# (parte 13g1: el perro no tiene faldones)
+CON_FALDONES = "faldon_d1" in hs
 REPARTO = (0.15, 0.45, 0.4)
 for nombre, c in anims["clips"].items():
     act = bpy.data.actions.new(PREF + "_" + nombre)
@@ -382,8 +386,8 @@ for nombre, c in anims["clips"].items():
             pb.location = (px / 16.0, -pz / 16.0, py / 16.0)
             pb.keyframe_insert("rotation_quaternion", frame=f + 1)
             pb.keyframe_insert("location", frame=f + 1)
-        d, a = faldones(q) if not muerte else (0.0, 0.0)
-        for pref, ang in (("faldon_d", d), ("faldon_a", a)):
+        d, a = faldones(q) if CON_FALDONES and not muerte else (0.0, 0.0)
+        for pref, ang in (("faldon_d", d), ("faldon_a", a)) if CON_FALDONES else ():
             for k in range(3):
                 pb = rig.pose.bones[pref + str(k + 1)]
                 r = math.radians(ang * REPARTO[k])
@@ -424,8 +428,8 @@ QUIETO = "quieto" if "quieto" in anims["clips"] else "dos_quieto"
 rig.animation_data.action = bpy.data.actions[PREF + "_" + QUIETO]
 esc.frame_start, esc.frame_end = 1, len(anims["clips"][QUIETO]["q"])
 
-# el suelo (de lado a lado de todos: de -8 a 16 en X), las luces y la camara
-SUELO = [(-8, -6, 0), (16, -6, 0), (16, 6, 0), (-8, 6, 0)]
+# el suelo (de lado a lado de todos: de -8 a 21 en X), las luces y la camara
+SUELO = [(-8, -6, 0), (21, -6, 0), (21, 6, 0), (-8, 6, 0)]
 if "dc_hueco_suelo" not in bpy.data.objects:
     me = bpy.data.meshes.new("dc_hueco_suelo")
     me.from_pydata(SUELO, [], [(0, 1, 2, 3)])
@@ -503,6 +507,10 @@ ENEMIGOS = {
                   (("porra", "d"), ("farol_carcelero", "i")), 11.8),
     "carcelero_bracamarte": ("carcelero", "dc_carcelero_negro", "textures/entity/carcelero_negro.png", (),
                              (("bracamarte", "d"), ("farol_carcelero", "i")), 13.4),
+    # (parte 13g1) los perros de guerra: el pardo atigrado con el jaco y la cadena, el gris sin nada y el negro con el jaco
+    "perro": ("perro_guerra", "dc_perro_pardo", "textures/entity/perro_guerra.png", (), (), 15.0),
+    "perro_gris": ("perro_guerra", "dc_perro_gris", "textures/entity/perro_guerra_gris.png", ("jaco", "cadena"), (), 16.2),
+    "perro_negro": ("perro_guerra", "dc_perro_negro", "textures/entity/perro_guerra_negro.png", ("cadena",), (), 17.4),
 }
 
 

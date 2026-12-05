@@ -27,7 +27,8 @@ import net.minecraftforge.registries.RegistryObject;
  * sus tipos, sus sonidos y, para ponerlos a mano en el creativo, los objetos de invocarlos (pestana "Dark Craft · Enemigos").
  * El primero, el soldado hueco ({@link SoldadoHueco}); el segundo, el caballero acorazado ({@link CaballeroAcorazado}, parte 13c);
  * el tercero, el aldeano enloquecido ({@link AldeanoEnloquecido}, parte 13d); los tiradores, el ballestero y el arquero huecos
- * ({@link BallesteroHueco}, {@link ArqueroHueco}, parte 13e); el verdugo y el carcelero ({@link Verdugo}, {@link Carcelero}, parte 13f).
+ * ({@link BallesteroHueco}, {@link ArqueroHueco}, parte 13e); el verdugo y el carcelero ({@link Verdugo}, {@link Carcelero}, parte 13f);
+ * el perro de guerra ({@link PerroGuerra}, parte 13g).
  */
 public final class Enemigos {
     private Enemigos() {}
@@ -65,6 +66,10 @@ public final class Enemigos {
             () -> EntityType.Builder.<Carcelero>of(Carcelero::new, MobCategory.MONSTER).sized(0.72F, 1.95F)
                     .clientTrackingRange(10).build(DarkCraftMod.MODID + ":carcelero"));
 
+    public static final RegistryObject<EntityType<PerroGuerra>> PERRO_GUERRA = SERES.register("perro_guerra",
+            () -> EntityType.Builder.<PerroGuerra>of(PerroGuerra::new, MobCategory.MONSTER).sized(0.85F, 0.95F)
+                    .clientTrackingRange(10).build(DarkCraftMod.MODID + ":perro_guerra"));
+
     public static final RegistryObject<Item> INVOCAR_SOLDADO_HUECO = OBJETOS.register("invocar_soldado_hueco",
             () -> new Invocar(SOLDADO_HUECO::get, new Item.Properties()));
     public static final RegistryObject<Item> INVOCAR_CABALLERO_ACORAZADO = OBJETOS.register("invocar_caballero_acorazado",
@@ -79,6 +84,8 @@ public final class Enemigos {
             () -> new Invocar(VERDUGO::get, new Item.Properties()));
     public static final RegistryObject<Item> INVOCAR_CARCELERO = OBJETOS.register("invocar_carcelero",
             () -> new Invocar(CARCELERO::get, new Item.Properties()));
+    public static final RegistryObject<Item> INVOCAR_PERRO_GUERRA = OBJETOS.register("invocar_perro_guerra",
+            () -> new Invocar(PERRO_GUERRA::get, new Item.Properties()));
 
     /**
      * Al deshacerse en ceniza, los pasos con la cota de malla y con las placas (de {@code tools/enemigos/enemigos.py}); los pasos
@@ -87,6 +94,10 @@ public final class Enemigos {
     public static final RegistryObject<SoundEvent> CENIZA = sonido("enemigos.ceniza"), PASOS_MALLA = sonido("enemigos.pasos_malla"),
             PASOS_PLACAS = sonido("enemigos.pasos_placas"), PASOS_PESADOS = sonido("enemigos.pasos_pesados"),
             LLAVES = sonido("enemigos.llaves");
+    /** Los del perro de guerra (parte 13g1): el gruñido, el ladrido, el gañido al recibir un golpe, al morir y sus pasos. */
+    public static final RegistryObject<SoundEvent> PERRO_GRUNIDO = sonido("enemigos.perro_grunido"),
+            PERRO_LADRIDO = sonido("enemigos.perro_ladrido"), PERRO_GANIDO = sonido("enemigos.perro_ganido"),
+            PERRO_MUERTE = sonido("enemigos.perro_muerte"), PERRO_PASOS = sonido("enemigos.perro_pasos");
 
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("enemigos", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.enemigos")).icon(() -> new ItemStack(INVOCAR_SOLDADO_HUECO.get()))
@@ -110,6 +121,7 @@ public final class Enemigos {
             e.put(ARQUERO_HUECO.get(), ArqueroHueco.atributos().build());
             e.put(VERDUGO.get(), Verdugo.atributos().build());
             e.put(CARCELERO.get(), Carcelero.atributos().build());
+            e.put(PERRO_GUERRA.get(), PerroGuerra.atributos().build());
         });
     }
 
