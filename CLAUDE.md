@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -2529,6 +2529,43 @@ demas.
   el cliente de 0,8 o mas, al soltar y la flecha en el aire—), a mano una flecha que le da (le quita 6,5 y le tambalea), otra rodando
   (le atraviesa y no le quita nada), otra contra el escudo (la para y rebota) y otra que se clava en el suelo; y de cerca, de lado,
   encoca, tensa y suelta contra un maniqui (que la recibe); capturas `cliente_flecha<NN>_<que>` y la linea `arquero 13e2: mal N`.
+
+### Parte 13e2b: los disparos del ballestero
+
+- **Las animaciones** (`tools/enemigos/ballestero_tiro.py`, en `tirador_hueco.json` con las demas: 34 clips): `apuntar` (3 s: la
+  culata en la mejilla, quieto, respira y tiembla cada vez mas; puede disparar desde 0,3), `disparo` (0,55 s: la verga suelta da un
+  golpe, la punta sube 7 grados y se va 0,6 atras, la cabeza con ella, y vuelve) y `armar` (2,8 s: la baja y la pone de punta en
+  el suelo con el estribo delante del pie derecho —`SUELO`, el tablero hacia el y la culata algo hacia delante, `INCLINA` 22—,
+  mete el pie en el estribo, se agacha, coge la cuerda con las dos manos a los lados del tablero —0,85— y tira de ella hasta la
+  nuez —1,55: queda armada—, saca el pie, la sube delante de la tripa, coge un virote de la aljaba de la cadera —2,1—, lo pone en
+  el tablero —2,35— y vuelve a apuntar; la izquierda la suelta al bajarla y pasa por delante de la rodilla —`_PASO_I`— hasta la
+  cuerda). **El arma suelta de las manos** (`Mov.libre(agarre, hoja, filo)`: en los ejes del pecho, como las manos; `Mov.arma_en`
+  da su agarre y su giro en los ejes del cuerpo): en `armar` la ballesta va por su cuenta y las manos tambien (la derecha,
+  `HM._espada`, y la izquierda, `TM._arco`); `tirador_mov.guardar` escribe por fotograma `arma` (x, y, z, w, x, y, z) en el JSON y
+  al principio y al final coincide con la mano. **Los hombros metidos sin el arma a dos manos** (`Mov.hombros(claves)`: como los de
+  `dos_manos`, para que la izquierda llegue a la ballesta apuntando). Lo que usa el juego (`TIRO`): `cuerda` (las manos tiran de
+  ella), `cebada` (la cuerda en la nuez), `flecha` (coge el virote y lo pone) y `suelta`. Verlas sin el juego, con la cuerda y el
+  virote como en el juego: `python3 tools/enemigos/ballestero_tiro.py --vistas DIR [--solo armar] [--t 0.6,1.2] [--camaras
+  lado,bajo_lado,bajo_frente,bajo_dcha]` (las `bajo_*`, de cerca) y `--alcance`.
+- **En el juego**: `Animaciones.Clip` lee `cebada` y la pista del arma suelta (`armaSuelta()`, `armaEn(t, out)`);
+  `AnimadorHueco` la sigue (`arma`, `armaPeso`: el peso de lo que hace; si empieza otra cosa, la de antes se va como la pose de
+  antes; muerto se queda donde estaba) y `armaSuelta(ag, giro)` lleva lo de la mano derecha hacia ella (`DibujoHueco.mano`); al
+  apuntar y al disparar se inclina con el pitch como el arquero al tensar. `client/enemigos/BallestaBallestero` (desde
+  `DibujoHueco`): el dibujo de la ballesta (`AnimadorHueco.armada`, la propiedad `darkcraft:armada`: recien disparada y al bajarla,
+  0; mientras las manos tiran, 0,25 —`ballesta_tensando`, sin cuerda: la pone esto de las puntas de la verga a las dos manos, con
+  `ArcoArquero.tubo`—; en la nuez, 0,5; armada, 1), y el virote en la mano derecha de que lo coge a que lo pone. `BallesteroHueco`
+  (`tirar`): sin armar, `armar` (quieto; al bajarla y al subirla se vuelve despacio hacia su enemigo; los sonidos
+  `combate.ballesta_tensar` al coger la cuerda y `combate.ballesta_nuez` en la nuez y, mas flojo, al poner el virote; armada,
+  `cargar(true)` a los 2,35); armada, si le ve a entre 2,5 y 28, `apuntar` (le sigue con la ballesta hacia donde estara y algo por
+  encima) y al cabo de un rato al azar (de 0,5 a 1,7 s; `disparaEnseguida` para las pruebas) `disparo`: el virote
+  (`Proyectil.VIROTE`, 2,9 por tick, 9 de dano, `FALLA` 0,007) sale del centro del virote en el tablero (`SALIDA`, girado con el
+  pitch alrededor de la cintura y con el yaw, como el arquero) con `combate.ballesta_disparo`. Si le cortan al armarla (un golpe
+  que le tambalea), vuelve a empezar. Los tres sonidos, de `combate.py` (al final).
+- Pruebas: en el plan `tiradores` (y en el `enemigos` y el completo), `ballestero13e2b`: el ballestero con su IA contra el jugador
+  (sin dano, 30 s: tiene que disparar 2 o mas y dar alguno; capturas en su momento —apuntando, al disparar, la ballesta en el suelo,
+  tirando de la cuerda con la ballesta en 0,25 en el cliente y suelta de las manos, el virote en la mano y armada—), a mano un
+  virote que le da (9 y le tambalea fuerte) y de cerca, de tres cuartos por delante, apuntando, disparando a un maniqui (que lo
+  recibe) y armandola paso a paso; capturas `cliente_ballesta<NN>_<que>` y la linea `ballestero 13e2b: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

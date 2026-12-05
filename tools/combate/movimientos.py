@@ -62,9 +62,11 @@ class Mov:
         self.iks = []               # (cadena, objetivo(t), polo(t))
         self.armas = []             # (lado, mano(t), hoja(t), filo(t), polo(t))
         self.dos = None             # a dos manos: (lo que hay de una mano a la otra a lo largo del puno, hombros, filo_i, codo_i)
+        self.solo_hombros = None    # los hombros metidos sin el arma a dos manos (una funcion de t)
         self.marco = None           # "pecho": las manos en los ejes del pecho
         self.pies = {}              # lado -> f(t) -> giro del pie en el cuerpo (grados x, y, z): los que tienen pie (el soldado)
         self._agarres = {}          # donde se pidio cada mano en la ultima pose (para `alcance`)
+        self.arma_libre = None      # el arma suelta de las manos (parte 13e2b): (agarre(t), hoja(t), filo(t)) en los ejes del pecho
 
     def giro(self, hueso, *claves):
         self.giros[hueso] = A.Curva([(c[0], c[1]) + tuple(c[2:]) for c in claves], bucle=self.bucle and len(claves) > 1
@@ -100,6 +102,32 @@ class Mov:
         self.dos = (_escalar(dist), _funcion(hombros), _funcion(filo_i), _funcion(codo_i))
         return self
 
+    def hombros(self, hombros):
+        """Los hombros hacia dentro y hacia delante como en `dos_manos` (lo que se meten, lo que bajan y lo que adelantan, en los
+        ejes del pecho), pero con cada mano por su cuenta (parte 13e2b: el ballestero, con la ballesta suelta). Un vector, claves
+        [(t, vector), ...] o una funcion de t."""
+        self.solo_hombros = _funcion(hombros)
+        return self
+
+    def libre(self, agarre, hoja, filo):
+        """El arma suelta de las manos (parte 13e2b: la ballesta al armarla, apoyada en el suelo): donde va su agarre y hacia donde
+        su +z y su -y, en los ejes del pecho (como las manos con `marco="pecho"`); claves [(t, vector), ...] o funciones de t. El
+        juego la dibuja ahi (`arma` en el JSON: por fotograma, el agarre y el giro en los ejes del cuerpo) en lugar de en la mano;
+        las manos van por su cuenta (cogiendola o no)."""
+        self.arma_libre = (_funcion(agarre), _funcion(hoja), _funcion(filo))
+        return self
+
+    def arma_en(self, t, esq, pose=None):
+        """El agarre del arma suelta en t y su giro (cuaternion), en los ejes del cuerpo; None si no la hay."""
+        if self.arma_libre is None:
+            return None
+        pose = pose if pose is not None else self.pose(t, esq)
+        W = esq.mundo(pose)["pecho"]
+        g = (W @ np.array([*np.ravel(self.arma_libre[0](t)), 1.0]))[:3]
+        h = W[:3, :3] @ np.ravel(self.arma_libre[1](t)).astype(float)
+        f = W[:3, :3] @ np.ravel(self.arma_libre[2](t)).astype(float)
+        return g, marco_mano(h, f)
+
     def pie(self, lado, giro):
         """El giro del pie (en los ejes del cuerpo, grados x, y, z) tras la IK de su pierna: una funcion de t o claves; sin
         nada, plano. Solo los cuerpos con pie (el soldado hueco)."""
@@ -133,8 +161,8 @@ class Mov:
                 mundo = esq.mundo(pose)
                 q_padre = esq.giro_mundo(mundo, "pierna_" + cadena[-1])
                 pose[pie] = (A.q_norm(A.q_mul(A.q_conj(q_padre), A.q_euler(*g))), None)
-        if self.dos:
-            hm = self.dos[1](t)
+        if self.dos or self.solo_hombros is not None:
+            hm = self.dos[1](t) if self.dos else self.solo_hombros(t)
             pose["brazo_d"] = (np.array([1.0, 0, 0, 0]), np.array([hm[0], hm[1], hm[2]]))
             pose["brazo_i"] = (np.array([1.0, 0, 0, 0]), np.array([-hm[0], hm[1], hm[2]]))
         # (en los ejes del pecho: lo que se ha torcido el cuerpo hasta el pecho)

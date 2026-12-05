@@ -78,6 +78,15 @@ public final class AnimadorHueco {
     public float tHaciendo, pesoHaciendo, tension;
     public boolean cuerdaDatos;
     private float wApunta;
+    /**
+     * El arma suelta de las manos (parte 13e2b: la ballesta al armarla): donde va segun la animacion (agarre x, y, z en pixeles y
+     * el giro w, x, y, z, en los ejes del cuerpo) y su peso (0: en la mano). Lo de antes se va como la pose de antes.
+     */
+    public final float[] arma = new float[7];
+    public float armaPeso;
+    private float armaPesoAntes;
+    /** El dibujo de la ballesta del ballestero (la propiedad {@code darkcraft:armada}; la pone el que lo dibuja; -1: la suya). */
+    public float armada = -1F;
     /** Lo que hace ahora (para la prueba): las animaciones y sus pesos, y los faldones. */
     public String resumen = "";
 
@@ -249,6 +258,7 @@ public final class AnimadorHueco {
         if (!acc.equals(accion) || desde != accionDesde) {
             // (lo de antes: la pose entera del fotograma de antes, que se guardo al acabar)
             wAntes = wAccion > 0.01F ? 1F : 0F;
+            armaPesoAntes = armaPeso;
             accion = acc;
             accionDesde = desde;
         }
@@ -265,6 +275,9 @@ public final class AnimadorHueco {
         }
         // (la pose que se queda si empieza otra cosa: la de ahora entera)
         if (wAccion > 0.01F) antes.copiar(pose);
+        // el arma suelta (parte 13e2b): la de lo que hace; si no, la de antes que se va (muerto, se queda donde estaba)
+        if (haciendo && clipAcc.armaEn(Math.min(ta, clipAcc.largo), arma)) armaPeso = wAccion;
+        else if (e.deathTime <= 0) armaPeso = armaPesoAntes * wAntes;
         // lo del arco (parte 13e2): si la mano tiene la cuerda (lo que hace de una vez o, si no, en guardia) y, tensando, de la
         // cintura para arriba hacia donde apunta (arriba o abajo)
         clipHaciendo = haciendo ? accClip : "";
@@ -273,8 +286,10 @@ public final class AnimadorHueco {
         cuerdaDatos = haciendo && wAccion >= 0.5F ? clipAcc.cuerda != null && clipAcc.enCuerda(tHaciendo)
                 : wGuardia >= 0.5F && guardia.cuerda != null;
         float apunta = 0F;
-        if (haciendo && accClip.endsWith("tensar")) apunta = wAccion;
+        if (haciendo && (accClip.endsWith("tensar") || accClip.equals("apuntar"))) apunta = wAccion;
         else if (haciendo && accClip.endsWith("soltar")) apunta = wAccion * (1F - suave((ta - 0.25F) / 0.3F));
+        // (el ballestero, parte 13e2b: al disparar sigue apuntando y despues se va)
+        else if (haciendo && accClip.equals("disparo")) apunta = wAccion * (1F - suave((ta - 0.3F) / 0.25F));
         wApunta = hacia(wApunta, e.deathTime > 0 ? 0F : apunta, dt, 0.05F);
         if (wApunta > 0.001F) {
             float pitch = Mth.clamp(Mth.lerp(pt, e.xRotO, e.getXRot()), -60F, 60F);
@@ -311,6 +326,17 @@ public final class AnimadorHueco {
                 haciendo ? String.format(java.util.Locale.ROOT, " %s %.2f (%.2f)", accClip, ta, wAccion) : "",
                 e.deathTime > 0 ? " muerte " + e.deathTime : "");
         return pose;
+    }
+
+    /**
+     * Lleva el agarre y el giro de lo que tiene en la mano derecha ({@code ag}, {@code giro}: los de la mano, en los ejes del
+     * cuerpo) hacia los del arma suelta, con su peso (parte 13e2b).
+     */
+    public void armaSuelta(org.joml.Vector4f ag, org.joml.Quaternionf giro) {
+        if (armaPeso <= 0.001F) return;
+        float w = Math.min(1F, armaPeso);
+        ag.set(Mth.lerp(w, ag.x, arma[0]), Mth.lerp(w, ag.y, arma[1]), Mth.lerp(w, ag.z, arma[2]), 1F);
+        giro.slerp(new org.joml.Quaternionf(arma[4], arma[5], arma[6], arma[3]), w);
     }
 
     /**

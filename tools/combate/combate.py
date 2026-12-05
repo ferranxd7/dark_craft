@@ -613,6 +613,52 @@ def sonido_flecha_escudo(rng):
     return _norma(hueco * 0.9 + golpe * 0.8 + cae * 0.6, 0.85)
 
 
+def sonido_ballesta_disparo(rng):
+    """El disparo de la ballesta (parte 13e2b): el golpe seco y fuerte de la verga de acero que se para (mas fuerte y mas agudo que
+    el del arco), su zumbido metalico, el chasquido de la nuez que suelta y el aire del virote."""
+    n = int(0.7 * SR)
+    t = np.arange(n) / SR
+    golpe = np.sin(2 * np.pi * (190 - 80 * t) * t) * _env(n, 0.0008, 0.04)
+    chasquido = _banda(rng.standard_normal(n), 1800, 8000) * _env(n, 0.0004, 0.008)
+    f0 = rng.uniform(420, 470)
+    acero = _campana(n, [(f0, 1.0, 0.12), (f0 * 2.31, 0.5, 0.07), (f0 * 3.7, 0.25, 0.04)], rng, 0.003)
+    f1 = rng.uniform(70, 82)
+    zumbido = (np.sin(2 * np.pi * f1 * t) + 0.4 * np.sin(2 * np.pi * 2 * f1 * t)) * _env(n, 0.002, 0.08) \
+        * (1 + 0.4 * np.sin(2 * np.pi * 15 * t))
+    aire = np.zeros(n)
+    a = _barrido(rng, 0.18, 3200, 1100)
+    aire[:len(a)] = a * np.hanning(len(a))
+    return _norma(golpe * 1.0 + chasquido * 0.8 + acero * 0.35 + zumbido * 0.5 + aire * 0.4, 0.95)
+
+
+def sonido_ballesta_tensar(rng):
+    """Tirar de la cuerda de la ballesta (parte 13e2b; de los 0,85 a los 1,55 de armarla): la verga de acero que cruje y la
+    cuerda que roza por el tablero, a tirones (las manos tiran tres veces), cada vez mas duro."""
+    n = int(0.75 * SR)
+    t = np.arange(n) / SR
+    tirones = np.zeros(n)
+    for t0, a in ((0.02, 0.7), (0.24, 0.85), (0.46, 1.0)):
+        tirones += a * np.exp(-((t - t0 - 0.09) ** 2) / (2 * 0.06 ** 2))
+    roce = _banda(rng.standard_normal(n), 600, 2800) * tirones * (1 + 0.5 * np.sin(2 * np.pi * 37 * t))
+    pulsos = np.zeros(n)
+    tt = 0.03
+    while tt < 0.7:
+        pulsos[int(tt * SR)] += rng.uniform(0.3, 1.0)
+        tt += 1.0 / (40.0 + 120.0 * tt)
+    crujido = (_banda(pulsos, 520, 700) + 0.6 * _banda(pulsos, 1300, 1700)) * tirones
+    return _norma(roce * 0.45 + crujido * 0.8, 0.55)
+
+
+def sonido_ballesta_nuez(rng):
+    """La cuerda que queda en la nuez (parte 13e2b): el clac del hueso y el hierro de la llave que se cierra."""
+    n = int(0.35 * SR)
+    clac = _banda(rng.standard_normal(n), 1200, 6000) * _env(n, 0.0004, 0.01)
+    f0 = rng.uniform(1700, 1950)
+    hierro = _campana(n, [(f0, 1.0, 0.03), (f0 * 1.6, 0.5, 0.02)], rng)
+    golpe = np.sin(2 * np.pi * rng.uniform(260, 300) * np.arange(n) / SR) * _env(n, 0.0006, 0.02)
+    return _norma(clac * 0.9 + hierro * 0.4 + golpe * 0.6, 0.7)
+
+
 SONIDOS = {
     "combate.tajo": ("Tajo de espada", "Sword swings", [("tajo_1", lambda r: sonido_tajo(r)), ("tajo_2", lambda r: sonido_tajo(r)),
                                                         ("tajo_3", lambda r: sonido_tajo(r))]),
@@ -651,6 +697,12 @@ SONIDOS = {
                                                                             ("flecha_piedra_2", sonido_flecha_piedra)]),
     "combate.flecha_escudo": ("Flecha parada", "Arrow blocked", [("flecha_escudo_1", sonido_flecha_escudo),
                                                                 ("flecha_escudo_2", sonido_flecha_escudo)]),
+    # (parte 13e2b: la ballesta; al final, como siempre)
+    "combate.ballesta_disparo": ("Dispara una ballesta", "Crossbow fires", [("ballesta_disparo_1", sonido_ballesta_disparo),
+                                                                            ("ballesta_disparo_2", sonido_ballesta_disparo)]),
+    "combate.ballesta_tensar": ("Arma una ballesta", "Crossbow spanned", [("ballesta_tensar_1", sonido_ballesta_tensar),
+                                                                          ("ballesta_tensar_2", sonido_ballesta_tensar)]),
+    "combate.ballesta_nuez": ("La ballesta queda armada", "Crossbow cocked", [("ballesta_nuez_1", sonido_ballesta_nuez)]),
 }
 
 

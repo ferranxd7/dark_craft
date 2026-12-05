@@ -17,7 +17,8 @@ mismas herramientas y lo de los huecos: encorvados, la cabeza que da tirones, el
     arco_guardia    listo: de lado, el arco delante a media altura, la derecha en la cuerda (en bucle)
     arco_guardia_andar[_i, _d, _a]
 y lo del soldado que vale tal cual (el tambaleo, desviado, el paso atras, la muerte y los criticos que recibe). Los disparos del
-arquero (encocar, tensar y soltar), en `arquero_tiro.py` (parte 13e2); los del ballestero, en la 13e2b.
+arquero (encocar, tensar y soltar), en `arquero_tiro.py` (parte 13e2); los del ballestero (apuntar, disparar y armar, con la
+ballesta suelta de las manos al armarla: `arma` en el JSON), en `ballestero_tiro.py` (parte 13e2b).
 
     python3 tools/enemigos/tirador_mov.py               # assets/darkcraft/animaciones/tirador_hueco.json
     python3 tools/enemigos/tirador_mov.py --vistas DIR  # tiras de fotogramas sin el juego, con la ballesta y el arco de verdad
@@ -238,7 +239,8 @@ def andares():
 
 
 def todas_ballestero():
-    return [quieto(), andar(), correr(), alerta(), guardia()] + andares()
+    import ballestero_tiro as BT
+    return [quieto(), andar(), correr(), alerta(), guardia()] + andares() + BT.todas()
 
 
 # ------------------------------------------------------------------ el arquero (el arco en la mano izquierda)
@@ -545,6 +547,10 @@ def combate():
     # (parte 13e2) lo del arco: cuando tiene la cuerda la mano, cuando coge y encoca la flecha y cuando suelta
     out.update(AT.TIRO)
     out.update(AT.tiro_de_guardias())
+    # (parte 13e2b) lo de la ballesta: cuando las manos tiran de la cuerda, cuando queda en la nuez, cuando coge y pone el virote
+    # y cuando dispara
+    import ballestero_tiro as BT
+    out.update(BT.TIRO)
     return out
 
 
@@ -556,7 +562,8 @@ def guardar():
     for m in todas():
         q, p = [], []
         usados = set()
-        for pose in HM.muestras(m, esq):
+        poses = HM.muestras(m, esq)
+        for pose in poses:
             fq, fp = [], []
             for n in nombres:
                 qq, pp = pose.get(n, (None, None))
@@ -576,6 +583,17 @@ def guardar():
             c["zancada"] = round(m.zancada, 4)
         if m.nombre in comb:
             c["combate"] = {k: [round(x, 3) for x in v] for k, v in comb[m.nombre].items()}
+        if m.arma_libre is not None:
+            # (parte 13e2b) el arma suelta de las manos: por fotograma, su agarre y su giro (w, x, y, z) en los ejes del cuerpo
+            arma = []
+            for k, pose in enumerate(poses):
+                t = k / FPS if not m.bucle else k * m.largo / len(poses)
+                g, qa = m.arma_en(min(t, m.largo), esq, pose)
+                qa = A.q_norm(qa)
+                if qa[0] < 0:
+                    qa = -qa
+                arma.append([round(float(x), 3) for x in g] + [round(float(x), 4) for x in qa])
+            c["arma"] = arma
         clips[m.nombre] = c
     d = {"formato": 1, "fps": FPS, "huesos": nombres, "clips": clips}
     ruta = os.path.join(H.ASSETS, "animaciones", NOMBRE + ".json")
