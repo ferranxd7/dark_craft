@@ -21,7 +21,7 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~33 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, los golpes críticos por la espalda y de frente, con su animación, y el segundo enemigo, el caballero acorazado, con su armadura de placas, la capa, el capitán con su penacho, sus animaciones, su muerte en ceniza y su pelea —el mandoble, el golpe que se clava en el suelo, la estocada y el salto—) |
+| 5 | Enemigos y combate | 12 % | ~36 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, los golpes críticos por la espalda y de frente, con su animación, y el segundo enemigo, el caballero acorazado, con su armadura de placas, la capa, el capitán con su penacho, sus animaciones, su muerte en ceniza y su pelea —el mandoble, el golpe que se clava en el suelo, la estocada y el salto—, y el tercero, el aldeano enloquecido, con su cuerpo, las armas del pueblo —la cuchilla, la hoz, el garrote, la antorcha y la horca— y sus animaciones) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
@@ -188,6 +188,17 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   **el salto** desde lejos, que cae con un tajo de arriba abajo. Pega más que el soldado (el golpe de arriba abajo te quita más
   de media vida; el capitán, más aún), en lo fuerte de sus golpes casi no se tambalea, su escudo aguanta más y casi nunca se
   aparta. Si le desvías un golpe se queda abierto: el crítico de frente. Sus nuevas animaciones, también en Blender (build 185).
+- ✅ 13d (1), **el aldeano enloquecido**, el tercer enemigo: la gente del pueblo que ha perdido la cabeza, viva pero consumida:
+  **el sayo de lana remendado, chamuscado y manchado de sangre**, la capucha con su esclavina rota, las espinillas vendadas con
+  trapos, los zapatos gastados y **la cara pálida y hundida que grita, con los ojos amarillos como una llama**; algunos con **el
+  sombrero de fieltro** y el carnicero con **su mandil de cuero**; la ropa, de tres colores. Sale con **las armas del pueblo**,
+  hechas como las de Blender y que también puedes coger tú: **la cuchilla de carnicero**, **la hoz** o **el garrote
+  claveteado** con **la antorcha de brea** en la otra mano (la llama se mueve, reluce también de noche y echa chispas y humo),
+  o **la horca** a dos manos. Sus animaciones: encorvado, jadeando, con la cabeza que da tirones; cojea en la ronda, **corre
+  como un loco** con el arma en alto, **al verte grita con los brazos abiertos** y se agacha con la antorcha por delante (con
+  la horca, de lado y con los dientes al frente). Más flojo que el soldado pero más rápido; se deshace en ceniza como los
+  demás. Armado también en Blender. Se invoca con «Invocar un aldeano enloquecido». De momento no ataca: su pelea va en la
+  parte siguiente (build 188).
 - ⬜ Después: los demás enemigos, el caballero gigante, los minijefes, los cuatro jefes del castillo, el resto de las 50 armas,
   ponerlos por toda la región, las casas cerradas, los barriles que ruedan o explotan, los mensajes en el suelo y los sonidos
   de ambiente.
