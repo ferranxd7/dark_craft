@@ -4959,6 +4959,15 @@ public final class ClientCiTest {
                             c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA ? "alerta" : "calma"));
             }));
         }
+        final double[] movido = {0}, antes = {Double.NaN, Double.NaN};
+        for (int k = 60; k <= 160; k += 5) {
+            atTicks(t + k, "· tirador se mueve", m -> server(m, sp -> {
+                var c = TIRADORES.get(1);
+                if (!Double.isNaN(antes[0])) movido[0] += Math.hypot(c.getX() - antes[0], c.getZ() - antes[1]);
+                antes[0] = c.getX();
+                antes[1] = c.getZ();
+            }));
+        }
         atTicks(t + 90, "captura: tirador guarda la distancia", m -> {
             log("  tiradores: guardando la distancia: " + resumenTirador(m, 1));
             shot(m, "cliente_tirador19_distancia");
@@ -4973,9 +4982,9 @@ public final class ClientCiTest {
         atTicks(t + 225, "Tiradores: se aparta", m -> server(m, sp -> {
             var c = TIRADORES.get(1);
             cerca[1] = c.distanceTo(sp);
-            boolean ok = minDist[0] > 6.0 && cerca[1] > cerca[0] + 1.0;
-            log(String.format(java.util.Locale.ROOT, "  tiradores: con su IA lo mas cerca %.1f (tiene que ser mas de 6); el jugador a %.1f,"
-                    + " a los 3 s a %.1f%s", minDist[0], cerca[0], cerca[1], ok ? "" : "  MAL"));
+            boolean ok = minDist[0] > 6.0 && cerca[1] > cerca[0] + 1.0 && movido[0] > 1.0;
+            log(String.format(java.util.Locale.ROOT, "  tiradores: con su IA lo mas cerca %.1f (tiene que ser mas de 6), se ha movido de lado"
+                    + " %.1f en 5 s; el jugador a %.1f, a los 3 s a %.1f%s", minDist[0], movido[0], cerca[0], cerca[1], ok ? "" : "  MAL"));
             if (!ok) mal[0]++;
         }));
         atTicks(t + 226, "captura: tirador se aparta", m -> shot(m, "cliente_tirador20_se_aparta"));

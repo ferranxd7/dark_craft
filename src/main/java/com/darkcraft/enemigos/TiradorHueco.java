@@ -192,7 +192,12 @@ public abstract class TiradorHueco extends SoldadoHueco {
                 return;
             }
             parar();
-            // a su distancia: de lado (y cambia de lado de vez en cuando); demasiado cerca, se aparta de cara a el
+            // a su distancia: de lado (y cambia de lado de vez en cuando, o si topa con algo: otro, una pared); demasiado cerca, se
+            // aparta de cara a el (en la build 194, en fila con otros, se quedaba quieto topando con el de al lado)
+            if (horizontalCollision && rodeo > 0 && rodeo < 90) {
+                lado = -lado;
+                rodeo = 40 + random.nextInt(40);
+            }
             if (rodeo <= 0) {
                 rodeo = 40 + random.nextInt(60);
                 lado = random.nextBoolean() ? 1F : -1F;

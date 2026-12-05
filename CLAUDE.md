@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -1799,7 +1799,9 @@ la lanza, a dos manos, y 13a5c el hacha, la maza y el escudo), 13b el primer ene
 armadura, como se mueve y su muerte en ceniza; 13b2 la pelea: sus golpes, la guardia, el tambaleo, rodear y avisar, las runas y
 lo que suelta; 13b2c sus voces de ElevenLabs, cuando el usuario adjunte el archivo; 13b3 los golpes criticos), 13c el segundo,
 el caballero acorazado (13c1 su cuerpo, su armadura, como se mueve, la capa y su muerte en ceniza; 13c2 su pelea), 13d el
-tercero, el aldeano enloquecido (13d1 su cuerpo, sus armas —las del pueblo— y como se mueve; 13d2 su pelea) y despues lo demas.
+tercero, el aldeano enloquecido (13d1 su cuerpo, sus armas —las del pueblo— y como se mueve; 13d2 su pelea), 13e los tiradores,
+el ballestero y el arquero (13e1 su cuerpo, la ballesta y el arco y como se mueven; 13e2 sus disparos y su pelea) y despues lo
+demas.
 
 ### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
 
@@ -2413,6 +2415,68 @@ tercero, el aldeano enloquecido (13d1 su cuerpo, sus armas —las del pueblo— 
   da); con la horca, el pinchazo doble (dos golpes), la clava, el barrido (le aparta 0,3 o mas) y la embestida desde 4,4; el del
   garrote, dos tandas (aturde con el cuarto golpe); y 12 s el de la horca con su IA; capturas `cliente_aldpelea<NN>_<que>` y la linea
   `aldeano 13d2: mal N`.
+
+### Parte 13e1: los tiradores huecos, el ballestero y el arquero (su cuerpo, la ballesta y el arco y como se mueven)
+
+- **El cuerpo** (`tools/enemigos/tirador.py`, con el esqueleto del soldado: valen sus herramientas, sus reacciones, su muerte en
+  ceniza y los criticos que recibe; un solo cuerpo, `tirador_hueco`, con lo de cada uno en grupos): la cara del soldado (seca, los
+  ojos que brillan), el gambeson acolchado de lino hasta medio muslo (`pintar_gambeson`: los canales del acolchado con sus costuras
+  y puntadas, las de traves, el lino gastado, sucio de barro y de sangre, rotos con la estopa asomando, el bajo ribeteado), las
+  mangas acolchadas, los brazales, las calzas y las botas; **el ballestero** (grupos `cofia`, `bacinete`, `brigantina`,
+  `aljaba_virotes`): la brigantina (el pano azul de la guarnicion con las filas de placas y sus remaches de laton —a lo largo de x
+  delante y detras y de z en los costados—, tres correas con hebilla, la cenefa de oro del cuello), la cofia de malla del soldado,
+  el bacinete en punta (la punta un poco atras; por fuera de la cofia en todas partes) y la aljaba de los virotes colgada detras de
+  la cadera derecha (los virotes echados hacia atras: si siguen la aljaba se meten en la espalda); **el arquero** (`capucha`,
+  `aljaba_flechas`): la capucha de lana verde con la esclavina cortada a picos y la aljaba de las flechas a la espalda (de la cadera
+  izquierda al hombro derecho; asoman las flechas con sus plumas) con su correa por el pecho. Dos texturas de 512 (`PALETAS`:
+  `tirador_hueco_ballestero` y `_arquero`, el gambeson pardo o rojizo). Verlo sin el juego: `python3 tools/enemigos/tirador.py
+  --vistas DIR`.
+- **Arreglado de paso en las caras** (`hueco.py`): las esquinas de abajo de la cara (lo de fuera del hueco se mete hacia atras)
+  salian por los lados de la nuca (una punta negra detras del cuello del soldado y del aldeano): `dentro_cofia` mete la cara dentro
+  de la cofia; y mirando de lado por el hueco de la cara se veia el cielo a traves de la cabeza (la cofia solo tiene la cara de
+  fuera): `pieza_forro` (el forro oscuro de la cofia alrededor de la cara, mirando hacia dentro; desde delante no se ve). En los
+  tres cuerpos (el soldado, el aldeano —`mas` 0,04, la capucha— y los tiradores).
+- **Las armas** (`tools/combate/armas3d.py`, como las demas): **la ballesta** (`ballesta`: el agarre en la llave, hacia delante +z,
+  arriba +y; la cureña de nogal —el codillo de atras mas hondo, la cabeza donde entra la verga—, la nuez de hueso y las cachas y la
+  tira del tablero de hueso, la llave de hierro colgando, la verga de acero —`cinta`: una tira de seccion rectangular de cantos
+  matados a lo largo de una curva— con las gazas y su atadura de cuerda, el estribo y la cuerda recta de punta a punta) y
+  `ballesta_armada` (la verga mas doblada, la cuerda de las puntas a la nuez y el virote encima: el astil de fresno, el cuadrillo y
+  dos aletas de cuero; el dibujo de la override `darkcraft:armada` del modelo de la ballesta: `OVERRIDES`; en el inventario, desde
+  arriba: `display_ballesta`), y **el arco largo** (`arco_largo`: 28 de alto, casi tan alto como el arquero; el agarre en el puno,
+  la pala de arriba +z, la cuerda hacia -y; las palas de tejo —`arco_palas(tension)`: dobladas hacia la cuerda, mas en las puntas—,
+  el puno de cuero con la repisa de la flecha, las culatas de hueso y la cuerda). Texturas nuevas `arma_tejo` y `arma_nogal`; las
+  de la cuerda y el hueso, las de los bloques (`cuerda_trenzada`, `hueso`). En Java, `combate/ArmaDistancia` (el tipo y el dano de
+  lo que tira); `Armas.BALLESTA` y `ARCO_LARGO` **no salen en la pestana** (el jugador las podra usar mas adelante) y los tiradores no
+  las sueltan. La propiedad `darkcraft:armada` la pone el cliente (`ClienteEnemigos.alPreparar`): la del ballestero que la lleva
+  (`cargada`) o, si no, la etiqueta `Armada` del objeto.
+- **Las animaciones** (`tools/enemigos/tirador_mov.py`; 28 clips en `animaciones/tirador_hueco.json`): el ballestero, sin prefijo
+  (la ballesta en la derecha y la izquierda debajo del tablero, `dos_manos` a 2,7 por delante): `quieto` (encorvado, la ballesta
+  baja delante), `andar`, `correr` (cruzada delante del pecho), `alerta` (se la echa a la cara) y `guardia` (apuntando: **la culata
+  en la mejilla**, `_apuntando`: la mejilla en los ejes de la cabeza —`MEJILLA`— pasada a los del pecho con la pose de cada momento,
+  `en_pecho`, y el virote hacia delante en los ejes del cuerpo; la cadera vuelta, la cabeza caida hacia la culata) y
+  `guardia_andar[_i, _d, _a]`; el arquero, `arco_` (el arco en la izquierda): `arco_quieto` y `arco_andar` (el arco bajo en
+  diagonal, la pala de arriba hacia delante; la derecha colgando), `arco_correr`, `arco_alerta` y `arco_guardia` (de lado, el arco
+  delante a media altura y la derecha en la cuerda: `_arco_listo`, la cuerda en los ejes del arco —`CUERDA_EN`—) y
+  `arco_guardia_andar[...]`; y lo del soldado que vale (`bloquear` —el animador la busca siempre—, los tambaleos, desviado, el paso
+  atras, la muerte y los criticos que recibe). Revisar con las armas de verdad (`escena`: el modelo de cada arma en su mano, con
+  sus texturas en un atlas junto a la del cuerpo): `python3 tools/enemigos/tirador_mov.py --vistas DIR [--solo ...] [--camaras
+  lado,tres_cuartos,frente,detras,arriba,cara,izquierda] [--n 8]` y `--alcance`.
+- **En el juego**: `enemigos/TiradorHueco` (sale de `SoldadoHueco`: 22 de vida, de 30 a 44 runas, los pasos sin la malla, no suelta
+  nada; `ataca` false: sus disparos, en la 13e2) con su pelea, **`Tirar`**: ve mas lejos que el soldado (`VE_T` 22; le sigue hasta
+  `ESCAPA_T` 34) y busca la distancia de tirar: mas lejos de `CORRE` (24) corre, de `LEJOS` (16) se acerca en guardia, mas cerca de
+  `CERCA` (7) se aparta de cara a el y entre medias se mueve de lado, cambiando de lado de vez en cuando. `BallesteroHueco` (la
+  armadura 4; `cargada`, sincronizado y guardado) y `ArqueroHueco` (1; el arco en la otra mano y la derecha libre; `estilo`
+  "arco_"). `Enemigos.BALLESTERO_HUECO` y `ARQUERO_HUECO` (0,62 x 1,95) y sus objetos de invocar (los dibujos, de `enemigos.py`:
+  `icono_ballestero`, `icono_arquero`). `SoldadoHueco` deja a los que salen de el `distanciaA`, `valido`, `loVe`, `tomarAviso` (el
+  aviso de otro, si ya toca) y `yawAccion`.
+- En Blender (`blender_hueco.py <commit> ballestero|arquero`): con la ballesta armada y el arco y las 28 acciones de cada uno.
+- Pruebas: el plan `tiradores` (`-f plan=tiradores`, unos 15 minutos; tambien en el `enemigos` y, corto, en el completo),
+  `tirador13e1`: como salen (el ballestero con la ballesta en la derecha y armada, el arquero con el arco en la izquierda, sus
+  texturas, grupos y estilo, sus nombres), dos ballesteros y dos arqueros en el patio de armas (de cerca, de lado, de espaldas —las
+  aljabas—, las caras y de noche), uno que anda y corre, las alertas (el ballestero se la echa a la cara; el arquero `arco_alerta`),
+  la ballesta sin armar y armada otra vez (la propiedad en el cliente: 0 y 1), uno con su IA contra el jugador (nunca a menos de 6
+  y, si el jugador se le pone a 3,5, se aparta: 1 bloque o mas en 3 s), un golpe que le tambalea y uno que muere y se va; capturas
+  `cliente_tirador<NN>_<que>` y la linea `tirador 13e1: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
