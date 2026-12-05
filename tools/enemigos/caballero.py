@@ -795,7 +795,7 @@ CAPITAN = False          # (lo pone `hacer`: la textura del capitan)
 ACERO = "#3b3e44"
 # (parte 13h1) el caballero gigante (`gigante.py`, que lo pone al pintar): el hierro ennegrecido, las bandas de bronce, la capa roja
 GIGANTE = False
-ACERO_GIGANTE = "#2b2a28"
+ACERO_GIGANTE = "#262523"
 
 
 def _region(pz, h):
@@ -828,8 +828,8 @@ def pintar_placa(pz, pos, nor, den):
     sem = (zlib.crc32(pz.nombre.encode()) % 997) + 7
     reg = _region(pz, h)[:, None] * np.ones((1, w), int)
     base = T.col(ACERO_GIGANTE if GIGANTE else ACERO)
-    # el acero: el reflejo, el martillado y las manchas
-    rgb = 0.55 * base + 0.6 * reflejo(nor, pos, sem)
+    # el acero: el reflejo, el martillado y las manchas (el del gigante, ennegrecido: refleja menos)
+    rgb = 0.55 * base + (0.36 if GIGANTE else 0.6) * reflejo(nor, pos, sem)
     mart = T.ruido3(pos, 0.42, sem + 1, 2)
     rgb *= (0.9 + 0.18 * mart)[..., None]
     man = T.ruido3(pos, 2.8, sem + 2, 3)
