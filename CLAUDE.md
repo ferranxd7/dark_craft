@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -1928,6 +1928,8 @@ tercero, el aldeano enloquecido (13d1 su cuerpo, sus armas —las del pueblo— 
   los tres ligeros y el fuerte cargado: el servidor tiene que empezar 3 o mas y el maniqui recibir 3 golpes y, del fuerte, 10,5
   o mas), un golpe a un jabali viejo (la sangre y las manchas), la primera persona y el inventario; capturas
   `cliente_espada<NN>_<que>` (para la prueba, `EntradaCombate.pruebaTicks` —el boton pulsado tantos ticks— y `pruebaHacia`).
+  En el completo (sin el castillo, donde aparece el jugador) se pone antes un suelo llano de losas sin nada encima
+  (`ClientCiTest.sueloLlano`): en la build 183 aparecio en un bosque y el mandoble y la lanza no le dieron al jabali.
 
 ### Parte 13a4: la defensa (rodar, la guardia, desviar, la guardia rota, el tambaleo y el aguante)
 
@@ -2357,16 +2359,60 @@ tercero, el aldeano enloquecido (13d1 su cuerpo, sus armas —las del pueblo— 
   `invocar_aldeano_enloquecido`): cuatro variantes (`CUCHILLA`, `HORCA`, `HOZ` y `GARROTE`; las de una mano con la antorcha en la
   otra), la ropa (`ROPA`: el color y si lleva el sombrero —45 %— y el mandil —el de la cuchilla, 85 %; los demas, 15 %—), 20 de vida,
   sin armadura y sin aguante al empujon, mas deprisa que el soldado (`ANDAR_K` 0,66, `GUARDIA_K` 0,59, `CORRER_K` 1,32), de 22 a 34
-  runas, a veces suelta la antorcha (10 %) y los pasos, solo los del suelo. **De momento no ataca** (`ataca()` false: se acerca en
-  guardia y le rodea; su pelea, en la 13d2). `SoldadoHueco.tieneEscudo()` mira ahora que sea un `Escudo` (la antorcha no cubre).
+  runas, a veces suelta la antorcha (10 %) y los pasos, solo los del suelo. Su pelea, desde la 13d2 (abajo).
+  `SoldadoHueco.tieneEscudo()` mira ahora que sea un `Escudo` (la antorcha no cubre).
 - En Blender (`blender_hueco.py <commit> aldeano|aldeano_horca`): el de la cuchilla y la antorcha con el sombrero y el mandil y el
   de la horca, al lado de los otros.
 - Pruebas: el plan `aldeanos` (`-f plan=aldeanos`, unos 15 minutos; tambien en el `enemigos` y, corto, en el completo),
   `aldeano13d1`: como salen en el mundo (de 60: las cuatro cosas, los tres colores, sombreros, mandiles y antorchas), cuatro en el
   patio de armas (de cerca, el de la horca de lado, de espaldas, el sombrero y la cara), de noche (el fuego de las antorchas: tiene
   que salir 20 veces o mas), uno que anda y corre (3 bloques en 1 s o mas), las alertas (`dos_alerta` con la horca; el grito con la
-  cuchilla), uno con su IA que se acerca (a menos de 4,5) sin atacar, un golpe que le tambalea y uno que muere y se va; capturas
-  `cliente_aldeano<NN>_<que>` y la linea `aldeano 13d1: mal N`.
+  cuchilla), uno con su IA que se acerca (a menos de 4,5; desde la 13d2 tambien ataca), un golpe que le tambalea y uno que muere y se
+  va; capturas `cliente_aldeano<NN>_<que>` y la linea `aldeano 13d1: mal N`.
+
+### Parte 13d2: la pelea del aldeano enloquecido
+
+- **Las animaciones** (`tools/enemigos/aldeano_pelea.py`; `aldeano_mov.guardar` las junta con las demas: 43 clips), a lo loco (los
+  cazadores de Yharnam, los aldeanos de Elden Ring): con una mano y la antorcha, `tajo` (el hachazo: el arma por detras de la cabeza
+  gritando y abajo en diagonal echandose encima con un paso; el derecho le sigue), `reves` (el segundo de la tanda), `frenesi` (tres
+  hachazos seguidos, un paso con cada uno —el derecho, el izquierdo y el derecho— y el arma que sube por fuera del hombro entre uno y
+  otro; `corta` con tres tramos), `antorcha` (el antorchazo: atras a la izquierda y de lado a lado a la altura de la cara) y
+  `abalanza` (se agacha, salta 2,6 bloques con las piernas recogidas y el arma en alto y cae con el hachazo: `suelo`); con la horca,
+  `dos_estocada` (el pinchazo: la mano de atras empuja y el palo corre por la de delante; a veces dos: `combo`), `dos_clavar` (por
+  encima del hombro y de arriba abajo), `dos_barrido` (de lado a lado con las manos juntas: aparta) y `dos_embestida` (corre tres
+  pasos y la mete). El cuerpo por claves desde la guardia de cada uno (`_torso`, con tirones y el grito: la cabeza que tiembla) y las
+  manos por claves (`_arma`, `_antorcha`, `_horca`: el agarre en los ejes del pecho, la hoja y el filo en los del cuerpo, o un golpe
+  en su plano: `("tajo", fi, arriba, codo)`); **los pies, por claves en el mundo** (`_pies`, `paso`, `quieto`: con el `avance` del
+  clip restado, asi el pie apoyado no resbala aunque el cuerpo se eche adelante). Revisar: `python3 tools/enemigos/aldeano_pelea.py
+  --vistas DIR [--solo ...] [--n 10] [--camaras ...]` y `--alcance` (lo que le falta a cada mano y a cada pie —la pierna no llega—,
+  hasta donde llega cada golpe con cada arma, tramo a tramo, y lo mas bajo de lo que lleva: que no se meta en el suelo).
+- **En el juego**: `SoldadoHueco` sabe ahora de **golpes de varios tramos** (`corta` = t0, t1, t2, t3...: a cada uno, una vez por
+  tramo, con su silbido; entre un tramo y otro sigue al enemigo, `giroEntreGolpes`), de **lo que golpea** (`golpea`: el arma, el
+  escudo o lo de la otra mano —`HojaHueco.otra`—, con su `grosor`), de **lo de despues de dar** (`alDar`), de si sangra (`sangra`),
+  del sonido de cada golpe (`sonidoDe`) y de lo que espera tras atacar (`esperaTras`); `esGolpe` cuenta los nuevos (`frenesi`,
+  `antorcha`, `abalanza`, `clavar`, `barrido`, `embestida`; con la horca, la accion es la misma y el clip el `dos_` de su estilo).
+  `AldeanoEnloquecido`: lo que alcanza (cuchilla 2,2, hoz 2,0, garrote 2,35, horca 2,9: lo que llegan con `--alcance`), lo que elige
+  (`atacar`: con una mano, el antorchazo de cerca, el frenesi o el hachazo —a veces con el reves—; con la horca, el barrido o la clava
+  de cerca y si no el pinchazo, a veces doble), desde lejos (`deLejos`, una tirada cada 1,5 s: se abalanza de 3,0 a 4,2; la
+  embestida de 3,4 a 4,9), el dano (el hachazo 4,5, el reves 4, cada hachazo del frenesi 3, el antorchazo 3, abalanzarse 6, el
+  pinchazo 5, la clava 7, el barrido 4, la embestida 7; con el garrote 1,1 veces, con la hoz 0,95), lo que empuja (el barrido 0,9, la
+  embestida 0,6, abalanzarse 0,5, la clava 0,3), **la antorcha quema** (`Estados.quemar`: 3 s, medio corazon cada 0,5 s con sus
+  llamas y el sonido al prender; el agua y la lluvia lo apagan; sin sangre) y **sus armas hacen lo suyo al jugador** (`Estados.golpe`
+  con `Entity quien`: la cuchilla y la hoz, sangre; el garrote, aturdir: el jugador aturdido se tambalea fuerte), casi sin esperar
+  entre un ataque y otro (12 a 37 ticks) y le tambalea un golpe de 8 aun en lo fuerte del suyo (`posturaHiper`).
+- **Lo de los efectos no es un golpe**: lo que hacen los efectos de las armas (la hemorragia, el veneno, la quemadura...: estan en
+  `minecraft:no_impact`) ya no tambalea al jugador ni se puede parar o desviar (`Defensa.golpe`; si no, cada vez que quemaba se
+  tambaleaba), ni lo para el escudo de los enemigos ni les tambalea (`SoldadoHueco.hurt`).
+- Los sonidos nuevos (`combate.py`, al final de `SONIDOS`: asi los de antes salen con las mismas semillas): `combate.llamarada` (el
+  antorchazo: la llama que corta el aire) y `combate.quemadura` (prender fuego).
+- En Blender (`blender_hueco.py <commit> aldeano|aldeano_horca`): las 43 acciones de cada uno.
+- Pruebas: el plan `aldeanos` (y el `enemigos` y, corto, el completo), `aldeano13d2`: el de la cuchilla y la antorcha con su IA
+  contra el jugador quieto (sin dano), 20 s (3 golpes empezados o mas, alguno dado; la primera vez que corta cada golpe, una
+  captura); a mano y al jugador sin la resistencia: el frenesi (tres golpes en un ataque, le quita 6 o mas y la sangre se le acumula
+  o salta), el antorchazo (arde; la quemadura le quita 2 o mas en 1,5 s sin tambalearle), se abalanza desde 3,8 (2 bloques o mas y
+  da); con la horca, el pinchazo doble (dos golpes), la clava, el barrido (le aparta 0,3 o mas) y la embestida desde 4,4; el del
+  garrote, dos tandas (aturde con el cuarto golpe); y 12 s el de la horca con su IA; capturas `cliente_aldpelea<NN>_<que>` y la linea
+  `aldeano 13d2: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
