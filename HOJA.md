@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **05-12-2026, 00:47**.
+Última actualización: **05-12-2026, 02:15**.
 
 ---
 
@@ -21,7 +21,7 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~28 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, y los golpes críticos por la espalda y de frente, con su animación) |
+| 5 | Enemigos y combate | 12 % | ~31 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, los golpes críticos por la espalda y de frente, con su animación, y el segundo enemigo, el caballero acorazado, con su armadura de placas, la capa, el capitán con su penacho, sus animaciones y su muerte en ceniza) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
@@ -166,6 +166,23 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   Dos golpes que hacen mucho daño (cuatro veces el del arma; la daga, cinco; las pesadas y el mandoble, tres y medio), sin
   empujarle, con su sonido (al clavar y al arrancar) y mucha sangre; mientras, a ti no te hace nada ni te tambalea. Después
   se levanta despacio; si muere en el crítico, sigue con su animación hasta quedar tendido y se deshace en ceniza (build 179).
+- ✅ 13c (1), **el caballero acorazado**, el segundo enemigo: un caballero de la guardia del castillo con **la armadura de
+  placas entera** (la coraza con su arista, el faldar, las hombreras con sus launas, los brazales, los codales, las rodilleras
+  con sus aletas, los guanteletes, las grebas y los escarpes; debajo, la cota de malla y el gambesón), pintada texel a texel (el
+  acero pulido con su reflejo, el filo de luz en el canto de cada placa, rayas, abolladuras, óxido y barro, los remaches), **los
+  ojos que brillan** detrás de la vista, dos yelmos (el almete con la vista en rendijas y sus respiraderos, y la celada de cimera
+  con los respiraderos en cruz y el ribete de latón) y **la capa** azul con el forro rojo. Va armado de tres maneras: **el
+  mandoble al hombro** (a dos manos en la guardia), **la espada y el escudo** o **la maza y el escudo**; y uno de cada diez es
+  **el capitán de los caballeros** (el penacho de crines rojas, la capa con el árbol áureo, los filos dorados, más vida y más del
+  doble de runas). Sus animaciones, derecho y pesado: quieto, la ronda, correr, la alerta (la espada sube por fuera; con el
+  mandoble, del hombro a la guardia, cogiéndolo con la otra mano a medio camino), la guardia y andar en guardia. **La capa y el
+  penacho se mueven como una tela** (cuelgan, se van atrás al andar y al correr, se mecen y no se meten en el cuerpo). Más duro
+  que el soldado (la armadura, casi no le empujan y aguanta más golpes sin tambalearse) y más lento; sus pasos suenan a placas.
+  Al morir cae, **lo que lleva se le cae al suelo** (también al soldado: el arma de plano y el escudo boca arriba) y se deshace
+  en ceniza. Armado también en Blender (en la escena «DC_enemigos», con el capitán). Se invoca con «Invocar un caballero
+  acorazado». De momento no ataca: su pelea va en la parte siguiente (build 182).
+- ⬜ 13c (2), **la pelea del caballero acorazado**: sus golpes con el mandoble (el tajo, el revés, el golpe de arriba abajo, la
+  estocada y el salto), con la espada y con la maza, y cómo le afectan los tuyos.
 - ⬜ Después: los demás enemigos, el caballero gigante, los minijefes, los cuatro jefes del castillo, el resto de las 50 armas,
   ponerlos por toda la región, las casas cerradas, los barriles que ruedan o explotan, los mensajes en el suelo y los sonidos
   de ambiente.
