@@ -4469,13 +4469,15 @@ public final class ClientCiTest {
         for (int k = 0; k < 6; k++) {
             final int kk = k;
             atTicks(t + 10 + k * 20, "Caballeros: " + nombres[k], m -> server(m, sp -> {
-                var c = CABALLEROS.get(kk >= 4 ? 3 : 0);
+                // (la cara, la del de la espada y el escudo: con el mandoble al hombro, el puno tapa la cara)
+                var c = CABALLEROS.get(kk >= 4 ? 3 : kk == 3 ? 1 : 0);
                 double x, y, z;
                 float yaw, pitch;
                 switch (kk) {
-                    case 0, 4 -> { x = c.getX() - 2.5; y = c.getY() + 0.45; z = c.getZ(); yaw = -90F; pitch = 10F; }
+                    case 0 -> { x = c.getX() - 2.5; y = c.getY() + 0.45; z = c.getZ(); yaw = -90F; pitch = 10F; }
+                    case 4 -> { x = c.getX() - 2.4; y = c.getY() + 0.45; z = c.getZ() + 0.8; yaw = -108F; pitch = 10F; }
                     case 1 -> { x = c.getX() + 0.2; y = c.getY() + 0.4; z = c.getZ() - 2.6; yaw = 0F; pitch = 8F; }
-                    case 3 -> { x = c.getX() - 1.2; y = c.getY() + 0.05; z = c.getZ(); yaw = -90F; pitch = -8F; }
+                    case 3 -> { x = c.getX() - 1.25; y = c.getY() + 0.1; z = c.getZ() + 0.15; yaw = -97F; pitch = -6F; }
                     default -> { x = c.getX() + 2.6; y = c.getY() + 0.45; z = c.getZ(); yaw = 90F; pitch = 10F; }
                 }
                 sp.teleportTo(sp.serverLevel(), x, y, z, yaw, pitch);

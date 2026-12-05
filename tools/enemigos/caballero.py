@@ -712,7 +712,8 @@ def pieza_capa():
             fila = []
             for x in xs:
                 yy = y + 0.25 * float(suave((abs(x) - 2.2) / 1.4)) * float(y > 24.5)
-                fila.append((x, yy, _capa_z(x, y, 1.3) - (0.05 if sentido < 0 else 0.0)))
+                # (el forro, un poco por dentro: mas cerca del cuerpo)
+                fila.append((x, yy, _capa_z(x, y, 1.3) + (0.06 if sentido < 0 else 0.0)))
             rej.append(fila)
         M.lamina(pz, np.array(rej), pesos_capa)
         out.append(pz)
