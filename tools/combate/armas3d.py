@@ -811,11 +811,11 @@ def tex_acero_viejo():
     virola), el mismo acero sin filo."""
     v = np.arange(N)[:, None] * np.ones((1, N))
     u = np.ones((N, 1)) * np.arange(N)[None, :]
-    lum = 0.43 + 0.035 * (_ruido(70, N, N, 40, 1.3) - 0.5) + 0.02 * (_ruido(69, N, N, 12, 0.9) - 0.5)
+    lum = 0.31 + 0.03 * (_ruido(70, N, N, 40, 1.3) - 0.5) + 0.018 * (_ruido(69, N, N, 12, 0.9) - 0.5)
     lum = lum - 0.07 * np.clip((_ruido(71, N, N, 56, 30) - 0.35) * 1.6, 0, 1)
     # el filo afinado: el bisel mas claro y la raya brillante del final, con mellas (sin brillo y oscuras)
     bisel = np.clip((v - 104) / 10.0, 0, 1)
-    lum = lum + 0.09 * bisel + 0.1 * (v >= 124)
+    lum = lum + 0.08 * bisel + 0.09 * (v >= 124)
     mella_col = _ruido(75, N, 1, 5, 1)[0] > 0.7
     mella = (v >= 120) & mella_col[None, :] & (v >= 128 - 4 * _ruido(76, N, 1, 2, 1)[0][None, :] - 1)
     lum = np.where(mella, lum * 0.55, lum)
@@ -869,19 +869,21 @@ def tex_llamarada(fotogramas=32):
     x = (xs - n / 2) / (n / 2)       # -1..1
     turb = _rr(131, base=4, octavas=3, n=n)
     turb2 = _rr(132, base=8, octavas=2, n=n)
+    turb3 = _rr(133, base=16, octavas=2, n=n)
     lenguas = [dict(cx=rng.uniform(-0.45, 0.45), alto=rng.uniform(0.72, 0.97), ancho=rng.uniform(0.16, 0.26),
                     parpadeo=int(rng.integers(1, 4)), fase=rng.uniform(0, 2 * math.pi), olas=int(rng.integers(1, 3)),
                     ola=rng.uniform(0.06, 0.14)) for _ in range(4)]
     chispas = [dict(x=rng.uniform(-0.6, 0.6), y0=rng.uniform(0, 1), vel=int(rng.integers(1, 3)), fase=rng.uniform(0, 6.28))
                for _ in range(7)]
-    fuego = np.array([[0.0, 0.25, 0.04, 0.01], [0.3, 0.62, 0.12, 0.02], [0.5, 0.9, 0.36, 0.05], [0.7, 1.0, 0.62, 0.16],
-                      [0.86, 1.0, 0.84, 0.42], [1.0, 1.0, 0.97, 0.82]])
+    fuego = np.array([[0.0, 0.86, 0.3, 0.05], [0.25, 0.98, 0.46, 0.08], [0.5, 1.0, 0.64, 0.18], [0.72, 1.0, 0.8, 0.36],
+                      [0.88, 1.0, 0.92, 0.6], [1.0, 1.0, 0.98, 0.86]])
     tira = np.zeros((fotogramas * n, n, 4), np.uint8)
     for t in range(fotogramas):
         f = t / fotogramas
         off = int(round(f * n * 2)) % n
         T = np.roll(turb, -off, axis=0)
         T2 = np.roll(turb2, -(2 * off) % n, axis=0)
+        T3 = np.roll(turb3, -(3 * off) % n, axis=0)
         # el cuerpo: apretado abajo, hinchado a un tercio, que se cierra arriba (con su vaiven)
         vaiven = 0.07 * np.sin(2 * math.pi * (f * 2 + y * 0.9)) * y
         r = np.where(y < 0.32, 0.5 + 0.38 * np.sin(np.clip(y / 0.32, 0, 1) * math.pi / 2),
@@ -896,9 +898,9 @@ def tex_llamarada(fotogramas=32):
             perfil = np.clip(1.0 - (y - 0.25) / (h - 0.25 + 1e-6), 0, 1) ** 0.55 * (y > 0.25)
             e = np.clip(1.0 - d / (L["ancho"] * perfil + 1e-6), 0, 1) ** 0.7 * (y < h)
             inten = np.maximum(inten, e * (0.55 + 0.45 * np.clip(1.0 - y / h, 0, 1)))
-        v = inten * (0.5 + 0.62 * T + 0.25 * (T2 - 0.5)) - 0.1 * y
+        v = inten * (0.5 + 0.62 * T + 0.25 * (T2 - 0.5)) - 0.1 * y + 0.2 * (T3 - 0.5) * np.clip(y * 2.0, 0.3, 1.0)
         m = v > 0.25
-        luz = np.clip((v - 0.25) / 0.62 + 0.45 * np.clip(1.0 - y / 0.45, 0, 1) * np.clip(1.0 - dx / 0.6, 0, 1), 0, 1)
+        luz = np.clip((v - 0.25) / 0.5 + 0.5 * np.clip(1.0 - y / 0.5, 0, 1) * np.clip(1.0 - dx / 0.6, 0, 1), 0, 1)
         col = np.stack([np.interp(luz, fuego[:, 0], fuego[:, k]) for k in (1, 2, 3)], -1)
         img = np.zeros((n, n, 4))
         img[..., :3] = col
