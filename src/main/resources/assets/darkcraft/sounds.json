@@ -401,6 +401,40 @@
       }
     ]
   },
+  "enemigos.gigante_caida": {
+    "subtitle": "subtitles.darkcraft.enemigos.gigante_caida",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/gigante_caida_1",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "darkcraft:enemigos/gigante_caida_2",
+        "attenuation_distance": 56
+      }
+    ]
+  },
+  "enemigos.gigante_paso": {
+    "subtitle": "subtitles.darkcraft.enemigos.gigante_paso",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/gigante_paso_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "darkcraft:enemigos/gigante_paso_2",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "darkcraft:enemigos/gigante_paso_3",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "darkcraft:enemigos/gigante_paso_4",
+        "attenuation_distance": 40
+      }
+    ]
+  },
   "enemigos.llaves": {
     "subtitle": "subtitles.darkcraft.enemigos.llaves",
     "sounds": [

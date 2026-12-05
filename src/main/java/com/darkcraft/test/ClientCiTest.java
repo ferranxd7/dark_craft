@@ -210,7 +210,8 @@ public final class ClientCiTest {
         }
         if (PLAN.equals("enemigos")) {
             log("Plan: los enemigos (parte 13b: el soldado hueco, su pelea y los criticos; parte 13c: el caballero acorazado; 13d: el"
-                    + " aldeano enloquecido; 13e: los tiradores; 13f: el verdugo y el carcelero; 13g: el perro de guerra)");
+                    + " aldeano enloquecido; 13e: los tiradores; 13f: el verdugo y el carcelero; 13g: el perro de guerra; 13h: el"
+                    + " caballero gigante)");
             int fin = enemigos13b(20, true);
             fin = pelea13b2(fin + 20, true);
             fin = critico13b3(fin + 20, true);
@@ -226,6 +227,13 @@ public final class ClientCiTest {
             fin = carcelero13f2b(fin + 20, true);
             fin = perro13g1(fin + 20, true);
             fin = perro13g2(fin + 20, true);
+            fin = gigante13h1(fin + 20, true);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
+        if (PLAN.equals("gigantes")) {
+            log("Plan: el caballero gigante (parte 13h: su cuerpo, la alabarda, como se mueve y sus pasos)");
+            int fin = gigante13h1(20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -296,6 +304,7 @@ public final class ClientCiTest {
         fin = carcelero13f2b(arena(fin + 10) + 10, false);
         fin = perro13g1(arena(fin + 10) + 10, false);
         fin = perro13g2(arena(fin + 10) + 10, false);
+        fin = gigante13h1(arena(fin + 10) + 10, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -6135,6 +6144,366 @@ public final class ClientCiTest {
             log("perro 13g1: mal " + mal[0]);
             server(m, sp -> {
                 for (var c : PERROS) if (sp.serverLevel().getEntity(c.getId()) != null) c.discard();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+            });
+        });
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ el caballero gigante (parte 13h1)
+
+    private static final java.util.List<com.darkcraft.enemigos.SoldadoHueco> GIGANTES = new java.util.ArrayList<>();
+
+    private static com.darkcraft.enemigos.SoldadoHueco giganteCliente(Minecraft m, int k) {
+        if (m.level == null || k >= GIGANTES.size()) return null;
+        return m.level.getEntity(GIGANTES.get(k).getId()) instanceof com.darkcraft.enemigos.SoldadoHueco c ? c : null;
+    }
+
+    private static String resumenGigante(Minecraft m, int k) {
+        var c = giganteCliente(m, k);
+        return c == null ? "no esta en el cliente" : com.darkcraft.client.enemigos.AnimadorHueco.de(c).resumen;
+    }
+
+    private static String pasosGigante() {
+        return String.format(java.util.Locale.ROOT, "pasos %d, golpes %d, polvo %d, temblor max %.2f",
+                com.darkcraft.client.enemigos.PasosGigante.pasosVistos, com.darkcraft.client.enemigos.PasosGigante.golpesVistos,
+                com.darkcraft.client.enemigos.PasosGigante.polvo, com.darkcraft.client.enemigos.PasosGigante.temblorMax);
+    }
+
+    /**
+     * El caballero gigante (parte 13h1): como sale en el mundo (la alabarda, sin escudo, sin criticos, su vida, sus ojos, su
+     * tamano y su nombre), uno junto a un soldado hueco (para ver lo grande que es) de cerca (de frente, de lado, de espaldas —la
+     * capa—, la cara —el gran yelmo y la corona—), de noche (los ojos), uno que anda (sus pasos: el sonido, el polvo y el temblor de
+     * la camara de quien esta cerca) y corre, la alerta (el pisoton), la guardia con la alabarda, uno con su IA que se acerca (no
+     * ataca hasta la 13h2), los golpes (con su postura aguanta unos cuantos sin tambalearse) y uno que muere (cae de rodillas, se
+     * derrumba —el golpe y la sacudida grande—, se deshace en ceniza y se va). Capturas {@code cliente_gigante<NN>_<que>}; la linea
+     * "gigante 13h1: ..." dice lo que fallo.
+     */
+    private static int gigante13h1(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        atTicks(t, "Gigante: preparar", m -> {
+            sueltaTeclas(m);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                if (castillo) {
+                    // (el patio de armas: de la puerta del oeste a la gran torre; la estatua, mas al sur)
+                    o[0] = 10730.5;
+                    o[1] = 298;
+                    o[2] = -4214.5;
+                } else {
+                    int x = (int) Math.floor(sp.getX()), z = (int) Math.floor(sp.getZ());
+                    o[1] = sueloLlano(lvl, x, z, 10, 16, 16);
+                    o[0] = x + 0.5;
+                    o[2] = z + 0.5;
+                }
+                for (var c : GIGANTES) if (lvl.getEntity(c.getId()) != null) c.discard();
+                GIGANTES.clear();
+                sp.teleportTo(lvl, o[0] - 1.5, o[1] + 0.1, o[2], -90F, 8F);
+            });
+        });
+        t += castillo ? 600 : 60;
+        atTicks(t, "Gigante: en el servidor", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var g = com.darkcraft.enemigos.Enemigos.CABALLERO_GIGANTE.get().create(lvl);
+            g.moveTo(o[0], 400, o[2], 0F, 0F);
+            g.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(g.blockPosition()), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null,
+                    null);
+            boolean bien = g.getMainHandItem().is(com.darkcraft.combate.Armas.ALABARDA.get()) && g.getOffhandItem().isEmpty()
+                    && !g.criticable() && !g.tieneEscudo() && g.getMaxHealth() == (float) com.darkcraft.enemigos.CaballeroGigante.VIDA
+                    && "dos_".equals(g.estilo()) && "dos_alerta".equals(g.clipDe("alerta")) && g.lleva("yelmo_gigante")
+                    && g.lleva("capa") && g.getBbHeight() > 3.9F && Math.abs(g.getEyeHeight() - 3.6F) < 0.05F
+                    && !g.getType().getDescription().getString().startsWith("entity.");
+            log(String.format(java.util.Locale.ROOT, "  gigante: \"%s\", la alabarda %s, vida %.0f, alto %.2f, los ojos a %.2f, critico %s%s",
+                    g.getType().getDescription().getString(), g.getMainHandItem().getHoverName().getString(), g.getMaxHealth(),
+                    g.getBbHeight(), g.getEyeHeight(), g.criticable(), bien ? "" : "  MAL"));
+            if (!bien) mal[0]++;
+            g.discard();
+        }));
+        t += 10;
+        atTicks(t, "Gigante: el gigante y un soldado", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            // mirando al oeste (al jugador): el gigante y, a su lado (al sur), un soldado hueco para ver lo grande que es
+            var g = com.darkcraft.enemigos.Enemigos.CABALLERO_GIGANTE.get().create(lvl);
+            g.moveTo(o[0] + 8.0, o[1], o[2], 90F, 0F);
+            g.setYBodyRot(90F);
+            g.setYHeadRot(90F);
+            g.setNoAi(true);
+            lvl.addFreshEntity(g);
+            g.preparar(0);
+            GIGANTES.add(g);
+            var s = com.darkcraft.enemigos.Enemigos.SOLDADO_HUECO.get().create(lvl);
+            s.moveTo(o[0] + 8.0, o[1], o[2] + 2.4, 90F, 0F);
+            s.setYBodyRot(90F);
+            s.setYHeadRot(90F);
+            s.setNoAi(true);
+            lvl.addFreshEntity(s);
+            s.preparar(com.darkcraft.enemigos.SoldadoHueco.ESPADA);
+            GIGANTES.add(s);
+            sp.teleportTo(lvl, o[0] - 0.5, g.getY() + 0.3, o[2] + 1.0, -96F, -6F);
+            log("  gigante: en " + (int) g.getX() + "," + (int) g.getY() + "," + (int) g.getZ());
+        }));
+        t += 40;
+        atTicks(t, "captura: gigante grupo", m -> {
+            var c = giganteCliente(m, 0);
+            log("  gigante: " + (c == null ? "no esta en el cliente" : c.textura() + "; " + resumenGigante(m, 0)));
+            if (c == null) mal[0]++;
+            shot(m, "cliente_gigante01_con_soldado");
+        });
+        // de cerca: de frente, de tres cuartos, de lado, de espaldas (la capa) y la cara (el gran yelmo y la corona)
+        String[] nombres = {"cliente_gigante02_frente", "cliente_gigante03_tres_cuartos", "cliente_gigante04_lado",
+                "cliente_gigante05_espalda", "cliente_gigante06_cara"};
+        for (int k = 0; k < nombres.length; k++) {
+            final int kk = k;
+            atTicks(t + 10 + k * 20, "Gigante: " + nombres[k], m -> server(m, sp -> {
+                var c = GIGANTES.get(0);
+                double x, y, z;
+                float yaw, pitch;
+                switch (kk) {
+                    case 0 -> { x = c.getX() - 5.6; y = c.getY() + 1.2; z = c.getZ(); yaw = -90F; pitch = -2F; }
+                    case 1 -> { x = c.getX() - 4.2; y = c.getY() + 1.4; z = c.getZ() - 3.6; yaw = -49F; pitch = -2F; }
+                    case 2 -> { x = c.getX() + 0.2; y = c.getY() + 1.3; z = c.getZ() - 5.8; yaw = 0F; pitch = -3F; }
+                    case 3 -> { x = c.getX() + 5.0; y = c.getY() + 1.6; z = c.getZ() - 1.6; yaw = 72F; pitch = 0F; }
+                    default -> { x = c.getX() - 2.4; y = c.getY() + 2.5; z = c.getZ() + 0.35; yaw = -97F; pitch = 6F; }
+                }
+                sp.teleportTo(sp.serverLevel(), x, y, z, yaw, pitch);
+                sp.setYHeadRot(yaw);
+            }));
+            atTicks(t + 22 + k * 20, "captura: " + nombres[k], m -> shot(m, nombres[kk]));
+        }
+        t += 10 + nombres.length * 20 + 10;
+        // de noche: los ojos (detras de la vista del gran yelmo)
+        atTicks(t, "Gigante: de noche", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(18000);
+            var c = GIGANTES.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 5.0, c.getY() + 2.4, c.getZ() + 0.3, -90F, 4F);
+        }));
+        atTicks(t + 30, "captura: gigante noche", m -> shot(m, "cliente_gigante07_noche"));
+        atTicks(t + 36, "Gigante: de dia otra vez", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(6000);
+            // (el soldado, fuera; el gigante, con su IA unos ticks antes de andar: si no, no esta en el suelo y no hace el camino)
+            var s = GIGANTES.get(1);
+            s.teleportTo(o[0] - 6.0, s.getY(), o[2] - 6.0);
+            GIGANTES.get(0).setNoAi(false);
+        }));
+        t += 50;
+        // anda (la ronda) hacia el norte y corre hacia el sur; la camara al oeste, cerca (el suelo tiembla con cada paso)
+        final int[] pasosAntes = {0};
+        final double[] desde = new double[3];
+        atTicks(t, "Gigante: andar", m -> server(m, sp -> {
+            var c = (com.darkcraft.enemigos.CaballeroGigante) GIGANTES.get(0);
+            boolean camino = c.getNavigation().moveTo(c.getX(), c.getY(), c.getZ() - 12.0, com.darkcraft.enemigos.CaballeroGigante.ANDAR_K);
+            log("  gigante: anda, en el suelo " + c.onGround() + ", el camino " + camino);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 7.5, c.getY() + 1.6, c.getZ() - 4.0, -80F, -4F);
+            sp.setYHeadRot(-80F);
+            pasosAntes[0] = com.darkcraft.client.enemigos.PasosGigante.pasosVistos;
+            com.darkcraft.client.enemigos.PasosGigante.temblorMax = 0F;
+        }));
+        atTicks(t + 50, "captura: gigante andar", m -> {
+            String r = resumenGigante(m, 0);
+            log("  gigante: andando: " + r);
+            if (!(valorResumen(r, "andar ") > 0.2F)) mal[0]++;
+            shot(m, "cliente_gigante08_andar");
+        });
+        atTicks(t + 64, "captura: gigante andar 2", m -> shot(m, "cliente_gigante09_andar_paso"));
+        atTicks(t + 140, "Gigante: los pasos", m -> {
+            int n = com.darkcraft.client.enemigos.PasosGigante.pasosVistos - pasosAntes[0];
+            boolean ok = n >= 4 && com.darkcraft.client.enemigos.PasosGigante.temblorMax > 0.12F
+                    && com.darkcraft.client.enemigos.PasosGigante.polvo > 0;
+            log("  gigante: andando, " + n + " pasos (" + pasosGigante() + ")" + (ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+        });
+        t += 150;
+        atTicks(t, "Gigante: correr", m -> server(m, sp -> {
+            var c = (com.darkcraft.enemigos.CaballeroGigante) GIGANTES.get(0);
+            boolean camino = c.getNavigation().moveTo(c.getX(), c.getY(), c.getZ() + 14.0, com.darkcraft.enemigos.CaballeroGigante.CORRER_K);
+            log("  gigante: corre, el camino " + camino);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 8.5, c.getY() + 1.6, c.getZ() + 6.0, -110F, -4F);
+            sp.setYHeadRot(-110F);
+            desde[0] = c.getX();
+            desde[2] = c.getZ();
+            desde[1] = sp.serverLevel().getGameTime();
+        }));
+        atTicks(t + 30, "captura: gigante correr", m -> {
+            String r = resumenGigante(m, 0);
+            log("  gigante: corriendo: " + r);
+            if (!(valorResumen(r, "correr ") > 0.2F)) mal[0]++;
+            shot(m, "cliente_gigante10_correr");
+        });
+        atTicks(t + 40, "Gigante: lo que corre", m -> server(m, sp -> {
+            var c = GIGANTES.get(0);
+            double seg = Math.max(0.2, (sp.serverLevel().getGameTime() - desde[1]) / 20.0);
+            double d = Math.hypot(c.getX() - desde[0], c.getZ() - desde[2]) / seg;
+            log(String.format(java.util.Locale.ROOT, "  gigante: corriendo, %.2f bloques por segundo (en %.2f s del servidor)", d, seg));
+            if (d < 3.4) mal[0]++;
+        }));
+        t += 80;
+        atTicks(t, "Gigante: parar", m -> server(m, sp -> {
+            var c = GIGANTES.get(0);
+            c.getNavigation().stop();
+            c.setNoAi(true);
+        }));
+        t += 10;
+        // la alerta (levanta la alabarda y se planta de un pisoton) y la guardia
+        final int[] golpesAntes = {0};
+        atTicks(t, "Gigante: alerta", m -> server(m, sp -> {
+            var c = GIGANTES.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 6.0, c.getY() + 1.4, c.getZ() + 2.4, -112F, -2F);
+            sp.setYHeadRot(-112F);
+            golpesAntes[0] = com.darkcraft.client.enemigos.PasosGigante.golpesVistos;
+            com.darkcraft.client.enemigos.PasosGigante.temblorMax = 0F;
+            c.alertar();
+        }));
+        atTicks(t + 12, "captura: gigante alerta", m -> {
+            String r = resumenGigante(m, 0);
+            log("  gigante: alerta: " + r);
+            if (!r.contains("dos_alerta")) mal[0]++;
+            shot(m, "cliente_gigante11_alerta");
+        });
+        atTicks(t + 40, "captura: gigante guardia", m -> {
+            var c = giganteCliente(m, 0);
+            int g = com.darkcraft.client.enemigos.PasosGigante.golpesVistos - golpesAntes[0];
+            boolean ok = c != null && c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA && g >= 1
+                    && com.darkcraft.client.enemigos.PasosGigante.temblorMax > 0.15F;
+            log("  gigante: en guardia " + (c != null && c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA) + ", el pisoton "
+                    + g + " (" + pasosGigante() + "); " + resumenGigante(m, 0) + (ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+            shot(m, "cliente_gigante12_guardia");
+        });
+        atTicks(t + 46, "Gigante: guardia, de lado", m -> server(m, sp -> {
+            var c = GIGANTES.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() + 0.5, c.getY() + 1.4, c.getZ() - 6.5, -4F, 0F);
+        }));
+        atTicks(t + 54, "captura: gigante guardia de lado", m -> shot(m, "cliente_gigante13_guardia_lado"));
+        t += 64;
+        // con su IA contra el jugador (en supervivencia, sin dano): se acerca en guardia (no ataca hasta la 13h2)
+        final double[] minDist = {99};
+        final float[] vida = {0F};
+        atTicks(t, "Gigante: con su IA", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getAbilities().flying = false;
+            sp.onUpdateAbilities();
+            sp.setInvulnerable(false);
+            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                    20 * 60, 4, false, false));
+            var c = GIGANTES.get(0);
+            c.calmar();
+            sp.teleportTo(lvl, c.getX() - 12.0, c.getY() + 0.05, c.getZ(), -90F, 4F);
+            sp.setYHeadRot(-90F);
+            vida[0] = sp.getHealth();
+            c.setNoAi(false);
+        }));
+        atTicks(t + 4, "Gigante: la camara", m -> {
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 6.0;
+            com.darkcraft.client.combate.Camara.poner(-118F, 10F);
+        });
+        for (int k = 10; k <= 200; k += 5) {
+            final int kk = k;
+            atTicks(t + k, "· gigante con su IA", m -> server(m, sp -> minDist[0] = Math.min(minDist[0], GIGANTES.get(0).distanceTo(sp))));
+            if (kk == 70) atTicks(t + 70, "captura: gigante se acerca", m -> {
+                log("  gigante: con su IA: " + resumenGigante(m, 0));
+                shot(m, "cliente_gigante14_se_acerca");
+            });
+            if (kk == 170) atTicks(t + 170, "captura: gigante en guardia delante", m -> {
+                log("  gigante: delante: " + resumenGigante(m, 0));
+                shot(m, "cliente_gigante15_delante");
+            });
+        }
+        atTicks(t + 205, "Gigante: con su IA, fin", m -> {
+            server(m, sp -> {
+                var c = GIGANTES.get(0);
+                boolean ok = minDist[0] < 5.5 && sp.getHealth() >= vida[0] - 0.01F;
+                log(String.format(java.util.Locale.ROOT, "  gigante: con su IA lo mas cerca %.1f (tiene que ser menos de 5,5), el jugador %.1f"
+                        + " de %.1f (no ataca hasta la 13h2)%s", minDist[0], sp.getHealth(), vida[0], ok ? "" : "  MAL"));
+                if (!ok) mal[0]++;
+                c.setNoAi(true);
+                c.getNavigation().stop();
+                c.calmar();
+                c.hacer("", c.getYRot());
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+            });
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        t += 215;
+        // los golpes: con su postura aguanta tres de 10 sin tambalearse; al cuarto, el tambaleo fuerte
+        atTicks(t, "Gigante: los golpes", m -> server(m, sp -> {
+            var c = GIGANTES.get(0);
+            c.calmar();
+            c.hacer("", c.getYRot());
+            sp.teleportTo(sp.serverLevel(), c.getX() - 6.0, c.getY() + 1.4, c.getZ() + 1.8, -108F, -2F);
+            StringBuilder sb = new StringBuilder();
+            boolean ok = true;
+            for (int k = 0; k < 4; k++) {
+                c.invulnerableTime = 0;
+                c.hurt(sp.damageSources().playerAttack(sp), 10F);
+                String a = c.accion();
+                sb.append(k + 1).append(": \"").append(a).append("\" ");
+                ok &= k < 3 ? a.isEmpty() : a.equals("tambaleo_fuerte");
+            }
+            log("  gigante: cuatro golpes de 10: " + sb + (ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+        }));
+        atTicks(t + 6, "captura: gigante tambaleo", m -> {
+            log("  gigante: tambaleandose: " + resumenGigante(m, 0));
+            shot(m, "cliente_gigante16_tambaleo");
+        });
+        t += 40;
+        // muere: cae de rodillas, se derrumba (el golpe y la sacudida grande), se deshace en ceniza y se va
+        atTicks(t, "Gigante: muerte", m -> server(m, sp -> {
+            var c = GIGANTES.get(0);
+            c.calmar();
+            sp.teleportTo(sp.serverLevel(), c.getX() - 4.6, c.getY() + 2.2, c.getZ() - 4.2, -46F, 22F);
+            golpesAntes[0] = com.darkcraft.client.enemigos.PasosGigante.golpesVistos;
+            com.darkcraft.client.enemigos.PasosGigante.temblorMax = 0F;
+            c.invulnerableTime = 0;
+            c.hurt(sp.damageSources().playerAttack(sp), 2000F);
+            log("  gigante: muerto " + c.isDeadOrDying());
+        }));
+        atTicks(t + 18, "captura: gigante de rodillas", m -> shot(m, "cliente_gigante17_de_rodillas"));
+        atTicks(t + 36, "captura: gigante cae", m -> {
+            log("  gigante: muriendo: " + resumenGigante(m, 0));
+            shot(m, "cliente_gigante18_cae");
+        });
+        atTicks(t + 48, "Gigante: los golpes contra el suelo", m -> {
+            int g = com.darkcraft.client.enemigos.PasosGigante.golpesVistos - golpesAntes[0];
+            boolean ok = g >= 2 && com.darkcraft.client.enemigos.PasosGigante.temblorMax > 0.4F;
+            log("  gigante: al caer, " + g + " golpes contra el suelo (" + pasosGigante() + ")" + (ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+        });
+        atTicks(t + 66, "captura: gigante ceniza", m -> shot(m, "cliente_gigante19_ceniza"));
+        atTicks(t + 120, "Gigante: se ha ido", m -> server(m, sp -> {
+            var c = GIGANTES.get(0);
+            boolean fuera = sp.serverLevel().getEntity(c.getId()) == null;
+            log("  gigante: el muerto ya no esta en el mundo: " + fuera);
+            if (!fuera) mal[0]++;
+        }));
+        t += 130;
+        atTicks(t, "Gigante: fin", m -> {
+            log("gigante 13h1: mal " + mal[0]);
+            server(m, sp -> {
+                for (var c : GIGANTES) if (sp.serverLevel().getEntity(c.getId()) != null) c.discard();
                 sp.setGameMode(GameType.SURVIVAL);
                 sp.getAbilities().flying = false;
                 sp.onUpdateAbilities();

@@ -64,6 +64,12 @@ public final class Animaciones {
         public final float[] cuerda, flecha, suelta;
         /** Lo de la ballesta (parte 13e2b, el ballestero): cuando la cuerda queda en la nuez al armarla. Null, nada. */
         public final float[] cebada;
+        /**
+         * Lo de los grandes (parte 13h1, el caballero gigante): cuando pisa cada pie en las de andar (fracciones de la vuelta: el
+         * suelo tiembla, sale el polvo y suena el paso) y, en las de una vez, cuando da contra el suelo con todo el cuerpo
+         * (segundos: al caer de rodillas, al derrumbarse, un pisoton). Null, nada.
+         */
+        public final float[] pisadas, impactos;
         private final float[][] q, p;
         /**
          * El arma suelta de las manos (parte 13e2b: la ballesta al armarla, apoyada en el suelo): por fotograma, su agarre (x, y, z,
@@ -98,6 +104,8 @@ public final class Animaciones {
             flecha = cb != null && cb.has("flecha") ? floats(cb.getAsJsonArray("flecha")) : null;
             suelta = cb != null && cb.has("suelta") ? floats(cb.getAsJsonArray("suelta")) : null;
             cebada = cb != null && cb.has("cebada") ? floats(cb.getAsJsonArray("cebada")) : null;
+            pisadas = cb != null && cb.has("pisadas") ? floats(cb.getAsJsonArray("pisadas")) : null;
+            impactos = cb != null && cb.has("impactos") ? floats(cb.getAsJsonArray("impactos")) : null;
             if (c.has("arma")) {
                 JsonArray as = c.getAsJsonArray("arma");
                 arma = new float[as.size()][];

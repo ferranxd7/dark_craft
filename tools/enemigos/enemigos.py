@@ -43,6 +43,8 @@ TEXTOS = {
     "item.darkcraft.invocar_carcelero": ("Invocar un carcelero", "Summon a Jailer"),
     "entity.darkcraft.perro_guerra": ("Perro de guerra", "War Hound"),
     "item.darkcraft.invocar_perro_guerra": ("Invocar un perro de guerra", "Summon a War Hound"),
+    "entity.darkcraft.caballero_gigante": ("Caballero gigante", "Giant Knight"),
+    "item.darkcraft.invocar_caballero_gigante": ("Invocar un caballero gigante", "Summon a Giant Knight"),
     "itemGroup.darkcraft.enemigos": ("Dark Craft · Enemigos", "Dark Craft · Enemies"),
     # el mensaje de muerte de los golpes de los enemigos (parte 13b2: "el nombre y todo del mod")
     "death.attack.darkcraft.enemigo": ("%1$s cayó ante %2$s", "%1$s fell to %2$s"),
@@ -494,6 +496,60 @@ def icono_perro():
     _guardar_icono(img, "invocar_perro_guerra")
 
 
+def icono_gigante():
+    """El dibujo del objeto de invocar al caballero gigante (32 x 32): el gran yelmo de frente (de cubo, la tapa plana, el hierro
+    ennegrecido con la cruz de refuerzo, las dos rendijas con los ojos que brillan y los respiraderos, la banda de bronce de abajo)
+    con la corona de puntas de bronce encima, y la punta de la alabarda que asoma por detras."""
+    n = 32
+    Y, X = np.mgrid[0:n, 0:n].astype(float) + 0.5
+    img = np.zeros((n, n, 4))
+    cx = 15.0
+    luz = np.clip(1.25 - (X - 8.0) / 18.0 - (Y - 8.0) / 36.0, 0.55, 1.3)
+    # la alabarda por detras (la punta y la hoja de hacha a la derecha)
+    asta = (np.abs(X - 27.0) < 0.8) & (Y > 3.0)
+    img[asta, :3] = [120, 92, 58]
+    img[asta, 3] = 255
+    punta = (np.abs(X - 27.0) < 1.3 * np.clip((Y - 0.5) / 4.0, 0, 1)) & (Y < 6.0) & (Y > 0.5)
+    hacha = (X > 27.5) & (X < 31.5) & (Y > 6.0 - (X - 27.5) * 0.4) & (Y < 11.0 + (X - 27.5) * 0.5)
+    img[punta | hacha, :3] = [150, 152, 158]
+    img[punta | hacha, 3] = 255
+    # el yelmo: de cubo, algo mas ancho abajo
+    yelmo = (np.abs(X - cx) < 9.0 + 0.04 * (Y - 9.0)) & (Y > 9.0) & (Y < 29.5)
+    acero = np.array([66, 66, 64])
+    img[yelmo, :3] = acero[None, :] * luz[yelmo][:, None]
+    img[yelmo, 3] = 255
+    brillo = np.exp(-(((X - 10.0) / 2.4) ** 2 + ((Y - 16.0) / 6.0) ** 2)) * yelmo
+    img[..., :3] += brillo[..., None] * np.array([40.0, 41.0, 42.0])
+    # la cruz (la banda de en medio y la de encima de la vista)
+    cruz = yelmo & (((np.abs(X - cx) < 1.1) & (Y > 11.0) & (Y < 27.0)) | ((Y > 15.0) & (Y < 16.6)))
+    img[cruz, :3] = [112, 112, 108]
+    # la vista y los ojos
+    vista = yelmo & (np.abs(Y - 17.6) < 0.8) & (np.abs(X - cx) > 1.1) & (np.abs(X - cx) < 7.6)
+    img[vista, :3] = [14, 12, 12]
+    for ox in (-3.6, 3.6):
+        d = np.hypot((X - cx - ox) / 1.4, (Y - 17.6) / 0.6)
+        o = yelmo & (d < 1.0)
+        img[o, :3] = np.where((d[o] < 0.5)[..., None], [255, 236, 170], [236, 128, 30])
+    # los respiraderos
+    for s_ in (-1, 1):
+        for fila in range(3):
+            for col in range(3):
+                h = yelmo & (np.hypot(X - cx - s_ * (2.6 + 1.6 * col + 0.8 * (fila % 2)), Y - (20.8 + 1.7 * fila)) < 0.5)
+                img[h, :3] = [20, 18, 18]
+    # la banda de bronce de abajo y la corona con sus puntas
+    banda = yelmo & (Y > 27.4)
+    img[banda, :3] = [132, 98, 48]
+    aro = (np.abs(X - cx) < 9.7) & (Y > 7.4) & (Y < 10.4)
+    img[aro, :3] = np.where(((Y[aro] - 7.4) < 1.0)[..., None], [196, 156, 84], [150, 112, 56])
+    img[aro, 3] = 255
+    for k, px in enumerate((6.6, 10.8, 15.0, 19.2, 23.4)):
+        alto = 6.0 if k % 2 == 0 else 4.0
+        pu = (np.abs(X - px) < 1.4 * np.clip((Y - (7.5 - alto)) / alto, 0, 1)) & (Y < 7.6) & (Y > 7.5 - alto)
+        img[pu, :3] = [170, 130, 64]
+        img[pu, 3] = 255
+    _guardar_icono(img, "invocar_caballero_gigante")
+
+
 def resplandor_farol():
     """El brillo del farol del carcelero (64 x 64; se suma: lo negro no hace nada): calido, fuerte en medio y que se apaga suave."""
     n = 64
@@ -878,6 +934,69 @@ def sonido_perro_salto(rng):
     return F.norma(y, 0.9)
 
 
+def sonido_gigante_paso(rng):
+    """Los pasos del caballero gigante (0,9 s): el golpe hondo de un pie enorme que retumba en el suelo (muy grave, con su cola),
+    la tierra que cruje y suelta piedrecitas y las placas grandes que chocan con un sonido mas grave y largo que las del
+    caballero."""
+    from scipy.signal import butter, sosfilt
+    dur = 0.9
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f0 = 34 + 8 * rng.random()
+    golpe = np.sin(2 * np.pi * f0 * t + 2.2 * np.exp(-t / 0.03)) * np.exp(-t / 0.16)
+    golpe += np.sin(2 * np.pi * f0 * 1.9 * t) * np.exp(-t / 0.07) * 0.4
+    golpe += sosfilt(butter(2, [40, 220], btype="band", fs=SR, output="sos"), rng.standard_normal(n)) * np.exp(-t / 0.09) * 0.9
+    tierra = sosfilt(butter(2, [300, 2200], btype="band", fs=SR, output="sos"), rng.standard_normal(n))
+    tierra *= np.exp(-np.maximum(0, t - 0.01) / 0.07) * np.clip(t / 0.005, 0, 1) * 0.35
+    piedras = np.zeros(n)
+    for _ in range(10):
+        t0 = 0.03 + rng.random() * 0.35
+        i = int(t0 * SR)
+        largo = min(int(SR * 0.012), n - i)
+        k = np.arange(largo) / SR
+        piedras[i:i + largo] += np.sin(2 * np.pi * (1400 + rng.random() * 2600) * k) * np.exp(-k / 0.002) * (0.3 + rng.random() * 0.7)
+    placas = np.zeros(n)
+    for g, t0 in enumerate((0.012, 0.06 + rng.random() * 0.04, 0.16 + rng.random() * 0.08)):
+        i = int(t0 * SR)
+        k = np.arange(n - i) / SR
+        f = 300 + rng.random() * 220
+        parc = [(1.0, 1.0), (2.37, 0.6), (3.92, 0.4), (5.4, 0.22)]
+        placas[i:] += sum(a * np.sin(2 * np.pi * f * m * k + rng.random() * 6.28) * np.exp(-k / (0.16 / m ** 0.5))
+                          for m, a in parc) * (1.0 if g == 0 else 0.5 / g)
+    y = golpe * 1.0 + tierra + piedras * 0.12 + placas * 0.22
+    return y / max(1e-9, np.max(np.abs(y))) * 0.9
+
+
+def sonido_gigante_caida(rng):
+    """El caballero gigante da contra el suelo con todo el cuerpo (2,4 s): el golpe enorme y sordo con su retumbo, la armadura
+    entera que se estrella (muchas placas que chocan y rebotan), la tierra y las piedras que saltan y el polvo que cae."""
+    from scipy.signal import butter, sosfilt
+    dur = 2.4
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    golpe = np.sin(2 * np.pi * 30 * t + 3.0 * np.exp(-t / 0.04)) * np.exp(-t / 0.45)
+    golpe += sosfilt(butter(2, [25, 160], btype="band", fs=SR, output="sos"), rng.standard_normal(n)) * np.exp(-t / 0.35) * 1.1
+    retumbo = sosfilt(butter(2, [20, 90], btype="band", fs=SR, output="sos"), rng.standard_normal(n)) * \
+        np.clip(t / 0.08, 0, 1) * np.exp(-t / 0.9) * 0.8
+    placas = np.zeros(n)
+    for g in range(9):
+        t0 = 0.008 + rng.gamma(1.4, 0.09)
+        i = int(t0 * SR)
+        if i >= n - 1000:
+            continue
+        k = np.arange(n - i) / SR
+        f = 240 + rng.random() * 420
+        parc = [(1.0, 1.0), (2.41, 0.6), (3.87, 0.42), (5.3, 0.25), (7.1, 0.12)]
+        placas[i:] += sum(a * np.sin(2 * np.pi * f * m * k + rng.random() * 6.28) * np.exp(-k / (0.22 / m ** 0.5))
+                          for m, a in parc) * (0.4 + 0.6 * rng.random()) * np.exp(-t0 / 0.4)
+    tierra = sosfilt(butter(2, [200, 3000], btype="band", fs=SR, output="sos"), rng.standard_normal(n))
+    tierra *= np.clip(t / 0.01, 0, 1) * np.exp(-t / 0.3) * 0.5
+    polvo = sosfilt(butter(2, [1500, 7000], btype="band", fs=SR, output="sos"), rng.standard_normal(n))
+    polvo *= np.clip((t - 0.15) / 0.3, 0, 1) * np.exp(-np.maximum(0, t - 0.4) / 0.7) * 0.12
+    y = golpe + retumbo + placas * 0.18 + tierra + polvo
+    return y / max(1e-9, np.max(np.abs(y))) * 0.95
+
+
 SONIDOS = {
     "enemigos.ceniza": ("Se deshace en ceniza", "Crumbles to ash", [("ceniza_1", sonido_ceniza), ("ceniza_2", sonido_ceniza)]),
     "enemigos.pasos_malla": ("Pasos con cota de malla", "Chainmail footsteps",
@@ -896,6 +1015,11 @@ SONIDOS = {
     # (parte 13g2) el mordisco y el salto del perro
     "enemigos.perro_mordisco": ("Muerde un perro", "Dog bites", [("perro_mordisco_%d" % k, sonido_perro_mordisco) for k in range(1, 4)]),
     "enemigos.perro_salto": ("Un perro se lanza", "Dog lunges", [("perro_salto_%d" % k, sonido_perro_salto) for k in range(1, 3)]),
+    # (parte 13h1) el caballero gigante: sus pasos y cuando da contra el suelo (se oyen desde lejos)
+    "enemigos.gigante_paso": ("Pasos de un gigante", "Giant footsteps",
+                              [("gigante_paso_%d" % k, sonido_gigante_paso) for k in range(1, 5)], 40),
+    "enemigos.gigante_caida": ("Algo enorme cae al suelo", "Something huge hits the ground",
+                               [("gigante_caida_%d" % k, sonido_gigante_caida) for k in range(1, 3)], 56),
 }
 
 
@@ -906,7 +1030,9 @@ def sonidos(es, en):
     with open(sj_ruta, encoding="utf-8") as f:
         sj = {k: v for k, v in json.load(f).items() if k not in SONIDOS}
     semilla = 9100
-    for evento, (sub_es, sub_en, ficheros) in SONIDOS.items():
+    for evento, datos in SONIDOS.items():
+        sub_es, sub_en, ficheros = datos[:3]
+        lejos = datos[3] if len(datos) > 3 else 20
         lista = []
         for nombre, fn in ficheros:
             semilla += 1
@@ -921,7 +1047,7 @@ def sonidos(es, en):
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "5",
                                 "-fflags", "+bitexact", "-flags:a", "+bitexact", os.path.join(salida, nombre + ".ogg")],
                                check=True)
-            lista.append({"name": "darkcraft:enemigos/" + nombre, "attenuation_distance": 20})
+            lista.append({"name": "darkcraft:enemigos/" + nombre, "attenuation_distance": lejos})
         clave = "subtitles.darkcraft." + evento
         sj[evento] = {"subtitle": clave, "sounds": lista}
         es[clave], en[clave] = sub_es, sub_en
@@ -961,6 +1087,11 @@ def main():
         import perro_mov
         perro.guardar()
         perro_mov.guardar()
+        import gigante
+        import gigante_mov
+        gigante.guardar()
+        gigante_mov.guardar()
+        icono_gigante()
         icono_verdugo()
         icono_carcelero()
         icono_perro()
@@ -975,8 +1106,8 @@ def main():
         runa()
         sonidos(es, en)
     else:
-        for evento, (a, b, _) in SONIDOS.items():
-            es["subtitles.darkcraft." + evento], en["subtitles.darkcraft." + evento] = a, b
+        for evento, datos in SONIDOS.items():
+            es["subtitles.darkcraft." + evento], en["subtitles.darkcraft." + evento] = datos[0], datos[1]
     textos(es, en)
     print("enemigos: textos, objeto, particulas y sonidos")
 

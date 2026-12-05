@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a y el carcelero desde la 13f2b; y el perro de guerra, desde la 13g1, que muerde desde la 13g2) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a y el carcelero desde la 13f2b; y el perro de guerra, desde la 13g1, que muerde desde la 13g2; y el caballero gigante, desde la 13h1) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -1803,7 +1803,8 @@ tercero, el aldeano enloquecido (13d1 su cuerpo, sus armas —las del pueblo— 
 el ballestero y el arquero (13e1 su cuerpo, la ballesta y el arco y como se mueven; 13e2 sus disparos y su pelea: 13e2a lo que
 tiran y el arquero, 13e2b el ballestero), 13f los verdugos y los carceleros (13f1 sus cuerpos, sus armas y como se mueven; 13f2
 su pelea), 13g los perros de guerra (13g1 su cuerpo de cuatro patas, como se mueven y sus ruidos; 13g2 su pelea: los mordiscos que
-envenenan y el salto) y despues lo demas (el caballero gigante, los minijefes y los cuatro jefes del castillo).
+envenenan y el salto), 13h el caballero gigante (13h1 su cuerpo al doble, la alabarda, como se mueve y sus pasos que hacen
+temblar el suelo; 13h2 su pelea) y despues lo demas (los minijefes y los cuatro jefes del castillo).
 
 ### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
 
@@ -2776,6 +2777,62 @@ envenenan y el salto) y despues lo demas (el caballero gigante, los minijefes y 
   alto de un arbol o detras de una loma y no le veian (en la build 197 fallaban la pelea del soldado, la del caballero, la del
   aldeano y los tiradores); ahora, antes de la primera prueba de los enemigos, un suelo llano de 53 x 53 a la altura del suelo del
   medio (lo mas bajo de 5 x 5) con 30 de aire encima, y antes de cada prueba el jugador vuelve al medio (`ARENA`).
+
+### Parte 13h1: el caballero gigante (su cuerpo, la alabarda, como se mueve y sus pasos)
+
+- **El cuerpo** (`tools/enemigos/gigante.py`; el formulario: "enemigos grandes: un caballero gigante"): el esqueleto y las placas
+  del caballero acorazado (`caballero.py`: valen sus herramientas, sus reacciones y su muerte), **al doble en el juego** (`escala`
+  2/16 en el JSON del cuerpo: `DatosCuerpo.escala`; el dibujo, la hoja que corta en el servidor —`HojaHueco`— y lo que lleva en
+  las manos van con ella), casi cuatro bloques. Lo suyo, al pintar (`caballero.GIGANTE`, que pone `gigante.hacer`; con el, el
+  caballero sale igual: se comprobo con el md5 de sus texturas): el hierro ennegrecido (`ACERO_GIGANTE`), las bandas de bronce por
+  los cantos de las placas grandes, la capa roja con la cenefa de bronce, **el gran yelmo** (`GRAN_YELMO`, de cubo: la tapa casi
+  plana, dos rendijas de vista con los ojos que brillan detras, la cruz de refuerzo levantada —`_cruz`— y pintada con sus cantos y
+  remaches, los respiraderos redondos y la banda de bronce de abajo: el `yelmo_gigante` de `pintar_yelmo`) y **la corona de puntas**
+  (`pieza_corona`: el aro de bronce con la forma del yelmo por fuera —lo de dentro, el canto, lo de fuera y lo de abajo: cada tramo
+  del tubo con sus caras hacia fuera— con dos lineas grabadas, remaches y verdin, y ocho puntas, las de delante, detras y los lados
+  mas altas). Grupos `yelmo_gigante` y `capa` (los lleva siempre). Verlo sin el juego: `python3 tools/enemigos/gigante.py --vistas DIR`.
+- **La alabarda** (`armas3d.alabarda`; tambien del jugador, en la pestana: tipo "lanza", a dos manos, 9,5, corta de 10 a 22,2,
+  pesa 1,4): el asta de fresno con el regaton 15,2 por debajo del agarre (de pie, con la mano abajo, apoya en el suelo), dos punos de
+  cuero (el de la derecha en el agarre y el de la izquierda, 7 mas arriba), el anillo, las tiras de hierro con sus clavos, el cubo,
+  la hoja de hacha hacia su -y (`hoja_hacha`), el pico curvo del otro lado y la punta de arriba (`hoja_lanza`). En el gigante se ve
+  al doble.
+- **Las animaciones** (`tools/enemigos/gigante_mov.py`, estilo "dos_"; en los pixeles de su cuerpo: lo que va en bloques del
+  mundo, la `zancada` y el `avance`, al doble —`gigante()`, `marcha(nombre, vel_mundo, ...)`—): `dos_quieto` (de centinela, la
+  alabarda de pie a su derecha con el regaton en el suelo junto al pie: la mano en los ejes del cuerpo —`_mano_cuerpo`—, asi no se
+  mueve con lo que respira el pecho; la hoja de hacha hacia delante y afuera y el pico hacia atras, lejos del yelmo), `dos_andar`
+  (1,6 bloques por segundo, una vuelta en 1,7 s: pasos largos y lentos, la alabarda de pie en la mano), `dos_correr` (4,6: cruzada
+  delante con las dos manos), `dos_alerta` (1,5 s: la levanta del suelo, la coge con la izquierda, la baja hacia el enemigo y se
+  planta de un pisoton a los 1,08), `dos_guardia` (de lado y agachado, la alabarda al frente con la punta al pecho de un hombre) y
+  `dos_guardia_andar[...]`; `muerte`, la del soldado estirada 1,35 veces (`_Estirada`: lo grande cae mas despacio); y lo prestado
+  (`bloquear` del soldado y `dos_tambaleo[_fuerte]`, `dos_desviado` y `dos_paso_atras` del caballero, con el avance al doble). Lo
+  nuevo de `combate` en el JSON (`Animaciones.Clip.pisadas` e `impactos`): `pisadas` (en las de andar: cuando pisa cada pie, en
+  fraccion de la vuelta: 0 y 0,5 con las marchas del soldado) e `impactos` (en las de una vez: cuando da contra el suelo —las
+  rodillas y el cuerpo al morir, el pisoton—). Revisar: `python3 tools/enemigos/gigante_mov.py --vistas DIR [--solo ...]
+  [--camaras ...]` (con la alabarda de verdad: `tirador_mov.escena`) y `--alcance` (lo que le falta a cada mano y lo alto del
+  regaton: en `dos_quieto`, 0,2).
+- **En el juego**: `enemigos/CaballeroGigante` (de `SoldadoHueco`; `Enemigos.CABALLERO_GIGANTE`, 1,3 x 4,0, y el objeto
+  `invocar_caballero_gigante`): 220 de vida, armadura 14 y dureza 6, no se le empuja, aguanta 34 de golpes seguidos sin tambalearse
+  (`POSTURA_K`), no recibe criticos (sus animaciones van por parejas a la misma escala), de 620 a 780 runas, los ojos a 3,6
+  (`getStandingEyeHeight`), cae en 48 ticks (`caeTicks`); la ronda a ~1,6 bloques por segundo, en guardia ~1,2 y corriendo ~4,6
+  (`ANDAR_K`, `GUARDIA_K`, `CORRER_K`); de momento no ataca (se acerca en guardia: su pelea, en la 13h2). **Sus pasos los pone el
+  cliente** (`playStepSound` no hace nada): `AnimadorHueco` cuenta los pasos de la marcha que manda (`pisar`, con las `pisadas` de
+  sus clips: `pasos`, `pasoPie`, `pasoFuerza`) y los golpes contra el suelo de lo que hace y de la muerte (`golpear`, con los
+  `impactos`: `golpes`, `golpeFuerza`) y `client/enemigos/PasosGigante` (cada tick, los gigantes a menos de 64: los anima aunque no
+  se vean —`actualizar(g, 0)`—, y por cada paso el sonido en el pie que pisa —`AnimadorHueco.punto`: donde esta un punto de un
+  hueso con la pose de ahora—, el polvo del suelo de debajo —las particulas de su bloque— y **el temblor**: la camara de quien esta
+  cerca se sacude, `ViewportEvent.ComputeCameraAngles`, mas cuanto mas cerca, hasta 26 bloques con un paso y 40 con un golpe; por
+  cada golpe contra el suelo, el golpe —`enemigos.gigante_caida` al derrumbarse—, polvo a lo largo del cuerpo y la sacudida grande).
+  Los sonidos (`enemigos.gigante_paso` y `gigante_caida`, de `enemigos.py`, que ahora acepta lo lejos que se oye cada uno: 40 y
+  56). **Lo grande, en el animador** (`AnimadorHueco.tamano`, de la escala del cuerpo: 1 los demas, que siguen igual): la capa se
+  mece mas despacio y lo que anda se le nota la mitad. `DibujoHueco` con su sombra (1,05).
+- En Blender (`blender_hueco.py <commit> gigante`): al doble (el esqueleto con la escala del cuerpo) con la alabarda.
+- Pruebas: el plan `gigantes` (`-f plan=gigantes`, unos 20 minutos; tambien en el `enemigos` y, corto, en el completo),
+  `gigante13h1`: como sale (la alabarda, sin escudo ni criticos, la vida, lo alto, los ojos y el nombre), junto a un soldado hueco
+  (lo grande que es), de cerca (de frente, de tres cuartos, de lado, de espaldas —la capa— y la cara), de noche (los ojos), anda
+  12 bloques (4 pasos o mas, el temblor y el polvo) y corre (3,4 bloques por segundo o mas), la alerta (el pisoton: un golpe contra
+  el suelo y el temblor) y la guardia, con su IA se acerca (a menos de 5,5, sin dano), cuatro golpes de 10 (los tres primeros no le
+  tambalean; el cuarto, el tambaleo fuerte) y muere (dos golpes contra el suelo y la sacudida grande; se va del mundo); capturas
+  `cliente_gigante<NN>_<que>` y la linea `gigante 13h1: mal N` (con los pasos, golpes, polvo y temblor de `PasosGigante`).
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

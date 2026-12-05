@@ -179,6 +179,9 @@ arm = bpy.data.armatures.new(PREF + "_esqueleto")
 rig = bpy.data.objects.new(PREF + "_esqueleto", arm)
 col.objects.link(rig)
 rig.location = (X0, 0, 0)
+# (parte 13h1: los grandes, a su escala: el caballero gigante, al doble)
+_k = cuerpo.get("escala", 1 / 16.0) * 16.0
+rig.scale = (_k, _k, _k)
 vl = esc.view_layers[0]
 vl.objects.active = rig
 rig.select_set(True, view_layer=vl)
@@ -429,7 +432,7 @@ rig.animation_data.action = bpy.data.actions[PREF + "_" + QUIETO]
 esc.frame_start, esc.frame_end = 1, len(anims["clips"][QUIETO]["q"])
 
 # el suelo (de lado a lado de todos: de -8 a 21 en X), las luces y la camara
-SUELO = [(-8, -6, 0), (21, -6, 0), (21, 6, 0), (-8, 6, 0)]
+SUELO = [(-8, -6, 0), (24, -6, 0), (24, 6, 0), (-8, 6, 0)]
 if "dc_hueco_suelo" not in bpy.data.objects:
     me = bpy.data.meshes.new("dc_hueco_suelo")
     me.from_pydata(SUELO, [], [(0, 1, 2, 3)])
@@ -511,6 +514,8 @@ ENEMIGOS = {
     "perro": ("perro_guerra", "dc_perro_pardo", "textures/entity/perro_guerra.png", (), (), 15.0),
     "perro_gris": ("perro_guerra", "dc_perro_gris", "textures/entity/perro_guerra_gris.png", ("jaco", "cadena"), (), 16.2),
     "perro_negro": ("perro_guerra", "dc_perro_negro", "textures/entity/perro_guerra_negro.png", ("cadena",), (), 17.4),
+    # (parte 13h1) el caballero gigante (al doble) con la alabarda
+    "gigante": ("caballero_gigante", "dc_gigante", "textures/entity/caballero_gigante.png", (), (("alabarda", "d"),), 20.0),
 }
 
 

@@ -76,6 +76,9 @@ TEXTURAS.update({
     "bracamarte": {"hoja": "arma_acero_viejo", "guarda": "arma_acero_oscuro", "cuero": "arma_cuero_puno",
                    "pomo": "arma_acero_oscuro"},
     "farol_carcelero": {"hierro": "arma_acero_oscuro", "cuerno": "arma_cuerno"},
+    # (parte 13h1) la alabarda del caballero gigante
+    "alabarda": {"hoja": "arma_acero_viejo", "hierro": "arma_acero_oscuro", "asta": "arma_asta_fresno",
+                 "cuero": "arma_cuero_puno"},
 })
 # (los que no salen en la pestana ni se pueden coger: los otros dibujos de un arma, para las "overrides")
 VARIANTES = {"ballesta_armada", "ballesta_tensando", "ballesta_cebada", "arco_largo_0", "arco_largo_1", "arco_largo_2",
@@ -1133,6 +1136,37 @@ def farol():
     anillo(P, (8.0, 8.0, Z(z_tapa + 2.0 + r_aro)), r_aro, 0.11, "yz", "hierro", n=14, lados=5)
     return P
 
+def alabarda():
+    """La alabarda (parte 13h1; la del caballero gigante, y tambien del jugador): el asta de fresno con el regaton (15 por
+    debajo del agarre: de pie, con la mano abajo, apoya en el suelo), el puno de cuero de la mano derecha y otro mas arriba (el
+    de la izquierda, 7 mas arriba), el anillo y las dos tiras de hierro (las "langets") que bajan del cubo por el asta con sus
+    clavos, el cubo de hierro, la hoja de hacha hacia un lado (alta, el filo curvo, la barba abajo), el pico curvo del otro lado
+    (el gancho de desmontar) y la punta de arriba, larga y estrecha."""
+    P = Pieza()
+    torno_z(P, [(-7.2, 0.18), (-6.95, 0.46), (-6.3, 0.6), (-5.9, 0.6)], 8, "hierro", tapa_ini="hierro")
+    torno_z(P, [(-5.9, 0.55), (8.0, 0.56), (15.0, 0.54), (19.4, 0.51)], 8, "asta")
+    puno(P, 5.6, 10.4, 0.6, 0.62, hueco="cuero")
+    puno(P, 13.6, 16.4, 0.58, 0.6, hueco="cuero")
+    torno_z(P, [(16.55, 0.66), (16.85, 0.68)], 8, "hierro", tapa_ini="hierro", tapa_fin="hierro")
+    # las tiras de hierro (a los dos lados de la hoja) con sus clavos
+    for lado in (-1, 1):
+        bloque(P, (8.0 + lado * 0.55, 8.0, 18.4), (0.1, 0.56, 3.1), "hierro")
+        for z in (17.4, 18.4, 19.4):
+            bloque(P, (8.0 + lado * 0.62, 8.0, z), (0.12, 0.24, 0.24), "hierro")
+    # el cubo (alrededor del asta) y el collar de arriba
+    bloque(P, (8.0, 8.0, 20.6), (1.3, 1.4, 3.2), "hierro")
+    torno_z(P, [(22.2, 0.72), (22.45, 0.62), (22.7, 0.44)], 8, "hierro", tapa_ini="hierro")
+    # la hoja de hacha (hacia -y): la barba baja junto al filo; arriba casi recta
+    def borde(u):
+        return (19.1 - 1.7 * u ** 1.6, 22.3 + 0.9 * u ** 1.8)
+    hoja_hacha(P, borde, 5.1, 0.4, filas=8, cols=7)
+    # el pico (hacia +y): sale recto del cubo y se curva hacia abajo
+    tubo(P, [(8.0, 8.65, 21.0), (8.0, 9.9, 20.95), (8.0, 11.0, 20.55), (8.0, 11.85, 19.8), (8.0, 12.35, 18.9)],
+         [0.42, 0.36, 0.27, 0.16, 0.03], 6, math.pi / 6, [0.0] * 5, "hierro", v_de=lambda q: 4.0 * q, tapa_ini="hierro")
+    # la punta de arriba
+    hoja_lanza(P, 22.6, 30.2, 0.66, 0.32)
+    return P
+
 MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga, "mandoble": mandoble, "lanza": lanza, "hacha": hacha,
            "maza": maza, "escudo": escudo, "cuchilla": cuchilla, "hoz": hoz, "garrote": garrote, "antorcha_brea": antorcha,
            "horca": horca, "ballesta": ballesta, "ballesta_armada": lambda: ballesta(armada=True, virote=True),
@@ -1143,7 +1177,9 @@ MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga, "mandob
            "arco_largo_3": lambda: arco_largo(1.0, False), "flecha": flecha, "virote": virote,
            # (parte 13f1) las del verdugo y el carcelero
            "hacha_verdugo": hacha_verdugo, "espada_verdugo": espada_verdugo, "porra": porra, "bracamarte": bracamarte,
-           "farol_carcelero": farol}
+           "farol_carcelero": farol,
+           # (parte 13h1) la del caballero gigante
+           "alabarda": alabarda}
 '''
 
 # ------------------------------------------------------------------ las texturas (128 x 128)
