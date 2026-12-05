@@ -244,6 +244,27 @@
       }
     ]
   },
+  "enemigos.pasos_placas": {
+    "subtitle": "subtitles.darkcraft.enemigos.pasos_placas",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/placas_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/placas_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/placas_3",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/placas_4",
+        "attenuation_distance": 20
+      }
+    ]
+  },
   "gaviota.dano": {
     "subtitle": "subtitles.darkcraft.gaviota.dano",
     "sounds": [

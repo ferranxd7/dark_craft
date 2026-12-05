@@ -24,11 +24,12 @@ import org.joml.Quaternionf;
 import org.joml.Vector4f;
 
 /**
- * Dibuja al soldado hueco (parte 13b1): su malla ({@link DatosCuerpo} "soldado_hueco": el cuerpo con su armadura, de
- * {@code tools/enemigos/hueco.py}) con la pose de su {@link AnimadorHueco} y su textura (suelta, con sus mipmaps:
- * {@link TexturaBarco}), el casco que lleva, los ojos que brillan (a plena luz y con su halo, que se suma: de noche se ven de
- * lejos), lo que lleva en las manos (las armas y el escudo de Dark Craft, en el puno) y, al morir, la ceniza (cara a cara:
- * {@link DibujoMalla}); sin el rojo del juego al recibir un golpe (parte 13b2).
+ * Dibuja al soldado hueco (parte 13b1) y a los que salen de el (el caballero acorazado, parte 13c1): su malla ({@link DatosCuerpo}
+ * de {@link SoldadoHueco#cuerpo}: el cuerpo con su armadura, de {@code tools/enemigos/hueco.py} y {@code caballero.py}) con la
+ * pose de su {@link AnimadorHueco} y su textura ({@link SoldadoHueco#textura}: suelta, con sus mipmaps, {@link TexturaBarco}), lo
+ * que lleva de su malla (el casco, la capa, el penacho: {@link SoldadoHueco#lleva}), los ojos que brillan (a plena luz y con su
+ * halo, que se suma: de noche se ven de lejos), lo que lleva en las manos (las armas y el escudo de Dark Craft, en el puno) y, al
+ * morir, la ceniza (cara a cara: {@link DibujoMalla}); sin el rojo del juego al recibir un golpe (parte 13b2).
  */
 public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
     private static Matrix4f[] mats;
@@ -38,13 +39,13 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
         shadowRadius = 0.42F;
     }
 
-    static ResourceLocation textura() {
-        return TexturaBarco.de("darkcraft:entity/soldado_hueco");
+    static ResourceLocation textura(SoldadoHueco e) {
+        return TexturaBarco.de(e.textura());
     }
 
     @Override
     public ResourceLocation getTextureLocation(SoldadoHueco e) {
-        return textura();
+        return textura(e);
     }
 
     /** Lo que va de la ceniza al morir (0 a 1): cuando ya esta tendido (al recibir un critico, cuando acaba de caer). */
@@ -56,7 +57,7 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
 
     @Override
     public void render(SoldadoHueco e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int luz) {
-        DatosCuerpo datos = DatosCuerpo.de("soldado_hueco");
+        DatosCuerpo datos = DatosCuerpo.de(e.cuerpo());
         DatosCuerpo.Variante var = datos.variantes.get("base");
         AnimadorHueco anim = AnimadorHueco.de(e);
         Pose pose = anim.actualizar(e, pt);
@@ -66,16 +67,15 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
         ps.pushPose();
         ps.mulPose(Axis.YP.rotationDegrees(-anim.yaw));
         ps.scale(datos.escala, datos.escala, datos.escala);
-        ResourceLocation tex = textura();
+        ResourceLocation tex = textura(e);
         // (sin el rojo del juego al recibir un golpe: se ve en la sangre y en el tambaleo)
         int overlay = OverlayTexture.NO_OVERLAY;
         DibujoMalla.Como como = new DibujoMalla.Como();
         como.ceniza = ceniza;
         como.alto = 32F;
         VertexConsumer vc = buf.getBuffer(ceniza > 0F ? RenderType.entityTranslucentCull(tex) : RenderType.entityCutout(tex));
-        String casco = e.casco();
         for (DatosCuerpo.Parte p : var.partes()) {
-            if (p.grupo() != null && !p.grupo().equals(casco)) continue;
+            if (p.grupo() != null && !e.lleva(p.grupo())) continue;
             if ("solido".equals(p.modo())) DibujoMalla.parte(p, mats, ps.last(), vc, luz, overlay, datos.texAncho, datos.texAlto, como);
         }
         // los ojos y su halo: a plena luz, se suman (se apagan con la ceniza)
@@ -85,8 +85,8 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
             co.r = co.g = co.b = ojos;
             VertexConsumer vo = buf.getBuffer(RenderType.eyes(tex));
             for (DatosCuerpo.Parte p : var.partes())
-                if (!"solido".equals(p.modo())) DibujoMalla.parte(p, mats, ps.last(), vo, 0xF000F0, OverlayTexture.NO_OVERLAY,
-                        datos.texAncho, datos.texAlto, co);
+                if (!"solido".equals(p.modo()) && (p.grupo() == null || e.lleva(p.grupo())))
+                    DibujoMalla.parte(p, mats, ps.last(), vo, 0xF000F0, OverlayTexture.NO_OVERLAY, datos.texAncho, datos.texAlto, co);
         }
         // lo que lleva en las manos (se va con la ceniza)
         if (ceniza < 0.3F) {

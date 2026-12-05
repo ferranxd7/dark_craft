@@ -154,6 +154,87 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
+    // ------------------------------------------------------------------ lo que cambia en los que salen de el (el caballero
+    // acorazado, parte 13c1: otro cuerpo con sus animaciones, otra textura, otras armas, mas lento...)
+
+    /** El nombre de su cuerpo y de sus animaciones ({@code assets/darkcraft/cuerpos} y {@code animaciones}). */
+    public String cuerpo() {
+        return "soldado_hueco";
+    }
+
+    /** Su textura (suelta, con sus mipmaps). */
+    public String textura() {
+        return "darkcraft:entity/soldado_hueco";
+    }
+
+    /** Si lleva las partes de ese grupo de su malla (el soldado: su casco). */
+    public boolean lleva(String grupo) {
+        return grupo.equals(casco());
+    }
+
+    /**
+     * El prefijo de sus animaciones de llevar el arma (quieto, andar, correr, la alerta, la guardia y andar en guardia; si las
+     * tiene: si no, las de siempre): "" con una mano (y el escudo); el caballero con el mandoble, "dos_".
+     */
+    public String estilo() {
+        return "";
+    }
+
+    /**
+     * Lo que aguanta de golpes seguidos sin tambalearse (su postura; se olvida a los 3 s sin golpes): el soldado, nada (salvo en
+     * lo fuerte de su ataque); el caballero acorazado, con sus placas, unos cuantos.
+     */
+    protected float posturaFirme() {
+        return 0F;
+    }
+
+    /** El nombre del clip de una animacion con su estilo (si lo tiene: "dos_alerta"; si no, la de siempre). */
+    public String clipDe(String nombre) {
+        String e = estilo();
+        if (e.isEmpty()) return nombre;
+        return Animaciones.de(cuerpo()).tiene(e + nombre) ? e + nombre : nombre;
+    }
+
+    /** Lo que se multiplica su velocidad en la ronda, en guardia y corriendo. */
+    protected double velAndar() {
+        return ANDAR;
+    }
+
+    protected double velGuardia() {
+        return GUARDIA;
+    }
+
+    protected double velCorrer() {
+        return CORRER;
+    }
+
+    /** Si ataca (el caballero acorazado, todavia no: sus golpes van en la parte 13c2). */
+    protected boolean ataca() {
+        return true;
+    }
+
+    /** La variante al aparecer en el mundo (al azar). */
+    protected int elegirVariante() {
+        float r = random.nextFloat();
+        return r < 0.45F ? ESPADA : r < 0.7F ? LANZA : r < 0.85F ? HACHA : MAZA;
+    }
+
+    /** Lo que lleva en las manos con esa variante. */
+    protected void armar(int v) {
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(switch (v) {
+            case LANZA -> Armas.LANZA.get();
+            case HACHA -> Armas.HACHA.get();
+            case MAZA -> Armas.MAZA.get();
+            default -> Armas.ESPADA_LARGA.get();
+        }));
+        setItemSlot(EquipmentSlot.OFFHAND, v == HACHA ? ItemStack.EMPTY : new ItemStack(Armas.ESCUDO.get()));
+    }
+
+    /** Las runas que da al morir. */
+    protected int runas() {
+        return RUNAS + random.nextInt(RUNAS_MAS + 1) + (variante() == LANZA ? 4 : variante() == HACHA ? 8 : 0);
+    }
+
     // ------------------------------------------------------------------ lo que lleva
 
     public int variante() {
@@ -172,13 +253,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
 
     public void ponerVariante(int v) {
         entityData.set(VARIANTE, (byte) v);
-        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(switch (v) {
-            case LANZA -> Armas.LANZA.get();
-            case HACHA -> Armas.HACHA.get();
-            case MAZA -> Armas.MAZA.get();
-            default -> Armas.ESPADA_LARGA.get();
-        }));
-        setItemSlot(EquipmentSlot.OFFHAND, v == HACHA ? ItemStack.EMPTY : new ItemStack(Armas.ESCUDO.get()));
+        armar(v);
         // (lo que suelta, con las runas: parte 13b2b)
         setDropChance(EquipmentSlot.MAINHAND, 0F);
         setDropChance(EquipmentSlot.OFFHAND, 0F);
@@ -195,7 +270,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
     }
 
     /** Hasta donde ataca (bloques, del centro al del otro). */
-    private double alcance() {
+    protected double alcance() {
         return variante() == LANZA ? 3.5 : 2.5;
     }
 
@@ -203,8 +278,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor l, DifficultyInstance d, MobSpawnType tipo, SpawnGroupData datos,
                                         CompoundTag tag) {
         SpawnGroupData out = super.finalizeSpawn(l, d, tipo, datos, tag);
-        float r = random.nextFloat();
-        ponerVariante(r < 0.45F ? ESPADA : r < 0.7F ? LANZA : r < 0.85F ? HACHA : MAZA);
+        ponerVariante(elegirVariante());
         hogar = blockPosition();
         return out;
     }
@@ -261,7 +335,8 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
     public Animaciones.Clip clipAccion() {
         String a = accion();
         if (a.isEmpty()) return null;
-        Animaciones an = Animaciones.de("soldado_hueco");
+        Animaciones an = Animaciones.de(cuerpo());
+        a = clipDe(a);
         if (!an.tiene(a)) return null;
         Animaciones.Clip c = an.clip(a);
         float t = tAccion(0F);
@@ -329,7 +404,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         if (deathTime <= 0) return -1F;
         String a = accion();
         if (!esCritico(a)) return -1F;
-        Animaciones an = Animaciones.de("soldado_hueco");
+        Animaciones an = Animaciones.de(cuerpo());
         if (!an.tiene(a)) return -1F;
         float tm = (level().getGameTime() - deathTime - accionDesde()) / 20F;
         return tm >= -0.1F && tm <= an.clip(a).largo ? Math.max(0F, tm) : -1F;
@@ -342,7 +417,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
     public int caeTicks() {
         float tm = tCriticoAlMorir();
         if (tm < 0F) return CAE;
-        Animaciones.Clip c = Animaciones.de("soldado_hueco").clip(accion());
+        Animaciones.Clip c = Animaciones.de(cuerpo()).clip(accion());
         float tendido = c.tendido != null ? c.tendido[0] : c.largo;
         return Mth.clamp(Math.round((tendido + 0.45F - tm) * 20F), 10, 60);
     }
@@ -619,6 +694,8 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         float t = tAccion(0F);
         boolean firme = c != null && esGolpe(a) && c.corta != null && t >= c.corta[0] - 0.25F && t <= c.corta[1];
         if (firme && postura < POSTURA) return;
+        // (con su armadura aguanta unos cuantos golpes seguidos)
+        if (postura < posturaFirme()) return;
         // abierto (la guardia rota, desviado): sigue abierto (el critico)
         if (c != null && c.abierto != null) return;
         postura = 0F;
@@ -738,7 +815,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
                     reaccionado = e.inicio;
                     float r = random.nextFloat();
                     if (tieneEscudo() && r < 0.6F) cubrirHasta = ahora + (long) (pc.largo * 20F) + 6;
-                    else if (!tieneEscudo() && r < 0.45F && d < 3.2) {
+                    else if (!tieneEscudo() && ataca() && r < 0.45F && d < 3.2) {
                         cubrir(false);
                         hacer("paso_atras", getYRot());
                         return;
@@ -748,14 +825,14 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
             // lejos: corre
             if (d > 8.0) {
                 cubrir(false);
-                ir(CORRER);
+                ir(velCorrer());
                 return;
             }
             if (espera > 0) espera--;
             // (listo para atacar: ya no espera ni se esta cubriendo de un golpe)
             boolean listo = espera <= 0 && ahora >= cubrirHasta;
             // a tiro: ataca
-            if (listo && d <= alc) {
+            if (listo && d <= alc && ataca()) {
                 cubrir(false);
                 atacar(d);
                 espera = 24 + random.nextInt(36);
@@ -767,7 +844,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
             cubrir(cubre);
             // cerca: se acerca en guardia
             if (d > alc + 0.9) {
-                ir(GUARDIA);
+                ir(velGuardia());
                 return;
             }
             if (velocidad != 0) {
@@ -776,7 +853,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
             }
             // listo y casi a tiro: va derecho a por el hasta tenerle a tiro (rodeando a la distancia justa no llegaba nunca: en la
             // build 172 estuvo 14 s a 2,5-2,6 sin atacar)
-            if (listo) {
+            if (listo && ataca()) {
                 getMoveControl().strafe(0.4F, 0F);
                 return;
             }
@@ -841,7 +918,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
 
         @Override
         public void start() {
-            getNavigation().moveTo(x, y, z, ANDAR);
+            getNavigation().moveTo(x, y, z, velAndar());
         }
     }
 
@@ -923,8 +1000,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         calmar();
         // las runas, para quien le mato (salen del cuerpo hacia el)
         if (!level().isClientSide && fuente.getEntity() instanceof ServerPlayer p) {
-            int n = RUNAS + random.nextInt(RUNAS_MAS + 1) + (variante() == LANZA ? 4 : variante() == HACHA ? 8 : 0);
-            Runas.dar(p, n, position().add(0, 0.9, 0));
+            Runas.dar(p, runas(), position().add(0, 0.9, 0));
         }
     }
 

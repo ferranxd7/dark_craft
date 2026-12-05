@@ -10,7 +10,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 /**
- * Donde esta lo que golpea del soldado hueco (parte 13b2; como {@code Combate.hoja} con el caballero): la hoja de su arma (de
+ * Donde esta lo que golpea del soldado hueco (y de los que salen de el: el caballero acorazado; parte 13b2; como {@code Combate.hoja} con el caballero): la hoja de su arma (de
  * sus animaciones: el agarre de la mano derecha y la hoja a lo largo de su +z, del {@link Arma#hojaDesde} al
  * {@link Arma#hojaHasta}) y, en el golpe de escudo, el escudo (de lo de abajo a lo de arriba, en el agarre de la izquierda), en el
  * mundo, a los t segundos del clip: el cuerpo en su sitio, mirando hacia el yaw del golpe, a su escala. Sin nada del cliente: lo
@@ -34,9 +34,9 @@ public final class HojaHueco {
 
     private static Vec3[] segmento(SoldadoHueco s, Animaciones.Clip c, float t, float yaw, String hueso, String lado, float ex,
                                    float ey, float ez, float desde, float hasta) {
-        DatosCuerpo datos = DatosCuerpo.de("soldado_hueco");
+        DatosCuerpo datos = DatosCuerpo.de(s.cuerpo());
         DatosCuerpo.Variante var = datos.variantes.get("base");
-        Animaciones an = Animaciones.de("soldado_hueco");
+        Animaciones an = Animaciones.de(s.cuerpo());
         if (pose == null || pose.q.length != an.huesos.length * 4) pose = new Pose(an.huesos.length);
         c.muestra(t, pose);
         mats = Huesos.calcular(var, pose, mats);
