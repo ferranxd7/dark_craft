@@ -5202,6 +5202,9 @@ public final class ClientCiTest {
         // a mano: una flecha que le da (le quita su dano, 6,5 en normal, y le tambalea)
         final float[] vida = new float[1];
         atTicks(t, "Arquero: una flecha que le da", m -> server(m, sp -> {
+            // (con hambre, asi no se cura mientras: en la build 198 se curo 0,8 en los 8 ticks)
+            sp.getFoodData().setFoodLevel(14);
+            sp.getFoodData().setSaturation(0F);
             vida[0] = sp.getHealth();
             com.darkcraft.combate.Proyectil.impactos = 0;
             flechaA(sp.serverLevel(), ARQUERO.salida(90F, 0F), sp);
@@ -5216,6 +5219,7 @@ public final class ClientCiTest {
                     sp.getCombatTracker().getDeathMessage().getString(), ok ? "" : "  MAL"));
             if (!ok) mal[0]++;
             sp.setHealth(sp.getMaxHealth());
+            sp.getFoodData().setFoodLevel(20);
         }));
         t += 30;
         // rodando: le atraviesa (sale de 3 bloques en cuanto empieza a rodar)
@@ -5324,6 +5328,12 @@ public final class ClientCiTest {
         for (int k = 22; k <= 140; k++) {
             final int kk = k;
             atTicks(t + k, "· el arquero de cerca", m -> {
+                // (para tensar y soltar, de cara: delante y a su izquierda, fuera de donde va la flecha)
+                if (kk == 45) server(m, sp -> {
+                    var a = ARQUERO;
+                    sp.teleportTo(sp.serverLevel(), a.getX() - 2.7, a.getY() + 0.35, a.getZ() - 2.3, -50F, 5F);
+                    sp.setYHeadRot(-50F);
+                });
                 if (kk == 48) server(m, sp -> {
                     boolean tensa = ARQUERO.tensarPrueba(DIANA_ARQUERO);
                     log("  arquero: de cerca, cargado " + ARQUERO.cargado() + ", tensa " + tensa);
