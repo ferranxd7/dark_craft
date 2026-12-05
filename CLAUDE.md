@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a y el carcelero desde la 13f2b; y el perro de guerra, desde la 13g1, que muerde desde la 13g2; y el caballero gigante, desde la 13h1, que pelea desde la 13h2) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a y el carcelero desde la 13f2b; y el perro de guerra, desde la 13g1, que muerde desde la 13g2; y el caballero gigante, desde la 13h1, que pelea desde la 13h2; y el primer minijefe, el Segador, desde la 13i1) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -1804,7 +1804,9 @@ el ballestero y el arquero (13e1 su cuerpo, la ballesta y el arco y como se muev
 tiran y el arquero, 13e2b el ballestero), 13f los verdugos y los carceleros (13f1 sus cuerpos, sus armas y como se mueven; 13f2
 su pelea), 13g los perros de guerra (13g1 su cuerpo de cuatro patas, como se mueven y sus ruidos; 13g2 su pelea: los mordiscos que
 envenenan y el salto), 13h el caballero gigante (13h1 su cuerpo al doble, la alabarda, como se mueve y sus pasos que hacen
-temblar el suelo; 13h2 su pelea) y despues lo demas (los minijefes y los cuatro jefes del castillo).
+temblar el suelo; 13h2 su pelea), los minijefes (`PLAN.md`, "Los minijefes de la Ciudad Portuaria": 13i el Segador —13i1
+su cuerpo, la guadana y como se mueve; 13i2 su pelea y la barra de vida de los jefes—, 13j el Contramaestre, 13k el Asesino de las
+Catacumbas y 13l el Obispo Hueco) y despues los cuatro jefes del castillo.
 
 ### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
 
@@ -2880,6 +2882,49 @@ temblar el suelo; 13h2 su pelea) y despues lo demas (los minijefes y los cuatro 
   el pisoton desde 1,8 (le quita 7,5 o mas y le aparta; en el cliente, el pisoton y el temblor), su postura (quieto, uno de 40 le
   tambalea; preparando el golpe de arriba abajo, no) y su barrido desviado con el escudo; capturas `cliente_gigpelea<NN>_<que>` y la
   linea `gigante 13h2: mal N`.
+
+### Parte 13i1: el Segador (el primer minijefe: su cuerpo, la guadana y como se mueve)
+
+- **Los minijefes** (`PLAN.md`, "Los minijefes de la Ciudad Portuaria"; el formulario de los enemigos, respuesta 19: "los
+  minijefes, hazlos tambien con Blender y animaciones perfectas"): el Segador (los campos y las aldeas), el Contramaestre (el
+  puerto y el astillero), el Asesino de las Catacumbas y el Obispo Hueco (la catedral); cada uno en dos partes (el cuerpo y como se
+  mueve; la pelea, con la barra de vida de los jefes).
+- **El cuerpo** (`tools/enemigos/segador.py`; el esqueleto del caballero acorazado, `K.esqueleto()`: el del soldado con la capa
+  —valen sus reacciones, la muerte en ceniza y los criticos que recibe— y la coroza la mueve el juego con los huesos de la capa):
+  lo del aldeano (`aldeano.py`, sus piezas con la ropa oscura: `PAL`) y, encima, **el saco** (`pieza_saco`: la forma de la cofia del
+  soldado algo holgada, `_holgura_saco`; la arpillera al doble de densidad, `_arpillera`; los agujeros de los ojos, la boca cosida
+  en cruz y la sangre; hasta `SACO_ABAJO`, atado al cuello con una cuerda con su nudo y dos cabos, `pieza_cuerda_cuello`; el forro
+  por dentro), los ojos de brasa al fondo de los agujeros (y su halo por fuera), **el sombrero de paja** (`SOMBRERO`: el ala
+  levantada por delante —asi se le ven los ojos a la altura de los del jugador—, la copa y la cinta; la cara de abajo baja hasta
+  dentro del saco: si no, se veia el cielo por dentro de la copa), **la coroza** (`pieza_esclavina`, el yugo de paja que envuelve
+  los hombros, y tres hileras por la espalda, `HILERAS`, que nunca se meten en el cuerpo: `_cor_z`; la paja de dentro, mas
+  oscura), la hoz en la cuerda y un munequito de paja colgado del faldon derecho (`faldon_d1`). La textura, de 1024 x 256
+  (`textures/entity/segador.png`). Verlo sin el juego: `python3 tools/enemigos/segador.py --vistas DIR`.
+- **La guadana** (`armas3d.guadana`; tambien del jugador, en la pestana: tipo "mandoble", a dos manos, 10,5, sangra 34;
+  `Armas.GUADANA`): el astil de fresno con el regaton, dos punos de cuero (el de la derecha en el agarre y el de la izquierda 7 mas
+  abajo), las abrazaderas, la espiga, la hoja con su lomo, el bisel y el filo (del talon, `GUADANA_TALON`, sale de lado hacia el -y
+  del objeto 14,2 y cae 3,4 hacia las manos: el filo, por dentro) y la riostra. **Lo que corta va de lado**: del talon (0, -0,38,
+  16,05) a la punta (0, -14,58, 12,65) en los ejes del objeto (+z, el astil; -y, hacia donde sale la hoja).
+- **Las animaciones** (`tools/enemigos/segador_mov.py`, 21 clips: la derecha en el agarre y la izquierda `DIST` 7 mas abajo, `_dos`,
+  con claves en los ejes del cuerpo o del pecho; **las dos manos de un clip, en los mismos ejes**: `Mov.marco` es uno por clip, el
+  de la ultima mano que se pone): `quieto` (la guadana derecha a su derecha, la hoja por encima del sombrero), `andar` (1,1 bloques
+  por segundo: al hombro con una mano, la hoja colgando a la espalda, la izquierda que va y viene), `correr` (4,6), `alerta` (1,4 s:
+  la levanta por encima de la cabeza y echa la cabeza atras: llama a los suyos), `guardia` (agachado, alzada delante con la hoja
+  por encima del enemigo, como el aguijon de un alacran) y `guardia_andar[_i, _d, _a]`; con la guadana a dos manos,
+  `tambaleo[_fuerte]` (la izquierda corre por el astil), `desviado` (abierto) y `paso_atras`; y lo prestado del soldado. Revisar:
+  `python3 tools/enemigos/segador_mov.py --vistas DIR [--solo ...] [--camaras ...]` y `--alcance` (lo que le falta a cada mano; si
+  la guadana se mete en el cuerpo —`CAJAS`—, en el sombrero —`_en_sombrero`— o en el suelo).
+- **En el juego**: `enemigos/Segador` (de `SoldadoHueco`; `Enemigos.SEGADOR`, 0,66 x 2,0, y el objeto `invocar_segador`): 150 de
+  vida, armadura 3, 0,6 de aguante al empujon, aguanta 16 de golpes seguidos sin tambalearse (`POSTURA_K`), de 900 a 1.100 runas;
+  la ronda a ~1,1, en guardia ~1,0 y corriendo ~4,6 bloques por segundo; los pasos con la paja que cruje (`enemigos.paja`, de
+  `enemigos.py`). Su pelea, desde la 13i2. Lo dibuja `DibujoHueco` (sombra 0,48).
+- En Blender (`blender_hueco.py <commit> segador`): con la guadana.
+- Pruebas: el plan `minijefes` (`-f plan=minijefes`, unos 15 minutos; tambien en el `enemigos` y, corto, en el completo),
+  `segador13i1`: como sale (la guadana, sin escudo, la vida, lo alto y el nombre), junto a un aldeano, de cerca (de frente, de tres
+  cuartos, de lado, de espaldas —la coroza— y la cara), de noche (los ojos), anda (y de espaldas) y corre (3 bloques por segundo o
+  mas y la coroza que se va atras), la alerta y la guardia, con su IA se acerca (a menos de 4,5, sin dano), dos golpes de 10 (el
+  primero no le tambalea; el segundo, el tambaleo fuerte; antes, vuelve a donde estaba: en la build 222 el jugador quedo metido en
+  un bloque y la captura salio negra) y muere y se va; capturas `cliente_segador<NN>_<que>` y la linea `segador 13i1: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

@@ -465,6 +465,27 @@
       }
     ]
   },
+  "enemigos.paja": {
+    "subtitle": "subtitles.darkcraft.enemigos.paja",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/paja_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/paja_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/paja_3",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/paja_4",
+        "attenuation_distance": 20
+      }
+    ]
+  },
   "enemigos.pasos_malla": {
     "subtitle": "subtitles.darkcraft.enemigos.pasos_malla",
     "sounds": [

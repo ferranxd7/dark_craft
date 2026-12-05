@@ -91,6 +91,7 @@ TEXTOS.update({
     "item.darkcraft.farol_carcelero": ("Farol de carcelero", "Jailer's Lantern"),
     # (parte 13h1) la del caballero gigante
     "item.darkcraft.alabarda": ("Alabarda", "Halberd"),
+    "item.darkcraft.guadana": ("Guadaña del Segador", "Reaper's Scythe"),
     "entity.darkcraft.proyectil": ("Flecha", "Arrow"),
     # (parte 13e2) lo que tiran los tiradores: "fue abatido por..."
     "death.attack.darkcraft.disparo": ("%1$s fue abatido por %2$s", "%1$s was shot by %2$s"),

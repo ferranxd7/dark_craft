@@ -79,6 +79,9 @@ TEXTURAS.update({
     # (parte 13h1) la alabarda del caballero gigante
     "alabarda": {"hoja": "arma_acero_viejo", "hierro": "arma_acero_oscuro", "asta": "arma_asta_fresno",
                  "cuero": "arma_cuero_puno"},
+    # (parte 13i1) la guadana del Segador
+    "guadana": {"hoja": "arma_acero_viejo", "hierro": "arma_acero_oscuro", "asta": "arma_madera_vieja",
+                "cuero": "arma_cuero_puno"},
 })
 # (los que no salen en la pestana ni se pueden coger: los otros dibujos de un arma, para las "overrides")
 VARIANTES = {"ballesta_armada", "ballesta_tensando", "ballesta_cebada", "arco_largo_0", "arco_largo_1", "arco_largo_2",
@@ -1167,6 +1170,88 @@ def alabarda():
     hoja_lanza(P, 22.6, 30.2, 0.66, 0.32)
     return P
 
+# ---------------------------------------------------------------- la del Segador (parte 13i1)
+GUADANA_TALON = (8.0, 7.62, 24.05)     # donde nace la hoja (el talon, en lo alto del astil)
+GUADANA_LARGO = 14.2                   # lo que mide la hoja (del talon a la punta, hacia -y)
+GUADANA_CAE = 3.4                      # lo que baja la punta (hacia las manos: -z)
+
+def guadana_hoja_punto(s):
+    """El centro de la hoja a lo largo (s de 0, el talon, a 1, la punta) y su normal en el plano y-z hacia el lomo (+z)."""
+    x0, y0, z0 = GUADANA_TALON
+    y = y0 - GUADANA_LARGO * s
+    z = z0 + 0.35 * math.sin(math.pi * min(1.0, s * 1.6)) * (1.0 - s) - GUADANA_CAE * s ** 1.8
+    dy = -GUADANA_LARGO
+    dz = 0.35 * math.pi * 1.6 * math.cos(math.pi * min(1.0, s * 1.6)) * (1.0 - s) * (1.0 if s < 1 / 1.6 else 0.0) \
+        - 0.35 * math.sin(math.pi * min(1.0, s * 1.6)) - GUADANA_CAE * 1.8 * max(s, 1e-6) ** 0.8
+    l = math.hypot(dy, dz)
+    ty, tz = dy / l, dz / l
+    # la normal (girada 90 grados hacia +z)
+    ny, nz = -tz, ty
+    if nz < 0:
+        ny, nz = -ny, -nz
+    return Vector((x0, y, z)), Vector((0.0, ny, nz))
+
+def guadana():
+    """La guadana del Segador (y del jugador): el astil de fresno viejo (recto, con el cuello que se dobla un poco hacia la hoja
+    arriba), dos punos de cuero (el de la mano derecha, el agarre, y el de la izquierda, 7 mas abajo, junto al regaton), el
+    regaton de hierro; arriba, las dos abrazaderas y la cuna de la hoja, la espiga y el clavo de la hierba (la riostra de hierro del
+    astil al lomo); y la hoja, larga y curva, perpendicular al astil (hacia -y) y en su plano, con el lomo grueso por fuera de la
+    curva (+z) y el filo por dentro (hacia las manos), que se estrecha hasta la punta."""
+    P = Pieza()
+    # el regaton y el astil (en dos tramos: la veta de la madera sin estirar)
+    torno_z(P, [(-1.7, 0.22), (-1.5, 0.5), (-0.9, 0.55), (-0.7, 0.52)], 8, "hierro", tapa_ini="hierro")
+    torno_z(P, [(-0.8, 0.48), (6.0, 0.5), (12.0, 0.49)], 8, "asta", v0=0.0, v1=12.8)
+    eje = [(8.0, 8.0, 12.0), (8.0, 8.0, 16.0), (8.0, 7.96, 19.0), (8.0, 7.86, 21.0), (8.0, 7.72, 22.8), (8.0, 7.62, 24.5)]
+    tubo(P, eje, [0.49, 0.48, 0.47, 0.47, 0.46, 0.45], 8, math.pi / 8, [0.0] * 6, "asta",
+         v_de=lambda i: [0.0, 4.0, 7.0, 9.0, 10.8, 12.5][i], tapa_fin="asta",
+         uv_tapa=lambda p, c: (8 + (p - c).x * 4, 8 + (p - c).y * 4))
+    # los punos de cuero (la mano derecha en el agarre; la izquierda, 7 mas abajo)
+    puno(P, 5.7, 10.3, 0.53, 0.53, hueco="cuero")
+    puno(P, -0.5, 3.4, 0.53, 0.53, hueco="cuero")
+    # las abrazaderas y la cuna de la hoja
+    for z0, z1 in ((20.9, 21.6), (23.3, 24.2)):
+        yc = 8.0 - 0.38 * (z0 - 19.0) / 5.5
+        torno_z(P, [(z0, 0.6), (z0 + 0.1, 0.66), (z1 - 0.1, 0.66), (z1, 0.6)], 8, "hierro", cy=yc, tapa_ini="hierro",
+                tapa_fin="hierro")
+    bloque(P, (8.0, 7.12, 22.6), (0.36, 0.42, 3.2), "hierro")
+    bloque(P, (8.0, 7.62, 24.7), (0.9, 0.9, 0.45), "hierro")
+    # la hoja: el lomo (+z), el bisel y el filo (hacia las manos), por las dos caras (x)
+    n = 14
+    def ancho(s):
+        return 2.35 * (1.0 - s) ** 0.72 + 0.06
+    def borde(k, lado, donde):
+        s = k / n
+        c, nn = guadana_hoja_punto(s)
+        w = ancho(s)
+        if donde == 0:          # el lomo
+            q, t = c + nn * (0.36 * w), 0.2 * (1.0 - 0.55 * s) + 0.02
+        elif donde == 1:        # donde empieza el bisel
+            q, t = c - nn * (0.18 * w), 0.13 * (1.0 - 0.5 * s) + 0.015
+        else:                   # el filo
+            q, t = c - nn * (0.64 * w), 0.018
+        return Vector((q.x + lado * t, q.y, q.z))
+    for k in range(n):
+        u0, u1 = 16.0 * k / n, 16.0 * (k + 1) / n
+        for lado in (-1, 1):
+            for d0, d1, v0, v1 in ((0, 1, 0.5, 10.5), (1, 2, 10.5, 16.0)):
+                pts = [borde(k, lado, d0), borde(k + 1, lado, d0), borde(k + 1, lado, d1), borde(k, lado, d1)]
+                cara_hacia(P, pts, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], "hoja", (lado, 0, 0))
+        # el lomo y el filo (las tiras de los bordes)
+        for donde, v0, v1 in ((0, 0.0, 0.5), (2, 15.6, 16.0)):
+            pts = [borde(k, -1, donde), borde(k, 1, donde), borde(k + 1, 1, donde), borde(k + 1, -1, donde)]
+            c, nn = guadana_hoja_punto((k + 0.5) / n)
+            cara_hacia(P, pts, [(u0, v0), (u0, v1), (u1, v1), (u1, v0)], "hoja", tuple(nn if donde == 0 else -nn))
+    # el talon (la tapa del principio de la hoja)
+    pts = [borde(0, -1, 0), borde(0, 1, 0), borde(0, 1, 1), borde(0, 1, 2), borde(0, -1, 2), borde(0, -1, 1)]
+    cara_hacia(P, [pts[0], pts[1], pts[2], pts[5]], [(0, 0), (1, 0), (1, 10), (0, 10)], "hoja", (0, 1, 0))
+    cara_hacia(P, [pts[5], pts[2], pts[3], pts[4]], [(0, 10), (1, 10), (1, 16), (0, 16)], "hoja", (0, 1, 0))
+    # la riostra (el clavo de la hierba): del astil, bajo las abrazaderas, al lomo de la hoja
+    c, nn = guadana_hoja_punto(0.24)
+    lomo = c + nn * (0.36 * ancho(0.24))
+    tubo(P, [(8.0, 7.6, 20.4), (8.0, 7.0, 20.9), (8.0, lomo.y + 0.25, lomo.z - 0.15)], [0.13, 0.12, 0.11], 5, 0.0, [0.0] * 3,
+         "hierro", v_de=lambda q: 4.0 * q, tapa_ini="hierro", tapa_fin="hierro")
+    return P
+
 MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga, "mandoble": mandoble, "lanza": lanza, "hacha": hacha,
            "maza": maza, "escudo": escudo, "cuchilla": cuchilla, "hoz": hoz, "garrote": garrote, "antorcha_brea": antorcha,
            "horca": horca, "ballesta": ballesta, "ballesta_armada": lambda: ballesta(armada=True, virote=True),
@@ -1179,7 +1264,9 @@ MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga, "mandob
            "hacha_verdugo": hacha_verdugo, "espada_verdugo": espada_verdugo, "porra": porra, "bracamarte": bracamarte,
            "farol_carcelero": farol,
            # (parte 13h1) la del caballero gigante
-           "alabarda": alabarda}
+           "alabarda": alabarda,
+           # (parte 13i1) la del Segador
+           "guadana": guadana}
 '''
 
 # ------------------------------------------------------------------ las texturas (128 x 128)

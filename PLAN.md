@@ -587,3 +587,23 @@ la postura y el tambaleo, los criticos y las primeras armas); 13b el primer enem
 enemigos, el caballero gigante, los minijefes, los cuatro jefes, el resto de las armas, ponerlos por la region, las casas
 cerradas, los barriles, los mensajes y los sonidos de ambiente.
 
+
+### Los minijefes de la Ciudad Portuaria (5-12-2026)
+
+La respuesta 19 del formulario de los enemigos solo dice «si, hazlos tambien con Blender y animaciones perfectas, igual que
+todo»; cuales y donde los decidio Claude (y se lo dijo al usuario: si quiere otros, se cambian). Cuatro, uno por zona de las
+que dijo (respuestas 21 y 22), cada uno con su forma de pelear, todos humanos (respuesta 16: nada del mar ni de lo oscuro), de
+proporciones de verdad y con el esqueleto del soldado (reciben los criticos):
+- **El Segador** (los campos y las aldeas): el cabecilla de los aldeanos enloquecidos; alto y flaco, un saco de arpillera por
+  cabeza (los ojos que arden por los agujeros, la boca cosida), un sombrero de paja enorme, la coroza (la capa de paja: se
+  mueve como la del caballero) y la guadana; barre a las piernas y al pecho, gira, y engancha con la hoja y tira de ti; hace
+  sangrar y llama a los aldeanos de alrededor.
+- **El Contramaestre** (el puerto y el astillero): un estibador enorme con un ancla colgada de una cadena (la voltea, la
+  estrella contra el suelo, la lanza y la recoge).
+- **El Asesino de las Catacumbas** (las mazmorras y las catacumbas): encapuchado, con dos punales envenenados; esquiva, se
+  desvanece en lo oscuro y aparece a la espalda.
+- **El Obispo Hueco** (la catedral): la mitra, el baculo de oro y la luz sagrada (lanzas de luz, un anillo de luz a sus pies).
+
+Y, como en Elden Ring, al pelear con uno sale abajo su nombre y su barra de vida (la misma de los jefes). Las partes: **13i** el
+Segador (13i1 su cuerpo, la guadana y como se mueve; 13i2 su pelea y la barra), **13j** el Contramaestre, **13k** el Asesino y
+**13l** el Obispo; despues, los cuatro jefes.

@@ -211,7 +211,7 @@ public final class ClientCiTest {
         if (PLAN.equals("enemigos")) {
             log("Plan: los enemigos (parte 13b: el soldado hueco, su pelea y los criticos; parte 13c: el caballero acorazado; 13d: el"
                     + " aldeano enloquecido; 13e: los tiradores; 13f: el verdugo y el carcelero; 13g: el perro de guerra; 13h: el"
-                    + " caballero gigante)");
+                    + " caballero gigante; 13i: el Segador)");
             int fin = enemigos13b(20, true);
             fin = pelea13b2(fin + 20, true);
             fin = critico13b3(fin + 20, true);
@@ -229,6 +229,13 @@ public final class ClientCiTest {
             fin = perro13g2(fin + 20, true);
             fin = gigante13h1(fin + 20, true);
             fin = gigante13h2(fin + 20, true);
+            fin = segador13i1(fin + 20, true);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
+        if (PLAN.equals("minijefes")) {
+            log("Plan: los minijefes (parte 13i: el Segador: su cuerpo, la guadana y como se mueve)");
+            int fin = segador13i1(20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -308,6 +315,7 @@ public final class ClientCiTest {
         fin = perro13g2(arena(fin + 10) + 10, false);
         fin = gigante13h1(arena(fin + 10) + 10, false);
         fin = gigante13h2(arena(fin + 10) + 10, false);
+        fin = segador13i1(arena(fin + 10) + 10, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -6883,6 +6891,348 @@ public final class ClientCiTest {
             log("gigante 13h2: mal " + mal[0]);
             com.darkcraft.client.combate.Fijar.soltar();
             com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+        });
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ el Segador (parte 13i1)
+
+    private static final java.util.List<com.darkcraft.enemigos.SoldadoHueco> SEGADORES = new java.util.ArrayList<>();
+
+    private static com.darkcraft.enemigos.SoldadoHueco segadorCliente(Minecraft m, int k) {
+        if (m.level == null || k >= SEGADORES.size()) return null;
+        return m.level.getEntity(SEGADORES.get(k).getId()) instanceof com.darkcraft.enemigos.SoldadoHueco c ? c : null;
+    }
+
+    private static String resumenSegador(Minecraft m, int k) {
+        var c = segadorCliente(m, k);
+        return c == null ? "no esta en el cliente" : com.darkcraft.client.enemigos.AnimadorHueco.de(c).resumen;
+    }
+
+    /**
+     * El Segador (parte 13i1): como sale en el mundo (la guadana, sin escudo, recibe criticos, su vida y su nombre), uno junto a un
+     * aldeano enloquecido (lo alto que es) de cerca (de frente, de tres cuartos, de lado, de espaldas —la coroza— y la cara —el saco,
+     * los ojos que arden, la boca cosida, el sombrero—), de noche (los ojos), uno que anda (con la guadana al hombro) y corre (la
+     * coroza se va hacia atras), la alerta (levanta la guadana y llama a los suyos) y la guardia, uno con su IA que se acerca (no
+     * ataca hasta la 13i2), los golpes (con su postura aguanta uno de 10 sin tambalearse; al segundo, el tambaleo fuerte) y uno que
+     * muere (se deshace en ceniza y se va). Capturas {@code cliente_segador<NN>_<que>}; la linea "segador 13i1: ..." dice lo que
+     * fallo.
+     */
+    private static int segador13i1(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        atTicks(t, "Segador: preparar", m -> {
+            sueltaTeclas(m);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                if (castillo) {
+                    // (el patio de armas: de la puerta del oeste a la gran torre)
+                    o[0] = 10730.5;
+                    o[1] = 298;
+                    o[2] = -4214.5;
+                } else {
+                    int x = (int) Math.floor(sp.getX()), z = (int) Math.floor(sp.getZ());
+                    o[1] = sueloLlano(lvl, x, z, 10, 16, 16);
+                    o[0] = x + 0.5;
+                    o[2] = z + 0.5;
+                }
+                for (var c : SEGADORES) if (lvl.getEntity(c.getId()) != null) c.discard();
+                SEGADORES.clear();
+                sp.teleportTo(lvl, o[0] - 1.5, o[1] + 0.1, o[2], -90F, 8F);
+            });
+        });
+        t += castillo ? 600 : 60;
+        atTicks(t, "Segador: en el servidor", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var g = com.darkcraft.enemigos.Enemigos.SEGADOR.get().create(lvl);
+            g.moveTo(o[0], 400, o[2], 0F, 0F);
+            g.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(g.blockPosition()), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null,
+                    null);
+            boolean bien = g.getMainHandItem().is(com.darkcraft.combate.Armas.GUADANA.get()) && g.getOffhandItem().isEmpty()
+                    && g.criticable() && !g.tieneEscudo() && g.getMaxHealth() == (float) com.darkcraft.enemigos.Segador.VIDA
+                    && "".equals(g.estilo()) && "alerta".equals(g.clipDe("alerta")) && g.getBbHeight() > 1.95F
+                    && !g.getType().getDescription().getString().startsWith("entity.");
+            log(String.format(java.util.Locale.ROOT, "  segador: \"%s\", la guadana \"%s\", vida %.0f, alto %.2f, critico %s%s",
+                    g.getType().getDescription().getString(), g.getMainHandItem().getHoverName().getString(), g.getMaxHealth(),
+                    g.getBbHeight(), g.criticable(), bien ? "" : "  MAL"));
+            if (!bien) mal[0]++;
+            g.discard();
+        }));
+        t += 10;
+        atTicks(t, "Segador: el segador y un aldeano", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            // mirando al oeste (al jugador): el segador y, a su lado (al sur), un aldeano enloquecido
+            var g = com.darkcraft.enemigos.Enemigos.SEGADOR.get().create(lvl);
+            g.moveTo(o[0] + 6.0, o[1], o[2], 90F, 0F);
+            g.setYBodyRot(90F);
+            g.setYHeadRot(90F);
+            g.setNoAi(true);
+            lvl.addFreshEntity(g);
+            g.preparar(0);
+            SEGADORES.add(g);
+            var a = com.darkcraft.enemigos.Enemigos.ALDEANO_ENLOQUECIDO.get().create(lvl);
+            a.moveTo(o[0] + 6.0, o[1], o[2] + 2.2, 90F, 0F);
+            a.setYBodyRot(90F);
+            a.setYHeadRot(90F);
+            a.setNoAi(true);
+            lvl.addFreshEntity(a);
+            a.preparar(com.darkcraft.enemigos.AldeanoEnloquecido.CUCHILLA, com.darkcraft.enemigos.AldeanoEnloquecido.PARDO, true, false);
+            SEGADORES.add(a);
+            sp.teleportTo(lvl, o[0] + 0.6, g.getY() + 0.25, o[2] + 1.0, -96F, -6F);
+            log("  segador: en " + (int) g.getX() + "," + (int) g.getY() + "," + (int) g.getZ());
+        }));
+        t += 40;
+        atTicks(t, "captura: segador grupo", m -> {
+            var c = segadorCliente(m, 0);
+            log("  segador: " + (c == null ? "no esta en el cliente" : c.textura() + "; " + resumenSegador(m, 0)));
+            if (c == null) mal[0]++;
+            shot(m, "cliente_segador01_con_aldeano");
+        });
+        // de cerca: de frente, de tres cuartos, de lado, de espaldas (la coroza) y la cara (el saco y los ojos, bajo el ala)
+        String[] nombres = {"cliente_segador02_frente", "cliente_segador03_tres_cuartos", "cliente_segador04_lado",
+                "cliente_segador05_espalda", "cliente_segador06_cara"};
+        for (int k = 0; k < nombres.length; k++) {
+            final int kk = k;
+            atTicks(t + 10 + k * 20, "Segador: " + nombres[k], m -> server(m, sp -> {
+                var c = SEGADORES.get(0);
+                double x, y, z;
+                float yaw, pitch;
+                switch (kk) {
+                    case 0 -> { x = c.getX() - 3.6; y = c.getY() + 0.6; z = c.getZ(); yaw = -90F; pitch = -4F; }
+                    case 1 -> { x = c.getX() - 2.8; y = c.getY() + 0.7; z = c.getZ() - 2.4; yaw = -49F; pitch = -4F; }
+                    case 2 -> { x = c.getX() + 0.2; y = c.getY() + 0.6; z = c.getZ() - 3.8; yaw = 0F; pitch = -4F; }
+                    case 3 -> { x = c.getX() + 3.2; y = c.getY() + 0.7; z = c.getZ() - 1.0; yaw = 72F; pitch = 2F; }
+                    default -> { x = c.getX() - 1.25; y = c.getY() + 0.12; z = c.getZ() + 0.18; yaw = -97F; pitch = -12F; }
+                }
+                sp.teleportTo(sp.serverLevel(), x, y, z, yaw, pitch);
+                sp.setYHeadRot(yaw);
+            }));
+            atTicks(t + 22 + k * 20, "captura: " + nombres[k], m -> shot(m, nombres[kk]));
+        }
+        t += 10 + nombres.length * 20 + 10;
+        // de noche: los ojos que arden por los agujeros del saco
+        atTicks(t, "Segador: de noche", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(18000);
+            var c = SEGADORES.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 2.6, c.getY() + 0.3, c.getZ() + 0.3, -90F, -6F);
+        }));
+        atTicks(t + 30, "captura: segador noche", m -> shot(m, "cliente_segador07_noche"));
+        atTicks(t + 36, "Segador: de dia otra vez", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(6000);
+            // (el aldeano, fuera; el segador, con su IA unos ticks antes de andar: si no, no esta en el suelo y no hace el camino)
+            var a = SEGADORES.get(1);
+            a.teleportTo(o[0] - 6.0, a.getY(), o[2] - 6.0);
+            SEGADORES.get(0).setNoAi(false);
+        }));
+        t += 50;
+        // anda (la ronda, con la guadana al hombro) hacia el norte y corre hacia el sur
+        final double[] desde = new double[3];
+        atTicks(t, "Segador: andar", m -> server(m, sp -> {
+            var c = (com.darkcraft.enemigos.Segador) SEGADORES.get(0);
+            boolean camino = c.getNavigation().moveTo(c.getX(), c.getY(), c.getZ() - 9.0, com.darkcraft.enemigos.Segador.ANDAR_K);
+            log("  segador: anda, en el suelo " + c.onGround() + ", el camino " + camino);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 4.6, c.getY() + 0.9, c.getZ() - 3.0, -80F, 0F);
+            sp.setYHeadRot(-80F);
+        }));
+        atTicks(t + 40, "captura: segador andar", m -> {
+            String r = resumenSegador(m, 0);
+            log("  segador: andando: " + r);
+            if (!(valorResumen(r, "andar ") > 0.2F)) mal[0]++;
+            shot(m, "cliente_segador08_andar");
+        });
+        atTicks(t + 52, "Segador: andar, de espaldas", m -> server(m, sp -> {
+            var c = SEGADORES.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() + 3.0, c.getY() + 0.8, c.getZ() + 2.4, 130F, 6F);
+        }));
+        atTicks(t + 60, "captura: segador andar de espaldas", m -> shot(m, "cliente_segador09_andar_coroza"));
+        t += 100;
+        final float[] capaCorriendo = {Float.NaN};
+        atTicks(t, "Segador: correr", m -> server(m, sp -> {
+            var c = (com.darkcraft.enemigos.Segador) SEGADORES.get(0);
+            boolean camino = c.getNavigation().moveTo(c.getX(), c.getY(), c.getZ() + 14.0, com.darkcraft.enemigos.Segador.CORRER_K);
+            log("  segador: corre, el camino " + camino);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 6.0, c.getY() + 1.0, c.getZ() + 5.0, -110F, -2F);
+            sp.setYHeadRot(-110F);
+            desde[0] = c.getX();
+            desde[2] = c.getZ();
+            desde[1] = sp.serverLevel().getGameTime();
+        }));
+        atTicks(t + 26, "captura: segador correr", m -> {
+            String r = resumenSegador(m, 0);
+            capaCorriendo[0] = capaAbajo(r);
+            log("  segador: corriendo: " + r);
+            if (!(valorResumen(r, "correr ") > 0.2F)) mal[0]++;
+            shot(m, "cliente_segador10_correr");
+        });
+        atTicks(t + 36, "Segador: lo que corre", m -> server(m, sp -> {
+            var c = SEGADORES.get(0);
+            double seg = Math.max(0.2, (sp.serverLevel().getGameTime() - desde[1]) / 20.0);
+            double d = Math.hypot(c.getX() - desde[0], c.getZ() - desde[2]) / seg;
+            boolean ok = d >= 3.0 && capaCorriendo[0] > 8F;
+            log(String.format(java.util.Locale.ROOT, "  segador: corriendo, %.2f bloques por segundo (en %.2f s del servidor), la coroza"
+                    + " %.0f grados atras%s", d, seg, capaCorriendo[0], ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+        }));
+        t += 70;
+        atTicks(t, "Segador: parar", m -> server(m, sp -> {
+            var c = SEGADORES.get(0);
+            c.getNavigation().stop();
+            c.setNoAi(true);
+        }));
+        t += 10;
+        // la alerta (levanta la guadana y llama a los suyos) y la guardia
+        atTicks(t, "Segador: alerta", m -> server(m, sp -> {
+            var c = SEGADORES.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 4.2, c.getY() + 0.6, c.getZ() + 1.6, -112F, -6F);
+            sp.setYHeadRot(-112F);
+            c.alertar();
+        }));
+        atTicks(t + 12, "captura: segador alerta", m -> {
+            String r = resumenSegador(m, 0);
+            log("  segador: alerta: " + r);
+            if (!r.contains("alerta")) mal[0]++;
+            shot(m, "cliente_segador11_alerta");
+        });
+        atTicks(t + 40, "captura: segador guardia", m -> {
+            var c = segadorCliente(m, 0);
+            boolean ok = c != null && c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA;
+            log("  segador: en guardia " + ok + "; " + resumenSegador(m, 0) + (ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+            shot(m, "cliente_segador12_guardia");
+        });
+        atTicks(t + 46, "Segador: guardia, de lado", m -> server(m, sp -> {
+            var c = SEGADORES.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() + 0.4, c.getY() + 0.7, c.getZ() - 4.6, -4F, 0F);
+        }));
+        atTicks(t + 54, "captura: segador guardia de lado", m -> shot(m, "cliente_segador13_guardia_lado"));
+        t += 64;
+        // con su IA contra el jugador (en supervivencia, sin dano: la resistencia): se acerca en guardia (y desde la 13i2, ataca)
+        final double[] minDist = {99};
+        final float[] vida = {0F};
+        atTicks(t, "Segador: con su IA", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getAbilities().flying = false;
+            sp.onUpdateAbilities();
+            sp.setInvulnerable(false);
+            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                    20 * 60, 4, false, false));
+            var c = SEGADORES.get(0);
+            c.calmar();
+            sp.teleportTo(lvl, c.getX() - 10.0, c.getY() + 0.05, c.getZ(), -90F, 4F);
+            sp.setYHeadRot(-90F);
+            vida[0] = sp.getHealth();
+            c.setNoAi(false);
+        }));
+        atTicks(t + 4, "Segador: la camara", m -> {
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 5.0;
+            com.darkcraft.client.combate.Camara.poner(-118F, 8F);
+        });
+        for (int k = 10; k <= 160; k += 5) {
+            final int kk = k;
+            atTicks(t + k, "· segador con su IA", m -> server(m, sp -> minDist[0] = Math.min(minDist[0], SEGADORES.get(0).distanceTo(sp))));
+            if (kk == 60) atTicks(t + 60, "captura: segador se acerca", m -> {
+                log("  segador: con su IA: " + resumenSegador(m, 0));
+                shot(m, "cliente_segador14_se_acerca");
+            });
+            if (kk == 140) atTicks(t + 140, "captura: segador en guardia delante", m -> {
+                log("  segador: delante: " + resumenSegador(m, 0));
+                shot(m, "cliente_segador15_delante");
+            });
+        }
+        atTicks(t + 165, "Segador: con su IA, fin", m -> {
+            server(m, sp -> {
+                var c = SEGADORES.get(0);
+                boolean ok = minDist[0] < 4.5 && sp.getHealth() >= vida[0] - 0.01F;
+                log(String.format(java.util.Locale.ROOT, "  segador: con su IA lo mas cerca %.1f (tiene que ser menos de 4,5), el jugador %.1f"
+                        + " de %.1f (sin dano: la resistencia)%s", minDist[0], sp.getHealth(), vida[0], ok ? "" : "  MAL"));
+                if (!ok) mal[0]++;
+                c.setNoAi(true);
+                c.getNavigation().stop();
+                c.calmar();
+                c.hacer("", c.getYRot());
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+            });
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        t += 175;
+        // los golpes: con su postura aguanta uno de 10 sin tambalearse; al segundo, el tambaleo fuerte
+        atTicks(t, "Segador: los golpes", m -> server(m, sp -> {
+            var c = SEGADORES.get(0);
+            c.calmar();
+            // (vuelve a donde estaba al principio, mirando al oeste: con su IA se fue hacia el jugador y en la build 222 el
+            // jugador quedo metido en un bloque —la captura salio negra—)
+            c.teleportTo(o[0] + 6.0, o[1], o[2]);
+            c.setYRot(90F);
+            c.setYBodyRot(90F);
+            c.setYHeadRot(90F);
+            c.hacer("", 90F);
+            sp.teleportTo(sp.serverLevel(), o[0] + 1.6, o[1] + 0.7, o[2] + 1.4, -108F, -4F);
+            StringBuilder sb = new StringBuilder();
+            boolean ok = true;
+            for (int k = 0; k < 2; k++) {
+                c.invulnerableTime = 0;
+                c.hurt(sp.damageSources().playerAttack(sp), 10F);
+                String a = c.accion();
+                sb.append(k + 1).append(": \"").append(a).append("\" ");
+                ok &= k < 1 ? a.isEmpty() : a.equals("tambaleo_fuerte");
+            }
+            log("  segador: dos golpes de 10: " + sb + (ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+        }));
+        atTicks(t + 6, "captura: segador tambaleo", m -> {
+            log("  segador: tambaleandose: " + resumenSegador(m, 0));
+            shot(m, "cliente_segador16_tambaleo");
+        });
+        t += 40;
+        // muere: cae, se deshace en ceniza y se va
+        atTicks(t, "Segador: muerte", m -> server(m, sp -> {
+            var c = SEGADORES.get(0);
+            c.calmar();
+            sp.teleportTo(sp.serverLevel(), c.getX() - 3.2, c.getY() + 1.6, c.getZ() - 3.0, -46F, 24F);
+            c.invulnerableTime = 0;
+            c.hurt(sp.damageSources().playerAttack(sp), 2000F);
+            log("  segador: muerto " + c.isDeadOrDying());
+        }));
+        atTicks(t + 26, "captura: segador cae", m -> {
+            log("  segador: muriendo: " + resumenSegador(m, 0));
+            shot(m, "cliente_segador17_cae");
+        });
+        atTicks(t + 50, "captura: segador ceniza", m -> shot(m, "cliente_segador18_ceniza"));
+        atTicks(t + 110, "Segador: se ha ido", m -> server(m, sp -> {
+            var c = SEGADORES.get(0);
+            boolean fuera = sp.serverLevel().getEntity(c.getId()) == null;
+            log("  segador: el muerto ya no esta en el mundo: " + fuera);
+            if (!fuera) mal[0]++;
+        }));
+        t += 120;
+        atTicks(t, "Segador: fin", m -> {
+            log("segador 13i1: mal " + mal[0]);
+            server(m, sp -> {
+                for (var c : SEGADORES) if (sp.serverLevel().getEntity(c.getId()) != null) c.discard();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+            });
         });
         return t + 10;
     }
