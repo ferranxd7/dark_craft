@@ -277,21 +277,25 @@ public final class ClientCiTest {
         }
         // (parte 13a) la camara de tercera persona, fijar y los ajustes, donde aparece el jugador (sin el castillo: es corto)
         int fin = combate13a(20, false);
-        fin = enemigos13b(fin + 20, false);
-        fin = pelea13b2(fin + 20, false);
-        fin = critico13b3(fin + 20, false);
-        fin = caballero13c1(fin + 20, false);
-        fin = caballero13c2(fin + 20, false);
-        fin = aldeano13d1(fin + 20, false);
-        fin = aldeano13d2(fin + 20, false);
-        fin = tirador13e1(fin + 20, false);
-        fin = tirador13e2(fin + 20, false);
-        fin = ballestero13e2b(fin + 20, false);
-        fin = verdugo13f1(fin + 20, false);
-        fin = verdugo13f2a(fin + 20, false);
-        fin = carcelero13f2b(fin + 20, false);
-        fin = perro13g1(fin + 20, false);
-        fin = perro13g2(fin + 20, false);
+        // (los enemigos, sin el castillo, en un suelo llano grande: donde aparece el jugador, los de lejos quedaban en lo alto de un
+        // arbol o detras de una loma y no le veian —en la build 197 fallaban la pelea del soldado, la del caballero, la del aldeano y
+        // los tiradores—; antes de cada prueba, el jugador vuelve al medio)
+        fin = arena(fin + 20);
+        fin = enemigos13b(fin + 10, false);
+        fin = pelea13b2(arena(fin + 10) + 10, false);
+        fin = critico13b3(arena(fin + 10) + 10, false);
+        fin = caballero13c1(arena(fin + 10) + 10, false);
+        fin = caballero13c2(arena(fin + 10) + 10, false);
+        fin = aldeano13d1(arena(fin + 10) + 10, false);
+        fin = aldeano13d2(arena(fin + 10) + 10, false);
+        fin = tirador13e1(arena(fin + 10) + 10, false);
+        fin = tirador13e2(arena(fin + 10) + 10, false);
+        fin = ballestero13e2b(arena(fin + 10) + 10, false);
+        fin = verdugo13f1(arena(fin + 10) + 10, false);
+        fin = verdugo13f2a(arena(fin + 10) + 10, false);
+        fin = carcelero13f2b(arena(fin + 10) + 10, false);
+        fin = perro13g1(arena(fin + 10) + 10, false);
+        fin = perro13g2(arena(fin + 10) + 10, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -3352,6 +3356,45 @@ public final class ClientCiTest {
         return y0;
     }
 
+    /** El medio del suelo llano de las pruebas de los enemigos sin el castillo (x, y donde se pisa, z), o null. */
+    private static double[] ARENA;
+
+    /**
+     * (El plan completo, parte 13g2) El suelo llano grande de las pruebas de los enemigos sin el castillo: la primera vez, alrededor
+     * de donde esta el jugador (53 x 53, a la altura del suelo del medio —lo mas bajo de 5 x 5: no la copa de un arbol—, con 30 de
+     * aire encima); y el jugador, al medio. Devuelve el tick siguiente.
+     */
+    private static int arena(int t) {
+        atTicks(t, "Arena de los enemigos", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            if (ARENA == null) {
+                int x = (int) Math.floor(sp.getX()), z = (int) Math.floor(sp.getZ());
+                int y0 = Integer.MAX_VALUE;
+                for (int dx = -2; dx <= 2; dx++)
+                    for (int dz = -2; dz <= 2; dz++)
+                        y0 = Math.min(y0, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx,
+                                z + dz));
+                var losa = com.darkcraft.bloques.Bloques.de("enlosado").defaultBlockState();
+                var aire = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
+                for (int dx = -26; dx <= 26; dx++)
+                    for (int dz = -26; dz <= 26; dz++) {
+                        lvl.setBlock(pos.set(x + dx, y0 - 1, z + dz), losa, 2);
+                        for (int dy = 0; dy < 30; dy++) {
+                            pos.set(x + dx, y0 + dy, z + dz);
+                            if (!lvl.getBlockState(pos).isAir()) lvl.setBlock(pos, aire, 2);
+                        }
+                    }
+                ARENA = new double[]{x + 0.5, y0, z + 0.5};
+                log("  arena: el suelo llano de los enemigos en " + x + "," + y0 + "," + z);
+            }
+            sp.teleportTo(lvl, ARENA[0], ARENA[1] + 0.05, ARENA[2], -90F, 6F);
+            sp.setYHeadRot(-90F);
+            sp.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        }));
+        return t + 5;
+    }
+
     /** Vuelve el jugador al sitio de empezar, mirando al este (al maniqui). */
     private static void alSitio(ServerPlayer sp) {
         sp.teleportTo(sp.serverLevel(), espadaX, espadaY, espadaZ, -90F, 0F);
@@ -6370,6 +6413,20 @@ public final class ClientCiTest {
                     || ade < 1.8 || aparta < 0.3) mal[0]++;
         }));
         t += 50;
+        // el salto atras: recula (1,2) de cara a el
+        final net.minecraft.world.phys.Vec3[] atras = {null};
+        atTicks(t, "Perros (pelea): el salto atras", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 1.8);
+            atras[0] = c[0].position();
+            c[0].hacer("paso_atras", c[0].yawHacia(sp));
+        }));
+        atTicks(t + 6, "captura: perro salto atras", m -> shot(m, "cliente_perpelea13_salto_atras"));
+        atTicks(t + 16, "Perros (pelea): lo del salto atras", m -> server(m, sp -> {
+            double d = atras[0] == null ? 0 : c[0].position().distanceTo(atras[0]);
+            log(String.format(java.util.Locale.ROOT, "  perro pelea: el salto atras: reculo %.2f (a %.1f del jugador)", d, c[0].distanceTo(sp)));
+            if (d < 0.8) mal[0]++;
+        }));
+        t += 22;
         // su mordisco, desviado con el escudo del jugador al empezar la guardia: desviado
         final long[] mordisco = {0};
         atTicks(t, "Perros (pelea): su mordisco, al escudo", m -> server(m, sp -> {

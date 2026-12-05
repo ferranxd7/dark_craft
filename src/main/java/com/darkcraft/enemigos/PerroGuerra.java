@@ -166,7 +166,7 @@ public class PerroGuerra extends SoldadoHueco {
     @Override
     protected void atacar(LivingEntity obj, double d) {
         float r = random.nextFloat(), s = random.nextFloat();
-        if (d < 1.6 && r < 0.24F) {
+        if (d < 1.9 && r < 0.24F) {
             golpear("sacudida", null, obj);
             return;
         }
@@ -238,10 +238,10 @@ public class PerroGuerra extends SoldadoHueco {
         return 1.0F;
     }
 
-    /** Espera poco entre un ataque y otro. */
+    /** Espera poco entre un ataque y otro (pero algo: si no, con cada mordisco el jugador se tambaleaba sin poder hacer nada). */
     @Override
     protected int esperaTras() {
-        return 8 + random.nextInt(22);
+        return 12 + random.nextInt(28);
     }
 
     /** Entre un mordisco y otro se vuelve deprisa hacia el. */
@@ -260,7 +260,7 @@ public class PerroGuerra extends SoldadoHueco {
             playSound(Enemigos.PERRO_GRUNIDO.get(), 0.9F, 1.0F + random.nextFloat() * 0.12F);
     }
 
-    /** Se aparta de los golpes de un salto atras (a menudo: es rapido). */
+    /** Se aparta de los golpes de un salto atras (a menudo: es rapido; recula 1,2: `perro_pelea.COMBATE`). */
     @Override
     protected float apartarse() {
         return 0.55F;

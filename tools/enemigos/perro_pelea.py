@@ -34,6 +34,8 @@ COMBATE = {
     "dentellada": {"corta": (0.15, 0.24), "avance": (0.06, 0.20, 0.40)},
     "sacudida": {"corta": (0.30, 0.38, 0.48, 0.86), "avance": (0.18, 0.34, 0.55, 0.96, 1.20, -0.40), "hiper": (0.30, 0.86)},
     "salto": {"corta": (0.48, 0.64), "avance": (0.30, 0.74, 3.40), "hiper": (0.24, 0.76)},
+    # (el salto atras de `perro_mov.paso_atras`: recula de verdad, en lo que va por el aire —si no, se quedaba a tiro—)
+    "paso_atras": {"avance": (0.12, 0.36, -1.2)},
 }
 
 # la guardia (lo de `perro_mov._guardia_cuerpo` y `guardia`): el cuerpo y donde van las patas
