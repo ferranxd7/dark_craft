@@ -788,8 +788,9 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
     private void dar(LivingEntity s, String a, Vec3[] h) {
         float dano = danoDe(a);
         s.invulnerableTime = 0;
-        boolean dio = s.hurt(new DamageSource(level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(GOLPE), this),
-                dano);
+        // (con el empujon del juego flojo: el que se quiere, despues, con `empujon`)
+        boolean dio = Efectos.herir(s, new DamageSource(level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(GOLPE), this), dano);
         boolean parado = s instanceof Player p && Combate.de(p).bloqueadoEn == level().getGameTime();
         golpesDados++;
         ultimoGolpe = a + (dio ? parado ? " (parado)" : " (" + dano + ")" : " (no le hizo nada)");

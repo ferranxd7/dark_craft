@@ -30,6 +30,19 @@ public final class Efectos {
         else if (empujonFlojo) e.setStrength(e.getStrength() * 0.3F);
     }
 
+    /**
+     * Le hiere con el empujon del juego flojo (al 30 %, como los golpes del jugador): los golpes de los enemigos (parte 13d2; con el
+     * del juego entero, cada golpe echaba al jugador a bloque y medio de un salto y el frenesi de los aldeanos no le llegaba).
+     */
+    public static boolean herir(LivingEntity s, net.minecraft.world.damagesource.DamageSource fuente, float dano) {
+        empujonFlojo = true;
+        try {
+            return s.hurt(fuente, dano);
+        } finally {
+            empujonFlojo = false;
+        }
+    }
+
     public static void golpe(ServerLevel sl, LivingEntity s, Vec3 donde, Vec3 dir, float dano) {
         boolean maniqui = s instanceof Maniqui;
         sl.playSound(null, donde.x, donde.y, donde.z, maniqui ? Armas.GOLPE_MADERA.get() : Armas.GOLPE_CARNE.get(),

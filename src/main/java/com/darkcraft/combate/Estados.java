@@ -263,6 +263,9 @@ public final class Estados {
                         s.hurt(dano(sl, QUEMADURA, quien), 1F);
                         chispas(sl, s, Efecto.FUEGO, 4);
                     });
+                // (y entre medias, las llamas: que se vea que arde)
+                else if (c.hasta.getOrDefault(Efecto.FUEGO, 0L) > ahora && ahora % 3 == 0)
+                    hacer.add(() -> chispas(sl, s, Efecto.FUEGO, 2));
                 if (c.hasta.getOrDefault(Efecto.ESCARCHA, 0L) > ahora && ahora % 10 == 0)
                     hacer.add(() -> chispas(sl, s, Efecto.ESCARCHA, 2));
             }

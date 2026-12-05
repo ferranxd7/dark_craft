@@ -5144,8 +5144,8 @@ public final class ClientCiTest {
         // si ya llevaba de la pelea libre)
         final int[] sangraAntes = {0};
         atTicks(t + 4, "Aldeanos (pelea): el frenesi", m -> {
-            com.darkcraft.client.combate.Ajustes.distancia = 5.5;
-            com.darkcraft.client.combate.Camara.poner(205F, 10F);
+            com.darkcraft.client.combate.Ajustes.distancia = 4.4;
+            com.darkcraft.client.combate.Camara.poner(200F, 6F);
             server(m, sp -> {
                 aldeanoDelante(c[0], sp, o, 2.0);
                 sinResistencia(sp);
@@ -5195,7 +5195,10 @@ public final class ClientCiTest {
             if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("antorcha")
                     || !arde) mal[0]++;
         }));
-        atTicks(t + 30, "Aldeanos (pelea): la camara del fuego", m -> com.darkcraft.client.combate.Camara.poner(120F, 14F));
+        atTicks(t + 30, "Aldeanos (pelea): la camara del fuego", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 3.6;
+            com.darkcraft.client.combate.Camara.poner(120F, 12F);
+        });
         atTicks(t + 40, "captura: aldeano quema", m -> shot(m, "cliente_aldpelea09_quema"));
         atTicks(t + 52, "Aldeanos (pelea): lo de la quemadura", m -> server(m, sp -> {
             float quito = vida[0] - sp.getHealth();
@@ -5208,8 +5211,8 @@ public final class ClientCiTest {
         t += 80;
         // se abalanza desde 3,8: se echa adelante y le da
         atTicks(t, "Aldeanos (pelea): se abalanza", m -> {
-            com.darkcraft.client.combate.Ajustes.distancia = 6.5;
-            com.darkcraft.client.combate.Camara.poner(200F, 10F);
+            com.darkcraft.client.combate.Ajustes.distancia = 5.2;
+            com.darkcraft.client.combate.Camara.poner(205F, 8F);
             server(m, sp -> {
                 aldeanoDelante(c[0], sp, o, 3.8);
                 com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;

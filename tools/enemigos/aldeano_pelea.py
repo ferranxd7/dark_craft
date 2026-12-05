@@ -50,7 +50,7 @@ COMBATE = {
     "tajo": {"corta": (0.44, 0.57), "avance": (0.38, 0.56, 0.6), "combo": (0.62, 0.68)},
     "reves": {"corta": (0.24, 0.37), "avance": (0.14, 0.36, 0.4)},
     "frenesi": {"corta": (0.33, 0.44, 0.63, 0.74, 0.93, 1.06),
-                "avance": (0.28, 0.42, 0.35, 0.58, 0.72, 0.35, 0.86, 1.04, 0.5)},
+                "avance": (0.28, 0.42, 0.45, 0.58, 0.72, 0.45, 0.86, 1.04, 0.55)},
     "antorcha": {"corta": (0.41, 0.57), "avance": (0.36, 0.56, 0.5)},
     "abalanza": {"corta": (0.80, 0.96), "avance": (0.40, 0.86, 2.6), "suelo": (0.95,)},
     "dos_estocada": {"corta": (0.38, 0.51), "avance": (0.32, 0.5, 0.55), "combo": (0.78, 0.82)},
@@ -281,8 +281,8 @@ def reves():
 
 def frenesi():
     """El frenesi (1,95 s): grita con el arma en alto (0,24 s) y da tres hachazos seguidos a lo loco (cortan de 0,33 a 0,44, de
-    0,63 a 0,74 y de 0,93 a 1,06), un paso con cada uno (el derecho, el izquierdo y el derecho; se echa adelante 0,35, 0,35 y 0,5
-    bloques: el tercero, el mas fuerte, echandose encima); entre uno y otro sube el arma deprisa y sigue al enemigo. Despues,
+    0,63 a 0,74 y de 0,93 a 1,06), un paso con cada uno (el derecho, el izquierdo y el derecho; se echa adelante 0,45, 0,45 y 0,55
+    bloques: le sigue aunque cada golpe le eche atras; el tercero, el mas fuerte, echandose encima); entre uno y otro sube el arma deprisa y sigue al enemigo. Despues,
     doblado, jadea (el hueco para castigarle) y vuelve a la guardia."""
     L = 1.95
     m = Mov("frenesi", L, bucle=False)
@@ -335,7 +335,7 @@ def frenesi():
                      (1.30,) + ANT_ATRAS, (L,) + GI])
     # los pies: un paso con cada hachazo (el derecho pasa delante, despues el izquierdo y otra vez el derecho) y, al acabar, a la
     # guardia (el izquierdo delante, el derecho atras)
-    a1, a2, a3 = 0.35 * PX, 0.7 * PX, 1.2 * PX
+    a1, a2, a3 = 0.45 * PX, 0.9 * PX, 1.45 * PX
     xd, xi = G_PIE_D[0], G_PIE_I[0]
     zd, zi = G_PIE_D[2], G_PIE_I[2]
     d1, i2, d3 = a1 + 3.3, a2 + 3.3, a3 + 3.8
