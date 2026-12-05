@@ -4852,17 +4852,29 @@ public final class ClientCiTest {
             sp.teleportTo(sp.serverLevel(), c.getX() + 5.0, c.getY() + 0.6, c.getZ() + 4.6, 160F, 8F);
             desde[0] = c.getX();
             desde[2] = c.getZ();
+            desde[1] = sp.serverLevel().getGameTime();
         }));
-        atTicks(t + 22, "captura: tirador correr", m -> {
-            String r = resumenTirador(m, 3);
-            log("  tiradores: corriendo: " + r);
-            if (!(valorResumen(r, "correr ") > 0.2F)) mal[0]++;
-            shot(m, "cliente_tirador11_correr");
-        });
+        // (lo que corre en el cliente, lo mas que se vea de t + 12 a t + 22: con el servidor lento, en la build 203, a los 22 ticks
+        // del cliente el servidor habia hecho la mitad y el arquero aun no corria del todo)
+        final float[] corre = {0F};
+        for (int k = 12; k <= 22; k++) {
+            final int kk = k;
+            atTicks(t + k, kk == 22 ? "captura: tirador correr" : "· tirador corriendo", m -> {
+                String r = resumenTirador(m, 3);
+                float v = valorResumen(r, "correr ");
+                if (!Float.isNaN(v)) corre[0] = Math.max(corre[0], v);
+                if (kk < 22) return;
+                log("  tiradores: corriendo: " + r + String.format(java.util.Locale.ROOT, " (lo mas: %.2f)", corre[0]));
+                if (!(corre[0] > 0.2F)) mal[0]++;
+                shot(m, "cliente_tirador11_correr");
+            });
+        }
         atTicks(t + 22, "Tiradores: lo que corre", m -> server(m, sp -> {
             var c = TIRADORES.get(3);
-            double v = Math.hypot(c.getX() - desde[0], c.getZ() - desde[2]) / 1.1;
-            log(String.format(java.util.Locale.ROOT, "  tiradores: en 1 s ha corrido %.2f bloques", v));
+            // (por los ticks del servidor: el cliente va por su cuenta)
+            double seg = Math.max(0.2, (sp.serverLevel().getGameTime() - desde[1]) / 20.0);
+            double v = Math.hypot(c.getX() - desde[0], c.getZ() - desde[2]) / seg;
+            log(String.format(java.util.Locale.ROOT, "  tiradores: en 1 s ha corrido %.2f bloques (en %.2f s del servidor)", v, seg));
             if (v < 2.5) mal[0]++;
         }));
         atTicks(t + 50, "Tiradores: parar", m -> server(m, sp -> {
