@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a y el carcelero desde la 13f2b) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a y el carcelero desde la 13f2b; y el perro de guerra, desde la 13g1) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -1802,7 +1802,8 @@ el caballero acorazado (13c1 su cuerpo, su armadura, como se mueve, la capa y su
 tercero, el aldeano enloquecido (13d1 su cuerpo, sus armas —las del pueblo— y como se mueve; 13d2 su pelea), 13e los tiradores,
 el ballestero y el arquero (13e1 su cuerpo, la ballesta y el arco y como se mueven; 13e2 sus disparos y su pelea: 13e2a lo que
 tiran y el arquero, 13e2b el ballestero), 13f los verdugos y los carceleros (13f1 sus cuerpos, sus armas y como se mueven; 13f2
-su pelea) y despues lo demas (los perros de guerra, el caballero gigante, los minijefes y los cuatro jefes del castillo).
+su pelea), 13g los perros de guerra (13g1 su cuerpo de cuatro patas, como se mueven y sus ruidos; 13g2 su pelea: los mordiscos que
+envenenan y el salto) y despues lo demas (el caballero gigante, los minijefes y los cuatro jefes del castillo).
 
 ### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
 
@@ -2697,6 +2698,45 @@ su pelea) y despues lo demas (los perros de guerra, el caballero gigante, los mi
   echa adelante 0,8 o mas, da y le aparta 0,4 o mas), cuatro porrazos (salta el aturdir), la tanda del porrazo y el reves y lo
   fuerte de su porrazo (un golpe de 10 le tambalea quieto y no mientras ataca); y 12 s el del bracamarte con su IA; capturas
   `cliente_carpelea<NN>_<que>` y la linea `carcelero 13f2b: mal N`.
+
+### Parte 13g1: el perro de guerra (su cuerpo de cuatro patas, el jaco y la cadena, como se mueve y sus ruidos)
+
+- **El cuerpo** (`tools/enemigos/perro.py`; el formulario: "bestias: perros de guerra"): un mastin hueco, grande (0,85 x 0,95),
+  con su propio esqueleto de cuatro patas (`esqueleto()`: raiz, cadera, lomo, pecho, cuello, cabeza, mandibula y las orejas;
+  delante escapula, hombro, codo, carpo y mano; detras muslo, pierna, corvejon y pie; la cola en cuatro): el tronco de pecho hondo
+  y tripa recogida, el cuello gordo, la cabeza de mastin (el craneo con las cejas y el entrecejo, el morro con los belfos, la
+  mandibula que se abre, la boca por dentro —el paladar y la lengua— y los colmillos), las orejas, las patas cerradas hasta las
+  manos y los pies, la cola, el collar de cuero con pinchos y los grupos `jaco` (la cota de cuero con placas de hierro sobre el
+  lomo) y `cadena` (un trozo colgando del collar); los ojos amarillo verdoso que brillan con su halo. La textura (512 x 512): el
+  pelo atigrado y sarnoso, las costillas que se marcan, cicatrices, sangre, barro y la baba (`pelaje`); tres pelos (`PALETAS`:
+  `perro_guerra`, el pardo atigrado, `_gris` y `_negro`). Verlo sin el juego: `python3 tools/enemigos/perro.py --vistas DIR`.
+- **Las animaciones** (`tools/enemigos/perro_mov.py`; `MovPerro`: cada pata con IK de dos huesos hasta el carpo o el corvejon, el
+  ultimo tramo al angulo que se pide —`pata(cual, donde, th, dedo)`— y la escapula que gira con lo adelantada que va la mano):
+  `quieto` (jadea, mira por aqui y por alla, mece la cola), las marchas de verdad (`marcha`: cada pata con su fase —`paso`:
+  apoyada va hacia atras y despega por las unas; en el aire sube y se recoge—): `andar` al paso (la secuencia lateral, 1,25
+  bloques por segundo), `trotar` (las diagonales, 3,2) y `correr` al galope (el rotatorio, con la columna que se dobla y se
+  estira, 7); `alerta` (levanta la cabeza, gruñe y se agacha), `guardia` (agachado, la cabeza baja, la boca abierta) y
+  `guardia_andar[_i, _a, _d]`; `tambaleo`, `tambaleo_fuerte`, `desviado`, `paso_atras` y `muerte` (se sienta, cae de pecho y rueda
+  sobre la derecha; **el giro de la raiz es alrededor del suelo de debajo del perro**: al rodar, la raiz se mueve para que quede
+  tendido en el suelo —en la build 212 se hundia entero y no se veia—). Revisar: `python3 tools/enemigos/perro_mov.py --vistas DIR
+  [--solo ...] [--camaras ...]` y `--alcance`.
+- **En el juego**: `enemigos/PerroGuerra` (sale de `SoldadoHueco`: la ronda, ver y avisar, la pelea, el tambaleo y la muerte en
+  ceniza; `Enemigos.PERRO_GUERRA` y el objeto `invocar_perro_guerra`): el pelo (`PELO`) y lo que lleva (`LLEVA`: el jaco el 40 %,
+  la cadena el 30 %), 24 de vida, armadura 1, sin armas ni criticos (`criticable` false: es una bestia), rapido (`ANDAR_K` 0,47,
+  `GUARDIA_K` 0,53, `CORRER_K` 1,11 con `VELOCIDAD` 0,36: unos 1,25, 1,6 y 7 bloques por segundo; corre mas que el jugador), de 24
+  a 36 runas; gruñe al ponerse alerta y, alerta, gruñe y ladra de vez en cuando; sus ruidos (`enemigos.perro_grunido`,
+  `_ladrido`, `_ganido`, `_muerte` y `_pasos`, sintetizados en `enemigos.py`). En el cliente, `client/enemigos/AnimadorPerro` (las
+  marchas por lo que anda: al paso hasta 1,9, al trote hasta 4 y al galope, cada una con su fase por lo andado; alerta, la
+  guardia y andar en guardia hacia los cuatro lados; lo que hace de una vez; la muerte; la cabeza hacia donde mira; la cola, un
+  muelle que se va al lado contrario al girar) y `DibujoPerro` (la malla, los ojos y la ceniza).
+- En Blender (`blender_hueco.py <commit> perro|perro_gris|perro_negro`; sin faldones: `CON_FALDONES`).
+- Pruebas: el plan `perros` (`-f plan=perros`, unos 15 minutos; tambien en el `enemigos` y, corto, en el completo), `perro13g1`:
+  como salen (de 40: los tres pelos, el jaco y la cadena; sin armas ni criticos; la vida y el nombre), tres en el patio de armas
+  (de cerca, de lado, de espaldas, la cara, el gris y el negro; de noche, los ojos), uno que anda, trota y corre (los otros dos, a
+  un lado: si no, tapaban; cada marcha tiene que salir y al galope 4,5 bloques por segundo o mas, por los ticks del servidor), la
+  alerta (gruñe) y la guardia, uno con su IA que se acerca (a menos de 4) y le rodea, los golpes (el tambaleo y el fuerte) y uno
+  que muere (tendido de lado) y se va; capturas `cliente_perro<NN>_<que>` y la linea `perro 13g1: mal N`. Sin el castillo, en un
+  suelo llano grande (`sueloLlano(lvl, x, z, oeste, este, lado)`).
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
