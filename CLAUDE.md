@@ -2263,7 +2263,8 @@ demas.
   falta (`minimo`) y el de encima sigue al de abajo (sin doblarse mas de 20 grados); el penacho, dos trozos que se quedan algo
   atras, se van atras al andar y se mecen; muerto, pegados al cuerpo).
 - **En Blender** (`python3 tools/enemigos/blender_hueco.py <commit> soldado|caballero|capitan`, en la escena "DC_enemigos"): el
-  caballero (el mandoble, el almete y la capa) a un lado del soldado y el capitan al otro, con sus 34 acciones.
+  caballero (el mandoble, el almete y la capa) a un lado del soldado y el capitan al otro, con sus acciones (43 desde la 13c2:
+  tambien las de su pelea).
 - Pruebas: el plan `caballeros` (`-f plan=caballeros`, unos 15 minutos; tambien en el `enemigos` y, corto, en el completo):
   como salen en el mundo (de 60: las tres variantes y algun capitan; la vida, el nombre y la armadura del capitan), cuatro
   caballeros en el patio de armas (de frente, de lado, de espaldas —la capa—, la cara, el capitan de frente y de espaldas; de

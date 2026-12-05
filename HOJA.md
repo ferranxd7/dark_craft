@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **05-12-2026, 02:15**.
+Última actualización: **05-12-2026, 03:05**.
 
 ---
 
@@ -21,7 +21,7 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~31 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, los golpes críticos por la espalda y de frente, con su animación, y el segundo enemigo, el caballero acorazado, con su armadura de placas, la capa, el capitán con su penacho, sus animaciones y su muerte en ceniza) |
+| 5 | Enemigos y combate | 12 % | ~33 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, los golpes críticos por la espalda y de frente, con su animación, y el segundo enemigo, el caballero acorazado, con su armadura de placas, la capa, el capitán con su penacho, sus animaciones, su muerte en ceniza y su pelea —el mandoble, el golpe que se clava en el suelo, la estocada y el salto—) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
@@ -181,8 +181,13 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   Al morir cae, **lo que lleva se le cae al suelo** (también al soldado: el arma de plano y el escudo boca arriba) y se deshace
   en ceniza. Armado también en Blender (en la escena «DC_enemigos», con el capitán). Se invoca con «Invocar un caballero
   acorazado». De momento no ataca: su pelea va en la parte siguiente (build 182).
-- ⬜ 13c (2), **la pelea del caballero acorazado**: sus golpes con el mandoble (el tajo, el revés, el golpe de arriba abajo, la
-  estocada y el salto), con la espada y con la maza, y cómo le afectan los tuyos.
+- ✅ 13c (2), **la pelea del caballero acorazado**: con el mandoble, **el tajo** en diagonal desde el hombro (se ve venir) y a
+  veces **el revés** que le sigue con un paso adelante (te alcanza aunque el tajo te haya echado atrás), **el golpe de arriba
+  abajo** que se queda clavado en el suelo (con el golpe y el polvo del suelo y el ruido al sacarlo: el momento de castigarle) y
+  **la estocada** con un paso largo, también desde algo lejos; con la espada o la maza y el escudo, los golpes del soldado y
+  **el salto** desde lejos, que cae con un tajo de arriba abajo. Pega más que el soldado (el golpe de arriba abajo te quita más
+  de media vida; el capitán, más aún), en lo fuerte de sus golpes casi no se tambalea, su escudo aguanta más y casi nunca se
+  aparta. Si le desvías un golpe se queda abierto: el crítico de frente. Sus nuevas animaciones, también en Blender (build 185).
 - ⬜ Después: los demás enemigos, el caballero gigante, los minijefes, los cuatro jefes del castillo, el resto de las 50 armas,
   ponerlos por toda la región, las casas cerradas, los barriles que ruedan o explotan, los mensajes en el suelo y los sonidos
   de ambiente.
