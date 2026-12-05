@@ -11,12 +11,12 @@ aldeano enloquecido (parte 13d1: el de la cuchilla y la antorcha, con el sombrer
 verdugo con el hacha o la espada de verdugo y el carcelero con la porra o el bracamarte y el farol, que cuelga del puno a plomo:
 `COLGADOS`) y los perros de guerra (parte 13g1: el pardo con el jaco y la cadena, el gris y el negro con el jaco; sin faldones
 ni nada en las manos), uno al lado del otro; la capa, donde la deja el juego quieto (a plomo, o pegada a la espalda si el pecho se inclina
-hacia delante). El arma suelta de las manos (parte 13e2b: la ballesta al armarla, la pista "arma" de las animaciones) va en un
+hacia delante) (y la coroza de paja del Segador, parte 13i1, que cuelga de los mismos huesos). El arma suelta de las manos (parte 13e2b: la ballesta al armarla, la pista "arma" de las animaciones) va en un
 hueso "arma" que copia la mano derecha salvo en esas.
 
     python3 tools/enemigos/blender_hueco.py <commit> [soldado|caballero|capitan|aldeano|aldeano_horca|ballestero|arquero|
                                                       verdugo|verdugo_espada|carcelero|carcelero_bracamarte|perro|
-                                                      perro_gris|perro_negro]
+                                                      perro_gris|perro_negro|gigante|segador]
                                                     # el codigo en /tmp/dc_blender_<enemigo>.py
 
 Ejes: los del juego (x a la izquierda del personaje, y arriba, z delante; pixeles) a los de Blender (metros: 1 bloque, 1 m):
@@ -516,6 +516,8 @@ ENEMIGOS = {
     "perro_negro": ("perro_guerra", "dc_perro_negro", "textures/entity/perro_guerra_negro.png", ("cadena",), (), 17.4),
     # (parte 13h1) el caballero gigante (al doble) con la alabarda
     "gigante": ("caballero_gigante", "dc_gigante", "textures/entity/caballero_gigante.png", (), (("alabarda", "d"),), 20.0),
+    # (parte 13i1) los minijefes: el Segador con la guadana
+    "segador": ("segador", "dc_segador", "textures/entity/segador.png", (), (("guadana", "d"),), 23.0),
 }
 
 

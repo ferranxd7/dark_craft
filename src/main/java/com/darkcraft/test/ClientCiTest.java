@@ -7178,8 +7178,14 @@ public final class ClientCiTest {
         atTicks(t, "Segador: los golpes", m -> server(m, sp -> {
             var c = SEGADORES.get(0);
             c.calmar();
-            c.hacer("", c.getYRot());
-            sp.teleportTo(sp.serverLevel(), c.getX() - 4.4, c.getY() + 0.7, c.getZ() + 1.4, -108F, -4F);
+            // (vuelve a donde estaba al principio, mirando al oeste: con su IA se fue hacia el jugador y en la build 222 el
+            // jugador quedo metido en un bloque —la captura salio negra—)
+            c.teleportTo(o[0] + 6.0, o[1], o[2]);
+            c.setYRot(90F);
+            c.setYBodyRot(90F);
+            c.setYHeadRot(90F);
+            c.hacer("", 90F);
+            sp.teleportTo(sp.serverLevel(), o[0] + 1.6, o[1] + 0.7, o[2] + 1.4, -108F, -4F);
             StringBuilder sb = new StringBuilder();
             boolean ok = true;
             for (int k = 0; k < 2; k++) {

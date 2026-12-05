@@ -83,7 +83,8 @@ def _fija(p, desp=(0.0, 0.0, 0.0)):
 # ------------------------------------------------------------------ las manos
 
 def _mano(m, lado, claves, marco="pecho"):
-    """Una mano por claves (t, agarre, hoja, filo, codo): en los ejes del pecho (`marco` "pecho") o del cuerpo (None)."""
+    """Una mano por claves (t, agarre, hoja, filo, codo): en los ejes del pecho (`marco` "pecho") o del cuerpo (None). (Los ejes
+    son los de todo el clip: los de la ultima mano que se pone; las dos manos de un clip, en los mismos.)"""
     m.arma(lado, [(t, g) for t, g, _, _, _ in claves], [(t, h) for t, _, h, _, _ in claves],
            [(t, f) for t, _, _, f, _ in claves], [(t, c) for t, _, _, _, c in claves], marco=marco)
 
@@ -126,7 +127,7 @@ Q_GUARDIA = postura((-0.9, 22.4, 7.9), (-0.22, 0.86, 0.46), (0.05, -0.35, 1.0), 
 Q_HOMBRO = postura((-2.85, 25.35, 3.0), (-0.15, 0.2, -0.97), (0.0, -1.0, -0.15), (-0.35, -1.0, 0.05))
 # corriendo, al hombro (ejes del pecho: el pecho va echado hacia delante, la guadana algo mas tumbada)
 Q_HOMBRO_CORRER = postura((-2.85, 25.3, 3.0), (-0.15, 0.2, -0.97), (0.0, -1.0, -0.1), (-0.35, -1.0, 0.05))
-# la izquierda suelta (al andar y corriendo; ejes del cuerpo y del pecho)
+# la izquierda suelta (al andar y corriendo; ejes del pecho: las dos manos de un clip van en los mismos ejes)
 IZQ_ANDAR = postura((4.45, 15.6, 0.9), (0.05, -0.2, 0.98), (0.0, -0.98, -0.2), (0.3, -0.6, -0.7))
 IZQ_CORRER = postura((4.2, 17.4, 1.6), (0.1, -0.1, 0.99), (0.0, -0.99, -0.1), (0.4, -0.5, -0.75))
 
@@ -171,7 +172,7 @@ def andar():
     _mano(m, "d", [(k * T / 4,) + _fija(Q_HOMBRO, (0.0, 0.12 * abs(math.sin(math.pi * k / 2)), 0.2 * math.cos(math.pi * k / 2)))
                    for k in range(5)])
     _mano(m, "i", [(k * T / 4,) + _fija(IZQ_ANDAR, (0.0, 0.2 * abs(math.sin(math.pi * k / 2)), -1.3 * math.cos(math.pi * k / 2)))
-                   for k in range(5)], marco=None)
+                   for k in range(5)])
     return m
 
 
@@ -185,7 +186,7 @@ def correr():
     _mano(m, "d", [(k * T / 4,) + _fija(Q_HOMBRO_CORRER, (0.0, 0.25 * math.sin(math.pi * k / 2), 0.3 * math.cos(math.pi * k / 2)))
                    for k in range(5)])
     _mano(m, "i", [(k * T / 4,) + _fija(IZQ_CORRER, (0.0, 0.5 * abs(math.sin(math.pi * k / 2)), -2.4 * math.cos(math.pi * k / 2)))
-                   for k in range(5)], marco=None)
+                   for k in range(5)])
     return m
 
 
@@ -307,9 +308,10 @@ def tambaleo(fuerte=False):
                (0.30 * k, (-8.0, 5.0 * k, 6.0 * k), (-3.0 * k, -2.0 * k, -4.0 * k), 1.3, -1.4 * k),
                (L,) + G_TORSO])
     _dos(m, [cuerpo(0.0, Q_GUARDIA),
-             cuerpo(0.10 * k, postura((-1.0, 24.4, 6.0), (-0.15, 0.95, 0.15), (0.2, -0.2, 1.0), (-1.0, -0.3, -0.3))),
+             cuerpo(0.10 * k, postura((-0.8, 23.7, 5.4), (-0.15, 0.95, 0.15), (0.2, -0.2, 1.0), (-1.0, -0.3, -0.3))),
              cuerpo(0.30 * k, postura((-1.0, 24.0, 6.8), (-0.18, 0.93, 0.3), (0.15, -0.3, 1.0), (-1.0, -0.35, -0.3))),
-             cuerpo(L, Q_GUARDIA)])
+             cuerpo(L, Q_GUARDIA)],
+         dist=[(0.0, DIST), (0.10 * k, DIST - 2.0 * (k - 1.0)), (0.30 * k, DIST - 0.9 * (k - 1.0)), (L, DIST)] if fuerte else DIST)
     p = 2.2 * k
     _pies(m, [(0.0, GG_PIE_D), (0.18 * k, (-2.5, TOBILLO + 0.8, -2.5 - p * 0.6)), (0.32 * k, (-2.5, TOBILLO, -2.5 - p)),
               (L, GG_PIE_D)],
