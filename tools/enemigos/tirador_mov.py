@@ -16,8 +16,8 @@ mismas herramientas y lo de los huecos: encorvados, la cabeza que da tirones, el
     arco_alerta     al ver a alguien: sube el arco delante y lleva la derecha a la cuerda (acaba en la guardia)
     arco_guardia    listo: de lado, el arco delante a media altura, la derecha en la cuerda (en bucle)
     arco_guardia_andar[_i, _d, _a]
-y lo del soldado que vale tal cual (el tambaleo, desviado, el paso atras, la muerte y los criticos que recibe). Sus disparos, en
-la parte 13e2.
+y lo del soldado que vale tal cual (el tambaleo, desviado, el paso atras, la muerte y los criticos que recibe). Los disparos del
+arquero (encocar, tensar y soltar), en `arquero_tiro.py` (parte 13e2); los del ballestero, en la 13e2b.
 
     python3 tools/enemigos/tirador_mov.py               # assets/darkcraft/animaciones/tirador_hueco.json
     python3 tools/enemigos/tirador_mov.py --vistas DIR  # tiras de fotogramas sin el juego, con la ballesta y el arco de verdad
@@ -399,7 +399,8 @@ def arco_andares():
 
 
 def todas_arquero():
-    return [arco_quieto(), arco_andar(), arco_correr(), arco_alerta(), arco_guardia()] + arco_andares()
+    import arquero_tiro as AT
+    return [arco_quieto(), arco_andar(), arco_correr(), arco_alerta(), arco_guardia()] + arco_andares() + AT.todas()
 
 
 # ------------------------------------------------------------------ ver sin el juego (con la ballesta y el arco de verdad)
@@ -537,9 +538,13 @@ def todas():
 
 
 def combate():
+    import arquero_tiro as AT
     import hueco_critico as HC
     import hueco_pelea as P
     out = {k: v for k, v in {**P.COMBATE, **HC.COMBATE}.items() if k in DEL_SOLDADO or k in HC.COMBATE}
+    # (parte 13e2) lo del arco: cuando tiene la cuerda la mano, cuando coge y encoca la flecha y cuando suelta
+    out.update(AT.TIRO)
+    out.update(AT.tiro_de_guardias())
     return out
 
 

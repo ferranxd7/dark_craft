@@ -219,12 +219,14 @@ public final class ClientCiTest {
             fin = aldeano13d1(fin + 20, true);
             fin = aldeano13d2(fin + 20, true);
             fin = tirador13e1(fin + 20, true);
+            fin = tirador13e2(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
         if (PLAN.equals("tiradores")) {
-            log("Plan: los tiradores huecos (parte 13e: el ballestero y el arquero: su cuerpo, sus armas y como se mueven)");
+            log("Plan: los tiradores huecos (parte 13e: el ballestero y el arquero: su cuerpo, sus armas, como se mueven y los disparos)");
             int fin = tirador13e1(20, true);
+            fin = tirador13e2(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -261,6 +263,7 @@ public final class ClientCiTest {
         fin = aldeano13d1(fin + 20, false);
         fin = aldeano13d2(fin + 20, false);
         fin = tirador13e1(fin + 20, false);
+        fin = tirador13e2(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -5033,6 +5036,335 @@ public final class ClientCiTest {
             log("tirador 13e1: mal " + mal[0]);
             server(m, sp -> {
                 for (var c : TIRADORES) if (sp.serverLevel().getEntity(c.getId()) != null) c.discard();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+            });
+        });
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ los disparos del arquero (parte 13e2)
+
+    private static com.darkcraft.enemigos.ArqueroHueco ARQUERO;
+    private static com.darkcraft.combate.Maniqui DIANA_ARQUERO;
+
+    private static com.darkcraft.enemigos.ArqueroHueco arqueroCliente(Minecraft m) {
+        if (m.level == null || ARQUERO == null) return null;
+        return m.level.getEntity(ARQUERO.getId()) instanceof com.darkcraft.enemigos.ArqueroHueco a ? a : null;
+    }
+
+    /** La propiedad "darkcraft:tension" del arco del arquero en el cliente (lo que elige su dibujo; -1: no esta). */
+    private static float tensionCliente(Minecraft m) {
+        var a = arqueroCliente(m);
+        if (a == null) return -1F;
+        var f = net.minecraft.client.renderer.item.ItemProperties.getProperty(com.darkcraft.combate.Armas.ARCO_LARGO.get(),
+                new net.minecraft.resources.ResourceLocation(DarkCraftMod.MODID, "tension"));
+        return f == null ? -1F : f.call(a.getOffhandItem(), m.level, a, 0);
+    }
+
+    /** Una flecha del arquero hacia `a` (el pecho de un ser) desde `desde` (para las pruebas a mano). */
+    private static com.darkcraft.combate.Proyectil flechaA(ServerLevel lvl, net.minecraft.world.phys.Vec3 desde, net.minecraft.world.entity.LivingEntity a) {
+        var obj = a.position().add(0, a.getBbHeight() * 0.6, 0);
+        var dir = com.darkcraft.combate.Proyectil.apuntar(desde, obj, com.darkcraft.combate.Proyectil.VEL_FLECHA);
+        var p = com.darkcraft.combate.Proyectil.de(lvl, ARQUERO, com.darkcraft.combate.Proyectil.FLECHA, 6.5F, desde, dir);
+        lvl.addFreshEntity(p);
+        return p;
+    }
+
+    /**
+     * Los disparos del arquero (parte 13e2): uno con su IA contra el jugador (en supervivencia, sin dano: encoca, tensa, le sigue con
+     * el arco y suelta; las flechas le dan), con capturas en el momento (encocando con la flecha en la mano, tensado del todo con la
+     * tension del arco en el cliente, al soltar y la flecha en el aire); a mano, una flecha que le da (le quita su dano y le
+     * tambalea), otra que le atraviesa rodando, otra que para el escudo (rebota) y otra que se clava en el suelo; y de cerca, de lado,
+     * el arquero encocando, tensando y soltando contra un maniqui (que recibe la flecha). Capturas {@code cliente_flecha<NN>_<que>};
+     * la linea "arquero 13e2: mal N".
+     */
+    private static int tirador13e2(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        atTicks(t, "Arquero: preparar", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 4.5;
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                if (castillo) {
+                    o[0] = 10724.5;
+                    o[1] = 298;
+                    o[2] = -4214.5;
+                } else {
+                    int x = (int) Math.floor(sp.getX()), z = (int) Math.floor(sp.getZ());
+                    o[1] = sueloLlano(lvl, x + 4, z);
+                    o[0] = x + 0.5;
+                    o[2] = z + 0.5;
+                }
+                if (ARQUERO != null && lvl.getEntity(ARQUERO.getId()) != null) ARQUERO.discard();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(false);
+                sp.removeAllEffects();
+                sp.setHealth(sp.getMaxHealth());
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                        20 * 40, 4, false, false));
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                sp.teleportTo(lvl, o[0], o[1] + 0.05, o[2], -90F, 4F);
+                var a = com.darkcraft.enemigos.Enemigos.ARQUERO_HUECO.get().create(lvl);
+                a.moveTo(o[0] + 12.0, o[1], o[2], 90F, 0F);
+                a.setYBodyRot(90F);
+                a.setYHeadRot(90F);
+                a.setNoAi(true);
+                lvl.addFreshEntity(a);
+                a.preparar(0);
+                ARQUERO = a;
+                com.darkcraft.combate.Proyectil.disparados = com.darkcraft.combate.Proyectil.impactos = 0;
+                com.darkcraft.combate.Proyectil.atravesados = com.darkcraft.combate.Proyectil.rebotados = 0;
+                com.darkcraft.enemigos.ArqueroHueco.sueltaEnseguida = false;
+                log(String.format(java.util.Locale.ROOT, "  arquero: el jugador en %.1f,%.1f,%.1f y el arquero a 12 bloques al este; cargado %s",
+                        o[0], o[1], o[2], a.cargado()));
+            });
+        });
+        t += 40;
+        atTicks(t, "Arquero: la camara", m -> com.darkcraft.client.combate.Camara.poner(-78F, 5F));
+        atTicks(t + 5, "Arquero: con su IA", m -> server(m, sp -> {
+            ARQUERO.calmar();
+            ARQUERO.setNoAi(false);
+        }));
+        // con su IA (25 s): las capturas en su momento (encocando, tensado, al soltar, la flecha en el aire)
+        final String[] momentos = {"cargar", "tensar", "soltar", "vuela"};
+        final float[] cuando = {0.66F, 1.0F, 0.04F, 0F};
+        final String[] noms = {"cliente_flecha01_encoca", "cliente_flecha02_tensa", "cliente_flecha03_suelta", "cliente_flecha04_vuela"};
+        final int[] hechas = {0};
+        final float[] tensionVista = {-1F};
+        for (int k = 8; k <= 500; k++) {
+            final int kk = k;
+            atTicks(t + k, "· el arquero con su IA", m -> {
+                if (hechas[0] < noms.length && capturaCuando == null) {
+                    final int i = hechas[0];
+                    capturaCuando = pt -> {
+                        var a = arqueroCliente(m);
+                        if (a == null) return false;
+                        if (momentos[i].equals("vuela")) {
+                            for (var e : m.level.entitiesForRendering())
+                                if (e instanceof com.darkcraft.combate.Proyectil p && !p.clavado() && p.distanceTo(m.player) < 7.0) return true;
+                            return false;
+                        }
+                        return momentos[i].equals(a.accion()) && a.tAccion(pt) >= cuando[i];
+                    };
+                    capturaHecha = pt -> {
+                        var a = arqueroCliente(m);
+                        var an = com.darkcraft.client.enemigos.AnimadorHueco.de(a);
+                        float ten = tensionCliente(m);
+                        if (i == 1) tensionVista[0] = ten;
+                        log(String.format(java.util.Locale.ROOT, "  arquero: %s a %.2f s, tension %.2f, cuerda %s, cargado %s; %s",
+                                a.accion(), a.tAccion(pt), ten, an.cuerdaDatos, a.cargado(), an.resumen));
+                        shot(m, noms[i]);
+                        hechas[0] = i + 1;
+                    };
+                }
+                if (kk == 500) {
+                    capturaCuando = null;
+                    capturaHecha = null;
+                }
+            });
+        }
+        t += 505;
+        atTicks(t, "Arquero: lo de su IA", m -> server(m, sp -> {
+            var a = ARQUERO;
+            boolean ok = a.soltadas >= 2 && com.darkcraft.combate.Proyectil.impactos >= 1 && hechas[0] >= 3 && tensionVista[0] >= 0.8F;
+            log(String.format(java.util.Locale.ROOT, "  arquero: con su IA ha soltado %d (salieron %d, dieron %d), capturas %d de %d, la"
+                            + " tension tensando %.2f; el jugador, vida %.1f%s", a.soltadas, com.darkcraft.combate.Proyectil.disparados,
+                    com.darkcraft.combate.Proyectil.impactos, hechas[0], noms.length, tensionVista[0], sp.getHealth(), ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+            a.setNoAi(true);
+            a.getNavigation().stop();
+            a.calmar();
+            a.hacer("", a.getYRot());
+            for (var e : sp.serverLevel().getEntitiesOfClass(com.darkcraft.combate.Proyectil.class, sp.getBoundingBox().inflate(40))) e.discard();
+            sp.removeAllEffects();
+            sp.setHealth(sp.getMaxHealth());
+            sp.teleportTo(sp.serverLevel(), o[0], o[1] + 0.05, o[2], -90F, 4F);
+        }));
+        t += 20;
+        // a mano: una flecha que le da (le quita su dano, 6,5 en normal, y le tambalea)
+        final float[] vida = new float[1];
+        atTicks(t, "Arquero: una flecha que le da", m -> server(m, sp -> {
+            vida[0] = sp.getHealth();
+            com.darkcraft.combate.Proyectil.impactos = 0;
+            flechaA(sp.serverLevel(), ARQUERO.salida(90F, 0F), sp);
+        }));
+        atTicks(t + 7, "captura: flecha herido", m -> shot(m, "cliente_flecha05_herido"));
+        atTicks(t + 14, "Arquero: lo que le quito", m -> server(m, sp -> {
+            float quito = vida[0] - sp.getHealth();
+            var e = com.darkcraft.combate.Combate.de(sp);
+            boolean ok = com.darkcraft.combate.Proyectil.impactos == 1 && Math.abs(quito - 6.5F) < 0.6F && "tambaleo".equals(e.clip);
+            log(String.format(java.util.Locale.ROOT, "  arquero: una flecha le quito %.2f (%s), dieron %d, el jugador %s; \"%s\"%s", quito,
+                    com.darkcraft.combate.Proyectil.ultimoImpacto, com.darkcraft.combate.Proyectil.impactos, e.clip,
+                    sp.getCombatTracker().getDeathMessage().getString(), ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+            sp.setHealth(sp.getMaxHealth());
+        }));
+        t += 30;
+        // rodando: le atraviesa (sale de 3 bloques en cuanto empieza a rodar)
+        atTicks(t, "Arquero: rodar", m -> {
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = 0F;
+            com.darkcraft.client.combate.EntradaCombate.rodar();
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+        });
+        atTicks(t + 3, "Arquero: una flecha rodando", m -> server(m, sp -> {
+            vida[0] = sp.getHealth();
+            com.darkcraft.combate.Proyectil.atravesados = 0;
+            flechaA(sp.serverLevel(), sp.position().add(3.0, 1.2, 0), sp);
+        }));
+        atTicks(t + 5, "captura: flecha rodando", m -> shot(m, "cliente_flecha06_rueda"));
+        atTicks(t + 16, "Arquero: lo de rodar", m -> server(m, sp -> {
+            float quito = vida[0] - sp.getHealth();
+            boolean ok = com.darkcraft.combate.Proyectil.atravesados >= 1 && quito < 0.01F;
+            log(String.format(java.util.Locale.ROOT, "  arquero: rodando, la flecha le atraveso %d, le quito %.2f%s",
+                    com.darkcraft.combate.Proyectil.atravesados, quito, ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+            sp.teleportTo(sp.serverLevel(), o[0], o[1] + 0.05, o[2], -90F, 4F);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESPADA_LARGA.get()));
+            sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                    new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESCUDO.get()));
+            com.darkcraft.combate.Combate.de(sp).aguante = com.darkcraft.combate.Combate.AGUANTE;
+        }));
+        t += 30;
+        // con el escudo: la para (no le hace nada) y rebota
+        atTicks(t, "Arquero: fijar y en guardia con el escudo", m -> {
+            var a = arqueroCliente(m);
+            if (a != null) com.darkcraft.client.combate.Fijar.fijar(a);
+            m.options.keyUse.setDown(true);
+        });
+        atTicks(t + 14, "Arquero: una flecha al escudo", m -> server(m, sp -> {
+            vida[0] = sp.getHealth();
+            com.darkcraft.combate.Proyectil.rebotados = 0;
+            com.darkcraft.combate.Defensa.parados = 0;
+            flechaA(sp.serverLevel(), ARQUERO.salida(90F, 0F), sp);
+        }));
+        atTicks(t + 20, "captura: flecha escudo", m -> shot(m, "cliente_flecha07_escudo"));
+        atTicks(t + 30, "Arquero: lo del escudo", m -> {
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            server(m, sp -> {
+                float quito = vida[0] - sp.getHealth();
+                boolean ok = com.darkcraft.combate.Proyectil.rebotados >= 1 && com.darkcraft.combate.Defensa.parados >= 1 && quito < 0.01F;
+                log(String.format(java.util.Locale.ROOT, "  arquero: con el escudo, parados %d, rebotaron %d, le quito %.2f%s",
+                        com.darkcraft.combate.Defensa.parados, com.darkcraft.combate.Proyectil.rebotados, quito, ok ? "" : "  MAL"));
+                if (!ok) mal[0]++;
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            });
+        });
+        t += 40;
+        // una que se clava en el suelo, delante del jugador
+        final com.darkcraft.combate.Proyectil[] clavada = new com.darkcraft.combate.Proyectil[1];
+        atTicks(t, "Arquero: una flecha al suelo", m -> server(m, sp -> {
+            var desde = new net.minecraft.world.phys.Vec3(o[0] + 3.0, o[1] + 3.2, o[2] + 0.6);
+            var dir = new net.minecraft.world.phys.Vec3(o[0] + 4.6, o[1], o[2] + 0.9).subtract(desde).normalize();
+            var p = com.darkcraft.combate.Proyectil.de(sp.serverLevel(), ARQUERO, com.darkcraft.combate.Proyectil.FLECHA, 6.5F, desde, dir);
+            sp.serverLevel().addFreshEntity(p);
+            clavada[0] = p;
+        }));
+        atTicks(t + 12, "Arquero: la camara de la clavada", m -> com.darkcraft.client.combate.Camara.poner(-70F, 24F));
+        atTicks(t + 24, "captura: flecha clavada", m -> {
+            var p = clavada[0];
+            var pc = p == null ? null : m.level.getEntity(p.getId());
+            boolean ok = p != null && p.clavado() && !p.isRemoved() && pc instanceof com.darkcraft.combate.Proyectil q && q.clavado();
+            log(String.format(java.util.Locale.ROOT, "  arquero: la flecha al suelo, clavada %s (en el cliente %s)%s", p != null && p.clavado(),
+                    pc instanceof com.darkcraft.combate.Proyectil q && q.clavado(), ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+            shot(m, "cliente_flecha08_clavada");
+        });
+        t += 30;
+        // de cerca y de lado: encoca, tensa y suelta contra un maniqui (12 bloques al oeste)
+        atTicks(t, "Arquero: de cerca", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var e : lvl.getEntitiesOfClass(com.darkcraft.combate.Proyectil.class, sp.getBoundingBox().inflate(40))) e.discard();
+            sp.setGameMode(GameType.CREATIVE);
+            sp.getAbilities().flying = true;
+            sp.onUpdateAbilities();
+            sp.setInvulnerable(true);
+            var a = ARQUERO;
+            a.moveTo(o[0] + 12.0, o[1], o[2], 90F, 0F);
+            var d = com.darkcraft.combate.Armas.MANIQUI.get().create(lvl);
+            d.moveTo(o[0], o[1], o[2], -90F, 0F);
+            lvl.addFreshEntity(d);
+            DIANA_ARQUERO = d;
+            a.setTarget(d);
+            a.cargar(false);
+            sp.teleportTo(lvl, a.getX() - 0.6, a.getY() + 0.5, a.getZ() + 3.4, 170F, 6F);
+            sp.setYHeadRot(170F);
+        }));
+        atTicks(t + 4, "Arquero: primera persona", m -> m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        atTicks(t + 20, "Arquero: encoca", m -> server(m, sp -> {
+            ARQUERO.hacer("cargar", 90F);
+            com.darkcraft.enemigos.ArqueroHueco.sueltaEnseguida = true;
+        }));
+        final String[] cerca = {"cliente_flecha09_coge", "cliente_flecha10_saca", "cliente_flecha11_encocada", "cliente_flecha12_tensando",
+                "cliente_flecha13_tensado", "cliente_flecha14_suelta"};
+        final String[] cercaAcc = {"cargar", "cargar", "cargar", "tensar", "tensar", "soltar"};
+        final float[] cercaT = {0.4F, 0.62F, 0.98F, 0.4F, 0.72F, 0.03F};
+        final int[] hechasCerca = {0};
+        final float[] recibio = {0};
+        for (int k = 22; k <= 140; k++) {
+            final int kk = k;
+            atTicks(t + k, "· el arquero de cerca", m -> {
+                if (kk == 48) server(m, sp -> {
+                    boolean tensa = ARQUERO.tensarPrueba(DIANA_ARQUERO);
+                    log("  arquero: de cerca, cargado " + ARQUERO.cargado() + ", tensa " + tensa);
+                });
+                if (hechasCerca[0] < cerca.length && capturaCuando == null) {
+                    final int i = hechasCerca[0];
+                    capturaCuando = pt -> {
+                        var a = arqueroCliente(m);
+                        return a != null && cercaAcc[i].equals(a.accion()) && a.tAccion(pt) >= cercaT[i];
+                    };
+                    capturaHecha = pt -> {
+                        var a = arqueroCliente(m);
+                        log(String.format(java.util.Locale.ROOT, "  arquero: de cerca, %s a %.2f s, tension %.2f, cuerda %s",
+                                a.accion(), a.tAccion(pt), tensionCliente(m), com.darkcraft.client.enemigos.AnimadorHueco.de(a).cuerdaDatos));
+                        shot(m, cerca[i]);
+                        hechasCerca[0] = i + 1;
+                    };
+                }
+                if (kk == 140) {
+                    capturaCuando = null;
+                    capturaHecha = null;
+                }
+            });
+        }
+        t += 145;
+        atTicks(t, "Arquero: el maniqui", m -> server(m, sp -> {
+            recibio[0] = DIANA_ARQUERO.recibido;
+            boolean ok = hechasCerca[0] == cerca.length && recibio[0] > 0F;
+            log(String.format(java.util.Locale.ROOT, "  arquero: de cerca, capturas %d de %d; el maniqui recibio %.1f%s", hechasCerca[0],
+                    cerca.length, recibio[0], ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+        }));
+        t += 10;
+        atTicks(t, "Arquero: fin", m -> {
+            log("arquero 13e2: mal " + mal[0]);
+            com.darkcraft.enemigos.ArqueroHueco.sueltaEnseguida = false;
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                if (ARQUERO != null && lvl.getEntity(ARQUERO.getId()) != null) ARQUERO.discard();
+                if (DIANA_ARQUERO != null && lvl.getEntity(DIANA_ARQUERO.getId()) != null) DIANA_ARQUERO.discard();
+                for (var e : lvl.getEntitiesOfClass(com.darkcraft.combate.Proyectil.class, sp.getBoundingBox().inflate(40))) e.discard();
                 sp.setGameMode(GameType.SURVIVAL);
                 sp.getAbilities().flying = false;
                 sp.onUpdateAbilities();

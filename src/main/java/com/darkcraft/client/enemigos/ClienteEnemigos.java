@@ -2,6 +2,8 @@ package com.darkcraft.client.enemigos;
 
 import com.darkcraft.DarkCraftMod;
 import com.darkcraft.combate.Armas;
+import com.darkcraft.combate.Proyectil;
+import com.darkcraft.enemigos.ArqueroHueco;
 import com.darkcraft.enemigos.BallesteroHueco;
 import com.darkcraft.enemigos.Enemigos;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -24,6 +26,7 @@ public final class ClienteEnemigos {
         e.registerEntityRenderer(Enemigos.ALDEANO_ENLOQUECIDO.get(), DibujoHueco::new);
         e.registerEntityRenderer(Enemigos.BALLESTERO_HUECO.get(), DibujoHueco::new);
         e.registerEntityRenderer(Enemigos.ARQUERO_HUECO.get(), DibujoHueco::new);
+        e.registerEntityRenderer(Armas.PROYECTIL.get(), com.darkcraft.client.combate.DibujoProyectil::new);
     }
 
     /**
@@ -33,8 +36,24 @@ public final class ClienteEnemigos {
      */
     @SubscribeEvent
     public static void alPreparar(FMLClientSetupEvent e) {
-        e.enqueueWork(() -> ItemProperties.register(Armas.BALLESTA.get(), new ResourceLocation(DarkCraftMod.MODID, "armada"),
-                (cosa, nivel, quien, semilla) -> quien instanceof BallesteroHueco b ? (b.cargada() ? 1F : 0F)
-                        : cosa.hasTag() && cosa.getTag().getBoolean("Armada") ? 1F : 0F));
+        e.enqueueWork(() -> {
+            ItemProperties.register(Armas.BALLESTA.get(), new ResourceLocation(DarkCraftMod.MODID, "armada"),
+                    (cosa, nivel, quien, semilla) -> quien instanceof BallesteroHueco b ? (b.cargada() ? 1F : 0F)
+                            : cosa.hasTag() && cosa.getTag().getBoolean("Armada") ? 1F : 0F);
+            // (parte 13e2) el arco del arquero: 0 si la mano no tiene la cuerda (el dibujo con su cuerda); si no, lo tensado (el
+            // dibujo sin cuerda: la pone {@link ArcoArquero})
+            ItemProperties.register(Armas.ARCO_LARGO.get(), new ResourceLocation(DarkCraftMod.MODID, "tension"),
+                    (cosa, nivel, quien, semilla) -> quien instanceof ArqueroHueco a ? AnimadorHueco.de(a).tension : 0F);
+        });
+        // el silbido de una flecha que pasa cerca (una vez cada una; no las de uno mismo)
+        Proyectil.alVolarCliente = p -> {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (p.silbo || mc.level == null || p.getOwner() == mc.player) return;
+            var cam = mc.gameRenderer.getMainCamera().getPosition();
+            if (p.position().distanceToSqr(cam) > 4.5 * 4.5) return;
+            p.silbo = true;
+            mc.level.playLocalSound(p.getX(), p.getY(), p.getZ(), Armas.FLECHA_VUELO.get(), net.minecraft.sounds.SoundSource.HOSTILE,
+                    1.0F, 0.9F + mc.level.random.nextFloat() * 0.2F, false);
+        };
     }
 }

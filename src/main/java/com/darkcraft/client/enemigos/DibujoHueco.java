@@ -5,6 +5,7 @@ import com.darkcraft.client.cuerpo.DibujoMalla;
 import com.darkcraft.cuerpo.DatosCuerpo;
 import com.darkcraft.cuerpo.Huesos;
 import com.darkcraft.cuerpo.Pose;
+import com.darkcraft.enemigos.ArqueroHueco;
 import com.darkcraft.enemigos.SoldadoHueco;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -93,8 +94,12 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
         // lo que lleva en las manos (al morir se le cae; se va con la ceniza)
         if (ceniza < 0.3F) {
             float suelta = suelta(e, pt);
+            // (el arquero, parte 13e2: la cuerda del arco hasta la mano, lo tensado y la flecha)
+            ArcoArquero.Estado arco = e instanceof ArqueroHueco aq && e.deathTime <= 0 ? ArcoArquero.preparar(aq, anim, mats, var) : null;
+            if (arco == null) anim.tension = 0F;
             mano(e, e.getMainHandItem(), false, var, ps, buf, luz, suelta, anim.yaw, datos.escala, pt);
             mano(e, e.getOffhandItem(), true, var, ps, buf, luz, suelta, anim.yaw, datos.escala, pt);
+            if (arco != null) ArcoArquero.dibujar((ArqueroHueco) e, arco, ps, buf, luz);
         }
         ps.popPose();
         super.render(e, yaw, pt, ps, buf, luz);

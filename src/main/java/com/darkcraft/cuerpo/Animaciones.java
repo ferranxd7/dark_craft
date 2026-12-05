@@ -55,6 +55,11 @@ public final class Animaciones {
          * (si muere ahi, se queda tendido y se deshace en ceniza). Null, nada.
          */
         public final float[] critico, distancia, tendido;
+        /**
+         * Lo del arco (parte 13e2, el arquero): de cuando a cuando la mano derecha tiene la cuerda (tramos: desde, hasta...), cuando
+         * coge la flecha y cuando la encoca, y cuando sale (al soltar) o desde cuando puede soltar (tensando). Null, nada.
+         */
+        public final float[] cuerda, flecha, suelta;
         private final float[][] q, p;
 
         Clip(String nombre, JsonObject c) {
@@ -79,6 +84,9 @@ public final class Animaciones {
             critico = cb != null && cb.has("critico") ? floats(cb.getAsJsonArray("critico")) : null;
             distancia = cb != null && cb.has("distancia") ? floats(cb.getAsJsonArray("distancia")) : null;
             tendido = cb != null && cb.has("tendido") ? floats(cb.getAsJsonArray("tendido")) : null;
+            cuerda = cb != null && cb.has("cuerda") ? floats(cb.getAsJsonArray("cuerda")) : null;
+            flecha = cb != null && cb.has("flecha") ? floats(cb.getAsJsonArray("flecha")) : null;
+            suelta = cb != null && cb.has("suelta") ? floats(cb.getAsJsonArray("suelta")) : null;
             JsonArray qs = c.getAsJsonArray("q"), ps = c.getAsJsonArray("p");
             q = new float[qs.size()][];
             p = new float[ps.size()][];
@@ -89,6 +97,14 @@ public final class Animaciones {
                 for (int k = 0; k < q[f].length; k++) q[f][k] = a.get(k).getAsFloat();
                 for (int k = 0; k < p[f].length; k++) p[f][k] = b.get(k).getAsFloat();
             }
+        }
+
+        /** Si a los t segundos la mano derecha tiene la cuerda del arco (en un tramo de {@link #cuerda}). */
+        public boolean enCuerda(float t) {
+            if (cuerda == null) return false;
+            for (int k = 0; k + 1 < cuerda.length; k += 2)
+                if (t >= cuerda[k] && t <= cuerda[k + 1]) return true;
+            return false;
         }
 
         public int fotogramas() {
