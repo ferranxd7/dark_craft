@@ -39,8 +39,13 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
     private static Matrix4f[] mats;
 
     public DibujoHueco(EntityRendererProvider.Context c) {
+        this(c, 0.42F);
+    }
+
+    /** Con su sombra (el caballero gigante, parte 13h1: mas grande). */
+    public DibujoHueco(EntityRendererProvider.Context c, float sombra) {
         super(c);
-        shadowRadius = 0.42F;
+        shadowRadius = sombra;
     }
 
     static ResourceLocation textura(SoldadoHueco e) {

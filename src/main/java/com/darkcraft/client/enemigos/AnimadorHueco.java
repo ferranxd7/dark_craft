@@ -89,6 +89,19 @@ public final class AnimadorHueco {
     public float armada = -1F;
     /** Lo que hace ahora (para la prueba): las animaciones y sus pesos, y los faldones. */
     public String resumen = "";
+    /**
+     * Los pasos y los golpes contra el suelo (parte 13h1, el caballero gigante: lo dicen sus animaciones, {@code pisadas} e
+     * {@code impactos}): cuantos lleva (los cuenta quien hace temblar el suelo, {@code PasosGigante}), lo fuerte del ultimo (de 0 a
+     * 1: andando, menos; corriendo, mas) y que pie (0 el derecho, 1 el izquierdo).
+     */
+    public int pasos, golpes, pasoPie;
+    public float pasoFuerza, golpeFuerza;
+    private float taAntes = -1F, tmAntes = -1F;
+    /**
+     * Lo que mide el cuerpo respecto a uno de los normales (1; el caballero gigante, 2): la capa de algo tan grande se mece mas
+     * despacio y lo que anda se le nota menos.
+     */
+    private final float tamano;
 
     private AnimadorHueco(SoldadoHueco e) {
         an = Animaciones.de(e.cuerpo());
@@ -114,6 +127,7 @@ public final class AnimadorHueco {
         for (int k = 0; k < 2; k++) penacho[k] = hSi("penacho_" + (k + 1));
         conCapa = capa[3] >= 0;
         conPenacho = penacho[1] >= 0;
+        tamano = DatosCuerpo.de(e.cuerpo()).escala * 16F;
         mArriba = new boolean[n];
         for (String s : new String[]{"cintura", "pecho", "cuello", "cabeza", "brazo_d", "antebrazo_d", "mano_d", "brazo_i",
                 "antebrazo_i", "mano_i"}) mArriba[h(s)] = true;
@@ -121,6 +135,52 @@ public final class AnimadorHueco {
         bloquear = an.clip("bloquear");
         elegir(e.estilo());
         if (conCapa) restoCapa();
+    }
+
+    /**
+     * Donde esta un punto de un hueso con la pose de ahora (parte 13h1: el pie que pisa, para el polvo): {@code x, y, z} en los
+     * pixeles del cuerpo en reposo; {@code out}, en bloques desde los pies del ser (girado hacia donde mira y a su escala).
+     */
+    public org.joml.Vector3f punto(String hueso, float x, float y, float z, float escala, org.joml.Vector3f out) {
+        int i = hSi(hueso);
+        if (i < 0) return out.set(0F, 0F, 0F);
+        mats = Huesos.calcular(var, pose, mats);
+        mats[i].transformPosition(x, y, z, out);
+        out.mul(escala);
+        double r = Math.toRadians(Float.isNaN(yaw) ? 0F : yaw);
+        float c = (float) Math.cos(r), sn = (float) Math.sin(r);
+        // (como la PoseStack del dibujo: girada -yaw alrededor de y)
+        return out.set(out.x * c - out.z * sn, out.y, out.x * sn + out.z * c);
+    }
+
+    /** El pivote de un hueso (pixeles del cuerpo en reposo); null si no lo tiene. */
+    public float[] pivote(String hueso) {
+        int i = hSi(hueso);
+        if (i < 0) return null;
+        return new float[]{var.pivotes()[i * 3], var.pivotes()[i * 3 + 1], var.pivotes()[i * 3 + 2]};
+    }
+
+    /** Si con lo andado ha pisado un pie de esa marcha (la que manda: su peso, mas de la mitad). */
+    private void pisar(Animaciones.Clip c, float antes, float ahora, float peso, float fuerza) {
+        if (c == null || c.pisadas == null || peso < 0.5F || ahora <= antes) return;
+        for (int k = 0; k < c.pisadas.length; k++) {
+            float p = c.pisadas[k];
+            if (Math.floor(ahora - p) > Math.floor(antes - p)) {
+                pasos++;
+                pasoPie = k;
+                pasoFuerza = fuerza * Math.min(1F, peso);
+            }
+        }
+    }
+
+    /** Si entre antes y ahora (segundos) ha dado contra el suelo; el ultimo de la lista, con todo. */
+    private void golpear(float[] impactos, float antes, float ahora, float fuerza) {
+        for (int k = 0; k < impactos.length; k++) {
+            if (antes < impactos[k] && ahora >= impactos[k]) {
+                golpes++;
+                golpeFuerza = k == impactos.length - 1 ? fuerza : fuerza * 0.6F;
+            }
+        }
     }
 
     /** Las animaciones de llevar el arma con ese estilo (las suyas si las tiene; si no, las de siempre). */
@@ -202,6 +262,7 @@ public final class AnimadorHueco {
             dirZ = hacia(dirZ, adelante / l, dt, 0.1F);
             dirX = hacia(dirX, izquierda / l, dt, 0.1F);
         }
+        float faseAndarAntes = faseAndar, faseCorrerAntes = faseCorrer, faseGuardiaAntes = faseGuardia;
         faseAndar += v * dt / Math.max(0.1F, andar.zancada);
         faseCorrer += v * dt / Math.max(0.1F, correr.zancada);
         faseGuardia += v * dt / Math.max(0.1F, gAndar[0].zancada);
@@ -214,6 +275,12 @@ public final class AnimadorHueco {
         wAndar = hacia(wAndar, alerta ? 0F : anda, dt, 0.12F);
         wGuardiaAndar = hacia(wGuardiaAndar, alerta ? anda : 0F, dt, 0.12F);
         wCubierto = hacia(wCubierto, e.cubierto() && e.deathTime <= 0 ? 1F : 0F, dt, 0.08F);
+        // los pasos (los de la marcha que manda, si sus animaciones dicen cuando pisa cada pie)
+        if (e.deathTime <= 0) {
+            pisar(andar, faseAndarAntes, faseAndar, wAndar, 0.6F);
+            pisar(correr, faseCorrerAntes, faseCorrer, wCorrer, 1F);
+            pisar(gAndar[0], faseGuardiaAntes, faseGuardia, wGuardiaAndar, 0.5F);
+        }
 
         // quieto (o en guardia)
         quieto.muestra(tiempo + e.desfase, pose);
@@ -258,6 +325,7 @@ public final class AnimadorHueco {
         if (!acc.equals(accion) || desde != accionDesde) {
             // (lo de antes: la pose entera del fotograma de antes, que se guardo al acabar)
             wAntes = wAccion > 0.01F ? 1F : 0F;
+            taAntes = -1F;
             armaPesoAntes = armaPeso;
             accion = acc;
             accionDesde = desde;
@@ -272,6 +340,9 @@ public final class AnimadorHueco {
             wAccion = Mth.clamp(w, 0F, 1F);
             clipAcc.muestra(Math.min(ta, clipAcc.largo), a);
             pose.mezclar(a, wAccion, null);
+            // (lo que da contra el suelo: un pisoton)
+            if (clipAcc.impactos != null) golpear(clipAcc.impactos, taAntes, ta, 0.8F);
+            taAntes = ta;
         }
         // (la pose que se queda si empieza otra cosa: la de ahora entera)
         if (wAccion > 0.01F) antes.copiar(pose);
@@ -300,7 +371,11 @@ public final class AnimadorHueco {
             float tm = (e.deathTime - 1 + pt) / 20F;
             muerte.muestra(tm, a);
             pose.mezclar(a, Math.min(1F, tm / 0.12F), null);
+            // (al caer: las rodillas y el cuerpo contra el suelo; el ultimo, con todo)
+            if (muerte.impactos != null) golpear(muerte.impactos, tmAntes, tm, 1F);
+            tmAntes = tm;
         } else if (e.deathTime <= 0) {
+            tmAntes = -1F;
             // la cabeza y el cuello, hacia donde mira (lo que haya de la cabeza al cuerpo)
             float yc = Mth.wrapDegrees(Mth.rotLerp(pt, e.yHeadRotO, e.yHeadRot) - yaw);
             yc = Mth.clamp(yc, -70F, 70F) * (1F - wAccion);
@@ -454,14 +529,17 @@ public final class AnimadorHueco {
         }
         float pasos = Math.max(1F, (float) Math.ceil(dt / (1F / 60F)));
         float h = dt / pasos;
-        float a = Mth.clamp(acel * 1.4F, -12F, 12F);
+        // (lo grande: lo que anda y acelera se le nota menos y se mece mas despacio)
+        adelante /= tamano;
+        float a = Mth.clamp(acel / tamano * 1.4F, -12F, 12F);
+        float lento = (float) Math.sqrt(tamano);
         for (int k = 0; k < 4; k++) {
             // lo que quiere: el aire de lo que anda (mas abajo, mas), lo que acelera y lo que se mece
             float libre = adelante * (4.0F + 2.0F * k) + a * (0.6F + 0.25F * k)
-                    + (1.2F + 0.9F * k) * (float) Math.sin(t * (1.7 + 0.3 * k) + e.desfase + k * 0.9);
+                    + (1.2F + 0.9F * k) * (float) Math.sin(t / lento * (1.7 + 0.3 * k) + e.desfase + k * 0.9);
             libre = Mth.clamp(libre, -10F, 70F);
             if (muerto) libre = inc;
-            float kk = 48F - 6F * k, c = 8F - 0.8F * k;
+            float kk = (48F - 6F * k) / tamano, c = (8F - 0.8F * k) / lento;
             for (int s = 0; s < pasos; s++) {
                 capaVel[k] += ((libre - capaAng[k]) * kk - capaVel[k] * c) * h;
                 capaAng[k] += capaVel[k] * h;

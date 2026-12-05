@@ -793,6 +793,9 @@ def piezas(con=GRUPOS):
 
 CAPITAN = False          # (lo pone `hacer`: la textura del capitan)
 ACERO = "#3b3e44"
+# (parte 13h1) el caballero gigante (`gigante.py`, que lo pone al pintar): el hierro ennegrecido, las bandas de bronce, la capa roja
+GIGANTE = False
+ACERO_GIGANTE = "#2b2a28"
 
 
 def _region(pz, h):
@@ -824,7 +827,7 @@ def pintar_placa(pz, pos, nor, den):
     h, w = pos.shape[:2]
     sem = (zlib.crc32(pz.nombre.encode()) % 997) + 7
     reg = _region(pz, h)[:, None] * np.ones((1, w), int)
-    base = T.col(ACERO)
+    base = T.col(ACERO_GIGANTE if GIGANTE else ACERO)
     # el acero: el reflejo, el martillado y las manchas
     rgb = 0.55 * base + 0.6 * reflejo(nor, pos, sem)
     mart = T.ruido3(pos, 0.42, sem + 1, 2)
@@ -925,8 +928,8 @@ def pintar_placa(pz, pos, nor, den):
         rgb[cab] = T.rampa(luz[cab], ["#3a3833", "#6e6a5e", "#b0aa98", "#e2dccb"])
         som = (d >= 0.13) & (d < 0.19)
         rgb[som] *= 0.55
-    # el capitan: las bandas grabadas y doradas por los cantos de las placas grandes
-    if CAPITAN and pz.op.get("dorado"):
+    # el capitan: las bandas grabadas y doradas por los cantos de las placas grandes (el gigante: de bronce)
+    if (CAPITAN or GIGANTE) and pz.op.get("dorado"):
         if d_borde is not None:
             banda = (reg == 0) & (d_borde > 0.12) & (d_borde < 0.34)
         elif by is not None:
@@ -935,7 +938,8 @@ def pintar_placa(pz, pos, nor, den):
         else:
             banda = np.zeros((h, w), bool)
         grab = T.ruido3(pos, 0.14, sem + 11, 2)
-        oro = T.rampa(T.ruido3(pos, 0.6, sem + 12, 2), ["#7a5a22", "#a8803a", "#cfa457"])
+        oro = T.rampa(T.ruido3(pos, 0.6, sem + 12, 2), ["#5a3e1c", "#7f5a2a", "#a2773a"] if GIGANTE
+                      else ["#7a5a22", "#a8803a", "#cfa457"])
         lin = np.abs(grab - 0.5) < 0.06
         oro[lin] *= 0.55
         rgb[banda] = oro[banda]
@@ -980,6 +984,38 @@ def pintar_yelmo(pz, pos, nor, den):
         # el canto vuelto de abajo del yelmo
         canto = y < 26.7
         rgb[canto] = np.minimum(255, rgb[canto] * 1.3 + 8)
+    elif yelmo == "yelmo_gigante":
+        # (parte 13h1) el gran yelmo: dos ranuras de vista, la cruz de refuerzo (una banda que baja por en medio y otra por encima
+        # de la vista) remachada, respiraderos redondos abajo a los dos lados y las bandas de bronce de arriba y de abajo
+        vista = delante & (y > v0) & (y < v1 + 0.04) & (np.abs(x) < 1.7) & (np.abs(x) > 0.24)
+        resp = np.zeros_like(vista)
+        for s in (-1, 1):
+            for fila in range(4):
+                for col in range(3):
+                    xc, yc = s * (0.62 + 0.32 * col + 0.16 * (fila % 2)), 28.4 - 0.36 * fila
+                    resp |= delante & ((x - xc) ** 2 + (y - yc) ** 2 < 0.07 ** 2)
+        a[vista | resp] = 0
+        en_v = (np.abs(x) < 0.3) & (y > 26.8) & (y < 31.6)
+        en_h = (y > v1 + 0.04) & (y < v1 + 0.46) & (np.abs(x) < 2.0)
+        cruz = delante & (en_v | en_h) & (a > 0)
+        rgb[cruz] = np.minimum(255, rgb[cruz] * 1.45 + 16)
+        # (los cantos de la cruz: una linea de luz arriba y a su izquierda, sombra abajo y a su derecha)
+        borde = delante & (a > 0) & ~cruz & (
+            ((np.abs(np.abs(x) - 0.33) < 0.05) & (y > 26.8) & (y < 31.6)) |
+            (((np.abs(y - (v1 + 0.49)) < 0.05) | (np.abs(y - (v1 + 0.01)) < 0.04)) & (np.abs(x) < 2.0)))
+        rgb[borde] *= 0.45
+        luz = delante & cruz & (((x > 0.18) & en_v) | ((y > v1 + 0.36) & en_h))
+        rgb[luz] = np.minimum(255, rgb[luz] * 1.25 + 14)
+        for yc in (27.25, 28.05, 30.45, 31.25):
+            rem = delante & (x ** 2 + (y - yc) ** 2 < 0.1 ** 2)
+            rgb[rem] = T.rampa(np.clip(0.5 + (y[rem] - yc) * 4, 0, 1), ["#3a3833", "#7a756a", "#c6bfac"])
+        for s in (-1, 1):
+            rem = delante & ((x - s * 1.5) ** 2 + (y - (v1 + 0.25)) ** 2 < 0.1 ** 2)
+            rgb[rem] = T.rampa(np.clip(0.5 + (y[rem] - (v1 + 0.25)) * 4, 0, 1), ["#3a3833", "#7a756a", "#c6bfac"])
+        bronce = T.rampa(T.ruido3(pos, 0.3, 187, 2), ["#4a341a", "#7a5a2c", "#a07a40"])
+        # (la banda de bronce de abajo; la de arriba la tapa la corona)
+        banda = y < 26.95
+        rgb[banda] = bronce[banda] * (0.85 + 0.3 * T.ruido3(pos[banda], 0.2, 189, 2))[..., None]
     elif yelmo == "cimera":
         vista = delante & (y > v0) & (y < v1) & (np.abs(x) < 1.62) & (np.abs(x) > 0.27)
         resp = np.zeros_like(vista)
@@ -1014,7 +1050,7 @@ def pintar_capa(pz, pos, nor, den):
     forro = pz.op.get("forro")
     h, w = pos.shape[:2]
     x, y = pos[..., 0], pos[..., 1]
-    base = "#3a1416" if forro else ("#24345a" if CAPITAN else "#223050")
+    base = "#3a1416" if forro else ("#24345a" if CAPITAN else "#4a1416" if GIGANTE else "#223050")
     img = T.tela(pz, pos, nor, den, sem=191 if forro else 193, base=base, sucio=1.0)
     rgb = img[..., :3]
     # los pliegues (luz y sombra)
@@ -1028,7 +1064,7 @@ def pintar_capa(pz, pos, nor, den):
         an = np.vectorize(_capa_ancho)(y)
         Yg = np.mgrid[0:h, 0:w][0] + 0.5
         cen = (np.abs(x) > an - 0.32) | ((Yg > corte[None, :] - 9) & (Yg < corte[None, :] - 3))
-        oro = T.col(H.ORO) * (0.72 + 0.35 * T.ruido3(pos, 0.5, 199, 3))[..., None]
+        oro = T.col("#8a6430" if GIGANTE else H.ORO) * (0.72 + 0.35 * T.ruido3(pos, 0.5, 199, 3))[..., None]
         sucio = np.clip((11.0 - y) / 6.0, 0, 1)[..., None]
         oro = oro * (1 - 0.5 * sucio) + T.col("#3d3026") * 0.5 * sucio
         rgb[cen] = oro[cen]

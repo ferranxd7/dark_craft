@@ -28,7 +28,7 @@ import net.minecraftforge.registries.RegistryObject;
  * El primero, el soldado hueco ({@link SoldadoHueco}); el segundo, el caballero acorazado ({@link CaballeroAcorazado}, parte 13c);
  * el tercero, el aldeano enloquecido ({@link AldeanoEnloquecido}, parte 13d); los tiradores, el ballestero y el arquero huecos
  * ({@link BallesteroHueco}, {@link ArqueroHueco}, parte 13e); el verdugo y el carcelero ({@link Verdugo}, {@link Carcelero}, parte 13f);
- * el perro de guerra ({@link PerroGuerra}, parte 13g).
+ * el perro de guerra ({@link PerroGuerra}, parte 13g); el caballero gigante ({@link CaballeroGigante}, parte 13h).
  */
 public final class Enemigos {
     private Enemigos() {}
@@ -70,6 +70,11 @@ public final class Enemigos {
             () -> EntityType.Builder.<PerroGuerra>of(PerroGuerra::new, MobCategory.MONSTER).sized(0.85F, 0.95F)
                     .clientTrackingRange(10).build(DarkCraftMod.MODID + ":perro_guerra"));
 
+    /** El caballero gigante (parte 13h1): el doble de alto que un hombre. */
+    public static final RegistryObject<EntityType<CaballeroGigante>> CABALLERO_GIGANTE = SERES.register("caballero_gigante",
+            () -> EntityType.Builder.<CaballeroGigante>of(CaballeroGigante::new, MobCategory.MONSTER).sized(1.3F, 4.0F)
+                    .clientTrackingRange(10).build(DarkCraftMod.MODID + ":caballero_gigante"));
+
     public static final RegistryObject<Item> INVOCAR_SOLDADO_HUECO = OBJETOS.register("invocar_soldado_hueco",
             () -> new Invocar(SOLDADO_HUECO::get, new Item.Properties()));
     public static final RegistryObject<Item> INVOCAR_CABALLERO_ACORAZADO = OBJETOS.register("invocar_caballero_acorazado",
@@ -86,6 +91,8 @@ public final class Enemigos {
             () -> new Invocar(CARCELERO::get, new Item.Properties()));
     public static final RegistryObject<Item> INVOCAR_PERRO_GUERRA = OBJETOS.register("invocar_perro_guerra",
             () -> new Invocar(PERRO_GUERRA::get, new Item.Properties()));
+    public static final RegistryObject<Item> INVOCAR_CABALLERO_GIGANTE = OBJETOS.register("invocar_caballero_gigante",
+            () -> new Invocar(CABALLERO_GIGANTE::get, new Item.Properties()));
 
     /**
      * Al deshacerse en ceniza, los pasos con la cota de malla y con las placas (de {@code tools/enemigos/enemigos.py}); los pasos
@@ -100,6 +107,12 @@ public final class Enemigos {
             PERRO_MUERTE = sonido("enemigos.perro_muerte"), PERRO_PASOS = sonido("enemigos.perro_pasos"),
             // (parte 13g2: el chasquido de los dientes al morder y el rugido al saltar)
             PERRO_MORDISCO = sonido("enemigos.perro_mordisco"), PERRO_SALTO = sonido("enemigos.perro_salto");
+    /**
+     * Los del caballero gigante (parte 13h1): sus pasos (el golpe sordo en el suelo y las placas) y cuando da contra el suelo con
+     * todo el cuerpo (al caer, el pisoton). Los pone el cliente cuando su animacion pisa ({@code client/enemigos/PasosGigante}).
+     */
+    public static final RegistryObject<SoundEvent> GIGANTE_PASO = sonido("enemigos.gigante_paso"),
+            GIGANTE_CAIDA = sonido("enemigos.gigante_caida");
 
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("enemigos", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.enemigos")).icon(() -> new ItemStack(INVOCAR_SOLDADO_HUECO.get()))
@@ -124,6 +137,7 @@ public final class Enemigos {
             e.put(VERDUGO.get(), Verdugo.atributos().build());
             e.put(CARCELERO.get(), Carcelero.atributos().build());
             e.put(PERRO_GUERRA.get(), PerroGuerra.atributos().build());
+            e.put(CABALLERO_GIGANTE.get(), CaballeroGigante.atributos().build());
         });
     }
 

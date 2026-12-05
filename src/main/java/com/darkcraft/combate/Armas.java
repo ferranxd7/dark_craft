@@ -91,6 +91,13 @@ public final class Armas {
     /** El bracamarte: de una mano, la hoja de un filo que se ensancha (corta de 1,8 a 13,8); sangra (28 cada golpe). */
     public static final RegistryObject<Arma> BRACAMARTE = OBJETOS.register("bracamarte",
             () -> new Arma("espada", 7.0F, 1.8F, 13.8F, 0.5F, 0.3F, new Item.Properties().stacksTo(1)).con(Estados.Efecto.SANGRE, 28F));
+    /**
+     * La alabarda (parte 13h1: la del caballero gigante; la puede coger el jugador, con los golpes de la lanza): a dos manos, la
+     * derecha en el agarre; la hoja de hacha, el pico y la punta de arriba (cortan de 10 a 22,2); pesada.
+     */
+    public static final RegistryObject<Arma> ALABARDA = OBJETOS.register("alabarda",
+            () -> new Arma("lanza", 9.5F, 10.0F, 22.2F, 0.5F, 0.4F, new Item.Properties().stacksTo(1)).aDosManos(1.4F)
+                    .critico(3.5F));
     /** El farol del carcelero (en su otra mano; lo cuelga el cliente: {@code client/enemigos/FarolCarcelero}): no sale en la pestana. */
     public static final RegistryObject<Item> FAROL_CARCELERO = OBJETOS.register("farol_carcelero",
             () -> new Item(new Item.Properties().stacksTo(1)));
