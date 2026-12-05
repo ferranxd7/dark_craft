@@ -457,6 +457,28 @@ def sonido_desclavar(rng):
     return _norma(roce * 0.8 + metal * 0.25 + chas * 0.6 + gotas * 0.6, 0.85)
 
 
+def sonido_llamarada(rng):
+    """El antorchazo (parte 13d2): la llama que corta el aire, un rugido grave que pasa (ruido que baja de 1.400 a 260 Hz) con
+    el chisporroteo de los trapos ardiendo."""
+    dur = 0.55
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    pasa = _barrido(rng, dur, 1400, 260, ancho=0.9) * np.exp(-((t / dur - 0.42) ** 2) / (2 * 0.17 ** 2))
+    rugido = _banda(rng.standard_normal(n), 60, 260) * np.exp(-((t / dur - 0.45) ** 2) / (2 * 0.2 ** 2))
+    chispas = _banda(rng.standard_normal(n), 2500, 9000) * (rng.random(n) < 0.012) * _env(n, 0.02, 0.4)
+    return _norma(pasa * 0.9 + rugido * 0.7 + chispas * 0.9, 0.8)
+
+
+def sonido_quemadura(rng):
+    """Prenderse fuego (parte 13d2): el golpe sordo de la llama que prende ("fuum"), el siseo y el chisporroteo que sigue."""
+    n = int(1.0 * SR)
+    t = np.arange(n) / SR
+    prende = _banda(rng.standard_normal(n), 90, 700) * _env(n, 0.012, 0.16)
+    siseo = _banda(rng.standard_normal(n), 3000, 9000) * _env(n, 0.03, 0.35) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * t))
+    chispas = _banda(rng.standard_normal(n), 1800, 7000) * (rng.random(n) < 0.02) * _env(n, 0.05, 0.6)
+    return _norma(prende * 1.0 + siseo * 0.35 + chispas * 0.8, 0.85)
+
+
 SONIDOS = {
     "combate.tajo": ("Tajo de espada", "Sword swings", [("tajo_1", lambda r: sonido_tajo(r)), ("tajo_2", lambda r: sonido_tajo(r)),
                                                         ("tajo_3", lambda r: sonido_tajo(r))]),
@@ -475,6 +497,9 @@ SONIDOS = {
     "combate.veneno": ("Envenenado", "Poisoned", [("veneno_1", sonido_veneno)]),
     "combate.critico": ("Golpe crítico", "Critical hit", [("critico_1", sonido_critico), ("critico_2", sonido_critico)]),
     "combate.desclavar": ("Arranca el arma", "Weapon pulled out", [("desclavar_1", sonido_desclavar)]),
+    # (parte 13d2: al final, asi los de antes salen con las mismas semillas)
+    "combate.llamarada": ("Antorchazo", "Torch swing", [("llamarada_1", sonido_llamarada), ("llamarada_2", sonido_llamarada)]),
+    "combate.quemadura": ("Prende fuego", "Set ablaze", [("quemadura_1", sonido_quemadura)]),
 }
 
 

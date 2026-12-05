@@ -27,6 +27,11 @@ public final class HojaHueco {
         return segmento(s, c, t, yaw, "mano_d", "d", 0F, 0F, 1F, a.hojaDesde, a.hojaHasta);
     }
 
+    /** {base, punta} de lo que lleva en la otra mano (la antorcha de los aldeanos, parte 13d2: del agarre izquierdo). */
+    public static synchronized Vec3[] otra(SoldadoHueco s, Animaciones.Clip c, float t, float yaw, Arma a) {
+        return segmento(s, c, t, yaw, "mano_i", "i", 0F, 0F, 1F, a.hojaDesde, a.hojaHasta);
+    }
+
     /** {abajo, arriba} del escudo (de 7 por debajo del agarre a 7 por encima, a lo largo de lo de arriba del escudo). */
     public static synchronized Vec3[] escudo(SoldadoHueco s, Animaciones.Clip c, float t, float yaw) {
         return segmento(s, c, t, yaw, "mano_i", "i", 0F, 0F, 1F, -7F, 7F);

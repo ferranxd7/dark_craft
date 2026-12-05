@@ -87,7 +87,9 @@ public final class Armas {
             BLOQUEAR = sonido("combate.bloquear"), DESVIO = sonido("combate.desvio"), GUARDIA_ROTA = sonido("combate.guardia_rota"),
             RODAR = sonido("combate.rodar"), PASO_ATRAS = sonido("combate.paso_atras"),
             SANGRADO = sonido("combate.sangrado"), VENENO = sonido("combate.veneno"),
-            CRITICO = sonido("combate.critico"), DESCLAVAR = sonido("combate.desclavar");
+            CRITICO = sonido("combate.critico"), DESCLAVAR = sonido("combate.desclavar"),
+            // (parte 13d2) el antorchazo (la llama que corta el aire) y prenderse fuego
+            LLAMARADA = sonido("combate.llamarada"), QUEMADURA = sonido("combate.quemadura");
 
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("armas", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.armas")).icon(() -> new ItemStack(ESPADA_LARGA.get()))
