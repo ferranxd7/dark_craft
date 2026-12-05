@@ -208,7 +208,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         return CORRER;
     }
 
-    /** Si ataca (el caballero acorazado, todavia no: sus golpes van en la parte 13c2). */
+    /** Si ataca (un gancho: el caballero acorazado no atacaba hasta la parte 13c2). */
     protected boolean ataca() {
         return true;
     }
@@ -259,14 +259,91 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         setDropChance(EquipmentSlot.OFFHAND, 0F);
     }
 
-    /** Lo que pega de mas o de menos lo que lleva (con la espada, 1). */
-    private float fuerza() {
-        return switch (variante()) {
+    /** El dano de un golpe (antes de la dificultad): el del golpe por lo que pega de mas o de menos lo que lleva. */
+    protected float danoDe(String a) {
+        float f = switch (variante()) {
             case LANZA -> 1.08F;
             case HACHA -> 1.15F;
             case MAZA -> 1.1F;
             default -> 1F;
         };
+        return f * switch (a) {
+            case "reves" -> REVES;
+            case "estocada" -> ESTOCADA;
+            case "escudo" -> ESCUDO;
+            default -> TAJO;
+        };
+    }
+
+    /** Lo que empuja un golpe (si no se para; parado, algo mas de la mitad): el de escudo, bastante; los demas, nada. */
+    protected double empujon(String a) {
+        return "escudo".equals(a) ? 0.9 : 0.0;
+    }
+
+    /** El tono del silbido de sus golpes (lo que lleva: la lanza, mas agudo; el hacha y la maza, mas grave). */
+    protected float tonoGolpe() {
+        return switch (variante()) {
+            case LANZA -> 1.15F;
+            case HACHA -> 0.88F;
+            case MAZA -> 0.8F;
+            default -> 0.96F;
+        };
+    }
+
+    /** El aguante de su escudo (lo que para antes de que se le rompa la guardia; se recupera). */
+    protected float aguanteEscudoMax() {
+        return AGUANTE_ESCUDO;
+    }
+
+    /**
+     * La postura en lo fuerte de su ataque (su `hiper`, o desde poco antes de cortar hasta que acaba): lo que aguanta de golpes
+     * seguidos sin tambalearse mientras ataca.
+     */
+    protected float posturaHiper() {
+        return POSTURA;
+    }
+
+    /** Lo que se aparta (un paso atras) cuando le atacan de cerca y no tiene escudo (de 0 a 1). */
+    protected float apartarse() {
+        return 0.45F;
+    }
+
+    /**
+     * Elige el golpe (segun lo que lleva y lo cerca que esta, a tiro) y, a veces, el segundo de la tanda: {@link #golpear}.
+     */
+    protected void atacar(LivingEntity obj, double d) {
+        float r = random.nextFloat(), s = random.nextFloat();
+        String g = switch (variante()) {
+            case LANZA -> d < 1.8 && r < 0.3F ? "escudo" : "estocada";
+            case HACHA -> "tajo";
+            case MAZA -> d < 1.8 && r < 0.25F ? "escudo" : "tajo";
+            default -> d < 1.8 && r < 0.2F ? "escudo" : d > 2.2 || r < 0.35F ? "estocada" : "tajo";
+        };
+        String luego = switch (g) {
+            case "tajo" -> s < (variante() == HACHA ? 0.6F : variante() == MAZA ? 0.4F : 0.55F) ? "reves" : null;
+            case "estocada" -> variante() == LANZA && s < 0.35F ? "estocada" : null;
+            default -> null;
+        };
+        golpear(g, luego, obj);
+    }
+
+    /**
+     * Un golpe que empieza desde mas lejos de lo que alcanza (el caballero: el salto, o la estocada con el mandoble, que se echa
+     * adelante), o null: se acerca. Se mira cada tick mientras esta listo para atacar y no esta a tiro.
+     */
+    protected String deLejos(double d) {
+        return null;
+    }
+
+    /** Empieza el golpe g hacia obj y deja apuntado el siguiente de la tanda (o null). */
+    protected final void golpear(String g, String luego, LivingEntity obj) {
+        hacer(g, yawHacia(obj));
+        siguiente = luego;
+    }
+
+    /** Para la prueba: el golpe g hacia obj y el siguiente de la tanda (como {@link #golpear}). */
+    public void golpePrueba(String g, String luego, LivingEntity obj) {
+        golpear(g, luego, obj);
     }
 
     /** Hasta donde ataca (bloques, del centro al del otro). */
@@ -349,7 +426,8 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
     }
 
     public static boolean esGolpe(String a) {
-        return "tajo".equals(a) || "reves".equals(a) || "estocada".equals(a) || "escudo".equals(a);
+        return "tajo".equals(a) || "reves".equals(a) || "estocada".equals(a) || "escudo".equals(a) || "golpe".equals(a)
+                || "salto".equals(a);
     }
 
     /** Si se le puede dar el golpe critico de frente ahora (con la guardia rota o desviado, en su `abierto`; parte 13b3). */
@@ -506,7 +584,8 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
 
     private void tickPelea() {
         long ahora = level().getGameTime();
-        if (ahora >= aguanteDesde && aguanteEscudo < AGUANTE_ESCUDO) aguanteEscudo = Math.min(AGUANTE_ESCUDO, aguanteEscudo + 0.9F);
+        float maxEscudo = aguanteEscudoMax();
+        if (ahora >= aguanteDesde && aguanteEscudo < maxEscudo) aguanteEscudo = Math.min(maxEscudo, aguanteEscudo + 0.9F);
         if (ahora - posturaDesde > 60) postura = 0F;
         // aturdido (le han desviado el golpe; o una maza): abierto
         boolean aturdido = Postura.aturdido(this);
@@ -547,6 +626,10 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         // el sonido del tajo al empezar a cortar
         if (c.corta != null && t >= c.corta[0] && t - 0.05F < c.corta[0]) sonidoGolpe(a);
         barrer(c, t);
+        // el arma contra el suelo (el golpe de arriba abajo y el salto del caballero): el golpe y el polvo; y al sacarla, su sonido
+        if (c.suelo != null)
+            for (int k = 0; k < c.suelo.length; k++)
+                if (t >= c.suelo[k] && t - 0.05F < c.suelo[k]) contraElSuelo(c, c.suelo[k], k == 0);
         // el siguiente golpe de la tanda
         if (siguiente != null && t >= encadena(a, c)) {
             String s = siguiente;
@@ -562,14 +645,34 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
     }
 
     private void sonidoGolpe(String a) {
-        float tono = switch (variante()) {
-            case LANZA -> 1.15F;
-            case HACHA -> 0.88F;
-            case MAZA -> 0.8F;
-            default -> 0.96F;
-        };
-        SoundEvent s = "escudo".equals(a) ? Armas.TAJO_FUERTE.get() : Armas.TAJO.get();
+        float tono = tonoGolpe();
+        // (el de escudo, el de arriba abajo y el salto: el silbido fuerte)
+        SoundEvent s = "escudo".equals(a) || "golpe".equals(a) || "salto".equals(a) ? Armas.TAJO_FUERTE.get() : Armas.TAJO.get();
         level().playSound(null, getX(), getY() + 1.2, getZ(), s, SoundSource.HOSTILE, 0.85F, tono * (0.92F + random.nextFloat() * 0.12F));
+    }
+
+    /** Su arma da contra el suelo ({@code golpe}: el golpe, con su polvo) o la saca de el. */
+    private void contraElSuelo(Animaciones.Clip c, float t, boolean golpe) {
+        if (!(level() instanceof ServerLevel sl) || !(getMainHandItem().getItem() instanceof Arma arma)) return;
+        Vec3 punta = HojaHueco.hoja(this, c, t, accionYaw(), arma)[1];
+        BlockPos b = BlockPos.containing(punta.x, punta.y - 0.2, punta.z);
+        BlockState st = sl.getBlockState(b);
+        if (st.isAir()) {
+            b = b.below();
+            st = sl.getBlockState(b);
+        }
+        if (st.isAir()) return;
+        double y = b.getY() + 1.02;
+        var particula = new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, st);
+        if (golpe) {
+            var son = st.getSoundType(sl, b, this);
+            sl.playSound(null, punta.x, y, punta.z, son.getBreakSound(), SoundSource.HOSTILE, 1.0F, 0.55F);
+            sl.playSound(null, punta.x, y, punta.z, Armas.GUARDIA_ROTA.get(), SoundSource.HOSTILE, 0.4F, 0.62F);
+            sl.sendParticles(particula, punta.x, y, punta.z, 26, 0.35, 0.05, 0.35, 0.12);
+        } else {
+            sl.playSound(null, punta.x, y, punta.z, Armas.DESCLAVAR.get(), SoundSource.HOSTILE, 0.6F, 0.8F);
+            sl.sendParticles(particula, punta.x, y, punta.z, 8, 0.15, 0.04, 0.15, 0.06);
+        }
     }
 
     /** Lo que barre el arma (o el escudo) en este tick: a quien toca le da (una vez por golpe). */
@@ -609,12 +712,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
 
     /** El golpe a s: el dano (con lo del jugador: rodar, parar y desviar, en {@code Defensa}), la sangre y el empujon. */
     private void dar(LivingEntity s, String a, Vec3[] h) {
-        float dano = fuerza() * switch (a) {
-            case "reves" -> REVES;
-            case "estocada" -> ESTOCADA;
-            case "escudo" -> ESCUDO;
-            default -> TAJO;
-        };
+        float dano = danoDe(a);
         s.invulnerableTime = 0;
         boolean dio = s.hurt(new DamageSource(level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(GOLPE), this),
                 dano);
@@ -626,7 +724,8 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
             Vec3 donde = s.getBoundingBox().clip(h[0], h[1]).orElse(s.getBoundingBox().getCenter());
             Efectos.golpe(sl, s, donde, h[1].subtract(h[0]).normalize(), dano);
         }
-        if (dio && "escudo".equals(a)) s.knockback(parado ? 0.5 : 0.9, getX() - s.getX(), getZ() - s.getZ());
+        double empuja = empujon(a);
+        if (dio && empuja > 0) s.knockback(parado ? empuja * 0.55 : empuja, getX() - s.getX(), getZ() - s.getZ());
     }
 
     // ------------------------------------------------------------------ lo que le pasa
@@ -692,8 +791,9 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         Animaciones.Clip c = clipAccion();
         String a = accion();
         float t = tAccion(0F);
-        boolean firme = c != null && esGolpe(a) && c.corta != null && t >= c.corta[0] - 0.25F && t <= c.corta[1];
-        if (firme && postura < POSTURA) return;
+        boolean firme = c != null && esGolpe(a) && (c.hiper != null ? t >= c.hiper[0] && t <= c.hiper[1]
+                : c.corta != null && t >= c.corta[0] - 0.25F && t <= c.corta[1]);
+        if (firme && postura < posturaHiper()) return;
         // (con su armadura aguanta unos cuantos golpes seguidos)
         if (postura < posturaFirme()) return;
         // abierto (la guardia rota, desviado): sigue abierto (el critico)
@@ -815,7 +915,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
                     reaccionado = e.inicio;
                     float r = random.nextFloat();
                     if (tieneEscudo() && r < 0.6F) cubrirHasta = ahora + (long) (pc.largo * 20F) + 6;
-                    else if (!tieneEscudo() && ataca() && r < 0.45F && d < 3.2) {
+                    else if (!tieneEscudo() && ataca() && r < apartarse() && d < 3.2) {
                         cubrir(false);
                         hacer("paso_atras", getYRot());
                         return;
@@ -834,11 +934,23 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
             // a tiro: ataca
             if (listo && d <= alc && ataca()) {
                 cubrir(false);
-                atacar(d);
+                atacar(obj, d);
                 espera = 24 + random.nextInt(36);
                 rodeo = 0;
                 velocidad = 0;
                 return;
+            }
+            // listo y algo lejos: un golpe que empieza desde mas lejos (el salto del caballero, la estocada con el mandoble)
+            if (listo && ataca() && d > alc) {
+                String g = deLejos(d);
+                if (g != null) {
+                    cubrir(false);
+                    golpear(g, null, obj);
+                    espera = 30 + random.nextInt(36);
+                    rodeo = 0;
+                    velocidad = 0;
+                    return;
+                }
             }
             boolean cubre = tieneEscudo() && (ahora < cubrirHasta || (!listo && cubreRodeando && rodeo > 0 && d <= alc + 2.0));
             cubrir(cubre);
@@ -868,23 +980,6 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
             getMoveControl().strafe(adelante * 0.3F, lado * 0.3F);
         }
 
-        private void atacar(double d) {
-            float r = random.nextFloat();
-            String g;
-            switch (variante()) {
-                case LANZA -> g = d < 1.8 && r < 0.3F ? "escudo" : "estocada";
-                case HACHA -> g = "tajo";
-                case MAZA -> g = d < 1.8 && r < 0.25F ? "escudo" : "tajo";
-                default -> g = d < 1.8 && r < 0.2F ? "escudo" : d > 2.2 || r < 0.35F ? "estocada" : "tajo";
-            }
-            hacer(g, yawHacia(obj));
-            float s = random.nextFloat();
-            siguiente = switch (g) {
-                case "tajo" -> s < (variante() == HACHA ? 0.6F : variante() == MAZA ? 0.4F : 0.55F) ? "reves" : null;
-                case "estocada" -> variante() == LANZA && s < 0.35F ? "estocada" : null;
-                default -> null;
-            };
-        }
     }
 
     /** La ronda: de vez en cuando, despacio, a un sitio de alrededor de donde aparecio; se para y mira. */

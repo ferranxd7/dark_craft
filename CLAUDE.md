@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -2254,7 +2254,7 @@ demas.
   "Capitan de los caballeros", el de su mensaje de muerte: `getTypeName`). Armadura 10 y dureza 4, casi no le empujan; aguanta
   18 de golpes seguidos sin tambalearse (el capitan, 26; se olvidan a los 3 s); mas despacio (`ANDAR_K`, `GUARDIA_K`,
   `CORRER_K`: los seres del juego van a unos 44 v² bloques por segundo, con v la velocidad del atributo por eso); los pasos con
-  placas (`enemigos.pasos_placas`, de `enemigos.py`). **Todavia no ataca** (13c2): rodea y se cubre con el escudo.
+  placas (`enemigos.pasos_placas`, de `enemigos.py`). Su pelea, en la 13c2.
   `Enemigos.CABALLERO_ACORAZADO` (0,68 x 2,0) y el objeto `invocar_caballero_acorazado`. En el cliente, el mismo `DibujoHueco`
   y el mismo `AnimadorHueco` (sus animaciones, las de su estilo, y **la capa y el penacho**: la capa son cuatro trozos que
   cuelgan a plomo —o pegados a la espalda si el pecho se inclina hacia delante—, se van hacia atras con lo que anda hacia
@@ -2270,6 +2270,44 @@ demas.
   noche, los ojos), uno que anda y corre (la capa al correr se tiene que ir atras: mas de 12 grados abajo), las alertas con el
   mandoble y con el escudo y el capitan que muere (se tiene que ir del mundo); capturas `cliente_caballero<NN>_<que>` y la linea
   `caballero 13c1: mal N`.
+
+### Parte 13c2: la pelea del caballero acorazado
+
+- **Las animaciones** (`tools/enemigos/caballero_pelea.py`; `caballero_mov.todas()` y `guardar` las juntan con las demas, 43
+  clips, con lo de `COMBATE`): con el mandoble (a dos manos, como `caballero_mov._dos`: el cuerpo por claves desde la guardia a
+  dos manos —`_torso`, el cuello y la cabeza deshacen lo que se tuerce: miran al enemigo— y la mano derecha por claves con la hoja
+  y el filo en los ejes del cuerpo, pasados a los del pecho con lo torcido de cada momento —`_claves_pecho`—; la izquierda en el
+  puno) `dos_tajo` (del hombro derecho en diagonal hasta abajo a la izquierda con un paso; se ve venir: 0,58 s), `dos_reves` (el
+  segundo de la tanda: de donde acaba el tajo barre de lado a lado), `dos_golpe` (por encima de la cabeza y de arriba abajo hasta
+  el suelo: se queda clavado de 0,95 a 1,37, el hueco para castigarle), `dos_estocada` (lo recoge junto a la cadera y se lanza
+  con un paso largo: se echa adelante 1,6), `dos_tambaleo[_fuerte]`, `dos_desviado` (el mandoble despedido por encima del hombro,
+  abierto) y `dos_paso_atras`; con el escudo, `salto` (se agacha, salta 2,8 hacia delante y cae con un tajo de arriba abajo). Lo
+  nuevo de `COMBATE`: `hiper` (en lo fuerte de sus golpes) y `suelo` (cuando el arma da contra el suelo y, si se queda clavada,
+  cuando la saca: `Animaciones.Clip.suelo`). Revisar: `python3 tools/enemigos/caballero_pelea.py --vistas DIR [--solo ...]
+  [--camaras lado,tres_cuartos,frente,arriba]` (y lo que le falta a cada mano) y `--alcance` (**hasta donde llega cada golpe** de
+  centro a centro si el otro no se mueve, con lo que se echa adelante: con el mandoble el tajo 3,0, el reves 2,8, el de arriba
+  abajo 3,2 y la estocada 4,3; el salto 5,0 con la espada y 4,9 con la maza; con la espada el tajo 2,65 y la estocada 3,7; con la
+  maza el tajo 2,5). Lo mas bajo de la hoja (que no se meta en el suelo), `puntas(m)`.
+- **En el juego**: `SoldadoHueco` tiene los ganchos de la pelea (`atacar(obj, d)` —el golpe y el siguiente de la tanda, con
+  `golpear`—, `deLejos(d)` —un golpe desde mas lejos de lo que alcanza, mirado cada tick mientras esta listo y no esta a tiro—,
+  `danoDe(a)`, `empujon(a)`, `tonoGolpe`, `aguanteEscudoMax`, `posturaHiper` —su postura en lo fuerte de su ataque: el `hiper` del
+  clip o, si no tiene, desde poco antes de cortar—, `apartarse`) y `esGolpe` cuenta tambien "golpe" y "salto" (el silbido
+  fuerte). `CaballeroAcorazado`: con el mandoble (alcance 2,9) el tajo (y el reves, 55 %), el golpe de arriba abajo y, algo
+  lejos, la estocada; desde lejos (de 2,9 a 4,0) la estocada con una tirada cada 1,5 s (30 %); con el escudo, los golpes del
+  soldado (la espada alcanza 2,5; la maza 2,3) y desde 3,4 a 4,7 el salto (25 % cada 1,5 s). El dano (antes de la dificultad):
+  con el mandoble 8 el tajo, 7 el reves, 11 el de arriba abajo y 9 la estocada; con la espada 6, 5, 7 la estocada, 3 el escudo y
+  8 el salto; con la maza 6,5, 5,5, 3 y 9; el capitan, 1,25 veces. Empuja el de escudo (1), el de arriba abajo (0,6), el salto
+  (0,7) y los del mandoble un poco. En lo fuerte de sus golpes aguanta 1,8 veces su postura (32 de golpes seguidos; el capitan,
+  47); su escudo aguanta 100 (el capitan, 130); casi nunca se aparta (20 %). **El arma contra el suelo** (`contraElSuelo`, con el
+  `suelo` del clip): el ruido del bloque que golpea, grave, un choque de metal y el polvo de ese bloque; al sacarla,
+  `combate.desclavar`. Desviado con el mandoble, `dos_desviado` (abierto: el critico de frente, el de recibir del soldado).
+- Pruebas: en el plan `caballeros` (y en el `enemigos` y en el completo), `caballero13c2`: el del mandoble con su IA contra el
+  jugador quieto (sin dano), 20 s (que empiece dos golpes o mas y de alguno; la primera vez que corta cada golpe, una captura); a
+  mano: su golpe de arriba abajo al jugador sin la resistencia y con hambre (asi no se cura: le tiene que quitar 11), un golpe de
+  20 le tambalea quieto y no en lo fuerte de su golpe, su tajo desviado con el escudo del jugador (dos_desviado, abierto) y el
+  critico de frente, la estocada desde 3,8 (le llega) y la tanda del tajo y el reves (dos golpes dados); el de la espada y el
+  escudo, el salto desde 4,2 (se echa adelante 2 o mas y da), el aguante de su escudo (100) y 12 s con su IA (que ataque);
+  capturas `cliente_cabpelea<NN>_<que>` y la linea `caballero 13c2: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
