@@ -71,6 +71,41 @@
       }
     ]
   },
+  "combate.ballesta_disparo": {
+    "subtitle": "subtitles.darkcraft.combate.ballesta_disparo",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/ballesta_disparo_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/ballesta_disparo_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.ballesta_nuez": {
+    "subtitle": "subtitles.darkcraft.combate.ballesta_nuez",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/ballesta_nuez_1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.ballesta_tensar": {
+    "subtitle": "subtitles.darkcraft.combate.ballesta_tensar",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/ballesta_tensar_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/ballesta_tensar_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "combate.bloquear": {
     "subtitle": "subtitles.darkcraft.combate.bloquear",
     "sounds": [

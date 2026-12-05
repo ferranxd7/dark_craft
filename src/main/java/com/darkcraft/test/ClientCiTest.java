@@ -220,6 +220,7 @@ public final class ClientCiTest {
             fin = aldeano13d2(fin + 20, true);
             fin = tirador13e1(fin + 20, true);
             fin = tirador13e2(fin + 20, true);
+            fin = ballestero13e2b(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -227,6 +228,7 @@ public final class ClientCiTest {
             log("Plan: los tiradores huecos (parte 13e: el ballestero y el arquero: su cuerpo, sus armas, como se mueven y los disparos)");
             int fin = tirador13e1(20, true);
             fin = tirador13e2(fin + 20, true);
+            fin = ballestero13e2b(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -264,6 +266,7 @@ public final class ClientCiTest {
         fin = aldeano13d2(fin + 20, false);
         fin = tirador13e1(fin + 20, false);
         fin = tirador13e2(fin + 20, false);
+        fin = ballestero13e2b(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -4849,17 +4852,29 @@ public final class ClientCiTest {
             sp.teleportTo(sp.serverLevel(), c.getX() + 5.0, c.getY() + 0.6, c.getZ() + 4.6, 160F, 8F);
             desde[0] = c.getX();
             desde[2] = c.getZ();
+            desde[1] = sp.serverLevel().getGameTime();
         }));
-        atTicks(t + 22, "captura: tirador correr", m -> {
-            String r = resumenTirador(m, 3);
-            log("  tiradores: corriendo: " + r);
-            if (!(valorResumen(r, "correr ") > 0.2F)) mal[0]++;
-            shot(m, "cliente_tirador11_correr");
-        });
+        // (lo que corre en el cliente, lo mas que se vea de t + 12 a t + 22: con el servidor lento, en la build 203, a los 22 ticks
+        // del cliente el servidor habia hecho la mitad y el arquero aun no corria del todo)
+        final float[] corre = {0F};
+        for (int k = 12; k <= 22; k++) {
+            final int kk = k;
+            atTicks(t + k, kk == 22 ? "captura: tirador correr" : "· tirador corriendo", m -> {
+                String r = resumenTirador(m, 3);
+                float v = valorResumen(r, "correr ");
+                if (!Float.isNaN(v)) corre[0] = Math.max(corre[0], v);
+                if (kk < 22) return;
+                log("  tiradores: corriendo: " + r + String.format(java.util.Locale.ROOT, " (lo mas: %.2f)", corre[0]));
+                if (!(corre[0] > 0.2F)) mal[0]++;
+                shot(m, "cliente_tirador11_correr");
+            });
+        }
         atTicks(t + 22, "Tiradores: lo que corre", m -> server(m, sp -> {
             var c = TIRADORES.get(3);
-            double v = Math.hypot(c.getX() - desde[0], c.getZ() - desde[2]) / 1.1;
-            log(String.format(java.util.Locale.ROOT, "  tiradores: en 1 s ha corrido %.2f bloques", v));
+            // (por los ticks del servidor: el cliente va por su cuenta)
+            double seg = Math.max(0.2, (sp.serverLevel().getGameTime() - desde[1]) / 20.0);
+            double v = Math.hypot(c.getX() - desde[0], c.getZ() - desde[2]) / seg;
+            log(String.format(java.util.Locale.ROOT, "  tiradores: en 1 s ha corrido %.2f bloques (en %.2f s del servidor)", v, seg));
             if (v < 2.5) mal[0]++;
         }));
         atTicks(t + 50, "Tiradores: parar", m -> server(m, sp -> {
@@ -5044,6 +5059,278 @@ public final class ClientCiTest {
         return t + 10;
     }
 
+    // ------------------------------------------------------------------ los disparos del ballestero (parte 13e2b)
+
+    private static com.darkcraft.enemigos.BallesteroHueco BALLESTERO;
+    private static com.darkcraft.combate.Maniqui DIANA_BALLESTERO;
+
+    private static com.darkcraft.enemigos.BallesteroHueco ballesteroCliente(Minecraft m) {
+        if (m.level == null || BALLESTERO == null) return null;
+        return m.level.getEntity(BALLESTERO.getId()) instanceof com.darkcraft.enemigos.BallesteroHueco b ? b : null;
+    }
+
+    /** La propiedad "darkcraft:armada" de la ballesta del ballestero en el cliente (lo que elige su dibujo; -1: no esta). */
+    private static float armadaCliente(Minecraft m) {
+        var b = ballesteroCliente(m);
+        if (b == null) return -1F;
+        var f = net.minecraft.client.renderer.item.ItemProperties.getProperty(com.darkcraft.combate.Armas.BALLESTA.get(),
+                new net.minecraft.resources.ResourceLocation(DarkCraftMod.MODID, "armada"));
+        return f == null ? -1F : f.call(b.getMainHandItem(), m.level, b, 0);
+    }
+
+    /**
+     * Los disparos del ballestero (parte 13e2b): uno con su IA contra el jugador (en supervivencia, sin dano: apunta, dispara y la
+     * arma; los virotes le dan), con capturas en el momento (apuntando, al disparar, el virote en el aire y armandola: de punta en el
+     * suelo, tirando de la cuerda —la ballesta suelta de las manos y su dibujo a medio tensar en el cliente—, el virote en la mano);
+     * a mano, un virote que le da (le quita su dano, 9 en normal, y le tambalea fuerte); y de cerca, de tres cuartos, el ballestero
+     * apuntando, disparando a un maniqui (que recibe el virote) y armandola paso a paso. Capturas {@code cliente_ballesta<NN>_<que>};
+     * la linea "ballestero 13e2b: mal N".
+     */
+    private static int ballestero13e2b(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        atTicks(t, "Ballestero: preparar", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 4.5;
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                if (castillo) {
+                    o[0] = 10724.5;
+                    o[1] = 298;
+                    o[2] = -4214.5;
+                } else {
+                    int x = (int) Math.floor(sp.getX()), z = (int) Math.floor(sp.getZ());
+                    o[1] = sueloLlano(lvl, x + 4, z);
+                    o[0] = x + 0.5;
+                    o[2] = z + 0.5;
+                }
+                if (BALLESTERO != null && lvl.getEntity(BALLESTERO.getId()) != null) BALLESTERO.discard();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(false);
+                sp.removeAllEffects();
+                sp.setHealth(sp.getMaxHealth());
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                        20 * 45, 4, false, false));
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                sp.teleportTo(lvl, o[0], o[1] + 0.05, o[2], -90F, 4F);
+                var b = com.darkcraft.enemigos.Enemigos.BALLESTERO_HUECO.get().create(lvl);
+                b.moveTo(o[0] + 13.0, o[1], o[2], 90F, 0F);
+                b.setYBodyRot(90F);
+                b.setYHeadRot(90F);
+                b.setNoAi(true);
+                lvl.addFreshEntity(b);
+                b.preparar(0);
+                BALLESTERO = b;
+                com.darkcraft.combate.Proyectil.disparados = com.darkcraft.combate.Proyectil.impactos = 0;
+                com.darkcraft.combate.Proyectil.atravesados = com.darkcraft.combate.Proyectil.rebotados = 0;
+                com.darkcraft.enemigos.BallesteroHueco.disparaEnseguida = false;
+                log(String.format(java.util.Locale.ROOT, "  ballestero: el jugador en %.1f,%.1f,%.1f y el ballestero a 13 bloques al este;"
+                        + " cargada %s", o[0], o[1], o[2], b.cargada()));
+            });
+        });
+        t += 40;
+        atTicks(t, "Ballestero: la camara", m -> com.darkcraft.client.combate.Camara.poner(-78F, 5F));
+        atTicks(t + 5, "Ballestero: con su IA", m -> server(m, sp -> {
+            BALLESTERO.calmar();
+            BALLESTERO.setNoAi(false);
+        }));
+        // (fijado: se mueve de lado y en la build 201 se salia del dibujo)
+        atTicks(t + 8, "Ballestero: fijarlo", m -> {
+            var b = ballesteroCliente(m);
+            if (b != null) com.darkcraft.client.combate.Fijar.fijar(b);
+        });
+        // con su IA (30 s): las capturas en su momento (apuntando, al disparar, el virote en el aire y armandola)
+        final String[] momentos = {"apuntar", "disparo", "armar", "armar", "armar", "armar"};
+        final float[] cuando = {0.25F, 0.03F, 0.6F, 1.2F, 2.2F, 2.6F};
+        final String[] noms = {"cliente_ballesta01_apunta", "cliente_ballesta02_dispara", "cliente_ballesta03_en_el_suelo",
+                "cliente_ballesta04_tira_de_la_cuerda", "cliente_ballesta05_virote_en_la_mano", "cliente_ballesta06_armada"};
+        final int[] hechas = {0};
+        final float[] tirando = {-1F, -1F, -1F};
+        for (int k = 8; k <= 600; k++) {
+            final int kk = k;
+            atTicks(t + k, "· el ballestero con su IA", m -> {
+                if (hechas[0] < noms.length && capturaCuando == null) {
+                    final int i = hechas[0];
+                    capturaCuando = pt -> {
+                        var b = ballesteroCliente(m);
+                        if (b == null) return false;
+                        return momentos[i].equals(b.accion()) && b.tAccion(pt) >= cuando[i];
+                    };
+                    capturaHecha = pt -> {
+                        var b = ballesteroCliente(m);
+                        var an = com.darkcraft.client.enemigos.AnimadorHueco.de(b);
+                        float arm = armadaCliente(m);
+                        if (i == 3) {
+                            tirando[0] = arm;
+                            tirando[1] = an.armaPeso;
+                            tirando[2] = (float) Math.sqrt(Math.pow(b.getX() - b.xo, 2) + Math.pow(b.getZ() - b.zo, 2)) * 20F;
+                        }
+                        log(String.format(java.util.Locale.ROOT, "  ballestero: %s a %.2f s, armada %.2f (la suelta %.2f), cargada %s; %s",
+                                b.accion(), b.tAccion(pt), arm, an.armaPeso, b.cargada(), an.resumen));
+                        shot(m, noms[i]);
+                        hechas[0] = i + 1;
+                    };
+                }
+                if (kk == 600) {
+                    capturaCuando = null;
+                    capturaHecha = null;
+                }
+            });
+        }
+        t += 605;
+        atTicks(t, "Ballestero: soltarlo", m -> com.darkcraft.client.combate.Fijar.soltar());
+        atTicks(t, "Ballestero: lo de su IA", m -> server(m, sp -> {
+            var b = BALLESTERO;
+            boolean ok = b.disparados >= 2 && com.darkcraft.combate.Proyectil.impactos >= 1 && hechas[0] >= 5
+                    && Math.abs(tirando[0] - 0.25F) < 0.01F && tirando[1] > 0.9F && tirando[2] < 0.05F;
+            log(String.format(java.util.Locale.ROOT, "  ballestero: con su IA ha disparado %d (salieron %d, dieron %d), capturas %d de %d;"
+                            + " tirando de la cuerda, la ballesta %.2f, suelta %.2f y se mueve %.2f por segundo; el jugador, vida %.1f%s",
+                    b.disparados, com.darkcraft.combate.Proyectil.disparados, com.darkcraft.combate.Proyectil.impactos, hechas[0],
+                    noms.length, tirando[0], tirando[1], tirando[2], sp.getHealth(), ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+            b.setNoAi(true);
+            b.getNavigation().stop();
+            b.calmar();
+            b.hacer("", b.getYRot());
+            for (var e : sp.serverLevel().getEntitiesOfClass(com.darkcraft.combate.Proyectil.class, sp.getBoundingBox().inflate(40))) e.discard();
+            sp.removeAllEffects();
+            sp.setHealth(sp.getMaxHealth());
+            sp.teleportTo(sp.serverLevel(), o[0], o[1] + 0.05, o[2], -90F, 4F);
+        }));
+        t += 20;
+        // a mano: un virote que le da (9 en normal; le tambalea fuerte)
+        final float[] vida = new float[1];
+        atTicks(t, "Ballestero: un virote que le da", m -> server(m, sp -> {
+            sp.getFoodData().setFoodLevel(14);
+            sp.getFoodData().setSaturation(0F);
+            vida[0] = sp.getHealth();
+            com.darkcraft.combate.Proyectil.impactos = 0;
+            var desde = BALLESTERO.salida(90F, 0F);
+            var obj = sp.position().add(0, sp.getBbHeight() * 0.6, 0);
+            var dir = com.darkcraft.combate.Proyectil.apuntar(desde, obj, com.darkcraft.combate.Proyectil.VEL_VIROTE);
+            sp.serverLevel().addFreshEntity(com.darkcraft.combate.Proyectil.de(sp.serverLevel(), BALLESTERO,
+                    com.darkcraft.combate.Proyectil.VIROTE, com.darkcraft.combate.Armas.BALLESTA.get().dano, desde, dir));
+        }));
+        atTicks(t + 6, "captura: virote herido", m -> shot(m, "cliente_ballesta07_herido"));
+        atTicks(t + 14, "Ballestero: lo que le quito", m -> server(m, sp -> {
+            float quito = vida[0] - sp.getHealth();
+            var e = com.darkcraft.combate.Combate.de(sp);
+            boolean ok = com.darkcraft.combate.Proyectil.impactos == 1 && Math.abs(quito - 9F) < 0.6F && "tambaleo_fuerte".equals(e.clip);
+            log(String.format(java.util.Locale.ROOT, "  ballestero: un virote le quito %.2f (%s), dieron %d, el jugador %s; \"%s\"%s", quito,
+                    com.darkcraft.combate.Proyectil.ultimoImpacto, com.darkcraft.combate.Proyectil.impactos, e.clip,
+                    sp.getCombatTracker().getDeathMessage().getString(), ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+            sp.setHealth(sp.getMaxHealth());
+            sp.getFoodData().setFoodLevel(20);
+        }));
+        t += 30;
+        // de cerca, de tres cuartos por delante: apunta y dispara a un maniqui (13 bloques al oeste) y la arma
+        atTicks(t, "Ballestero: de cerca", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            for (var e : lvl.getEntitiesOfClass(com.darkcraft.combate.Proyectil.class, sp.getBoundingBox().inflate(40))) e.discard();
+            sp.setGameMode(GameType.CREATIVE);
+            sp.getAbilities().flying = true;
+            sp.onUpdateAbilities();
+            sp.setInvulnerable(true);
+            var b = BALLESTERO;
+            b.moveTo(o[0] + 13.0, o[1], o[2], 90F, 0F);
+            b.setYBodyRot(90F);
+            b.setYHeadRot(90F);
+            var d = com.darkcraft.combate.Armas.MANIQUI.get().create(lvl);
+            d.moveTo(o[0], o[1], o[2], -90F, 0F);
+            lvl.addFreshEntity(d);
+            DIANA_BALLESTERO = d;
+            b.setTarget(d);
+            b.cargar(true);
+            sp.teleportTo(lvl, b.getX() - 2.6, b.getY() + 0.4, b.getZ() + 2.4, -132F, 12F);
+            sp.setYHeadRot(-132F);
+        }));
+        atTicks(t + 4, "Ballestero: primera persona", m -> m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        atTicks(t + 20, "Ballestero: apunta", m -> server(m, sp -> {
+            com.darkcraft.enemigos.BallesteroHueco.disparaEnseguida = true;
+            boolean apunta = BALLESTERO.apuntarPrueba(DIANA_BALLESTERO);
+            log("  ballestero: de cerca, cargada " + BALLESTERO.cargada() + ", apunta " + apunta);
+        }));
+        final String[] cerca = {"cliente_ballesta08_apuntando", "cliente_ballesta09_disparo", "cliente_ballesta10_la_baja",
+                "cliente_ballesta11_el_pie_en_el_estribo", "cliente_ballesta12_coge_la_cuerda", "cliente_ballesta13_tira",
+                "cliente_ballesta14_en_la_nuez", "cliente_ballesta15_coge_el_virote", "cliente_ballesta16_lo_pone",
+                "cliente_ballesta17_a_la_cara"};
+        final String[] cercaAcc = {"apuntar", "disparo", "armar", "armar", "armar", "armar", "armar", "armar", "armar", "armar"};
+        final float[] cercaT = {0.15F, 0.04F, 0.3F, 0.62F, 0.9F, 1.25F, 1.62F, 2.12F, 2.36F, 2.7F};
+        final int[] hechasCerca = {0};
+        final boolean[] armo = {false};
+        for (int k = 22; k <= 160; k++) {
+            final int kk = k;
+            atTicks(t + k, "· el ballestero de cerca", m -> {
+                // (despues del disparo, a armarla: sin su IA no la empieza el solo)
+                server(m, sp -> {
+                    var b = BALLESTERO;
+                    if (!armo[0] && "disparo".equals(b.accion()) && b.tAccion(0F) > 0.65F) {
+                        armo[0] = true;
+                        b.hacer("armar", 90F);
+                    }
+                });
+                if (hechasCerca[0] < cerca.length && capturaCuando == null) {
+                    final int i = hechasCerca[0];
+                    capturaCuando = pt -> {
+                        var b = ballesteroCliente(m);
+                        return b != null && cercaAcc[i].equals(b.accion()) && b.tAccion(pt) >= cercaT[i];
+                    };
+                    capturaHecha = pt -> {
+                        var b = ballesteroCliente(m);
+                        var an = com.darkcraft.client.enemigos.AnimadorHueco.de(b);
+                        log(String.format(java.util.Locale.ROOT, "  ballestero: de cerca, %s a %.2f s, armada %.2f (la suelta %.2f), cargada %s",
+                                b.accion(), b.tAccion(pt), armadaCliente(m), an.armaPeso, b.cargada()));
+                        shot(m, cerca[i]);
+                        hechasCerca[0] = i + 1;
+                    };
+                }
+                if (kk == 160) {
+                    capturaCuando = null;
+                    capturaHecha = null;
+                }
+            });
+        }
+        t += 165;
+        atTicks(t, "Ballestero: el maniqui", m -> server(m, sp -> {
+            float recibio = DIANA_BALLESTERO.recibido;
+            boolean ok = hechasCerca[0] == cerca.length && recibio > 0F && BALLESTERO.cargada();
+            log(String.format(java.util.Locale.ROOT, "  ballestero: de cerca, capturas %d de %d; el maniqui recibio %.1f; armada otra vez %s%s",
+                    hechasCerca[0], cerca.length, recibio, BALLESTERO.cargada(), ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+        }));
+        t += 10;
+        atTicks(t, "Ballestero: fin", m -> {
+            log("ballestero 13e2b: mal " + mal[0]);
+            com.darkcraft.enemigos.BallesteroHueco.disparaEnseguida = false;
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                if (BALLESTERO != null && lvl.getEntity(BALLESTERO.getId()) != null) BALLESTERO.discard();
+                if (DIANA_BALLESTERO != null && lvl.getEntity(DIANA_BALLESTERO.getId()) != null) DIANA_BALLESTERO.discard();
+                for (var e : lvl.getEntitiesOfClass(com.darkcraft.combate.Proyectil.class, sp.getBoundingBox().inflate(40))) e.discard();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+            });
+        });
+        return t + 10;
+    }
+
     // ------------------------------------------------------------------ los disparos del arquero (parte 13e2)
 
     private static com.darkcraft.enemigos.ArqueroHueco ARQUERO;
@@ -5209,13 +5496,21 @@ public final class ClientCiTest {
             com.darkcraft.combate.Proyectil.impactos = 0;
             flechaA(sp.serverLevel(), ARQUERO.salida(90F, 0F), sp);
         }));
-        atTicks(t + 7, "captura: flecha herido", m -> shot(m, "cliente_flecha05_herido"));
+        // (si se ha tambaleado: se mira cada tick; el tambaleo dura 0,45 s y la flecha tarda lo suyo: en la build 202, a los 14
+        // ticks ya se le habia pasado)
+        final String[] tambaleo = {null};
+        for (int k = 1; k <= 14; k++) {
+            if (k == 7) atTicks(t + 7, "captura: flecha herido", m -> shot(m, "cliente_flecha05_herido"));
+            atTicks(t + k, "· el jugador tambaleado", m -> server(m, sp -> {
+                String c = com.darkcraft.combate.Combate.de(sp).clip;
+                if (c != null && c.startsWith("tambaleo")) tambaleo[0] = c;
+            }));
+        }
         atTicks(t + 14, "Arquero: lo que le quito", m -> server(m, sp -> {
             float quito = vida[0] - sp.getHealth();
-            var e = com.darkcraft.combate.Combate.de(sp);
-            boolean ok = com.darkcraft.combate.Proyectil.impactos == 1 && Math.abs(quito - 6.5F) < 0.6F && "tambaleo".equals(e.clip);
+            boolean ok = com.darkcraft.combate.Proyectil.impactos == 1 && Math.abs(quito - 6.5F) < 0.6F && "tambaleo".equals(tambaleo[0]);
             log(String.format(java.util.Locale.ROOT, "  arquero: una flecha le quito %.2f (%s), dieron %d, el jugador %s; \"%s\"%s", quito,
-                    com.darkcraft.combate.Proyectil.ultimoImpacto, com.darkcraft.combate.Proyectil.impactos, e.clip,
+                    com.darkcraft.combate.Proyectil.ultimoImpacto, com.darkcraft.combate.Proyectil.impactos, tambaleo[0],
                     sp.getCombatTracker().getDeathMessage().getString(), ok ? "" : "  MAL"));
             if (!ok) mal[0]++;
             sp.setHealth(sp.getMaxHealth());

@@ -559,6 +559,10 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         ventana = -1;
         if (!level().isClientSide) {
             getNavigation().stop();
+            // (lo de andar de lado se queda puesto: el juego solo lo quita al volver a pedirlo, y con lo que hace de una vez
+            // seguia resbalando de lado: el ballestero armando la ballesta, en la build 201)
+            setXxa(0F);
+            setZza(0F);
             setYRot(Mth.wrapDegrees(yaw));
             yBodyRot = getYRot();
             if (esGolpe(accion)) ataques++;

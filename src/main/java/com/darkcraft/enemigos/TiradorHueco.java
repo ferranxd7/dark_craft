@@ -209,6 +209,8 @@ public abstract class TiradorHueco extends SoldadoHueco {
             setTarget(null);
             calmar();
             getNavigation().stop();
+            setXxa(0F);
+            setZza(0F);
             distanciaEnemigo = -1;
         }
 
@@ -230,6 +232,9 @@ public abstract class TiradorHueco extends SoldadoHueco {
                 getNavigation().stop();
                 velocidad = 0;
             }
+            // (y lo de andar de lado: el juego no lo quita solo)
+            setXxa(0F);
+            setZza(0F);
         }
 
         @Override
@@ -241,6 +246,8 @@ public abstract class TiradorHueco extends SoldadoHueco {
             distanciaEnemigo = d;
             if (ocupado() || Postura.aturdido(TiradorHueco.this)) {
                 velocidad = 0;
+                setXxa(0F);
+                setZza(0F);
                 return;
             }
             setYRot(Mth.approachDegrees(getYRot(), yawHacia(obj), 15F));

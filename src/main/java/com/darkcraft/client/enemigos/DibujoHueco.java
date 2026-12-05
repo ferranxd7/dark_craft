@@ -6,6 +6,7 @@ import com.darkcraft.cuerpo.DatosCuerpo;
 import com.darkcraft.cuerpo.Huesos;
 import com.darkcraft.cuerpo.Pose;
 import com.darkcraft.enemigos.ArqueroHueco;
+import com.darkcraft.enemigos.BallesteroHueco;
 import com.darkcraft.enemigos.SoldadoHueco;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -97,9 +98,14 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
             // (el arquero, parte 13e2: la cuerda del arco hasta la mano, lo tensado y la flecha)
             ArcoArquero.Estado arco = e instanceof ArqueroHueco aq && e.deathTime <= 0 ? ArcoArquero.preparar(aq, anim, mats, var) : null;
             if (arco == null) anim.tension = 0F;
-            mano(e, e.getMainHandItem(), false, var, ps, buf, luz, suelta, anim.yaw, datos.escala, pt);
-            mano(e, e.getOffhandItem(), true, var, ps, buf, luz, suelta, anim.yaw, datos.escala, pt);
+            // (el ballestero, parte 13e2b: la ballesta suelta al armarla, la cuerda en las manos y el virote en la mano)
+            BallestaBallestero.Estado ballesta = e instanceof BallesteroHueco bh && e.deathTime <= 0
+                    ? BallestaBallestero.preparar(bh, anim, mats, var) : null;
+            if (ballesta == null) anim.armada = -1F;
+            mano(e, e.getMainHandItem(), false, var, ps, buf, luz, suelta, anim, datos.escala, pt);
+            mano(e, e.getOffhandItem(), true, var, ps, buf, luz, suelta, anim, datos.escala, pt);
             if (arco != null) ArcoArquero.dibujar((ArqueroHueco) e, arco, ps, buf, luz);
+            if (ballesta != null) BallestaBallestero.dibujar((BallesteroHueco) e, ballesta, ps, buf, luz);
         }
         ps.popPose();
         super.render(e, yaw, pt, ps, buf, luz);
@@ -157,14 +163,17 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
      * escudo a la izquierda, boca arriba).
      */
     private static void mano(SoldadoHueco e, ItemStack cosa, boolean izquierda, DatosCuerpo.Variante var, PoseStack ps,
-                             MultiBufferSource buf, int luz, float suelta, float yaw, float escala, float pt) {
+                             MultiBufferSource buf, int luz, float suelta, AnimadorHueco anim, float escala, float pt) {
         if (cosa.isEmpty()) return;
         int hueso = var.indice(izquierda ? "mano_i" : "mano_d");
         float[] g = var.agarres().get(izquierda ? "i" : "d");
         if (hueso < 0 || g == null) return;
+        float yaw = anim.yaw;
         ps.pushPose();
         Vector4f ag = mats[hueso].transform(new Vector4f(g[0], g[1], g[2], 1F));
         Quaternionf giro = mats[hueso].getNormalizedRotation(new Quaternionf());
+        // (suelta de las manos, si la animacion lo dice: la ballesta al armarla)
+        if (!izquierda) anim.armaSuelta(ag, giro);
         if (suelta > 0F) {
             // donde se queda en el suelo (en los ejes del cuerpo: el que muere cae hacia delante)
             float[] med = medidas(e, cosa);

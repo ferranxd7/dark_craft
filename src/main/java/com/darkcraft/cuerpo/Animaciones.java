@@ -60,7 +60,14 @@ public final class Animaciones {
          * coge la flecha y cuando la encoca, y cuando sale (al soltar) o desde cuando puede soltar (tensando). Null, nada.
          */
         public final float[] cuerda, flecha, suelta;
+        /** Lo de la ballesta (parte 13e2b, el ballestero): cuando la cuerda queda en la nuez al armarla. Null, nada. */
+        public final float[] cebada;
         private final float[][] q, p;
+        /**
+         * El arma suelta de las manos (parte 13e2b: la ballesta al armarla, apoyada en el suelo): por fotograma, su agarre (x, y, z,
+         * pixeles) y su giro (w, x, y, z) en los ejes del cuerpo. Null: va en la mano.
+         */
+        private final float[][] arma;
 
         Clip(String nombre, JsonObject c) {
             this.nombre = nombre;
@@ -87,6 +94,14 @@ public final class Animaciones {
             cuerda = cb != null && cb.has("cuerda") ? floats(cb.getAsJsonArray("cuerda")) : null;
             flecha = cb != null && cb.has("flecha") ? floats(cb.getAsJsonArray("flecha")) : null;
             suelta = cb != null && cb.has("suelta") ? floats(cb.getAsJsonArray("suelta")) : null;
+            cebada = cb != null && cb.has("cebada") ? floats(cb.getAsJsonArray("cebada")) : null;
+            if (c.has("arma")) {
+                JsonArray as = c.getAsJsonArray("arma");
+                arma = new float[as.size()][];
+                for (int f = 0; f < arma.length; f++) arma[f] = floats(as.get(f).getAsJsonArray());
+            } else {
+                arma = null;
+            }
             JsonArray qs = c.getAsJsonArray("q"), ps = c.getAsJsonArray("p");
             q = new float[qs.size()][];
             p = new float[ps.size()][];
@@ -109,6 +124,40 @@ public final class Animaciones {
 
         public int fotogramas() {
             return q.length;
+        }
+
+        /** Si el arma va suelta de las manos en este clip ({@link #armaEn}). */
+        public boolean armaSuelta() {
+            return arma != null;
+        }
+
+        /**
+         * Donde va el arma suelta a los t segundos: {@code out} = agarre x, y, z (pixeles, ejes del cuerpo) y el giro w, x, y, z.
+         * False si en este clip va en la mano.
+         */
+        public boolean armaEn(float t, float[] out) {
+            if (arma == null) return false;
+            int n = arma.length;
+            float f = bucle ? (t / largo - (float) Math.floor(t / largo)) * n : Math.max(0F, Math.min(t * fps, n - 1));
+            int a = Math.min(n - 1, (int) f);
+            int b = bucle ? (a + 1) % n : Math.min(n - 1, a + 1);
+            float s = f - a;
+            float[] fa = arma[a], fb = arma[b];
+            for (int k = 0; k < 3; k++) out[k] = fa[k] + (fb[k] - fa[k]) * s;
+            float w2 = fb[3], x2 = fb[4], y2 = fb[5], z2 = fb[6];
+            if (fa[3] * w2 + fa[4] * x2 + fa[5] * y2 + fa[6] * z2 < 0) {
+                w2 = -w2;
+                x2 = -x2;
+                y2 = -y2;
+                z2 = -z2;
+            }
+            float w = fa[3] + (w2 - fa[3]) * s, x = fa[4] + (x2 - fa[4]) * s, y = fa[5] + (y2 - fa[5]) * s, z = fa[6] + (z2 - fa[6]) * s;
+            float l = (float) Math.sqrt(w * w + x * x + y * y + z * z);
+            out[3] = w / l;
+            out[4] = x / l;
+            out[5] = y / l;
+            out[6] = z / l;
+            return true;
         }
 
         /**

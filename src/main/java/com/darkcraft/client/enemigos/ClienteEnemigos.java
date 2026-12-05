@@ -37,8 +37,11 @@ public final class ClienteEnemigos {
     @SubscribeEvent
     public static void alPreparar(FMLClientSetupEvent e) {
         e.enqueueWork(() -> {
+            // (parte 13e2b: al armarla y al disparar, lo que diga su animacion —{@link BallestaBallestero}—: en reposo, tensando,
+            // con la cuerda en la nuez o armada)
             ItemProperties.register(Armas.BALLESTA.get(), new ResourceLocation(DarkCraftMod.MODID, "armada"),
-                    (cosa, nivel, quien, semilla) -> quien instanceof BallesteroHueco b ? (b.cargada() ? 1F : 0F)
+                    (cosa, nivel, quien, semilla) -> quien instanceof BallesteroHueco b
+                            ? (AnimadorHueco.de(b).armada >= 0F ? AnimadorHueco.de(b).armada : b.cargada() ? 1F : 0F)
                             : cosa.hasTag() && cosa.getTag().getBoolean("Armada") ? 1F : 0F);
             // (parte 13e2) el arco del arquero: 0 si la mano no tiene la cuerda (el dibujo con su cuerda); si no, lo tensado (el
             // dibujo sin cuerda: la pone {@link ArcoArquero})

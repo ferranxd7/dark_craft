@@ -117,9 +117,7 @@ final class ArcoArquero {
             ps.mulPose(s.giroI);
             float tn = tensionDibujo(Math.max(0.05F, s.tension));
             Vector3f a = culata(tn, 1F), b = culata(tn, -1F), p = new Vector3f(0F, s.sy, s.sz);
-            if (cuerda == null) cuerda = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                    .apply(new ResourceLocation("darkcraft", "block/cuerda_trenzada"));
-            VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
+            VertexConsumer vc = cuerdas(buf);
             tubo(ps, vc, a, p, luz);
             tubo(ps, vc, p, b, luz);
             ps.popPose();
@@ -150,8 +148,15 @@ final class ArcoArquero {
         ps.popPose();
     }
 
-    /** Un tubo fino de cuatro caras de a a b (la cuerda). */
-    private static void tubo(PoseStack ps, VertexConsumer vc, Vector3f a, Vector3f b, int luz) {
+    /** Lo que dibuja las cuerdas (la textura de la cuerda trenzada de los bloques). */
+    static VertexConsumer cuerdas(MultiBufferSource buf) {
+        if (cuerda == null) cuerda = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                .apply(new ResourceLocation("darkcraft", "block/cuerda_trenzada"));
+        return buf.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
+    }
+
+    /** Un tubo fino de cuatro caras de a a b (la cuerda; antes, {@link #cuerdas}). */
+    static void tubo(PoseStack ps, VertexConsumer vc, Vector3f a, Vector3f b, int luz) {
         float r = 0.085F;
         Vector3f d = new Vector3f(b).sub(a);
         float largo = d.length();
