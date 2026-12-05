@@ -464,32 +464,37 @@ def paso_atras():
 
 
 def muerte():
-    """La muerte (1,7 s): se le doblan las de detras, luego las de delante, y cae de lado (sobre la derecha), la cabeza la ultima;
-    tendido, un temblor."""
+    """La muerte (1,7 s): se le doblan las de detras (se sienta), luego las de delante (cae de pecho) y rueda sobre la derecha;
+    tendido de lado, las patas sueltas (las de arriba caidas sobre las de abajo) y un temblor. (El giro de la raiz es alrededor
+    del suelo de debajo del perro: al rodar, la raiz se mueve para que el cuerpo quede tendido en el suelo y no se hunda.)"""
     L = 1.7
     m = MovPerro("muerte", L, bucle=False)
-    # el cuerpo baja y se tumba sobre la derecha (giro en z, positivo hacia la derecha del perro... la derecha es -x: giro -z)
-    m.mover("raiz", (0.0, (0, 0, 0)), (0.35, (0, -2.5, -0.3)), (0.7, (0, -5.0, 0.0)), (1.0, (-1.5, -7.6, 0.2)), (L, (-1.6, -7.8, 0.2)))
-    m.giro("raiz", (0.0, (0, 0, 0)), (0.35, (-4.0, 0, 0)), (0.7, (4.0, 0, -12.0)), (1.0, (2.0, 0, -78.0)), (1.15, (2.0, 0, -86.0)),
-           (1.25, (2.0, 0, -82.0)), (L, (2.0, 0, -84.0)))
-    m.giro("cuello", (0.0, (0, 0, 0)), (0.5, (10.0, 0, 0)), (1.0, (14.0, 0, 6.0)), (1.2, (18.0, 0, 14.0)), (1.3, (16.0, 0, 11.0)),
-           (L, (16.0, 0, 12.0)))
-    m.giro("cabeza", (0.0, (0, 0, 0)), (0.8, (-6.0, 0, 0)), (1.2, (-8.0, 0, 8.0)), (L, (-8.0, 0, 8.0)))
+    # tendido sobre la derecha: giro +z (el lomo hacia -x); el centro del cuerpo, a unos 4 del suelo y 3,5 a su derecha
+    m.giro("raiz", (0.0, (0, 0, 0)), (0.35, (-6.0, 0, 0)), (0.7, (6.0, 0, 14.0)), (0.85, (4.0, 0, 46.0)), (1.0, (2.0, 0, 78.0)),
+           (1.15, (2.0, 0, 88.0)), (1.25, (2.0, 0, 82.0)), (L, (2.0, 0, 84.0)))
+    m.mover("raiz", (0.0, (0, 0, 0)), (0.35, (0, -0.9, -0.3)), (0.7, (1.2, -2.6, 0.0)), (0.85, (5.9, 0.6, 0.2)),
+            (1.0, (8.8, 3.4, 0.2)), (1.15, (9.1, 4.5, 0.2)), (1.25, (9.0, 3.6, 0.2)), (L, (9.0, 3.9, 0.2)))
+    m.giro("cuello", (0.0, (0, 0, 0)), (0.5, (10.0, 0, 0)), (1.0, (14.0, 0, -6.0)), (1.2, (18.0, 0, -14.0)), (1.3, (16.0, 0, -11.0)),
+           (L, (16.0, 0, -12.0)))
+    m.giro("cabeza", (0.0, (0, 0, 0)), (0.8, (-6.0, 0, 0)), (1.2, (-8.0, 0, -8.0)), (L, (-8.0, 0, -8.0)))
     m.giro("mandibula", (0.0, (6.0, 0, 0)), (0.3, (26.0, 0, 0)), (1.0, (14.0, 0, 0)), (L, (16.0, 0, 0)))
     for k in range(4):
-        m.giro("cola%d" % (k + 1), (0.0, (0, 0, 0)), (1.0, ((-10.0 if k == 0 else 4.0), 0, 6.0)), (L, ((-10.0 if k == 0 else 4.0), 0, 6.0)))
-    # las patas: las de detras se doblan primero; tendido, quedan de lado (sin IK: giros a mano)
+        m.giro("cola%d" % (k + 1), (0.0, (0, 0, 0)), (1.0, ((-10.0 if k == 0 else 4.0), 0, -6.0)),
+               (L, ((-10.0 if k == 0 else 4.0), 0, -6.0)))
+    # las patas: las de detras se doblan primero (se sienta), luego las de delante (cae de pecho); tendido, quedan sueltas y las
+    # de arriba (las izquierdas) caen hacia el suelo (giro -z: hacia la -x del cuerpo, que tendido es abajo)
     for lado, s in (("d", -1.0), ("i", 1.0)):
-        m.giro("muslo_" + lado, (0.0, (0, 0, 0)), (0.35, (-35.0, 0, 0)), (0.7, (-40.0, 0, 0)), (1.0, (-20.0, 0, s * 8.0)),
-               (L, (-18.0, 0, s * 6.0)))
-        m.giro("pierna_" + lado, (0.0, (0, 0, 0)), (0.35, (50.0, 0, 0)), (0.7, (60.0, 0, 0)), (1.0, (30.0, 0, 0)), (L, (28.0, 0, 0)))
-        m.giro("corvejon_" + lado, (0.0, (0, 0, 0)), (0.35, (-30.0, 0, 0)), (0.7, (-40.0, 0, 0)), (1.0, (-15.0, 0, 0)),
+        cae = -4.0 if lado == "d" else -18.0
+        m.giro("muslo_" + lado, (0.0, (0, 0, 0)), (0.35, (-38.0, 0, 0)), (0.7, (-44.0, 0, 0)), (1.0, (-20.0, 0, cae * 0.6)),
+               (L, (-18.0, 0, cae)))
+        m.giro("pierna_" + lado, (0.0, (0, 0, 0)), (0.35, (58.0, 0, 0)), (0.7, (66.0, 0, 0)), (1.0, (30.0, 0, 0)), (L, (28.0, 0, 0)))
+        m.giro("corvejon_" + lado, (0.0, (0, 0, 0)), (0.35, (-34.0, 0, 0)), (0.7, (-44.0, 0, 0)), (1.0, (-15.0, 0, 0)),
                (L, (-12.0, 0, 0)))
-        m.giro("pie_" + lado, (0.0, (0, 0, 0)), (0.35, (10.0, 0, 0)), (1.0, (30.0, 0, 0)), (L, (30.0, 0, 0)))
-        m.giro("hombro_" + lado, (0.0, (0, 0, 0)), (0.4, (10.0, 0, 0)), (0.7, (35.0, 0, 0)), (1.0, (20.0, 0, s * 6.0)),
-               (L, (18.0, 0, s * 5.0)))
-        m.giro("codo_" + lado, (0.0, (0, 0, 0)), (0.4, (-20.0, 0, 0)), (0.7, (-55.0, 0, 0)), (1.0, (-25.0, 0, 0)), (L, (-22.0, 0, 0)))
-        m.giro("carpo_" + lado, (0.0, (0, 0, 0)), (0.7, (30.0, 0, 0)), (1.0, (10.0, 0, 0)), (L, (12.0, 0, 0)))
+        m.giro("pie_" + lado, (0.0, (0, 0, 0)), (0.35, (14.0, 0, 0)), (1.0, (30.0, 0, 0)), (L, (30.0, 0, 0)))
+        m.giro("hombro_" + lado, (0.0, (0, 0, 0)), (0.4, (12.0, 0, 0)), (0.7, (50.0, 0, 0)), (1.0, (20.0, 0, cae * 0.6)),
+               (L, (18.0, 0, cae)))
+        m.giro("codo_" + lado, (0.0, (0, 0, 0)), (0.4, (-22.0, 0, 0)), (0.7, (-100.0, 0, 0)), (1.0, (-25.0, 0, 0)), (L, (-22.0, 0, 0)))
+        m.giro("carpo_" + lado, (0.0, (0, 0, 0)), (0.7, (70.0, 0, 0)), (1.0, (10.0, 0, 0)), (L, (12.0, 0, 0)))
         m.giro("mano_" + lado, (0.0, (0, 0, 0)), (0.7, (20.0, 0, 0)), (1.0, (25.0, 0, 0)), (L, (25.0, 0, 0)))
     return m
 

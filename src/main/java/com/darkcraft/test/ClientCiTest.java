@@ -5880,7 +5880,9 @@ public final class ClientCiTest {
                 float yaw, pitch;
                 switch (kk) {
                     case 0 -> { x = c.getX() - 2.3; y = c.getY() - 0.2; z = c.getZ() + 0.4; yaw = -100F; pitch = 16F; }
-                    case 1, 4 -> { x = c.getX() + 0.1; y = c.getY() - 0.15; z = c.getZ() - 2.6; yaw = 0F; pitch = 14F; }
+                    case 1 -> { x = c.getX() + 0.1; y = c.getY() - 0.15; z = c.getZ() - 2.6; yaw = 0F; pitch = 14F; }
+                    // (el gris, de tres cuartos por detras del pardo: si no, el pardo tapa)
+                    case 4 -> { x = c.getX() + 0.6; y = c.getY() - 0.5; z = c.getZ() - 1.25; yaw = 26F; pitch = 20F; }
                     case 2 -> { x = c.getX() + 2.5; y = c.getY() + 0.1; z = c.getZ() - 0.6; yaw = 80F; pitch = 20F; }
                     case 3 -> { x = c.getX() - 2.2; y = c.getY() - 0.52; z = c.getZ() - 0.9; yaw = -57F; pitch = 4F; }
                     default -> { x = c.getX() - 2.2; y = c.getY() - 0.1; z = c.getZ() - 1.4; yaw = -58F; pitch = 16F; }
@@ -5900,8 +5902,13 @@ public final class ClientCiTest {
         atTicks(t + 20, "captura: perros noche", m -> shot(m, "cliente_perro08_noche"));
         atTicks(t + 26, "Perros: de dia otra vez", m -> server(m, sp -> {
             sp.serverLevel().setDayTime(6000);
-            // (el que va a andar, con su IA unos ticks antes: si no, no esta en el suelo y no hace el camino)
+            // (el que va a andar, con su IA unos ticks antes: si no, no esta en el suelo y no hace el camino; los otros dos, a un lado:
+            // si no, tapaban al que anda)
             PERROS.get(1).setNoAi(false);
+            for (int k : new int[]{0, 2}) {
+                var c = PERROS.get(k);
+                c.teleportTo(o[0] + 12.0, c.getY(), c.getZ());
+            }
         }));
         t += 40;
         // el gris anda (al paso), despues trota y despues corre (al galope); la camara al sur, donde va a pasar
@@ -6002,7 +6009,8 @@ public final class ClientCiTest {
             com.darkcraft.client.combate.Camara.pruebaCI = true;
             m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             com.darkcraft.client.combate.Ajustes.distancia = 6.0;
-            com.darkcraft.client.combate.Camara.poner(-60F, 14F);
+            // (detras del jugador, que mira al este, hacia el perro: el perro a la derecha; al sureste hay un muro)
+            com.darkcraft.client.combate.Camara.poner(-120F, 14F);
         });
         for (int k = 10; k <= 160; k += 5) {
             final int kk = k;
