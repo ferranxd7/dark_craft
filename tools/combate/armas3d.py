@@ -67,6 +67,15 @@ TEXTURAS.update({
     "arco_largo_0": dict(_ARCO), "arco_largo_1": dict(_ARCO), "arco_largo_2": dict(_ARCO), "arco_largo_3": dict(_ARCO),
     "flecha": {"asta": "arma_asta_fresno", "hueso": "hueso", "pluma": "arma_plumas", "punta": "arma_acero_viejo"},
     "virote": {"asta": "arma_asta_fresno", "punta": "arma_acero_viejo", "aleta": "arma_cuero_puno"},
+    # (parte 13f1) las del verdugo y el carcelero
+    "hacha_verdugo": {"hoja": "arma_acero_viejo", "hierro": "arma_acero_oscuro", "asta": "arma_madera_vieja",
+                      "cuero": "arma_cuero_puno"},
+    "espada_verdugo": {"hoja": "arma_hoja_verdugo", "guarda": "arma_acero_oscuro", "cuero": "arma_cuero_puno",
+                       "pomo": "arma_acero_oscuro"},
+    "porra": {"madera": "arma_madera_vieja", "hierro": "arma_acero_oscuro", "cuero": "arma_cuero_puno"},
+    "bracamarte": {"hoja": "arma_acero_viejo", "guarda": "arma_acero_oscuro", "cuero": "arma_cuero_puno",
+                   "pomo": "arma_acero_oscuro"},
+    "farol_carcelero": {"hierro": "arma_acero_oscuro", "cuerno": "arma_cuerno"},
 })
 # (los que no salen en la pestana ni se pueden coger: los otros dibujos de un arma, para las "overrides")
 VARIANTES = {"ballesta_armada", "ballesta_tensando", "ballesta_cebada", "arco_largo_0", "arco_largo_1", "arco_largo_2",
@@ -928,6 +937,202 @@ def virote():
     virote_en(P, (8.0, 8.0, 8.0 - 2.7), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0))
     return P
 
+# ---------------------------------------------------------------- los del verdugo y el carcelero (parte 13f1)
+def hoja_roma(P, z0, z1, ancho, grueso, vaceo_z=None, hondo=0.1, cx=8.0, cy=8.0, hueco="hoja"):
+    """La hoja de la espada de verdugo: ancha, de filos casi paralelos, la punta roma (redonda: un cuarto de circulo a cada
+    lado, del radio del ancho) y la acanaladura del primer tercio."""
+    estaciones = [z0, z0 + 0.5]
+    if vaceo_z:
+        estaciones += [vaceo_z[0], vaceo_z[0] + 0.7, vaceo_z[1] - 0.7, vaceo_z[1]]
+    zr = z1 - ancho
+    estaciones += [zr - 1.2, zr]
+    estaciones += [zr + ancho * (1.0 - math.cos(math.pi / 2 * k / 6)) for k in range(1, 6)]
+    estaciones = sorted(set(round(z, 4) for z in estaciones if z0 <= z < z1))
+    secciones = []
+    for z in estaciones:
+        f = (z - z0) / (z1 - z0)
+        w = ancho * (1.0 - 0.06 * f)
+        t = grueso * (1.0 - 0.25 * f)
+        if z > zr:
+            q = (z - zr) / ancho
+            r = math.sqrt(max(0.0, 1.0 - q * q))
+            w *= max(0.08, r)
+            t *= max(0.3, r)
+        v = 0.0
+        if vaceo_z and vaceo_z[0] <= z <= vaceo_z[1]:
+            v = hondo * min(1.0, (z - vaceo_z[0]) / 0.7, (vaceo_z[1] - z) / 0.7)
+        secciones.append((z, seccion_hoja(w, t, v)))
+    def u_de(z):
+        return 16.0 * (z - z0) / (z1 - z0)
+    for (za, sa), (zb, sb) in zip(secciones, secciones[1:]):
+        n = len(sa)
+        for j in range(n):
+            j2 = (j + 1) % n
+            pts = [Vector((cx + sa[j][0], cy + sa[j][1], za)), Vector((cx + sa[j2][0], cy + sa[j2][1], za)),
+                   Vector((cx + sb[j2][0], cy + sb[j2][1], zb)), Vector((cx + sb[j][0], cy + sb[j][1], zb))]
+            v0, v1 = V_SECCION[j]
+            uvs = [(u_de(za), v0), (u_de(za), v1), (u_de(zb), v1), (u_de(zb), v0)]
+            cara_hacia(P, pts, uvs, hueco, (pts[0] + pts[1] + pts[2] + pts[3]) / 4 - Vector((cx, cy, (za + zb) / 2)))
+    zf, sf = secciones[-1]
+    tip = Vector((cx, cy, z1))
+    n = len(sf)
+    for j in range(n):
+        j2 = (j + 1) % n
+        a = Vector((cx + sf[j][0], cy + sf[j][1], zf))
+        b = Vector((cx + sf[j2][0], cy + sf[j2][1], zf))
+        v0, v1 = V_SECCION[j]
+        cara_hacia(P, [a, b, tip], [(u_de(zf), v0), (u_de(zf), v1), (16.0, (v0 + v1) / 2)], hueco,
+                   (a + b) / 2 - Vector((cx, cy, zf)) + Vector((0, 0, 0.3)))
+    z, s0 = secciones[0]
+    cara_hacia(P, [Vector((cx + x, cy + y, z)) for x, y in s0], [(0.2 + (x + 0.5), 8 + y) for x, y in s0], hueco, (0, 0, -1))
+
+def espada_verdugo():
+    """La espada de verdugo (como las de los verdugos de las ciudades: para cortar, no para pinchar): la hoja ancha de filos
+    paralelos con la punta roma y la acanaladura del primer tercio (grabada: la leyenda y la horca, en su textura), la guarda en
+    cruz corta y recta, el puno largo de cuero para las dos manos y el pomo de pera."""
+    P = Pieza()
+    hoja_roma(P, 10.15, 24.0, 1.32, 0.3, vaceo_z=(10.9, 15.2), hondo=0.1)
+    guarda_cruz(P, 9.85, 2.6, 0.38, 1.3, 0.0)
+    puno(P, 5.0, 9.6, 0.5, 0.58)
+    torno_z(P, [(3.7, 0.38), (3.95, 0.74), (4.3, 0.9), (4.7, 0.84), (5.0, 0.6), (5.15, 0.5)], 10, "pomo",
+            tapa_ini="pomo", tapa_fin="pomo")
+    bloque(P, (8.0, 8.0, 3.6), (0.46, 0.46, 0.3), "pomo")
+    return P
+
+def hacha_verdugo():
+    """El hacha de verdugo (a dos manos): el mango de fresno viejo con el regaton de hierro abajo y el puno de cuero para las dos
+    manos, las dos tiras de hierro que bajan de la cabeza por el mango, el ojo y la hoja grande en media luna (el filo curvo de
+    arriba abajo, la punta de arriba que sube algo y la barba que baja), el talon plano por detras y el remate de arriba."""
+    P = Pieza()
+    torno_z(P, [(4.6, 0.3), (4.8, 0.6), (5.3, 0.58), (5.5, 0.5)], 8, "hierro", tapa_ini="hierro")
+    torno_z(P, [(5.5, 0.52), (12.0, 0.54), (18.0, 0.5), (23.1, 0.47)], 8, "asta", tapa_fin="asta")
+    puno(P, 5.5, 10.2, 0.56, 0.6, hueco="cuero")
+    # las tiras de hierro (las "langets") a los dos lados del mango, bajo el ojo, con sus clavos
+    for lado in (-1, 1):
+        bloque(P, (8.0 + lado * 0.55, 8.0, 16.6), (0.1, 0.58, 3.8), "hierro")
+        for z in (15.2, 16.6, 18.0):
+            bloque(P, (8.0 + lado * 0.62, 8.0, z), (0.12, 0.24, 0.24), "hierro")
+    # el ojo y el talon
+    bloque(P, (8.0, 8.1, 20.75), (1.36, 1.8, 4.5), "hierro")
+    bloque(P, (8.0, 9.25, 20.75), (1.08, 0.62, 3.0), "hierro")
+    # la hoja (hacia -y): abajo la barba, que baja junto al filo; arriba la punta, que sube algo
+    def borde(u):
+        return (18.7 - 3.3 * u ** 1.6, 22.7 + 1.3 * u ** 1.8)
+    hoja_hacha(P, borde, 5.9, 0.42, filas=8, cols=8)
+    torno_z(P, [(22.95, 0.5), (23.25, 0.42), (23.4, 0.2)], 8, "hierro", tapa_fin="hierro")
+    return P
+
+def porra():
+    """La porra herrada del carcelero: el puno de cuero con el boton y la tira para la muneca, el palo de roble que engorda
+    hacia la cabeza, tres zunchos de hierro con sus puntas y el casquete de arriba con su pincho."""
+    P = Pieza()
+    torno_z(P, [(5.3, 0.3), (5.5, 0.64), (5.95, 0.6), (6.25, 0.48)], 8, "hierro", tapa_ini="hierro")
+    perfil = [(6.25, 0.5), (8.0, 0.52), (10.4, 0.56), (12.5, 0.72), (14.5, 0.92), (16.5, 1.06), (18.5, 1.12), (20.4, 1.1),
+              (21.2, 0.96)]
+    torno_z(P, perfil, 10, "madera")
+    puno(P, 6.3, 10.0, 0.56, 0.6, hueco="cuero")
+    # la tira de cuero para la muneca (un lazo que cuelga del boton)
+    anillo(P, (8.0, 8.0, 4.6), 0.7, 0.09, "yz", "cuero", n=10, lados=4)
+    # los zunchos, con sus puntas (pequenas piramides de cuatro caras)
+    for z in (13.6, 16.6, 19.6):
+        r = _radio_en(perfil, z)
+        torno_z(P, [(z - 0.32, r + 0.1), (z + 0.32, r + 0.1)], 12, "hierro", tapa_ini="hierro", tapa_fin="hierro")
+        for k in range(6):
+            a = 2 * math.pi * (k + (0.5 if z == 16.6 else 0.0)) / 6
+            ca, sa = math.cos(a), math.sin(a)
+            tubo(P, [(8.0 + (r + 0.08) * ca, 8.0 + (r + 0.08) * sa, z), (8.0 + (r + 0.55) * ca, 8.0 + (r + 0.55) * sa, z)],
+                 [0.22, 0.02], 4, math.pi / 4, [0.0, 0.0], "hierro", v_de=lambda q: 4.0 * q, tapa_ini="hierro")
+    torno_z(P, [(21.0, 1.04), (21.5, 0.98), (21.95, 0.7), (22.15, 0.3)], 10, "hierro")
+    tubo(P, [(8.0, 8.0, 22.1), (8.0, 8.0, 23.0)], [0.26, 0.02], 4, math.pi / 4, [0.0, 0.0], "hierro", v_de=lambda q: 4.0 * q)
+    return P
+
+def hoja_falcata(P, z0, z1, y_lomo, ancho, grueso, hueco="hoja", filas=6, cols=10, cx=8.0, cy=8.0):
+    """La hoja del bracamarte (de un filo): el lomo recto (y_lomo) de la base a la punta y el filo hacia -y que se ensancha hacia
+    la punta (`ancho(f)`: lo ancho a cada f de 0 a 1 a lo largo) y vuelve en curva a la punta, que esta en el lomo (la punta
+    recortada); el grueso, en el lomo, y el bisel hasta el filo."""
+    def punto(i, j, lado):
+        u, w = i / filas, j / cols
+        z = z0 + (z1 - z0) * w
+        a = ancho(w)
+        y = cy + y_lomo - a * u
+        t = grueso * (1.0 if u < 0.55 else max(0.05, 1.0 - (u - 0.55) / 0.45)) * (0.4 + 0.6 * min(1.0, a / 0.9))
+        return Vector((cx + lado * t, y, z))
+    def uv(i, j):
+        return (16.0 * j / cols, 4.0 + 12.0 * i / filas)
+    for i in range(filas):
+        for j in range(cols):
+            for lado in (-1, 1):
+                pts = [punto(i, j, lado), punto(i, j + 1, lado), punto(i + 1, j + 1, lado), punto(i + 1, j, lado)]
+                cara_hacia(P, pts, [uv(i, j), uv(i, j + 1), uv(i + 1, j + 1), uv(i + 1, j)], hueco, (lado, 0, 0))
+    for j in range(cols):
+        for i, signo, v0, v1 in ((0, 1, 0.5, 1.5), (filas, -1, 15.6, 16.0)):
+            pts = [punto(i, j, -1), punto(i, j, 1), punto(i, j + 1, 1), punto(i, j + 1, -1)]
+            fuera = (0, signo, 0.0 if signo > 0 else 0.4 * (j / cols) ** 3)
+            cara_hacia(P, pts, [(16.0 * j / cols, v0), (16.0 * j / cols, v1), (16.0 * (j + 1) / cols, v1),
+                                (16.0 * (j + 1) / cols, v0)], hueco, fuera)
+    for i in range(filas):
+        for j, signo in ((0, -1), (cols, 1)):
+            pts = [punto(i, j, -1), punto(i, j, 1), punto(i + 1, j, 1), punto(i + 1, j, -1)]
+            cara_hacia(P, pts, [(0.5, 4.0 + 12.0 * i / filas), (1.5, 4.0 + 12.0 * i / filas),
+                                (1.5, 4.0 + 12.0 * (i + 1) / filas), (0.5, 4.0 + 12.0 * (i + 1) / filas)], hueco, (0, 0, signo))
+
+def bracamarte():
+    """El bracamarte (el alfanje de los carceleros): la hoja de un filo, mas ancha hacia la punta y con la punta recortada en
+    curva hasta el lomo, la guarda en cruz con los gavilanes caidos hacia el puno, el puno de cuero y el pomo de rueda."""
+    P = Pieza()
+    def ancho(f):
+        a = 1.25 + 1.2 * f ** 1.3
+        if f > 0.78:
+            q = (f - 0.78) / 0.22
+            a *= max(0.06, math.sqrt(max(0.0, 1.0 - q ** 2.2)))
+        return a
+    hoja_falcata(P, 9.75, 21.8, 0.55, ancho, 0.24)
+    guarda_cruz(P, 9.45, 2.4, 0.3, 1.1, -0.55)
+    puno(P, 4.6, 9.05, 0.46, 0.54)
+    pomo_rueda(P, 3.75, 0.82, 0.3)
+    return P
+
+def farol():
+    """El farol del carcelero (se lleva colgando del aro: el agarre en el aro, el puno metido por el, y el farol hacia -z): el aro
+    de arriba, el tejadillo en piramide con su chimenea, el marco de hierro (la base y la tapa y los cuatro postes) y las cuatro
+    ventanas de cuerno con su reja en cruz, que relucen con la vela de dentro (a plena luz)."""
+    P = Pieza()
+    a = 1.25                         # medio ancho
+    z_base, z_tapa = 0.0, 4.0        # (de abajo arriba, en los ejes del farol; luego se sube: el aro, en el agarre)
+    r_aro = 0.82
+    sube = 7.55 - (z_tapa + 2.0 + r_aro)       # el centro del aro un poco por debajo del agarre (el puno, por dentro)
+    def Z(z):
+        return z + sube
+    bloque(P, (8.0, 8.0, Z(z_base - 0.16)), (2 * a + 0.34, 2 * a + 0.34, 0.32), "hierro")
+    bloque(P, (8.0, 8.0, Z(z_tapa + 0.14)), (2 * a + 0.28, 2 * a + 0.28, 0.28), "hierro")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            bloque(P, (8.0 + sx * a, 8.0 + sy * a, Z((z_base + z_tapa) / 2)), (0.32, 0.32, z_tapa - z_base), "hierro")
+    for nx, ny in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        d = a - 0.06
+        if nx:
+            pts = [Vector((8.0 + nx * d, 8.0 - nx * a, Z(z_base))), Vector((8.0 + nx * d, 8.0 + nx * a, Z(z_base))),
+                   Vector((8.0 + nx * d, 8.0 + nx * a, Z(z_tapa))), Vector((8.0 + nx * d, 8.0 - nx * a, Z(z_tapa)))]
+        else:
+            pts = [Vector((8.0 + ny * a, 8.0 + ny * d, Z(z_base))), Vector((8.0 - ny * a, 8.0 + ny * d, Z(z_base))),
+                   Vector((8.0 - ny * a, 8.0 + ny * d, Z(z_tapa))), Vector((8.0 + ny * a, 8.0 + ny * d, Z(z_tapa)))]
+        cara_hacia(P, pts, [(0, 16), (16, 16), (16, 0), (0, 0)], "cuerno", (nx, ny, 0))
+        c = (pts[0] + pts[2]) / 2
+        if nx:
+            bloque(P, (c.x + nx * 0.07, c.y, c.z), (0.12, 2 * a, 0.18), "hierro")
+            bloque(P, (c.x + nx * 0.07, c.y, c.z), (0.12, 0.18, z_tapa - z_base), "hierro")
+        else:
+            bloque(P, (c.x, c.y + ny * 0.07, c.z), (2 * a, 0.12, 0.18), "hierro")
+            bloque(P, (c.x, c.y + ny * 0.07, c.z), (0.18, 0.12, z_tapa - z_base), "hierro")
+    vert = Vector((8.0, 8.0, Z(z_tapa + 1.45)))
+    esq = [Vector((8.0 + sx * (a + 0.22), 8.0 + sy * (a + 0.22), Z(z_tapa + 0.28))) for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+    for k in range(4):
+        p0, p1 = esq[k], esq[(k + 1) % 4]
+        cara_hacia(P, [p0, p1, vert], [(0, 16), (16, 16), (8, 0)], "hierro", (p0 + p1) / 2 - Vector((8.0, 8.0, Z(z_tapa))))
+    torno_z(P, [(Z(z_tapa + 1.1), 0.36), (Z(z_tapa + 1.95), 0.34)], 8, "hierro", tapa_fin="hierro")
+    anillo(P, (8.0, 8.0, Z(z_tapa + 2.0 + r_aro)), r_aro, 0.11, "yz", "hierro", n=14, lados=5)
+    return P
+
 MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga, "mandoble": mandoble, "lanza": lanza, "hacha": hacha,
            "maza": maza, "escudo": escudo, "cuchilla": cuchilla, "hoz": hoz, "garrote": garrote, "antorcha_brea": antorcha,
            "horca": horca, "ballesta": ballesta, "ballesta_armada": lambda: ballesta(armada=True, virote=True),
@@ -935,7 +1140,10 @@ MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga, "mandob
            # (parte 13e2) armar la ballesta, el arco tensado (sin la cuerda: la dibuja el juego hasta la mano), la flecha y el virote
            "ballesta_tensando": lambda: ballesta_estado("tensando"), "ballesta_cebada": lambda: ballesta_estado("cebada"),
            "arco_largo_0": lambda: arco_largo(0.0, False), "arco_largo_1": lambda: arco_largo(0.33, False), "arco_largo_2": lambda: arco_largo(0.66, False),
-           "arco_largo_3": lambda: arco_largo(1.0, False), "flecha": flecha, "virote": virote}
+           "arco_largo_3": lambda: arco_largo(1.0, False), "flecha": flecha, "virote": virote,
+           # (parte 13f1) las del verdugo y el carcelero
+           "hacha_verdugo": hacha_verdugo, "espada_verdugo": espada_verdugo, "porra": porra, "bracamarte": bracamarte,
+           "farol_carcelero": farol}
 '''
 
 # ------------------------------------------------------------------ las texturas (128 x 128)
@@ -1286,6 +1494,63 @@ def tex_plumas():
     return np.clip(col, 0, 1)
 
 
+def tex_hoja_verdugo():
+    """La hoja de la espada de verdugo: el acero pulido de las espadas (`tex_hoja`) con la leyenda grabada en la acanaladura (una
+    fila de letras goticas, de trazos oscuros, en el primer tercio), una cenefa de rombos grabada en lo plano de los dos lados y
+    la sangre que se le queda cerca de la punta (manchas y regueros secos, que no se han limpiado del todo)."""
+    col = tex_hoja()
+    v = np.arange(N)[:, None] * np.ones((1, N))
+    u = np.ones((N, 1)) * np.arange(N)[None, :]
+    lum = np.ones((N, N))
+    # la leyenda: letras de 5 texeles de ancho (trazos verticales con su remate) en la acanaladura (v de 37 a 51), de u 6 a 62
+    r = np.random.default_rng(91)
+    banda = (v >= 39) & (v <= 49)
+    x = 6
+    while x < 62:
+        ancho = int(r.integers(3, 6))
+        trazos = r.integers(1, 3)
+        for k in range(int(trazos)):
+            xx = x + (0 if k == 0 else ancho - 1)
+            lum[(banda) & (u == xx)] = 0.45
+        if r.random() < 0.7:
+            lum[(v == 39) & (u >= x) & (u < x + ancho)] = 0.55
+        if r.random() < 0.5:
+            lum[(v == 49) & (u >= x) & (u < x + ancho)] = 0.55
+        x += ancho + int(r.integers(2, 4))
+    # la cenefa: rombos grabados en lo plano (v de 70 a 82 y su simetrica), de u 4 a 70
+    for v0 in (70.0,):
+        d = np.abs(((u - 4) % 8) - 4) + np.abs(v - (v0 + 6))
+        cen = (np.abs(d - 4) < 0.6) & (u >= 4) & (u < 70)
+        lum[cen] = 0.6
+    col = col * lum[..., None]
+    # la sangre cerca de la punta
+    san = np.clip((_ruido(93, N, N, 14, 9) - 0.6) * 3.5, 0, 1) * np.clip((u - 70) / 30.0, 0, 1)
+    # (algun reguero a lo largo de la hoja, hacia la guarda)
+    reg = (np.abs(((v + 5 * _ruido(94, N, N, 20, 30)) % 29) - 14) < 0.8) & (u > 64) & (_ruido(95, N, N, 30, 6) > 0.55)
+    san = np.maximum(san, reg * 0.7) * (0.6 + 0.3 * _ruido(96, N, N, 4, 4))
+    col = col * (1 - san[..., None]) + np.array([0.26, 0.05, 0.04]) * san[..., None]
+    return np.clip(col, 0, 1)
+
+
+def tex_cuerno():
+    """Las ventanas de cuerno del farol, con la vela encendida detras (se dibujan a plena luz): el cuerno amarillento, mas claro
+    y calido en medio (donde da la llama) y oscuro por los bordes, con sus vetas (las capas del cuerno, onduladas, de arriba
+    abajo) y el hollin de arriba."""
+    v = np.arange(N)[:, None] * np.ones((1, N))
+    u = np.ones((N, 1)) * np.arange(N)[None, :]
+    dx, dy = (u - 64) / 64.0, (v - 74) / 64.0
+    luz = np.clip(1.0 - (dx ** 2 * 1.1 + dy ** 2 * 0.8), 0, 1) ** 0.8
+    vetas = 0.85 + 0.15 * np.sin(u / 5.0 + 6.0 * _ruido(101, N, N, 40, 20)) + 0.08 * (_ruido(102, N, N, 3, 30) - 0.5)
+    lum = (0.28 + 0.78 * luz) * vetas
+    hollin = np.clip((22 - v) / 22.0, 0, 1) * 0.6 + 0.25 * np.clip((_ruido(103, N, N, 18, 10) - 0.6) * 3, 0, 1)
+    lum = lum * (1 - hollin)
+    col = np.stack([np.clip(lum * 1.08, 0, 1), np.clip(lum * 0.74, 0, 1), np.clip(lum * 0.3, 0, 1)], -1)
+    # el corazon blanco donde da la llama
+    corazon = np.clip(1.0 - np.hypot(dx * 2.6, (dy - 0.05) * 1.8), 0, 1) ** 1.5
+    col = col + corazon[..., None] * np.array([0.25, 0.22, 0.12])
+    return np.clip(col, 0, 1)
+
+
 def _arbol(X, Y, cx, cy, s):
     """El arbol aureo (mascara): el de los estandartes de la ciudad (`tools/bloques/ciudad.py`)."""
     sys.path.insert(0, os.path.join(RAIZ, "tools", "bloques"))
@@ -1352,7 +1617,7 @@ def texturas():
                       ("arma_escudo", tex_escudo), ("arma_escudo_dorso", tex_escudo_dorso),
                       ("arma_acero_viejo", tex_acero_viejo), ("arma_madera_vieja", tex_madera_vieja),
                       ("arma_garrote", tex_garrote), ("arma_tejo", tex_tejo), ("arma_nogal", tex_nogal),
-                      ("arma_plumas", tex_plumas)):
+                      ("arma_plumas", tex_plumas), ("arma_hoja_verdugo", tex_hoja_verdugo), ("arma_cuerno", tex_cuerno)):
         a = (f() * 255 + 0.5).astype(np.uint8)
         Image.fromarray(a, "RGB").convert("RGBA").save(os.path.join(d, nombre + ".png"))
     # (la llama de la antorcha, animada: un tick por fotograma, como el fuego de los bloques)
@@ -1444,6 +1709,24 @@ def display_ballesta(puntos):
     return d
 
 
+def display_farol(puntos):
+    """El farol en el inventario y en un marco: de pie (el aro arriba) y algo girado; en el suelo, de pie; en primera persona,
+    colgando delante."""
+    Rg = _vista((0.0, 1.0, 0.0), (0.6, 0.0, 0.8))
+    Rs = _vista((0.0, 1.0, 0.0), (1.0, 0.0, 0.0))
+    gui, suelo = _euler_xyz(Rg), _euler_xyz(Rs)
+    q = (Rg @ (np.asarray(puntos, float) - 8.0).T).T
+    eg = round(14.0 / max(float(np.ptp(q[:, 0])), float(np.ptp(q[:, 1]))), 3)
+    d = display(puntos)
+    d["gui"] = {"rotation": gui, "translation": _centrado(puntos, Rg, eg), "scale": [eg, eg, eg]}
+    d["fixed"] = {"rotation": gui, "translation": _centrado(puntos, Rg, eg), "scale": [eg, eg, eg]}
+    d["ground"] = {"rotation": suelo, "translation": _centrado(puntos, Rs, 0.5, sube=1.0), "scale": [0.5, 0.5, 0.5]}
+    primera = _euler_xyz(_vista((0.0, 1.0, 0.0), (1.0, 0.0, 0.0)))
+    d["firstperson_righthand"] = {"rotation": primera, "translation": [1.0, -3.0, -1.0], "scale": [0.7, 0.7, 0.7]}
+    d["firstperson_lefthand"] = {"rotation": primera, "translation": [1.0, -3.0, -1.0], "scale": [0.7, 0.7, 0.7]}
+    return d
+
+
 # los otros dibujos de un arma segun lo que hace (las "overrides" del modelo: la propiedad del objeto y su valor)
 # (la ballesta: 0 en reposo, 0,25 tensandola, 0,5 armada sin el virote, 1 armada; el arco: 0 si la mano no tiene la cuerda —el
 # dibujo con su cuerda— y, si la tiene, lo tensado (de 0,05 a 1: el dibujo sin cuerda, la dibuja el juego hasta la mano); el juego
@@ -1453,7 +1736,7 @@ OVERRIDES = {"ballesta": [("darkcraft:armada", 0.25, "ballesta_tensando"), ("dar
              "arco_largo": [("darkcraft:tension", 0.05, "arco_largo_0"), ("darkcraft:tension", 0.25, "arco_largo_1"),
                             ("darkcraft:tension", 0.5, "arco_largo_2"), ("darkcraft:tension", 0.8, "arco_largo_3")]}
 DISPLAYS = {"escudo": display_escudo, "ballesta": display_ballesta, "ballesta_armada": display_ballesta,
-            "ballesta_tensando": display_ballesta, "ballesta_cebada": display_ballesta}
+            "ballesta_tensando": display_ballesta, "ballesta_cebada": display_ballesta, "farol_carcelero": display_farol}
 
 
 def modelos():

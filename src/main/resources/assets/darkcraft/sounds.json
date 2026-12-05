@@ -388,6 +388,23 @@
       }
     ]
   },
+  "enemigos.llaves": {
+    "subtitle": "subtitles.darkcraft.enemigos.llaves",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/llaves_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/llaves_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/llaves_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
   "enemigos.pasos_malla": {
     "subtitle": "subtitles.darkcraft.enemigos.pasos_malla",
     "sounds": [
@@ -405,6 +422,23 @@
       },
       {
         "name": "darkcraft:enemigos/malla_4",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "enemigos.pasos_pesados": {
+    "subtitle": "subtitles.darkcraft.enemigos.pasos_pesados",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/pesados_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/pesados_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/pesados_3",
         "attenuation_distance": 20
       }
     ]

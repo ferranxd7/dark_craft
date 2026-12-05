@@ -83,6 +83,12 @@ TEXTOS.update({
     "item.darkcraft.arco_largo": ("Arco largo", "Longbow"),
     "item.darkcraft.flecha": ("Flecha de guerra", "War Arrow"),
     "item.darkcraft.virote": ("Virote", "Crossbow Bolt"),
+    # (parte 13f1) las del verdugo y el carcelero
+    "item.darkcraft.hacha_verdugo": ("Hacha de verdugo", "Executioner's Axe"),
+    "item.darkcraft.espada_verdugo": ("Espada de verdugo", "Executioner's Sword"),
+    "item.darkcraft.porra": ("Porra herrada", "Iron-banded Cudgel"),
+    "item.darkcraft.bracamarte": ("Bracamarte", "Falchion"),
+    "item.darkcraft.farol_carcelero": ("Farol de carcelero", "Jailer's Lantern"),
     "entity.darkcraft.proyectil": ("Flecha", "Arrow"),
     # (parte 13e2) lo que tiran los tiradores: "fue abatido por..."
     "death.attack.darkcraft.disparo": ("%1$s fue abatido por %2$s", "%1$s was shot by %2$s"),

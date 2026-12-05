@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -1801,8 +1801,8 @@ lo que suelta; 13b2c sus voces de ElevenLabs, cuando el usuario adjunte el archi
 el caballero acorazado (13c1 su cuerpo, su armadura, como se mueve, la capa y su muerte en ceniza; 13c2 su pelea), 13d el
 tercero, el aldeano enloquecido (13d1 su cuerpo, sus armas —las del pueblo— y como se mueve; 13d2 su pelea), 13e los tiradores,
 el ballestero y el arquero (13e1 su cuerpo, la ballesta y el arco y como se mueven; 13e2 sus disparos y su pelea: 13e2a lo que
-tiran y el arquero, 13e2b el ballestero) y despues lo
-demas.
+tiran y el arquero, 13e2b el ballestero), 13f los verdugos y los carceleros (13f1 sus cuerpos, sus armas y como se mueven; 13f2
+su pelea) y despues lo demas (los perros de guerra, el caballero gigante, los minijefes y los cuatro jefes del castillo).
 
 ### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
 
@@ -2568,6 +2568,71 @@ demas.
   tirando de la cuerda con la ballesta en 0,25 en el cliente y suelta de las manos, el virote en la mano y armada—), a mano un
   virote que le da (9 y le tambalea fuerte) y de cerca, de tres cuartos por delante, apuntando, disparando a un maniqui (que lo
   recibe) y armandola paso a paso; capturas `cliente_ballesta<NN>_<que>` y la linea `ballestero 13e2b: mal N`.
+
+### Parte 13f1: el verdugo y el carcelero (sus cuerpos, sus armas y como se mueven)
+
+- **Los cuerpos** (con el esqueleto del soldado: valen sus herramientas, sus reacciones, su muerte en ceniza y los criticos que
+  recibe). **El verdugo** (`tools/enemigos/verdugo.py`; "los verdugos hacen sangrar"; el de las mazmorras, la sala del verdugo con
+  su picota): grande y pesado, el pecho y los brazos desnudos (fuertes y con tripa: `anatomia`; la piel muerta y gris con
+  cicatrices, heridas cosidas y sangre, su propio pintor: `pintar_piel`, `_cicatrices`), la capucha de verdugo en punta que le tapa
+  la cabeza (`pieza_capucha`, con su forro) con los dos agujeros de los ojos (`OJO_X`, `OJO_Y`), por donde se ven arder (`ojo`,
+  `pieza_ojos`: "brilla" y el halo "suma", pequeno y que se apaga hacia el borde), y su esclavina rota sobre los hombros, las
+  correas de cuero cruzadas en aspa por el pecho y la espalda con su argolla (`piezas_correas`), el cinturon ancho con la hebilla,
+  las argollas y la soga enrollada a la espalda (`pieza_cinturon`), el mandil de cuero lleno de sangre hasta debajo de la rodilla
+  (`MANDIL_ARRIBA` / `MANDIL_ABAJO`; lo mueve el juego con los huesos de los faldones), los brazales tachonados, los calzones y las
+  botas; dos texturas (`verdugo`, la capucha negra, y `verdugo_rojo`). **El carcelero** (`tools/enemigos/carcelero.py`; el que
+  guarda las mazmorras): hueco (la cara seca del soldado con los ojos en el fondo de las cuencas) y gordo, el jubon de cuero
+  tachonado sin mangas (la tripa, las filas de tachones, el cordon de delante y la falda hasta medio muslo cortada en lengüetas),
+  la camisa de lino remangada, los antebrazos desnudos (la piel del verdugo) con las muñequeras, la cofia de cuero con su
+  esclavina, el cinturon bajo la tripa con el aro de las llaves (delante a la derecha: seis llaves con su ojo, su caña y su
+  paleton), los grilletes colgados detras a la izquierda y la bolsa, los calzones y las botas; dos texturas (`carcelero`, el cuero
+  pardo, de 512 x 256, y `carcelero_negro`). Verlos sin el juego: `python3 tools/enemigos/verdugo.py --vistas DIR` (y
+  `carcelero.py`).
+- **Las armas** (`tools/combate/armas3d.py`, como las de la 13a; tambien para el jugador, en la pestana de las armas): **el hacha
+  de verdugo** (`hacha_verdugo`: el mango de fresno con el regaton y el puno de cuero para las dos manos, las dos tiras de hierro
+  que bajan de la cabeza por el mango, el ojo y la hoja grande en media luna con la barba; tipo "mandoble", a dos manos, 12,5 de
+  dano, corta de 7,4 a 16, pesa 1,75, sangra 40), **la espada de verdugo** (`espada_verdugo`: la hoja ancha de filos paralelos y
+  punta roma —`hoja_roma`— con la acanaladura grabada con la leyenda y la horca —`arma_hoja_verdugo`—, la guarda corta, el puno
+  largo y el pomo de pera; "mandoble", 11,5, de 2,2 a 16, pesa 1,6, sangra 36), **la porra herrada** (`porra`: el puno con su tira,
+  el palo de roble que engorda, tres zunchos de hierro con puntas y el casquete con su pincho; "maza", 7,5, de 4 a 15, pesa 1,2,
+  aturde 30), **el bracamarte** (`bracamarte`: la hoja de un filo que se ensancha con la punta recortada en curva, la guarda de
+  gavilanes caidos, el puno y el pomo de rueda; "espada", 7, de 1,8 a 13,8, sangra 28) y **el farol del carcelero**
+  (`farol_carcelero`, que no sale en la pestana ni lo suelta: el aro, el tejadillo con su chimenea, el marco de hierro y las
+  cuatro ventanas de cuerno con su reja, que relucen: `arma_cuerno`, el hueco `cuerno`, a plena luz y sin sombra en
+  `modelos3d.A_PLENA_LUZ` / `SIN_SOMBRA`). Las dos del verdugo miden 16 de la mano a la punta y las dos del carcelero lo mismo
+  entre ellas: valen las mismas animaciones. (El del farol no se llama `farol`: `models/item/farol.json` es el del bloque.)
+- **Las animaciones** (`tools/enemigos/verdugo_mov.py`, con el estilo "dos_": valen las reacciones del caballero con el mandoble;
+  `carcelero_mov.py`, sin estilo; los dos los escribe `verdugo_mov.guardar`): el verdugo `dos_quieto` (apoyado en el arma de punta
+  en el suelo con las dos manos en el puno; respira hondo y a ratos levanta la cabeza y la ladea), `dos_andar` (la ronda, 0,9
+  bloques por segundo, pesado, arrastrando el arma por el suelo a su derecha), `dos_correr` (3,4: cruzada delante), `dos_alerta`
+  (1,2 s: levanta la cabeza, la ladea de un lado y del otro y sube el arma del suelo a la guardia) y `dos_guardia` (el arma alzada
+  en diagonal, la cabeza del hacha arriba a la derecha y las manos a la cintura) con `dos_guardia_andar[_i, _d, _a]`; el carcelero
+  `quieto` (la porra apoyada en el hombro y el farol colgando a un lado; respira con la tripa y mira por aqui y por alla), `andar`
+  (1,0, abierto de piernas: se bambolea; el farol se mece por delante), `correr` (3,8: la porra en alto y el farol delante),
+  `alerta` (1,0 s: adelanta el farol y lo levanta para ver y sube la porra), `guardia` (el farol delante a la altura del hombro y
+  la porra lista) y `guardia_andar[...]`; y lo del soldado (y del caballero) que vale tal cual. Revisar: `python3
+  tools/enemigos/verdugo_mov.py --vistas DIR [--solo ...] [--camaras ...] [--espada]` (y `carcelero_mov.py ... [--bracamarte]`: el
+  farol, colgado como en el juego) y `--alcance` (lo que le falta a cada mano: tiene que ser 0).
+- **En el juego**: `enemigos/Verdugo` (60 de vida, armadura 2, 0,6 de aguante al empujon, aguanta 12 de golpes seguidos sin
+  tambalearse —`POSTURA_K`—, de 90 a 120 runas; el hacha el 60 % y la espada el resto, la capucha roja el 35 %; los pasos pesados,
+  `enemigos.pasos_pesados`) y `enemigos/Carcelero` (34, armadura 4, 0,4; de 44 a 60 runas; la porra o el bracamarte y el farol en la
+  otra mano —`llevaFarol`—; el cuero negro el 40 %; los pasos con las llaves que tintinean, `enemigos.llaves`), de `SoldadoHueco`
+  (`Enemigos.VERDUGO`, 0,72 x 1,98, y `CARCELERO`, 0,72 x 1,95, con sus objetos de invocar; los dibujos y los sonidos, de
+  `enemigos.py`). De momento no atacan (`ataca` false: se acercan y se ponen en guardia; su pelea, en la 13f2). En el cliente,
+  **el farol cuelga del puno** (`client/enemigos/FarolCarcelero`, desde `DibujoHueco.mano`: el giro de colgado en lugar del de la
+  mano): un pendulo (la gravedad de verdad, a pasitos de 1/120 s, amortiguado) que se mece con la aceleracion de la mano en el mundo
+  (las animaciones, andar, girarse; `vaiven(id)`, para la prueba), y **su resplandor** (`textures/entity/resplandor_farol.png`: un
+  brillo calido que se suma, de cara a la camara, y parpadea como una vela).
+- En Blender (`blender_hueco.py <commit> verdugo|verdugo_espada|carcelero|carcelero_bracamarte`): el farol, colgado a plomo del
+  agarre (`COLGADOS`: un vacio colgado de la mano y el farol que va donde el, sin girar).
+- Pruebas: el plan `verdugos` (`-f plan=verdugos`, unos 15 minutos; tambien en el `enemigos` y, corto, en el completo),
+  `verdugo13f1`: como salen (el arma, el farol, el estilo, la alerta de cada uno, la vida y los nombres), dos verdugos (el hacha con
+  la capucha negra y la espada con la roja) y dos carceleros (la porra con el cuero pardo y el bracamarte con el negro) en el patio
+  de armas (de frente, de lado, de espaldas, las caras, las llaves y el farol), de noche (los ojos y el resplandor), el verdugo que
+  anda arrastrando la espada y corre (2,3 bloques por segundo o mas, por los ticks del servidor), el carcelero que anda (el farol
+  se tiene que ir 0,01 o mas), las alertas (`dos_alerta` y `alerta`), uno con su IA que se acerca (a menos de 4,5, sin atacar),
+  los golpes (al verdugo uno de 4 no le tambalea y el de 10 de despues si; al carcelero, el primero) y uno que muere y se va;
+  capturas `cliente_verdugo<NN>_<que>` y la linea `verdugo 13f1: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

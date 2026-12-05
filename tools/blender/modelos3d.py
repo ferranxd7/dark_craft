@@ -19,8 +19,8 @@ import os
 
 # los huecos que van sin sombra (como las llamas de los modelos de caja: "shade": false) y los que van a plena luz ("l": 1; las
 # llamas de las antorchas de la parte 13d1: relucen tambien a oscuras)
-SIN_SOMBRA = {"llama"}
-A_PLENA_LUZ = {"llama"}
+SIN_SOMBRA = {"llama", "cuerno"}
+A_PLENA_LUZ = {"llama", "cuerno"}
 
 BASE = r'''
 # ---------------------------------------------------------------- lo que se arma: caras con su hueco y sus uv

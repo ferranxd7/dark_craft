@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **05-12-2026, 08:02**.
+Última actualización: **05-12-2026, 08:50**.
 
 ---
 
@@ -21,7 +21,7 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~43 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, los golpes críticos por la espalda y de frente, con su animación, y el segundo enemigo, el caballero acorazado, con su armadura de placas, la capa, el capitán con su penacho, sus animaciones, su muerte en ceniza y su pelea —el mandoble, el golpe que se clava en el suelo, la estocada y el salto—, y el tercero, el aldeano enloquecido, con su cuerpo, las armas del pueblo —la cuchilla, la hoz, el garrote, la antorcha y la horca—, sus animaciones y su pelea —el hachazo, el frenesí, el antorchazo que quema, se abalanza; con la horca, el pinchazo, la clava, el barrido y la embestida—, y los tiradores, el ballestero y el arquero, con su cuerpo, la ballesta y el arco largo, sus animaciones y guardar la distancia, y los disparos del arquero —las flechas que se clavan, que se paran con el escudo y que se esquivan rodando— y del ballestero —apunta con la culata en la mejilla, dispara el virote y la arma con el pie en el estribo—) |
+| 5 | Enemigos y combate | 12 % | ~44 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, los golpes críticos por la espalda y de frente, con su animación, y el segundo enemigo, el caballero acorazado, con su armadura de placas, la capa, el capitán con su penacho, sus animaciones, su muerte en ceniza y su pelea —el mandoble, el golpe que se clava en el suelo, la estocada y el salto—, y el tercero, el aldeano enloquecido, con su cuerpo, las armas del pueblo —la cuchilla, la hoz, el garrote, la antorcha y la horca—, sus animaciones y su pelea —el hachazo, el frenesí, el antorchazo que quema, se abalanza; con la horca, el pinchazo, la clava, el barrido y la embestida—, y los tiradores, el ballestero y el arquero, con su cuerpo, la ballesta y el arco largo, sus animaciones y guardar la distancia, y los disparos del arquero —las flechas que se clavan, que se paran con el escudo y que se esquivan rodando— y del ballestero —apunta con la culata en la mejilla, dispara el virote y la arma con el pie en el estribo—, y los verdugos y carceleros de las mazmorras, con su cuerpo, sus armas —el hacha y la espada de verdugo, la porra herrada, el bracamarte y el farol— y sus animaciones) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
@@ -234,6 +234,17 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   ballesta se ve suelta de las manos, con la cuerda en ellas y el virote en la mano): **ese es el momento de ir a por él**; si
   le cortas mientras, vuelve a empezar. Sonidos nuevos: el disparo, tirar de la cuerda y la cuerda que queda en la nuez. De
   paso, **los enemigos ya no resbalan de lado** mientras hacen algo. También en Blender (build 203).
+- ✅ 13f (1), **los verdugos y los carceleros** (los de las mazmorras del castillo): **el verdugo**, grande y pesado, con el
+  pecho y los brazos desnudos (la piel muerta y gris, con cicatrices y heridas cosidas), **la capucha de verdugo en punta** con
+  los ojos que arden por los agujeros, las correas cruzadas, el mandil de cuero lleno de sangre y la soga a la espalda; lleva
+  **el hacha de verdugo** o **la espada de verdugo** (de punta roma, con la leyenda y la horca grabadas), a dos manos y que
+  hacen sangrar; la capucha negra o roja. Quieto, **apoyado en el arma**; hace la ronda **arrastrándola por el suelo**; al
+  verte levanta la cabeza, le crujen los huesos del cuello y sube el arma; pasos pesados. **El carcelero**, gordo, con el jubón
+  de cuero tachonado, la camisa remangada, la cofia de cuero, **el aro de las llaves**, los grilletes y la bolsa; lleva **la
+  porra herrada** (aturde) o **el bracamarte** (sangra) y **el farol en la otra mano, que cuelga y se mece** al andar y
+  alumbra con su resplandor (de noche se ve de lejos); al verte **levanta el farol para ver quién anda ahí**; sus pasos con las
+  llaves que tintinean. Las armas nuevas, también para ti en la pestaña de las armas. Su pelea, en la parte que viene. Se
+  invocan con «Invocar un verdugo» y «Invocar un carcelero». También en Blender (build 206).
 - ⬜ Después: los demás enemigos, el caballero gigante, los minijefes, los cuatro jefes del castillo, el resto de las 50 armas,
   ponerlos por toda la región, las casas cerradas, los barriles que ruedan o explotan, los mensajes en el suelo y los sonidos
   de ambiente.

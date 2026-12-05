@@ -209,11 +209,15 @@ public class DibujoHueco extends EntityRenderer<SoldadoHueco> {
         // (la antorcha de los aldeanos: su fuego, parte 13d1)
         if (com.darkcraft.client.combate.FuegoAntorcha.es(cosa))
             com.darkcraft.client.combate.FuegoAntorcha.avivar(e, pt, yaw, escala, ag, giro);
+        // (el farol del carcelero, parte 13f1: cuelga del puno y se mece)
+        boolean farol = FarolCarcelero.es(cosa) && suelta <= 0F;
+        if (farol) giro = FarolCarcelero.colgar(e, ag, giro, pt, yaw, escala);
         ps.translate(ag.x, ag.y, ag.z);
         ps.mulPose(giro);
         ps.scale(16F, 16F, 16F);
         Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(e, cosa, ItemDisplayContext.NONE,
                 izquierda, ps, buf, luz);
         ps.popPose();
+        if (farol) FarolCarcelero.resplandor(e, ps, buf, ag, giro, yaw, pt, 1F);
     }
 }
