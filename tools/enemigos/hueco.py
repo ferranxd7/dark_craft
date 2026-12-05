@@ -467,12 +467,43 @@ def pieza_nasal():
     return [pz, nas]
 
 
+def dentro_cofia(rej, k=0.97, mas=0.0):
+    """Mete los puntos de la cara que se salen de la cofia (o de la capucha: `mas`, lo que es mas holgada) dentro de ella (a `k`
+    de su seccion a esa altura): lo de alrededor del hueco se mete hacia atras (`cara_z`) y, abajo, en el cuello, las esquinas
+    salian por los lados de la nuca (una punta negra detras del cuello: parte 13e1)."""
+    out = np.array(rej, float)
+    for f in range(out.shape[0]):
+        for c in range(out.shape[1]):
+            x, y, z = out[f, c]
+            rx, zf, zb, zc, e = (_interp(COFIA, y, i) for i in (1, 2, 3, 4, 5))
+            rz = (zf if z >= zc else zb) + mas
+            s = (abs(x) / ((rx + mas) * k)) ** e + (abs(z - zc) / (rz * k)) ** e
+            s = s ** (1.0 / e)
+            if s > 1.0:
+                out[f, c] = (x / s, y, zc + (z - zc) / s)
+    return out
+
+
+def pieza_forro(mas=0.0):
+    """El forro de la cofia (o de la capucha) alrededor de la cara, por dentro y oscuro: mirando de lado por el hueco de la cara se
+    veia el cielo a traves de la cabeza (la cofia solo tiene la cara de fuera; parte 13e1). Desde delante no se ve (mira hacia
+    dentro)."""
+    pz = M.Pieza("forro", 6.0 * D, 2.0 * D, pintor=pintar_forro, parte="cuerpo")
+    secs = []
+    for y in (30.62, 30.3, 29.9, 29.4, 28.9, 28.4, 27.9, 27.45, 27.05, 26.72, 26.45):
+        rx, zf, zb, zc, e = (_interp(COFIA, y, i) for i in (1, 2, 3, 4, 5))
+        k = 0.975
+        secs.append(_seccion_y(y, (rx + mas) * k, (rx + mas) * k, (zf + mas) * k, (zb + mas) * k, e, cz=zc))
+    M.tubo(pz, secs, 22, pesos_cabeza, th0=-math.pi / 2, invertir=True)
+    return pz
+
+
 def pieza_cara():
     pz = M.Pieza("cara", 3.0 * D * 2, 3.5 * D * 2, pintor=pintar_cara, parte="cuerpo")
     nf, nc = 22, 18
     ys = np.linspace(30.15, 26.8, nf)
     xs = np.linspace(-1.46, 1.46, nc)
-    rej = np.array([[(x, y, float(cara_z(x, y))) for x in xs] for y in ys])
+    rej = dentro_cofia(np.array([[(x, y, float(cara_z(x, y))) for x in xs] for y in ys]))
     M.lamina(pz, rej, lambda p, f, c: ("cabeza", "cabeza", 1.0))
     return pz
 
@@ -579,7 +610,7 @@ def piezas(con=("capacete", "nasal")):
         ps += [pieza_manga(lado), pieza_gambeson(lado), pieza_brazal(lado), pieza_mano(lado), pieza_pulgar(lado),
                pieza_pierna(lado)]
         ps += pieza_bota(lado)
-    ps += [pieza_cofia(), pieza_cara()]
+    ps += [pieza_cofia(), pieza_forro(), pieza_cara()]
     ps += pieza_ojos()
     ps += pieza_sobreveste()
     ps += pieza_faldon("faldon_d", 1) + pieza_faldon("faldon_a", -1)
@@ -698,6 +729,12 @@ def pintar_cofia(pz, pos, nor, den):
     lat = y < 23.68
     img[lat, :3] = img[lat, :3] * 0.5 + T.col("#8c6a2e") * 0.5 * (img[lat, :3].mean(axis=1, keepdims=True) / 80.0)
     return img
+
+
+def pintar_forro(pz, pos, nor, den):
+    """El forro: tela basta en la sombra (casi negra, con algo de su trama)."""
+    rgb = T.col("#211a14") * (0.7 + 0.45 * T.ruido3(pos, 0.35, 57, 3))[..., None]
+    return T.rgba(rgb)
 
 
 def pintar_casco(pz, pos, nor, den):

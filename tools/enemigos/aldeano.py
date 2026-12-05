@@ -292,7 +292,7 @@ def pieza_cara():
     nf, nc = 24, 18
     ys = np.linspace(30.15, 26.6, nf)
     xs = np.linspace(-1.5, 1.5, nc)
-    rej = np.array([[(x, y, float(cara_z(x, y))) for x in xs] for y in ys])
+    rej = H.dentro_cofia(np.array([[(x, y, float(cara_z(x, y))) for x in xs] for y in ys]), mas=0.04)
     M.lamina(pz, rej, lambda p, f, c: ("cabeza", "cabeza", 1.0))
     return pz
 
@@ -400,7 +400,7 @@ def piezas(con=GRUPOS):
         ps += [pieza_manga(lado), pieza_antebrazo(lado), pieza_pierna(lado)]
         ps += pieza_mano(lado)
         ps += pieza_zapato(lado)
-    ps += [pieza_capucha(), pieza_cara()]
+    ps += [pieza_capucha(), H.pieza_forro(0.04), pieza_cara()]
     ps += pieza_ojos()
     ps += pieza_cuerda()
     if "sombrero" in con:

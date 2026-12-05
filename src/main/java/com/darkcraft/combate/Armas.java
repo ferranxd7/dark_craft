@@ -74,6 +74,14 @@ public final class Armas {
     public static final RegistryObject<Arma> HORCA = OBJETOS.register("horca",
             () -> new Arma("lanza", 6.0F, 17.0F, 25.7F, 0.35F, 0.2F, new Item.Properties().stacksTo(1)).aDosManos(1.0F));
 
+    // las de tirar (parte 13e1: las de los tiradores huecos; el jugador, mas adelante: no salen en la pestana)
+    /** La ballesta de acero: el virote, de 9 (antes de la dificultad). */
+    public static final RegistryObject<ArmaDistancia> BALLESTA = OBJETOS.register("ballesta",
+            () -> new ArmaDistancia("ballesta", 9.0F, new Item.Properties().stacksTo(1)));
+    /** El arco largo de tejo: la flecha, de 6,5. */
+    public static final RegistryObject<ArmaDistancia> ARCO_LARGO = OBJETOS.register("arco_largo",
+            () -> new ArmaDistancia("arco", 6.5F, new Item.Properties().stacksTo(1)));
+
     public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> SERES = DeferredRegister.create(
             ForgeRegistries.ENTITY_TYPES, DarkCraftMod.MODID);
     public static final RegistryObject<net.minecraft.world.entity.EntityType<Maniqui>> MANIQUI = SERES.register("maniqui",
@@ -94,7 +102,9 @@ public final class Armas {
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("armas", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.armas")).icon(() -> new ItemStack(ESPADA_LARGA.get()))
             .withTabsBefore(new ResourceLocation(DarkCraftMod.MODID, "bloques"))
-            .displayItems((p, out) -> OBJETOS.getEntries().forEach(o -> out.accept(o.get()))).build());
+            .displayItems((p, out) -> OBJETOS.getEntries().forEach(o -> {
+                if (!(o.get() instanceof ArmaDistancia)) out.accept(o.get());
+            })).build());
 
     private static RegistryObject<SoundEvent> sonido(String n) {
         return SONIDOS.register(n, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(DarkCraftMod.MODID, n)));

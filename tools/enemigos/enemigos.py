@@ -2,7 +2,7 @@
 dibujo de los objetos de invocarlos, los dibujos de las particulas de la ceniza, el tipo de dano de sus golpes, el dibujo de las
 runas (la moneda) y sus sonidos (la ceniza, los pasos con la cota de malla y con las placas); y, de paso, el cuerpo y las
 animaciones de cada uno (el soldado hueco: `hueco.py`, `hueco_mov.py`, `hueco_pelea.py`; el caballero acorazado: `caballero.py`,
-`caballero_mov.py`; el aldeano enloquecido: `aldeano.py`, `aldeano_mov.py`).
+`caballero_mov.py`; el aldeano enloquecido: `aldeano.py`, `aldeano_mov.py`; los tiradores: `tirador.py`, `tirador_mov.py`).
 
     python3 tools/enemigos/enemigos.py            # todo
     python3 tools/enemigos/enemigos.py --textos   # solo los textos
@@ -31,6 +31,10 @@ TEXTOS = {
     "item.darkcraft.invocar_caballero_acorazado": ("Invocar un caballero acorazado", "Summon an Armored Knight"),
     "entity.darkcraft.aldeano_enloquecido": ("Aldeano enloquecido", "Maddened Villager"),
     "item.darkcraft.invocar_aldeano_enloquecido": ("Invocar un aldeano enloquecido", "Summon a Maddened Villager"),
+    "entity.darkcraft.ballestero_hueco": ("Ballestero hueco", "Hollow Crossbowman"),
+    "item.darkcraft.invocar_ballestero_hueco": ("Invocar un ballestero hueco", "Summon a Hollow Crossbowman"),
+    "entity.darkcraft.arquero_hueco": ("Arquero hueco", "Hollow Archer"),
+    "item.darkcraft.invocar_arquero_hueco": ("Invocar un arquero hueco", "Summon a Hollow Archer"),
     "itemGroup.darkcraft.enemigos": ("Dark Craft · Enemigos", "Dark Craft · Enemies"),
     # el mensaje de muerte de los golpes de los enemigos (parte 13b2: "el nombre y todo del mod")
     "death.attack.darkcraft.enemigo": ("%1$s cayó ante %2$s", "%1$s fell to %2$s"),
@@ -172,6 +176,108 @@ def icono_caballero():
     with open(os.path.join(ASSETS, "models", "item", "invocar_caballero_acorazado.json"), "w", encoding="utf-8") as f:
         json.dump(modelo, f, indent=2)
         f.write("\n")
+
+
+def _guardar_icono(img, nombre):
+    from scipy import ndimage
+    dentro = img[..., 3] > 0
+    borde = ndimage.binary_dilation(dentro) & ~dentro
+    img[borde, :3] = [16, 12, 10]
+    img[borde, 3] = 255
+    ruta = os.path.join(ASSETS, "textures", "item", nombre + ".png")
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGBA").save(ruta)
+    modelo = {"parent": "minecraft:item/generated", "textures": {"layer0": "darkcraft:item/" + nombre}}
+    with open(os.path.join(ASSETS, "models", "item", nombre + ".json"), "w", encoding="utf-8") as f:
+        json.dump(modelo, f, indent=2)
+        f.write("\n")
+
+
+def _cara_hueca(img, X, Y, cx, cy, rx, ry):
+    """La cara seca y oscura de un hueco con los ojos que brillan (en el hueco de la cofia o la capucha)."""
+    cara = ((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2 < 1
+    piel = np.array([92, 78, 66]) * np.clip(1.1 - (X - cx + 3.0) / 14.0, 0.55, 1.1)[..., None]
+    img[cara, :3] = piel[cara]
+    img[cara, 3] = 255
+    for ox in (-1.8, 1.8):
+        cu = cara & (((X - cx - ox) / 1.4) ** 2 + ((Y - cy + 0.9) / 1.0) ** 2 < 1)
+        img[cu, :3] = [26, 18, 14]
+        o = cara & (((X - cx - ox) / 0.8) ** 2 + ((Y - cy + 0.9) / 0.55) ** 2 < 1)
+        img[o, :3] = [255, 170, 40]
+    boca = cara & (np.abs(X - cx) < 1.6) & (np.abs(Y - (cy + 2.6)) < 0.5)
+    img[boca, :3] = [30, 16, 12]
+    return cara
+
+
+def icono_ballestero():
+    """El dibujo del objeto de invocar al ballestero hueco (32 x 32): la cabeza con el bacinete en punta sobre la cofia de malla,
+    la cara seca con los ojos que brillan y la ballesta cruzada delante."""
+    n = 32
+    Y, X = np.mgrid[0:n, 0:n].astype(float) + 0.5
+    img = np.zeros((n, n, 4))
+    cx, cy = 13.0, 15.5
+    luz = np.clip(1.25 - (X - 8.0) / 18.0 - (Y - 8.0) / 40.0, 0.5, 1.3)
+    # la cofia de malla (cabeza y esclavina) con su trama de anillos
+    cof = ((X - cx) / 7.4) ** 2 + ((Y - cy - 1.0) / 8.4) ** 2 < 1
+    cof |= (np.abs(X - cx) < 7.5 + (Y - 21.0) * 0.8) & (Y >= 21.0) & (Y < 28.5)
+    malla = np.where(((X.astype(int) + 2 * Y.astype(int)) % 3) == 0, 0.7, 1.0)
+    img[cof, :3] = (np.array([118, 120, 124])[None, :] * (luz * malla)[cof][:, None])
+    img[cof, 3] = 255
+    # el hueco de la cara y la cara
+    hueco = ((X - cx) / 4.0) ** 2 + ((Y - 16.8) / 4.8) ** 2 < 1
+    img[hueco & cof, :3] = [18, 14, 12]
+    _cara_hueca(img, X, Y, cx, 16.9, 3.3, 4.0)
+    # el bacinete: la cupula en punta
+    cas = (Y < 13.0) & (Y > 2.0) & (np.abs(X - cx) < 7.6 * np.clip((Y - 2.0) / 9.0, 0, 1) ** 0.62)
+    img[cas, :3] = np.array([92, 96, 104])[None, :] * luz[cas][:, None]
+    img[cas, 3] = 255
+    brillo = cas & (np.abs(X - (cx - 2.6 + (Y - 6.0) * 0.12)) < 0.7)
+    img[brillo, :3] = [176, 182, 190]
+    canto = cas & (Y > 12.0)
+    img[canto, :3] = [140, 144, 150]
+    oxido = cas & (((X - 16.5) / 1.6) ** 2 + ((Y - 9.5) / 1.2) ** 2 < 1)
+    img[oxido, :3] = [128, 70, 36]
+    # la ballesta: el tablero en diagonal y la verga de acero curvada
+    tab = (np.abs((X - 18.0) - (Y - 24.0) * -1.0) < 1.3) & (X > 10.0) & (X < 29.5) & (Y > 14.0) & (Y < 31.0)
+    img[tab, :3] = [112, 72, 40]
+    img[tab, 3] = 255
+    verga = np.abs(((X - 24.5) + (Y - 20.5)) / 1.4142 - 0.06 * (((X - 24.5) - (Y - 20.5)) / 1.4142) ** 2) < 0.9
+    verga &= np.abs(((X - 24.5) - (Y - 20.5)) / 1.4142) < 8.0
+    img[verga, :3] = [70, 74, 82]
+    img[verga, 3] = 255
+    nuez = ((X - 16.5) / 1.0) ** 2 + ((Y - 25.5) / 1.0) ** 2 < 1
+    img[nuez, :3] = [214, 200, 170]
+    _guardar_icono(img, "invocar_ballestero_hueco")
+
+
+def icono_arquero():
+    """El dibujo del objeto de invocar al arquero hueco (32 x 32): la cabeza en la capucha verde con la esclavina a picos, la cara
+    seca con los ojos que brillan y el arco largo a un lado."""
+    n = 32
+    Y, X = np.mgrid[0:n, 0:n].astype(float) + 0.5
+    img = np.zeros((n, n, 4))
+    cx, cy = 13.0, 15.5
+    luz = np.clip(1.25 - (X - 8.0) / 18.0 - (Y - 8.0) / 40.0, 0.5, 1.3)
+    cap = ((X - cx) / 8.4) ** 2 + ((Y - cy) / 9.6) ** 2 < 1
+    picos = 27.5 + 1.6 * np.abs(((X / 2.2) % 1.0) - 0.5)
+    cap |= (np.abs(X - cx) < 8.8 + (Y - 21.0) * 0.9) & (Y >= 21.0) & (Y < picos)
+    img[cap, :3] = np.array([58, 82, 48])[None, :] * luz[cap][:, None]
+    img[cap, 3] = 255
+    tr = cap & (((X.astype(int) + Y.astype(int)) % 3) == 0)
+    img[tr, :3] *= 0.85
+    hueco = ((X - cx) / 4.6) ** 2 + ((Y - 16.4) / 5.8) ** 2 < 1
+    img[hueco & cap, :3] = [16, 14, 12]
+    _cara_hueca(img, X, Y, cx, 16.8, 3.6, 4.6)
+    # el arco largo: un arco de tejo de arriba abajo a la derecha, con su cuerda
+    r = np.sqrt((X - 13.0) ** 2 + (Y - 16.0) ** 2)
+    arco = (np.abs(r - 15.0) < 0.95) & (X > 24.0) & (Y > 1.5) & (Y < 30.5)
+    img[arco, :3] = [150, 92, 46]
+    img[arco, 3] = 255
+    cuerda = (np.abs(X - 25.4) < 0.45) & (Y > 3.0) & (Y < 29.0)
+    img[cuerda & ~arco, :3] = [200, 186, 150]
+    img[cuerda & ~arco, 3] = 255
+    puno = arco & (np.abs(Y - 16.0) < 1.8)
+    img[puno, :3] = [70, 46, 30]
+    _guardar_icono(img, "invocar_arquero_hueco")
 
 
 def icono_aldeano():
@@ -482,9 +588,15 @@ def main():
         caballero_mov.guardar()
         aldeano.guardar()
         aldeano_mov.guardar()
+        import tirador
+        import tirador_mov
+        tirador.guardar()
+        tirador_mov.guardar()
         icono_hueco()
         icono_caballero()
         icono_aldeano()
+        icono_ballestero()
+        icono_arquero()
         particulas()
         danos()
         runa()

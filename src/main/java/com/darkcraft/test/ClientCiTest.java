@@ -209,7 +209,8 @@ public final class ClientCiTest {
             return;
         }
         if (PLAN.equals("enemigos")) {
-            log("Plan: los enemigos (parte 13b: el soldado hueco, su pelea y los criticos; parte 13c: el caballero acorazado)");
+            log("Plan: los enemigos (parte 13b: el soldado hueco, su pelea y los criticos; parte 13c: el caballero acorazado; 13d: el"
+                    + " aldeano enloquecido; 13e: los tiradores)");
             int fin = enemigos13b(20, true);
             fin = pelea13b2(fin + 20, true);
             fin = critico13b3(fin + 20, true);
@@ -217,6 +218,13 @@ public final class ClientCiTest {
             fin = caballero13c2(fin + 20, true);
             fin = aldeano13d1(fin + 20, true);
             fin = aldeano13d2(fin + 20, true);
+            fin = tirador13e1(fin + 20, true);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
+        if (PLAN.equals("tiradores")) {
+            log("Plan: los tiradores huecos (parte 13e: el ballestero y el arquero: su cuerpo, sus armas y como se mueven)");
+            int fin = tirador13e1(20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -252,6 +260,7 @@ public final class ClientCiTest {
         fin = caballero13c2(fin + 20, false);
         fin = aldeano13d1(fin + 20, false);
         fin = aldeano13d2(fin + 20, false);
+        fin = tirador13e1(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -4639,6 +4648,383 @@ public final class ClientCiTest {
             log("caballero 13c1: mal " + mal[0]);
             server(m, sp -> {
                 for (var c : CABALLEROS) if (sp.serverLevel().getEntity(c.getId()) != null) c.discard();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+            });
+        });
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ los tiradores huecos (parte 13e1)
+
+    private static final java.util.List<com.darkcraft.enemigos.TiradorHueco> TIRADORES = new java.util.ArrayList<>();
+
+    private static com.darkcraft.enemigos.TiradorHueco tiradorCliente(Minecraft m, int k) {
+        if (m.level == null || k >= TIRADORES.size()) return null;
+        return m.level.getEntity(TIRADORES.get(k).getId()) instanceof com.darkcraft.enemigos.TiradorHueco c ? c : null;
+    }
+
+    private static String resumenTirador(Minecraft m, int k) {
+        var c = tiradorCliente(m, k);
+        return c == null ? "no esta en el cliente" : com.darkcraft.client.enemigos.AnimadorHueco.de(c).resumen;
+    }
+
+    /** La propiedad "darkcraft:armada" de la ballesta de un ballestero en el cliente (lo que elige su dibujo; -1: no la tiene). */
+    private static float armadaCliente(Minecraft m, int k) {
+        var c = tiradorCliente(m, k);
+        if (c == null) return -1F;
+        var f = net.minecraft.client.renderer.item.ItemProperties.getProperty(c.getMainHandItem().getItem(),
+                new net.minecraft.resources.ResourceLocation(DarkCraftMod.MODID, "armada"));
+        return f == null ? -1F : f.call(c.getMainHandItem(), m.level, c, 0);
+    }
+
+    /**
+     * Los tiradores huecos (parte 13e1): como salen en el mundo (el ballestero con la ballesta en la derecha, el arquero con el arco
+     * en la izquierda; sus texturas, lo que llevan de su malla y su estilo), cuatro en fila (dos ballesteros y dos arqueros) de cerca
+     * (de frente, de lado, de espaldas —las aljabas—, la cara), de noche (los ojos), uno que anda y corre, las alertas (el ballestero
+     * se echa la ballesta a la cara; el arquero sube el arco y lleva la derecha a la cuerda), la ballesta armada y sin armar (la
+     * propiedad del objeto en el cliente), uno con su IA que guarda la distancia (no se acerca al jugador y, si el jugador se le
+     * acerca, se aparta; sus disparos, en la 13e2), un golpe que le tambalea y uno que muere (cae, se deshace en ceniza y se va).
+     * Capturas {@code cliente_tirador<NN>_<que>}; la linea "tirador 13e1: ..." dice lo que fallo.
+     */
+    private static int tirador13e1(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        atTicks(t, "Tiradores: preparar", m -> {
+            sueltaTeclas(m);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                if (castillo) {
+                    o[0] = 10730.5;
+                    o[1] = 298;
+                    o[2] = -4214.5;
+                } else {
+                    o[0] = Math.floor(sp.getX()) + 0.5;
+                    o[1] = -999;
+                    o[2] = Math.floor(sp.getZ()) + 0.5;
+                }
+                for (var c : TIRADORES) if (lvl.getEntity(c.getId()) != null) c.discard();
+                TIRADORES.clear();
+                sp.teleportTo(lvl, o[0] - 1.5, castillo ? o[1] + 0.1 : sp.getY(), o[2], -90F, 8F);
+            });
+        });
+        t += castillo ? 600 : 60;
+        atTicks(t, "Tiradores: en el servidor", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            var b = com.darkcraft.enemigos.Enemigos.BALLESTERO_HUECO.get().create(lvl);
+            b.moveTo(o[0], 400, o[2], 0F, 0F);
+            b.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(b.blockPosition()), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null, null);
+            var a = com.darkcraft.enemigos.Enemigos.ARQUERO_HUECO.get().create(lvl);
+            a.moveTo(o[0], 400, o[2], 0F, 0F);
+            a.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(a.blockPosition()), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG, null, null);
+            boolean bien = b.getMainHandItem().is(com.darkcraft.combate.Armas.BALLESTA.get()) && b.getOffhandItem().isEmpty()
+                    && a.getOffhandItem().is(com.darkcraft.combate.Armas.ARCO_LARGO.get()) && a.getMainHandItem().isEmpty()
+                    && b.lleva("bacinete") && b.lleva("brigantina") && !b.lleva("capucha") && a.lleva("capucha") && a.lleva("aljaba_flechas")
+                    && !a.lleva("bacinete") && b.cargada() && b.estilo().isEmpty() && a.estilo().equals("arco_")
+                    && "arco_alerta".equals(a.clipDe("alerta")) && "alerta".equals(b.clipDe("alerta")) && !b.tieneEscudo() && !a.tieneEscudo()
+                    && b.getMaxHealth() == (float) com.darkcraft.enemigos.TiradorHueco.VIDA
+                    && !b.getType().getDescription().getString().startsWith("entity.");
+            log("  tiradores: el ballestero lleva " + BuiltInRegistries.ITEM.getKey(b.getMainHandItem().getItem()).getPath()
+                    + " (armada " + b.cargada() + "), " + b.textura() + ", vida " + b.getMaxHealth() + ", \"" + b.getType().getDescription().getString()
+                    + "\"; el arquero " + BuiltInRegistries.ITEM.getKey(a.getOffhandItem().getItem()).getPath() + " en la izquierda, "
+                    + a.textura() + ", \"" + a.getType().getDescription().getString() + "\", su alerta " + a.clipDe("alerta") + (bien ? "" : "  MAL"));
+            if (!bien) mal[0]++;
+            b.discard();
+            a.discard();
+        }));
+        t += 10;
+        atTicks(t, "Tiradores: los tiradores", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            // cuatro en fila, mirando al oeste (al jugador): dos ballesteros y dos arqueros
+            for (int k = 0; k < 4; k++) {
+                com.darkcraft.enemigos.TiradorHueco c = k % 2 == 0 ? com.darkcraft.enemigos.Enemigos.BALLESTERO_HUECO.get().create(lvl)
+                        : com.darkcraft.enemigos.Enemigos.ARQUERO_HUECO.get().create(lvl);
+                double x = o[0] + 4.0, z = o[2] - 2.7 + 1.8 * k;
+                double y = o[1] > -900 ? o[1] : lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        (int) Math.floor(x), (int) Math.floor(z));
+                c.moveTo(x, y, z, 90F, 0F);
+                c.setYBodyRot(90F);
+                c.setYHeadRot(90F);
+                c.setNoAi(true);
+                lvl.addFreshEntity(c);
+                c.preparar(0);
+                TIRADORES.add(c);
+            }
+            sp.teleportTo(lvl, o[0] - 1.8, TIRADORES.get(0).getY() + 0.1, o[2], -90F, 8F);
+            log("  tiradores: dos ballesteros y dos arqueros en " + (int) o[0] + "," + (int) TIRADORES.get(0).getY() + "," + (int) o[2]);
+        }));
+        t += 40;
+        atTicks(t, "captura: tirador grupo", m -> {
+            StringBuilder sb = new StringBuilder("  tiradores: ");
+            for (int k = 0; k < 4; k++) {
+                var c = tiradorCliente(m, k);
+                if (c == null) {
+                    sb.append("[").append(k).append(": no esta en el cliente] ");
+                    mal[0]++;
+                    continue;
+                }
+                sb.append("[").append(k).append(": ").append(c.textura()).append(", ")
+                        .append(c.getMainHandItem().isEmpty() ? "nada" : BuiltInRegistries.ITEM.getKey(c.getMainHandItem().getItem()).getPath())
+                        .append(" y ").append(c.getOffhandItem().isEmpty() ? "nada" : BuiltInRegistries.ITEM.getKey(c.getOffhandItem().getItem()).getPath())
+                        .append(", estilo \"").append(c.estilo()).append("\"; ").append(resumenTirador(m, k)).append("] ");
+                if (c.estilo().equals("arco_") != (k % 2 == 1)) mal[0]++;
+            }
+            float arm = armadaCliente(m, 0);
+            sb.append(" la ballesta del primero, armada ").append(arm);
+            if (arm != 1F) mal[0]++;
+            log(sb.toString());
+            shot(m, "cliente_tirador01_grupo");
+        });
+        // de cerca: el ballestero de frente y de lado, el arquero de frente, de espaldas (la aljaba de las flechas), la espalda del
+        // ballestero (la aljaba de los virotes) y la cara de los dos
+        String[] nombres = {"cliente_tirador02_ballestero", "cliente_tirador03_ballestero_lado", "cliente_tirador04_arquero",
+                "cliente_tirador05_arquero_espalda", "cliente_tirador06_ballestero_espalda", "cliente_tirador07_cara_ballestero",
+                "cliente_tirador08_cara_arquero"};
+        for (int k = 0; k < nombres.length; k++) {
+            final int kk = k;
+            atTicks(t + 10 + k * 20, "Tiradores: " + nombres[k], m -> server(m, sp -> {
+                var c = TIRADORES.get(switch (kk) { case 0, 1, 4, 5 -> 0; default -> 1; });
+                double x, y, z;
+                float yaw, pitch;
+                switch (kk) {
+                    case 0, 2 -> { x = c.getX() - 2.4; y = c.getY() + 0.4; z = c.getZ() + 0.4; yaw = -100F; pitch = 10F; }
+                    case 1 -> { x = c.getX() + 0.2; y = c.getY() + 0.4; z = c.getZ() - 2.8; yaw = 0F; pitch = 8F; }
+                    case 3, 4 -> { x = c.getX() + 2.6; y = c.getY() + 0.45; z = c.getZ() - 0.4; yaw = 80F; pitch = 10F; }
+                    default -> { x = c.getX() - 1.2; y = c.getY() + 0.08; z = c.getZ() + 0.1; yaw = -94F; pitch = -5F; }
+                }
+                sp.teleportTo(sp.serverLevel(), x, y, z, yaw, pitch);
+                sp.setYHeadRot(yaw);
+            }));
+            atTicks(t + 22 + k * 20, "captura: " + nombres[k], m -> shot(m, nombres[kk]));
+        }
+        t += 10 + nombres.length * 20 + 10;
+        // de noche: los ojos
+        atTicks(t, "Tiradores: de noche", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(18000);
+            var c = TIRADORES.get(1);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 5.5, c.getY() + 1.2, c.getZ(), -90F, 8F);
+        }));
+        atTicks(t + 20, "captura: tirador noche", m -> shot(m, "cliente_tirador09_noche"));
+        atTicks(t + 26, "Tiradores: de dia otra vez", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(6000);
+            // (el que va a andar y a correr, con su IA unos ticks antes: si no, no esta en el suelo y no hace el camino)
+            TIRADORES.get(3).setNoAi(false);
+        }));
+        t += 40;
+        // uno que anda (la ronda) y corre: el segundo arquero
+        atTicks(t, "Tiradores: andar", m -> server(m, sp -> {
+            var c = TIRADORES.get(3);
+            boolean camino = c.getNavigation().moveTo(c.getX() - 7.0, c.getY(), c.getZ() + 2.0, com.darkcraft.enemigos.SoldadoHueco.ANDAR);
+            log("  tiradores: el arquero, en el suelo " + c.onGround() + ", el camino " + camino);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 1.0, c.getY() + 0.5, c.getZ() + 4.2, -165F, 8F);
+        }));
+        atTicks(t + 40, "captura: tirador andar", m -> {
+            String r = resumenTirador(m, 3);
+            log("  tiradores: andando: " + r);
+            if (!(valorResumen(r, "andar ") > 0.2F)) mal[0]++;
+            shot(m, "cliente_tirador10_andar");
+        });
+        t += 60;
+        final double[] desde = new double[3];
+        atTicks(t, "Tiradores: correr", m -> server(m, sp -> {
+            var c = TIRADORES.get(3);
+            boolean camino = c.getNavigation().moveTo(c.getX() + 10.0, c.getY(), c.getZ() - 1.0, com.darkcraft.enemigos.SoldadoHueco.CORRER);
+            log("  tiradores: el arquero corre, el camino " + camino);
+            sp.teleportTo(sp.serverLevel(), c.getX() + 5.0, c.getY() + 0.6, c.getZ() + 4.6, 160F, 8F);
+            desde[0] = c.getX();
+            desde[2] = c.getZ();
+        }));
+        atTicks(t + 22, "captura: tirador correr", m -> {
+            String r = resumenTirador(m, 3);
+            log("  tiradores: corriendo: " + r);
+            if (!(valorResumen(r, "correr ") > 0.2F)) mal[0]++;
+            shot(m, "cliente_tirador11_correr");
+        });
+        atTicks(t + 22, "Tiradores: lo que corre", m -> server(m, sp -> {
+            var c = TIRADORES.get(3);
+            double v = Math.hypot(c.getX() - desde[0], c.getZ() - desde[2]) / 1.1;
+            log(String.format(java.util.Locale.ROOT, "  tiradores: en 1 s ha corrido %.2f bloques", v));
+            if (v < 2.5) mal[0]++;
+        }));
+        atTicks(t + 50, "Tiradores: parar", m -> server(m, sp -> {
+            var c = TIRADORES.get(3);
+            c.getNavigation().stop();
+            c.setNoAi(true);
+        }));
+        t += 60;
+        // las alertas: el ballestero se echa la ballesta a la cara; el arquero sube el arco y lleva la derecha a la cuerda
+        atTicks(t, "Tiradores: alerta del ballestero", m -> server(m, sp -> {
+            var c = TIRADORES.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 3.0, c.getY() + 0.4, c.getZ() + 1.6, -118F, 6F);
+            c.alertar();
+        }));
+        atTicks(t + 8, "captura: tirador alerta ballestero", m -> {
+            String r = resumenTirador(m, 0);
+            log("  tiradores: alerta del ballestero: " + r);
+            if (!r.contains(" alerta ")) mal[0]++;
+            shot(m, "cliente_tirador12_alerta_ballestero");
+        });
+        atTicks(t + 34, "captura: tirador apunta", m -> {
+            var c = tiradorCliente(m, 0);
+            boolean ok = c != null && c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA;
+            log("  tiradores: el ballestero apunta " + ok + "; " + resumenTirador(m, 0));
+            if (!ok) mal[0]++;
+            shot(m, "cliente_tirador13_apunta");
+        });
+        atTicks(t + 40, "Tiradores: el ballestero, de lado", m -> server(m, sp -> {
+            var c = TIRADORES.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() + 0.6, c.getY() + 0.9, c.getZ() - 2.4, 15F, 8F);
+        }));
+        atTicks(t + 52, "captura: tirador apunta lado", m -> shot(m, "cliente_tirador14_apunta_lado"));
+        atTicks(t + 56, "Tiradores: alerta del arquero", m -> server(m, sp -> {
+            var c = TIRADORES.get(1);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 3.0, c.getY() + 0.4, c.getZ() + 1.6, -118F, 6F);
+            c.alertar();
+        }));
+        atTicks(t + 64, "captura: tirador alerta arquero", m -> {
+            String r = resumenTirador(m, 1);
+            log("  tiradores: alerta del arquero: " + r);
+            if (!r.contains(" arco_alerta ")) mal[0]++;
+            shot(m, "cliente_tirador15_alerta_arquero");
+        });
+        atTicks(t + 92, "captura: tirador listo", m -> {
+            log("  tiradores: el arquero, listo: " + resumenTirador(m, 1));
+            shot(m, "cliente_tirador16_arquero_listo");
+        });
+        t += 100;
+        // la ballesta sin armar (y armada otra vez): la propiedad del objeto en el cliente
+        atTicks(t, "Tiradores: la ballesta sin armar", m -> server(m, sp -> {
+            var c = (com.darkcraft.enemigos.BallesteroHueco) TIRADORES.get(2);
+            c.cargar(false);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 1.6, c.getY() + 1.0, c.getZ() + 0.2, -96F, 30F);
+        }));
+        atTicks(t + 12, "captura: tirador sin armar", m -> {
+            float arm = armadaCliente(m, 2);
+            log("  tiradores: la ballesta sin armar, en el cliente armada " + arm);
+            if (arm != 0F) mal[0]++;
+            shot(m, "cliente_tirador17_sin_armar");
+        });
+        atTicks(t + 16, "Tiradores: armada otra vez", m -> server(m, sp -> ((com.darkcraft.enemigos.BallesteroHueco) TIRADORES.get(2)).cargar(true)));
+        atTicks(t + 28, "captura: tirador armada", m -> {
+            float arm = armadaCliente(m, 2);
+            log("  tiradores: armada otra vez, en el cliente " + arm);
+            if (arm != 1F) mal[0]++;
+            shot(m, "cliente_tirador18_armada");
+        });
+        t += 40;
+        // uno con su IA (el primer arquero) contra el jugador (en supervivencia, sin dano): guarda la distancia (no se le acerca)
+        // y, si el jugador se le acerca, se aparta (sus disparos, en la 13e2)
+        final double[] minDist = {99}, cerca = new double[2];
+        atTicks(t, "Tiradores: con su IA", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            sp.setGameMode(GameType.SURVIVAL);
+            sp.getAbilities().flying = false;
+            sp.onUpdateAbilities();
+            sp.setInvulnerable(false);
+            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                    20 * 60, 4, false, false));
+            var c = TIRADORES.get(1);
+            c.calmar();
+            sp.teleportTo(lvl, c.getX() - 11.0, c.getY() + 0.05, c.getZ(), -90F, 4F);
+            sp.setYHeadRot(-90F);
+            c.setNoAi(false);
+        }));
+        atTicks(t + 4, "Tiradores: la camara", m -> {
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 6.0;
+            com.darkcraft.client.combate.Camara.poner(150F, 14F);
+        });
+        for (int k = 20; k <= 160; k += 10) {
+            final int kk = k;
+            atTicks(t + k, "· tirador con su IA", m -> server(m, sp -> {
+                var c = TIRADORES.get(1);
+                minDist[0] = Math.min(minDist[0], c.distanceTo(sp));
+                if (kk == 60 || kk == 140)
+                    log(String.format(java.util.Locale.ROOT, "  tiradores: con su IA a %.1f, %s", c.distanceTo(sp),
+                            c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA ? "alerta" : "calma"));
+            }));
+        }
+        atTicks(t + 90, "captura: tirador guarda la distancia", m -> {
+            log("  tiradores: guardando la distancia: " + resumenTirador(m, 1));
+            shot(m, "cliente_tirador19_distancia");
+        });
+        // el jugador se le acerca (a 3,5): se aparta
+        atTicks(t + 165, "Tiradores: el jugador se acerca", m -> server(m, sp -> {
+            var c = TIRADORES.get(1);
+            double dx = sp.getX() - c.getX(), dz = sp.getZ() - c.getZ(), l = Math.max(0.01, Math.hypot(dx, dz));
+            sp.teleportTo(sp.serverLevel(), c.getX() + dx / l * 3.5, c.getY() + 0.05, c.getZ() + dz / l * 3.5, sp.getYRot(), 4F);
+            cerca[0] = c.distanceTo(sp);
+        }));
+        atTicks(t + 225, "Tiradores: se aparta", m -> server(m, sp -> {
+            var c = TIRADORES.get(1);
+            cerca[1] = c.distanceTo(sp);
+            boolean ok = minDist[0] > 6.0 && cerca[1] > cerca[0] + 1.0;
+            log(String.format(java.util.Locale.ROOT, "  tiradores: con su IA lo mas cerca %.1f (tiene que ser mas de 6); el jugador a %.1f,"
+                    + " a los 3 s a %.1f%s", minDist[0], cerca[0], cerca[1], ok ? "" : "  MAL"));
+            if (!ok) mal[0]++;
+        }));
+        atTicks(t + 226, "captura: tirador se aparta", m -> shot(m, "cliente_tirador20_se_aparta"));
+        atTicks(t + 230, "Tiradores: con su IA, fin", m -> {
+            server(m, sp -> {
+                var c = TIRADORES.get(1);
+                c.setNoAi(true);
+                c.getNavigation().stop();
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+            });
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        t += 240;
+        // un golpe le tambalea (el primer ballestero)
+        atTicks(t, "Tiradores: un golpe", m -> server(m, sp -> {
+            var c = TIRADORES.get(0);
+            c.calmar();
+            c.hacer("", c.getYRot());
+            sp.teleportTo(sp.serverLevel(), c.getX() - 2.6, c.getY() + 0.3, c.getZ() + 1.4, -118F, 8F);
+            c.hurt(sp.damageSources().playerAttack(sp), 4F);
+            log("  tiradores: el golpe: " + c.accion() + ", vida " + c.getHealth());
+            if (!c.accion().startsWith("tambaleo")) mal[0]++;
+        }));
+        atTicks(t + 7, "captura: tirador tambaleo", m -> shot(m, "cliente_tirador21_tambaleo"));
+        t += 30;
+        // uno que muere (el segundo ballestero): cae, se deshace en ceniza y se va
+        atTicks(t, "Tiradores: muerte", m -> server(m, sp -> {
+            var c = TIRADORES.get(2);
+            c.calmar();
+            sp.teleportTo(sp.serverLevel(), c.getX() - 2.4, c.getY() + 0.7, c.getZ() - 2.6, -45F, 22F);
+            c.hurt(sp.damageSources().playerAttack(sp), 500F);
+            log("  tiradores: el segundo ballestero, muerto " + c.isDeadOrDying());
+        }));
+        atTicks(t + 16, "captura: tirador cae", m -> shot(m, "cliente_tirador22_cae"));
+        atTicks(t + 52, "captura: tirador ceniza", m -> shot(m, "cliente_tirador23_ceniza"));
+        atTicks(t + 100, "Tiradores: se ha ido", m -> server(m, sp -> {
+            var c = TIRADORES.get(2);
+            boolean fuera = sp.serverLevel().getEntity(c.getId()) == null;
+            log("  tiradores: el muerto ya no esta en el mundo: " + fuera);
+            if (!fuera) mal[0]++;
+        }));
+        t += 110;
+        atTicks(t, "Tiradores: fin", m -> {
+            log("tirador 13e1: mal " + mal[0]);
+            server(m, sp -> {
+                for (var c : TIRADORES) if (sp.serverLevel().getEntity(c.getId()) != null) c.discard();
                 sp.setGameMode(GameType.SURVIVAL);
                 sp.getAbilities().flying = false;
                 sp.onUpdateAbilities();
