@@ -6,10 +6,11 @@ de esqueleto), los ojos que brillan (emision), lo que lleva en las manos (los mo
 animaciones como acciones (una por cada una: "dc_hueco_quieto", "dc_hueco_andar"...). En la escena "DC_enemigos", con un suelo,
 luces y una camara. Los enemigos (`ENEMIGOS`): el soldado hueco (la espada y el escudo con el capacete), el caballero acorazado
 (el mandoble, el almete y la capa) y su capitan (el almete con el penacho, la capa con el arbol aureo y los filos dorados) y el
-aldeano enloquecido (parte 13d1: el de la cuchilla y la antorcha, con el sombrero y el mandil, y el de la horca), uno al lado del
-otro; la capa, donde la deja el juego quieto (a plomo, o pegada a la espalda si el pecho se inclina hacia delante).
+aldeano enloquecido (parte 13d1: el de la cuchilla y la antorcha, con el sombrero y el mandil, y el de la horca) y los tiradores
+(parte 13e1: el ballestero con la ballesta armada y el arquero con el arco largo), uno al lado del otro; la capa, donde la deja
+el juego quieto (a plomo, o pegada a la espalda si el pecho se inclina hacia delante).
 
-    python3 tools/enemigos/blender_hueco.py <commit> [soldado|caballero|capitan|aldeano|aldeano_horca]
+    python3 tools/enemigos/blender_hueco.py <commit> [soldado|caballero|capitan|aldeano|aldeano_horca|ballestero|arquero]
                                                     # el codigo en /tmp/dc_blender_<enemigo>.py
 
 Ejes: los del juego (x a la izquierda del personaje, y arriba, z delante; pixeles) a los de Blender (metros: 1 bloque, 1 m):
@@ -416,6 +417,11 @@ ENEMIGOS = {
                 (("cuchilla", "d"), ("antorcha_brea", "i")), 2.8),
     "aldeano_horca": ("aldeano_enloquecido", "dc_aldeano_horca", "textures/entity/aldeano_enloquecido_gris.png", ("sombrero", "mandil"),
                       (("horca", "d"),), 4.2),
+    # (parte 13e1) los tiradores huecos: el ballestero (la ballesta armada en la derecha) y el arquero (el arco en la izquierda)
+    "ballestero": ("tirador_hueco", "dc_ballestero", "textures/entity/tirador_hueco_ballestero.png", ("capucha", "aljaba_flechas"),
+                   (("ballesta_armada", "d"),), 5.6),
+    "arquero": ("tirador_hueco", "dc_arquero", "textures/entity/tirador_hueco_arquero.png",
+                ("cofia", "bacinete", "brigantina", "aljaba_virotes"), (("arco_largo", "i"),), 7.0),
 }
 
 
