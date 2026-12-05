@@ -8,7 +8,8 @@ luces y una camara. Los enemigos (`ENEMIGOS`): el soldado hueco (la espada y el 
 (el mandoble, el almete y la capa) y su capitan (el almete con el penacho, la capa con el arbol aureo y los filos dorados) y el
 aldeano enloquecido (parte 13d1: el de la cuchilla y la antorcha, con el sombrero y el mandil, y el de la horca) y los tiradores
 (parte 13e1: el ballestero con la ballesta armada y el arquero con el arco largo), uno al lado del otro; la capa, donde la deja
-el juego quieto (a plomo, o pegada a la espalda si el pecho se inclina hacia delante).
+el juego quieto (a plomo, o pegada a la espalda si el pecho se inclina hacia delante). El arma suelta de las manos (parte 13e2b:
+la ballesta al armarla, la pista "arma" de las animaciones) va en un hueso "arma" que copia la mano derecha salvo en esas.
 
     python3 tools/enemigos/blender_hueco.py <commit> [soldado|caballero|capitan|aldeano|aldeano_horca|ballestero|arquero]
                                                     # el codigo en /tmp/dc_blender_<enemigo>.py
@@ -187,9 +188,23 @@ for i, h in enumerate(var["huesos"]):
     if h["padre"] >= 0:
         eb[i].parent = eb[h["padre"]]
         eb[i].use_connect = False
+# (parte 13e2b) el arma suelta de las manos (la ballesta al armarla): un hueso "arma" en el sitio de la mano derecha, que la
+# copia ("mano", Copy Transforms) salvo en las animaciones con la pista "arma", donde va por su cuenta
+ARMA_LIBRE = any("arma" in c for c in anims["clips"].values())
+if ARMA_LIBRE:
+    hd = var["huesos"][nombres.index("mano_d")]
+    b = arm.edit_bones.new("arma")
+    b.head = B(*hd["pivote"])
+    b.tail = b.head + Vector((0, 0.06, 0))
+    b.roll = 0
 with bpy.context.temp_override(scene=esc, view_layer=vl, active_object=rig, object=rig, selected_objects=[rig]):
     bpy.ops.object.mode_set(mode="OBJECT")
 rig.show_in_front = True
+if ARMA_LIBRE:
+    cm = rig.pose.bones["arma"].constraints.new("COPY_TRANSFORMS")
+    cm.name = "mano"
+    cm.target = rig
+    cm.subtarget = "mano_d"
 
 img = imagen(TEXTURA)
 mat = material(PREF, img)
@@ -271,10 +286,11 @@ def objeto(item, lado):
     col.objects.link(ob)
     ob.parent = rig
     ob.parent_type = "BONE"
-    ob.parent_bone = "mano_" + lado
+    hueso = "arma" if ARMA_LIBRE and lado == "d" else "mano_" + lado
+    ob.parent_bone = hueso
     vl.update()
     # (colgado del hueso: que se quede donde esta; sus puntos ya van en los ejes del esqueleto, que puede estar movido)
-    hb = rig.pose.bones["mano_" + lado]
+    hb = rig.pose.bones[hueso]
     ob.matrix_parent_inverse = (hb.matrix @ Matrix.Translation((0, hb.length, 0))).inverted()
 
 for item, lado in OBJETOS:
@@ -349,6 +365,23 @@ for nombre, c in anims["clips"].items():
             pb = rig.pose.bones["capa_1"]
             pb.rotation_quaternion = Quaternion((math.cos(r / 2), math.sin(r / 2), 0, 0))
             pb.keyframe_insert("rotation_quaternion", frame=f + 1)
+        if ARMA_LIBRE and "arma" in c:
+            # el arma suelta: su agarre (g) y su giro en los ejes del cuerpo; el hueso, sin padre y sin giro en reposo, en el sitio
+            # de la mano: loc = g - h - R (agarre en reposo - h)
+            a = c["arma"][f]
+            pb = rig.pose.bones["arma"]
+            qb = Quaternion((a[3], a[4], -a[6], a[5]))
+            h = B(*var["huesos"][nombres.index("mano_d")]["pivote"])
+            ag = B(*var["agarres"]["d"])
+            pb.rotation_quaternion = qb
+            pb.location = B(a[0], a[1], a[2]) - h - qb @ (ag - h)
+            pb.keyframe_insert("rotation_quaternion", frame=f + 1)
+            pb.keyframe_insert("location", frame=f + 1)
+    if ARMA_LIBRE:
+        # (la ballesta en la mano salvo en las de la pista "arma")
+        cm = rig.pose.bones["arma"].constraints["mano"]
+        cm.influence = 0.0 if "arma" in c else 1.0
+        cm.keyframe_insert("influence", frame=1)
     act["largo"] = c["largo"]
     act["bucle"] = c["bucle"]
     try:
