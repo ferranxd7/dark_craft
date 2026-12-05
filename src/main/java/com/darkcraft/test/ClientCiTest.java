@@ -5484,13 +5484,21 @@ public final class ClientCiTest {
             com.darkcraft.combate.Proyectil.impactos = 0;
             flechaA(sp.serverLevel(), ARQUERO.salida(90F, 0F), sp);
         }));
-        atTicks(t + 7, "captura: flecha herido", m -> shot(m, "cliente_flecha05_herido"));
+        // (si se ha tambaleado: se mira cada tick; el tambaleo dura 0,45 s y la flecha tarda lo suyo: en la build 202, a los 14
+        // ticks ya se le habia pasado)
+        final String[] tambaleo = {null};
+        for (int k = 1; k <= 14; k++) {
+            if (k == 7) atTicks(t + 7, "captura: flecha herido", m -> shot(m, "cliente_flecha05_herido"));
+            atTicks(t + k, "· el jugador tambaleado", m -> server(m, sp -> {
+                String c = com.darkcraft.combate.Combate.de(sp).clip;
+                if (c != null && c.startsWith("tambaleo")) tambaleo[0] = c;
+            }));
+        }
         atTicks(t + 14, "Arquero: lo que le quito", m -> server(m, sp -> {
             float quito = vida[0] - sp.getHealth();
-            var e = com.darkcraft.combate.Combate.de(sp);
-            boolean ok = com.darkcraft.combate.Proyectil.impactos == 1 && Math.abs(quito - 6.5F) < 0.6F && "tambaleo".equals(e.clip);
+            boolean ok = com.darkcraft.combate.Proyectil.impactos == 1 && Math.abs(quito - 6.5F) < 0.6F && "tambaleo".equals(tambaleo[0]);
             log(String.format(java.util.Locale.ROOT, "  arquero: una flecha le quito %.2f (%s), dieron %d, el jugador %s; \"%s\"%s", quito,
-                    com.darkcraft.combate.Proyectil.ultimoImpacto, com.darkcraft.combate.Proyectil.impactos, e.clip,
+                    com.darkcraft.combate.Proyectil.ultimoImpacto, com.darkcraft.combate.Proyectil.impactos, tambaleo[0],
                     sp.getCombatTracker().getDeathMessage().getString(), ok ? "" : "  MAL"));
             if (!ok) mal[0]++;
             sp.setHealth(sp.getMaxHealth());
