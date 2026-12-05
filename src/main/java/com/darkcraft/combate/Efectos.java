@@ -53,7 +53,11 @@ public final class Efectos {
             return;
         }
         // la sangre: gotas que salen hacia donde iba la hoja (y algo hacia fuera), mas cuanto mas fuerte el golpe
-        int n = 8 + (int) Math.min(24, dano * 1.6F);
+        sangre(sl, donde, dir, 8 + (int) Math.min(24, dano * 1.6F));
+    }
+
+    /** La sangre sola (sin el sonido): n gotas que salen hacia `dir` (y algo hacia fuera); las flechas, parte 13e2. */
+    public static void sangre(ServerLevel sl, Vec3 donde, Vec3 dir, int n) {
         for (int i = 0; i < n; i++) {
             double vx = dir.x * 0.18 + (sl.random.nextDouble() - 0.5) * 0.22;
             double vy = 0.08 + sl.random.nextDouble() * 0.16;

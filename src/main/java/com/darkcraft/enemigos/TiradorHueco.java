@@ -16,6 +16,8 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import com.darkcraft.combate.Proyectil;
 
 import java.util.EnumSet;
 
@@ -30,8 +32,9 @@ import java.util.EnumSet;
  *
  * <p>Su pelea ({@link Tirar}): al ver a alguien (mas lejos que el soldado) se pone alerta y busca la distancia de tirar: ni mas
  * cerca de {@link #CERCA} (se aparta, de cara a el) ni mas lejos de {@link #LEJOS} (se acerca en guardia; muy lejos, corre), y
- * entre medias se mueve de lado, apuntandole. Los disparos (la flecha y el virote, armar la ballesta, tensar el arco), en la parte
- * 13e2: hasta entonces no ataca.
+ * entre medias se mueve de lado, apuntandole; y, cuando puede, tira ({@link #tirar}: lo de cada uno; parte 13e2): a donde estara
+ * su enemigo cuando le llegue lo que tira ({@link #dondeEstara}: de lo que ha andado los ultimos ticks) y algo por encima (lo que
+ * cae: {@link Proyectil#apuntar}), con lo que falla un tirador ({@link #desviar}); no tira si hay uno de los suyos en medio.
  */
 public abstract class TiradorHueco extends SoldadoHueco {
     public static final double VIDA = 22.0;
@@ -96,6 +99,67 @@ public abstract class TiradorHueco extends SoldadoHueco {
 
     /** Para la prueba: la distancia que tenia con su enemigo la ultima vez (de centro a centro). */
     public double distanciaEnemigo = -1;
+
+    /**
+     * Si tira ahora (parte 13e2; lo llama su pelea cuando no esta haciendo nada): empieza lo que toque (encocar, tensar...) y dice
+     * si lo ha hecho (entonces no se mueve). {@code veo}: si le ve.
+     */
+    protected boolean tirar(LivingEntity obj, double d, boolean veo) {
+        return false;
+    }
+
+    // ------------------------------------------------------------------ a donde tira (parte 13e2)
+
+    /** Donde ha estado su enemigo los ultimos ticks (para ver hacia donde va y tirarle por delante). */
+    private final Vec3[] huellas = new Vec3[6];
+    private int huella;
+    private LivingEntity deQuien;
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (level().isClientSide || !isAlive()) return;
+        LivingEntity obj = getTarget();
+        if (obj != deQuien) {
+            java.util.Arrays.fill(huellas, null);
+            deQuien = obj;
+        }
+        if (obj != null) huellas[huella++ % huellas.length] = obj.position();
+    }
+
+    /** Lo que anda su enemigo por tick (de lado: lo de arriba no cuenta), de lo de los ultimos ticks. */
+    protected Vec3 velocidadDe(LivingEntity obj) {
+        int n = huellas.length;
+        Vec3 ahora = huellas[(huella - 1 + n * 4) % n], antes = huellas[(huella + n * 4) % n];
+        if (ahora == null || antes == null) return Vec3.ZERO;
+        Vec3 v = ahora.subtract(antes).scale(1.0 / (n - 1));
+        return new Vec3(v.x, 0, v.z);
+    }
+
+    /** Lo que apunta en su enemigo: el pecho, donde estara cuando llegue lo que tira (`cuanto`: lo que le adelanta, de 0 a 1). */
+    protected Vec3 dondeEstara(LivingEntity obj, Vec3 desde, float vel, float cuanto) {
+        Vec3 a = obj.position().add(0, obj.getBbHeight() * 0.6, 0);
+        double ticks = Proyectil.ticksHasta(Math.hypot(a.x - desde.x, a.z - desde.z), vel);
+        return a.add(velocidadDe(obj).scale(Math.min(ticks, 40) * cuanto));
+    }
+
+    /** Si hay uno de los suyos entre `desde` y `a` (no tira: le daria). */
+    protected boolean aliadoEnMedio(Vec3 desde, Vec3 a, LivingEntity obj) {
+        net.minecraft.world.phys.AABB caja = new net.minecraft.world.phys.AABB(desde, a).inflate(1.0);
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, caja,
+                x -> x != this && x != obj && x.isAlive() && x instanceof com.darkcraft.combate.Criticable))
+            if (e.getBoundingBox().inflate(0.3).clip(desde, a).isPresent()) return true;
+        return false;
+    }
+
+    /** Una direccion algo desviada (lo que falla un tirador: `radianes` de media, al azar). */
+    protected Vec3 desviar(Vec3 dir, double radianes) {
+        Vec3 lado = dir.cross(new Vec3(0, 1, 0));
+        if (lado.lengthSqr() < 1e-6) lado = new Vec3(1, 0, 0);
+        lado = lado.normalize();
+        Vec3 arriba = lado.cross(dir).normalize();
+        return dir.add(lado.scale(random.nextGaussian() * radianes)).add(arriba.scale(random.nextGaussian() * radianes)).normalize();
+    }
 
     /**
      * La pelea de los tiradores: al ver a alguien (o avisado por otro), alerta y a buscar su distancia: lejos, se acerca (en
@@ -182,6 +246,11 @@ public abstract class TiradorHueco extends SoldadoHueco {
             setYRot(Mth.approachDegrees(getYRot(), yawHacia(obj), 15F));
             yBodyRot = getYRot();
             yawAccion(getYRot());
+            // tira si puede (encocar, tensar...: lo de cada uno); mientras, quieto
+            if (tirar(obj, d, sinVerle == 0)) {
+                parar();
+                return;
+            }
             // muy lejos o sin verle: corre (o se acerca en guardia) hasta tenerle a tiro y a la vista
             if (d > CORRE) {
                 ir(velCorrer());

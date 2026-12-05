@@ -82,8 +82,16 @@ public final class Armas {
     public static final RegistryObject<ArmaDistancia> ARCO_LARGO = OBJETOS.register("arco_largo",
             () -> new ArmaDistancia("arco", 6.5F, new Item.Properties().stacksTo(1)));
 
+    /** La flecha del arco largo y el virote de la ballesta (parte 13e2): el dibujo de lo que vuela y de la flecha encocada. */
+    public static final RegistryObject<Municion> FLECHA = OBJETOS.register("flecha", () -> new Municion(new Item.Properties()));
+    public static final RegistryObject<Municion> VIROTE = OBJETOS.register("virote", () -> new Municion(new Item.Properties()));
+
     public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> SERES = DeferredRegister.create(
             ForgeRegistries.ENTITY_TYPES, DarkCraftMod.MODID);
+    /** Lo que tiran los tiradores (parte 13e2): como las flechas del juego, que el cliente mueve por su cuenta. */
+    public static final RegistryObject<net.minecraft.world.entity.EntityType<Proyectil>> PROYECTIL = SERES.register("proyectil",
+            () -> net.minecraft.world.entity.EntityType.Builder.<Proyectil>of(Proyectil::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(20).build(DarkCraftMod.MODID + ":proyectil"));
     public static final RegistryObject<net.minecraft.world.entity.EntityType<Maniqui>> MANIQUI = SERES.register("maniqui",
             () -> net.minecraft.world.entity.EntityType.Builder.<Maniqui>of(Maniqui::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.7F, 1.9F).clientTrackingRange(10).build(DarkCraftMod.MODID + ":maniqui"));
@@ -97,13 +105,19 @@ public final class Armas {
             SANGRADO = sonido("combate.sangrado"), VENENO = sonido("combate.veneno"),
             CRITICO = sonido("combate.critico"), DESCLAVAR = sonido("combate.desclavar"),
             // (parte 13d2) el antorchazo (la llama que corta el aire) y prenderse fuego
-            LLAMARADA = sonido("combate.llamarada"), QUEMADURA = sonido("combate.quemadura");
+            LLAMARADA = sonido("combate.llamarada"), QUEMADURA = sonido("combate.quemadura"),
+            // (parte 13e2) el arco y las flechas: coger una flecha de la aljaba, tensar, soltar, el silbido al pasar y clavarse en
+            // carne, en madera o en piedra (y rebotar en un escudo)
+            ENCOCAR = sonido("combate.encocar"), ARCO_TENSAR = sonido("combate.arco_tensar"), ARCO_SOLTAR = sonido("combate.arco_soltar"),
+            FLECHA_VUELO = sonido("combate.flecha_vuelo"), FLECHA_CARNE = sonido("combate.flecha_carne"),
+            FLECHA_MADERA = sonido("combate.flecha_madera"), FLECHA_PIEDRA = sonido("combate.flecha_piedra"),
+            FLECHA_ESCUDO = sonido("combate.flecha_escudo");
 
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("armas", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.armas")).icon(() -> new ItemStack(ESPADA_LARGA.get()))
             .withTabsBefore(new ResourceLocation(DarkCraftMod.MODID, "bloques"))
             .displayItems((p, out) -> OBJETOS.getEntries().forEach(o -> {
-                if (!(o.get() instanceof ArmaDistancia)) out.accept(o.get());
+                if (!(o.get() instanceof ArmaDistancia) && !(o.get() instanceof Municion)) out.accept(o.get());
             })).build());
 
     private static RegistryObject<SoundEvent> sonido(String n) {

@@ -81,6 +81,12 @@ TEXTOS.update({
     "item.darkcraft.horca": ("Horca", "Pitchfork"),
     "item.darkcraft.ballesta": ("Ballesta", "Crossbow"),
     "item.darkcraft.arco_largo": ("Arco largo", "Longbow"),
+    "item.darkcraft.flecha": ("Flecha de guerra", "War Arrow"),
+    "item.darkcraft.virote": ("Virote", "Crossbow Bolt"),
+    "entity.darkcraft.proyectil": ("Flecha", "Arrow"),
+    # (parte 13e2) lo que tiran los tiradores: "fue abatido por..."
+    "death.attack.darkcraft.disparo": ("%1$s fue abatido por %2$s", "%1$s was shot by %2$s"),
+    "death.attack.darkcraft.disparo.item": ("%1$s fue abatido por %2$s con %3$s", "%1$s was shot by %2$s using %3$s"),
     "item.darkcraft.maniqui": ("Maniquí de prácticas", "Training Dummy"),
     "entity.darkcraft.maniqui": ("Maniquí de prácticas", "Training Dummy"),
     "itemGroup.darkcraft.armas": ("Dark Craft · Armas", "Dark Craft · Weapons"),
@@ -112,6 +118,20 @@ def danos():
         with open(os.path.join(d, n + ".json"), "w", encoding="utf-8") as f:
             json.dump({"message_id": "darkcraft." + n, "scaling": "never", "exhaustion": 0.0}, f, indent=2)
             f.write("\n")
+    # (parte 13e2) lo que tiran los tiradores: como sus golpes, escala con la dificultad; es un proyectil
+    with open(os.path.join(d, "disparo.json"), "w", encoding="utf-8") as f:
+        json.dump({"message_id": "darkcraft.disparo", "scaling": "when_caused_by_living_non_player", "exhaustion": 0.1}, f, indent=2)
+        f.write("\n")
+    ruta = os.path.join(datos, "minecraft", "tags", "damage_type", "is_projectile.json")
+    t = {"replace": False, "values": []}
+    if os.path.exists(ruta):
+        with open(ruta, encoding="utf-8") as f:
+            t = json.load(f)
+    if "darkcraft:disparo" not in t["values"]:
+        t["values"].append("darkcraft:disparo")
+    with open(ruta, "w", encoding="utf-8") as f:
+        json.dump(t, f, indent=2)
+        f.write("\n")
     for etiqueta in ("bypasses_armor", "no_impact"):
         ruta = os.path.join(datos, "minecraft", "tags", "damage_type", etiqueta + ".json")
         t = {"replace": False, "values": []}
@@ -481,6 +501,118 @@ def sonido_quemadura(rng):
     return _norma(prende * 1.0 + siseo * 0.35 + chispas * 0.8, 0.85)
 
 
+def sonido_encocar(rng):
+    """Coger una flecha de la aljaba y encocarla (parte 13e2; suena al empezar: coge a los 0,38 y encoca a los 0,92): el roce de
+    las plumas contra el cuero, los astiles que chocan unos con otros al sacarla y el clic de la culata en la cuerda."""
+    n = int(1.0 * SR)
+    t = np.arange(n) / SR
+    plumas = _banda(rng.standard_normal(n), 1800, 6500) * np.exp(-((t - 0.45) ** 2) / (2 * 0.07 ** 2))
+    astiles = np.zeros(n)
+    for _ in range(8):
+        k = int(rng.uniform(0.36, 0.56) * SR)
+        m = min(n - k, int(0.03 * SR))
+        tt = np.arange(m) / SR
+        astiles[k:k + m] += np.sin(2 * np.pi * rng.uniform(900, 1900) * tt) * np.exp(-tt / 0.005) * rng.uniform(0.4, 1.0)
+    k = int(0.91 * SR)
+    m = n - k
+    clic = np.zeros(n)
+    clic[k:] = _banda(rng.standard_normal(m), 1500, 7000) * _env(m, 0.0005, 0.007)
+    return _norma(plumas * 0.35 + astiles * 0.7 + clic * 0.9, 0.55)
+
+
+def sonido_arco_tensar(rng):
+    """Tensar el arco largo (parte 13e2): el crujido de la madera de tejo que se dobla (golpecitos cada vez mas seguidos, por las
+    resonancias de la madera) y la cuerda que se estira; lo que tarda en tensar del todo (0,8 s) y se queda."""
+    n = int(1.0 * SR)
+    t = np.arange(n) / SR
+    pulsos = np.zeros(n)
+    tt = 0.06
+    while tt < 0.82:
+        pulsos[int(tt * SR)] += rng.uniform(0.4, 1.0)
+        tt += 1.0 / (35.0 + 190.0 * (tt / 0.82) ** 1.5)
+    crujido = _banda(pulsos, 330, 470) * 1.0 + _banda(pulsos, 820, 1100) * 0.7 + _banda(pulsos, 1900, 2500) * 0.35
+    sube = np.clip(t / 0.8, 0, 1) ** 1.3 * np.exp(-np.maximum(0, t - 0.82) / 0.05)
+    cuerda = _banda(rng.standard_normal(n), 250, 900) * sube * 0.25
+    return _norma(crujido * sube + cuerda, 0.6)
+
+
+def sonido_arco_soltar(rng):
+    """Soltar (parte 13e2): el golpe seco de la cuerda que se para en el arco, su zumbido grave y corto y el aire de la flecha que
+    sale."""
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    golpe = np.sin(2 * np.pi * (150 - 60 * t) * t) * _env(n, 0.001, 0.05)
+    f0 = rng.uniform(88, 102)
+    zumbido = (np.sin(2 * np.pi * f0 * t) + 0.5 * np.sin(2 * np.pi * 2 * f0 * t) + 0.25 * np.sin(2 * np.pi * 3 * f0 * t)) \
+        * _env(n, 0.002, 0.11) * (1 + 0.3 * np.sin(2 * np.pi * 12 * t))
+    chasquido = _banda(rng.standard_normal(n), 1500, 6000) * _env(n, 0.0005, 0.01)
+    aire = np.zeros(n)
+    a = _barrido(rng, 0.22, 2600, 900)
+    aire[:len(a)] = a * np.hanning(len(a))
+    return _norma(golpe * 0.9 + zumbido * 0.6 + chasquido * 0.7 + aire * 0.45, 0.9)
+
+
+def sonido_flecha_vuelo(rng):
+    """Una flecha que pasa cerca (parte 13e2): el silbido que se acerca agudo y se va grave y el aleteo de las plumas."""
+    dur = 0.5
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    pasa = _barrido(rng, dur, rng.uniform(3000, 3600), rng.uniform(900, 1200), ancho=0.5)
+    env = np.exp(-((t / dur - 0.4) ** 2) / (2 * 0.13 ** 2))
+    plumas = 1 + 0.35 * np.sin(2 * np.pi * rng.uniform(150, 210) * t)
+    return _norma(pasa * env * plumas, 0.7)
+
+
+def sonido_flecha_carne(rng):
+    """Una flecha que se clava en carne (parte 13e2): un golpe sordo y corto, el desgarro humedo y el astil que vibra un poco."""
+    n = int(0.45 * SR)
+    t = np.arange(n) / SR
+    golpe = np.sin(2 * np.pi * (115 - 50 * t) * t) * _env(n, 0.001, 0.035)
+    humedo = _banda(rng.standard_normal(n), 400, 1800) * _env(n, 0.003, 0.06) * (1 + 0.6 * np.sin(2 * np.pi * 25 * t))
+    astil = np.sin(2 * np.pi * rng.uniform(280, 340) * t) * _env(n, 0.002, 0.07) * (1 + 0.5 * np.sin(2 * np.pi * 31 * t))
+    return _norma(golpe * 1.0 + humedo * 0.6 + astil * 0.25, 0.9)
+
+
+def sonido_flecha_madera(rng):
+    """Una flecha que se clava en madera o en la tierra (parte 13e2): el golpe seco ("toc") y el astil que se queda vibrando."""
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    toc = sum(a * np.sin(2 * np.pi * f * t) * _env(n, 0.0007, d) for f, a, d in ((rng.uniform(290, 330), 1.0, 0.04),
+                                                                                    (rng.uniform(700, 760), 0.6, 0.025),
+                                                                                    (1500, 0.3, 0.015)))
+    golpe = _banda(rng.standard_normal(n), 200, 2500) * _env(n, 0.0005, 0.01)
+    vibra = np.sin(2 * np.pi * rng.uniform(120, 150) * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 28 * t)) * _env(n, 0.01, 0.2)
+    return _norma(toc * 0.9 + golpe * 0.7 + vibra * 0.45, 0.85)
+
+
+def sonido_flecha_piedra(rng):
+    """Una flecha contra la piedra (parte 13e2): la punta de hierro que pica ("clac"), un poco de metal y el astil que rebota."""
+    n = int(0.5 * SR)
+    t = np.arange(n) / SR
+    clac = _banda(rng.standard_normal(n), 2000, 9500) * _env(n, 0.0004, 0.008)
+    f0 = rng.uniform(2300, 2800)
+    metal = _campana(n, [(f0, 1.0, 0.05), (f0 * 1.8, 0.5, 0.03)], rng)
+    madera = np.zeros(n)
+    k = int(rng.uniform(0.05, 0.09) * SR)
+    m = n - k
+    madera[k:] = _banda(rng.standard_normal(m), 300, 1300) * _env(m, 0.001, 0.02)
+    return _norma(clac * 1.0 + metal * 0.25 + madera * 0.5, 0.8)
+
+
+def sonido_flecha_escudo(rng):
+    """Una flecha parada con el escudo o la guardia (parte 13e2): el golpe hueco y la flecha que rebota y cae."""
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    hueco = (np.sin(2 * np.pi * rng.uniform(170, 200) * t) + 0.5 * np.sin(2 * np.pi * rng.uniform(400, 440) * t)) * _env(n, 0.001, 0.06)
+    golpe = _banda(rng.standard_normal(n), 150, 2500) * _env(n, 0.0006, 0.015)
+    cae = np.zeros(n)
+    for t0 in (rng.uniform(0.22, 0.28), rng.uniform(0.34, 0.4)):
+        k = int(t0 * SR)
+        m = n - k
+        cae[k:] += _banda(rng.standard_normal(m), 600, 3000) * _env(m, 0.0006, 0.012) * rng.uniform(0.3, 0.6)
+    return _norma(hueco * 0.9 + golpe * 0.8 + cae * 0.6, 0.85)
+
+
 SONIDOS = {
     "combate.tajo": ("Tajo de espada", "Sword swings", [("tajo_1", lambda r: sonido_tajo(r)), ("tajo_2", lambda r: sonido_tajo(r)),
                                                         ("tajo_3", lambda r: sonido_tajo(r))]),
@@ -502,6 +634,23 @@ SONIDOS = {
     # (parte 13d2: al final, asi los de antes salen con las mismas semillas)
     "combate.llamarada": ("Antorchazo", "Torch swing", [("llamarada_1", sonido_llamarada), ("llamarada_2", sonido_llamarada)]),
     "combate.quemadura": ("Prende fuego", "Set ablaze", [("quemadura_1", sonido_quemadura)]),
+    # (parte 13e2: el arco y las flechas; al final, como siempre)
+    "combate.encocar": ("Encoca una flecha", "Arrow nocked", [("encocar_1", sonido_encocar), ("encocar_2", sonido_encocar)]),
+    "combate.arco_tensar": ("Tensa el arco", "Bow drawn", [("arco_tensar_1", sonido_arco_tensar),
+                                                           ("arco_tensar_2", sonido_arco_tensar)]),
+    "combate.arco_soltar": ("Dispara una flecha", "Arrow loosed", [("arco_soltar_1", sonido_arco_soltar),
+                                                                   ("arco_soltar_2", sonido_arco_soltar)]),
+    "combate.flecha_vuelo": ("Pasa una flecha", "Arrow whizzes by", [("flecha_vuelo_1", sonido_flecha_vuelo),
+                                                                     ("flecha_vuelo_2", sonido_flecha_vuelo),
+                                                                     ("flecha_vuelo_3", sonido_flecha_vuelo)]),
+    "combate.flecha_carne": ("Flecha clavada", "Arrow hits", [("flecha_carne_1", sonido_flecha_carne),
+                                                              ("flecha_carne_2", sonido_flecha_carne)]),
+    "combate.flecha_madera": ("Flecha clavada", "Arrow sticks", [("flecha_madera_1", sonido_flecha_madera),
+                                                                 ("flecha_madera_2", sonido_flecha_madera)]),
+    "combate.flecha_piedra": ("Flecha contra la piedra", "Arrow clatters", [("flecha_piedra_1", sonido_flecha_piedra),
+                                                                            ("flecha_piedra_2", sonido_flecha_piedra)]),
+    "combate.flecha_escudo": ("Flecha parada", "Arrow blocked", [("flecha_escudo_1", sonido_flecha_escudo),
+                                                                ("flecha_escudo_2", sonido_flecha_escudo)]),
 }
 
 

@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -1800,7 +1800,8 @@ armadura, como se mueve y su muerte en ceniza; 13b2 la pelea: sus golpes, la gua
 lo que suelta; 13b2c sus voces de ElevenLabs, cuando el usuario adjunte el archivo; 13b3 los golpes criticos), 13c el segundo,
 el caballero acorazado (13c1 su cuerpo, su armadura, como se mueve, la capa y su muerte en ceniza; 13c2 su pelea), 13d el
 tercero, el aldeano enloquecido (13d1 su cuerpo, sus armas —las del pueblo— y como se mueve; 13d2 su pelea), 13e los tiradores,
-el ballestero y el arquero (13e1 su cuerpo, la ballesta y el arco y como se mueven; 13e2 sus disparos y su pelea) y despues lo
+el ballestero y el arquero (13e1 su cuerpo, la ballesta y el arco y como se mueven; 13e2 sus disparos y su pelea: 13e2a lo que
+tiran y el arquero, 13e2b el ballestero) y despues lo
 demas.
 
 ### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
@@ -2464,7 +2465,8 @@ demas.
 - **En el juego**: `enemigos/TiradorHueco` (sale de `SoldadoHueco`: 22 de vida, de 30 a 44 runas, los pasos sin la malla, no suelta
   nada; `ataca` false: sus disparos, en la 13e2) con su pelea, **`Tirar`**: ve mas lejos que el soldado (`VE_T` 22; le sigue hasta
   `ESCAPA_T` 34) y busca la distancia de tirar: mas lejos de `CORRE` (24) corre, de `LEJOS` (16) se acerca en guardia, mas cerca de
-  `CERCA` (7) se aparta de cara a el y entre medias se mueve de lado, cambiando de lado de vez en cuando. `BallesteroHueco` (la
+  `CERCA` (7) se aparta de cara a el y entre medias se mueve de lado, cambiando de lado de vez en cuando (y si topa con algo: otro,
+  una pared). `BallesteroHueco` (la
   armadura 4; `cargada`, sincronizado y guardado) y `ArqueroHueco` (1; el arco en la otra mano y la derecha libre; `estilo`
   "arco_"). `Enemigos.BALLESTERO_HUECO` y `ARQUERO_HUECO` (0,62 x 1,95) y sus objetos de invocar (los dibujos, de `enemigos.py`:
   `icono_ballestero`, `icono_arquero`). `SoldadoHueco` deja a los que salen de el `distanciaA`, `valido`, `loVe`, `tomarAviso` (el
@@ -2474,9 +2476,59 @@ demas.
   `tirador13e1`: como salen (el ballestero con la ballesta en la derecha y armada, el arquero con el arco en la izquierda, sus
   texturas, grupos y estilo, sus nombres), dos ballesteros y dos arqueros en el patio de armas (de cerca, de lado, de espaldas —las
   aljabas—, las caras y de noche), uno que anda y corre, las alertas (el ballestero se la echa a la cara; el arquero `arco_alerta`),
-  la ballesta sin armar y armada otra vez (la propiedad en el cliente: 0 y 1), uno con su IA contra el jugador (nunca a menos de 6
-  y, si el jugador se le pone a 3,5, se aparta: 1 bloque o mas en 3 s), un golpe que le tambalea y uno que muere y se va; capturas
-  `cliente_tirador<NN>_<que>` y la linea `tirador 13e1: mal N`.
+  la ballesta sin armar y armada otra vez (la propiedad en el cliente: 0 y 1), uno con su IA contra el jugador (nunca a menos de 6,
+  se mueve de lado —1 bloque o mas en 5 s— y, si el jugador se le pone a 3,5, se aparta: 1 bloque o mas en 3 s), un golpe que le
+  tambalea y uno que muere y se va; capturas `cliente_tirador<NN>_<que>` y la linea `tirador 13e1: mal N`.
+
+### Parte 13e2a: lo que tiran los tiradores y los disparos del arquero
+
+- **Lo que tiran** (`combate/Proyectil`, un `AbstractArrow`; el tipo `darkcraft:proyectil`, 0,25, en `Armas.SERES`): la flecha y el
+  virote (`tipo`, sincronizado; `Proyectil.de(nivel, tirador, tipo, dano, donde, dir)`), a 2,2 y 2,9 bloques por tick (`VEL_FLECHA`,
+  `VEL_VIROTE`) con el aire del juego (cada tick se mueve, frena 0,99 y cae 0,05: `alcanza`, `apuntar` —la direccion para dar en un
+  punto contando lo que cae, cuatro pasadas— y `ticksHasta`, las mismas cuentas). Al que da, su dano con el tipo `darkcraft:disparo`
+  (escala con la dificultad, en `minecraft:is_projectile`; "X fue abatido por Y": `combate.py`, `danos`) y la sangre
+  (`Efectos.sangre`), con lo del jugador (`Defensa`): en guardia de delante lo para (con el escudo, todo) y la flecha **rebota**
+  (`Combate.de(p).bloqueadoEn` de ese tick; ya no da a nadie) y, si no, se tambalea; **rodando, en su `inmune`, le atraviesa**
+  (`canHitEntity`: sigue su camino). A los suyos (`Criticable` los dos) no les hace nada: rebota. Se clava (el sonido segun el
+  bloque: madera y lo blando o piedra; los jarrones se rompen y las paredes ilusorias se desvanecen, como con cualquier proyectil),
+  se queda 30 s (`CLAVADA`) y no se puede coger. En el cliente, `client/combate/DibujoProyectil` (el dibujo de su objeto,
+  `Armas.FLECHA` o `VIROTE` —`combate/Municion`, sin pestana—, girado como las flechas del juego: YP(yaw - 90), ZP(pitch) y YP(90),
+  porque la punta va hacia su +z; clavada tiembla y solo se mete la punta) y el silbido al pasar a menos de 4,5 de la camara
+  (`Proyectil.alVolarCliente`, que pone `ClienteEnemigos`; una vez cada una). Sus modelos (`armas3d.py`): `flecha` (12,5 de largo: el
+  astil de fresno, la culata de hueso con su muesca, tres plumas —`arma_plumas`, gris y blanca a trozos— y la punta de lengueta con su
+  cubo) y `virote`; y los del arco y la ballesta segun lo que hacen: `arco_largo_0..3` (sin cuerda: la pone el juego; tensados 0,
+  0,33, 0,66 y 1) y `ballesta_tensando` y `_cebada` (para la 13e2b).
+- **Los disparos del arquero** (`tools/enemigos/arquero_tiro.py`, en `tirador_hueco.json` con las demas: 31 clips): `arco_cargar`
+  (1,2 s: la derecha va por encima del hombro a la aljaba, coge una flecha por la culata a 0,38, la saca hacia arriba y afuera, la
+  trae por delante y la encoca a 0,92; el arco se acerca al cuerpo mientras, si no la mano no llega), `arco_tensar` (3,2 s: sube el
+  arco hasta apuntar, se pone del todo de lado y tira de la cuerda hasta el ancla —`ANCLA`, junto a la comisura derecha, en los ejes
+  de la cabeza—, a 10,5 del agarre —`TENSA`: con estos brazos no llega mas; el hombro izquierdo se adelanta 0,7, `_adelanta`—; la
+  flecha de la cuerda a la repisa va hacia el blanco; aguanta tenso y tiembla cada vez mas; puede soltar desde 0,8) y `arco_soltar`
+  (0,7 s: la mano sale hacia atras por la cara, el arco se va hacia delante y vuelve a estar listo). Lo que usa el juego (`TIRO`, en
+  `combate`): `cuerda` (tramos en que la mano tiene la cuerda; tambien en la guardia, andar en guardia y la alerta), `flecha` (cuando
+  la coge y cuando la encoca) y `suelta` (`Animaciones.Clip.cuerda/flecha/suelta`, `enCuerda`). Verlas sin el juego, con la cuerda y
+  la flecha como en el juego (`escena`): `python3 tools/enemigos/arquero_tiro.py --vistas DIR [--solo arco_tensar] [--t 0,0.4,1.0]
+  [--camaras ...]` y `--alcance`.
+- **En el juego**: `TiradorHueco.tirar` (lo llama `Tirar` cuando no esta haciendo nada; si empieza algo, no se mueve), donde estara
+  su enemigo (`dondeEstara`: lo que ha andado los ultimos 6 ticks, `velocidadDe`, por lo que tarda la flecha), `aliadoEnMedio` y
+  `desviar`. `ArqueroHueco`: sin flecha (`cargado`, sincronizado) encoca; con ella, si le ve a entre 2,5 y 26, tensa (sonido), le
+  sigue con el arco (hacia donde estara, algo por encima: `yawAccion` y el pitch, `setXRot`) y suelta al cabo de un rato al azar
+  (de 0,9 a 2 s desde que empezo; `sueltaEnseguida` para las pruebas) si le ve y no hay uno de los suyos en medio: la flecha sale de
+  donde estaba encocada (`salida`: `SALIDA` en los ejes del cuerpo, girada con el pitch alrededor de la cintura y con el yaw), algo
+  desviada (`FALLA`, 0,011 rad) y le adelanta de 0,55 a 1 de lo que anda; el siguiente, de 1,1 a 2,5 s despues. En el cliente,
+  `AnimadorHueco` inclina de la cintura para arriba con el pitch tensando y al soltar (`inclinarArriba`: alrededor del eje x del
+  cuerpo; la cabeza ya no se inclina aparte) y dice si la mano tiene la cuerda segun las animaciones (`cuerdaDatos`); `ArcoArquero`
+  (desde `DibujoHueco`): si la tiene y la mano esta donde podria (detras del arco, en su plano), lo tensado (la distancia al agarre:
+  la propiedad `darkcraft:tension` del arco, que registra `ClienteEnemigos`: 0 sin la cuerda en la mano —el dibujo con su cuerda—, y
+  si no de 0,05 a 1 —`arco_largo_0..3`—), la cuerda de culata a culata por donde la pellizca la mano (un tubo fino con la textura de
+  `cuerda_trenzada`) y la flecha: encocada (de la cuerda a la repisa) o en la mano (cogida a 1,5 de la culata). Los sonidos (de
+  `combate.py`, al final): `combate.encocar`, `arco_tensar`, `arco_soltar`, `flecha_vuelo`, `flecha_carne`, `flecha_madera`,
+  `flecha_piedra` y `flecha_escudo`.
+- Pruebas: en el plan `tiradores` (y en el `enemigos` y el completo), `tirador13e2`: el arquero con su IA contra el jugador (sin
+  dano, 25 s: tiene que soltar 2 o mas y dar alguna; capturas en su momento —encocando, tensado del todo con la tension del arco en
+  el cliente de 0,8 o mas, al soltar y la flecha en el aire—), a mano una flecha que le da (le quita 6,5 y le tambalea), otra rodando
+  (le atraviesa y no le quita nada), otra contra el escudo (la para y rebota) y otra que se clava en el suelo; y de cerca, de lado,
+  encoca, tensa y suelta contra un maniqui (que la recibe); capturas `cliente_flecha<NN>_<que>` y la linea `arquero 13e2: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

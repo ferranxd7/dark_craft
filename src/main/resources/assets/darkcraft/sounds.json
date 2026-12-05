@@ -45,6 +45,32 @@
       }
     ]
   },
+  "combate.arco_soltar": {
+    "subtitle": "subtitles.darkcraft.combate.arco_soltar",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/arco_soltar_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/arco_soltar_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.arco_tensar": {
+    "subtitle": "subtitles.darkcraft.combate.arco_tensar",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/arco_tensar_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/arco_tensar_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "combate.bloquear": {
     "subtitle": "subtitles.darkcraft.combate.bloquear",
     "sounds": [
@@ -93,6 +119,88 @@
       },
       {
         "name": "darkcraft:combate/desvio_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.encocar": {
+    "subtitle": "subtitles.darkcraft.combate.encocar",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/encocar_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/encocar_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.flecha_carne": {
+    "subtitle": "subtitles.darkcraft.combate.flecha_carne",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/flecha_carne_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/flecha_carne_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.flecha_escudo": {
+    "subtitle": "subtitles.darkcraft.combate.flecha_escudo",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/flecha_escudo_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/flecha_escudo_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.flecha_madera": {
+    "subtitle": "subtitles.darkcraft.combate.flecha_madera",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/flecha_madera_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/flecha_madera_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.flecha_piedra": {
+    "subtitle": "subtitles.darkcraft.combate.flecha_piedra",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/flecha_piedra_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/flecha_piedra_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "combate.flecha_vuelo": {
+    "subtitle": "subtitles.darkcraft.combate.flecha_vuelo",
+    "sounds": [
+      {
+        "name": "darkcraft:combate/flecha_vuelo_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/flecha_vuelo_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "darkcraft:combate/flecha_vuelo_3",
         "attenuation_distance": 24
       }
     ]

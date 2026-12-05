@@ -59,8 +59,18 @@ TEXTURAS = {"espada_larga": {"hoja": "arma_acero_hoja", "guarda": "arma_acero_os
                                 "cuerda": "cuerda_trenzada", "asta": "arma_asta_fresno", "punta": "arma_acero_viejo",
                                 "aleta": "arma_cuero_puno"},
             "arco_largo": {"madera": "arma_tejo", "hueso": "hueso", "cuero": "arma_cuero_puno", "cuerda": "cuerda_trenzada"}}
+_BALLESTA = {"madera": "arma_nogal", "hierro": "arma_acero_oscuro", "hueso": "hueso", "cuerda": "cuerda_trenzada"}
+_ARCO = {"madera": "arma_tejo", "hueso": "hueso", "cuero": "arma_cuero_puno", "cuerda": "cuerda_trenzada"}
+TEXTURAS.update({
+    # (parte 13e2) armar la ballesta, el arco tensado, la flecha y el virote
+    "ballesta_tensando": dict(_BALLESTA), "ballesta_cebada": dict(_BALLESTA),
+    "arco_largo_0": dict(_ARCO), "arco_largo_1": dict(_ARCO), "arco_largo_2": dict(_ARCO), "arco_largo_3": dict(_ARCO),
+    "flecha": {"asta": "arma_asta_fresno", "hueso": "hueso", "pluma": "arma_plumas", "punta": "arma_acero_viejo"},
+    "virote": {"asta": "arma_asta_fresno", "punta": "arma_acero_viejo", "aleta": "arma_cuero_puno"},
+})
 # (los que no salen en la pestana ni se pueden coger: los otros dibujos de un arma, para las "overrides")
-VARIANTES = {"ballesta_armada"}
+VARIANTES = {"ballesta_armada", "ballesta_tensando", "ballesta_cebada", "arco_largo_0", "arco_largo_1", "arco_largo_2",
+             "arco_largo_3"}
 # (las que se dibujan recortadas: la llama de la antorcha)
 RECORTADAS = {"antorcha_brea"}
 
@@ -713,18 +723,25 @@ BALLESTA_NUEZ = (8.0, 8.3, 10.6)
 BALLESTA_VERGA_Z, BALLESTA_VERGA_Y, BALLESTA_MEDIO = 14.25, 8.45, 6.2
 
 def verga_puntos(armada):
-    """La verga (de acero) de punta a punta: en reposo, las puntas 0,7 hacia atras; armada, 1,6 (y algo mas cerca del centro)."""
+    """La verga (de acero) de punta a punta: en reposo, las puntas 0,7 hacia atras; armada, 1,6 (y algo mas cerca del centro); a
+    medias (`armada` un numero de 0 a 1), entre las dos."""
+    k = 1.0 if armada is True else 0.0 if armada is False else float(armada)
     pts = []
     for i in range(13):
         s = -1.0 + 2.0 * i / 12
-        if armada:
-            x, z = 8.0 + BALLESTA_MEDIO * 0.985 * s * (1.0 - 0.04 * s * s), BALLESTA_VERGA_Z - 1.6 * s * s
-        else:
-            x, z = 8.0 + BALLESTA_MEDIO * s, BALLESTA_VERGA_Z - 0.7 * s * s
+        x = 8.0 + BALLESTA_MEDIO * s * (1.0 - 0.015 * k) * (1.0 - 0.04 * k * s * s)
+        z = BALLESTA_VERGA_Z - (0.7 + 0.9 * k) * s * s
         pts.append((x, BALLESTA_VERGA_Y, z))
     return pts
 
-def ballesta(armada=False, virote=False):
+def ballesta_estado(estado):
+    """La ballesta en cada momento de armarla: "tensando" (la verga a medio doblar y sin la cuerda: la dibuja el juego hasta las
+    manos), "cebada" (armada sin el virote)."""
+    if estado == "tensando":
+        return ballesta(armada=0.5, virote=False, cuerda_si=False)
+    return ballesta(armada=True, virote=False)
+
+def ballesta(armada=False, virote=False, cuerda_si=True):
     """La ballesta de acero: la cureña de nogal (el codillo de atras mas hondo, el tablero por donde corre el virote, la cabeza
     donde entra la verga), la nuez de hueso con las cachas de hueso de los lados y la tira de hueso del tablero, la llave (la
     palanca larga de hierro de debajo), la verga de acero atada a la cabeza con su atadura de cuerda, el estribo de hierro y la
@@ -770,7 +787,9 @@ def ballesta(armada=False, virote=False):
            (9.05, 7.9, 16.6), (9.0, 7.9, 15.7), (8.65, 7.9, 15.0)]
     tubo(P, est, [0.13] * len(est), 5, 0.0, [0.0] * len(est), "hierro", v_de=lambda q: 1.6 * q, transporte=True)
     # la cuerda
-    if armada:
+    if not cuerda_si:
+        pass
+    elif armada is True:
         ga, gb = vp[0], vp[-1]
         nudo = (nx, ny + 0.28, nz + 0.12)
         cuerda(P, (ga[0], ga[1], ga[2] - 0.12), nudo)
@@ -861,10 +880,62 @@ def arco_largo(tension=0.0, con_cuerda=True):
         cuerda(P, tuple(culatas[0]), tuple(culatas[1]), r=0.065)
     return P
 
+def flecha():
+    """La flecha de guerra (la del arco largo: 12,5 de largo, centrada en el agarre, la punta hacia +z): el astil de fresno, la
+    culata de hueso con su muesca, las tres plumas de ganso (gris y blanca) y la punta de hierro de lengueta (plana, de dos
+    filos, con su cubo)."""
+    P = Pieza()
+    z0, z1 = 1.75, 14.25
+    tubo(P, [(8.0, 8.0, z0 + 0.35), (8.0, 8.0, z1 - 1.35)], [0.095, 0.1], 6, 0.0, [0.0, 0.0], "asta",
+         v_de=lambda q: (z1 - z0 - 1.7) * 1.2 * q, dir_eje=(0, 0, 1))
+    # la culata (la muesca: dos dientes)
+    tubo(P, [(8.0, 8.0, z0 + 0.05), (8.0, 8.0, z0 + 0.42)], [0.12, 0.11], 6, 0.0, [0.0, 0.0], "hueso", v_de=lambda q: 2.0 * q,
+         dir_eje=(0, 0, 1), tapa_ini="hueso")
+    for s in (-1, 1):
+        bloque(P, (8.0 + s * 0.07, 8.0, z0 - 0.04), (0.06, 0.2, 0.2), "hueso")
+    # las plumas: tres, a 120 grados (una arriba); cada una un trapecio por las dos caras
+    for k in range(3):
+        a = math.radians(90 + 120 * k)
+        n = Vector((math.cos(a), math.sin(a), 0.0))
+        lado = Vector((-math.sin(a), math.cos(a), 0.0))
+        b0, b1 = Vector((8.0, 8.0, z0 + 0.55)), Vector((8.0, 8.0, z0 + 3.05))
+        pts = [b0 + n * 0.09, b1 + n * 0.09, b1 + n * 0.32 - Vector((0, 0, 0.35)), b0 + n * 0.48 + Vector((0, 0, 0.35))]
+        uvs = [(0.0, 0.0), (16.0, 0.0), (13.0, 5.0), (2.5, 7.0)]
+        cara_hacia(P, pts, uvs, "pluma", lado)
+        cara_hacia(P, pts[::-1], uvs[::-1], "pluma", -lado)
+    # la punta: el cubo y la hoja plana (de lado a lado en x)
+    torno_z(P, [(z1 - 1.55, 0.12), (z1 - 1.3, 0.16), (z1 - 0.9, 0.13)], 6, "punta", tapa_ini="punta")
+    base, tip = z1 - 1.25, z1
+    for s, signo in ((0.05, 1), (-0.05, -1)):
+        pts = [Vector((8.0 - 0.4, 8.0 + s, base)), Vector((8.0 + 0.4, 8.0 + s, base)), Vector((8.0, 8.0 + s, tip))]
+        uvs = [(0.0, 16.0), (8.0, 16.0), (4.0, 0.0)]
+        if signo > 0:
+            cara_hacia(P, pts, uvs, "punta", (0, 1, 0))
+        else:
+            cara_hacia(P, pts[::-1], uvs[::-1], "punta", (0, -1, 0))
+    # (los filos: los cantos de la hoja)
+    for s in (-1, 1):
+        a = Vector((8.0 + s * 0.4, 8.05, base))
+        b = Vector((8.0, 8.05, tip))
+        c = Vector((8.0, 7.95, tip))
+        d = Vector((8.0 + s * 0.4, 7.95, base))
+        cara_hacia(P, [a, b, c, d], [(0, 0), (4, 0), (4, 1), (0, 1)], "punta", (s, 0, 0.3))
+    return P
+
+def virote():
+    """El virote de la ballesta, suelto (centrado en el agarre, la punta hacia +z)."""
+    P = Pieza()
+    virote_en(P, (8.0, 8.0, 8.0 - 2.7), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0))
+    return P
+
 MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga, "mandoble": mandoble, "lanza": lanza, "hacha": hacha,
            "maza": maza, "escudo": escudo, "cuchilla": cuchilla, "hoz": hoz, "garrote": garrote, "antorcha_brea": antorcha,
            "horca": horca, "ballesta": ballesta, "ballesta_armada": lambda: ballesta(armada=True, virote=True),
-           "arco_largo": arco_largo}
+           "arco_largo": arco_largo,
+           # (parte 13e2) armar la ballesta, el arco tensado (sin la cuerda: la dibuja el juego hasta la mano), la flecha y el virote
+           "ballesta_tensando": lambda: ballesta_estado("tensando"), "ballesta_cebada": lambda: ballesta_estado("cebada"),
+           "arco_largo_0": lambda: arco_largo(0.0, False), "arco_largo_1": lambda: arco_largo(0.33, False), "arco_largo_2": lambda: arco_largo(0.66, False),
+           "arco_largo_3": lambda: arco_largo(1.0, False), "flecha": flecha, "virote": virote}
 '''
 
 # ------------------------------------------------------------------ las texturas (128 x 128)
@@ -1201,6 +1272,20 @@ def tex_nogal():
     return np.clip(col, 0, 1)
 
 
+def tex_plumas():
+    """Las plumas de ganso de la flecha (la u a lo largo de la pluma, la v de la cana hacia fuera): gris y blanca a trozos, las
+    barbas en diagonal desde la cana, la cana clara y el borde algo roido."""
+    v = np.arange(N)[:, None] * np.ones((1, N))
+    u = np.ones((N, 1)) * np.arange(N)[None, :]
+    barbas = 0.5 + 0.5 * np.sin((u * 0.9 + v * 1.6) / 2.2)
+    gris = np.clip((_ruido(121, N, N, 30, 128) - 0.45) * 3.0, 0, 1)
+    lum = 0.78 - 0.32 * gris + 0.08 * (barbas - 0.5) + 0.04 * (_ruido(122, N, N, 3, 3) - 0.5)
+    cana = v < 6
+    lum = np.where(cana, 0.88, lum)
+    col = np.stack([lum * 1.0, lum * 0.98, lum * 0.94], -1)
+    return np.clip(col, 0, 1)
+
+
 def _arbol(X, Y, cx, cy, s):
     """El arbol aureo (mascara): el de los estandartes de la ciudad (`tools/bloques/ciudad.py`)."""
     sys.path.insert(0, os.path.join(RAIZ, "tools", "bloques"))
@@ -1266,7 +1351,8 @@ def texturas():
                       ("arma_katana_hoja", tex_katana), ("arma_tsuka_ito", tex_tsuka), ("arma_asta_fresno", tex_asta),
                       ("arma_escudo", tex_escudo), ("arma_escudo_dorso", tex_escudo_dorso),
                       ("arma_acero_viejo", tex_acero_viejo), ("arma_madera_vieja", tex_madera_vieja),
-                      ("arma_garrote", tex_garrote), ("arma_tejo", tex_tejo), ("arma_nogal", tex_nogal)):
+                      ("arma_garrote", tex_garrote), ("arma_tejo", tex_tejo), ("arma_nogal", tex_nogal),
+                      ("arma_plumas", tex_plumas)):
         a = (f() * 255 + 0.5).astype(np.uint8)
         Image.fromarray(a, "RGB").convert("RGBA").save(os.path.join(d, nombre + ".png"))
     # (la llama de la antorcha, animada: un tick por fotograma, como el fuego de los bloques)
@@ -1359,8 +1445,15 @@ def display_ballesta(puntos):
 
 
 # los otros dibujos de un arma segun lo que hace (las "overrides" del modelo: la propiedad del objeto y su valor)
-OVERRIDES = {"ballesta": [("darkcraft:armada", 1, "ballesta_armada")]}
-DISPLAYS = {"escudo": display_escudo, "ballesta": display_ballesta, "ballesta_armada": display_ballesta}
+# (la ballesta: 0 en reposo, 0,25 tensandola, 0,5 armada sin el virote, 1 armada; el arco: 0 si la mano no tiene la cuerda —el
+# dibujo con su cuerda— y, si la tiene, lo tensado (de 0,05 a 1: el dibujo sin cuerda, la dibuja el juego hasta la mano); el juego
+# coge la ultima que vale)
+OVERRIDES = {"ballesta": [("darkcraft:armada", 0.25, "ballesta_tensando"), ("darkcraft:armada", 0.5, "ballesta_cebada"),
+                          ("darkcraft:armada", 1, "ballesta_armada")],
+             "arco_largo": [("darkcraft:tension", 0.05, "arco_largo_0"), ("darkcraft:tension", 0.25, "arco_largo_1"),
+                            ("darkcraft:tension", 0.5, "arco_largo_2"), ("darkcraft:tension", 0.8, "arco_largo_3")]}
+DISPLAYS = {"escudo": display_escudo, "ballesta": display_ballesta, "ballesta_armada": display_ballesta,
+            "ballesta_tensando": display_ballesta, "ballesta_cebada": display_ballesta}
 
 
 def modelos():

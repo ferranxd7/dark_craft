@@ -69,6 +69,15 @@ public final class AnimadorHueco {
     private float wAccion, wAntes;
     /** Hacia donde mira el cuerpo (yaw; lo usa el que lo dibuja). */
     public float yaw = Float.NaN;
+    /**
+     * Lo del arco (parte 13e2, el arquero): lo que hace de una vez (su animacion, desde cuando y su peso), si segun las animaciones
+     * la mano derecha tiene la cuerda, lo que se inclina para apuntar y lo que esta tensado el arco (la propiedad
+     * {@code darkcraft:tension} de su objeto: la pone el que lo dibuja).
+     */
+    public String clipHaciendo = "";
+    public float tHaciendo, pesoHaciendo, tension;
+    public boolean cuerdaDatos;
+    private float wApunta;
     /** Lo que hace ahora (para la prueba): las animaciones y sus pesos, y los faldones. */
     public String resumen = "";
 
@@ -256,6 +265,21 @@ public final class AnimadorHueco {
         }
         // (la pose que se queda si empieza otra cosa: la de ahora entera)
         if (wAccion > 0.01F) antes.copiar(pose);
+        // lo del arco (parte 13e2): si la mano tiene la cuerda (lo que hace de una vez o, si no, en guardia) y, tensando, de la
+        // cintura para arriba hacia donde apunta (arriba o abajo)
+        clipHaciendo = haciendo ? accClip : "";
+        tHaciendo = haciendo ? Math.min(ta, clipAcc.largo) : 0F;
+        pesoHaciendo = wAccion;
+        cuerdaDatos = haciendo && wAccion >= 0.5F ? clipAcc.cuerda != null && clipAcc.enCuerda(tHaciendo)
+                : wGuardia >= 0.5F && guardia.cuerda != null;
+        float apunta = 0F;
+        if (haciendo && accClip.endsWith("tensar")) apunta = wAccion;
+        else if (haciendo && accClip.endsWith("soltar")) apunta = wAccion * (1F - suave((ta - 0.25F) / 0.3F));
+        wApunta = hacia(wApunta, e.deathTime > 0 ? 0F : apunta, dt, 0.05F);
+        if (wApunta > 0.001F) {
+            float pitch = Mth.clamp(Mth.lerp(pt, e.xRotO, e.getXRot()), -60F, 60F);
+            inclinarArriba(pitch * wApunta);
+        }
         // la muerte (la de un critico ya va en lo que hace)
         if (e.deathTime > 0 && !critMuerto) {
             float tm = (e.deathTime - 1 + pt) / 20F;
@@ -265,7 +289,7 @@ public final class AnimadorHueco {
             // la cabeza y el cuello, hacia donde mira (lo que haya de la cabeza al cuerpo)
             float yc = Mth.wrapDegrees(Mth.rotLerp(pt, e.yHeadRotO, e.yHeadRot) - yaw);
             yc = Mth.clamp(yc, -70F, 70F) * (1F - wAccion);
-            float pitch = Mth.clamp(Mth.lerp(pt, e.xRotO, e.getXRot()), -40F, 50F);
+            float pitch = Mth.clamp(Mth.lerp(pt, e.xRotO, e.getXRot()), -40F, 50F) * (1F - wApunta);
             pose.girarEje(cuello, 0F, 1F, 0F, -yc * 0.4F * Mth.DEG_TO_RAD);
             pose.girarEje(cuello, 1F, 0F, 0F, pitch * 0.3F * Mth.DEG_TO_RAD);
             pose.girarEje(cabeza, 0F, 1F, 0F, -yc * 0.6F * Mth.DEG_TO_RAD);
@@ -287,6 +311,21 @@ public final class AnimadorHueco {
                 haciendo ? String.format(java.util.Locale.ROOT, " %s %.2f (%.2f)", accClip, ta, wAccion) : "",
                 e.deathTime > 0 ? " muerte " + e.deathTime : "");
         return pose;
+    }
+
+    /**
+     * Inclina el cuerpo de la cintura para arriba alrededor del eje x del cuerpo (positivo, hacia abajo): el arquero apuntando
+     * arriba o abajo (el arco y los brazos con el pecho). Lo mismo cuenta el servidor para la salida de la flecha
+     * ({@code ArqueroHueco.salida}).
+     */
+    private void inclinarArriba(float grados) {
+        int r = h("raiz") * 4, c = cadera * 4;
+        float[] q = pose.q;
+        org.joml.Quaternionf qr = new org.joml.Quaternionf(q[r + 1], q[r + 2], q[r + 3], q[r]);
+        org.joml.Quaternionf qc = new org.joml.Quaternionf(q[c + 1], q[c + 2], q[c + 3], q[c]);
+        org.joml.Quaternionf qw = qr.mul(qc);
+        Vector3f eje = qw.conjugate().transform(new Vector3f(1F, 0F, 0F));
+        pose.girarEje(h("cintura"), eje.x, eje.y, eje.z, grados * Mth.DEG_TO_RAD);
     }
 
     // ------------------------------------------------------------------ la capa y el penacho
