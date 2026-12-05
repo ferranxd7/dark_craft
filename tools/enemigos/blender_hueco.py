@@ -1,12 +1,14 @@
-"""El soldado hueco en Blender (parte 13b1): arma en el Blender del usuario (por el MCP) el soldado entero tal como lo dibuja el
-juego, para verlo y revisarlo alli: la malla de cada parte con sus uv, sus normales y su textura (bajada del repositorio, de un
-commit, y metida en el .blend: nada se guarda en el ordenador), el esqueleto (un hueso por cada uno del cuerpo, todos hacia +y
+"""Los enemigos en Blender (partes 13b1 y 13c1): arma en el Blender del usuario (por el MCP) un enemigo entero tal como lo dibuja
+el juego, para verlo y revisarlo alli: la malla de cada parte con sus uv, sus normales y su textura (bajada del repositorio, de
+un commit, y metida en el .blend: nada se guarda en el ordenador), el esqueleto (un hueso por cada uno del cuerpo, todos hacia +y
 y sin roll: asi el giro de cada hueso en Blender es el del juego), los pesos (un grupo de vertices por hueso y el modificador
-de esqueleto), los ojos que brillan (emision), la espada y el escudo en sus manos (los modelos de los objetos del juego) y sus
+de esqueleto), los ojos que brillan (emision), lo que lleva en las manos (los modelos de los objetos del juego) y sus
 animaciones como acciones (una por cada una: "dc_hueco_quieto", "dc_hueco_andar"...). En la escena "DC_enemigos", con un suelo,
-luces y una camara.
+luces y una camara. Los enemigos (`ENEMIGOS`): el soldado hueco (la espada y el escudo con el capacete), el caballero acorazado
+(el mandoble, el almete y la capa) y su capitan (el almete con el penacho, la capa con el arbol aureo y los filos dorados), uno
+al lado del otro; la capa, donde la deja el juego quieto (a plomo, o pegada a la espalda si el pecho se inclina hacia delante).
 
-    python3 tools/enemigos/blender_hueco.py <commit>     # escribe el codigo en /tmp/dc_blender_hueco.py
+    python3 tools/enemigos/blender_hueco.py <commit> [soldado|caballero|capitan]   # el codigo en /tmp/dc_blender_<enemigo>.py
 
 Ejes: los del juego (x a la izquierda del personaje, y arriba, z delante; pixeles) a los de Blender (metros: 1 bloque, 1 m):
 X = x / 16, Y = -z / 16, Z = y / 16 (el soldado mira hacia -Y, como en la vista de frente de Blender).
@@ -85,6 +87,8 @@ from mathutils import Vector, Quaternion, Matrix
 def bajar(ruta):
     return urllib.request.urlopen(BASE + ruta, timeout=60).read()
 
+NOMBRE, PREF, TEXTURA, OCULTAR, OBJETOS, X0 = DC_ENEMIGO
+
 __PNG__
 
 HECHAS = {}
@@ -145,23 +149,24 @@ if bpy.context.window.scene != esc:
     esc["anterior"] = bpy.context.window.scene.name
 bpy.context.window.scene = esc
 for o in list(esc.objects):
-    if o.name.startswith("dc_hueco"):
+    if o.name.startswith(PREF + "_") and not o.name.startswith(("dc_hueco_suelo", "dc_hueco_sol", "dc_hueco_luz", "dc_hueco_camara")):
         bpy.data.objects.remove(o, do_unlink=True)
 for a in list(bpy.data.actions):
-    if a.name.startswith("dc_hueco"):
+    if a.name.startswith(PREF + "_"):
         bpy.data.actions.remove(a)
 col = esc.collection
 
-cuerpo = json.loads(bajar("cuerpos/soldado_hueco.json"))
-anims = json.loads(bajar("animaciones/soldado_hueco.json"))
+cuerpo = json.loads(bajar("cuerpos/" + NOMBRE + ".json"))
+anims = json.loads(bajar("animaciones/" + NOMBRE + ".json"))
 var = cuerpo["variantes"]["base"]
 TW, TH = cuerpo["textura"]
 nombres = [h["n"] for h in var["huesos"]]
 
 # el esqueleto (todos hacia +y, sin roll)
-arm = bpy.data.armatures.new("dc_hueco_esqueleto")
-rig = bpy.data.objects.new("dc_hueco_esqueleto", arm)
+arm = bpy.data.armatures.new(PREF + "_esqueleto")
+rig = bpy.data.objects.new(PREF + "_esqueleto", arm)
 col.objects.link(rig)
+rig.location = (X0, 0, 0)
 vl = esc.view_layers[0]
 vl.objects.active = rig
 rig.select_set(True, view_layer=vl)
@@ -183,18 +188,18 @@ with bpy.context.temp_override(scene=esc, view_layer=vl, active_object=rig, obje
     bpy.ops.object.mode_set(mode="OBJECT")
 rig.show_in_front = True
 
-img = imagen("textures/entity/soldado_hueco.png")
-mat = material("dc_hueco", img)
-mat_ojos = material("dc_hueco_ojos", img, emision=True)
+img = imagen(TEXTURA)
+mat = material(PREF, img)
+mat_ojos = material(PREF + "_ojos", img, emision=True)
 
-# las partes de la malla (el yelmo de nasal, escondido: lleva el capacete)
+# las partes de la malla (lo que no lleva, escondido: el soldado, el yelmo de nasal; el caballero, la celada...)
 for parte in var["partes"]:
     v = parte["v"]
     n = len(v) // 8
     verts = [B(v[i * 8], v[i * 8 + 1], v[i * 8 + 2]) for i in range(n)]
     q, t = parte["q"], parte.get("t", [])
     caras = [q[k:k + 4] for k in range(0, len(q), 4)] + [t[k:k + 3] for k in range(0, len(t), 3)]
-    nom = "dc_hueco_" + parte["nombre"] + ("_" + parte["grupo"] if parte.get("grupo") else "")
+    nom = PREF + "_" + parte["nombre"] + ("_" + parte["grupo"] if parte.get("grupo") else "")
     me = bpy.data.meshes.new(nom)
     me.from_pydata(verts, [], caras)
     uvl = me.uv_layers.new(name="UV")
@@ -226,7 +231,7 @@ for parte in var["partes"]:
     md = ob.modifiers.new("esqueleto", "ARMATURE")
     md.object = rig
     ob.parent = rig
-    if parte.get("grupo") == "nasal" or parte.get("modo") == "suma":
+    if parte.get("grupo") in OCULTAR or parte.get("modo") == "suma":
         ob.hide_render = True
         ob.hide_viewport = True
 
@@ -250,7 +255,7 @@ def objeto(item, lado):
             idx.append(len(verts) - 1)
         caras.append(idx)
         mi.append(claves.index(c["t"]) if c["t"] in claves else 0)
-    me = bpy.data.meshes.new("dc_hueco_" + item)
+    me = bpy.data.meshes.new(PREF + "_" + item)
     me.from_pydata(verts, [], caras)
     uvl = me.uv_layers.new(name="UV")
     for poly in me.polygons:
@@ -259,19 +264,18 @@ def objeto(item, lado):
             uvl.data[li].uv = uvs[me.loops[li].vertex_index]
     for k in claves:
         me.materials.append(mats[k])
-    ob = bpy.data.objects.new("dc_hueco_" + item, me)
+    ob = bpy.data.objects.new(PREF + "_" + item, me)
     col.objects.link(ob)
     ob.parent = rig
     ob.parent_type = "BONE"
     ob.parent_bone = "mano_" + lado
     vl.update()
-    # (colgado del hueso: que se quede donde esta)
+    # (colgado del hueso: que se quede donde esta; sus puntos ya van en los ejes del esqueleto, que puede estar movido)
     hb = rig.pose.bones["mano_" + lado]
-    ob.matrix_parent_inverse = (rig.matrix_world @ hb.matrix @ Matrix.Translation(
-        (0, hb.length, 0))).inverted()
+    ob.matrix_parent_inverse = (hb.matrix @ Matrix.Translation((0, hb.length, 0))).inverted()
 
-objeto("espada_larga", "d")
-objeto("escudo", "i")
+for item, lado in OBJETOS:
+    objeto(item, lado)
 
 # las animaciones: una accion por cada una (a 30 por segundo; las de andar y correr, una vuelta)
 esc.render.fps = 30
@@ -298,9 +302,21 @@ def faldones(q):
     atras = max(-inc * 0.85, max(md, mi) * 0.92 - 3.0)
     return delante, atras
 
+def capa(q):
+    # la capa (en el juego la mueve una tela; aqui, donde la deja quieta): a plomo, salvo que el pecho se incline hacia delante
+    # (entonces va pegada a la espalda): el giro del primer trozo (grados; + hacia atras)
+    qp = Quaternion((1, 0, 0, 0))
+    for n in ("raiz", "cadera", "cintura", "pecho"):
+        if n in hs:
+            qp = qp @ _q(q, hs.index(n))
+    arriba = qp @ Vector((0, 1, 0))
+    inc = math.degrees(math.atan2(arriba.z, arriba.y))
+    return max(-inc, 0.0)
+
+CON_CAPA = "capa_1" in hs
 REPARTO = (0.15, 0.45, 0.4)
 for nombre, c in anims["clips"].items():
-    act = bpy.data.actions.new("dc_hueco_" + nombre)
+    act = bpy.data.actions.new(PREF + "_" + nombre)
     act.use_fake_user = True
     rig.animation_data.action = act
     usados = [hs.index(x) for x in c["huesos"]]
@@ -325,6 +341,11 @@ for nombre, c in anims["clips"].items():
                 # (el giro en x del juego: en Blender, en X)
                 pb.rotation_quaternion = Quaternion((math.cos(r / 2), math.sin(r / 2), 0, 0))
                 pb.keyframe_insert("rotation_quaternion", frame=f + 1)
+        if CON_CAPA:
+            r = math.radians(capa(q) if not muerte else 0.0)
+            pb = rig.pose.bones["capa_1"]
+            pb.rotation_quaternion = Quaternion((math.cos(r / 2), math.sin(r / 2), 0, 0))
+            pb.keyframe_insert("rotation_quaternion", frame=f + 1)
     act["largo"] = c["largo"]
     act["bucle"] = c["bucle"]
     try:
@@ -332,7 +353,7 @@ for nombre, c in anims["clips"].items():
         act.frame_range = (1, nf)
     except Exception:
         pass
-rig.animation_data.action = bpy.data.actions["dc_hueco_quieto"]
+rig.animation_data.action = bpy.data.actions[PREF + "_quieto"]
 esc.frame_start, esc.frame_end = 1, len(anims["clips"]["quieto"]["q"])
 
 # el suelo, las luces y la camara
@@ -375,16 +396,30 @@ if bg:
     bg.inputs[0].default_value = (0.32, 0.34, 0.38, 1)
     bg.inputs[1].default_value = 0.6
 esc.frame_set(1)
-print("soldado hueco armado: partes", len(var["partes"]), "huesos", len(nombres), "acciones", len(anims["clips"]))
+print(PREF, "armado: partes", len(var["partes"]), "huesos", len(nombres), "acciones", len(anims["clips"]))
 '''
 
 
-def codigo(commit):
+# (cuerpo y animaciones, el prefijo de los nombres en Blender, la textura, los grupos de la malla que no lleva, lo que lleva en las
+# manos y donde se pone, en metros a lo largo de X)
+ENEMIGOS = {
+    "soldado": ("soldado_hueco", "dc_hueco", "textures/entity/soldado_hueco.png", ("nasal",),
+                (("espada_larga", "d"), ("escudo", "i")), 0.0),
+    "caballero": ("caballero_acorazado", "dc_caballero", "textures/entity/caballero_acorazado.png", ("cimera", "penacho"),
+                  (("mandoble", "d"),), -1.4),
+    "capitan": ("caballero_acorazado", "dc_capitan", "textures/entity/caballero_acorazado_capitan.png", ("cimera",),
+                (("mandoble", "d"),), 1.4),
+}
+
+
+def codigo(commit, enemigo="soldado"):
     base = "https://raw.githubusercontent.com/ferranxd7/dark_craft/%s/src/main/resources/assets/darkcraft/" % commit
-    return "BASE = %r\n" % base + CODIGO.replace("__PNG__", PNG)
+    return "BASE = %r\nDC_ENEMIGO = %r\n" % (base, ENEMIGOS[enemigo]) + CODIGO.replace("__PNG__", PNG)
 
 
 if __name__ == "__main__":
-    with open("/tmp/dc_blender_hueco.py", "w") as f:
-        f.write(codigo(sys.argv[1]))
-    print("codigo -> /tmp/dc_blender_hueco.py")
+    enemigo = sys.argv[2] if len(sys.argv) > 2 else "soldado"
+    ruta = "/tmp/dc_blender_%s.py" % enemigo
+    with open(ruta, "w") as f:
+        f.write(codigo(sys.argv[1], enemigo))
+    print("codigo ->", ruta)

@@ -210,6 +210,86 @@ def lamina(pz, rejilla, huesos, u0=0.0, u1=1.0, v0=0.0, v1=1.0):
     return ids
 
 
+def normales_rejilla(rejilla):
+    """La normal de cada punto de una rejilla (filas x columnas x 3): la de la cara que se ve de `lamina` (lo que baja por las
+    filas x lo que va por las columnas), por diferencias."""
+    R = np.asarray(rejilla, float)
+    nf, nc = R.shape[:2]
+    df = np.zeros_like(R)
+    dc = np.zeros_like(R)
+    df[1:-1] = R[2:] - R[:-2]
+    df[0] = R[1] - R[0]
+    df[-1] = R[-1] - R[-2]
+    dc[:, 1:-1] = R[:, 2:] - R[:, :-2]
+    dc[:, 0] = R[:, 1] - R[:, 0]
+    dc[:, -1] = R[:, -1] - R[:, -2]
+    n = np.cross(df, dc)
+    l = np.linalg.norm(n, axis=-1, keepdims=True)
+    l[l < 1e-12] = 1.0
+    return n / l
+
+
+def placa(pz, rejilla, grosor, huesos, fuera=(0.0, 1.0, 0.0, 1.0), dentro=None, canto=None, cantos=(True, True, True, True)):
+    """Una placa (una pieza de armadura con su grueso): la rejilla (filas x columnas x 3) es la cara de fuera (la que se ve de
+    `lamina`); la de dentro queda a `grosor` hacia dentro (por las normales) y los cantos la cierran por los bordes que se piden
+    (`cantos`: arriba —la primera fila—, la derecha —la ultima columna—, abajo y la izquierda). Las uv, en fracciones del
+    rectangulo de la pieza: la cara de fuera en `fuera` (u0, u1, v0, v1), la de dentro en `dentro` (si no, la misma) y los
+    cantos, una tira en `canto` (u a lo largo del borde, v de fuera a dentro; si no, en la de fuera). `huesos(p, fila, col)`."""
+    R = np.asarray(rejilla, float)
+    nf, nc = R.shape[:2]
+    N = normales_rejilla(R)
+    D = R - N * grosor
+    u0, u1, v0, v1 = fuera
+    di = dentro or fuera
+    ext = np.zeros((nf, nc), int)
+    inn = np.zeros((nf, nc), int)
+    for f in range(nf):
+        for c in range(nc):
+            h = huesos(R[f, c], f, c)
+            ext[f, c] = pz.punto(R[f, c], ((u0 + (u1 - u0) * c / (nc - 1)) * pz.w, (v0 + (v1 - v0) * f / (nf - 1)) * pz.h), h)
+            inn[f, c] = pz.punto(D[f, c], ((di[0] + (di[1] - di[0]) * c / (nc - 1)) * pz.w,
+                                           (di[2] + (di[3] - di[2]) * f / (nf - 1)) * pz.h), h)
+    for f in range(nf - 1):
+        for c in range(nc - 1):
+            pz.cara(ext[f, c], ext[f + 1, c], ext[f + 1, c + 1], ext[f, c + 1])
+            pz.cara(inn[f, c + 1], inn[f + 1, c + 1], inn[f + 1, c], inn[f, c])
+    # los cantos: por los bordes, de fuera a dentro (cada uno mirando hacia fuera de la placa)
+    bordes = []          # (los puntos del borde, hacia donde esta lo de dentro de la placa)
+    if cantos[0]:
+        bordes.append(([(0, c) for c in range(nc)], (1, 0)))
+    if cantos[1]:
+        bordes.append(([(f, nc - 1) for f in range(nf)], (0, -1)))
+    if cantos[2]:
+        bordes.append(([(nf - 1, c) for c in range(nc - 1, -1, -1)], (-1, 0)))
+    if cantos[3]:
+        bordes.append(([(f, 0) for f in range(nf - 1, -1, -1)], (0, 1)))
+    cu0, cu1, cv0, cv1 = canto or fuera
+    total = sum(sum(float(np.linalg.norm(R[b[k + 1]] - R[b[k]])) for k in range(len(b) - 1)) for b, _ in bordes) or 1.0
+    s = 0.0
+    for b, haciaDentro in bordes:
+        for k in range(len(b) - 1):
+            pa, pb = b[k], b[k + 1]
+            l = float(np.linalg.norm(R[pb] - R[pa]))
+            ua = (cu0 + (cu1 - cu0) * s / total) * pz.w
+            ub = (cu0 + (cu1 - cu0) * (s + l) / total) * pz.w
+            s += l
+            ha, hb = huesos(R[pa], *pa), huesos(R[pb], *pb)
+            a1 = pz.punto(R[pa], (ua, cv0 * pz.h), ha)
+            b1 = pz.punto(R[pb], (ub, cv0 * pz.h), hb)
+            b2 = pz.punto(D[pb], (ub, cv1 * pz.h), hb)
+            a2 = pz.punto(D[pa], (ua, cv1 * pz.h), ha)
+            # hacia fuera: de lo de dentro de la placa al borde; la normal de una cara de cuatro, de sus diagonales (como la saca
+            # el juego)
+            dentro_a = (pa[0] + haciaDentro[0], pa[1] + haciaDentro[1])
+            fuera_dir = R[pa] - R[dentro_a]
+            nn = np.cross(D[pb] - R[pa], R[pb] - D[pa])          # la de (a1, a2, b2, b1)
+            if np.dot(nn, fuera_dir) >= 0:
+                pz.cara(a1, a2, b2, b1)
+            else:
+                pz.cara(a1, b1, b2, a2)
+    return ext, inn
+
+
 # ------------------------------------------------------------------ los pesos
 
 def suave(s):

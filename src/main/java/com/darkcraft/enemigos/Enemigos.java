@@ -25,7 +25,7 @@ import net.minecraftforge.registries.RegistryObject;
 /**
  * Los enemigos de Dark Craft (parte 13b; el formulario de 60 de los enemigos de la Ciudad Portuaria, en {@code FORMULARIOS.md}):
  * sus tipos, sus sonidos y, para ponerlos a mano en el creativo, los objetos de invocarlos (pestana "Dark Craft · Enemigos").
- * El primero, el soldado hueco ({@link SoldadoHueco}).
+ * El primero, el soldado hueco ({@link SoldadoHueco}); el segundo, el caballero acorazado ({@link CaballeroAcorazado}, parte 13c).
  */
 public final class Enemigos {
     private Enemigos() {}
@@ -39,11 +39,18 @@ public final class Enemigos {
             () -> EntityType.Builder.<SoldadoHueco>of(SoldadoHueco::new, MobCategory.MONSTER).sized(0.62F, 1.95F)
                     .clientTrackingRange(10).build(DarkCraftMod.MODID + ":soldado_hueco"));
 
+    public static final RegistryObject<EntityType<CaballeroAcorazado>> CABALLERO_ACORAZADO = SERES.register("caballero_acorazado",
+            () -> EntityType.Builder.<CaballeroAcorazado>of(CaballeroAcorazado::new, MobCategory.MONSTER).sized(0.68F, 2.0F)
+                    .clientTrackingRange(10).build(DarkCraftMod.MODID + ":caballero_acorazado"));
+
     public static final RegistryObject<Item> INVOCAR_SOLDADO_HUECO = OBJETOS.register("invocar_soldado_hueco",
             () -> new Invocar(SOLDADO_HUECO::get, new Item.Properties()));
+    public static final RegistryObject<Item> INVOCAR_CABALLERO_ACORAZADO = OBJETOS.register("invocar_caballero_acorazado",
+            () -> new Invocar(CABALLERO_ACORAZADO::get, new Item.Properties()));
 
-    /** Al deshacerse en ceniza y los pasos con la cota de malla (de {@code tools/enemigos/enemigos.py}). */
-    public static final RegistryObject<SoundEvent> CENIZA = sonido("enemigos.ceniza"), PASOS_MALLA = sonido("enemigos.pasos_malla");
+    /** Al deshacerse en ceniza, los pasos con la cota de malla y con las placas (de {@code tools/enemigos/enemigos.py}). */
+    public static final RegistryObject<SoundEvent> CENIZA = sonido("enemigos.ceniza"), PASOS_MALLA = sonido("enemigos.pasos_malla"),
+            PASOS_PLACAS = sonido("enemigos.pasos_placas");
 
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("enemigos", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.enemigos")).icon(() -> new ItemStack(INVOCAR_SOLDADO_HUECO.get()))
@@ -59,7 +66,10 @@ public final class Enemigos {
         OBJETOS.register(modBus);
         SONIDOS.register(modBus);
         PESTANAS.register(modBus);
-        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(SOLDADO_HUECO.get(), SoldadoHueco.atributos().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> {
+            e.put(SOLDADO_HUECO.get(), SoldadoHueco.atributos().build());
+            e.put(CABALLERO_ACORAZADO.get(), CaballeroAcorazado.atributos().build());
+        });
     }
 
     /** El objeto de invocar a un enemigo: donde se pulsa aparece uno (como sale en el mundo: su arma y su armadura al azar). */

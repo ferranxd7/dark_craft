@@ -209,10 +209,17 @@ public final class ClientCiTest {
             return;
         }
         if (PLAN.equals("enemigos")) {
-            log("Plan: los enemigos (parte 13b: el soldado hueco, su pelea y los criticos)");
+            log("Plan: los enemigos (parte 13b: el soldado hueco, su pelea y los criticos; parte 13c: el caballero acorazado)");
             int fin = enemigos13b(20, true);
             fin = pelea13b2(fin + 20, true);
             fin = critico13b3(fin + 20, true);
+            fin = caballero13c1(fin + 20, true);
+            atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
+            return;
+        }
+        if (PLAN.equals("caballeros")) {
+            log("Plan: el caballero acorazado (parte 13c)");
+            int fin = caballero13c1(20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -230,6 +237,7 @@ public final class ClientCiTest {
         fin = enemigos13b(fin + 20, false);
         fin = pelea13b2(fin + 20, false);
         fin = critico13b3(fin + 20, false);
+        fin = caballero13c1(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -4295,6 +4303,306 @@ public final class ClientCiTest {
             log("enemigos 13b1: mal " + mal[0]);
             server(m, sp -> {
                 for (var h : HUECOS) if (sp.serverLevel().getEntity(h.getId()) != null) h.discard();
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+            });
+        });
+        return t + 10;
+    }
+
+    /** Para la prueba del caballero acorazado: los caballeros que se ponen (en el servidor). */
+    private static final java.util.List<com.darkcraft.enemigos.CaballeroAcorazado> CABALLEROS = new java.util.ArrayList<>();
+
+    private static com.darkcraft.enemigos.CaballeroAcorazado caballeroCliente(Minecraft m, int k) {
+        if (m.level == null || k >= CABALLEROS.size()) return null;
+        return m.level.getEntity(CABALLEROS.get(k).getId()) instanceof com.darkcraft.enemigos.CaballeroAcorazado c ? c : null;
+    }
+
+    private static String resumenCaballero(Minecraft m, int k) {
+        var c = caballeroCliente(m, k);
+        return c == null ? "no esta en el cliente" : com.darkcraft.client.enemigos.AnimadorHueco.de(c).resumen;
+    }
+
+    /** Un numero del resumen del animador, el que va despues de lo que se dice ("correr ": su peso). */
+    private static float valorResumen(String resumen, String clave) {
+        int i = resumen.indexOf(clave);
+        if (i < 0) return Float.NaN;
+        try {
+            return Float.parseFloat(resumen.substring(i + clave.length()).split("[ /(]")[0]);
+        } catch (RuntimeException e) {
+            return Float.NaN;
+        }
+    }
+
+    /** Lo que se ha ido la capa hacia atras abajo del todo (grados), del resumen del animador ("capa a/b/c/d"). */
+    private static float capaAbajo(String resumen) {
+        int i = resumen.indexOf(" capa ");
+        if (i < 0) return Float.NaN;
+        String[] p = resumen.substring(i + 6).split(" ")[0].split("/");
+        try {
+            return Float.parseFloat(p[3]);
+        } catch (RuntimeException e) {
+            return Float.NaN;
+        }
+    }
+
+    /**
+     * El caballero acorazado (parte 13c1): cuatro caballeros (el mandoble con el almete y la capa, la espada y el escudo con la
+     * celada de cimera, la maza y el escudo con la celada y la capa, y un capitan con el mandoble: el almete con su penacho, la
+     * capa con el arbol aureo y los filos dorados) en el patio de armas del castillo ({@code castillo}; si no, delante de donde
+     * este el jugador), quietos (de frente, de lado, de espaldas —la capa—, la cara de cerca, el capitan de frente y de espaldas; de
+     * noche, los ojos), uno que anda (la ronda: la capa se mece), otro que corre (la capa se va hacia atras), las alertas (con el
+     * mandoble: del hombro a la guardia a dos manos; con el escudo) y otro que muere (cae y se deshace en ceniza: tiene que irse del
+     * mundo). Y en el servidor: que salgan las tres cosas y algun capitan, la vida del capitan, su nombre y que no ataca todavia.
+     * Capturas {@code cliente_caballero<NN>_<que>}; la linea "caballero 13c1: ..." dice lo que fallo.
+     */
+    private static int caballero13c1(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        atTicks(t, "Caballeros: preparar", m -> {
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            m.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.setGameMode(GameType.CREATIVE);
+                sp.getAbilities().flying = true;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                if (castillo) {
+                    o[0] = 10730.5;
+                    o[1] = 298;
+                    o[2] = -4214.5;
+                } else {
+                    o[0] = Math.floor(sp.getX()) + 0.5;
+                    o[1] = -999;
+                    o[2] = Math.floor(sp.getZ()) + 0.5;
+                }
+                for (var c : CABALLEROS) if (lvl.getEntity(c.getId()) != null) c.discard();
+                CABALLEROS.clear();
+                sp.teleportTo(lvl, o[0] - 1.5, castillo ? o[1] + 0.1 : sp.getY(), o[2], -90F, 8F);
+            });
+        });
+        t += castillo ? 600 : 60;
+        atTicks(t, "Caballeros: en el servidor", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            // como salen en el mundo: las tres cosas y algun capitan (de 60)
+            int[] cuantos = new int[3];
+            int capitanes = 0;
+            String nombre = "-";
+            float vida = 0F;
+            for (int k = 0; k < 60; k++) {
+                var c = com.darkcraft.enemigos.Enemigos.CABALLERO_ACORAZADO.get().create(lvl);
+                c.moveTo(o[0], 400, o[2], 0F, 0F);
+                c.finalizeSpawn(lvl, lvl.getCurrentDifficultyAt(c.blockPosition()), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG,
+                        null, null);
+                cuantos[c.variante()]++;
+                if (c.capitan()) {
+                    capitanes++;
+                    nombre = c.getName().getString();
+                    vida = c.getMaxHealth();
+                }
+                c.discard();
+            }
+            var cap = com.darkcraft.enemigos.Enemigos.CABALLERO_ACORAZADO.get().create(lvl);
+            cap.ponerCapitan(true);
+            boolean bien = cap.getMaxHealth() == (float) com.darkcraft.enemigos.CaballeroAcorazado.VIDA_CAPITAN
+                    && cap.getHealth() == cap.getMaxHealth() && cuantos[0] > 0 && cuantos[1] > 0 && cuantos[2] > 0;
+            log("  caballeros: de 60, mandoble " + cuantos[0] + ", espada y escudo " + cuantos[1] + ", maza y escudo " + cuantos[2]
+                    + "; capitanes " + capitanes + (capitanes > 0 ? " (\"" + nombre + "\", vida " + vida + ")" : "") + "; el capitan a mano: vida "
+                    + cap.getHealth() + "/" + cap.getMaxHealth() + ", \"" + cap.getName().getString() + "\", armadura "
+                    + cap.getArmorValue() + (bien ? "" : "  MAL"));
+            if (!bien) mal[0]++;
+            cap.discard();
+        }));
+        t += 10;
+        atTicks(t, "Caballeros: los caballeros", m -> server(m, sp -> {
+            ServerLevel lvl = sp.serverLevel();
+            // cuatro caballeros en fila, mirando al oeste (al jugador)
+            int[][] cosas = {{com.darkcraft.enemigos.CaballeroAcorazado.MANDOBLE, 0}, {com.darkcraft.enemigos.CaballeroAcorazado.ESPADA_ESCUDO, 0},
+                    {com.darkcraft.enemigos.CaballeroAcorazado.MAZA_ESCUDO, 0}, {com.darkcraft.enemigos.CaballeroAcorazado.MANDOBLE, 1}};
+            for (int k = 0; k < 4; k++) {
+                var c = com.darkcraft.enemigos.Enemigos.CABALLERO_ACORAZADO.get().create(lvl);
+                double x = o[0] + 4.0, z = o[2] - 2.7 + 1.8 * k;
+                double y = o[1] > -900 ? o[1] : lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        (int) Math.floor(x), (int) Math.floor(z));
+                c.moveTo(x, y, z, 90F, 0F);
+                c.setYBodyRot(90F);
+                c.setYHeadRot(90F);
+                c.setNoAi(true);
+                lvl.addFreshEntity(c);
+                c.preparar(cosas[k][0], cosas[k][1] == 1);
+                CABALLEROS.add(c);
+            }
+            sp.teleportTo(lvl, o[0] - 1.8, CABALLEROS.get(0).getY() + 0.1, o[2], -90F, 8F);
+            log("  caballeros: cuatro caballeros acorazados en " + (int) o[0] + "," + (int) CABALLEROS.get(0).getY() + "," + (int) o[2]);
+        }));
+        t += 40;
+        atTicks(t, "captura: caballero grupo", m -> {
+            StringBuilder sb = new StringBuilder("  caballeros: ");
+            String[] cascos = {"almete", "cimera", "cimera", "almete"};
+            for (int k = 0; k < 4; k++) {
+                var c = caballeroCliente(m, k);
+                if (c == null) {
+                    sb.append("[").append(k).append(": no esta en el cliente] ");
+                    mal[0]++;
+                    continue;
+                }
+                sb.append("[").append(k).append(": ").append(c.variante()).append(c.capitan() ? " capitan" : "").append(" ")
+                        .append(c.casco()).append(c.lleva("capa") ? " con capa" : "").append(c.lleva("penacho") ? " y penacho" : "")
+                        .append(", ").append(BuiltInRegistries.ITEM.getKey(c.getMainHandItem().getItem()).getPath()).append(" y ")
+                        .append(c.getOffhandItem().isEmpty() ? "nada" : BuiltInRegistries.ITEM.getKey(c.getOffhandItem().getItem()).getPath())
+                        .append(", ").append(c.textura()).append("; ").append(resumenCaballero(m, k)).append("] ");
+                if (!c.casco().equals(cascos[k]) || c.capitan() != (k == 3) || c.lleva("capa") == (k == 1)) mal[0]++;
+            }
+            log(sb.toString());
+            shot(m, "cliente_caballero01_grupo");
+        });
+        // de cerca: el del mandoble de frente, de lado, de espaldas (la capa) y la cara; el capitan de frente y de espaldas
+        String[] nombres = {"cliente_caballero02_frente", "cliente_caballero03_lado", "cliente_caballero04_espalda",
+                "cliente_caballero05_cara", "cliente_caballero06_capitan", "cliente_caballero07_capitan_espalda"};
+        for (int k = 0; k < 6; k++) {
+            final int kk = k;
+            atTicks(t + 10 + k * 20, "Caballeros: " + nombres[k], m -> server(m, sp -> {
+                // (la cara, la del de la espada y el escudo: con el mandoble al hombro, el puno tapa la cara)
+                var c = CABALLEROS.get(kk >= 4 ? 3 : kk == 3 ? 1 : 0);
+                double x, y, z;
+                float yaw, pitch;
+                switch (kk) {
+                    case 0 -> { x = c.getX() - 2.5; y = c.getY() + 0.45; z = c.getZ(); yaw = -90F; pitch = 10F; }
+                    case 4 -> { x = c.getX() - 2.4; y = c.getY() + 0.45; z = c.getZ() + 0.8; yaw = -108F; pitch = 10F; }
+                    case 1 -> { x = c.getX() + 0.2; y = c.getY() + 0.4; z = c.getZ() - 2.6; yaw = 0F; pitch = 8F; }
+                    case 3 -> { x = c.getX() - 1.25; y = c.getY() + 0.1; z = c.getZ() + 0.15; yaw = -97F; pitch = -6F; }
+                    default -> { x = c.getX() + 2.6; y = c.getY() + 0.45; z = c.getZ(); yaw = 90F; pitch = 10F; }
+                }
+                sp.teleportTo(sp.serverLevel(), x, y, z, yaw, pitch);
+                sp.setYHeadRot(yaw);
+            }));
+            atTicks(t + 22 + k * 20, "captura: " + nombres[k], m -> {
+                if (kk == 2) log("  caballeros: la capa quieta: " + resumenCaballero(m, 0));
+                shot(m, nombres[kk]);
+            });
+        }
+        t += 140;
+        // de noche: los ojos (detras de la vista del yelmo)
+        atTicks(t, "Caballeros: de noche", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(18000);
+            var c = CABALLEROS.get(1);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 3.0, c.getY() + 0.25, c.getZ() + 0.3, -90F, 2F);
+        }));
+        atTicks(t + 32, "captura: caballero noche", m -> shot(m, "cliente_caballero08_noche"));
+        atTicks(t + 36, "Caballeros: de dia otra vez", m -> server(m, sp -> {
+            sp.serverLevel().setDayTime(6000);
+            // (los que van a andar y a correr, con su IA unos ticks antes: si no, no estan en el suelo y no hacen el camino)
+            CABALLEROS.get(1).setNoAi(false);
+            CABALLEROS.get(2).setNoAi(false);
+        }));
+        t += 60;
+        // uno que anda (la ronda): el de la maza, con su capa, hacia el oeste
+        atTicks(t, "Caballeros: andar", m -> server(m, sp -> {
+            var c = CABALLEROS.get(2);
+            boolean camino = c.getNavigation().moveTo(c.getX() - 7.0, c.getY(), c.getZ() + 2.0, com.darkcraft.enemigos.CaballeroAcorazado.ANDAR_K);
+            log("  caballeros: el de la maza, en el suelo " + c.onGround() + ", el camino " + camino);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 1.0, c.getY() + 0.5, c.getZ() + 4.2, -165F, 8F);
+        }));
+        atTicks(t + 40, "captura: caballero andar", m -> {
+            String r = resumenCaballero(m, 2);
+            log("  caballeros: andando: " + r);
+            if (!(valorResumen(r, "andar ") > 0.2F)) mal[0]++;
+            shot(m, "cliente_caballero09_andar");
+        });
+        atTicks(t + 50, "Caballeros: andar, de espaldas", m -> server(m, sp -> {
+            var c = CABALLEROS.get(2);
+            sp.teleportTo(sp.serverLevel(), c.getX() + 3.2, c.getY() + 0.6, c.getZ() + 0.6, 100F, 10F);
+        }));
+        atTicks(t + 58, "captura: caballero andar 2", m -> shot(m, "cliente_caballero10_andar_capa"));
+        t += 75;
+        // otro que corre (el de la espada y el escudo): la capa... no lleva; el de la maza otra vez, corriendo, de lado
+        atTicks(t, "Caballeros: correr", m -> server(m, sp -> {
+            var c = CABALLEROS.get(2);
+            boolean camino = c.getNavigation().moveTo(c.getX() + 9.0, c.getY(), c.getZ() - 1.0, com.darkcraft.enemigos.CaballeroAcorazado.CORRER_K);
+            log("  caballeros: el de la maza corre, el camino " + camino);
+            sp.teleportTo(sp.serverLevel(), c.getX() + 5.0, c.getY() + 0.6, c.getZ() + 4.6, 160F, 8F);
+        }));
+        final float[] capaCorriendo = {Float.NaN};
+        atTicks(t + 34, "captura: caballero correr", m -> {
+            String r = resumenCaballero(m, 2);
+            capaCorriendo[0] = capaAbajo(r);
+            log("  caballeros: corriendo: " + r);
+            if (!(valorResumen(r, "correr ") > 0.2F)) mal[0]++;
+            shot(m, "cliente_caballero11_correr");
+        });
+        atTicks(t + 42, "captura: caballero correr 2", m -> shot(m, "cliente_caballero12_correr2"));
+        atTicks(t + 60, "Caballeros: la capa al correr", m -> {
+            log("  caballeros: la capa al correr, abajo " + capaCorriendo[0] + " grados");
+            if (!(capaCorriendo[0] > 12F)) mal[0]++;
+        });
+        t += 70;
+        // las alertas: el del mandoble (del hombro a la guardia a dos manos) y el de la espada y el escudo
+        atTicks(t, "Caballeros: alerta con el mandoble", m -> server(m, sp -> {
+            var c = CABALLEROS.get(0);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 3.2, c.getY() + 0.35, c.getZ() - 1.6, -62F, 6F);
+            c.alertar();
+        }));
+        atTicks(t + 9, "captura: caballero alerta", m -> {
+            String r = resumenCaballero(m, 0);
+            log("  caballeros: alerta con el mandoble: " + r);
+            if (!r.contains("dos_alerta")) mal[0]++;
+            shot(m, "cliente_caballero13_alerta_mandoble");
+        });
+        atTicks(t + 32, "captura: caballero guardia", m -> {
+            var c = caballeroCliente(m, 0);
+            String r = resumenCaballero(m, 0);
+            boolean ok = c != null && c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA && "alerta".equals(c.accion())
+                    && "dos_alerta".equals(c.clipDe("alerta"));
+            log("  caballeros: en guardia con el mandoble " + ok + "; " + r);
+            if (!ok) mal[0]++;
+            shot(m, "cliente_caballero14_guardia_mandoble");
+        });
+        atTicks(t + 40, "Caballeros: alerta con el escudo", m -> server(m, sp -> {
+            var c = CABALLEROS.get(1);
+            c.setNoAi(true);
+            c.getNavigation().stop();
+            sp.teleportTo(sp.serverLevel(), c.getX() - 3.2, c.getY() + 0.35, c.getZ() + 1.2, -110F, 6F);
+            c.alertar();
+        }));
+        atTicks(t + 72, "captura: caballero guardia escudo", m -> {
+            String r = resumenCaballero(m, 1);
+            log("  caballeros: alerta con el escudo; " + r);
+            shot(m, "cliente_caballero15_guardia_escudo");
+        });
+        t += 80;
+        // uno que muere (el capitan): cae, se deshace en ceniza y se va
+        atTicks(t, "Caballeros: muerte", m -> server(m, sp -> {
+            var c = CABALLEROS.get(3);
+            sp.teleportTo(sp.serverLevel(), c.getX() - 2.4, c.getY() + 0.7, c.getZ() - 2.6, -45F, 22F);
+            c.hurt(sp.damageSources().playerAttack(sp), 500F);
+            log("  caballeros: el capitan, muerto " + c.isDeadOrDying());
+        }));
+        atTicks(t + 16, "captura: caballero cae", m -> shot(m, "cliente_caballero16_cae"));
+        atTicks(t + 36, "captura: caballero tendido", m -> shot(m, "cliente_caballero17_tendido"));
+        atTicks(t + 52, "captura: caballero ceniza", m -> {
+            var c = caballeroCliente(m, 3);
+            log("  caballeros: deshaciendose: " + (c == null ? "ya no esta" : resumenCaballero(m, 3)
+                    + String.format(java.util.Locale.ROOT, ", ceniza %.2f", com.darkcraft.client.enemigos.DibujoHueco.ceniza(c, 0F))));
+            shot(m, "cliente_caballero18_ceniza");
+        });
+        atTicks(t + 100, "Caballeros: se ha ido", m -> server(m, sp -> {
+            var c = CABALLEROS.get(3);
+            boolean fuera = sp.serverLevel().getEntity(c.getId()) == null;
+            log("  caballeros: el muerto ya no esta en el mundo: " + fuera);
+            if (!fuera) mal[0]++;
+        }));
+        t += 110;
+        atTicks(t, "Caballeros: fin", m -> {
+            log("caballero 13c1: mal " + mal[0]);
+            server(m, sp -> {
+                for (var c : CABALLEROS) if (sp.serverLevel().getEntity(c.getId()) != null) c.discard();
                 sp.setGameMode(GameType.SURVIVAL);
                 sp.getAbilities().flying = false;
                 sp.onUpdateAbilities();

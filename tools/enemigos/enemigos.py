@@ -1,7 +1,8 @@
-"""Lo de los enemigos que no es su cuerpo (parte 13b): los textos (los nombres en los idiomas y el mensaje de muerte), el dibujo
-del objeto de invocarlos, los dibujos de las particulas de la ceniza, el tipo de dano de sus golpes, el dibujo de las runas (la
-moneda) y sus sonidos (la ceniza, los pasos con la cota de malla); y, de paso, el cuerpo y las animaciones de cada uno
-(`hueco.py`, `hueco_mov.py`, `hueco_pelea.py`).
+"""Lo de los enemigos que no es su cuerpo (partes 13b y 13c): los textos (los nombres en los idiomas y el mensaje de muerte), el
+dibujo de los objetos de invocarlos, los dibujos de las particulas de la ceniza, el tipo de dano de sus golpes, el dibujo de las
+runas (la moneda) y sus sonidos (la ceniza, los pasos con la cota de malla y con las placas); y, de paso, el cuerpo y las
+animaciones de cada uno (el soldado hueco: `hueco.py`, `hueco_mov.py`, `hueco_pelea.py`; el caballero acorazado: `caballero.py`,
+`caballero_mov.py`).
 
     python3 tools/enemigos/enemigos.py            # todo
     python3 tools/enemigos/enemigos.py --textos   # solo los textos
@@ -25,6 +26,9 @@ sys.path.insert(0, AQUI)
 TEXTOS = {
     "entity.darkcraft.soldado_hueco": ("Soldado hueco", "Hollow Soldier"),
     "item.darkcraft.invocar_soldado_hueco": ("Invocar un soldado hueco", "Summon a Hollow Soldier"),
+    "entity.darkcraft.caballero_acorazado": ("Caballero acorazado", "Armored Knight"),
+    "entity.darkcraft.caballero_acorazado.capitan": ("Capitán de los caballeros", "Knight Captain"),
+    "item.darkcraft.invocar_caballero_acorazado": ("Invocar un caballero acorazado", "Summon an Armored Knight"),
     "itemGroup.darkcraft.enemigos": ("Dark Craft · Enemigos", "Dark Craft · Enemies"),
     # el mensaje de muerte de los golpes de los enemigos (parte 13b2: "el nombre y todo del mod")
     "death.attack.darkcraft.enemigo": ("%1$s cayó ante %2$s", "%1$s fell to %2$s"),
@@ -98,6 +102,72 @@ def icono_hueco():
     Image.fromarray(img.astype(np.uint8), "RGBA").save(ruta)
     modelo = {"parent": "minecraft:item/generated", "textures": {"layer0": "darkcraft:item/invocar_soldado_hueco"}}
     with open(os.path.join(ASSETS, "models", "item", "invocar_soldado_hueco.json"), "w", encoding="utf-8") as f:
+        json.dump(modelo, f, indent=2)
+        f.write("\n")
+
+
+def icono_caballero():
+    """El dibujo del objeto de invocar al caballero acorazado (32 x 32): el almete de frente (la cupula de acero con su arista, la
+    vista en dos rendijas con los ojos que brillan detras, el ventalle con sus agujeros, el gorjal) y el penacho rojo del capitan."""
+    n = 32
+    Y, X = np.mgrid[0:n, 0:n].astype(float) + 0.5
+    img = np.zeros((n, n, 4))
+    cx = 16.0
+    # el yelmo: una cupula y la parte de abajo que se estrecha hacia la barbilla
+    cup = ((X - cx) / 8.6) ** 2 + ((Y - 15.0) / 9.6) ** 2 < 1
+    cup &= Y < 22.0
+    bar = (np.abs(X - cx) < 8.6 - (Y - 15.0) * 0.55) & (Y >= 15.0) & (Y < 25.0)
+    gor = (np.abs(X - cx) < 9.5 + (Y - 25.0) * 1.5) & (Y >= 24.5) & (Y < 30.0)
+    yelmo = cup | bar
+    luz = np.clip(1.25 - (X - 10.0) / 16.0 - (Y - 8.0) / 34.0, 0.55, 1.35)
+    acero = np.array([112, 118, 126])
+    img[yelmo, :3] = acero[None, :] * luz[yelmo][:, None]
+    img[yelmo, 3] = 255
+    # el brillo de la cupula (arriba a la izquierda: suave) y la arista del medio
+    brillo = np.exp(-(((X - 12.0) / 2.6) ** 2 + ((Y - 9.6) / 3.6) ** 2)) * yelmo
+    img[..., :3] += brillo[..., None] * np.array([70.0, 72.0, 74.0])
+    arista = yelmo & (np.abs(X - cx) < 0.6) & (Y < 15.5)
+    img[arista, :3] = [168, 173, 180]
+    # la vista: dos rendijas oscuras con los ojos que brillan
+    for y0 in (14.2, 16.6):
+        r = yelmo & (np.abs(Y - y0) < 0.7) & (np.abs(X - cx) < 6.4) & (np.abs(X - cx) > 0.6)
+        img[r, :3] = [18, 16, 16]
+    for ox in (-2.8, 2.8):
+        d = np.hypot((X - cx - ox) / 1.2, (Y - 15.4) / 0.6)
+        o = yelmo & (d < 1.0)
+        img[o, :3] = np.where((d[o] < 0.5)[..., None], [255, 236, 170], [236, 128, 30])
+    # el ventalle: los agujeros de respirar
+    for k in range(-3, 4):
+        for fila, y0 in enumerate((19.6, 21.6)):
+            if fila == 1 and abs(k) > 2:
+                continue
+            h = yelmo & (np.hypot(X - cx - k * 1.7, Y - y0) < 0.55)
+            img[h, :3] = [26, 24, 24]
+    # el gorjal (dos launas)
+    img[gor, :3] = np.where(((Y[gor] - 24.5) % 2.6 < 0.6)[..., None], [62, 64, 70], [96, 100, 108])
+    img[gor, 3] = 255
+    # el penacho: las crines rojas que salen del tubo de laton de lo alto y caen hacia un lado
+    tubo = (np.abs(X - cx) < 1.1) & (Y >= 4.6) & (Y < 6.6)
+    img[tubo, :3] = [176, 140, 64]
+    img[tubo, 3] = 255
+    for k in range(7):
+        for j in range(40):
+            t = j / 39.0
+            x = cx + 0.3 * (k - 3) + 9.0 * t ** 1.6 + 0.35 * (k - 3) * t
+            y = 4.6 - 3.2 * math.sin(math.pi * min(1.0, t * 1.6)) + 9.0 * t ** 2.2 + 0.25 * k * t
+            xi, yi = int(x), int(y)
+            if 0 <= xi < n and 0 <= yi < n and not yelmo[yi, xi]:
+                img[yi, xi, :3] = [128 + 22 * (k % 3), 18 + 6 * (k % 2), 22]
+                img[yi, xi, 3] = 255
+    from scipy import ndimage
+    dentro = img[..., 3] > 0
+    borde = ndimage.binary_dilation(dentro) & ~dentro
+    img[borde, :3] = [16, 14, 14]
+    img[borde, 3] = 255
+    ruta = os.path.join(ASSETS, "textures", "item", "invocar_caballero_acorazado.png")
+    Image.fromarray(img.astype(np.uint8), "RGBA").save(ruta)
+    modelo = {"parent": "minecraft:item/generated", "textures": {"layer0": "darkcraft:item/invocar_caballero_acorazado"}}
+    with open(os.path.join(ASSETS, "models", "item", "invocar_caballero_acorazado.json"), "w", encoding="utf-8") as f:
         json.dump(modelo, f, indent=2)
         f.write("\n")
 
@@ -251,10 +321,52 @@ def sonido_pasos_malla(rng):
     return y / max(1e-9, np.max(np.abs(y))) * 0.7
 
 
+def sonido_pasos_placas(rng):
+    """Los pasos del caballero acorazado (0,6 s): el golpe sordo y pesado del pie, las placas que chocan (las grebas con los
+    escarpes, las escarcelas con los quijotes: golpes de metal grueso, mas graves y largos que los anillos, con sus parciales
+    inarmonicos que suenan un rato), un par de rebotes y debajo la cota de malla, floja."""
+    from scipy.signal import butter, sosfilt
+    dur = 0.6
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    # el golpe del pie: grave y sordo
+    sordo = np.sin(2 * np.pi * 58 * t + 1.2 * np.exp(-t / 0.03)) * np.exp(-t / 0.05)
+    sordo += sosfilt(butter(2, [80, 400], btype="band", fs=SR, output="sos"), rng.standard_normal(n)) * np.exp(-t / 0.03) * 0.6
+    # las placas: tres o cuatro golpes de metal grueso (el primero con el paso, los demas, rebotes)
+    golpes = [0.004, 0.03 + rng.random() * 0.03, 0.09 + rng.random() * 0.06]
+    if rng.random() < 0.6:
+        golpes.append(0.17 + rng.random() * 0.08)
+    for g, t0 in enumerate(golpes):
+        i = int(t0 * SR)
+        k = np.arange(n - i) / SR
+        f = 520 + rng.random() * 480
+        parc = [(1.0, 1.0), (2.41, 0.6), (3.87, 0.42), (5.3, 0.25), (7.1, 0.12)]
+        golpe = sum(a * np.sin(2 * np.pi * f * m * k + rng.random() * 6.28) * np.exp(-k / (0.09 / m ** 0.5)) for m, a in parc)
+        golpe += sosfilt(butter(2, [1500, 6000], btype="band", fs=SR, output="sos"), rng.standard_normal(n - i)) * \
+            np.exp(-k / 0.006) * 0.8
+        y[i:] += golpe * (1.0 if g == 0 else 0.55 / g) * (0.7 + rng.random() * 0.3)
+    # la cota de malla de debajo, floja
+    malla = np.zeros(n)
+    for _ in range(30):
+        t0 = 0.01 + rng.gamma(1.6, 0.05)
+        i = int(t0 * SR)
+        if i >= n - 400:
+            continue
+        largo = min(int(SR * (0.005 + rng.random() * 0.015)), n - i)
+        k = np.arange(largo) / SR
+        f = 3500 + rng.random() * 4500
+        malla[i:i + largo] += np.sin(2 * np.pi * f * k) * np.exp(-k / 0.004) * (0.3 + rng.random() * 0.7) * np.exp(-t0 / 0.2)
+    y = sordo * 0.9 + y * 0.32 + malla * 0.12
+    return y / max(1e-9, np.max(np.abs(y))) * 0.75
+
+
 SONIDOS = {
     "enemigos.ceniza": ("Se deshace en ceniza", "Crumbles to ash", [("ceniza_1", sonido_ceniza), ("ceniza_2", sonido_ceniza)]),
     "enemigos.pasos_malla": ("Pasos con cota de malla", "Chainmail footsteps",
                              [("malla_%d" % k, sonido_pasos_malla) for k in range(1, 5)]),
+    "enemigos.pasos_placas": ("Pasos con armadura de placas", "Plate armor footsteps",
+                              [("placas_%d" % k, sonido_pasos_placas) for k in range(1, 5)]),
 }
 
 
@@ -292,11 +404,16 @@ def sonidos(es, en):
 def main():
     es, en = {}, {}
     if "--textos" not in sys.argv:
+        import caballero
+        import caballero_mov
         import hueco
         import hueco_mov
         hueco.guardar()
         hueco_mov.guardar()
+        caballero.guardar()
+        caballero_mov.guardar()
         icono_hueco()
+        icono_caballero()
         particulas()
         danos()
         runa()

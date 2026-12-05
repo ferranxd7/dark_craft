@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -1797,7 +1797,8 @@ combate (13a1 la camara, 13a2 el cuerpo del caballero con sus animaciones, 13a3 
 bloquear y parar, la postura y el aguante, 13a5 las primeras armas: 13a5a la katana, la daga y los efectos, 13a5b el mandoble y
 la lanza, a dos manos, y 13a5c el hacha, la maza y el escudo), 13b el primer enemigo (13b1 el soldado hueco: su cuerpo, su
 armadura, como se mueve y su muerte en ceniza; 13b2 la pelea: sus golpes, la guardia, el tambaleo, rodear y avisar, las runas y
-lo que suelta; 13b2c sus voces de ElevenLabs, cuando el usuario adjunte el archivo; 13b3 los golpes criticos) y despues lo
+lo que suelta; 13b2c sus voces de ElevenLabs, cuando el usuario adjunte el archivo; 13b3 los golpes criticos), 13c el segundo,
+el caballero acorazado (13c1 su cuerpo, su armadura, como se mueve, la capa y su muerte en ceniza; 13c2 su pelea) y despues lo
 demas.
 
 ### Parte 13a1: la camara en tercera persona, fijar al enemigo y los ajustes
@@ -2216,6 +2217,59 @@ demas.
   fotograma** (`ClientCiTest.capturaCuando` / `capturaHecha`, en `RenderTickEvent` END con su fraccion del tick): `shot` desde
   un tick coge el ultimo fotograma dibujado, que con pocos fotogramas por segundo es de hasta 3 ticks antes (en la build 177 el
   hacha de un critico salia todavia en alto y parecia que el jugador iba por detras del soldado; no: los dos empiezan a la vez).
+
+### Parte 13c1: el caballero acorazado (su cuerpo, su armadura, como se mueve, la capa y su muerte en ceniza)
+
+- **El cuerpo y la armadura** (`tools/enemigos/caballero.py`, con `malla3d.py` —`placa`: una lamina con grueso, su cara de
+  fuera, la de dentro y los cantos— y `pintura.py`): el esqueleto del soldado (`H.esqueleto()`) mas la capa (`capa_1..4`, que
+  cuelgan del pecho) y el penacho (`penacho_1..2`, de la cabeza): el orden de los huesos del cuerpo y de las animaciones es el
+  mismo (salen de `K.esqueleto()`). Debajo, lo del soldado (el tronco, la falda de malla, las calzas; el gambeson pintado de
+  malla) y encima la armadura de placas entera: la coraza con su arista y el peto, el faldar de tres launas y el culete, las
+  escarcelas, el gorjal, las hombreras con sus launas y la bufa, los brazales, los codales y las rodilleras con sus aletas, los
+  guanteletes, los quijotes, las grebas y los escarpes; dos yelmos (grupos `almete`, con la vista en rendijas, los agujeros de
+  respirar y su cresta baja, y `cimera`, la celada con su nervio, la vista de dos rendijas, las cruces de respirar y el ribete
+  de laton), los ojos que brillan detras de la vista, la capa (grupo `capa`: azul con el forro rojo por dentro, de dos caras,
+  con pliegues; por debajo de los omoplatos cae por encima del culete, que sale hasta -3,15) y el penacho de crines rojas
+  (grupo `penacho`). La textura, de 1024 x 512 (8 texeles por pixel): el acero pulido con su reflejo falso (`reflejo`), el filo
+  de luz por el canto de cada placa, rayas finas, abolladuras, oxido y barro, remaches abombados, las estrias de las aletas; la
+  del capitan (`caballero_acorazado_capitan.png`) con los filos dorados (solo en las piezas `dorado`) y el arbol aureo en la
+  capa. Verlo sin el juego: `python3 tools/enemigos/caballero.py --vistas DIR`.
+- **Las animaciones** (`tools/enemigos/caballero_mov.py`): derecho y pesado. Con el escudo (sin prefijo): `quieto` (la espada
+  baja a un lado con la punta atras, el escudo colgado), `andar` (0,95 bloques por segundo), `correr` (3,6) y `alerta` (la
+  espada sube por fuera: de la punta atras a la punta delante sin pasar por el suelo); con el mandoble (prefijo `dos_`):
+  `dos_quieto` y `dos_andar` (al hombro: la hoja apoyada de plano en la hombrera derecha, su linea por `HOMBRO_APOYO`, fuera del
+  yelmo y de la bufa; el puno cruzado delante del pecho con el filo hacia dentro: la muneca por fuera), `dos_correr` (cruzado
+  delante con las dos manos), `dos_guardia`, `dos_alerta` (del hombro a la guardia: la izquierda coge el puno a medio camino) y
+  `dos_guardia_andar[_i, _d, _a]`; y lo del soldado tal cual (su guardia, andar en guardia y cubierto con el escudo, lo que le
+  pasa, la muerte y los criticos que recibe). Revisar: `python3 tools/enemigos/caballero_mov.py --vistas DIR [--solo ...]
+  [--camaras lado,tres_cuartos,frente,detras,arriba]` (y lo que le falta a cada mano: (distancia, momento)); con la capa y el
+  penacho como los mueve el juego, `tira(m, carpeta, vel=bloques_por_segundo)` (`FisicaCapa`, las mismas cuentas que el
+  animador).
+- **En el juego**: `enemigos/CaballeroAcorazado` sale de `SoldadoHueco`, que tiene ahora los ganchos de lo que cambia
+  (`cuerpo`, `textura`, `lleva` —los grupos de la malla—, `estilo` y `clipDe` —"dos_alerta" si lo tiene—, `velAndar`,
+  `velGuardia`, `velCorrer`, `ataca`, `posturaFirme`, `elegirVariante`, `armar`, `runas`, `alcance`; `HojaHueco` y
+  `DibujoHueco` van con el cuerpo de cada uno). Tres variantes (`MANDOBLE` con el almete y la capa; `ESPADA_ESCUDO`, la celada
+  sin capa; `MAZA_ESCUDO`, la celada y la capa) y uno de cada diez es capitan (`CAPITAN`, guardado: el almete con el penacho, la
+  capa con el arbol aureo y los filos dorados, 84 de vida —los demas, 54—, 2,4 veces las runas —de 120 a 160— y su nombre,
+  "Capitan de los caballeros", el de su mensaje de muerte: `getTypeName`). Armadura 10 y dureza 4, casi no le empujan; aguanta
+  18 de golpes seguidos sin tambalearse (el capitan, 26; se olvidan a los 3 s); mas despacio (`ANDAR_K`, `GUARDIA_K`,
+  `CORRER_K`: los seres del juego van a unos 44 v² bloques por segundo, con v la velocidad del atributo por eso); los pasos con
+  placas (`enemigos.pasos_placas`, de `enemigos.py`). **Todavia no ataca** (13c2): rodea y se cubre con el escudo.
+  `Enemigos.CABALLERO_ACORAZADO` (0,68 x 2,0) y el objeto `invocar_caballero_acorazado`. En el cliente, el mismo `DibujoHueco`
+  y el mismo `AnimadorHueco` (sus animaciones, las de su estilo, y **la capa y el penacho**: la capa son cuatro trozos que
+  cuelgan a plomo —o pegados a la espalda si el pecho se inclina hacia delante—, se van hacia atras con lo que anda hacia
+  delante (mas los de abajo) y al acelerar, se mecen, se van un poco de lado con los giros y no se meten en el cuerpo: el culete,
+  los muslos y las pantorrillas, circulos en el plano y-z en la pose de ahora (`obstaculos`), echan atras cada trozo lo que haga
+  falta (`minimo`) y el de encima sigue al de abajo (sin doblarse mas de 20 grados); el penacho, dos trozos que se quedan algo
+  atras, se van atras al andar y se mecen; muerto, pegados al cuerpo).
+- **En Blender** (`python3 tools/enemigos/blender_hueco.py <commit> soldado|caballero|capitan`, en la escena "DC_enemigos"): el
+  caballero (el mandoble, el almete y la capa) a un lado del soldado y el capitan al otro, con sus 34 acciones.
+- Pruebas: el plan `caballeros` (`-f plan=caballeros`, unos 15 minutos; tambien en el `enemigos` y, corto, en el completo):
+  como salen en el mundo (de 60: las tres variantes y algun capitan; la vida, el nombre y la armadura del capitan), cuatro
+  caballeros en el patio de armas (de frente, de lado, de espaldas —la capa—, la cara, el capitan de frente y de espaldas; de
+  noche, los ojos), uno que anda y corre (la capa al correr se tiene que ir atras: mas de 12 grados abajo), las alertas con el
+  mandoble y con el escudo y el capitan que muere (se tiene que ir del mundo); capturas `cliente_caballero<NN>_<que>` y la linea
+  `caballero 13c1: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

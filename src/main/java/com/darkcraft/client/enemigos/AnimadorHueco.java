@@ -1,9 +1,13 @@
 package com.darkcraft.client.enemigos;
 
 import com.darkcraft.cuerpo.Animaciones;
+import com.darkcraft.cuerpo.DatosCuerpo;
+import com.darkcraft.cuerpo.Huesos;
 import com.darkcraft.cuerpo.Pose;
 import com.darkcraft.enemigos.SoldadoHueco;
 import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -22,23 +26,36 @@ import java.util.WeakHashMap;
  * de delante va por delante del muslo que avanza; el de atras, por detras del que va atras); cuando se muere, se queda pegado al
  * cuerpo. El tiempo es el del soldado (sus ticks y la fraccion del fotograma): si se dibuja dos veces en un fotograma (la sombra
  * de los shaders) no corre dos veces.
+ *
+ * <p>Vale tambien para los que salen del soldado (el caballero acorazado, parte 13c1): sus animaciones ({@link SoldadoHueco#cuerpo}),
+ * las de su estilo si las tiene ({@link SoldadoHueco#estilo}: "dos_quieto", "dos_andar"... con el mandoble) y, si su cuerpo los
+ * tiene, la capa y el penacho: la capa, una cadena de cuatro trozos que cuelgan a plomo (salvo que el pecho se incline hacia
+ * delante: entonces va pegada a la espalda), se van hacia atras con lo que anda (mas los de abajo) y al arrancar, se mecen y no
+ * se meten en el cuerpo (el culete, los muslos y las pantorrillas: los trozos se echan atras lo que haga falta y el de encima
+ * sigue al de abajo; con los giros, un poco de lado); el penacho, dos trozos de crines que se quedan algo atras y se mecen.
  */
 public final class AnimadorHueco {
     private static final Map<SoldadoHueco, AnimadorHueco> TODOS = new WeakHashMap<>();
 
     public static AnimadorHueco de(SoldadoHueco e) {
-        return TODOS.computeIfAbsent(e, k -> new AnimadorHueco());
+        return TODOS.computeIfAbsent(e, AnimadorHueco::new);
     }
 
-    final Animaciones an = Animaciones.de("soldado_hueco");
-    final int n = an.huesos.length;
-    public final Pose pose = new Pose(n);
-    private final Pose a = new Pose(n), b = new Pose(n), antes = new Pose(n);
-    private final Animaciones.Clip quieto, andar, correr, guardia, muerte, bloquear;
+    final Animaciones an;
+    final DatosCuerpo.Variante var;
+    final int n;
+    public final Pose pose;
+    private final Pose a, b, antes;
+    private Animaciones.Clip quieto, andar, correr, guardia, muerte, bloquear;
     /** Andar en guardia: adelante, a la izquierda, atras y a la derecha. */
     private final Animaciones.Clip[] gAndar = new Animaciones.Clip[4];
-    private final int cadera, cuello, cabeza, musloD, musloI;
+    /** El estilo con el que se eligieron las de llevar el arma (null: todavia no). */
+    private String estilo;
+    private final int cadera, cuello, cabeza, musloD, musloI, pecho, piernaD, piernaI;
     private final int[] faldonD = new int[3], faldonA = new int[3];
+    /** La capa (cuatro trozos, de arriba abajo) y el penacho (dos), si los tiene (-1: no). */
+    private final int[] capa = new int[4], penacho = new int[2];
+    private final boolean conCapa, conPenacho;
     private final boolean[] mArriba;
 
     private double ultimoT = Double.NaN;
@@ -55,32 +72,63 @@ public final class AnimadorHueco {
     /** Lo que hace ahora (para la prueba): las animaciones y sus pesos, y los faldones. */
     public String resumen = "";
 
-    private AnimadorHueco() {
+    private AnimadorHueco(SoldadoHueco e) {
+        an = Animaciones.de(e.cuerpo());
+        var = DatosCuerpo.de(e.cuerpo()).variantes.get("base");
+        n = an.huesos.length;
+        pose = new Pose(n);
+        a = new Pose(n);
+        b = new Pose(n);
+        antes = new Pose(n);
         cadera = h("cadera");
         cuello = h("cuello");
         cabeza = h("cabeza");
+        pecho = h("pecho");
         musloD = h("muslo_d");
         musloI = h("muslo_i");
+        piernaD = h("pierna_d");
+        piernaI = h("pierna_i");
         for (int k = 0; k < 3; k++) {
             faldonD[k] = h("faldon_d" + (k + 1));
             faldonA[k] = h("faldon_a" + (k + 1));
         }
+        for (int k = 0; k < 4; k++) capa[k] = hSi("capa_" + (k + 1));
+        for (int k = 0; k < 2; k++) penacho[k] = hSi("penacho_" + (k + 1));
+        conCapa = capa[3] >= 0;
+        conPenacho = penacho[1] >= 0;
         mArriba = new boolean[n];
         for (String s : new String[]{"cintura", "pecho", "cuello", "cabeza", "brazo_d", "antebrazo_d", "mano_d", "brazo_i",
                 "antebrazo_i", "mano_i"}) mArriba[h(s)] = true;
-        quieto = an.clip("quieto");
-        andar = an.clip("andar");
-        correr = an.clip("correr");
-        guardia = an.clip("guardia");
         muerte = an.clip("muerte");
         bloquear = an.clip("bloquear");
+        elegir(e.estilo());
+        if (conCapa) restoCapa();
+    }
+
+    /** Las animaciones de llevar el arma con ese estilo (las suyas si las tiene; si no, las de siempre). */
+    private void elegir(String est) {
+        estilo = est;
+        quieto = clip(est, "quieto");
+        andar = clip(est, "andar");
+        correr = clip(est, "correr");
+        guardia = clip(est, "guardia");
         String[] g = {"guardia_andar", "guardia_andar_i", "guardia_andar_a", "guardia_andar_d"};
-        for (int k = 0; k < 4; k++) gAndar[k] = an.clip(g[k]);
+        for (int k = 0; k < 4; k++) gAndar[k] = clip(est, g[k]);
+    }
+
+    private Animaciones.Clip clip(String est, String nombre) {
+        return an.tiene(est + nombre) ? an.clip(est + nombre) : an.clip(nombre);
     }
 
     private int h(String nombre) {
+        int i = hSi(nombre);
+        if (i < 0) throw new IllegalStateException("no hay el hueso " + nombre);
+        return i;
+    }
+
+    private int hSi(String nombre) {
         for (int i = 0; i < an.huesos.length; i++) if (an.huesos[i].equals(nombre)) return i;
-        throw new IllegalStateException("no hay el hueso " + nombre);
+        return -1;
     }
 
     private static float hacia(float v, float objetivo, float dt, float tau) {
@@ -103,11 +151,13 @@ public final class AnimadorHueco {
         if (!primera && dt <= 0F && t >= ultimoT) return pose;
         ultimoT = t;
         tiempo += dt;
+        if (!e.estilo().equals(estilo)) elegir(e.estilo());
         float ahora = e.level().getGameTime() + pt;
-        // lo que hace de una vez
+        // lo que hace de una vez (con su estilo, si lo tiene)
         String acc = e.accion();
         int desde = e.accionDesde();
-        Animaciones.Clip clipAcc = !acc.isEmpty() && an.tiene(acc) ? an.clip(acc) : null;
+        String accClip = acc.isEmpty() ? acc : e.clipDe(acc);
+        Animaciones.Clip clipAcc = !acc.isEmpty() && an.tiene(accClip) ? an.clip(accClip) : null;
         float ta = (ahora - desde) / 20F;
         // (muerto recibiendo un critico: sigue con su animacion hasta quedar tendido y se queda asi; parte 13b3)
         boolean critMuerto = e.deathTime > 0 && clipAcc != null && e.tCriticoAlMorir() >= 0F;
@@ -222,12 +272,221 @@ public final class AnimadorHueco {
             pose.girarEje(cabeza, 1F, 0F, 0F, pitch * 0.5F * Mth.DEG_TO_RAD);
         }
         telas(e, dt, acel, t);
+        // la capa y el penacho (con lo que anda hacia delante, lo que acelera y lo que gira)
+        float yawVel = dt > 0 && !Float.isNaN(yawAntes) ? Mth.wrapDegrees(yaw - yawAntes) / dt : 0F;
+        yawAntes = yaw;
+        float adelante = vel * dirZ;
+        if (conCapa) capa(e, dt, adelante, acel, yawVel, t);
+        if (conPenacho) penacho(e, dt, adelante, yawVel, t);
         resumen = String.format(java.util.Locale.ROOT, "vel %.2f andar %.2f correr %.2f guardia %.2f en guardia %.2f (%.0f) cubierto %.2f"
-                        + " faldones %.1f/%.1f%s%s", vel, wAndar, wCorrer, wGuardia, wGuardiaAndar,
+                        + " faldones %.1f/%.1f%s%s%s%s", vel, wAndar, wCorrer, wGuardia, wGuardiaAndar,
                 Math.toDegrees(Math.atan2(dirX, dirZ)), wCubierto, telaD, telaA,
-                haciendo ? String.format(java.util.Locale.ROOT, " %s %.2f (%.2f)", acc, ta, wAccion) : "",
+                conCapa ? String.format(java.util.Locale.ROOT, " capa %.0f/%.0f/%.0f/%.0f (empuja %.0f)", capaAng[0], capaAng[1],
+                        capaAng[2], capaAng[3], capaEmpuje) : "",
+                conPenacho ? String.format(java.util.Locale.ROOT, " penacho %.0f/%.0f", penAng[0], penAng[1]) : "",
+                haciendo ? String.format(java.util.Locale.ROOT, " %s %.2f (%.2f)", accClip, ta, wAccion) : "",
                 e.deathTime > 0 ? " muerte " + e.deathTime : "");
         return pose;
+    }
+
+    // ------------------------------------------------------------------ la capa y el penacho
+
+    /** La capa en reposo: donde empieza cada trozo (y, z), lo que mide y su angulo (de la vertical, positivo hacia atras). */
+    private final float[] capaY = new float[5], capaZ = new float[5], capaL = new float[4], capaRest = new float[4];
+    /** Lo que esta girado cada trozo de la capa desde su reposo, en el mundo (grados) y su velocidad; y lo de lado. */
+    private final float[] capaAng = new float[4], capaVel = new float[4];
+    private float capaLado, capaLadoVel, capaEmpuje;
+    private final float[] penAng = new float[2], penVel = new float[2];
+    private float penLado, penLadoVel, yawAntes = Float.NaN;
+    private boolean capaLista;
+    private Matrix4f[] mats;
+    private final Vector3f tmp = new Vector3f();
+    /** Lo que no atraviesa la capa (en los ejes del cuerpo: y, z del centro y su radio). */
+    private final float[] obsY = new float[24], obsZ = new float[24], obsR = new float[24];
+    private int obs;
+    /** El fondo de la capa (en reposo: la y de su borde de abajo). */
+    private static final float CAPA_ABAJO = 5.6F;
+
+    private void restoCapa() {
+        for (int k = 0; k < 4; k++) {
+            int i = var.indice("capa_" + (k + 1));
+            capaY[k] = var.pivotes()[i * 3 + 1];
+            capaZ[k] = var.pivotes()[i * 3 + 2];
+        }
+        capaY[4] = CAPA_ABAJO;
+        capaZ[4] = capaZ[3];
+        for (int k = 0; k < 4; k++) {
+            float dy = capaY[k] - capaY[k + 1], dz = capaZ[k] - capaZ[k + 1];
+            capaL[k] = (float) Math.sqrt(dy * dy + dz * dz);
+            capaRest[k] = (float) Math.toDegrees(Math.atan2(dz, dy));
+        }
+    }
+
+    /** La inclinacion hacia delante de un hueso en los ejes del cuerpo (grados): lo que su "arriba" se va hacia +z. */
+    private float inclinacionMundo(int i) {
+        Matrix4f m = mats[i];
+        return (float) Math.toDegrees(Math.atan2(m.m12(), m.m11()));
+    }
+
+    private void punto(int hueso, float x, float y, float z, float r) {
+        if (obs >= obsY.length) return;
+        mats[hueso].transformPosition(x, y, z, tmp);
+        obsY[obs] = tmp.y;
+        obsZ[obs] = tmp.z;
+        obsR[obs] = r;
+        obs++;
+    }
+
+    /** Lo que no atraviesa la capa, en la pose de ahora: el culete, y los muslos y las pantorrillas (circulos en el plano y, z). */
+    private void obstaculos() {
+        obs = 0;
+        punto(cadera, 0F, 15.6F, -0.45F, 2.75F);
+        punto(cadera, 0F, 13.6F, -0.3F, 2.2F);
+        for (int lado = 0; lado < 2; lado++) {
+            float x = lado == 0 ? -1.8F : 1.8F;
+            int muslo = lado == 0 ? musloD : musloI, pierna = lado == 0 ? piernaD : piernaI;
+            for (int k = 0; k <= 3; k++) {
+                float s = k / 3F;
+                punto(muslo, x, 14.6F - 6.3F * s, 0.17F, 1.35F);
+            }
+            for (int k = 0; k <= 3; k++) {
+                float s = k / 3F;
+                punto(pierna, x, 8.0F - 5.6F * s, 0.05F - 0.25F * s, 1.45F);
+            }
+        }
+    }
+
+    /**
+     * El angulo (en el mundo: de la vertical, positivo hacia atras) que necesita un trozo de la capa que empieza en (y0, z0) y mide
+     * L para quedar detras de lo que no atraviesa (con un poco de holgura).
+     */
+    private float minimo(float y0, float z0, float L, float ang) {
+        float min = -90F;
+        double r0 = Math.toRadians(ang);
+        double dy = -Math.cos(r0), dz = -Math.sin(r0);
+        for (int i = 0; i < obs; i++) {
+            float cy = obsY[i] - y0, cz = obsZ[i] - z0;
+            // (lo que queda a lo largo del trozo: solo lo que esta a su altura)
+            double along = cy * dy + cz * dz;
+            if (along < -0.5 || along > L + 0.6) continue;
+            double rr = obsR[i] + 0.3;
+            double R = Math.sqrt(cy * cy + cz * cz);
+            if (R <= rr + 1e-3) continue;
+            double psi = Math.atan2(cz, -cy);
+            double phi = Math.asin(rr / R) - psi;
+            min = Math.max(min, (float) Math.toDegrees(phi));
+        }
+        return min;
+    }
+
+    private void capa(SoldadoHueco e, float dt, float adelante, float acel, float yawVel, double t) {
+        mats = Huesos.calcular(var, pose, mats);
+        boolean muerto = e.deathTime > 0;
+        float inc = inclinacionMundo(pecho);
+        if (!capaLista) {
+            for (int k = 0; k < 4; k++) capaAng[k] = Math.max(0F, inc);
+            capaLista = true;
+        }
+        float pasos = Math.max(1F, (float) Math.ceil(dt / (1F / 60F)));
+        float h = dt / pasos;
+        float a = Mth.clamp(acel * 1.4F, -12F, 12F);
+        for (int k = 0; k < 4; k++) {
+            // lo que quiere: el aire de lo que anda (mas abajo, mas), lo que acelera y lo que se mece
+            float libre = adelante * (4.0F + 2.0F * k) + a * (0.6F + 0.25F * k)
+                    + (1.2F + 0.9F * k) * (float) Math.sin(t * (1.7 + 0.3 * k) + e.desfase + k * 0.9);
+            libre = Mth.clamp(libre, -10F, 70F);
+            if (muerto) libre = inc;
+            float kk = 48F - 6F * k, c = 8F - 0.8F * k;
+            for (int s = 0; s < pasos; s++) {
+                capaVel[k] += ((libre - capaAng[k]) * kk - capaVel[k] * c) * h;
+                capaAng[k] += capaVel[k] * h;
+            }
+        }
+        float lado = muerto ? 0F : Mth.clamp(-yawVel * 0.05F, -9F, 9F);
+        for (int s = 0; s < pasos; s++) {
+            capaLadoVel += ((lado - capaLado) * 30F - capaLadoVel * 6F) * h;
+            capaLado += capaLadoVel * h;
+        }
+        // que no se meta en el cuerpo: el de arriba, no hacia el pecho (con el pecho inclinado hacia delante va pegado a la
+        // espalda); los de abajo, detras del culete y de las piernas; y el de encima sigue al de abajo (sin doblarse mas de 20)
+        capaEmpuje = 0F;
+        if (!muerto) {
+            obstaculos();
+            if (capaAng[0] < inc - 0.5F) {
+                capaAng[0] = inc - 0.5F;
+                capaVel[0] = Math.max(capaVel[0], 0F);
+            }
+            for (int vuelta = 0; vuelta < 2; vuelta++) {
+                mats[pecho].transformPosition(0F, capaY[0], capaZ[0], tmp);
+                float y = tmp.y, z = tmp.z;
+                for (int k = 0; k < 4; k++) {
+                    float ang = capaRest[k] + capaAng[k];
+                    float min = minimo(y, z, capaL[k], ang);
+                    if (ang < min) {
+                        capaEmpuje = Math.max(capaEmpuje, min - ang);
+                        capaAng[k] = min - capaRest[k];
+                        capaVel[k] = Math.max(capaVel[k], 0F);
+                        ang = min;
+                    }
+                    double r = Math.toRadians(ang);
+                    y -= (float) (capaL[k] * Math.cos(r));
+                    z -= (float) (capaL[k] * Math.sin(r));
+                }
+                for (int k = 3; k > 0; k--) {
+                    float tope = capaAng[k] - 20F;
+                    if (capaAng[k - 1] < tope) {
+                        capaAng[k - 1] = tope;
+                        capaVel[k - 1] = Math.max(capaVel[k - 1], 0F);
+                    }
+                }
+            }
+        }
+        // los giros de los huesos: el primero, desde el pecho; los demas, desde el de encima
+        float antes = inc;
+        for (int k = 0; k < 4; k++) {
+            float local = capaAng[k] - (k == 0 ? antes : capaAng[k - 1]);
+            if (muerto) local = 0F;
+            ponerXZ(capa[k], local, k == 0 ? capaLado * 0.5F : capaLado * 0.25F);
+        }
+    }
+
+    private void penacho(SoldadoHueco e, float dt, float adelante, float yawVel, double t) {
+        if (mats == null || !conCapa) mats = Huesos.calcular(var, pose, mats);
+        boolean muerto = e.deathTime > 0;
+        float inc = inclinacionMundo(cabeza);
+        float pasos = Math.max(1F, (float) Math.ceil(dt / (1F / 60F)));
+        float h = dt / pasos;
+        for (int k = 0; k < 2; k++) {
+            // las crines (cada trozo desde el de encima): algo de lo que se inclina la cabeza no lo siguen (cuelgan), se van atras
+            // con lo que anda y se mecen
+            float libre = -inc * (k == 0 ? 0.4F : 0.15F) + adelante * (4F + 3F * k)
+                    + (1.5F + 1.5F * k) * (float) Math.sin(t * (2.1 + 0.5 * k) + e.desfase * 1.3 + k);
+            libre = Mth.clamp(libre, -20F, 45F);
+            if (muerto) libre = 0F;
+            for (int s = 0; s < pasos; s++) {
+                penVel[k] += ((libre - penAng[k]) * (60F - 10F * k) - penVel[k] * (6F - k)) * h;
+                penAng[k] += penVel[k] * h;
+            }
+            penAng[k] = Mth.clamp(penAng[k], -20F, 45F);
+        }
+        float lado = muerto ? 0F : Mth.clamp(-yawVel * 0.09F, -22F, 22F);
+        for (int s = 0; s < pasos; s++) {
+            penLadoVel += ((lado - penLado) * 40F - penLadoVel * 5F) * h;
+            penLado += penLadoVel * h;
+        }
+        ponerXZ(penacho[0], penAng[0], penLado * 0.6F);
+        ponerXZ(penacho[1], penAng[1], penLado * 0.5F);
+    }
+
+    /** El giro de un hueso: x grados alrededor de su x (positivo: lo que cuelga, hacia atras) y luego z grados de lado. */
+    private void ponerXZ(int i, float x, float z) {
+        double hx = Math.toRadians(x) / 2, hz = Math.toRadians(z) / 2;
+        float ca = (float) Math.cos(hx), sa = (float) Math.sin(hx), cc = (float) Math.cos(hz), sc = (float) Math.sin(hz);
+        int k = i * 4;
+        pose.q[k] = ca * cc;
+        pose.q[k + 1] = sa * cc;
+        pose.q[k + 2] = -sa * sc;
+        pose.q[k + 3] = ca * sc;
     }
 
     /** La inclinacion hacia delante de un hueso (grados; en los ejes de su padre): lo que su "arriba" se va hacia +z. */
