@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **05-12-2026, 09:05**.
+Última actualización: **05-12-2026, 09:25**.
 
 ---
 
@@ -21,7 +21,7 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~45 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, los golpes críticos por la espalda y de frente, con su animación, y el segundo enemigo, el caballero acorazado, con su armadura de placas, la capa, el capitán con su penacho, sus animaciones, su muerte en ceniza y su pelea —el mandoble, el golpe que se clava en el suelo, la estocada y el salto—, y el tercero, el aldeano enloquecido, con su cuerpo, las armas del pueblo —la cuchilla, la hoz, el garrote, la antorcha y la horca—, sus animaciones y su pelea —el hachazo, el frenesí, el antorchazo que quema, se abalanza; con la horca, el pinchazo, la clava, el barrido y la embestida—, y los tiradores, el ballestero y el arquero, con su cuerpo, la ballesta y el arco largo, sus animaciones y guardar la distancia, y los disparos del arquero —las flechas que se clavan, que se paran con el escudo y que se esquivan rodando— y del ballestero —apunta con la culata en la mejilla, dispara el virote y la arma con el pie en el estribo—, y los verdugos y carceleros de las mazmorras, con su cuerpo, sus armas —el hacha y la espada de verdugo, la porra herrada, el bracamarte y el farol— y sus animaciones, y la pelea del verdugo —el hachazo, el golpe que se clava en el suelo, el barrido y el arrastre entre chispas—) |
+| 5 | Enemigos y combate | 12 % | ~46 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, los golpes críticos por la espalda y de frente, con su animación, y el segundo enemigo, el caballero acorazado, con su armadura de placas, la capa, el capitán con su penacho, sus animaciones, su muerte en ceniza y su pelea —el mandoble, el golpe que se clava en el suelo, la estocada y el salto—, y el tercero, el aldeano enloquecido, con su cuerpo, las armas del pueblo —la cuchilla, la hoz, el garrote, la antorcha y la horca—, sus animaciones y su pelea —el hachazo, el frenesí, el antorchazo que quema, se abalanza; con la horca, el pinchazo, la clava, el barrido y la embestida—, y los tiradores, el ballestero y el arquero, con su cuerpo, la ballesta y el arco largo, sus animaciones y guardar la distancia, y los disparos del arquero —las flechas que se clavan, que se paran con el escudo y que se esquivan rodando— y del ballestero —apunta con la culata en la mejilla, dispara el virote y la arma con el pie en el estribo—, y los verdugos y carceleros de las mazmorras, con su cuerpo, sus armas —el hacha y la espada de verdugo, la porra herrada, el bracamarte y el farol— y sus animaciones, y la pelea del verdugo —el hachazo, el golpe que se clava en el suelo, el barrido y el arrastre entre chispas— y la del carcelero —el porrazo, el golpe hasta el suelo, el farolazo que quema y el barrigazo—) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
@@ -254,6 +254,12 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   Sus armas te hacen sangrar. Aguanta mucho sin tambalearse y, en lo fuerte de sus golpes, todavía más (pero un crítico de frente
   después de desviarle entra). Un sonido nuevo: el hierro que rasca la piedra. Sus nuevas animaciones, también en Blender
   (build 208).
+- ✅ 13f (2b), **la pelea del carcelero**, bruto y pesado, con todo el peso del cuerpo: **el porrazo** por encima del hombro y
+  abajo en diagonal con un paso (se ve venir), a veces con **el revés** que sube cruzando; **el golpe de arriba abajo**, la porra
+  por encima de la cabeza y hasta el suelo (te quita 9 y te empuja); de cerca, **el farolazo**, el farol de lado a lado a la
+  altura de la cara, que **te prende fuego**; y **el barrigazo**: se encoge y se te echa encima con la tripa por delante (también
+  desde algo lejos) y **te aparta**. La porra te aturde y el bracamarte te hace sangrar. Sus nuevas animaciones, también en
+  Blender (build 209).
 - ⬜ Después: los demás enemigos, el caballero gigante, los minijefes, los cuatro jefes del castillo, el resto de las 50 armas,
   ponerlos por toda la región, las casas cerradas, los barriles que ruedan o explotan, los mensajes en el suelo y los sonidos
   de ambiente.

@@ -223,6 +223,7 @@ public final class ClientCiTest {
             fin = ballestero13e2b(fin + 20, true);
             fin = verdugo13f1(fin + 20, true);
             fin = verdugo13f2a(fin + 20, true);
+            fin = carcelero13f2b(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -235,9 +236,10 @@ public final class ClientCiTest {
             return;
         }
         if (PLAN.equals("verdugos")) {
-            log("Plan: el verdugo y el carcelero (parte 13f: sus cuerpos, sus armas, como se mueven y la pelea del verdugo)");
+            log("Plan: el verdugo y el carcelero (parte 13f: sus cuerpos, sus armas, como se mueven y sus peleas)");
             int fin = verdugo13f1(20, true);
             fin = verdugo13f2a(fin + 20, true);
+            fin = carcelero13f2b(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -278,6 +280,7 @@ public final class ClientCiTest {
         fin = ballestero13e2b(fin + 20, false);
         fin = verdugo13f1(fin + 20, false);
         fin = verdugo13f2a(fin + 20, false);
+        fin = carcelero13f2b(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -6124,6 +6127,310 @@ public final class ClientCiTest {
             com.darkcraft.client.combate.Fijar.soltar();
             com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
             m.options.keyUse.setDown(false);
+        });
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ la pelea del carcelero (parte 13f2b)
+
+    private static com.darkcraft.enemigos.Carcelero nuevoCarcelero(ServerLevel lvl, double x, double z, float yaw, int variante, int cuero,
+                                                                   boolean ia) {
+        var c = com.darkcraft.enemigos.Enemigos.CARCELERO.get().create(lvl);
+        int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x),
+                (int) Math.floor(z));
+        c.moveTo(x, y, z, yaw, 0F);
+        c.setYBodyRot(yaw);
+        c.setYHeadRot(yaw);
+        c.setNoAi(!ia);
+        lvl.addFreshEntity(c);
+        c.preparar(variante, cuero);
+        VERDUGOS.add(c);
+        return c;
+    }
+
+    /**
+     * La pelea del carcelero (parte 13f2b): el de la porra con su IA contra el jugador quieto (sin dano: resistencia), que de vez en
+     * cuando le golpea (la primera vez que corta cada golpe, una captura); despues, a mano (sin IA): el golpe de arriba abajo al
+     * jugador sin la resistencia (su dano: 9), el farolazo (le prende fuego), el barrigazo desde 2,4 (se echa encima, le da y le
+     * aparta), la porra que aturde (cuatro porrazos: salta), la tanda del porrazo y el reves, lo fuerte de su porrazo (un golpe de
+     * 10 le tambalea quieto y no mientras ataca); y un rato con su IA el del bracamarte. Capturas {@code cliente_carpelea<NN>_<que>};
+     * la linea "carcelero 13f2b: ..." dice lo que fallo.
+     */
+    private static int carcelero13f2b(int t0, boolean castillo) {
+        int primero = steps.size();
+        int fin = carcelero13f2bPasos(t0, castillo);
+        steps.subList(primero, steps.size()).sort(java.util.Comparator.comparingInt(Step::at));
+        return fin;
+    }
+
+    private static int carcelero13f2bPasos(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        final com.darkcraft.enemigos.Carcelero[] c = new com.darkcraft.enemigos.Carcelero[2];
+        final java.util.Set<String> vistos = new java.util.TreeSet<>();
+        final float[] vida = {0F};
+        atTicks(t, "Carceleros (pelea): preparar", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 7.0;
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = -90F;
+            PELEA_VISTO.clear();
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                for (var x : VERDUGOS) if (lvl.getEntity(x.getId()) != null) x.discard();
+                VERDUGOS.clear();
+                o[0] = castillo ? 10730.5 : Math.floor(sp.getX()) + 0.5;
+                o[2] = castillo ? -4214.5 : Math.floor(sp.getZ()) + 0.5;
+                o[1] = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(o[0]),
+                        (int) Math.floor(o[2]));
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(false);
+                conResistencia(sp);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESPADA_LARGA.get()));
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                sp.teleportTo(lvl, o[0], o[1] + 0.05, o[2], -90F, 6F);
+                sp.setYHeadRot(-90F);
+                com.darkcraft.combate.Estados.olvidar(sp);
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = com.darkcraft.enemigos.SoldadoHueco.ataques = 0;
+                com.darkcraft.enemigos.SoldadoHueco.tambaleos = 0;
+                com.darkcraft.combate.Defensa.tambaleos = 0;
+            });
+        });
+        atTicks(t + 20, "Carceleros (pelea): el de la porra", m -> server(m, sp -> {
+            c[0] = nuevoCarcelero(sp.serverLevel(), o[0] + 7.0, o[2], 90F, com.darkcraft.enemigos.Carcelero.PORRA,
+                    com.darkcraft.enemigos.Carcelero.PARDO, true);
+            log("  carcelero pelea: uno de la porra a 7 del jugador, con su IA");
+        }));
+        atTicks(t + 24, "Carceleros (pelea): la camara de lado", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 7.0;
+            com.darkcraft.client.combate.Camara.poner(190F, 12F);
+        });
+        String[][] golpes = {{"tajo", "cliente_carpelea01_porrazo"}, {"reves", "cliente_carpelea02_reves"},
+                {"golpe", "cliente_carpelea03_golpe"}, {"farolazo", "cliente_carpelea04_farolazo"},
+                {"barrigazo", "cliente_carpelea05_barrigazo"}};
+        for (int k = 30; k <= 430; k++) {
+            final int kk = k;
+            atTicks(t + k, "· carcelero pelea libre", m -> {
+                var k0 = verdugoCliente(m, 0);
+                if (k0 == null) return;
+                String acc = k0.accion();
+                var clip = k0.clipAccion();
+                float ta = k0.tAccion(0F);
+                if (clip != null && clip.corta != null && com.darkcraft.enemigos.SoldadoHueco.esGolpe(acc) && ta >= clip.corta[0]
+                        && ta <= clip.corta[1]) {
+                    vistos.add(acc);
+                    for (String[] g : golpes)
+                        if (g[0].equals(acc) && PELEA_VISTO.add("k:" + acc)) {
+                            log("  carcelero pelea: " + acc + ": " + resumenVerdugo(m, 0));
+                            shot(m, g[1]);
+                        }
+                }
+                if (kk % 80 == 0) pulsa(1);
+                if (kk % 40 == 0) server(m, sp -> {
+                    if (c[0] != null) log("  carcelero pelea: " + pelea(c[0], sp));
+                });
+            });
+        }
+        t += 440;
+        atTicks(t, "Carceleros (pelea): lo de la pelea libre", m -> server(m, sp -> {
+            log(String.format(java.util.Locale.ROOT, "  carcelero pelea: empezo %d golpes y dio %d (el ultimo: %s); se vieron cortar %s;"
+                            + " el jugador se tambaleo %d veces", com.darkcraft.enemigos.SoldadoHueco.ataques,
+                    com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, vistos,
+                    com.darkcraft.combate.Defensa.tambaleos));
+            if (com.darkcraft.enemigos.SoldadoHueco.ataques < 2 || com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || vistos.isEmpty())
+                mal[0]++;
+        }));
+        // a mano: el golpe de arriba abajo, al jugador sin la resistencia (su dano en normal: 9)
+        atTicks(t + 4, "Carceleros (pelea): el golpe", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 6.0;
+            com.darkcraft.client.combate.Camara.poner(200F, 10F);
+            server(m, sp -> {
+                enemigoDelante(c[0], sp, o, 2.2);
+                sinResistencia(sp);
+                com.darkcraft.combate.Estados.olvidar(sp);
+                vida[0] = sp.getHealth();
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            });
+        });
+        atTicks(t + 10, "Carceleros (pelea): su golpe", m -> server(m, sp -> c[0].hacer("golpe", c[0].yawHacia(sp))));
+        atTicks(t + 22, "captura: carcelero golpe arriba", m -> {
+            log("  carcelero pelea: el golpe, arriba: " + resumenVerdugo(m, 0));
+            shot(m, "cliente_carpelea06_golpe_arriba");
+        });
+        atTicks(t + 27, "captura: carcelero golpe suelo", m -> shot(m, "cliente_carpelea07_golpe_suelo"));
+        atTicks(t + 50, "Carceleros (pelea): lo del golpe", m -> server(m, sp -> {
+            float quito = vida[0] - sp.getHealth();
+            log(String.format(java.util.Locale.ROOT, "  carcelero pelea: el golpe le quito %.1f al jugador (de %.1f); dados %d (%s)", quito,
+                    vida[0], com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("golpe")
+                    || quito < 8.4F || quito > 9.6F) mal[0]++;
+            conResistencia(sp);
+            com.darkcraft.combate.Estados.olvidar(sp);
+        }));
+        t += 60;
+        // el farolazo, de cerca: le prende fuego
+        final boolean[] arde = {false};
+        atTicks(t, "Carceleros (pelea): el farolazo", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 1.4);
+            com.darkcraft.combate.Estados.olvidar(sp);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            c[0].hacer("farolazo", c[0].yawHacia(sp));
+        }));
+        atTicks(t + 11, "captura: carcelero farolazo", m -> {
+            log("  carcelero pelea: el farolazo: " + resumenVerdugo(m, 0));
+            shot(m, "cliente_carpelea08_farolazo");
+        });
+        for (int k = 12; k <= 40; k += 2)
+            atTicks(t + k, "· arde", m -> server(m, sp -> {
+                if (com.darkcraft.combate.Estados.activo(sp, com.darkcraft.combate.Estados.Efecto.FUEGO)) arde[0] = true;
+            }));
+        atTicks(t + 42, "Carceleros (pelea): lo del farolazo", m -> server(m, sp -> {
+            log(String.format(java.util.Locale.ROOT, "  carcelero pelea: el farolazo: dados %d (%s); ardio %s",
+                    com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, arde[0]));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("farolazo")
+                    || !arde[0]) mal[0]++;
+            com.darkcraft.combate.Estados.olvidar(sp);
+            sp.clearFire();
+        }));
+        t += 60;
+        // el barrigazo desde 2,4: se echa encima, le da y le aparta
+        final net.minecraft.world.phys.Vec3[] antes = {null, null};
+        atTicks(t, "Carceleros (pelea): el barrigazo", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 2.4);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            antes[0] = c[0].position();
+            antes[1] = sp.position();
+            c[0].hacer("barrigazo", c[0].yawHacia(sp));
+        }));
+        atTicks(t + 9, "captura: carcelero barrigazo", m -> {
+            log("  carcelero pelea: el barrigazo: " + resumenVerdugo(m, 0));
+            shot(m, "cliente_carpelea09_barrigazo");
+        });
+        atTicks(t + 36, "Carceleros (pelea): lo del barrigazo", m -> server(m, sp -> {
+            double ade = antes[0] == null ? 0 : c[0].position().distanceTo(antes[0]);
+            double aparta = antes[1] == null ? 0 : sp.position().distanceTo(antes[1]);
+            log(String.format(java.util.Locale.ROOT, "  carcelero pelea: el barrigazo desde 2,4: se echo adelante %.2f; dados %d (%s); al"
+                            + " jugador le aparto %.2f", ade, com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                    com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, aparta));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("barrigazo")
+                    || ade < 0.8 || aparta < 0.4) mal[0]++;
+        }));
+        t += 44;
+        // la porra aturde: cuatro porrazos (30 cada uno) y salta
+        final int[] aturdeAntes = {0};
+        atTicks(t, "Carceleros (pelea): aturdir", m -> server(m, sp -> {
+            com.darkcraft.combate.Estados.olvidar(sp);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            aturdeAntes[0] = com.darkcraft.combate.Estados.SALTOS.getOrDefault(com.darkcraft.combate.Estados.Efecto.ATURDIR, 0);
+        }));
+        for (int k = 0; k < 4; k++) {
+            atTicks(t + 4 + 34 * k, "Carceleros (pelea): porrazo " + (k + 1), m -> server(m, sp -> {
+                enemigoDelante(c[0], sp, o, 2.1);
+                c[0].hacer("tajo", c[0].yawHacia(sp));
+            }));
+        }
+        atTicks(t + 4 + 34 * 3 + 30, "Carceleros (pelea): lo de aturdir", m -> server(m, sp -> {
+            int salto = com.darkcraft.combate.Estados.SALTOS.getOrDefault(com.darkcraft.combate.Estados.Efecto.ATURDIR, 0) - aturdeAntes[0];
+            log(String.format(java.util.Locale.ROOT, "  carcelero pelea: cuatro porrazos: dados %d (%s); el aturdir salto %d veces",
+                    com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, salto));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 4 || salto < 1) mal[0]++;
+        }));
+        t += 4 + 34 * 3 + 40;
+        // la tanda: el porrazo y el reves
+        atTicks(t, "Carceleros (pelea): la tanda", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 2.1);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            c[0].golpePrueba("tajo", "reves", sp);
+        }));
+        atTicks(t + 22, "captura: carcelero reves", m -> {
+            log("  carcelero pelea: el reves: " + resumenVerdugo(m, 0));
+            shot(m, "cliente_carpelea10_reves");
+        });
+        atTicks(t + 44, "Carceleros (pelea): lo de la tanda", m -> server(m, sp -> {
+            log("  carcelero pelea: la tanda: dados " + com.darkcraft.enemigos.SoldadoHueco.golpesDados + " ("
+                    + com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe + ")");
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 2 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("reves"))
+                mal[0]++;
+        }));
+        t += 50;
+        // lo fuerte de su porrazo: un golpe de 10 le tambalea quieto y no mientras ataca (22,4)
+        final boolean[] tamb = {false, false};
+        atTicks(t, "Carceleros (pelea): un golpe quieto", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 2.6);
+            c[0].hurt(sp.damageSources().playerAttack(sp), 10F);
+            tamb[0] = c[0].accion().startsWith("tambaleo");
+        }));
+        atTicks(t + 30, "Carceleros (pelea): su porrazo otra vez", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 2.6);
+            c[0].hacer("tajo", c[0].yawHacia(sp));
+        }));
+        atTicks(t + 39, "Carceleros (pelea): un golpe mientras ataca", m -> server(m, sp -> {
+            c[0].hurt(sp.damageSources().playerAttack(sp), 10F);
+            tamb[1] = !"tajo".equals(c[0].accion());
+            log("  carcelero pelea: quieto se tambaleo " + tamb[0] + "; atacando " + tamb[1] + "; " + pelea(c[0], sp));
+            if (!tamb[0] || tamb[1]) mal[0]++;
+        }));
+        t += 70;
+        // y un rato de pelea con su IA el del bracamarte, desde 6
+        atTicks(t, "Carceleros (pelea): el del bracamarte con su IA", m -> server(m, sp -> {
+            c[0].discard();
+            c[1] = nuevoCarcelero(sp.serverLevel(), o[0] + 6.0, o[2], 90F, com.darkcraft.enemigos.Carcelero.BRACAMARTE,
+                    com.darkcraft.enemigos.Carcelero.NEGRO, false);
+            enemigoDelante(c[1], sp, o, 6.0);
+            c[1].setNoAi(false);
+            com.darkcraft.enemigos.SoldadoHueco.ataques = 0;
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+        }));
+        for (int k = 6; k <= 246; k++) {
+            final int kk = k;
+            atTicks(t + k, "· carcelero del bracamarte", m -> {
+                var k1 = verdugoCliente(m, 1);
+                if (k1 == null) return;
+                String acc = k1.accion();
+                var clip = k1.clipAccion();
+                float ta = k1.tAccion(0F);
+                if (clip != null && clip.corta != null && com.darkcraft.enemigos.SoldadoHueco.esGolpe(acc) && ta >= clip.corta[0]
+                        && ta <= clip.corta[1]) {
+                    vistos.add("bracamarte:" + acc);
+                    if (PELEA_VISTO.add("k1:golpe")) {
+                        log("  carcelero pelea: el del bracamarte, " + acc + ": " + resumenVerdugo(m, 1));
+                        shot(m, "cliente_carpelea11_bracamarte_" + acc);
+                    }
+                }
+                if (kk % 60 == 0) server(m, sp -> log("  carcelero pelea (bracamarte): " + pelea(c[1], sp)));
+            });
+        }
+        t += 250;
+        atTicks(t, "Carceleros (pelea): fin", m -> {
+            server(m, sp -> {
+                log(String.format(java.util.Locale.ROOT, "  carcelero pelea: el del bracamarte empezo %d golpes y dio %d (%s); se vieron cortar %s",
+                        com.darkcraft.enemigos.SoldadoHueco.ataques, com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                        com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, vistos));
+                if (com.darkcraft.enemigos.SoldadoHueco.ataques < 1) mal[0]++;
+                for (var x : VERDUGOS) if (sp.serverLevel().getEntity(x.getId()) != null) x.discard();
+                VERDUGOS.clear();
+                sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+                sp.getFoodData().setFoodLevel(20);
+                sp.setHealth(sp.getMaxHealth());
+                sp.clearFire();
+                com.darkcraft.combate.Estados.olvidar(sp);
+            });
+            log("carcelero 13f2b: mal " + mal[0]);
+            com.darkcraft.client.combate.Fijar.soltar();
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
         });
         return t + 10;
     }
