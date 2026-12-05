@@ -97,7 +97,9 @@ public final class Enemigos {
     /** Los del perro de guerra (parte 13g1): el gruñido, el ladrido, el gañido al recibir un golpe, al morir y sus pasos. */
     public static final RegistryObject<SoundEvent> PERRO_GRUNIDO = sonido("enemigos.perro_grunido"),
             PERRO_LADRIDO = sonido("enemigos.perro_ladrido"), PERRO_GANIDO = sonido("enemigos.perro_ganido"),
-            PERRO_MUERTE = sonido("enemigos.perro_muerte"), PERRO_PASOS = sonido("enemigos.perro_pasos");
+            PERRO_MUERTE = sonido("enemigos.perro_muerte"), PERRO_PASOS = sonido("enemigos.perro_pasos"),
+            // (parte 13g2: el chasquido de los dientes al morder y el rugido al saltar)
+            PERRO_MORDISCO = sonido("enemigos.perro_mordisco"), PERRO_SALTO = sonido("enemigos.perro_salto");
 
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("enemigos", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.enemigos")).icon(() -> new ItemStack(INVOCAR_SOLDADO_HUECO.get()))

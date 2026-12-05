@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a y el carcelero desde la 13f2b; y el perro de guerra, desde la 13g1) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a y el carcelero desde la 13f2b; y el perro de guerra, desde la 13g1, que muerde desde la 13g2) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -2737,6 +2737,45 @@ envenenan y el salto) y despues lo demas (el caballero gigante, los minijefes y 
   alerta (gruñe) y la guardia, uno con su IA que se acerca (a menos de 4) y le rodea, los golpes (el tambaleo y el fuerte) y uno
   que muere (tendido de lado) y se va; capturas `cliente_perro<NN>_<que>` y la linea `perro 13g1: mal N`. Sin el castillo, en un
   suelo llano grande (`sueloLlano(lvl, x, z, oeste, este, lado)`).
+
+### Parte 13g2: la pelea del perro de guerra
+
+- **Las animaciones** (`tools/enemigos/perro_pelea.py`; `perro_mov.todas()` y `combate()` las juntan con las demas: 19 clips),
+  como las de un perro de presa de verdad: `mordisco` (0,75 s: se encoge, se lanza largo y bajo con las de delante y el cuello
+  estirado, abre la boca del todo y muerde con la cabeza algo ladeada a los 0,31, da un tiron y se rehace; el primero de la tanda,
+  `combo`), `dentellada` (el segundo: vuelve a lanzarse con la izquierda y muerde por el otro lado), `sacudida` (1,3 s: muerde, se
+  aferra y sacude la cabeza de lado a lado tirando hacia atras con las de detras; dos tramos de `corta`, la mordida y el tiron;
+  suelta y recula: `avance` negativo) y `salto` (1,35 s: se agacha con las de detras recogidas, salta de las de detras con las de
+  delante por delante y la boca abierta, muerde en el aire a la altura del pecho y cae de las de delante y despues de las de
+  detras; se echa adelante 3,4). Las patas, `Pata` (en el mundo: apoyadas no resbalan aunque el cuerpo se eche adelante —el
+  `avance` del clip se resta—; `paso`, `quieta`, `apoya` y, en el aire, `aire` desde la articulacion de arriba de la pata, el
+  hombro o la cadera: `articulacion`). Y el `paso_atras` de `perro_mov` recula de verdad (`avance` -1,2 en lo que va por el aire).
+  Revisar: `python3 tools/enemigos/perro_pelea.py --vistas DIR [--solo ...] [--n 8] [--camaras ...]` y `--alcance` (hasta donde
+  llega cada mordisco de centro a centro —el mordisco 2,44, la dentellada 2,28, la sacudida 2,42 y el salto 4,35—, lo alto de la
+  boca, lo mas bajo de la cabeza y lo que le falta a cada pata).
+- **En el juego**: `PerroGuerra` ataca (`atacar`: a tiro —1,7— el mordisco, la mitad de las veces seguido de la dentellada, o, de
+  cerca —menos de 1,9—, la sacudida; `deLejos`: salta de 2,9 a 5, una tirada cada 1,5 s; viene corriendo hasta 4,5,
+  `distanciaCorrer`, un gancho nuevo de `SoldadoHueco` —el de los demas, 8—), el dano (el mordisco 4,5, la dentellada 3,5, cada
+  tramo de la sacudida 3, el salto 6), lo que empuja (el salto 0,7, la sacudida 0,25), **lo que muerde: la boca**
+  (`HojaHueco.boca`: de la mejilla a la punta del morro, siguiendo a la cabeza; grosor 0,3), **el veneno** (`alDar` →
+  `Estados.acumular`, nuevo: acumula un efecto sin arma; el mordisco 34, la sacudida 24 cada tramo y el salto 40: al tercer
+  mordisco salta el veneno, medio corazon cada segundo 12 s; los mordiscos parados no envenenan), espera poco entre ataques (de
+  0,6 a 2 s: con menos, cada mordisco tambaleaba al jugador sin dejarle hacer nada), se vuelve deprisa entre un mordisco y otro y
+  aguanta la sacudida y el salto sin tambalearse (`hiper`); casi cualquier otro golpe le tambalea. Los ruidos: el chasquido de los
+  dientes al morder (`enemigos.perro_mordisco`) y, al saltar, el rugido (`enemigos.perro_salto`), de `enemigos.py`; al morder, a
+  veces gruñe. `SoldadoHueco.esGolpe` cuenta el mordisco, la dentellada y la sacudida (el salto ya estaba).
+- En Blender (`blender_hueco.py <commit> perro|perro_gris|perro_negro`): las 19 acciones.
+- Pruebas: en el plan `perros` (y en el `enemigos` y el completo), `perro13g2`: el pardo con su IA contra el jugador quieto (sin
+  dano, 22 s: que empiece dos golpes o mas y de alguno; la primera vez que muerde cada golpe, una captura); a mano: el mordisco al
+  jugador sin la resistencia (le quita 4,5 y el veneno se le acumula, 34), tres mordiscos (salta el veneno y le va quitando vida;
+  sin curarse solo: la comida a 16), la tanda del mordisco y la dentellada, la sacudida (dos; un golpe de 8 en medio no le
+  tambalea, quieto uno de 4 si), el salto desde 4 (se echa adelante 1,8 o mas, le da y le aparta), el salto atras (recula 0,8 o
+  mas) y su mordisco desviado con el escudo; y 12 s el negro con su IA; capturas `cliente_perpelea<NN>_<que>` y la linea `perro
+  13g2: mal N`.
+- **El plan completo, los enemigos en la arena** (`arena`): sin el castillo, donde aparece el jugador, los de lejos quedaban en lo
+  alto de un arbol o detras de una loma y no le veian (en la build 197 fallaban la pelea del soldado, la del caballero, la del
+  aldeano y los tiradores); ahora, antes de la primera prueba de los enemigos, un suelo llano de 53 x 53 a la altura del suelo del
+  medio (lo mas bajo de 5 x 5) con 30 de aire encima, y antes de cada prueba el jugador vuelve al medio (`ARENA`).
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 

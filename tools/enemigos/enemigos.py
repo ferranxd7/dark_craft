@@ -846,6 +846,38 @@ def sonido_perro_pasos(rng):
     return y / max(1e-9, np.max(np.abs(y))) * 0.6
 
 
+def sonido_perro_mordisco(rng):
+    """El mordisco (0,4 s; parte 13g2): un rugido corto con la boca que se abre y, al cerrarla, el chasquido de los dientes (dos
+    golpes secos de hueso contra hueso) y el resoplido."""
+    from scipy.signal import butter, sosfilt
+    F = _fauna()
+    d1 = 0.2 + rng.random() * 0.05
+    rugido = _grunido_perro(F, rng, d1, 112 + rng.random() * 20, 1.0, sube=1.0)
+    n = int(0.2 * SR)
+    t = np.arange(n) / SR
+    cl = np.zeros(n)
+    for t0, g in ((0.0, 1.0), (0.012 + rng.random() * 0.008, 0.55)):
+        i = int(t0 * SR)
+        k = np.arange(n - i) / SR
+        ruido = sosfilt(butter(2, [1400, 6500], btype="band", fs=SR, output="sos"), rng.standard_normal(n - i))
+        cl[i:] += (ruido * 1.4 + np.sin(2 * np.pi * (780 + rng.random() * 220) * k) * 0.9) * np.exp(-k / 0.006) * g
+    a = F.aire(n, lambda fr, tt: F.Formantes([(600, 400, 1.0), (1600, 600, 0.5)], suelo=0.02, caida=2600)(fr), rng)
+    a = a * np.exp(-t / 0.06) * 0.25
+    y = F.junta(rugido * 0.8, cl / max(1e-9, np.max(np.abs(cl))) + a)
+    return F.norma(y, 0.85)
+
+
+def sonido_perro_salto(rng):
+    """Al saltar (0,7 s; parte 13g2): el rugido de ataque, con la boca abierta del todo, que sube y acaba en un ladrido ronco."""
+    F = _fauna()
+    d = 0.42 + rng.random() * 0.1
+    f = 118 + rng.random() * 20
+    r = _grunido_perro(F, rng, d, f, 1.0, sube=1.0)
+    r = r * F.envolvente([(0, 0.2), (0.5, 0.8), (1, 1.0)], d)
+    y = F.junta(r, _ladrido(F, rng, 0.22, 250 + rng.random() * 40, 0.9))
+    return F.norma(y, 0.9)
+
+
 SONIDOS = {
     "enemigos.ceniza": ("Se deshace en ceniza", "Crumbles to ash", [("ceniza_1", sonido_ceniza), ("ceniza_2", sonido_ceniza)]),
     "enemigos.pasos_malla": ("Pasos con cota de malla", "Chainmail footsteps",
@@ -861,6 +893,9 @@ SONIDOS = {
     "enemigos.perro_ganido": ("Un perro gañe", "Dog yelps", [("perro_ganido_%d" % k, sonido_perro_ganido) for k in range(1, 4)]),
     "enemigos.perro_muerte": ("Muere un perro", "Dog dies", [("perro_muerte_%d" % k, sonido_perro_muerte) for k in range(1, 3)]),
     "enemigos.perro_pasos": ("Pasos de un perro", "Dog footsteps", [("perro_pasos_%d" % k, sonido_perro_pasos) for k in range(1, 5)]),
+    # (parte 13g2) el mordisco y el salto del perro
+    "enemigos.perro_mordisco": ("Muerde un perro", "Dog bites", [("perro_mordisco_%d" % k, sonido_perro_mordisco) for k in range(1, 4)]),
+    "enemigos.perro_salto": ("Un perro se lanza", "Dog lunges", [("perro_salto_%d" % k, sonido_perro_salto) for k in range(1, 3)]),
 }
 
 

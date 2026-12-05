@@ -52,6 +52,14 @@ public final class HojaHueco {
         return puntos(s, c, t, yaw, "cintura", new float[]{-4F, 16.4F, 5.4F}, new float[]{4F, 16.4F, 5.4F});
     }
 
+    /**
+     * {mejilla, punta del morro} de la boca del perro de guerra (sus mordiscos, parte 13g2): entre las dos quijadas, siguiendo a la
+     * cabeza (como `perro_pelea.BOCA`).
+     */
+    public static synchronized Vec3[] boca(SoldadoHueco s, Animaciones.Clip c, float t, float yaw) {
+        return puntos(s, c, t, yaw, "cabeza", new float[]{0F, 16.3F, 12.6F}, new float[]{0F, 16.1F, 17.2F});
+    }
+
     /** Dos puntos del cuerpo (pixeles, en los ejes del cuerpo en reposo) que siguen al hueso, en el mundo. */
     private static Vec3[] puntos(SoldadoHueco s, Animaciones.Clip c, float t, float yaw, String hueso, float[] a, float[] b) {
         DatosCuerpo datos = DatosCuerpo.de(s.cuerpo());
