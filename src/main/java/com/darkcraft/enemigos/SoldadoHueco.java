@@ -392,6 +392,11 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         golpear(g, luego, obj);
     }
 
+    /** Desde donde va corriendo hacia su enemigo (bloques; mas cerca, se acerca en guardia). */
+    protected double distanciaCorrer() {
+        return 8.0;
+    }
+
     /** Hasta donde ataca (bloques, del centro al del otro). */
     protected double alcance() {
         return variante() == LANZA ? 3.5 : 2.5;
@@ -479,7 +484,9 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
                     "embestida",
                     // (los del verdugo, parte 13f2a: el golpe del verdugo y el arrastre; los del carcelero, parte 13f2b: el farolazo
                     // y el barrigazo)
-                    "ejecucion", "arrastre", "farolazo", "barrigazo" -> true;
+                    "ejecucion", "arrastre", "farolazo", "barrigazo",
+                    // (los del perro de guerra, parte 13g2: el mordisco, la dentellada y la sacudida; y su salto)
+                    "mordisco", "dentellada", "sacudida" -> true;
             default -> false;
         };
     }
@@ -1049,7 +1056,7 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
                 }
             }
             // lejos: corre
-            if (d > 8.0) {
+            if (d > distanciaCorrer()) {
                 cubrir(false);
                 ir(velCorrer());
                 return;

@@ -502,14 +502,16 @@ def muerte():
 # ------------------------------------------------------------------ todas
 
 def todas():
+    import perro_pelea as PP
     return [quieto(), andar(), trotar(), correr(), alerta(), guardia(), guardia_andar("", (0.0, 1.0)),
             guardia_andar("_i", (1.0, 0.0)), guardia_andar("_a", (0.0, -1.0)), guardia_andar("_d", (-1.0, 0.0)), tambaleo(),
-            tambaleo_fuerte(), desviado(), paso_atras(), muerte()]
+            tambaleo_fuerte(), desviado(), paso_atras(), muerte()] + PP.todas()
 
 
 def combate():
-    """Lo que usa el juego de cada clip (de la pelea: en la parte 13g2)."""
-    return {}
+    """Lo que usa el juego de cada clip: los de la pelea (parte 13g2, `perro_pelea.COMBATE`)."""
+    import perro_pelea as PP
+    return PP.combate()
 
 
 def muestras(m, esq, fps=FPS):

@@ -532,6 +532,23 @@
       }
     ]
   },
+  "enemigos.perro_mordisco": {
+    "subtitle": "subtitles.darkcraft.enemigos.perro_mordisco",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/perro_mordisco_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_mordisco_2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_mordisco_3",
+        "attenuation_distance": 20
+      }
+    ]
+  },
   "enemigos.perro_muerte": {
     "subtitle": "subtitles.darkcraft.enemigos.perro_muerte",
     "sounds": [
@@ -562,6 +579,19 @@
       },
       {
         "name": "darkcraft:enemigos/perro_pasos_4",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "enemigos.perro_salto": {
+    "subtitle": "subtitles.darkcraft.enemigos.perro_salto",
+    "sounds": [
+      {
+        "name": "darkcraft:enemigos/perro_salto_1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "darkcraft:enemigos/perro_salto_2",
         "attenuation_distance": 20
       }
     ]

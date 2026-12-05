@@ -136,18 +136,28 @@ public final class Estados {
             }
             return dano * a.acumula;
         }
+        acumular(sl, s, f, a.acumula, quien);
+        return 0F;
+    }
+
+    /**
+     * Acumula `cuanto` de un efecto que se acumula en s (y, si llega a la resistencia, salta), sin arma: los mordiscos de los
+     * perros de guerra, que envenenan (parte 13g2).
+     */
+    public static void acumular(ServerLevel sl, LivingEntity s, Efecto f, float cuanto, Entity quien) {
+        if (!f.acumula || !s.isAlive()) return;
+        long ahora = sl.getGameTime();
         boolean salta;
         synchronized (Estados.class) {
             Cuenta c = de(s);
             c.quien = new WeakReference<>(quien);
-            float v = c.acumulado.getOrDefault(f, 0F) + a.acumula;
+            float v = c.acumulado.getOrDefault(f, 0F) + cuanto;
             c.ultimo.put(f, ahora);
             salta = v >= RESISTENCIA;
             c.acumulado.put(f, salta ? 0F : v);
         }
         chispas(sl, s, f, 3);
         if (salta) saltar(sl, s, f, quien);
-        return 0F;
     }
 
     private static void saltar(ServerLevel sl, LivingEntity s, Efecto f, Entity quien) {

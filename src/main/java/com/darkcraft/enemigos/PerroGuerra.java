@@ -1,10 +1,13 @@
 package com.darkcraft.enemigos;
 
 import net.minecraft.core.BlockPos;
+import com.darkcraft.combate.Estados;
+import com.darkcraft.cuerpo.Animaciones;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -20,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * El perro de guerra (parte 13g1; el formulario de los enemigos de la Ciudad Portuaria: "bestias: perros de guerra", "los perros
@@ -32,8 +36,13 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>De {@link SoldadoHueco} se queda con la ronda, ver y avisar a los de cerca, la pelea (rodear, apartarse, lo que hace de una
  * vez, el tambaleo) y la muerte en ceniza; no lleva armas, no se le hacen criticos (es una bestia) y es rapido: corre mas que el
- * jugador. Gruñe al ver a alguien y, alerta, gruñe y ladra de vez en cuando. Su pelea (los mordiscos que envenenan, el salto al
- * cuello), en la parte 13g2; hasta entonces se acerca gruñendo y le rodea, pero no muerde.
+ * jugador. Gruñe al ver a alguien y, alerta, gruñe y ladra de vez en cuando.
+ *
+ * <p>Su pelea (parte 13g2; sus animaciones, de {@code perro_pelea.py}): viene corriendo hasta tenerle cerca y, a tiro, muerde (el
+ * mordisco, a veces seguido de la dentellada) o se aferra y sacude la cabeza (la sacudida: dos veces); desde algo lejos, salta al
+ * cuello. Lo que muerde es la boca ({@link HojaHueco#boca}); cada mordisco que no se para hace sangre y envenena (se acumula: al
+ * tercero, el veneno). Muerde deprisa y espera poco entre uno y otro; casi cualquier golpe le tambalea, salvo en lo fuerte de la
+ * sacudida y del salto.
  */
 public class PerroGuerra extends SoldadoHueco {
     public static final int PARDO = 0, GRIS = 1, NEGRO = 2;
@@ -42,6 +51,11 @@ public class PerroGuerra extends SoldadoHueco {
     public static final double VELOCIDAD = 0.36;
     public static final double VIDA = 24.0;
     public static final int RUNAS_P = 24, RUNAS_P_MAS = 12;
+    /** El dano de cada golpe (antes de la dificultad) y lo que envenena (se acumula hasta 100). */
+    public static final float MORDISCO = 4.5F, DENTELLADA = 3.5F, SACUDIDA = 3.0F, SALTO = 6.0F;
+    public static final float VENENO_MORDISCO = 34F, VENENO_SACUDIDA = 24F, VENENO_SALTO = 40F;
+    /** Desde donde salta (bloques, de centro a centro) y desde donde viene corriendo. */
+    public static final double SALTO_DESDE = 2.9, SALTO_HASTA = 5.0, CORRE_DESDE = 4.5;
     /** Los que llevan el jaco y los que llevan la cadena (de cada 100). */
     public static final float CON_JACO = 0.4F, CON_CADENA = 0.3F;
 
@@ -51,6 +65,8 @@ public class PerroGuerra extends SoldadoHueco {
     /** Para la prueba: los grunidos y ladridos que ha soltado. */
     public static int grunidos, ladridos;
     private int proximoRuido = 60;
+    private long tiradaEn;
+    private float tirada = 1F;
 
     public PerroGuerra(EntityType<? extends PerroGuerra> t, Level l) {
         super(t, l);
@@ -134,16 +150,114 @@ public class PerroGuerra extends SoldadoHueco {
         return CORRER_K;
     }
 
-    /** Su pelea (los mordiscos), en la parte 13g2: hasta entonces se acerca gruñendo y le rodea. */
-    @Override
-    protected boolean ataca() {
-        return false;
-    }
-
-    /** Hasta donde muerde (de centro a centro; parte 13g2). */
+    /** Hasta donde muerde (de centro a centro: el mordisco llega a 2,4 con lo que se lanza). */
     @Override
     protected double alcance() {
         return 1.7;
+    }
+
+    /** Viene corriendo hasta tenerle cerca (mas cerca, en guardia o salta). */
+    @Override
+    protected double distanciaCorrer() {
+        return CORRE_DESDE;
+    }
+
+    /** A tiro: el mordisco (a veces seguido de la dentellada) o, de cerca, la sacudida. */
+    @Override
+    protected void atacar(LivingEntity obj, double d) {
+        float r = random.nextFloat(), s = random.nextFloat();
+        if (d < 1.6 && r < 0.24F) {
+            golpear("sacudida", null, obj);
+            return;
+        }
+        golpear("mordisco", s < 0.5F ? "dentellada" : null, obj);
+    }
+
+    /** Desde algo lejos, salta al cuello (una tirada cada 1,5 s). */
+    @Override
+    protected String deLejos(double d) {
+        long ahora = level().getGameTime();
+        if (ahora >= tiradaEn) {
+            tiradaEn = ahora + 30;
+            tirada = random.nextFloat();
+        }
+        return d >= SALTO_DESDE && d <= SALTO_HASTA && tirada < 0.4F ? "salto" : null;
+    }
+
+    @Override
+    protected float danoDe(String a) {
+        return switch (a) {
+            case "dentellada" -> DENTELLADA;
+            case "sacudida" -> SACUDIDA;
+            case "salto" -> SALTO;
+            default -> MORDISCO;
+        };
+    }
+
+    /** El salto le echa atras; la sacudida, un poco. */
+    @Override
+    protected double empujon(String a) {
+        return switch (a) {
+            case "salto" -> 0.7;
+            case "sacudida" -> 0.25;
+            default -> 0.0;
+        };
+    }
+
+    /** Lo que muerde: la boca. */
+    @Override
+    protected Vec3[] golpea(String a, Animaciones.Clip c, float t) {
+        return HojaHueco.boca(this, c, t, accionYaw());
+    }
+
+    @Override
+    protected double grosor(String a) {
+        return 0.3;
+    }
+
+    /** Cada mordisco que no se para envenena (se acumula). */
+    @Override
+    protected void alDar(ServerLevel sl, LivingEntity s, String a, float dano, boolean dio, boolean parado) {
+        if (!dio || parado) return;
+        float v = switch (a) {
+            case "sacudida" -> VENENO_SACUDIDA;
+            case "salto" -> VENENO_SALTO;
+            default -> VENENO_MORDISCO;
+        };
+        Estados.acumular(sl, s, Estados.Efecto.VENENO, v, this);
+    }
+
+    /** El chasquido de los dientes (al empezar a morder; en la sacudida, tambien al empezar a sacudir). */
+    @Override
+    protected SoundEvent sonidoDe(String a) {
+        return Enemigos.PERRO_MORDISCO.get();
+    }
+
+    @Override
+    protected float tonoGolpe() {
+        return 1.0F;
+    }
+
+    /** Espera poco entre un ataque y otro. */
+    @Override
+    protected int esperaTras() {
+        return 8 + random.nextInt(22);
+    }
+
+    /** Entre un mordisco y otro se vuelve deprisa hacia el. */
+    @Override
+    protected float giroEntreGolpes() {
+        return 12F;
+    }
+
+    /** Al saltar, el rugido; al morder, a veces, un gruñido. */
+    @Override
+    public void hacer(String accion, float yaw) {
+        super.hacer(accion, yaw);
+        if (level().isClientSide) return;
+        if ("salto".equals(accion)) playSound(Enemigos.PERRO_SALTO.get(), 1.2F, 0.92F + random.nextFloat() * 0.12F);
+        else if (("mordisco".equals(accion) || "sacudida".equals(accion)) && random.nextFloat() < 0.5F)
+            playSound(Enemigos.PERRO_GRUNIDO.get(), 0.9F, 1.0F + random.nextFloat() * 0.12F);
     }
 
     /** Se aparta de los golpes de un salto atras (a menudo: es rapido). */

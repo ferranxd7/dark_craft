@@ -225,12 +225,14 @@ public final class ClientCiTest {
             fin = verdugo13f2a(fin + 20, true);
             fin = carcelero13f2b(fin + 20, true);
             fin = perro13g1(fin + 20, true);
+            fin = perro13g2(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
         if (PLAN.equals("perros")) {
-            log("Plan: el perro de guerra (parte 13g: su cuerpo, como se mueve)");
+            log("Plan: el perro de guerra (parte 13g: su cuerpo, como se mueve y su pelea)");
             int fin = perro13g1(20, true);
+            fin = perro13g2(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -289,6 +291,7 @@ public final class ClientCiTest {
         fin = verdugo13f2a(fin + 20, false);
         fin = carcelero13f2b(fin + 20, false);
         fin = perro13g1(fin + 20, false);
+        fin = perro13g2(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -6094,6 +6097,365 @@ public final class ClientCiTest {
                 sp.onUpdateAbilities();
                 sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
             });
+        });
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ la pelea del perro de guerra (parte 13g2)
+
+    private static com.darkcraft.enemigos.PerroGuerra nuevoPerro(ServerLevel lvl, double x, double y, double z, float yaw, int pelo,
+                                                                boolean ia) {
+        var c = com.darkcraft.enemigos.Enemigos.PERRO_GUERRA.get().create(lvl);
+        c.moveTo(x, y, z, yaw, 0F);
+        c.setYBodyRot(yaw);
+        c.setYHeadRot(yaw);
+        c.setNoAi(!ia);
+        lvl.addFreshEntity(c);
+        c.preparar(pelo, pelo != com.darkcraft.enemigos.PerroGuerra.GRIS, pelo == com.darkcraft.enemigos.PerroGuerra.PARDO);
+        PERROS.add(c);
+        return c;
+    }
+
+    /**
+     * La pelea del perro de guerra (parte 13g2): el pardo con su IA contra el jugador quieto (sin dano: resistencia), que de vez en
+     * cuando le golpea (la primera vez que muerde cada golpe, una captura); despues, a mano (sin IA) y al jugador sin la
+     * resistencia: el mordisco (le quita 4,5 y el veneno se le acumula), tres mordiscos (salta el veneno: le va quitando vida), la
+     * tanda del mordisco y la dentellada (dos), la sacudida (dos: la mordida y el tiron; un golpe en medio no le tambalea), el salto
+     * desde 4 (se echa adelante, le da y le aparta) y su mordisco desviado con el escudo; y un rato con su IA el negro. Capturas
+     * {@code cliente_perpelea<NN>_<que>}; la linea "perro 13g2: ..." dice lo que fallo.
+     */
+    private static int perro13g2(int t0, boolean castillo) {
+        int primero = steps.size();
+        int fin = perro13g2Pasos(t0, castillo);
+        steps.subList(primero, steps.size()).sort(java.util.Comparator.comparingInt(Step::at));
+        return fin;
+    }
+
+    private static int perro13g2Pasos(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        final com.darkcraft.enemigos.PerroGuerra[] c = new com.darkcraft.enemigos.PerroGuerra[2];
+        final java.util.Set<String> vistos = new java.util.TreeSet<>();
+        final float[] vida = {0F};
+        atTicks(t, "Perros (pelea): preparar", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 6.5;
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = -90F;
+            PELEA_VISTO.clear();
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                for (var x : PERROS) if (lvl.getEntity(x.getId()) != null) x.discard();
+                PERROS.clear();
+                if (castillo) {
+                    o[0] = 10730.5;
+                    o[2] = -4214.5;
+                    o[1] = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(o[0]),
+                            (int) Math.floor(o[2]));
+                } else {
+                    int x = (int) Math.floor(sp.getX()), z = (int) Math.floor(sp.getZ());
+                    o[1] = sueloLlano(lvl, x, z, 10, 14, 8);
+                    o[0] = x + 0.5;
+                    o[2] = z + 0.5;
+                }
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(false);
+                conResistencia(sp);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESPADA_LARGA.get()));
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESCUDO.get()));
+                sp.teleportTo(lvl, o[0], o[1] + 0.05, o[2], -90F, 6F);
+                sp.setYHeadRot(-90F);
+                com.darkcraft.combate.Estados.olvidar(sp);
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = com.darkcraft.enemigos.SoldadoHueco.ataques = 0;
+                com.darkcraft.enemigos.SoldadoHueco.tambaleos = 0;
+                com.darkcraft.combate.Defensa.tambaleos = 0;
+            });
+        });
+        atTicks(t + 20, "Perros (pelea): el pardo", m -> server(m, sp -> {
+            c[0] = nuevoPerro(sp.serverLevel(), o[0] + 9.0, o[1], o[2], 90F, com.darkcraft.enemigos.PerroGuerra.PARDO, true);
+            // (con vida de mas: el jugador le golpea de vez en cuando y despues se le hacen cosas a mano)
+            c[0].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200.0);
+            c[0].setHealth(200F);
+            log("  perro pelea: el pardo a 9 del jugador, con su IA");
+        }));
+        atTicks(t + 24, "Perros (pelea): la camara de lado", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 6.5;
+            com.darkcraft.client.combate.Camara.poner(190F, 12F);
+        });
+        String[][] golpes = {{"mordisco", "cliente_perpelea01_mordisco"}, {"dentellada", "cliente_perpelea02_dentellada"},
+                {"sacudida", "cliente_perpelea03_sacudida"}, {"salto", "cliente_perpelea04_salto"}};
+        for (int k = 30; k <= 470; k++) {
+            final int kk = k;
+            atTicks(t + k, "· perro pelea libre", m -> {
+                var k0 = perroCliente(m, 0);
+                if (k0 == null) return;
+                String acc = k0.accion();
+                var clip = k0.clipAccion();
+                float ta = k0.tAccion(0F);
+                if (clip != null && clip.corta != null && com.darkcraft.enemigos.SoldadoHueco.esGolpe(acc) && ta >= clip.corta[0]
+                        && ta <= clip.corta[1]) {
+                    vistos.add(acc);
+                    for (String[] g : golpes)
+                        if (g[0].equals(acc) && PELEA_VISTO.add("p:" + acc)) {
+                            log("  perro pelea: " + acc + ": " + resumenPerro(m, 0));
+                            shot(m, g[1]);
+                        }
+                }
+                if (kk % 90 == 0) pulsa(1);
+                if (kk % 40 == 0) server(m, sp -> {
+                    if (c[0] != null) log("  perro pelea: " + pelea(c[0], sp));
+                });
+            });
+        }
+        t += 480;
+        atTicks(t, "Perros (pelea): lo de la pelea libre", m -> server(m, sp -> {
+            log(String.format(java.util.Locale.ROOT, "  perro pelea: empezo %d golpes y dio %d (el ultimo: %s); se vieron morder %s; el"
+                            + " jugador se tambaleo %d veces", com.darkcraft.enemigos.SoldadoHueco.ataques,
+                    com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, vistos,
+                    com.darkcraft.combate.Defensa.tambaleos));
+            if (com.darkcraft.enemigos.SoldadoHueco.ataques < 2 || com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || vistos.isEmpty())
+                mal[0]++;
+        }));
+        // a mano: el mordisco, al jugador sin la resistencia (su dano en normal: 4,5) y el veneno que se le acumula (34)
+        atTicks(t + 4, "Perros (pelea): el mordisco", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 5.0;
+            com.darkcraft.client.combate.Camara.poner(200F, 10F);
+            server(m, sp -> {
+                enemigoDelante(c[0], sp, o, 1.6);
+                sinResistencia(sp);
+                com.darkcraft.combate.Estados.olvidar(sp);
+                vida[0] = sp.getHealth();
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            });
+        });
+        atTicks(t + 10, "Perros (pelea): su mordisco", m -> server(m, sp -> c[0].hacer("mordisco", c[0].yawHacia(sp))));
+        atTicks(t + 16, "captura: perro mordisco", m -> {
+            log("  perro pelea: el mordisco: " + resumenPerro(m, 0));
+            shot(m, "cliente_perpelea05_mordisco_cerca");
+        });
+        atTicks(t + 36, "Perros (pelea): lo del mordisco", m -> server(m, sp -> {
+            float quito = vida[0] - sp.getHealth();
+            float veneno = com.darkcraft.combate.Estados.acumulado(sp, com.darkcraft.combate.Estados.Efecto.VENENO);
+            log(String.format(java.util.Locale.ROOT, "  perro pelea: el mordisco le quito %.1f al jugador (de %.1f); el veneno acumulado %.0f;"
+                            + " dados %d (%s)", quito, vida[0], veneno, com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                    com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("mordisco")
+                    || quito < 4.0F || quito > 5.0F || veneno < 30F) mal[0]++;
+        }));
+        t += 44;
+        // tres mordiscos: salta el veneno (le va quitando medio corazon cada segundo)
+        final int[] venenoAntes = {0};
+        final float[] vidaVeneno = {0F};
+        atTicks(t, "Perros (pelea): el veneno", m -> server(m, sp -> {
+            conResistencia(sp);
+            sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+            sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,
+                    20 * 900, 1, false, false));
+            // (sin curarse solo: con la comida llena y saturado se curaba mas deprisa de lo que le quita el veneno)
+            sp.getFoodData().setFoodLevel(16);
+            sp.getFoodData().setSaturation(0F);
+            com.darkcraft.combate.Estados.olvidar(sp);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            venenoAntes[0] = com.darkcraft.combate.Estados.SALTOS.getOrDefault(com.darkcraft.combate.Estados.Efecto.VENENO, 0);
+        }));
+        for (int k = 0; k < 3; k++)
+            atTicks(t + 4 + 22 * k, "Perros (pelea): mordisco " + (k + 1), m -> server(m, sp -> {
+                enemigoDelante(c[0], sp, o, 1.6);
+                c[0].hacer("mordisco", c[0].yawHacia(sp));
+            }));
+        atTicks(t + 4 + 22 * 2 + 20, "Perros (pelea): envenenado", m -> server(m, sp -> {
+            sp.setHealth(sp.getMaxHealth());
+            vidaVeneno[0] = sp.getHealth();
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+        }));
+        atTicks(t + 4 + 22 * 2 + 24, "captura: veneno", m -> shot(m, "cliente_perpelea06_veneno"));
+        atTicks(t + 4 + 22 * 2 + 80, "Perros (pelea): lo del veneno", m -> server(m, sp -> {
+            int salto = com.darkcraft.combate.Estados.SALTOS.getOrDefault(com.darkcraft.combate.Estados.Efecto.VENENO, 0) - venenoAntes[0];
+            boolean activo = com.darkcraft.combate.Estados.activo(sp, com.darkcraft.combate.Estados.Efecto.VENENO);
+            float quito = vidaVeneno[0] - sp.getHealth();
+            log(String.format(java.util.Locale.ROOT, "  perro pelea: tres mordiscos: el veneno salto %d veces, activo %s; en 3 s le quito %.1f",
+                    salto, activo, quito));
+            if (salto < 1 || !activo || quito < 0.4F) mal[0]++;
+            conResistencia(sp);
+            com.darkcraft.combate.Estados.olvidar(sp);
+        }));
+        t += 4 + 22 * 2 + 90;
+        // la tanda: el mordisco y la dentellada
+        atTicks(t, "Perros (pelea): la tanda", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 1.6);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            c[0].golpePrueba("mordisco", "dentellada", sp);
+        }));
+        atTicks(t + 13, "captura: perro dentellada", m -> {
+            log("  perro pelea: la dentellada: " + resumenPerro(m, 0));
+            shot(m, "cliente_perpelea07_dentellada_cerca");
+        });
+        atTicks(t + 34, "Perros (pelea): lo de la tanda", m -> server(m, sp -> {
+            log("  perro pelea: la tanda: dados " + com.darkcraft.enemigos.SoldadoHueco.golpesDados + " ("
+                    + com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe + ")");
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 2 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("dentellada"))
+                mal[0]++;
+        }));
+        t += 40;
+        // la sacudida: dos (la mordida y el tiron); un golpe de 8 en medio no le tambalea; quieto, si
+        final boolean[] tamb = {false, false};
+        atTicks(t, "Perros (pelea): la sacudida", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 1.4);
+            com.darkcraft.combate.Estados.olvidar(sp);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            c[0].hacer("sacudida", c[0].yawHacia(sp));
+        }));
+        atTicks(t + 13, "captura: perro sacudida", m -> {
+            log("  perro pelea: la sacudida: " + resumenPerro(m, 0));
+            shot(m, "cliente_perpelea08_sacudida_cerca");
+        });
+        atTicks(t + 14, "Perros (pelea): un golpe mientras sacude", m -> server(m, sp -> {
+            c[0].hurt(sp.damageSources().playerAttack(sp), 8F);
+            tamb[1] = !"sacudida".equals(c[0].accion());
+        }));
+        atTicks(t + 36, "Perros (pelea): lo de la sacudida", m -> server(m, sp -> {
+            log("  perro pelea: la sacudida: dados " + com.darkcraft.enemigos.SoldadoHueco.golpesDados + " ("
+                    + com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe + "); un golpe en medio le tambaleo " + tamb[1]);
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 2 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("sacudida")
+                    || tamb[1]) mal[0]++;
+        }));
+        atTicks(t + 40, "Perros (pelea): un golpe quieto", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 2.4);
+            c[0].hurt(sp.damageSources().playerAttack(sp), 4F);
+            tamb[0] = c[0].accion().startsWith("tambaleo");
+            log("  perro pelea: quieto, un golpe de 4 le tambaleo " + tamb[0] + " (" + c[0].accion() + ")");
+            if (!tamb[0]) mal[0]++;
+        }));
+        t += 70;
+        // el salto desde 4: se echa adelante, le da y le aparta
+        final net.minecraft.world.phys.Vec3[] antes = {null, null};
+        atTicks(t, "Perros (pelea): el salto", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 6.5;
+            com.darkcraft.client.combate.Camara.poner(195F, 8F);
+            server(m, sp -> {
+                enemigoDelante(c[0], sp, o, 4.0);
+                com.darkcraft.combate.Estados.olvidar(sp);
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+                antes[0] = c[0].position();
+                antes[1] = sp.position();
+                c[0].hacer("salto", c[0].yawHacia(sp));
+            });
+        });
+        atTicks(t + 10, "captura: perro salto", m -> {
+            log("  perro pelea: el salto: " + resumenPerro(m, 0));
+            shot(m, "cliente_perpelea09_salto_aire");
+        });
+        atTicks(t + 13, "captura: perro salto muerde", m -> shot(m, "cliente_perpelea10_salto_muerde"));
+        atTicks(t + 40, "Perros (pelea): lo del salto", m -> server(m, sp -> {
+            double ade = antes[0] == null ? 0 : c[0].position().distanceTo(antes[0]);
+            double aparta = antes[1] == null ? 0 : sp.position().distanceTo(antes[1]);
+            log(String.format(java.util.Locale.ROOT, "  perro pelea: el salto desde 4: se echo adelante %.2f; dados %d (%s); al jugador le"
+                            + " aparto %.2f", ade, com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                    com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, aparta));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("salto")
+                    || ade < 1.8 || aparta < 0.3) mal[0]++;
+        }));
+        t += 50;
+        // su mordisco, desviado con el escudo del jugador al empezar la guardia: desviado
+        final long[] mordisco = {0};
+        atTicks(t, "Perros (pelea): su mordisco, al escudo", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 1.6);
+            c[0].hacer("mordisco", c[0].yawHacia(sp));
+            mordisco[0] = sp.level().getGameTime();
+            com.darkcraft.combate.Defensa.desviados = 0;
+            com.darkcraft.enemigos.SoldadoHueco.desviados = 0;
+        }));
+        for (int k = 1; k <= 12; k++)
+            atTicks(t + k, "· la guardia del jugador", m -> server(m, sp -> {
+                // (la guardia con el escudo, 2 ticks antes de que muerda —a los 0,25 s—: dentro de las del desvio)
+                if (mordisco[0] == 0 || sp.isUsingItem() || sp.level().getGameTime() < mordisco[0] + 3) return;
+                var e = com.darkcraft.combate.Combate.de(sp);
+                double ahora = sp.level().getGameTime();
+                e.puedeParar = true;
+                e.guardiaDesde = ahora;
+                e.ultimaGuardia = ahora;
+                sp.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+            }));
+        for (int k = 8; k <= 30; k++)
+            atTicks(t + k, "· desviado", m -> {
+                var k0 = perroCliente(m, 0);
+                if (k0 != null && "desviado".equals(k0.accion()) && k0.tAccion(0F) > 0.2F && PELEA_VISTO.add("p:desviado")) {
+                    log("  perro pelea: desviado: " + resumenPerro(m, 0));
+                    shot(m, "cliente_perpelea11_desviado");
+                    server(m, sp -> sp.stopUsingItem());
+                }
+            });
+        atTicks(t + 34, "Perros (pelea): lo del desvio", m -> server(m, sp -> {
+            log(String.format(java.util.Locale.ROOT, "  perro pelea: desviados (el jugador) %d, (el perro) %d; %s",
+                    com.darkcraft.combate.Defensa.desviados, com.darkcraft.enemigos.SoldadoHueco.desviados, pelea(c[0], sp)));
+            if (com.darkcraft.combate.Defensa.desviados < 1 || com.darkcraft.enemigos.SoldadoHueco.desviados < 1) mal[0]++;
+            sp.stopUsingItem();
+        }));
+        t += 44;
+        // y un rato de pelea con su IA el negro, desde 8
+        atTicks(t, "Perros (pelea): el negro con su IA", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 6.5;
+            com.darkcraft.client.combate.Camara.poner(190F, 12F);
+            server(m, sp -> {
+                c[0].discard();
+                c[1] = nuevoPerro(sp.serverLevel(), o[0] + 8.0, o[1], o[2], 90F, com.darkcraft.enemigos.PerroGuerra.NEGRO, false);
+                enemigoDelante(c[1], sp, o, 8.0);
+                c[1].setNoAi(false);
+                com.darkcraft.enemigos.SoldadoHueco.ataques = 0;
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            });
+        });
+        for (int k = 6; k <= 246; k++) {
+            final int kk = k;
+            atTicks(t + k, "· perro negro", m -> {
+                var k1 = perroCliente(m, 1);
+                if (k1 == null) return;
+                String acc = k1.accion();
+                var clip = k1.clipAccion();
+                float ta = k1.tAccion(0F);
+                if (clip != null && clip.corta != null && com.darkcraft.enemigos.SoldadoHueco.esGolpe(acc) && ta >= clip.corta[0]
+                        && ta <= clip.corta[1]) {
+                    vistos.add("negro:" + acc);
+                    if (PELEA_VISTO.add("p1:golpe")) {
+                        log("  perro pelea: el negro, " + acc + ": " + resumenPerro(m, 1));
+                        shot(m, "cliente_perpelea12_negro_" + acc);
+                    }
+                }
+                if (kk % 60 == 0) server(m, sp -> log("  perro pelea (negro): " + pelea(c[1], sp)));
+            });
+        }
+        t += 250;
+        atTicks(t, "Perros (pelea): fin", m -> {
+            server(m, sp -> {
+                log(String.format(java.util.Locale.ROOT, "  perro pelea: el negro empezo %d golpes y dio %d (%s); se vieron morder %s",
+                        com.darkcraft.enemigos.SoldadoHueco.ataques, com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                        com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, vistos));
+                if (com.darkcraft.enemigos.SoldadoHueco.ataques < 1) mal[0]++;
+                for (var x : PERROS) if (sp.serverLevel().getEntity(x.getId()) != null) x.discard();
+                PERROS.clear();
+                sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+                sp.getFoodData().setFoodLevel(20);
+                sp.setHealth(sp.getMaxHealth());
+                sp.clearFire();
+                com.darkcraft.combate.Estados.olvidar(sp);
+            });
+            log("perro 13g2: mal " + mal[0]);
+            com.darkcraft.client.combate.Fijar.soltar();
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
         });
         return t + 10;
     }
