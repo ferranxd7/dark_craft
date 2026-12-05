@@ -477,8 +477,9 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
             // embestida)
             case "tajo", "reves", "estocada", "escudo", "golpe", "salto", "frenesi", "antorcha", "abalanza", "clavar", "barrido",
                     "embestida",
-                    // (los del verdugo, parte 13f2a: el golpe del verdugo y el arrastre)
-                    "ejecucion", "arrastre" -> true;
+                    // (los del verdugo, parte 13f2a: el golpe del verdugo y el arrastre; los del carcelero, parte 13f2b: el farolazo
+                    // y el barrigazo)
+                    "ejecucion", "arrastre", "farolazo", "barrigazo" -> true;
             default -> false;
         };
     }

@@ -206,7 +206,7 @@ def propias():
     return [quieto(), andar(), correr(), alerta(), guardia()] + andares()
 
 
-# lo del soldado que vale tal cual (lo que le pasa; sus golpes, en la 13f2)
+# lo del soldado que vale tal cual (lo que le pasa; sus golpes, de carcelero_pelea.py: parte 13f2b)
 DEL_SOLDADO = ("bloquear", "bloqueo", "tambaleo", "tambaleo_fuerte", "guardia_rota", "desviado", "paso_atras")
 
 
@@ -217,13 +217,15 @@ def prestadas():
 
 
 def todas():
-    return propias() + prestadas()
+    import carcelero_pelea as CP
+    return propias() + prestadas() + CP.todas()
 
 
 def combate():
+    import carcelero_pelea as CP
     import hueco_critico as HC
     import hueco_pelea as P
-    return {k: v for k, v in {**P.COMBATE, **HC.COMBATE}.items() if k in DEL_SOLDADO or k in HC.COMBATE}
+    return {**{k: v for k, v in {**P.COMBATE, **HC.COMBATE}.items() if k in DEL_SOLDADO or k in HC.COMBATE}, **CP.COMBATE}
 
 
 def guardar():

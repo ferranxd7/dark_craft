@@ -37,6 +37,42 @@ public final class HojaHueco {
         return segmento(s, c, t, yaw, "mano_i", "i", 0F, 0F, 1F, -7F, 7F);
     }
 
+    /**
+     * {arriba, abajo} de lo que cuelga de la mano izquierda (el farol del carcelero, parte 13f2b): de 2 a 9 pixeles por debajo del
+     * puno, a plomo (como lo cuelga el cliente, sin lo que se mece).
+     */
+    public static synchronized Vec3[] colgado(SoldadoHueco s, Animaciones.Clip c, float t, float yaw) {
+        Vec3 g = segmento(s, c, t, yaw, "mano_i", "i", 0F, 0F, 1F, 0F, 0F)[0];
+        float esc = DatosCuerpo.de(s.cuerpo()).escala;
+        return new Vec3[]{g.add(0, -2F * esc, 0), g.add(0, -9F * esc, 0)};
+    }
+
+    /** {derecha, izquierda} de la tripa (el barrigazo del carcelero, parte 13f2b): de lado a lado por delante de la cintura. */
+    public static synchronized Vec3[] tripa(SoldadoHueco s, Animaciones.Clip c, float t, float yaw) {
+        return puntos(s, c, t, yaw, "cintura", new float[]{-4F, 16.4F, 5.4F}, new float[]{4F, 16.4F, 5.4F});
+    }
+
+    /** Dos puntos del cuerpo (pixeles, en los ejes del cuerpo en reposo) que siguen al hueso, en el mundo. */
+    private static Vec3[] puntos(SoldadoHueco s, Animaciones.Clip c, float t, float yaw, String hueso, float[] a, float[] b) {
+        DatosCuerpo datos = DatosCuerpo.de(s.cuerpo());
+        DatosCuerpo.Variante var = datos.variantes.get("base");
+        Animaciones an = Animaciones.de(s.cuerpo());
+        if (pose == null || pose.q.length != an.huesos.length * 4) pose = new Pose(an.huesos.length);
+        c.muestra(t, pose);
+        mats = Huesos.calcular(var, pose, mats);
+        Matrix4f m = mats[var.indice(hueso)];
+        float esc = datos.escala;
+        double sy = Math.sin(Math.toRadians(-yaw)), cy = Math.cos(Math.toRadians(-yaw));
+        Vec3[] out = new Vec3[2];
+        for (int k = 0; k < 2; k++) {
+            float[] q = k == 0 ? a : b;
+            Vector4f v = m.transform(new Vector4f(q[0], q[1], q[2], 1F));
+            double x = v.x * esc, y = v.y * esc, z = v.z * esc;
+            out[k] = new Vec3(s.getX() + x * cy + z * sy, s.getY() + y, s.getZ() - x * sy + z * cy);
+        }
+        return out;
+    }
+
     private static Vec3[] segmento(SoldadoHueco s, Animaciones.Clip c, float t, float yaw, String hueso, String lado, float ex,
                                    float ey, float ez, float desde, float hasta) {
         DatosCuerpo datos = DatosCuerpo.de(s.cuerpo());
