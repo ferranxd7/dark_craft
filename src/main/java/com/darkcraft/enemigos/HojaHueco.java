@@ -60,6 +60,15 @@ public final class HojaHueco {
         return puntos(s, c, t, yaw, "cabeza", new float[]{0F, 16.3F, 12.6F}, new float[]{0F, 16.1F, 17.2F});
     }
 
+    /**
+     * {talon, punta} de la planta de un pie ({@code lado}: "d" o "i"), siguiendo al pie (el pisoton del caballero gigante, parte
+     * 13h2: la onda sale de ahi).
+     */
+    public static synchronized Vec3[] pie(SoldadoHueco s, Animaciones.Clip c, float t, float yaw, String lado) {
+        float x = "d".equals(lado) ? -1.8F : 1.8F;
+        return puntos(s, c, t, yaw, "pie_" + lado, new float[]{x, 0.3F, -1.2F}, new float[]{x, 0.3F, 3.0F});
+    }
+
     /** Dos puntos del cuerpo (pixeles, en los ejes del cuerpo en reposo) que siguen al hueso, en el mundo. */
     private static Vec3[] puntos(SoldadoHueco s, Animaciones.Clip c, float t, float yaw, String hueso, float[] a, float[] b) {
         DatosCuerpo datos = DatosCuerpo.de(s.cuerpo());

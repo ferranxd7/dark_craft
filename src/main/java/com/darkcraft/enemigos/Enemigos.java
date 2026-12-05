@@ -112,7 +112,9 @@ public final class Enemigos {
      * todo el cuerpo (al caer, el pisoton). Los pone el cliente cuando su animacion pisa ({@code client/enemigos/PasosGigante}).
      */
     public static final RegistryObject<SoundEvent> GIGANTE_PASO = sonido("enemigos.gigante_paso"),
-            GIGANTE_CAIDA = sonido("enemigos.gigante_caida");
+            GIGANTE_CAIDA = sonido("enemigos.gigante_caida"),
+            // (parte 13h2: el pisoton, con todo su peso)
+            GIGANTE_PISOTON = sonido("enemigos.gigante_pisoton");
 
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("enemigos", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.enemigos")).icon(() -> new ItemStack(INVOCAR_SOLDADO_HUECO.get()))

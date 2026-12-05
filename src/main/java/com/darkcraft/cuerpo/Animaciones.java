@@ -70,6 +70,11 @@ public final class Animaciones {
          * (segundos: al caer de rodillas, al derrumbarse, un pisoton). Null, nada.
          */
         public final float[] pisadas, impactos;
+        /**
+         * Los pisotones (parte 13h2, el caballero gigante): cuando pisa con todo su peso, con que pie (0 el derecho, 1 el izquierdo) y
+         * lo fuerte (de 0 a 1), de tres en tres: la onda, el polvo alrededor del pie y el temblor. Null, nada.
+         */
+        public final float[] pisotones;
         private final float[][] q, p;
         /**
          * El arma suelta de las manos (parte 13e2b: la ballesta al armarla, apoyada en el suelo): por fotograma, su agarre (x, y, z,
@@ -106,6 +111,7 @@ public final class Animaciones {
             cebada = cb != null && cb.has("cebada") ? floats(cb.getAsJsonArray("cebada")) : null;
             pisadas = cb != null && cb.has("pisadas") ? floats(cb.getAsJsonArray("pisadas")) : null;
             impactos = cb != null && cb.has("impactos") ? floats(cb.getAsJsonArray("impactos")) : null;
+            pisotones = cb != null && cb.has("pisotones") ? floats(cb.getAsJsonArray("pisotones")) : null;
             if (c.has("arma")) {
                 JsonArray as = c.getAsJsonArray("arma");
                 arma = new float[as.size()][];
