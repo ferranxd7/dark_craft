@@ -20,7 +20,7 @@ bloques se siguen haciendo.
   y la CI; y, desde la parte 13a (4-12-2026), **el combate** (fase 5: la camara de tercera persona, fijar al enemigo, el
   apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones y los golpes con la espada larga,
   `combate`, `cuerpo`, `client/combate`, `client/cuerpo`; ver "Fase 5" abajo) y, desde la parte 13b1, **los enemigos**
-  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a y el carcelero desde la 13f2b; y el perro de guerra, desde la 13g1, que muerde desde la 13g2; y el caballero gigante, desde la 13h1) y **las runas** (la moneda: `runas`,
+  (`enemigos`, `client/enemigos`; el primero, el soldado hueco, que pelea desde la 13b2 y recibe los golpes criticos desde la 13b3; el segundo, el caballero acorazado, desde la 13c1, que pelea desde la 13c2; el tercero, el aldeano enloquecido, desde la 13d1, que pelea desde la 13d2; y los tiradores, el ballestero y el arquero, desde la 13e1, el arquero dispara desde la 13e2a y el ballestero desde la 13e2b; y el verdugo y el carcelero, desde la 13f1, el verdugo pelea desde la 13f2a y el carcelero desde la 13f2b; y el perro de guerra, desde la 13g1, que muerde desde la 13g2; y el caballero gigante, desde la 13h1, que pelea desde la 13h2) y **las runas** (la moneda: `runas`,
   `client/runas`).
 - El orden nuevo (lo marca el usuario; ver `PLAN.md` y el doc de las fases,
   https://claude.ai/artifact/S8adNGzEdoLzs57mZLNYyP): **fase 1, los bloques que faltan**; **fase 2, el mapa** (un continente
@@ -2814,7 +2814,7 @@ temblar el suelo; 13h2 su pelea) y despues lo demas (los minijefes y los cuatro 
   `invocar_caballero_gigante`): 220 de vida, armadura 14 y dureza 6, no se le empuja, aguanta 34 de golpes seguidos sin tambalearse
   (`POSTURA_K`), no recibe criticos (sus animaciones van por parejas a la misma escala), de 620 a 780 runas, los ojos a 3,6
   (`getStandingEyeHeight`), cae en 48 ticks (`caeTicks`); la ronda a ~1,6 bloques por segundo, en guardia ~1,2 y corriendo ~4,6
-  (`ANDAR_K`, `GUARDIA_K`, `CORRER_K`); de momento no ataca (se acerca en guardia: su pelea, en la 13h2). **Sus pasos los pone el
+  (`ANDAR_K`, `GUARDIA_K`, `CORRER_K`); su pelea, desde la 13h2 (abajo). **Sus pasos los pone el
   cliente** (`playStepSound` no hace nada): `AnimadorHueco` cuenta los pasos de la marcha que manda (`pisar`, con las `pisadas` de
   sus clips: `pasos`, `pasoPie`, `pasoFuerza`) y los golpes contra el suelo de lo que hace y de la muerte (`golpear`, con los
   `impactos`: `golpes`, `golpeFuerza`) y `client/enemigos/PasosGigante` (cada tick, los gigantes a menos de 64: los anima aunque no
@@ -2833,6 +2833,53 @@ temblar el suelo; 13h2 su pelea) y despues lo demas (los minijefes y los cuatro 
   el suelo y el temblor) y la guardia, con su IA se acerca (a menos de 5,5, sin dano), cuatro golpes de 10 (los tres primeros no le
   tambalean; el cuarto, el tambaleo fuerte) y muere (dos golpes contra el suelo y la sacudida grande; se va del mundo); capturas
   `cliente_gigante<NN>_<que>` y la linea `gigante 13h1: mal N` (con los pasos, golpes, polvo y temblor de `PasosGigante`).
+
+### Parte 13h2: la pelea del caballero gigante
+
+- **Las animaciones** (`tools/enemigos/gigante_pelea.py`; `gigante_mov.todas()` y `combate()` las juntan con las demas: 20 clips),
+  lentisimas de preparar y con todo el peso del cuerpo, en los pixeles de su cuerpo (el `avance`, en bloques del mundo; para los
+  pies, `PX` = 8 pixeles por bloque): `dos_barrido` (2,2 s: levanta la alabarda de pie delante de la cara, la baja atras a la
+  derecha torciendose y agachandose —se ve venir hasta 0,82— y la pasa de lado a lado a la altura del pecho de un hombre con un paso
+  del pie izquierdo, de -95 a +58 grados; la vuelta, otra vez de pie delante de la cara; el primero de la tanda, `combo` 1,24-1,30),
+  `dos_reves` (1,7 s: de donde acaba el barrido la vuelve a pasar hasta la derecha subiendo; por delante va el pico, sin girar las
+  munecas), `dos_golpe` (2,5 s: la sube por encima del hombro derecho juntando las manos, la aguanta arriba hasta 0,95 y la baja de
+  arriba abajo: la hoja de hacha se clava en el suelo de 1,19 a 2,02 —`suelo`—, tira dos veces y la arranca), `dos_estocada` (2,1 s:
+  la recoge junto a la cadera derecha y se lanza con un paso larguisimo: se echa adelante 2,4 bloques; el asta corre por la mano de
+  delante, `dist` de -9 a -2,4) y `dos_pisoton` (1,9 s: levanta la rodilla izquierda todo lo que puede y pisa con todo su peso a
+  los 0,82). **El asta, por fuera del cuerpo**: el regaton sale 15 pixeles por detras de la mano derecha, asi que el asta va siempre
+  tangente al cuerpo (las manos de lado respecto a hacia donde apunta: `_barre` y `_vuelve`, el agarre a `r` del eje a `th` grados y
+  la alabarda a `fi`); para pasarla de un lado del cuerpo al otro, de pie delante de la cara con las manos altas (si no, el regaton
+  atraviesa los muslos) o por el costado. Las claves de la mano: ("pecho", ...) —el agarre en los ejes del pecho y la hoja en los
+  del cuerpo; con "tajo", el golpe en su plano y, opcional, su `adelante`—, ("pecho!", ...) —todo ya en los del pecho: las posturas
+  de `gigante_mov`— o ("cuerpo", ...) —todo en los del cuerpo: el barrido y la clavada—. Lo nuevo de `combate`: `pisotones` (de tres
+  en tres: cuando, que pie —0 el derecho, 1 el izquierdo— y lo fuerte; tambien la alerta, que antes era un `impactos`). Revisar:
+  `python3 tools/enemigos/gigante_pelea.py --vistas DIR [--solo ...] [--camaras ...] [--n 10] [--t 0.8,1.3]` (`--t`: un trozo de cerca)
+  y `--alcance` (lo que le falta a cada mano y pie, hasta donde llega cada golpe —el barrido 4,0, el reves 4,0, el golpe 5,1, la
+  estocada 6,6 y el pisoton 3,1—, por donde barre, lo mas bajo de la alabarda y **lo que se mete el asta en el cuerpo**: `choques`,
+  las cajas de cada hueso, `CAJAS`, con el modelo de la alabarda y su eje cada medio pixel; tiene que quedar en unas decimas). Al
+  arreglarlo, en `gigante_mov` la hoja de hacha de pie mira mas hacia delante y la alabarda en alto de la alerta va derecha (el pico
+  tocaba el yelmo).
+- **En el juego**: `CaballeroGigante` ataca (`atacar`: muy cerca —menos de 2,6— a menudo el pisoton; si no, el barrido, la mitad
+  de las veces con el reves, el golpe de arriba abajo o, algo lejos, la estocada; `deLejos`, una tirada cada 1,5 s: el golpe hasta
+  4,6 y la estocada de 4,2 a 6,2), el dano (12 el barrido, 10 el reves, 17 el golpe, 13 la estocada y 9 el pisoton), lo que empuja
+  (de 0,5 a 1,2), en lo fuerte de sus golpes aguanta 68 de golpes seguidos, espera de 1,5 a 3,3 s entre ataques y **se vuelve
+  despacio** (rodearle sirve: los ganchos nuevos de `SoldadoHueco`, `giroPelea` —6 grados por tick; los demas, 15—, `giroPreparando`
+  —4; 9— y `giroEntreGolpes` —3—). **El pisoton**: lo que golpea es la planta del pie izquierdo (`HojaHueco.pie`) y la caja de quien
+  lo recibe se ensancha 2,3 de lado y 0,35 de alto (`cajaGolpe`, gancho nuevo: saltando o rodando se esquiva); no hace sangrar; su
+  sonido lo pone el cliente (`sonidoDe` null: `SoldadoHueco` no suena). Otros ganchos nuevos: `lejosBarrido` (a quien mira para darle:
+  7 bloques; los demas, 4,5) y `topa` (deja de echarse adelante a 1,8; los demas, 1,15). En el cliente, `AnimadorHueco` cuenta los
+  `pisotones` (`pisotear`: `pisotones`, `pisotonPie`, `pisotonFuerza`) y los golpes del arma contra el suelo (`armazos`, con el
+  `suelo` de lo que hace) y `PasosGigante` los pone: el pisoton (`enemigos.gigante_pisoton`, nuevo de `enemigos.py`: el golpe sordo
+  que baja de tono, la tierra que se agrieta, las placas y las piedrecitas; dos anillos de polvo alrededor del pie y la sacudida
+  grande) y la alabarda clavada (`AnimadorHueco.puntoArma`: el polvo donde muerde y la sacudida; el golpe y su polvo los pone el
+  servidor, `contraElSuelo`).
+- Pruebas: en el plan `gigantes` (y en el `enemigos` y el completo), `gigante13h2`: con su IA contra el jugador (sin dano, 26 s: que
+  empiece dos golpes o mas y de alguno; la primera vez que corta cada golpe, una captura); a mano y al jugador sin la resistencia:
+  el barrido desde 3 (le quita de 11 a 13 y le aparta), el reves, la tanda (empiezan los dos), el golpe de arriba abajo desde 3,6
+  (le quita 15 o mas; en el cliente, la alabarda en el suelo y el temblor), la estocada desde 5,6 (se echa adelante 1,6 o mas y da),
+  el pisoton desde 1,8 (le quita 7,5 o mas y le aparta; en el cliente, el pisoton y el temblor), su postura (quieto, uno de 40 le
+  tambalea; preparando el golpe de arriba abajo, no) y su barrido desviado con el escudo; capturas `cliente_gigpelea<NN>_<que>` y la
+  linea `gigante 13h2: mal N`.
 
 ## Velo y Luz Áurea (parte 9l): el motor de shaders y el shader del mod
 
