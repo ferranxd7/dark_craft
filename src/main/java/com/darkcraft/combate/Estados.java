@@ -105,6 +105,11 @@ public final class Estados {
         return c == null ? 0F : c.acumulado.getOrDefault(f, 0F);
     }
 
+    /** Olvida lo acumulado y lo que dura de alguien (para la prueba; despues, los puntos de descanso). */
+    public static synchronized void olvidar(LivingEntity e) {
+        CUENTAS.remove(e);
+    }
+
     /** Si un efecto que dura le esta haciendo algo ahora. */
     public static synchronized boolean activo(LivingEntity e, Efecto f) {
         Cuenta c = CUENTAS.get(e);

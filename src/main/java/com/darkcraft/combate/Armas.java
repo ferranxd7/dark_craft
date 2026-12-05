@@ -135,7 +135,9 @@ public final class Armas {
             FLECHA_ESCUDO = sonido("combate.flecha_escudo"),
             // (parte 13e2b) la ballesta: el disparo, tirar de la cuerda al armarla y la cuerda que queda en la nuez
             BALLESTA_DISPARO = sonido("combate.ballesta_disparo"), BALLESTA_TENSAR = sonido("combate.ballesta_tensar"),
-            BALLESTA_NUEZ = sonido("combate.ballesta_nuez");
+            BALLESTA_NUEZ = sonido("combate.ballesta_nuez"),
+            // (parte 13f2a) el arma que arrastra el verdugo por el suelo
+            ARRASTRE = sonido("combate.arrastre");
 
     public static final RegistryObject<CreativeModeTab> PESTANA = PESTANAS.register("armas", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.darkcraft.armas")).icon(() -> new ItemStack(ESPADA_LARGA.get()))

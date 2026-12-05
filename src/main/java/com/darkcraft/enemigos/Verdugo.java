@@ -1,14 +1,19 @@
 package com.darkcraft.enemigos;
 
+import com.darkcraft.combate.Arma;
 import com.darkcraft.combate.Armas;
+import com.darkcraft.combate.Estados;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -30,7 +35,13 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>Lleva una de dos armas a dos manos ({@link #variante}): el hacha de verdugo o la espada de verdugo; la capucha negra o roja
  * ({@link #capucha}). Mucha vida, poca armadura (el pecho desnudo), casi no se le empuja y aguanta algun golpe sin tambalearse.
- * Su pelea, en la parte 13f2 (hasta entonces se acerca y se pone en guardia, pero no ataca).
+ *
+ * <p>Su pelea (parte 13f2a; sus golpes, de {@code tools/enemigos/verdugo_pelea.py}): lento y pesadisimo, cada golpe con la
+ * preparacion larga y el cuerpo entero detras, y en lo fuerte de cada uno no se le tambalea. De cerca, el hachazo (y a veces el
+ * reves), el golpe del verdugo (sube el arma por encima de la cabeza, la aguanta arriba y la baja de arriba abajo: el que mas
+ * quita; se queda clavada en el suelo, el hueco para castigarle) o el barrido (bajo, aparta); desde lejos, el arrastre (corre hacia
+ * el arrastrando el arma por el suelo, con chispas, y la sube de abajo arriba). Sus armas hacen sangrar ("los verdugos hacen
+ * sangrar": lo de su arma, {@link Estados#golpe}).
  */
 public class Verdugo extends SoldadoHueco {
     public static final int HACHA_V = 0, ESPADA_V = 1;
@@ -43,6 +54,17 @@ public class Verdugo extends SoldadoHueco {
     public static final float POSTURA_K = 12F;
     /** Las rojas (de cada 100). */
     public static final float ROJAS = 0.35F;
+    /** En lo fuerte de sus golpes aguanta esto mas de golpes seguidos (lo que aguanta quieto, por esto). */
+    public static final float POSTURA_HIPER = 2.2F;
+    /** El arrastre: desde donde lo empieza (de centro a centro; llega a unos 5,3) y la tirada (cada 1,5 s, de cada 100). */
+    public static final double ARRASTRE_DESDE = 3.4, ARRASTRE_HASTA = 5.6;
+    public static final float ARRASTRE_TIRADA = 0.3F;
+    /** El barrido, solo de cerca (llega a 2,3). */
+    public static final double BARRIDO_HASTA = 2.2;
+
+    /** La tirada del arrastre (una cada 1,5 s mientras esta listo y lejos). */
+    private long tiradaEn;
+    private float tirada = 1F;
 
     private static final EntityDataAccessor<Byte> CAPUCHA = SynchedEntityData.defineId(Verdugo.class, EntityDataSerializers.BYTE);
 
@@ -118,10 +140,9 @@ public class Verdugo extends SoldadoHueco {
         return POSTURA_K;
     }
 
-    /** Su pelea, en la parte 13f2. */
     @Override
-    protected boolean ataca() {
-        return false;
+    protected float posturaHiper() {
+        return POSTURA_K * POSTURA_HIPER;
     }
 
     @Override
@@ -129,9 +150,85 @@ public class Verdugo extends SoldadoHueco {
         return 0.15F;
     }
 
+    /**
+     * Hasta donde ataca (de centro a centro; lo que llega cada golpe sin moverse el otro, de {@code verdugo_pelea.py --alcance}: el
+     * hachazo 2,57, el reves 2,7, el golpe del verdugo 2,62, el barrido 2,32 y el arrastre, echandose adelante, 5,34).
+     */
     @Override
     protected double alcance() {
-        return 2.8;
+        return 2.45;
+    }
+
+    // ------------------------------------------------------------------ sus golpes (parte 13f2a)
+
+    @Override
+    protected void atacar(LivingEntity obj, double d) {
+        float r = random.nextFloat(), s = random.nextFloat();
+        String g = d <= BARRIDO_HASTA && r < 0.24F ? "barrido" : r < 0.56F ? "ejecucion" : "tajo";
+        golpear(g, "tajo".equals(g) && s < 0.5F ? "reves" : null, obj);
+    }
+
+    /** Desde lejos, el arrastre (con una tirada cada 1,5 s). */
+    @Override
+    protected String deLejos(double d) {
+        long ahora = level().getGameTime();
+        if (ahora >= tiradaEn) {
+            tiradaEn = ahora + 30;
+            tirada = random.nextFloat();
+        }
+        return d >= ARRASTRE_DESDE && d <= ARRASTRE_HASTA && tirada < ARRASTRE_TIRADA ? "arrastre" : null;
+    }
+
+    /** El dano de sus golpes (antes de la dificultad): mucho; con la espada, algo menos. */
+    @Override
+    protected float danoDe(String a) {
+        float base = switch (a) {
+            case "reves" -> 8F;
+            case "ejecucion" -> 14F;
+            case "barrido" -> 8.5F;
+            case "arrastre" -> 11F;
+            default -> 10F;
+        };
+        return variante() == ESPADA_V ? base * 0.92F : base;
+    }
+
+    /** Lo que empuja: el golpe del verdugo, el barrido (aparta) y el arrastre. */
+    @Override
+    protected double empujon(String a) {
+        return switch (a) {
+            case "ejecucion" -> 0.5;
+            case "barrido" -> 0.95;
+            case "arrastre" -> 0.75;
+            default -> 0.0;
+        };
+    }
+
+    @Override
+    protected SoundEvent sonidoDe(String a) {
+        return "reves".equals(a) ? Armas.TAJO.get() : Armas.TAJO_FUERTE.get();
+    }
+
+    @Override
+    protected float tonoGolpe() {
+        return variante() == ESPADA_V ? 0.86F : 0.74F;
+    }
+
+    /** Sus armas hacen sangrar (lo de su arma: la sangre que se acumula). */
+    @Override
+    protected void alDar(ServerLevel sl, LivingEntity s, String a, float dano, boolean dio, boolean parado) {
+        if (!dio || parado || !s.isAlive()) return;
+        if (getMainHandItem().getItem() instanceof Arma arma) Estados.golpe(sl, s, arma, dano, this);
+    }
+
+    /** Despues de cada golpe, un respiro (pesado): de 1,2 a 2,4 s. */
+    @Override
+    protected int esperaTras() {
+        return 24 + random.nextInt(24);
+    }
+
+    @Override
+    protected float giroEntreGolpes() {
+        return 4F;
     }
 
     @Override

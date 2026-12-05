@@ -222,6 +222,7 @@ public final class ClientCiTest {
             fin = tirador13e2(fin + 20, true);
             fin = ballestero13e2b(fin + 20, true);
             fin = verdugo13f1(fin + 20, true);
+            fin = verdugo13f2a(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -234,8 +235,9 @@ public final class ClientCiTest {
             return;
         }
         if (PLAN.equals("verdugos")) {
-            log("Plan: el verdugo y el carcelero (parte 13f: sus cuerpos, sus armas y como se mueven)");
+            log("Plan: el verdugo y el carcelero (parte 13f: sus cuerpos, sus armas, como se mueven y la pelea del verdugo)");
             int fin = verdugo13f1(20, true);
+            fin = verdugo13f2a(fin + 20, true);
             atTicks(fin + 20, "Fin de la prueba", ClientCiTest::finish);
             return;
         }
@@ -275,6 +277,7 @@ public final class ClientCiTest {
         fin = tirador13e2(fin + 20, false);
         fin = ballestero13e2b(fin + 20, false);
         fin = verdugo13f1(fin + 20, false);
+        fin = verdugo13f2a(fin + 20, false);
         fin = bloques8b(fin + 20);
         base = 0;
         fin = mapa9a(fin + 20);
@@ -5728,6 +5731,399 @@ public final class ClientCiTest {
                 sp.getAbilities().flying = false;
                 sp.onUpdateAbilities();
             });
+        });
+        return t + 10;
+    }
+
+    // ------------------------------------------------------------------ la pelea del verdugo (parte 13f2a)
+
+    private static com.darkcraft.enemigos.Verdugo nuevoVerdugo(ServerLevel lvl, double x, double z, float yaw, int variante, int capucha,
+                                                               boolean ia) {
+        var c = com.darkcraft.enemigos.Enemigos.VERDUGO.get().create(lvl);
+        int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x),
+                (int) Math.floor(z));
+        c.moveTo(x, y, z, yaw, 0F);
+        c.setYBodyRot(yaw);
+        c.setYHeadRot(yaw);
+        c.setNoAi(!ia);
+        lvl.addFreshEntity(c);
+        c.preparar(variante, capucha);
+        VERDUGOS.add(c);
+        return c;
+    }
+
+    /** Pone al jugador en {@code o} mirando al este y al enemigo a mano delante de el (al este, a {@code d}), quieto, mirandole. */
+    private static void enemigoDelante(com.darkcraft.enemigos.SoldadoHueco c, ServerPlayer sp, double[] o, double d) {
+        sp.teleportTo(sp.serverLevel(), o[0], o[1] + 0.05, o[2], -90F, 6F);
+        sp.setYHeadRot(-90F);
+        sp.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        c.setNoAi(true);
+        c.getNavigation().stop();
+        c.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        c.setHealth(c.getMaxHealth());
+        c.moveTo(sp.getX() + d, sp.getY(), sp.getZ(), 90F, 0F);
+        c.hacer("", 90F);
+        c.setYRot(90F);
+        c.setYBodyRot(90F);
+        c.setYHeadRot(90F);
+        c.cubrir(false);
+    }
+
+    /**
+     * La pelea del verdugo (parte 13f2a): el del hacha con su IA contra el jugador quieto (sin dano: resistencia), que de vez en
+     * cuando le golpea (la primera vez que corta cada golpe, una captura); despues, a mano (sin IA): el golpe del verdugo al jugador
+     * sin la resistencia (su dano: 14; arriba, clavada en el suelo), la sangre (tres hachazos: salta la hemorragia), lo fuerte de sus
+     * golpes (un golpe de 20 le tambalea quieto y no en el golpe del verdugo), el arrastre desde 4,6 (las chispas, se echa adelante
+     * y le da), el barrido (le aparta), la tanda del hachazo y el reves y su hachazo desviado con el escudo (dos_desviado, abierto) y
+     * el critico de frente; y un rato con su IA el de la espada. Capturas {@code cliente_verpelea<NN>_<que>}; la linea "verdugo
+     * 13f2a: ..." dice lo que fallo.
+     */
+    private static int verdugo13f2a(int t0, boolean castillo) {
+        int primero = steps.size();
+        int fin = verdugo13f2aPasos(t0, castillo);
+        steps.subList(primero, steps.size()).sort(java.util.Comparator.comparingInt(Step::at));
+        return fin;
+    }
+
+    private static int verdugo13f2aPasos(int t0, boolean castillo) {
+        int t = t0;
+        final int[] mal = {0};
+        final double[] o = new double[3];
+        final com.darkcraft.enemigos.Verdugo[] c = new com.darkcraft.enemigos.Verdugo[2];
+        final java.util.Set<String> vistos = new java.util.TreeSet<>();
+        final float[] vida = {0F};
+        atTicks(t, "Verdugos (pelea): preparar", m -> {
+            sueltaTeclas(m);
+            m.options.keyUse.setDown(false);
+            com.darkcraft.client.combate.Fijar.soltar();
+            m.setScreen(null);
+            m.options.hideGui = true;
+            m.setCameraEntity(m.player);
+            com.darkcraft.client.combate.Camara.pruebaCI = true;
+            m.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            com.darkcraft.client.combate.Ajustes.distancia = 7.0;
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = -90F;
+            PELEA_VISTO.clear();
+            server(m, sp -> {
+                ServerLevel lvl = sp.serverLevel();
+                sp.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                lvl.setDayTime(6000);
+                lvl.setWeatherParameters(24000, 0, false, false);
+                for (var x : VERDUGOS) if (lvl.getEntity(x.getId()) != null) x.discard();
+                VERDUGOS.clear();
+                o[0] = castillo ? 10730.5 : Math.floor(sp.getX()) + 0.5;
+                o[2] = castillo ? -4214.5 : Math.floor(sp.getZ()) + 0.5;
+                o[1] = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(o[0]),
+                        (int) Math.floor(o[2]));
+                sp.setGameMode(GameType.SURVIVAL);
+                sp.getAbilities().flying = false;
+                sp.onUpdateAbilities();
+                sp.setInvulnerable(false);
+                conResistencia(sp);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESPADA_LARGA.get()));
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                        new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESCUDO.get()));
+                sp.teleportTo(lvl, o[0], o[1] + 0.05, o[2], -90F, 6F);
+                sp.setYHeadRot(-90F);
+                com.darkcraft.combate.Estados.olvidar(sp);
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = com.darkcraft.enemigos.SoldadoHueco.parados = 0;
+                com.darkcraft.enemigos.SoldadoHueco.rotas = com.darkcraft.enemigos.SoldadoHueco.desviados = 0;
+                com.darkcraft.enemigos.SoldadoHueco.tambaleos = com.darkcraft.enemigos.SoldadoHueco.avisos = 0;
+                com.darkcraft.enemigos.SoldadoHueco.ataques = com.darkcraft.enemigos.SoldadoHueco.arrastres = 0;
+                com.darkcraft.combate.Defensa.parados = com.darkcraft.combate.Defensa.desviados = 0;
+                com.darkcraft.combate.Defensa.tambaleos = com.darkcraft.combate.Defensa.rotas = 0;
+            });
+        });
+        // el del hacha, con su IA, a 7 al este
+        atTicks(t + 20, "Verdugos (pelea): el del hacha", m -> server(m, sp -> {
+            c[0] = nuevoVerdugo(sp.serverLevel(), o[0] + 7.0, o[2], 90F, com.darkcraft.enemigos.Verdugo.HACHA_V,
+                    com.darkcraft.enemigos.Verdugo.NEGRA, true);
+            log("  verdugo pelea: uno del hacha a 7 del jugador, con su IA");
+        }));
+        atTicks(t + 24, "Verdugos (pelea): la camara de lado", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 7.5;
+            com.darkcraft.client.combate.Camara.poner(190F, 12F);
+        });
+        // la pelea libre: 24 s; cada tick se mira lo que hace (la primera vez que corta cada golpe, una captura)
+        String[][] golpes = {{"tajo", "cliente_verpelea01_tajo"}, {"reves", "cliente_verpelea02_reves"},
+                {"ejecucion", "cliente_verpelea03_ejecucion"}, {"barrido", "cliente_verpelea04_barrido"},
+                {"arrastre", "cliente_verpelea05_arrastre"}};
+        for (int k = 30; k <= 510; k++) {
+            final int kk = k;
+            atTicks(t + k, "· verdugo pelea libre", m -> {
+                var k0 = verdugoCliente(m, 0);
+                if (k0 == null) return;
+                String acc = k0.accion();
+                var clip = k0.clipAccion();
+                float ta = k0.tAccion(0F);
+                if (clip != null && clip.corta != null && com.darkcraft.enemigos.SoldadoHueco.esGolpe(acc) && ta >= clip.corta[0]
+                        && ta <= clip.corta[1]) {
+                    vistos.add(acc);
+                    for (String[] g : golpes)
+                        if (g[0].equals(acc) && PELEA_VISTO.add("v:" + acc)) {
+                            log("  verdugo pelea: " + acc + ": " + resumenVerdugo(m, 0));
+                            shot(m, g[1]);
+                        }
+                }
+                if (kk % 90 == 0) pulsa(1);
+                if (kk % 40 == 0) server(m, sp -> {
+                    if (c[0] != null) log("  verdugo pelea: " + pelea(c[0], sp) + "; el jugador: " + com.darkcraft.combate.Combate.de(sp).clip);
+                });
+            });
+        }
+        t += 520;
+        atTicks(t, "Verdugos (pelea): lo de la pelea libre", m -> server(m, sp -> {
+            log(String.format(java.util.Locale.ROOT, "  verdugo pelea: empezo %d golpes y dio %d (el ultimo: %s); se vieron cortar %s;"
+                            + " el jugador se tambaleo %d veces; el verdugo se tambaleo %d; arrastrando, %d ticks",
+                    com.darkcraft.enemigos.SoldadoHueco.ataques, com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                    com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, vistos, com.darkcraft.combate.Defensa.tambaleos,
+                    com.darkcraft.enemigos.SoldadoHueco.tambaleos, com.darkcraft.enemigos.SoldadoHueco.arrastres));
+            if (com.darkcraft.enemigos.SoldadoHueco.ataques < 2 || com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || vistos.isEmpty())
+                mal[0]++;
+        }));
+        // a mano: el golpe del verdugo, al jugador sin la resistencia (su dano en normal: 14 de los 20)
+        atTicks(t + 4, "Verdugos (pelea): el golpe del verdugo", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 6.0;
+            com.darkcraft.client.combate.Camara.poner(200F, 10F);
+            server(m, sp -> {
+                enemigoDelante(c[0], sp, o, 2.3);
+                sinResistencia(sp);
+                com.darkcraft.combate.Estados.olvidar(sp);
+                vida[0] = sp.getHealth();
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            });
+        });
+        atTicks(t + 10, "Verdugos (pelea): su golpe", m -> server(m, sp -> c[0].hacer("ejecucion", c[0].yawHacia(sp))));
+        atTicks(t + 26, "captura: verdugo arriba", m -> {
+            log("  verdugo pelea: el golpe del verdugo, arriba: " + resumenVerdugo(m, 0));
+            shot(m, "cliente_verpelea06_ejecucion_arriba");
+        });
+        atTicks(t + 38, "captura: verdugo clavada", m -> {
+            log("  verdugo pelea: clavada: " + resumenVerdugo(m, 0));
+            shot(m, "cliente_verpelea07_clavada");
+        });
+        atTicks(t + 60, "Verdugos (pelea): lo del golpe", m -> {
+            String r = resumenVerdugo(m, 0);
+            server(m, sp -> {
+                float quito = vida[0] - sp.getHealth();
+                float sangre = com.darkcraft.combate.Estados.acumulado(sp, com.darkcraft.combate.Estados.Efecto.SANGRE);
+                log(String.format(java.util.Locale.ROOT, "  verdugo pelea: el golpe del verdugo le quito %.1f al jugador (de %.1f); la"
+                                + " sangre acumulada %.0f; dados %d (%s); en el cliente %s", quito, vida[0], sangre,
+                        com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, r));
+                if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("ejecucion")
+                        || quito < 13.4F || quito > 14.6F || sangre < 30F) mal[0]++;
+                conResistencia(sp);
+                com.darkcraft.combate.Estados.olvidar(sp);
+            });
+        });
+        t += 70;
+        // la sangre: tres hachazos seguidos (40 cada uno) y salta la hemorragia
+        final int[] sangraAntes = {0};
+        atTicks(t, "Verdugos (pelea): la sangre", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 2.2);
+            com.darkcraft.combate.Estados.olvidar(sp);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            sangraAntes[0] = com.darkcraft.combate.Estados.SALTOS.getOrDefault(com.darkcraft.combate.Estados.Efecto.SANGRE, 0);
+        }));
+        for (int k = 0; k < 3; k++) {
+            final int kk = k;
+            atTicks(t + 6 + 40 * k, "Verdugos (pelea): hachazo " + (k + 1), m -> server(m, sp -> {
+                enemigoDelante(c[0], sp, o, 2.2);
+                c[0].hacer("tajo", c[0].yawHacia(sp));
+            }));
+            if (k == 2) atTicks(t + 6 + 40 * k + 17, "captura: verdugo sangre", m -> shot(m, "cliente_verpelea08_sangre"));
+        }
+        atTicks(t + 140, "Verdugos (pelea): lo de la sangre", m -> server(m, sp -> {
+            int salto = com.darkcraft.combate.Estados.SALTOS.getOrDefault(com.darkcraft.combate.Estados.Efecto.SANGRE, 0) - sangraAntes[0];
+            log(String.format(java.util.Locale.ROOT, "  verdugo pelea: tres hachazos: dados %d (%s); la hemorragia salto %d veces",
+                    com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, salto));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 3 || salto < 1) mal[0]++;
+            conResistencia(sp);
+        }));
+        t += 150;
+        // lo fuerte de sus golpes: un golpe de 20 le tambalea quieto (su postura es 12) y no en el golpe del verdugo (26,4)
+        final boolean[] tamb = {false, false};
+        atTicks(t, "Verdugos (pelea): un golpe quieto", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 2.6);
+            c[0].hurt(sp.damageSources().playerAttack(sp), 20F);
+            tamb[0] = c[0].accion().startsWith("tambaleo");
+            log("  verdugo pelea: quieto, un golpe de 20: " + pelea(c[0], sp));
+        }));
+        atTicks(t + 40, "Verdugos (pelea): su golpe otra vez", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 2.6);
+            c[0].hacer("ejecucion", c[0].yawHacia(sp));
+        }));
+        atTicks(t + 54, "Verdugos (pelea): un golpe mientras ataca", m -> server(m, sp -> {
+            c[0].hurt(sp.damageSources().playerAttack(sp), 20F);
+            tamb[1] = !"ejecucion".equals(c[0].accion());
+            log("  verdugo pelea: atacando, un golpe de 20: " + pelea(c[0], sp));
+            if (!tamb[0] || tamb[1]) mal[0]++;
+        }));
+        t += 110;
+        // el arrastre desde 4,6: las chispas por el suelo, se echa adelante y le da
+        final net.minecraft.world.phys.Vec3[] antes = {null, null};
+        atTicks(t, "Verdugos (pelea): el arrastre", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 7.0;
+            com.darkcraft.client.combate.Camara.poner(195F, 10F);
+            server(m, sp -> {
+                enemigoDelante(c[0], sp, o, 4.6);
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+                com.darkcraft.enemigos.SoldadoHueco.arrastres = 0;
+            });
+        });
+        atTicks(t + 6, "Verdugos (pelea): su arrastre", m -> server(m, sp -> {
+            antes[0] = c[0].position();
+            c[0].hacer("arrastre", c[0].yawHacia(sp));
+        }));
+        atTicks(t + 6 + 16, "captura: verdugo arrastra", m -> {
+            log("  verdugo pelea: arrastrando: " + resumenVerdugo(m, 0));
+            shot(m, "cliente_verpelea09_arrastra");
+        });
+        atTicks(t + 6 + 25, "captura: verdugo arrastre sube", m -> shot(m, "cliente_verpelea10_arrastre_sube"));
+        atTicks(t + 60, "Verdugos (pelea): lo del arrastre", m -> server(m, sp -> {
+            double ade = antes[0] == null ? 0 : c[0].position().distanceTo(antes[0]);
+            log(String.format(java.util.Locale.ROOT, "  verdugo pelea: el arrastre desde 4,6: se echo adelante %.2f (ahora a %.1f); dados %d"
+                            + " (%s); arrastrando, %d ticks", ade, c[0].distanceTo(sp), com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                    com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, com.darkcraft.enemigos.SoldadoHueco.arrastres));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("arrastre")
+                    || ade < 2.0 || com.darkcraft.enemigos.SoldadoHueco.arrastres < 5) mal[0]++;
+        }));
+        t += 70;
+        // el barrido (le aparta)
+        atTicks(t, "Verdugos (pelea): el barrido", m -> {
+            com.darkcraft.client.combate.Ajustes.distancia = 6.0;
+            com.darkcraft.client.combate.Camara.poner(200F, 10F);
+            server(m, sp -> {
+                enemigoDelante(c[0], sp, o, 2.1);
+                com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+                antes[1] = sp.position();
+                c[0].hacer("barrido", c[0].yawHacia(sp));
+            });
+        });
+        atTicks(t + 15, "captura: verdugo barrido", m -> {
+            log("  verdugo pelea: el barrido: " + resumenVerdugo(m, 0));
+            shot(m, "cliente_verpelea11_barrido");
+        });
+        atTicks(t + 40, "Verdugos (pelea): lo del barrido", m -> server(m, sp -> {
+            double aparta = antes[1] == null ? 0 : sp.position().distanceTo(antes[1]);
+            log(String.format(java.util.Locale.ROOT, "  verdugo pelea: el barrido: dados %d (%s); al jugador le aparto %.2f",
+                    com.darkcraft.enemigos.SoldadoHueco.golpesDados, com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, aparta));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 1 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("barrido")
+                    || aparta < 0.3) mal[0]++;
+        }));
+        t += 50;
+        // la tanda: el hachazo y el reves que le sigue
+        atTicks(t, "Verdugos (pelea): la tanda", m -> server(m, sp -> {
+            enemigoDelante(c[0], sp, o, 2.3);
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+            c[0].golpePrueba("tajo", "reves", sp);
+        }));
+        atTicks(t + 30, "captura: verdugo reves", m -> {
+            log("  verdugo pelea: el reves: " + resumenVerdugo(m, 0));
+            shot(m, "cliente_verpelea12_reves");
+        });
+        atTicks(t + 56, "Verdugos (pelea): lo de la tanda", m -> server(m, sp -> {
+            log("  verdugo pelea: la tanda: dados " + com.darkcraft.enemigos.SoldadoHueco.golpesDados + " ("
+                    + com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe + "); " + pelea(c[0], sp));
+            if (com.darkcraft.enemigos.SoldadoHueco.golpesDados < 2 || !com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe.startsWith("reves"))
+                mal[0]++;
+        }));
+        t += 62;
+        // su hachazo, desviado con el escudo del jugador al empezar la guardia: dos_desviado (abierto) y el critico de frente
+        final long[] tajo = {0};
+        atTicks(t, "Verdugos (pelea): su hachazo", m -> server(m, sp -> {
+            c[0].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200.0);
+            enemigoDelante(c[0], sp, o, 2.3);
+            c[0].hacer("tajo", c[0].yawHacia(sp));
+            tajo[0] = sp.level().getGameTime();
+            com.darkcraft.combate.Defensa.desviados = 0;
+            com.darkcraft.enemigos.SoldadoHueco.desviados = 0;
+        }));
+        for (int k = 1; k <= 18; k++)
+            atTicks(t + k, "· la guardia del jugador", m -> server(m, sp -> {
+                // (la guardia con el escudo, 2 ticks antes de que corte el hachazo —a los 0,7 s—: dentro de las del desvio)
+                if (tajo[0] == 0 || sp.isUsingItem() || sp.level().getGameTime() < tajo[0] + 12) return;
+                var e = com.darkcraft.combate.Combate.de(sp);
+                double ahora = sp.level().getGameTime();
+                e.puedeParar = true;
+                e.guardiaDesde = ahora;
+                e.ultimaGuardia = ahora;
+                sp.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+            }));
+        final boolean[] abierto = {false};
+        for (int k = 16; k <= 36; k++)
+            atTicks(t + k, "· desviado", m -> {
+                var k0 = verdugoCliente(m, 0);
+                if (k0 != null && "desviado".equals(k0.accion()) && k0.tAccion(0F) > 0.35F && PELEA_VISTO.add("v:desviado")) {
+                    log("  verdugo pelea: desviado: " + resumenVerdugo(m, 0) + "; abierto " + k0.abierto());
+                    abierto[0] = k0.abierto() && resumenVerdugo(m, 0).contains("dos_desviado");
+                    shot(m, "cliente_verpelea13_desviado");
+                    server(m, sp -> sp.stopUsingItem());
+                }
+            });
+        atTicks(t + 28, "Verdugos (pelea): el critico", m -> pulsa(1));
+        atTicks(t + 50, "captura: verdugo critico", m -> shot(m, "cliente_verpelea14_critico"));
+        atTicks(t + 52, "Verdugos (pelea): lo del desvio", m -> server(m, sp -> {
+            log(String.format(java.util.Locale.ROOT, "  verdugo pelea: desviados (el jugador) %d, (el verdugo) %d; abierto %s; %s",
+                    com.darkcraft.combate.Defensa.desviados, com.darkcraft.enemigos.SoldadoHueco.desviados, abierto[0], pelea(c[0], sp)));
+            if (com.darkcraft.combate.Defensa.desviados < 1 || com.darkcraft.enemigos.SoldadoHueco.desviados < 1 || !abierto[0]) mal[0]++;
+            if (!c[0].enCritico()) {
+                log("  verdugo pelea: no esta recibiendo el critico");
+                mal[0]++;
+            }
+            sp.stopUsingItem();
+        }));
+        t += 150;
+        // y un rato de pelea con su IA el de la espada, desde 6
+        atTicks(t, "Verdugos (pelea): el de la espada con su IA", m -> server(m, sp -> {
+            c[0].discard();
+            c[1] = nuevoVerdugo(sp.serverLevel(), o[0] + 6.0, o[2], 90F, com.darkcraft.enemigos.Verdugo.ESPADA_V,
+                    com.darkcraft.enemigos.Verdugo.ROJA, false);
+            enemigoDelante(c[1], sp, o, 6.0);
+            c[1].setNoAi(false);
+            com.darkcraft.enemigos.SoldadoHueco.ataques = 0;
+            com.darkcraft.enemigos.SoldadoHueco.golpesDados = 0;
+        }));
+        for (int k = 6; k <= 286; k++) {
+            final int kk = k;
+            atTicks(t + k, "· verdugo de la espada", m -> {
+                var k1 = verdugoCliente(m, 1);
+                if (k1 == null) return;
+                String acc = k1.accion();
+                var clip = k1.clipAccion();
+                float ta = k1.tAccion(0F);
+                if (clip != null && clip.corta != null && com.darkcraft.enemigos.SoldadoHueco.esGolpe(acc) && ta >= clip.corta[0]
+                        && ta <= clip.corta[1]) {
+                    vistos.add("espada:" + acc);
+                    if (PELEA_VISTO.add("v1:golpe")) {
+                        log("  verdugo pelea: el de la espada, " + acc + ": " + resumenVerdugo(m, 1));
+                        shot(m, "cliente_verpelea15_espada_" + acc);
+                    }
+                }
+                if (kk % 70 == 0) server(m, sp -> log("  verdugo pelea (espada): " + pelea(c[1], sp)));
+            });
+        }
+        t += 290;
+        atTicks(t, "Verdugos (pelea): fin", m -> {
+            server(m, sp -> {
+                log(String.format(java.util.Locale.ROOT, "  verdugo pelea: el de la espada empezo %d golpes y dio %d (%s); se vieron cortar %s",
+                        com.darkcraft.enemigos.SoldadoHueco.ataques, com.darkcraft.enemigos.SoldadoHueco.golpesDados,
+                        com.darkcraft.enemigos.SoldadoHueco.ultimoGolpe, vistos));
+                if (com.darkcraft.enemigos.SoldadoHueco.ataques < 1) mal[0]++;
+                for (var x : VERDUGOS) if (sp.serverLevel().getEntity(x.getId()) != null) x.discard();
+                VERDUGOS.clear();
+                sp.stopUsingItem();
+                sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+                sp.getFoodData().setFoodLevel(20);
+                sp.setHealth(sp.getMaxHealth());
+                com.darkcraft.combate.Estados.olvidar(sp);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            });
+            log("verdugo 13f2a: mal " + mal[0]);
+            com.darkcraft.client.combate.Fijar.soltar();
+            com.darkcraft.client.combate.EntradaCombate.pruebaHacia = null;
+            m.options.keyUse.setDown(false);
         });
         return t + 10;
     }

@@ -665,6 +665,31 @@ def sonido_ballesta_nuez(rng):
     return _norma(clac * 0.9 + hierro * 0.4 + golpe * 0.6, 0.7)
 
 
+def sonido_arrastre(rng):
+    """El arma arrastrando por el suelo (parte 13f2a: el arrastre del verdugo): el hierro que rasca la piedra a tirones (se pega
+    y salta: el roce agudo con su chirrido) y algun golpe sordo de la cabeza del hacha al botar. Medio segundo; suena cada cuarto
+    de segundo mientras arrastra, asi se solapan."""
+    n = int(0.5 * SR)
+    t = np.arange(n) / SR
+    # (a tirones: el roce sube y baja de 18 a 30 veces por segundo, al azar)
+    tir = np.zeros(n)
+    tt = 0.0
+    while tt < 0.5:
+        k = int(tt * SR)
+        largo = int(rng.uniform(0.018, 0.045) * SR)
+        tir[k:k + largo] += rng.uniform(0.5, 1.0) * np.hanning(largo)[:max(0, min(largo, n - k))]
+        tt += rng.uniform(0.025, 0.055)
+    roce = _banda(rng.standard_normal(n), 1800, 7000) * tir
+    f0 = rng.uniform(2300, 2700)
+    chirrido = np.sin(2 * np.pi * (f0 + 300 * np.sin(2 * np.pi * 7 * t)) * t) * tir * 0.35
+    grave = _banda(rng.standard_normal(n), 120, 600) * tir * 0.6
+    bote = np.zeros(n)
+    k = int(rng.uniform(0.1, 0.35) * SR)
+    m = n - k
+    bote[k:] = np.sin(2 * np.pi * rng.uniform(140, 170) * t[:m]) * _env(m, 0.001, 0.03)
+    return _norma(roce * 0.7 + chirrido + grave + bote * 0.5, 0.6) * _env(n, 0.02, 0.35)
+
+
 SONIDOS = {
     "combate.tajo": ("Tajo de espada", "Sword swings", [("tajo_1", lambda r: sonido_tajo(r)), ("tajo_2", lambda r: sonido_tajo(r)),
                                                         ("tajo_3", lambda r: sonido_tajo(r))]),
@@ -709,6 +734,9 @@ SONIDOS = {
     "combate.ballesta_tensar": ("Arma una ballesta", "Crossbow spanned", [("ballesta_tensar_1", sonido_ballesta_tensar),
                                                                           ("ballesta_tensar_2", sonido_ballesta_tensar)]),
     "combate.ballesta_nuez": ("La ballesta queda armada", "Crossbow cocked", [("ballesta_nuez_1", sonido_ballesta_nuez)]),
+    # (parte 13f2a: el arrastre del verdugo; al final, como siempre)
+    "combate.arrastre": ("Arrastra el arma por el suelo", "Weapon scrapes the ground", [("arrastre_1", sonido_arrastre),
+                                                                                        ("arrastre_2", sonido_arrastre)]),
 }
 
 
