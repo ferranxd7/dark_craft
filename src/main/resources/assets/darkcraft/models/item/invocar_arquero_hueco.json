@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "darkcraft:item/invocar_arquero_hueco"
+  }
+}

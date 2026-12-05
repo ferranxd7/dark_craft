@@ -9,7 +9,7 @@ de empezar** con los cambios nuevos.
   https://github.com/ferranxd7/dark_craft/releases/latest
 - **Versiones en desarrollo** (sin publicar, para probar): https://github.com/ferranxd7/dark_craft/releases
 
-Última actualización: **05-12-2026, 05:00**.
+Última actualización: **05-12-2026, 06:35**.
 
 ---
 
@@ -21,7 +21,7 @@ de empezar** con los cambios nuevos.
 | 2 | El mapa (las Tierras Veladas) | 25 % | **100 %** |
 | 3 | Las obras (estructuras) | 20 % | ~56 % (la isla de Cárcava y su puente, en ruinas; la grieta, el desierto, el Páramo, los árboles áureos pequeños, la Ciénaga amurallada y la Ciudad Portuaria entera, rehecha: el terreno, el puerto, los barcos nuevos, las casas góticas y la ciudad nueva, la catedral, el castillo gigante por fuera y por dentro, las murallas, el astillero, los campos y las aldeas, la muralla de toda la región con sus caminos y los animales) |
 | 4 | El caballero y la interfaz | 8 % | 0 % |
-| 5 | Enemigos y combate | 12 % | ~38 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, los golpes críticos por la espalda y de frente, con su animación, y el segundo enemigo, el caballero acorazado, con su armadura de placas, la capa, el capitán con su penacho, sus animaciones, su muerte en ceniza y su pelea —el mandoble, el golpe que se clava en el suelo, la estocada y el salto—, y el tercero, el aldeano enloquecido, con su cuerpo, las armas del pueblo —la cuchilla, la hoz, el garrote, la antorcha y la horca—, sus animaciones y su pelea —el hachazo, el frenesí, el antorchazo que quema, se abalanza; con la horca, el pinchazo, la clava, el barrido y la embestida—) |
+| 5 | Enemigos y combate | 12 % | ~40 % (la cámara en tercera persona, fijar al enemigo, el apartado de Dark Craft en los ajustes, el cuerpo del caballero con sus animaciones, los golpes con la espada larga, la defensa —rodar, bloquear, desviar, la guardia rota, el tambaleo y el aguante—, la katana y la daga con sus golpes, los efectos de las armas, el mandoble y la lanza a dos manos, el hacha, la maza y el escudo, y el primer enemigo, el soldado hueco, con su cuerpo, su armadura, sus animaciones, su muerte en ceniza y su pelea —sus golpes, el escudo, el tambaleo, la guardia rota, desviado, rodear y avisar a los de cerca—, las runas y lo que suelta, los golpes críticos por la espalda y de frente, con su animación, y el segundo enemigo, el caballero acorazado, con su armadura de placas, la capa, el capitán con su penacho, sus animaciones, su muerte en ceniza y su pelea —el mandoble, el golpe que se clava en el suelo, la estocada y el salto—, y el tercero, el aldeano enloquecido, con su cuerpo, las armas del pueblo —la cuchilla, la hoz, el garrote, la antorcha y la horca—, sus animaciones y su pelea —el hachazo, el frenesí, el antorchazo que quema, se abalanza; con la horca, el pinchazo, la clava, el barrido y la embestida—, y los tiradores, el ballestero y el arquero, con su cuerpo, la ballesta y el arco largo, sus animaciones y guardar la distancia) |
 | 6 | Jefes | 12 % | 0 % |
 | 7 | La historia (nueva, al estilo Elden Ring) | 8 % | 0 % |
 | 8 | El sonido | 4 % | 0 % |
@@ -206,6 +206,19 @@ está en [`FORMULARIOS.md`](FORMULARIOS.md))
   desde lejos, **la embestida** corriendo. Sus armas hacen lo suyo: la cuchilla y la hoz te hacen sangrar y el garrote te aturde.
   Es flojo: le tambalea cualquier golpe salvo en lo fuerte del suyo. Dos sonidos nuevos (el antorchazo y prender fuego); y lo de
   los efectos (la quemadura, la sangre, el veneno) ya no te tambalea. Sus nuevas animaciones, también en Blender (build 193).
+- ✅ 13e (1), **los tiradores huecos**, el ballestero y el arquero: los de la guarnición que tiran desde lejos, huecos como
+  el soldado, con **el gambesón acolchado de lino** (las costuras del acolchado, gastado, con barro y sangre). **El
+  ballestero**, con la **brigantina** azul de la guarnición (las filas de remaches de latón y sus correas con hebilla), la
+  cofia de malla, **el bacinete en punta** y la aljaba de los virotes a la cadera; **el arquero**, con **la capucha verde**
+  de esclavina cortada a picos y **la aljaba de las flechas a la espalda**. Sus armas, hechas como las de Blender: **la
+  ballesta de acero** (la cureña de nogal, la nuez y las cachas de hueso, la llave, la verga de acero atada con cuerda, el
+  estribo y la cuerda; armada, con la cuerda en la nuez y el virote encima) y **el arco largo de tejo**, casi tan alto como
+  el arquero. Sus animaciones: la ronda, correr, **al verte, el ballestero se echa la ballesta a la cara** (apunta con la
+  culata en la mejilla) y **el arquero se pone de lado con el arco delante y la mano en la cuerda**. Ven más lejos que el
+  soldado y **guardan la distancia**: no se te acercan, se mueven de lado apuntándote y, si te les echas encima, se apartan.
+  Sus disparos, en la parte que viene. De paso, arreglado en el soldado y el aldeano: una punta negra que salía detrás del
+  cuello y el cielo que se veía de lado por el hueco de la cara. También en Blender. Se invocan con «Invocar un ballestero
+  hueco» y «Invocar un arquero hueco» (build 197).
 - ⬜ Después: los demás enemigos, el caballero gigante, los minijefes, los cuatro jefes del castillo, el resto de las 50 armas,
   ponerlos por toda la región, las casas cerradas, los barriles que ruedan o explotan, los mensajes en el suelo y los sonidos
   de ambiente.

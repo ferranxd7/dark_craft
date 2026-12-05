@@ -52,7 +52,15 @@ TEXTURAS = {"espada_larga": {"hoja": "arma_acero_hoja", "guarda": "arma_acero_os
             "hoz": {"hoja": "arma_acero_viejo", "madera": "arma_madera_vieja", "hierro": "arma_acero_oscuro"},
             "garrote": {"nudosa": "arma_garrote", "hierro": "arma_acero_oscuro"},
             "antorcha_brea": {"madera": "arma_madera_vieja", "trapo": "antorcha_trapo", "llama": "arma_llamarada"},
-            "horca": {"asta": "arma_madera_vieja", "hierro": "arma_acero_viejo"}}
+            "horca": {"asta": "arma_madera_vieja", "hierro": "arma_acero_viejo"},
+            # (las de los tiradores, parte 13e1)
+            "ballesta": {"madera": "arma_nogal", "hierro": "arma_acero_oscuro", "hueso": "hueso", "cuerda": "cuerda_trenzada"},
+            "ballesta_armada": {"madera": "arma_nogal", "hierro": "arma_acero_oscuro", "hueso": "hueso",
+                                "cuerda": "cuerda_trenzada", "asta": "arma_asta_fresno", "punta": "arma_acero_viejo",
+                                "aleta": "arma_cuero_puno"},
+            "arco_largo": {"madera": "arma_tejo", "hueso": "hueso", "cuero": "arma_cuero_puno", "cuerda": "cuerda_trenzada"}}
+# (los que no salen en la pestana ni se pueden coger: los otros dibujos de un arma, para las "overrides")
+VARIANTES = {"ballesta_armada"}
 # (las que se dibujan recortadas: la llama de la antorcha)
 RECORTADAS = {"antorcha_brea"}
 
@@ -648,9 +656,215 @@ def horca():
              tapa_ini="hierro")
     return P
 
+# ---------------------------------------------------------------- los de los tiradores (parte 13e1)
+def cinta(P, eje, lateral, anchos, gruesos, hueco, chaflan=0.3, tapa_ini=True, tapa_fin=True, v0=0.0, v_escala=1.0, u_escala=2.0):
+    """Una tira de seccion rectangular con los cantos matados (ocho caras) a lo largo de `eje`: lo ancho (`anchos`) a lo largo de
+    `lateral` (fijo; se quita lo que va a lo largo del tramo) y lo grueso (`gruesos`) en la otra direccion (tramo x lateral). La
+    veta a lo largo: la v, lo que mide (por `v_escala`, desde v0); la u, la vuelta (por `u_escala`)."""
+    n = len(eje)
+    L = Vector(lateral).normalized()
+    largos = [0.0]
+    for i in range(1, n):
+        largos.append(largos[-1] + (Vector(eje[i]) - Vector(eje[i - 1])).length)
+    anillos = []
+    for i in range(n):
+        a, b = Vector(eje[max(0, i - 1)]), Vector(eje[min(n - 1, i + 1)])
+        t = (b - a).normalized()
+        lat = (L - t * L.dot(t)).normalized()
+        g = t.cross(lat).normalized()
+        c = Vector(eje[i])
+        w, h, k = anchos[i] / 2, gruesos[i] / 2, chaflan
+        pts2 = [(w, -h * (1 - k)), (w, h * (1 - k)), (w * (1 - k), h), (-w * (1 - k), h), (-w, h * (1 - k)), (-w, -h * (1 - k)),
+                (-w * (1 - k), -h), (w * (1 - k), -h)]
+        anillos.append([c + lat * px + g * py for px, py in pts2])
+    for i in range(n - 1):
+        va, vb = v0 + largos[i] * v_escala, v0 + largos[i + 1] * v_escala
+        u = 0.0
+        for j in range(8):
+            j2 = (j + 1) % 8
+            pts = [anillos[i][j], anillos[i][j2], anillos[i + 1][j2], anillos[i + 1][j]]
+            du = max(0.05, (pts[1] - pts[0]).length * u_escala)
+            ua = u % 16.0
+            if ua + du > 16.0:
+                ua = 0.0
+            centro = (Vector(eje[i]) + Vector(eje[i + 1])) / 2
+            cara_hacia(P, pts, [(ua, va), (ua + du, va), (ua + du, vb), (ua, vb)], hueco,
+                       (pts[0] + pts[1] + pts[2] + pts[3]) / 4 - centro)
+            u += du
+    for cual, i, s in ((tapa_ini, 0, -1), (tapa_fin, n - 1, 1)):
+        if not cual:
+            continue
+        a, b = Vector(eje[max(0, i - 1)]), Vector(eje[min(n - 1, i + 1)])
+        d = (b - a).normalized() * s
+        pts = anillos[i]
+        c = Vector(eje[i])
+        uvs = [(8 + (p - c).x * 4 + (p - c).z * 4, 8 + (p - c).y * 4) for p in pts]
+        for k in range(1, 7):
+            cara_hacia(P, [pts[0], pts[k], pts[k + 1]], [uvs[0], uvs[k], uvs[k + 1]], hueco, d)
+
+def cuerda(P, a, b, r=0.075, hueco="cuerda"):
+    """La cuerda de un arco: un tubo fino y recto de a a b (la textura de la cuerda trenzada a lo largo)."""
+    largo = (Vector(b) - Vector(a)).length
+    tubo(P, [a, b], [r, r], 5, 0.0, [0.0, 0.0], hueco, v_de=lambda q: min(16.0, largo) * q)
+
+# la ballesta: el agarre (la mano derecha) en (8, 8, 8), hacia delante +z (hacia la verga y el estribo), arriba +y (la tabla por
+# donde corre el virote); la verga, de lado a lado en x. La nuez de hueso en z 10,6; la verga en z 14,25
+BALLESTA_NUEZ = (8.0, 8.3, 10.6)
+BALLESTA_VERGA_Z, BALLESTA_VERGA_Y, BALLESTA_MEDIO = 14.25, 8.45, 6.2
+
+def verga_puntos(armada):
+    """La verga (de acero) de punta a punta: en reposo, las puntas 0,7 hacia atras; armada, 1,6 (y algo mas cerca del centro)."""
+    pts = []
+    for i in range(13):
+        s = -1.0 + 2.0 * i / 12
+        if armada:
+            x, z = 8.0 + BALLESTA_MEDIO * 0.985 * s * (1.0 - 0.04 * s * s), BALLESTA_VERGA_Z - 1.6 * s * s
+        else:
+            x, z = 8.0 + BALLESTA_MEDIO * s, BALLESTA_VERGA_Z - 0.7 * s * s
+        pts.append((x, BALLESTA_VERGA_Y, z))
+    return pts
+
+def ballesta(armada=False, virote=False):
+    """La ballesta de acero: la cureña de nogal (el codillo de atras mas hondo, el tablero por donde corre el virote, la cabeza
+    donde entra la verga), la nuez de hueso con las cachas de hueso de los lados y la tira de hueso del tablero, la llave (la
+    palanca larga de hierro de debajo), la verga de acero atada a la cabeza con su atadura de cuerda, el estribo de hierro y la
+    cuerda: en reposo, recta de punta a punta por encima del tablero; armada, de las puntas a la nuez (y el virote encima)."""
+    P = Pieza()
+    cx, cy = 8.0, 8.0
+    # la cureña: (z, de, hasta —en y desde cy—, ancho)
+    secs = [(3.35, -0.95, 0.34, 0.56), (3.6, -1.05, 0.38, 0.62), (4.8, -1.0, 0.4, 0.62), (5.9, -0.7, 0.42, 0.6),
+            (6.6, -0.42, 0.42, 0.58), (9.4, -0.4, 0.42, 0.6), (12.6, -0.42, 0.42, 0.58), (13.3, -0.62, 0.42, 0.68),
+            (15.0, -0.62, 0.42, 0.66), (15.3, -0.5, 0.36, 0.56)]
+    eje = [(cx, cy + (a + b) / 2, z) for z, a, b, w in secs]
+    cinta(P, eje, (1, 0, 0), [w for z, a, b, w in secs], [b - a for z, a, b, w in secs], "madera", chaflan=0.32,
+          v_escala=1.3, u_escala=2.5)
+    # la nuez de hueso (un cilindro de lado a lado, medio metido en el tablero)
+    nx, ny, nz = BALLESTA_NUEZ
+    tubo(P, [(nx - 0.36, ny, nz), (nx + 0.36, ny, nz)], [0.4, 0.4], 10, 0.0, [0.0, 0.0], "hueso", v_de=lambda q: 3.0 * q,
+         tapa_ini="hueso", tapa_fin="hueso", dir_eje=(1, 0, 0), uv_tapa=lambda p, c: (8 + (p - c).y * 6, 8 + (p - c).z * 6))
+    # las cachas de hueso de los lados (alrededor de la nuez) y la tira del tablero
+    for s, cara in ((1, "e"), (-1, "w")):
+        x = cx + s * 0.305
+        caja(P, (min(x, x + s * 0.02), 7.75, 9.3), (max(x, x + s * 0.02), 8.34, 11.9), "hueso", caras=cara)
+    caja(P, (7.8, 8.42, 11.05), (8.2, 8.445, 13.3), "hueso", caras="u")
+    # la llave: la palanca de hierro de debajo (del eje, bajo la nuez, hacia atras, colgando)
+    cinta(P, [(cx, 7.5, 10.4), (cx, 7.28, 9.0), (cx, 7.05, 7.4), (cx, 6.92, 6.3)], (1, 0, 0), [0.2, 0.2, 0.19, 0.18],
+          [0.3, 0.27, 0.24, 0.2], "hierro", chaflan=0.35)
+    bloque(P, (cx, 7.62, 10.4), (0.7, 0.16, 0.16), "hierro")
+    # la verga de acero
+    vp = verga_puntos(armada)
+    n = len(vp)
+    anchos = [0.58 - 0.24 * abs(-1.0 + 2.0 * i / (n - 1)) ** 1.4 for i in range(n)]
+    gruesos = [0.36 - 0.13 * abs(-1.0 + 2.0 * i / (n - 1)) ** 1.4 for i in range(n)]
+    cinta(P, vp, (0, 1, 0), anchos, gruesos, "hierro", chaflan=0.3, v_escala=1.2)
+    # las gazas de la cuerda en las puntas
+    for p in (vp[0], vp[-1]):
+        bloque(P, (p[0], p[1], p[2] - 0.05), (0.26, 0.42, 0.34), "cuerda")
+    # la atadura: la cuerda que ata la verga a la cabeza (dos vueltas a cada lado y las de en medio)
+    for dz in (-0.32, 0.32):
+        for s in (-1, 1):
+            anillo(P, (cx + s * 0.55, BALLESTA_VERGA_Y - 0.12, BALLESTA_VERGA_Z + dz * 0.4), 0.48, 0.07, "yz", "cuerda", n=10,
+                   lados=4)
+    # el estribo de hierro (delante, en el plano de la verga)
+    est = [(7.35, 7.9, 15.0), (7.0, 7.9, 15.7), (6.95, 7.9, 16.6), (7.35, 7.9, 17.3), (8.0, 7.9, 17.48), (8.65, 7.9, 17.3),
+           (9.05, 7.9, 16.6), (9.0, 7.9, 15.7), (8.65, 7.9, 15.0)]
+    tubo(P, est, [0.13] * len(est), 5, 0.0, [0.0] * len(est), "hierro", v_de=lambda q: 1.6 * q, transporte=True)
+    # la cuerda
+    if armada:
+        ga, gb = vp[0], vp[-1]
+        nudo = (nx, ny + 0.28, nz + 0.12)
+        cuerda(P, (ga[0], ga[1], ga[2] - 0.12), nudo)
+        cuerda(P, nudo, (gb[0], gb[1], gb[2] - 0.12))
+    else:
+        ga, gb = vp[0], vp[-1]
+        cuerda(P, (ga[0], ga[1] + 0.06, ga[2] - 0.12), (gb[0], gb[1] + 0.06, gb[2] - 0.12))
+    # el virote (armada: encima del tablero, de la nuez hacia delante)
+    if virote:
+        virote_en(P, (cx, 8.42 + 0.13, nz + 0.38), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0))
+    return P
+
+def virote_en(P, culo, d, arriba, largo=5.4):
+    """Un virote de ballesta desde `culo` hacia `d`: el astil de fresno, la punta de hierro de cuatro caras (el cuadrillo) y las
+    dos aletas de cuero (a los lados, con `arriba` hacia arriba: no tocan el tablero)."""
+    c, d, up = Vector(culo), Vector(d).normalized(), Vector(arriba).normalized()
+    lado = d.cross(up).normalized()
+    up = lado.cross(d).normalized()
+    fin = c + d * (largo - 0.9)
+    tubo(P, [tuple(c), tuple(fin)], [0.11, 0.12], 6, 0.0, [0.0, 0.0], "asta", v_de=lambda q: (largo - 0.9) * 2.0 * q,
+         tapa_ini="asta", dir_eje=tuple(d))
+    # la punta (cuadrillo): de una seccion cuadrada a la punta
+    base = fin
+    tip = c + d * largo
+    r = 0.2
+    esq = [base + (lado * math.cos(a) + up * math.sin(a)) * r for a in (0.785, 2.356, 3.927, 5.498)]
+    for k in range(4):
+        a, b = esq[k], esq[(k + 1) % 4]
+        cara_hacia(P, [a, b, tip], [(0.0, 0.0), (4.0, 0.0), (2.0, 6.0)], "punta", (a + b) / 2 - base)
+    cara_hacia(P, esq[::-1], [(0, 0), (2, 0), (2, 2), (0, 2)], "punta", -d)
+    # las aletas: dos a los lados, del culo hacia delante (un trapecio de cuero por cada cara)
+    for s in (-1, 1):
+        n = lado * s
+        a0, a1 = c + d * 0.15 + n * 0.11, c + d * 1.45 + n * 0.11
+        b0, b1 = c + d * 0.35 + n * 0.46, c + d * 1.15 + n * 0.42
+        pts = [a0, a1, b1, b0]
+        uvs = [(0.0, 0.0), (6.0, 0.0), (5.0, 2.0), (1.0, 2.0)]
+        cara_hacia(P, pts, uvs, "aleta", up)
+        cara_hacia(P, pts[::-1], uvs[::-1], "aleta", -up)
+
+# el arco largo: el agarre (la mano izquierda) en (8, 8, 8); la pala de arriba hacia +z, la cuerda hacia -y (hacia el arquero);
+# la madera de tejo, las puntas de hueso (las culatas) y el puno forrado de cuero
+ARCO_PALA, ARCO_FLECHA = 14.2, 0.9
+
+def arco_palas(tension=0.0):
+    """El eje del arco de punta a punta (de abajo arriba): las palas se doblan hacia la cuerda (-y) mas en las puntas; tensado
+    (`tension` de 0 a 1), mas y las puntas algo mas cerca del agarre."""
+    pts = []
+    for i in range(21):
+        s = -1.0 + 2.0 * i / 20
+        a = abs(s)
+        dobla = 2.35 + 2.4 * tension
+        y = 8.0 - dobla * a ** 1.85
+        z = 8.0 + s * ARCO_PALA * (1.0 - (0.035 + 0.07 * tension) * a ** 2.4)
+        pts.append((8.0, y, z))
+    return pts
+
+def arco_largo(tension=0.0, con_cuerda=True):
+    """El arco largo de tejo (como el de los arqueros ingleses: casi tan alto como el arquero): las palas de seccion en D (la
+    espalda plana hacia fuera, la panza redonda hacia la cuerda; mas finas hacia las puntas), el puno forrado de cuero con la
+    repisa de la flecha, las culatas de hueso en las puntas y la cuerda (recta de culata a culata, si se pide)."""
+    P = Pieza()
+    eje = arco_palas(tension)
+    n = len(eje)
+    a = [abs(-1.0 + 2.0 * i / (n - 1)) for i in range(n)]
+    anchos = [0.5 - 0.3 * q ** 1.3 for q in a]
+    gruesos = [0.62 - 0.36 * q ** 1.2 for q in a]
+    mitad = n // 2
+    cinta(P, eje[:mitad + 1], (1, 0, 0), anchos[:mitad + 1], gruesos[:mitad + 1], "madera", chaflan=0.4, tapa_ini=False,
+          tapa_fin=False, v_escala=1.1)
+    cinta(P, eje[mitad:], (1, 0, 0), anchos[mitad:], gruesos[mitad:], "madera", chaflan=0.4, tapa_ini=False, tapa_fin=False,
+          v_escala=1.1)
+    # el puno de cuero (de 6,6 a 9,4, algo mas gordo) y la repisa de la flecha
+    pun = [(8.0, 8.0, 6.6), (8.0, 8.0, 7.2), (8.0, 8.0, 8.0), (8.0, 8.0, 8.8), (8.0, 8.0, 9.4)]
+    cinta(P, pun, (1, 0, 0), [0.62, 0.66, 0.68, 0.66, 0.62], [0.76, 0.8, 0.82, 0.8, 0.76], "cuero", chaflan=0.45,
+          v_escala=2.0, u_escala=3.0)
+    bloque(P, (8.0, 7.86, 9.55), (0.5, 0.5, 0.3), "cuero")
+    # las culatas de hueso
+    culatas = []
+    for i, j in ((0, 1), (n - 1, n - 2)):
+        p, q = Vector(eje[i]), Vector(eje[j])
+        d = (p - q).normalized()
+        a0 = p - d * 0.55
+        tubo(P, [tuple(a0), tuple(p + d * 0.12)], [0.15, 0.08], 6, 0.0, [0.0, 0.0], "hueso", v_de=lambda k: 2.0 * k,
+             tapa_fin="hueso")
+        culatas.append(p - d * 0.3 + Vector((0.0, -0.1, 0.0)))
+    if con_cuerda:
+        cuerda(P, tuple(culatas[0]), tuple(culatas[1]), r=0.065)
+    return P
+
 MODELOS = {"espada_larga": espada_larga, "katana": katana, "daga": daga, "mandoble": mandoble, "lanza": lanza, "hacha": hacha,
            "maza": maza, "escudo": escudo, "cuchilla": cuchilla, "hoz": hoz, "garrote": garrote, "antorcha_brea": antorcha,
-           "horca": horca}
+           "horca": horca, "ballesta": ballesta, "ballesta_armada": lambda: ballesta(armada=True, virote=True),
+           "arco_largo": arco_largo}
 '''
 
 # ------------------------------------------------------------------ las texturas (128 x 128)
@@ -948,6 +1162,45 @@ def tex_garrote():
     return np.clip(col, 0, 1)
 
 
+def tex_tejo():
+    """El tejo del arco largo: la veta muy fina y apretada a lo largo (la v), del naranja tostado del duramen con vetas mas
+    oscuras, algun nudo pequeno con su ojo, brunido (un brillo a lo largo) y lo gastado por las manos mas oscuro."""
+    v = np.arange(N)[:, None] * np.ones((1, N))
+    u = np.ones((N, 1)) * np.arange(N)[None, :]
+    veta = 0.07 * (_ruido(101, N, N, 1.2, 70) - 0.5) + 0.04 * (_ruido(102, N, N, 0.6, 24) - 0.5)
+    lum = 0.5 + veta + 0.04 * (_ruido(103, N, N, 20, 30) - 0.5)
+    r = np.random.default_rng(104)
+    for _ in range(4):
+        cu, cv = r.uniform(0, N), r.uniform(0, N)
+        d = np.sqrt(((u - cu + N / 2) % N - N / 2) ** 2 * 3 + ((v - cv + N / 2) % N - N / 2) ** 2)
+        lum = lum - 0.14 * np.exp(-(d / 1.8) ** 2) + 0.04 * np.cos(d * 1.8) * np.exp(-(d / 4.5) ** 2)
+    brillo = 0.06 * np.exp(-((u % 32 - 16) / 5.0) ** 2)
+    lum = lum + brillo
+    col = np.stack([lum * 1.3, lum * 0.82, lum * 0.5], -1)
+    # (la albura, mas clara, en franjas finas a trozos)
+    alb = np.clip((_ruido(105, N, N, 6, 50) - 0.62) * 3, 0, 1)[..., None]
+    col = col * (1 - 0.35 * alb) + np.array([0.86, 0.72, 0.5]) * 0.35 * alb
+    return np.clip(col, 0, 1)
+
+
+def tex_nogal():
+    """El nogal de la cureña de la ballesta: oscuro y calido, la veta larga con sus aguas (ondas suaves), poros, el barniz
+    gastado (mas claro y mate donde se coge) y algun golpe."""
+    v = np.arange(N)[:, None] * np.ones((1, N))
+    u = np.ones((N, 1)) * np.arange(N)[None, :]
+    aguas = 0.05 * np.sin((u + 9.0 * np.sin(v / N * 2 * np.pi * 3 + u / 20.0)) / N * 2 * np.pi * 7)
+    veta = 0.08 * (_ruido(111, N, N, 1.5, 55) - 0.5) + 0.04 * (_ruido(112, N, N, 0.7, 16) - 0.5)
+    lum = 0.34 + veta + aguas + 0.03 * (_ruido(113, N, N, 18, 18) - 0.5)
+    poros = (np.random.default_rng(114).random((N, N)) < 0.025)
+    lum = np.where(poros, lum * 0.7, lum)
+    gas = np.clip((_ruido(115, N, N, 14, 22) - 0.55) * 2.2, 0, 1)
+    lum = lum * (1 + 0.18 * gas)
+    col = np.stack([lum * 1.2, lum * 0.86, lum * 0.6], -1)
+    golpe = np.clip((_ruido(116, N, N, 3, 3) - 0.86) * 6, 0, 1)[..., None]
+    col = col * (1 - 0.5 * golpe)
+    return np.clip(col, 0, 1)
+
+
 def _arbol(X, Y, cx, cy, s):
     """El arbol aureo (mascara): el de los estandartes de la ciudad (`tools/bloques/ciudad.py`)."""
     sys.path.insert(0, os.path.join(RAIZ, "tools", "bloques"))
@@ -1013,7 +1266,7 @@ def texturas():
                       ("arma_katana_hoja", tex_katana), ("arma_tsuka_ito", tex_tsuka), ("arma_asta_fresno", tex_asta),
                       ("arma_escudo", tex_escudo), ("arma_escudo_dorso", tex_escudo_dorso),
                       ("arma_acero_viejo", tex_acero_viejo), ("arma_madera_vieja", tex_madera_vieja),
-                      ("arma_garrote", tex_garrote)):
+                      ("arma_garrote", tex_garrote), ("arma_tejo", tex_tejo), ("arma_nogal", tex_nogal)):
         a = (f() * 255 + 0.5).astype(np.uint8)
         Image.fromarray(a, "RGB").convert("RGBA").save(os.path.join(d, nombre + ".png"))
     # (la llama de la antorcha, animada: un tick por fotograma, como el fuego de los bloques)
@@ -1090,6 +1343,26 @@ def display_escudo(puntos):
     }
 
 
+def display_ballesta(puntos):
+    """La ballesta en el inventario y en un marco: desde arriba (el tablero de cara, la verga de lado a lado), en diagonal (la
+    verga arriba a la derecha); en el suelo, tumbada; en primera persona, hacia delante."""
+    Rg = _vista((0.7071, 0.7071, 0.0), (-0.7071, 0.7071, 0.0))
+    Rs = _vista((1.0, 0.0, 0.0), (0, 0, -1))
+    gui, suelo = _euler_xyz(Rg), _euler_xyz(Rs)
+    q = (Rg @ (np.asarray(puntos, float) - 8.0).T).T
+    eg = round(15.0 / max(float(np.ptp(q[:, 0])), float(np.ptp(q[:, 1]))), 3)
+    d = display(puntos)
+    d["gui"] = {"rotation": gui, "translation": _centrado(puntos, Rg, eg), "scale": [eg, eg, eg]}
+    d["fixed"] = {"rotation": gui, "translation": _centrado(puntos, Rg, eg), "scale": [eg, eg, eg]}
+    d["ground"] = {"rotation": suelo, "translation": _centrado(puntos, Rs, 0.5, sube=1.0), "scale": [0.5, 0.5, 0.5]}
+    return d
+
+
+# los otros dibujos de un arma segun lo que hace (las "overrides" del modelo: la propiedad del objeto y su valor)
+OVERRIDES = {"ballesta": [("darkcraft:armada", 1, "ballesta_armada")]}
+DISPLAYS = {"escudo": display_escudo, "ballesta": display_ballesta, "ballesta_armada": display_ballesta}
+
+
 def modelos():
     os.makedirs(SALIDA, exist_ok=True)
     M3.guardar(CODIGO_GEOMETRIA, SALIDA)
@@ -1100,7 +1373,9 @@ def modelos():
         t["particle"] = t["hoja"] if "hoja" in t else next(iter(t.values()))
         m = {"loader": "darkcraft:poligonos", "render_type": "minecraft:cutout" if nombre in RECORTADAS else "minecraft:solid",
              "textures": t, "caras": caras,
-             "gui_light": "front", "display": display_escudo(puntos) if nombre == "escudo" else display(puntos)}
+             "gui_light": "front", "display": DISPLAYS.get(nombre, display)(puntos)}
+        if nombre in OVERRIDES:
+            m["overrides"] = [{"predicate": {p: v}, "model": "darkcraft:item/" + otro} for p, v, otro in OVERRIDES[nombre]]
         with open(os.path.join(ASSETS, "models", "item", nombre + ".json"), "w", encoding="utf-8") as f:
             json.dump(m, f, separators=(",", ":"))
             f.write("\n")

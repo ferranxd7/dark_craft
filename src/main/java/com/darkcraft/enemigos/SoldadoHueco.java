@@ -600,6 +600,22 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         return avisadoPor;
     }
 
+    /**
+     * Si le han avisado y ya toca, a por quien (y lo olvida): para los objetivos de pelea de los que salen de el con otra (los
+     * tiradores, parte 13e1).
+     */
+    protected LivingEntity tomarAviso() {
+        if (avisadoPor == null || level().getGameTime() < avisoEn) return null;
+        LivingEntity a = avisadoPor;
+        avisadoPor = null;
+        return a;
+    }
+
+    /** Hacia donde mira lo que hace (lo pone la pelea mientras se vuelve hacia el enemigo). */
+    protected void yawAccion(float yaw) {
+        entityData.set(ACCION_YAW, Mth.wrapDegrees(yaw));
+    }
+
     @Override
     public boolean removeWhenFarAway(double d) {
         return false;
@@ -609,18 +625,18 @@ public class SoldadoHueco extends Monster implements com.darkcraft.combate.Criti
         return (float) (Mth.atan2(e.getZ() - getZ(), e.getX() - getX()) * Mth.RAD_TO_DEG) - 90F;
     }
 
-    private double distanciaA(Entity e) {
+    protected double distanciaA(Entity e) {
         double dx = e.getX() - getX(), dz = e.getZ() - getZ();
         return Math.sqrt(dx * dx + dz * dz);
     }
 
     /** Si vale como enemigo (vivo, no espectador ni en creativo). */
-    private static boolean valido(LivingEntity e) {
+    protected static boolean valido(LivingEntity e) {
         return e != null && e.isAlive() && !e.isSpectator() && !(e instanceof Player p && p.isCreative());
     }
 
     /** Si ve a ese jugador (para ponerse alerta): vivo, no espectador ni en creativo, a la vista. */
-    private boolean loVe(Player p, double lejos) {
+    protected boolean loVe(Player p, double lejos) {
         return valido(p) && distanceToSqr(p) < lejos * lejos && hasLineOfSight(p);
     }
 

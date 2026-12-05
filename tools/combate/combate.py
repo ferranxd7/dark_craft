@@ -79,6 +79,8 @@ TEXTOS.update({
     "item.darkcraft.garrote": ("Garrote claveteado", "Nailed Club"),
     "item.darkcraft.antorcha_brea": ("Antorcha de brea", "Pitch Torch"),
     "item.darkcraft.horca": ("Horca", "Pitchfork"),
+    "item.darkcraft.ballesta": ("Ballesta", "Crossbow"),
+    "item.darkcraft.arco_largo": ("Arco largo", "Longbow"),
     "item.darkcraft.maniqui": ("Maniquí de prácticas", "Training Dummy"),
     "entity.darkcraft.maniqui": ("Maniquí de prácticas", "Training Dummy"),
     "itemGroup.darkcraft.armas": ("Dark Craft · Armas", "Dark Craft · Weapons"),
