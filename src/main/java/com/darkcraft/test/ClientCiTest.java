@@ -3288,6 +3288,25 @@ public final class ClientCiTest {
         com.darkcraft.client.combate.EntradaCombate.alPulsar();
     }
 
+    /**
+     * Un suelo llano de losas (de Dark Craft) para las pruebas del combate sin el castillo: de 4 al oeste a 9 al este y de 5 a cada
+     * lado de (x, z), a la altura de lo mas alto del suelo de ahi, sin nada encima (24 de alto). Devuelve la y donde se pisa.
+     */
+    private static int sueloLlano(ServerLevel lvl, int x, int z) {
+        int y0 = lvl.getMinBuildHeight();
+        for (int dx = -4; dx <= 9; dx++)
+            for (int dz = -5; dz <= 5; dz++)
+                y0 = Math.max(y0, lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz));
+        var losa = com.darkcraft.bloques.Bloques.de("enlosado").defaultBlockState();
+        var aire = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        for (int dx = -4; dx <= 9; dx++)
+            for (int dz = -5; dz <= 5; dz++) {
+                lvl.setBlock(new net.minecraft.core.BlockPos(x + dx, y0 - 1, z + dz), losa, 2);
+                for (int dy = 0; dy < 24; dy++) lvl.setBlock(new net.minecraft.core.BlockPos(x + dx, y0 + dy, z + dz), aire, 2);
+            }
+        return y0;
+    }
+
     /** Vuelve el jugador al sitio de empezar, mirando al este (al maniqui). */
     private static void alSitio(ServerPlayer sp) {
         sp.teleportTo(sp.serverLevel(), espadaX, espadaY, espadaZ, -90F, 0F);
@@ -3314,6 +3333,9 @@ public final class ClientCiTest {
                 espadaZ = castillo ? -4214.5 : Math.floor(sp.getZ()) + 0.5;
                 espadaY = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                         (int) Math.floor(espadaX), (int) Math.floor(espadaZ));
+                // (sin el castillo, donde aparece el jugador: un suelo llano de losas y nada encima; en la build 183 aparecio en un
+                // bosque, entre matas y arboles, el jabali quedo debajo de las hojas y el mandoble y la lanza no le dieron)
+                if (!castillo) espadaY = sueloLlano(lvl, (int) Math.floor(espadaX), (int) Math.floor(espadaZ));
                 alSitio(sp);
                 sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
                         new net.minecraft.world.item.ItemStack(com.darkcraft.combate.Armas.ESPADA_LARGA.get()));
