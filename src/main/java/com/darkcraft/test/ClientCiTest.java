@@ -4949,29 +4949,28 @@ public final class ClientCiTest {
             com.darkcraft.client.combate.Ajustes.distancia = 6.0;
             com.darkcraft.client.combate.Camara.poner(150F, 14F);
         });
-        for (int k = 20; k <= 160; k += 10) {
+        // (los pasos, en el orden de su hora: uno puesto antes con una hora mas tarde hace esperar a los de despues; en las builds
+        // 194 y 195 lo de "se mueve" iba despues de todo lo de "con su IA" y se media en un tick: salia 0)
+        final double[] movido = {0}, antes = {Double.NaN, Double.NaN};
+        for (int k = 20; k <= 160; k += 5) {
             final int kk = k;
             atTicks(t + k, "· tirador con su IA", m -> server(m, sp -> {
                 var c = TIRADORES.get(1);
-                minDist[0] = Math.min(minDist[0], c.distanceTo(sp));
+                if (kk % 10 == 0) minDist[0] = Math.min(minDist[0], c.distanceTo(sp));
                 if (kk == 60 || kk == 140)
                     log(String.format(java.util.Locale.ROOT, "  tiradores: con su IA a %.1f, %s", c.distanceTo(sp),
                             c.estado() == com.darkcraft.enemigos.SoldadoHueco.ALERTA ? "alerta" : "calma"));
+                if (kk >= 60) {
+                    if (!Double.isNaN(antes[0])) movido[0] += Math.hypot(c.getX() - antes[0], c.getZ() - antes[1]);
+                    antes[0] = c.getX();
+                    antes[1] = c.getZ();
+                }
             }));
+            if (k == 90) atTicks(t + 90, "captura: tirador guarda la distancia", m -> {
+                log("  tiradores: guardando la distancia: " + resumenTirador(m, 1));
+                shot(m, "cliente_tirador19_distancia");
+            });
         }
-        final double[] movido = {0}, antes = {Double.NaN, Double.NaN};
-        for (int k = 60; k <= 160; k += 5) {
-            atTicks(t + k, "· tirador se mueve", m -> server(m, sp -> {
-                var c = TIRADORES.get(1);
-                if (!Double.isNaN(antes[0])) movido[0] += Math.hypot(c.getX() - antes[0], c.getZ() - antes[1]);
-                antes[0] = c.getX();
-                antes[1] = c.getZ();
-            }));
-        }
-        atTicks(t + 90, "captura: tirador guarda la distancia", m -> {
-            log("  tiradores: guardando la distancia: " + resumenTirador(m, 1));
-            shot(m, "cliente_tirador19_distancia");
-        });
         // el jugador se le acerca (a 3,5): se aparta
         atTicks(t + 165, "Tiradores: el jugador se acerca", m -> server(m, sp -> {
             var c = TIRADORES.get(1);
